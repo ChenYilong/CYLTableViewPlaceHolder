@@ -48,7 +48,7 @@
 | [2026-11-29 学习代码库 (已完成)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) | [2026-11-29 Learn the codebase (DONE)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) |
 | [2026-11-29 提交代码阅读笔记 (已完成)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) | [2026-11-29 Commit the learn-codebase notes (DONE)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) |
 | [2026-11-29 claude-mem 记忆指南与 memory 标签 (已完成)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) | [2026-11-29 claude-mem memory guide and the memory tag (DONE)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) |
-| [2026-11-29 提交 learn-codebase 文件夹剩余文件 (TODO)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-todo--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-todo) | [2026-11-29 Commit the rest of the learn-codebase folder (TODO)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-todo--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-todo) |
+| [2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) | [2026-11-29 Commit the rest of the learn-codebase folder (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) |
 
 <!-- docs-navigation:end -->
 
@@ -2820,9 +2820,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Acceptance:** 100 = the guide covers the three topics, its two scripts are run and work on this machine, `AGENTS.md` has the tag and stays under 200 lines, pushed; 60 = the guide and the tag are pushed.
 - **DONE (2026-11-29):** `docs/learn-codebase/README.md` rewritten in English only (the owner's request; this replaces the bilingual README added in the previous entry): new computer, output folder, watch root, privacy removal and commit. `AGENTS.md` has the `memory` tag (199 lines); its table row links the guide itself instead of a `docs/instructions/` file. Checks: the watch-root script ran on a copy of the settings (appends and keeps the other entries; second run changes nothing; missing and empty key work; the real file unchanged); the scan script ran on the folder with one hit, a build script's own mirror folder; `update-docs-navigation.py --check` passes. Not tested: a real second computer, macOS or Linux, and a claude-mem version other than 17.0.2. Score 100/100.
 
-## 2026-11-29 提交 learn-codebase 文件夹剩余文件 (TODO) / 2026-11-29 Commit the rest of the learn-codebase folder (TODO)
+## 2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE) / 2026-11-29 Commit the rest of the learn-codebase folder (DONE)
 
 - **Context:** Windows session, branch `feat/android-refresh-port-followup` (PR #31). `README.md` and the 13 notes are already on the branch; the only file of the folder that is not is `FAQ.md`. The untracked copies of the 13 notes in the main checkout are the older ones from before the privacy cleanup. Committed from a separate worktree. No active session is named `Mac*` or `Win*`.
 - **Prompt (verbatim):** "commit docs\learn-codebase folder code and push"
 - **Requirements:** commit and push the folder. `FAQ.md` is added after removing private and machine-specific details; the cleaned notes are not replaced by the older local copies.
 - **Acceptance:** 100 = `FAQ.md` cleaned and pushed, the guide's statements about it updated, no local user paths in the folder; 60 = pushed with no local user paths.
+- **Result:** `FAQ.md` added in cleaned form (removed: the local watch-root path, another task's file name, database record numbers, a log time, local setting values, parent-folder bucket name). The guide now describes this. The notes already on the branch are unchanged. The local copies in the main checkout were not modified. Nothing was built or tested.

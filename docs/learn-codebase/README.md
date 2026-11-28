@@ -10,6 +10,7 @@ Placeholders: `<repo>` is the repository root, `<project>` the claude-mem projec
 
 - `learn-codebase-2026-11-29/` holds notes from reading commit `1ab14227`, written by several AI agents, one area each. Start with `report.md`.
 - **The notes are unverified.** Nothing was built, run or tested. Defect claims are leads (some are guesses). The ones listed in `docs/Task-Log.md` were checked again in the source but not reproduced. Check the current code before acting.
+- `learn-codebase-2026-11-29/FAQ.md` is a historical question-and-answer record in Chinese; where it differs from this guide, this guide wins.
 - The notes are a snapshot and are not kept up to date.
 
 ## 2. A new computer
@@ -145,7 +146,7 @@ Every later edit of a watched file is saved as a **new revision**. We saw no ste
 **This repository is public. Get the owner's approval before the notes are committed.** A push cannot be reliably taken back.
 
 1. **Follow the repository rules first:** add the `TODO` entry in `docs/Task-Log.md` and push it, read `docs/instructions/git.md` in full, and check the open pull request. Leave machine paths out of a quoted prompt and say that you did.
-2. **Leave out machine-specific files.** Anything about your computer's setup (claude-mem settings, database or log contents, other projects, session names) stays local. On 2026-11-29 `FAQ.md` was not committed for this reason.
+2. **Leave out machine-specific files.** Anything about your computer's setup (claude-mem settings, database or log contents, other projects, session names) stays local unless the owner asks for it; then remove those details first. On 2026-11-29 the owner asked for the whole folder, so `FAQ.md` (a Chinese question-and-answer record of the first setup) was committed in cleaned form.
 3. **Clean the text:**
 
 | Remove | Replace with |
@@ -192,7 +193,7 @@ Check every hit by reading it. If your home folder name is a common word or your
 **A clean scan is not a review.** Patterns miss things; also read the files.
 
 5. **Mark the notes.** Put a notice at the top of every note: the commit that was read, that nothing was built or tested, and that the claims are unverified. List what was checked and how.
-6. **Commit and push** by the `git` rules (English Commitizen message, the owner's author line). Run `python3 scripts/update-docs-navigation.py --check`. Never use `git add -A` here: add the reviewed files by name, so local-only files such as `FAQ.md` stay out. Then mark the `TODO` done.
+6. **Commit and push** by the `git` rules (English Commitizen message, the owner's author line). Run `python3 scripts/update-docs-navigation.py --check`. Never use `git add -A` here: add the reviewed files by name, so local-only files stay out. Then mark the `TODO` done.
 
 ### Avoid the pull trap
 
@@ -201,7 +202,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 1. Copy `docs/learn-codebase` to a backup folder outside the repository, check the copy, then remove the folder from the checkout.
 2. Save or commit any other local changes without discarding them.
 3. Pull.
-4. Copy back only the local-only files (such as `FAQ.md`), and keep them out of every commit.
+4. Copy back only files that exist nowhere on the remote and must stay local, and keep them out of every commit.
 
 ## 6. Checklist
 
