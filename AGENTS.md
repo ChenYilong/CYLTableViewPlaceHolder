@@ -174,6 +174,10 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
+## Codebase memory (tag: `memory`)
+
+- **Before running `learn-codebase`, read `docs/learn-codebase/README.md` in full (owner's rule, 2026-11-29)**; also before changing claude-mem deliverables or `CLAUDE_MEM_MEMORY_WATCH_ROOTS`, or committing the notes.
+
 ## Tag reference
 
 | Tag | Heading | Reference (not required; do not read by default) |
@@ -192,3 +196,4 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `git` | Git and commits | [reference](docs/instructions/git.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
+| `memory` | Codebase memory | [reference](docs/learn-codebase/README.md) (required before `learn-codebase`) |
