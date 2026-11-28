@@ -3,6 +3,7 @@ package com.cyl.placeholder.bridge
 import android.content.Context
 import android.view.ViewGroup
 import com.cyl.placeholder.CYLPlaceholderComponent
+import com.cyl.placeholder.CYLPlaceholderMessage
 import com.cyl.placeholder.CYLPlaceholderStackView
 import com.cyl.placeholder.componentWithDictionary
 import com.cyl.placeholder.CYLPlaceholderView
@@ -25,13 +26,43 @@ object CYLPlaceholderBridge {
     /**
      * A placeholder view from an item map (the `CYLPlaceholderItem*` keys of `docs/Placeholder-Scenarios.md`), or null when the
      * map is invalid. The optional keys "animationLoops" (a boolean) and "animationSpeed" (a number above 0) are applied too.
+     * As on iOS, the iOS values of the title and color keys ("CYLTabBarItemTitle", …; what Dart sends) are read, and a
+     * message that is not a message name becomes the title, or a second line under it.
      */
     @JvmStatic
     fun placeholderView(context: Context, params: Map<String, Any?>): CYLPlaceholderView? {
-        val view = CYLPlaceholderView.fromItemAttributes(context, params - setOf("animationLoops", "animationSpeed")) ?: return null
+        val view = CYLPlaceholderView.fromItemAttributes(context, normalizedItemAttributes(params - setOf("animationLoops", "animationSpeed"))) ?: return null
         (params["animationLoops"] as? Boolean)?.let { view.animationLoops = it }
         (params["animationSpeed"] as? Number)?.toFloat()?.takeIf { it > 0f && it.isFinite() }?.let { view.animationSpeed = it }
         return view
+    }
+
+    // [EN] The iOS values of these item keys differ from their names; an explicit Android key wins over the iOS value. [CN] 这些条目键在 iOS 上的取值与键名不同；同时给出时以 Android 键为准。
+    private val iosKeys = mapOf(
+        "CYLTabBarItemTitle" to "CYLPlaceholderItemTitle",
+        "CYLTabBarItemTitleColor" to "CYLPlaceholderItemTitleColor",
+        "CYLTabBarItemIconColor" to "CYLPlaceholderItemIconColor",
+        "CYLTabBarItemBackgroundColor" to "CYLPlaceholderItemBackgroundColor",
+    )
+
+    private fun normalizedItemAttributes(params: Map<String, Any?>): Map<String, Any?> {
+        val attributes = LinkedHashMap(params)
+        for ((ios, android) in iosKeys) {
+            val value = attributes.remove(ios) ?: continue
+            if (attributes[android] == null) attributes[android] = value
+        }
+        // Free text, as iOS `normalizeItemAttributes`; a message name keeps giving the built-in localized text.
+        val text = attributes["CYLPlaceholderItemMessage"] as? String
+        if (text != null && CYLPlaceholderMessage.values().none { it.name.equals(text, ignoreCase = true) }) {
+            attributes.remove("CYLPlaceholderItemMessage")
+            val title = attributes["CYLPlaceholderItemTitle"]
+            if (title == null || (title is CharSequence && title.isEmpty())) {
+                attributes["CYLPlaceholderItemTitle"] = text
+            } else if (title is CharSequence && text.isNotEmpty()) {
+                attributes["CYLPlaceholderItemTitle"] = "$title\n$text"
+            }
+        }
+        return attributes
     }
 
     /**

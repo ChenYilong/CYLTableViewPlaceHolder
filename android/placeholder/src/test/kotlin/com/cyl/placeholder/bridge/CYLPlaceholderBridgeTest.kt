@@ -5,6 +5,8 @@ import android.os.Looper
 import android.widget.FrameLayout
 import com.cyl.placeholder.CYLPlaceholderComponent
 import com.cyl.placeholder.CYLPlaceholderHUDState
+import com.cyl.placeholder.CYLPlaceholderMessage
+import com.cyl.placeholder.CYLPlaceholderView
 import com.cyl.placeholder.componentWithDictionary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -39,6 +41,31 @@ class CYLPlaceholderBridgeTest {
         assertNotNull(view)
         assertTrue(view!!.animationLoops)
         assertEquals(2f, view.animationSpeed, 0f)
+    }
+
+    @Test
+    fun theIosValuesOfTheItemKeysAreRead() {
+        val view = CYLPlaceholderBridge.placeholderView(
+            activity,
+            mapOf("CYLTabBarItemTitle" to "Offline", "CYLTabBarItemTitleColor" to "#FF0000"),
+        )!!
+        assertEquals("Offline", view.itemAttributes["CYLPlaceholderItemTitle"].toString())
+        assertEquals(0xFFFF0000.toInt(), view.defaultTitleColor)
+        val both = CYLPlaceholderBridge.placeholderView(activity, mapOf("CYLTabBarItemTitle" to "ios", "CYLPlaceholderItemTitle" to "android"))!!
+        assertEquals("android", both.itemAttributes["CYLPlaceholderItemTitle"].toString())
+    }
+
+    @Test
+    fun aTextMessageBecomesTheTitleOrASecondLineAsOnIos() {
+        fun titleOf(params: Map<String, Any?>) = CYLPlaceholderBridge.placeholderView(activity, params)?.itemAttributes?.get("CYLPlaceholderItemTitle")?.toString()
+        assertEquals("Offline\nTry again later", titleOf(mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemMessage" to "Try again later")))
+        assertEquals("Try again later", titleOf(mapOf("CYLPlaceholderItemMessage" to "Try again later")))
+        assertEquals("Offline", titleOf(mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemMessage" to "")))
+        // A message name still gives the built-in localized text.
+        assertEquals(
+            CYLPlaceholderView.localizedTextForMessage(activity, CYLPlaceholderMessage.Error),
+            titleOf(mapOf("CYLPlaceholderItemMessage" to "error")),
+        )
     }
 
     @Test
