@@ -50,6 +50,7 @@
 | [2026-11-29 claude-mem 记忆指南与 memory 标签 (已完成)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) | [2026-11-29 claude-mem memory guide and the memory tag (DONE)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) |
 | [2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) | [2026-11-29 Commit the rest of the learn-codebase folder (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) |
 | [2026-11-29 macOS 配置代码库记忆 (已完成)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) | [2026-11-29 Set up the codebase memory on macOS (DONE)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) |
+| [2026-11-29 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour and fix errors (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2837,3 +2838,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Details:** the previous run is closed (806 files read at `1ab14227`). Outside `docs/`, only `AGENTS.md` changed from `1ab14227` to `a01fa8bb` (5 added lines, read in this session), so no source file is left to read.
 - **Acceptance:** 100 = pulled, watch root appended with the other entries kept, worker restarted, health check passes, the import of the notes is verified in the log and by a memory search, and the remaining learn-codebase scope is checked against the current head; 60 = pulled and the watch root appended.
 - **DONE (2026-11-29):** on macOS with claude-mem 17.0.2 and Bun 1.3.14, the script of the guide's section 4.1 ran first on a copy of the settings (only the watch-root key changed, the existing entry kept), then on the real file (1 entry to 2). The worker was restarted (new process ID, health check 200); the log has an import line for each of the 15 Markdown files, and a memory search with `project=CYLTableViewPlaceHolder` returns them (10 results at limit 10). `learn-codebase` was not run again: no source file outside `docs/` changed since `1ab14227` except 5 added lines in `AGENTS.md`. The notes remain unverified; no build or test was run; the six defects of the entry "Learn the codebase" are still open. This also covers the macOS case the guide's entry listed as not tested (the watch-root script and the import; not a clone on a new computer). Score 100/100.
+
+## 2026-11-29 监看 CI 一小时并修复错误 (TODO) / 2026-11-29 Watch CI for one hour and fix errors (TODO)
+
+- **Context:** Windows session, branch `feat/android-refresh-port-followup` (PR #31), head `c6650f31` when started (2026-11-28T21:26:07.580Z). Other commits were pushed to the branch while this session was idle (`fec5ce1a`, `c6650f31`, dependency pins), so each fix is preceded by a fetch to avoid duplicating that work. Earlier completed runs fail in the iOS workflow (for example run 46157746918). Worked from a separate worktree; the uncommitted files of the main checkout are not touched.
+- **Prompt (verbatim):** "watch ci for 1hour and keep fix ci error"
+- **Requirements:** watch the CI of PR #31 for one hour; diagnose each failure from its log and fix it; keep watching after each fix.
+- **Acceptance:** 100 = watched for one hour and every check of the latest head passes; 60 = watched for one hour, each failure has a diagnosis, and the failures that can be fixed from Windows have a pushed fix.
