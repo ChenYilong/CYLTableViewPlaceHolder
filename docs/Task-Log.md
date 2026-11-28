@@ -55,6 +55,7 @@
 | [2026-11-29 macOS 修复 iOS 缺陷 TODO (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) | [2026-11-29 Fix the iOS defect TODOs on macOS (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) |
 | [2026-11-29 修正回复问候语规则 (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) | [2026-11-29 Fix the reply-greeting rule (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) |
 | [2026-11-29 代理文件读取范围限制在本仓库 (已完成)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) | [2026-11-29 Limit agent file reading to this repository (DONE)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) |
+| [2026-11-29 用 hook 强制读取范围 (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) | [2026-11-29 Enforce the reading scope with a hook (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2884,3 +2885,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Requirements:** the rule above, in English, in a suitable section of `AGENTS.md`; the file stays under 200 lines.
 - **Acceptance:** 100 = the rule is in `AGENTS.md` with all four points (default scope, authorization, prohibition, scope named by the greeting's project), the file stays under 200 lines, pushed; 60 = the rule is pushed.
 - **DONE (2026-11-29):** the rule is a bullet under "Behavioral guidelines" in `AGENTS.md` (199 lines; the two wrapped lines of the first bullet were joined to make room, with the same text). It also covers searches. "Linked worktrees included" follows the greeting rule, which names a worktree after its project. Other rules still point outside the repository and now need authorization, for example the `.gitignore` comparison with a local CYLTabBarController copy (not read for this commit) and the inherited vault instructions. Score 100/100.
+
+## 2026-11-29 用 hook 强制读取范围 (TODO) / 2026-11-29 Enforce the reading scope with a hook (TODO)
+
+- **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31). Follows "Limit agent file reading to this repository", whose rule was text only. The hook to change is the vault's, outside this repository; the request names it, which is taken as permission to read and edit the vault's hook files for this task.
+- **Prompt (verbatim):** "fix 添加用来强制限制读取的 hook 或权限设置。笔记库现有的 hook 还可能自动把上级 instructions.md 送进对话。 根据 .git/NO_AUTO_SYNC; 来进行判断， 如果有 该文件，就禁止 自动把上级 instructions.md 送进对话"
+- **Prompt (English translation):** Fix: add a hook or a permission setting that enforces the read restriction. The vault's existing hook may also inject parent `instructions.md` files into the conversation. Decide by `.git/NO_AUTO_SYNC`: if the file exists, forbid injecting parent `instructions.md` files automatically.
+- **Requirements:** (1) a hook that enforces the reading rule, asking the owner before an outside read; (2) when a repository has `.git/NO_AUTO_SYNC`, no `instructions.md` above the repository is injected.
+- **Acceptance:** 100 = both work in tests and in a live check, linked worktrees are handled, behaviour without the marker is unchanged, and the limits are written down; 60 = the injection gate works in tests.
