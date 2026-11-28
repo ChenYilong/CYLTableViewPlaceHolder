@@ -11,7 +11,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## Behavioral guidelines (tag: `behavioral`)
 
 - **You must read the `behavioral` reference doc in full, every line, before any task (owner's rule, 2026-11-22).** Its rules (think before coding, simplicity first, surgical changes, goal-driven execution) apply to every task; do not skim or summarize it.
-- **Read files only inside this Git repository (owner's rule, 2026-11-29):** by default, limit every file read and search to this repository. Reading anything outside it needs the owner's authorization first; never do it without permission. The repository is the Git project whose folder name follows the OS in the reply greeting (tag `reply-greeting`), its linked worktrees included.
+- **Read files only inside this Git repository (tag: `file-scope`, owner's rule, 2026-11-29):** by default, limit every file read and search to this repository. Reading anything outside it needs the owner's authorization first; never do it without permission. The repository is the Git project whose folder name follows the OS in the reply greeting (tag `reply-greeting`), its linked worktrees included.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow (tag: `workflow`)
