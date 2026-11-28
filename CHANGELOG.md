@@ -2,6 +2,20 @@
 
 ## Unreleased (next major version) / 未发布（下一个大版本）
 
+### Fixed / 修复
+
+- iOS CYLRefresh: a trigger rate set while a control prepares is kept, so the Delivery header refreshes at 0.7 and the Fly
+  header at 0.5 of their height (both used 1). A subclass that sets `triggerRate` in `prepare` now gets that value. /
+  iOS CYLRefresh：控件在准备阶段设置的触发比例会保留，Delivery 刷新头按自身高度的 0.7、Fly 刷新头按 0.5 触发（此前均为 1）。
+  在 `prepare` 中设置 `triggerRate` 的子类现在会得到该值。
+- iOS CYLRefresh: `loadsAfterNoMoreData` also works while `followsContentWhenNoMoreData` (or
+  `noMoreDataDisplayDuration`) holds the footer open. / iOS CYLRefresh：`followsContentWhenNoMoreData`（或
+  `noMoreDataDisplayDuration`）让刷新尾保持显示时，`loadsAfterNoMoreData` 现在同样生效。
+- iOS CYLPlaceholderHUD: a loading or progress HUD shown again while it fades out stays on screen. / iOS
+  CYLPlaceholderHUD：在淡出过程中再次显示的加载或进度 HUD 会保留在屏幕上。
+- iOS CYLRefresh: `zh`, `zh-CN` and `zh-SG` show Simplified Chinese (they showed Traditional). / iOS CYLRefresh：
+  `zh`、`zh-CN`、`zh-SG` 显示简体中文（此前显示繁体）。
+
 ### Breaking changes / 破坏性变更
 
 - `CYLPlaceholderView.badgeValue` is now `placeholderBadgeValue` (iOS, Swift and Objective-C, and Android): the newest

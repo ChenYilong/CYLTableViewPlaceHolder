@@ -124,15 +124,19 @@ extension Bundle {
         return defaultBundle.localizedString(forKey: key, value: value, table: table)
     }
 
-    // [EN] The library's `.lproj` for a language: en, zh-Hans, zh-Hant (zh-Hant, zh-HK, zh-TW), ja, ko, ru, uk, else en.
-    // [CN] 某语言对应的库内 `.lproj`：en、zh-Hans、zh-Hant（zh-Hant、zh-HK、zh-TW）、ja、ko、ru、uk，其他为 en。
+    // [EN] The library's `.lproj` for a language: en, zh-Hans, zh-Hant (a Hant script, or TW, HK or MO without a Hans
+    //      script), ja, ko, ru, uk, else en.
+    // [CN] 某语言对应的库内 `.lproj`：en、zh-Hans、zh-Hant（Hant 书写，或没有 Hans 书写的 TW、HK、MO）、ja、ko、ru、uk，其他为 en。
     private class func cylDefaultI18nBundle(language: String?) -> Bundle? {
         let language = language ?? ""
         let folder: String
         if language.hasPrefix("en") {
             folder = "en"
         } else if language.hasPrefix("zh") {
-            folder = language.contains("Hans") ? "zh-Hans" : "zh-Hant"
+            let identifier = language.lowercased().replacingOccurrences(of: "_", with: "-")
+            let traditional = !identifier.contains("hans") &&
+                (identifier.contains("hant") || ["-tw", "-hk", "-mo"].contains(where: identifier.hasSuffix))
+            folder = traditional ? "zh-Hant" : "zh-Hans"
         } else if language.hasPrefix("ja") {
             folder = "ja"
         } else if language.hasPrefix("ko") {

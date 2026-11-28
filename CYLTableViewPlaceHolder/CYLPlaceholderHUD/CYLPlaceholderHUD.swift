@@ -67,6 +67,8 @@ open class CYLPlaceholderHUD: UIView {
     // [EN] Bumped by every show and dismiss, so a delayed show or dismiss knows whether it is still current.
     // [CN] 每次显示与关闭都会递增，延迟的显示或关闭据此判断自己是否仍然有效。
     private var generation = 0
+    // [EN] YES from the start of a dismissal until the HUD is gone or shown again. [CN] 从开始关闭到 HUD 移除或再次显示期间为 YES。
+    private var fadingOut = false
     // [EN] YES once the box is on screen (after the grace time). [CN] 方框已上屏（宽限时间之后）时为 YES。
     private var presented = false
     // [EN] YES while a show is waiting for its grace time. [CN] 显示正在等待宽限时间时为 YES。
@@ -432,7 +434,7 @@ open class CYLPlaceholderHUD: UIView {
             // [CN] 每次不确定进度的显示都计为一次活动（供 `popActivity` 抵消）；进度更新不计数。
             if !determinate || self.activityCount == 0 { self.activityCount += 1 }
             let state: CYLPlaceholderHUDState = determinate ? .progress : .loading
-            if self.contentView != nil && self.state == state && self.isVisible {
+            if self.contentView != nil && self.state == state && self.isVisible && !self.fadingOut {
                 // [EN] The same kind of HUD: update in place so the animation does not restart.
                 // [CN] 同一种 HUD：原地更新，动画不会重启。
                 self.progress = determinate ? min(max(progress, 0), 1) : 0
@@ -616,6 +618,7 @@ open class CYLPlaceholderHUD: UIView {
                          actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
         generation += 1
         let generation = self.generation
+        fadingOut = false
         self.state = state
         storedStatus = status
 
@@ -852,6 +855,7 @@ open class CYLPlaceholderHUD: UIView {
             completion?()
             return
         }
+        fadingOut = true
         let userInfo = statusUserInfo()
         NotificationCenter.default.post(name: .CYLPlaceholderHUDWillDisappear, object: self, userInfo: userInfo)
         let finish = { (_: Bool) in
@@ -875,6 +879,7 @@ open class CYLPlaceholderHUD: UIView {
 
     private func tearDown() {
         presented = false
+        fadingOut = false
         isHidden = false
         alpha = 0
         state = .hidden
