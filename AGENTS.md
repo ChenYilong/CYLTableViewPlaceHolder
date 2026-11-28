@@ -170,8 +170,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Reply greeting (tag: `reply-greeting`)
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the session's working folder.
-- Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the folder of the Git project you are working in, not of the folder the agent was started in.
+- Example: started in a parent folder `workspace`, then `cd` into the Git project `CYLTabBarController`: `Hi, macOS/CYLTabBarController:`, not `Hi, macOS/workspace:`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Codebase memory (tag: `memory`)
