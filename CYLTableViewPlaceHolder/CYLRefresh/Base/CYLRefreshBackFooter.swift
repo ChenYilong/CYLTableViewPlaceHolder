@@ -170,7 +170,14 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         // 如果正在刷新，直接返回
         if state == .refreshing { return }
         // The inset is held open while "no more data" stays visible; it is not the original inset.
-        if holdingNoMoreData { return }
+        if holdingNoMoreData {
+            // [EN] loadsAfterNoMoreData: a pull past the trigger point beyond the held footer ends the hold and arms again.
+            // [CN] loadsAfterNoMoreData：越过保持显示的刷新尾再拉过触发点时，结束保持并重新就绪。
+            guard loadsAfterNoMoreData, let scrollView = scrollView, scrollView.isDragging else { return }
+            let restingOffsetY = max(-scrollView.cylInsetT, scrollView.cylContentH - scrollView.cylH + scrollView.cylInsetB)
+            if scrollView.cylOffsetY <= restingOffsetY + cylH * triggerRate { return }
+            resetNoMoreData()
+        }
         // [EN] The second floor holds its own inset. [CN] 二楼占用了自己的 inset。
         if isSecondaryOpen || secondaryClosing {
             followOpenSecondary()

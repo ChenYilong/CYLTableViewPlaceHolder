@@ -106,7 +106,7 @@ open class CYLRefreshComponent: UIView {
     private var storedPullingPercent: CGFloat = 0
     private var storedAutomaticallyChangeAlpha = false
     private var storedAutoRefresh = false
-    private var storedTriggerRate: CGFloat = 0
+    private var storedTriggerRate: CGFloat = 1
     private var storedRefreshEnabled = false
     private var storedAutoHideRefresh = false
     private var storedDisablesContentWhileRefreshing = false
@@ -135,7 +135,6 @@ open class CYLRefreshComponent: UIView {
         state = .idle
         fastAnimationDuration = 0.25
         slowAnimationDuration = 0.4
-        storedTriggerRate = 1
         storedRefreshEnabled = true
         reportedPhase = .idle
     }
