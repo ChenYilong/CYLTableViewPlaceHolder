@@ -52,6 +52,7 @@
 | [2026-11-29 macOS 配置代码库记忆 (已完成)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) | [2026-11-29 Set up the codebase memory on macOS (DONE)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) |
 | [2026-11-29 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour and fix errors (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) |
 | [2026-11-29 读取近期文档中的 TODO 并继续修复 (TODO)](#2026-11-29-读取近期文档中的-todo-并继续修复-todo--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-todo) | [2026-11-29 Collect the TODOs of recently updated docs and fix them (TODO)](#2026-11-29-读取近期文档中的-todo-并继续修复-todo--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-todo) |
+| [2026-11-29 macOS 修复 iOS 缺陷 TODO (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) | [2026-11-29 Fix the iOS defect TODOs on macOS (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2853,3 +2854,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
 - **Requirements:** read the recently updated docs, collect their TODOs and fix them; start with those that can be fixed and verified from Windows.
 - **Acceptance:** 100 = defects 4 and 5 are confirmed in the source, fixed with tests that fail before and pass after, pushed with green Android CI, and the other TODOs are listed with the reason they stay open; 60 = defects 4 and 5 fixed and pushed with the list.
+
+## 2026-11-29 macOS 修复 iOS 缺陷 TODO (TODO) / 2026-11-29 Fix the iOS defect TODOs on macOS (TODO)
+
+- **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31), worked from a separate worktree; the uncommitted test files of the main checkout are not touched. A Windows session logged the same request ("Collect the TODOs of recently updated docs") and takes defects 4 and 5 of the entry "Learn the codebase"; it leaves the iOS defects 1, 2, 3 and 6 to a macOS session. This task takes only those four. A third session pushes dependency pins, so each push is preceded by a fetch.
+- **Prompt (verbatim):** "找到最近更细腻过得文档， 找到todo ，fix todo"
+- **Prompt (English translation, reading the second phrase as a typing error for "recently updated"):** Find the recently updated documents, find the TODOs, fix the TODOs.
+- **Requirements:** take the TODOs of the most recently updated document (this log) that a Mac can fix and no other session has claimed: defects 1 (trigger rate of the Delivery and Fly headers), 2 (`loadsAfterNoMoreData` with `followsContentWhenNoMoreData`), 3 (HUD shown again during its fade-out) and 6 (`zh` / `zh-CN` selects Traditional Chinese).
+- **Acceptance:** 100 = each of the four has a test that fails before the fix and passes after it, the core test runner passes on an iOS simulator, user-visible changes are in the CHANGELOG, pushed, and the iOS workflow of the pushed head is green; 60 = the four fixes are pushed with tests that pass.
