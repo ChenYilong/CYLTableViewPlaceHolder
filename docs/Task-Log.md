@@ -2854,6 +2854,8 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
 - **Requirements:** read the recently updated docs, collect their TODOs and fix them; start with those that can be fixed and verified from Windows.
 - **Acceptance:** 100 = defects 4 and 5 are confirmed in the source, fixed with tests that fail before and pass after, pushed with green Android CI, and the other TODOs are listed with the reason they stay open; 60 = defects 4 and 5 fixed and pushed with the list.
+- **Progress:** defects 4 and 5 are fixed in `CYLPlaceholderBridge.placeholderView` (Android; React Native uses the same bridge): the iOS values of the title and three color keys are read, and a message that is not a message name becomes the title or a second line, as iOS does; message names still work. The two new tests failed before the change (10 run, 2 failed); after it all 74 `:placeholder` unit tests pass on Windows, with CYLTabBarController `cbe9b8e3` and CollectionViewClassifyMenu `9b62c229`. Not seen on an emulator or in a Flutter app. Android CI of this push is pending.
+- **Left open, with the reason:** defects 1, 2, 3 and 6 are iOS sources (macOS). CI verification entries of 2026-11-26 to 2026-11-28 wait for the iOS runs. The Android tab bar skin on a mode switch is a CYLTabBarController defect. The Android placeholder colors with the new engine and the blank mini program Lottie page need a visual check. Seen while reading, not tested: with the native backend on, Dart's `titleColor` and `iconColor` are not among the parameters sent to the native view.
 
 ## 2026-11-29 macOS 修复 iOS 缺陷 TODO (TODO) / 2026-11-29 Fix the iOS defect TODOs on macOS (TODO)
 
