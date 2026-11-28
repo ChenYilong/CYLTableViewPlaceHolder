@@ -51,6 +51,7 @@
 | [2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) | [2026-11-29 Commit the rest of the learn-codebase folder (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) |
 | [2026-11-29 macOS 配置代码库记忆 (已完成)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) | [2026-11-29 Set up the codebase memory on macOS (DONE)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) |
 | [2026-11-29 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour and fix errors (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) |
+| [2026-11-29 读取近期文档中的 TODO 并继续修复 (TODO)](#2026-11-29-读取近期文档中的-todo-并继续修复-todo--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-todo) | [2026-11-29 Collect the TODOs of recently updated docs and fix them (TODO)](#2026-11-29-读取近期文档中的-todo-并继续修复-todo--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2845,3 +2846,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Prompt (verbatim):** "watch ci for 1hour and keep fix ci error"
 - **Requirements:** watch the CI of PR #31 for one hour; diagnose each failure from its log and fix it; keep watching after each fix.
 - **Acceptance:** 100 = watched for one hour and every check of the latest head passes; 60 = watched for one hour, each failure has a diagnosis, and the failures that can be fixed from Windows have a pushed fix.
+
+## 2026-11-29 读取近期文档中的 TODO 并继续修复 (TODO) / 2026-11-29 Collect the TODOs of recently updated docs and fix them (TODO)
+
+- **Context:** Windows session, branch `feat/android-refresh-port-followup` (PR #31), sent while the task "Watch CI for one hour" was running; that watch continues. Open entries of 2026-11-26 to 2026-11-28 are mostly waiting for CI runs, a Mac, an upstream fix or a visual check. Of the six defects of the entry "Learn the codebase", 4 and 5 (Flutter on Android) can be fixed and tested on Windows; 1, 2, 3 and 6 are in iOS sources and belong to a macOS session. A cloud session is also pushing to this branch (iOS pins), so each push is preceded by a fetch. No active session is named `Mac*` or `Win*`.
+- **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
+- **Requirements:** read the recently updated docs, collect their TODOs and fix them; start with those that can be fixed and verified from Windows.
+- **Acceptance:** 100 = defects 4 and 5 are confirmed in the source, fixed with tests that fail before and pass after, pushed with green Android CI, and the other TODOs are listed with the reason they stay open; 60 = defects 4 and 5 fixed and pushed with the list.
