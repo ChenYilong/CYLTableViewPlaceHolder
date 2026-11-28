@@ -49,7 +49,7 @@
 | [2026-11-29 提交代码阅读笔记 (已完成)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) | [2026-11-29 Commit the learn-codebase notes (DONE)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) |
 | [2026-11-29 claude-mem 记忆指南与 memory 标签 (已完成)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) | [2026-11-29 claude-mem memory guide and the memory tag (DONE)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) |
 | [2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) | [2026-11-29 Commit the rest of the learn-codebase folder (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) |
-| [2026-11-29 macOS 配置代码库记忆 (TODO)](#2026-11-29-macos-配置代码库记忆-todo--2026-11-29-set-up-the-codebase-memory-on-macos-todo) | [2026-11-29 Set up the codebase memory on macOS (TODO)](#2026-11-29-macos-配置代码库记忆-todo--2026-11-29-set-up-the-codebase-memory-on-macos-todo) |
+| [2026-11-29 macOS 配置代码库记忆 (已完成)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) | [2026-11-29 Set up the codebase memory on macOS (DONE)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) |
 
 <!-- docs-navigation:end -->
 
@@ -2829,10 +2829,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Acceptance:** 100 = `FAQ.md` cleaned and pushed, the guide's statements about it updated, no local user paths in the folder; 60 = pushed with no local user paths.
 - **Result:** `FAQ.md` added in cleaned form (removed: the local watch-root path, another task's file name, database record numbers, a log time, local setting values, parent-folder bucket name). The guide now describes this. The notes already on the branch are unchanged. The local copies in the main checkout were not modified. Nothing was built or tested.
 
-## 2026-11-29 macOS 配置代码库记忆 (TODO) / 2026-11-29 Set up the codebase memory on macOS (TODO)
+## 2026-11-29 macOS 配置代码库记忆 (已完成) / 2026-11-29 Set up the codebase memory on macOS (DONE)
 
 - **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31), fast-forwarded from `f5b36ec7` to `a01fa8bb`. Three uncommitted test files in this checkout (two runners and `CYLRefreshRiveStopTests.swift`) are not part of this task; they were backed up, kept through the pull and are not committed.
 - **Prompt (verbatim):** "GIT PULL THEN follow docs/learn-codebase/readme to finish setup, and continue to do learn-codebase" (line breaks joined).
 - **Requirements:** (1) pull; (2) follow `docs/learn-codebase/README.md` to finish the setup on this computer; (3) continue `learn-codebase`.
 - **Details:** the previous run is closed (806 files read at `1ab14227`). Outside `docs/`, only `AGENTS.md` changed from `1ab14227` to `a01fa8bb` (5 added lines, read in this session), so no source file is left to read.
 - **Acceptance:** 100 = pulled, watch root appended with the other entries kept, worker restarted, health check passes, the import of the notes is verified in the log and by a memory search, and the remaining learn-codebase scope is checked against the current head; 60 = pulled and the watch root appended.
+- **DONE (2026-11-29):** on macOS with claude-mem 17.0.2 and Bun 1.3.14, the script of the guide's section 4.1 ran first on a copy of the settings (only the watch-root key changed, the existing entry kept), then on the real file (1 entry to 2). The worker was restarted (new process ID, health check 200); the log has an import line for each of the 15 Markdown files, and a memory search with `project=CYLTableViewPlaceHolder` returns them (10 results at limit 10). `learn-codebase` was not run again: no source file outside `docs/` changed since `1ab14227` except 5 added lines in `AGENTS.md`. The notes remain unverified; no build or test was run; the six defects of the entry "Learn the codebase" are still open. This also covers the macOS case the guide's entry listed as not tested (the watch-root script and the import; not a clone on a new computer). Score 100/100.
