@@ -46,6 +46,7 @@
 | [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (TODO)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-todo) | [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (TODO)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-todo) |
 | [TODO (done in this entry): one open pull request, #31 (2026-11-28)](#todo-done-in-this-entry-one-open-pull-request-31-2026-11-28) | [TODO (done in this entry): one open pull request, #31 (2026-11-28)](#todo-done-in-this-entry-one-open-pull-request-31-2026-11-28) |
 | [2026-11-29 学习代码库 (已完成)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) | [2026-11-29 Learn the codebase (DONE)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) |
+| [2026-11-29 提交代码阅读笔记 (TODO)](#2026-11-29-提交代码阅读笔记-todo--2026-11-29-commit-the-learn-codebase-notes-todo) | [2026-11-29 Commit the learn-codebase notes (TODO)](#2026-11-29-提交代码阅读笔记-todo--2026-11-29-commit-the-learn-codebase-notes-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2799,3 +2800,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   5. Flutter on Android: a free-text `CYLPlaceholderItemMessage` is rejected because Android accepts only message names.
   6. `NSBundle+CYLRefresh.swift`: the language `zh` or `zh-CN` selects Traditional Chinese.
 - **Other findings:** the agents reported more, not checked again; they are in their notes (kept on the Windows machine, outside the repository).
+
+## 2026-11-29 提交代码阅读笔记 (TODO) / 2026-11-29 Commit the learn-codebase notes (TODO)
+
+- **Context:** Windows session, branch `feat/android-refresh-port-followup` (PR #31). The notes of the task "Learn the codebase" are now on the owner's machine in `docs/learn-codebase/` (moved there on the owner's request, uncommitted). The repository is public. Work is committed from a separate worktree, so the uncommitted files in the main checkout are not touched. No active session is named `Mac*` or `Win*`.
+- **Prompt (verbatim):** first "交付物 放到仓库 docs/learn-codebase/ 下 ... 按照文档，建议，将交付物移动到 docs/learn-codebase/ ，并更新让 claude-mem 主动收录我们本次在本git仓库内新建的文件夹 project 对应本项目的名字" (the machine-local paths are left out because the repository is public); then, after the question whether to commit, "提交".
+- **Requirements:** commit the notes; before that, remove local paths and the user name, check the two secret-pattern hits and mark the unchecked conclusions; leave `FAQ.md` (machine setup of claude-mem) out.
+- **Acceptance:** 100 = the 13 note files and a bilingual README pushed, with no local user paths, each marked as unverified; 60 = pushed with no local user paths.
