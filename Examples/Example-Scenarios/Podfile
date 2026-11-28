@@ -23,8 +23,9 @@ target 'ExampleScenarios' do
   pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '4276a6dab5a428ccc3a5f3f347eab991881fb97c'
   # The tag list of the sectioned index screens (docs/instructions/examples.md, "Sectioned lists in demos use the tag
   # list"): examples only, never the core library. By commit, as CYLTabBarController: the tip of CollectionViewClassifyMenu's
-  # feat/tag-long-press-action, the first commit with the iOS long-press callout and titleMaxLines (360ce0bf has Harmony only).
-  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => '00b40e8dd222aeffab3002883175431c05e5dd1a'
+  # feat/harmony (b05de049): its CYLTagButton uses the badge of CYLAnimatedItemView instead of declaring its own badgeValue; the
+  # earlier pin (00b40e8d) declared one, and the CollectionViewClassifyMenu pod failed to compile in Demo Example-Scenarios.
+  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'b05de049626d404e9ede8946d63eb38ca604556c'
 end
 
 post_install do |installer|
