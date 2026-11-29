@@ -1211,8 +1211,8 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderView` `imageView` | The icon: the inherited `iconView`. | `CYLPlaceholderView.imageView` |
 | `CYLPlaceholderView` `textLabel` | The text: the inherited `titleView`; set it through `title`. | `CYLPlaceholderView.textLabel` |
 | `CYLPlaceholderView` `placeholderBadgeValue` | The badge's value: null for none, "" for a dot, else the text. | `CYLPlaceholderView.placeholderBadgeValue` |
-| `CYLPlaceholderView` `badgeLabel` | The badge's label. | `CYLPlaceholderView.badgeLabel` |
-| `CYLPlaceholderView` `badgeCenterOffset` | The badge's offset from the icon's top right corner, in dp, x and y. | `CYLPlaceholderView.badgeCenterOffset` |
+| `CYLPlaceholderView` `badgeLabel` | The badge's view: CYLBadge's view on the icon, or null without a badge. | `CYLPlaceholderView.badgeLabel` |
+| `CYLPlaceholderView` `badgeCenterOffset` | Moves the badge's center from CYLBadge's place at the icon's top right corner, in dp, x and y. | `CYLPlaceholderView.badgeCenterOffset` |
 | `CYLPlaceholderView` `-showBadgeWithStyle:value:` | Shows a badge of [style] with [value]. | `CYLPlaceholderView.showBadgeWithStyle(style, value)` |
 | `CYLPlaceholderView` `selected` | Whether the placeholder is selected; it also selects the view, which shows `selectedImage`. | `CYLPlaceholderView.selectedState` — named selectedState: View already has isSelected |
 | `CYLPlaceholderView` `selectionIndicatorImage` | The image drawn behind a selected placeholder. | `CYLPlaceholderView.selectionIndicatorImage` |
