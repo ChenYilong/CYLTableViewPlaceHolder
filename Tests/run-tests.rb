@@ -28,7 +28,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
   # The tests are Swift since 2026-11-20 (docs/Swift-Migration.md, step 13), compiled into the library's module, so they
   # reach internal members without @testable; the one Objective-C file is the smoke test of the Objective-C API
   # (Tests/CYLObjectiveCAPISmokeTests.m). The animation and accessibility tests have their own runners.
-  other_runners = %w[CYLPlaceholderLottiePlaybackTests CYLPlaceholderBackendPlaybackTests CYLPlaceholderAnimationRegistryTests
+  other_runners = %w[CYLPlaceholderLottiePlaybackTests CYLPlaceholderBackendPlaybackTests CYLPlaceholderAnimationRegistryTests CYLRefreshRiveStopTests
                      CYLPlaceholderAccessibilityUITests]
   tests = Dir.glob(File.join(root, 'Tests/*.{swift,m}')).reject do |path|
     File.basename(path).start_with?('._') || other_runners.include?(File.basename(path, '.*'))

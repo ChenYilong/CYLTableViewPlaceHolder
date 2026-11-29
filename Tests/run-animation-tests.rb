@@ -16,7 +16,7 @@ Dir.mktmpdir('cyl-placeholder-animation-tests-') do |dir|
   # The tests are Swift (docs/Swift-Migration.md, step 13) and import the pods' modules, so they build with static and
   # dynamic frameworks alike. The PAG view is read by class name and key-value coding: the PAGEnterprise umbrella header
   # of libpag-enterprise 4.4.x-4.5.98 imports a missing header, so libpag cannot be imported as a module there.
-  %w[CYLPlaceholderLottiePlaybackTests.swift CYLPlaceholderBackendPlaybackTests.swift CYLPlaceholderAnimationRegistryTests.swift].each do |filename|
+  %w[CYLPlaceholderLottiePlaybackTests.swift CYLPlaceholderBackendPlaybackTests.swift CYLPlaceholderAnimationRegistryTests.swift CYLRefreshRiveStopTests.swift].each do |filename|
     target.source_build_phase.add_file_reference(project.main_group.new_file(File.join(root, 'Tests', filename)))
   end
   target.build_configurations.each { |config| config.build_settings['SWIFT_VERSION'] = '5.0' }
@@ -83,10 +83,14 @@ Dir.mktmpdir('cyl-placeholder-animation-tests-') do |dir|
       ok
     end
     abort 'pod install failed' unless pod_ok
-    destination = ENV.fetch('DESTINATION', 'platform=iOS Simulator,name=iPhone 15,OS=17.5')
-    success = system('xcodebuild', 'test', '-workspace', 'AnimationTests.xcworkspace',
+    # As in run-tests.rb: CYL_TEST_ACTION=build-for-testing only builds (a compile check, generic simulator destination);
+    # CYL_ONLY_TESTING=AnimationTests/<class or test> runs a part (xcodebuild -only-testing).
+    action = ENV.fetch('CYL_TEST_ACTION', 'test')
+    destination = ENV.fetch('DESTINATION', action == 'test' ? 'platform=iOS Simulator,name=iPhone 15,OS=17.5' : 'generic/platform=iOS Simulator')
+    only = ENV['CYL_ONLY_TESTING'].to_s.empty? ? [] : ["-only-testing:#{ENV['CYL_ONLY_TESTING']}"]
+    success = system('xcodebuild', action, '-workspace', 'AnimationTests.xcworkspace',
       '-scheme', 'AnimationTests', '-destination', destination,
-      '-derivedDataPath', File.join(dir, 'DerivedData'), 'CODE_SIGNING_ALLOWED=NO')
+      '-derivedDataPath', File.join(dir, 'DerivedData'), *only, 'CODE_SIGNING_ALLOWED=NO')
     exit(success ? 0 : 1)
   end
 end
