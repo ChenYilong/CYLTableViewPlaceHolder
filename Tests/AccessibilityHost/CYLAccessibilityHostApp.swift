@@ -8,6 +8,9 @@
 //
 
 import UIKit
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 
 private final class CYLAccessibilityHostViewController: UIViewController {
     private var element: CYLPlaceholderView!
@@ -32,7 +35,7 @@ private final class CYLAccessibilityHostViewController: UIViewController {
         }
         element.accessibilityValue = "Synced"
         element.placeholderBadgeValue = "3"
-        element.badgeLabel.accessibilityIdentifier = "elementBadge"
+        element.badgeAnchorView.cyl_badge?.accessibilityIdentifier = "elementBadge"
 
         // 2. A plain placeholder inside an accessible container: the badge is read on its own.
         let group = UIView()
@@ -44,7 +47,7 @@ private final class CYLAccessibilityHostViewController: UIViewController {
         grouped.textLabel.font = UIFont.preferredFont(forTextStyle: .body)
         grouped.textLabel.accessibilityIdentifier = "groupTitle"
         _ = grouped.showBadge(with: .text, value: "New")
-        grouped.badgeLabel.accessibilityIdentifier = "groupBadge"
+        grouped.badgeAnchorView.cyl_badge?.accessibilityIdentifier = "groupBadge"
         grouped.frame = CGRect(x: 0, y: 0, width: 320, height: 220)
         grouped.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         group.addSubview(grouped)

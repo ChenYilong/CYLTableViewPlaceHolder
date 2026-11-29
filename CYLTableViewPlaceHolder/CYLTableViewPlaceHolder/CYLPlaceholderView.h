@@ -484,10 +484,10 @@ typedef NS_ENUM(NSInteger, CYLPlaceholderBadgeStyle) {
 @property (nonatomic) BOOL animatesChanges UI_APPEARANCE_SELECTOR;
 /*!
  * [EN] The one instance every CYLPlaceholderView reads when it shows or lays out a badge, created on first use with the
- *      defaults listed on each property. Change its properties to restyle badges app-wide; a value the caller set
- *      directly on a view's `badgeLabel` is kept.
+ *      defaults listed on each property. Change its properties to restyle badges app-wide; they are applied through CYLBadge
+ *      when `placeholderBadgeValue` or `showBadgeWithStyle:value:` sets a badge.
  * [CN] 所有 CYLPlaceholderView 显示或布局角标时读取的唯一实例，首次使用时以各属性注释中的默认值创建。修改其属性即可统一
- *      调整全应用的角标样式；调用方直接在某个视图的 `badgeLabel` 上设置的值会被保留。
+ *      调整全应用的角标样式；在通过 `placeholderBadgeValue` 或 `showBadgeWithStyle:value:` 设置角标时经由 CYLBadge 应用。
  */
 + (instancetype)sharedAppearance;
 @end

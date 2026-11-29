@@ -16,6 +16,9 @@ import CYLAnimatedItem
 #elseif canImport(CYLTabBarController)
 import CYLTabBarController
 #endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 
 /**
  * [EN] A local file for an animator: the base class makes no animation view for a missing or empty local file.
@@ -294,6 +297,21 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertNotNil(result.error)
     }
 
+    // [EN] CYLBadge's badge view on the item's anchor. [CN] 条目锚点上的 CYLBadge 角标视图。
+    private func badgeView(_ placeholder: CYLPlaceholderView) -> UIView & CYLBadgeTextDisplaying {
+        guard let badge = placeholder.badgeAnchorView.cyl_badge else {
+            XCTFail("no CYLBadge view")
+            return UILabel()
+        }
+        return badge
+    }
+
+    // [EN] The badge's center in the placeholder's coordinates. [CN] 角标中心在占位图坐标系中的位置。
+    private func badgeCenter(_ placeholder: CYLPlaceholderView) -> CGPoint {
+        let badge = badgeView(placeholder)
+        return placeholder.convert(badge.center, from: badge.superview)
+    }
+
     func testBadgeDotTextLayoutAndAccessibility() {
         let image = CYLPlaceholderView.image(for: .empty)
         let placeholder = CYLPlaceholderView(image: image, text: "Empty")
@@ -303,19 +321,20 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         placeholder.placeholderBadgeValue = ""
         placeholder.layoutIfNeeded()
         placeholder.imageView.superview?.layoutIfNeeded()
-        XCTAssertFalse(placeholder.badgeLabel.isHidden)
-        XCTAssertEqual(placeholder.badgeLabel.bounds.size.width, 8, accuracy: 0.01)
-        XCTAssertEqual(placeholder.badgeLabel.center.x, placeholder.imageView.frame.maxX + 5, accuracy: 0.01)
-        XCTAssertEqual(placeholder.badgeLabel.center.y, placeholder.imageView.frame.minY + 5, accuracy: 0.01)
+        XCTAssertTrue(placeholder.isShowingBadge)
+        XCTAssertEqual(badgeView(placeholder).bounds.size.width, 8, accuracy: 0.01)
+        XCTAssertEqual(badgeCenter(placeholder).x, placeholder.imageView.frame.maxX + 5, accuracy: 0.01)
+        XCTAssertEqual(badgeCenter(placeholder).y, placeholder.imageView.frame.minY + 5, accuracy: 0.01)
         XCTAssertGreaterThan(placeholder.accessibilityValue?.count ?? 0, 0)
-        XCTAssertEqual(placeholder.badgeLabel.accessibilityLabel, placeholder.accessibilityValue)
-        XCTAssertTrue(placeholder.badgeLabel.isAccessibilityElement)
+        // CYLBadge words its own label; the placeholder's value appends it to the existing value.
+        XCTAssertEqual(placeholder.accessibilityValue, "Existing, \(badgeView(placeholder).accessibilityLabel ?? "")")
+        XCTAssertTrue(badgeView(placeholder).isAccessibilityElement)
         placeholder.placeholderBadgeValue = "123"
         placeholder.imageView.superview?.layoutIfNeeded()
-        XCTAssertGreaterThan(placeholder.badgeLabel.bounds.size.width, 8)
-        XCTAssertEqual(placeholder.accessibilityValue, "123")
+        XCTAssertGreaterThan(badgeView(placeholder).bounds.size.width, 8)
+        XCTAssertEqual(placeholder.accessibilityValue, "Existing, 123 new messages")
         placeholder.placeholderBadgeValue = nil
-        XCTAssertTrue(placeholder.badgeLabel.isHidden)
+        XCTAssertFalse(placeholder.isShowingBadge)
         XCTAssertEqual(placeholder.accessibilityValue, "Existing")
         placeholder.placeholderBadgeValue = "New"
         placeholder.accessibilityValue = "Custom"
@@ -1216,14 +1235,14 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         shared.font = UIFont.boldSystemFont(ofSize: 15)
         let placeholder = CYLPlaceholderView(image: nil, text: "Inbox")
         placeholder.placeholderBadgeValue = "3"
-        XCTAssertEqual(placeholder.badgeLabel.textColor, UIColor.red)
-        XCTAssertEqual(placeholder.badgeLabel.font.pointSize, 15, accuracy: 0.01)
-        placeholder.badgeLabel.textColor = .green // customized directly
+        XCTAssertEqual(badgeView(placeholder).textColor, UIColor.red)
+        XCTAssertEqual(badgeView(placeholder).font.pointSize, 15, accuracy: 0.01)
+        badgeView(placeholder).textColor = .green // replaced by the next value: CYLBadge reapplies the attributes
         shared.textColor = .blue
         shared.font = UIFont.boldSystemFont(ofSize: 11)
         placeholder.placeholderBadgeValue = "4"
-        XCTAssertEqual(placeholder.badgeLabel.textColor, UIColor.green)
-        XCTAssertEqual(placeholder.badgeLabel.font.pointSize, 11, accuracy: 0.01)
+        XCTAssertEqual(badgeView(placeholder).textColor, UIColor.blue)
+        XCTAssertEqual(badgeView(placeholder).font.pointSize, 11, accuracy: 0.01)
         shared.textColor = savedText
         shared.font = savedFont
 
@@ -1232,8 +1251,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertTrue(element.isAccessibilityElement)
         element.accessibilityValue = "Synced"
         element.placeholderBadgeValue = "2"
-        XCTAssertEqual(element.accessibilityValue, "Synced, 2")
-        XCTAssertFalse(element.badgeLabel.isAccessibilityElement)
+        XCTAssertEqual(element.accessibilityValue, "Synced, 2 new messages")
+        XCTAssertFalse(badgeView(element).isAccessibilityElement)
         element.placeholderBadgeValue = nil
         XCTAssertEqual(element.accessibilityValue, "Synced")
 
@@ -1242,11 +1261,11 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         window.addSubview(element)
         element.placeholderBadgeValue = "5"
         element.placeholderBadgeValue = "6"
-        XCTAssertEqual(element.badgeLabel.text, "6")
-        XCTAssertFalse(element.badgeLabel.isHidden)
+        XCTAssertEqual(badgeView(element).text, "6")
+        XCTAssertTrue(element.isShowingBadge)
         element.placeholderBadgeValue = nil
-        XCTAssertTrue(element.badgeLabel.isHidden)
-        XCTAssertTrue(element.badgeLabel.transform.isIdentity)
+        XCTAssertFalse(element.isShowingBadge)
+        XCTAssertTrue(badgeView(element).transform.isIdentity)
     }
 
     func testRenderedItemShowsSelectedImageAndIndicator() throws {
@@ -1309,13 +1328,13 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         _ = placeholder.showBadge(with: .text, value: "New")
         placeholder.layoutIfNeeded()
         placeholder.imageView.superview?.layoutIfNeeded()
-        let smallBadge = placeholder.badgeLabel.font.pointSize, smallTitle = placeholder.textLabel.font.pointSize
+        let smallBadge = badgeView(placeholder).font.pointSize, smallTitle = placeholder.textLabel.font.pointSize
         parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge),
                                           forChild: child)
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
         placeholder.layoutIfNeeded()
         placeholder.imageView.superview?.layoutIfNeeded()
-        let badge = placeholder.badgeLabel
+        let badge = badgeView(placeholder)
         let needed = (badge.text ?? "").size(withAttributes: [.font: badge.font as Any])
         NSLog("CYLDynamicType badge %.1f->%.1f title %.1f->%.1f badgeBounds %@ needed %@ titleFrame %@",
               Double(smallBadge), Double(badge.font.pointSize), Double(smallTitle), Double(placeholder.textLabel.font.pointSize),
