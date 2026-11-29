@@ -5,6 +5,8 @@ import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.cyl.animateditem.CYLAnimatedItemAxis
 import com.cyl.animateditem.CYLAnimatedItemView
+import com.cyl.tabbar.cylBadge
+import com.cyl.tabbar.cylBadgeCenterOffset
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,13 +42,50 @@ class CYLPlaceholderViewTest {
     fun aBadgeShowsDotsNumbersAndTexts() {
         val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
         view.placeholderBadgeValue = "3"
-        assertEquals(View.VISIBLE, view.badgeLabel.visibility)
-        assertEquals("3", view.badgeLabel.text.toString())
+        assertEquals(View.VISIBLE, view.badgeLabel!!.visibility)
+        assertEquals("3", view.badgeLabel!!.text)
+        assertSame("CYLBadge's own view", view.imageView.cylBadge, view.badgeLabel)
         assertEquals("Inbox, 3", view.contentDescription)
         view.placeholderBadgeValue = ""
-        assertEquals("", view.badgeLabel.text.toString())
+        assertTrue(view.badgeLabel!!.isDot)
         view.placeholderBadgeValue = null
-        assertEquals(View.GONE, view.badgeLabel.visibility)
+        assertNull(view.badgeLabel)
+        assertEquals("Inbox", view.contentDescription)
+    }
+
+    /** CYLBadge's number rules: capped at 99, and no badge for 0. */
+    @Test
+    fun badgeNumbersFollowCYLBadge() {
+        val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
+        view.placeholderBadgeValue = "100"
+        assertEquals("99+", view.badgeLabel!!.text)
+        assertEquals("Inbox, 99+", view.contentDescription)
+        view.placeholderBadgeValue = "0"
+        assertNull(view.badgeLabel)
+        assertEquals("Inbox", view.contentDescription)
+    }
+
+    /** The shared appearance and badgeCenterOffset reach CYLBadge. */
+    @Test
+    fun theBadgeAppearanceAndOffsetReachCYLBadge() {
+        val appearance = CYLPlaceholderBadgeAppearance.sharedAppearance
+        val color = appearance.backgroundColor
+        try {
+            appearance.backgroundColor = android.graphics.Color.BLUE
+            val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
+            view.badgeCenterOffset = floatArrayOf(3f, 4f)
+            view.placeholderBadgeValue = "new"
+            val badge = view.badgeLabel!!
+            assertEquals(android.graphics.Color.BLUE, badge.badgeBackgroundColor)
+            assertEquals(appearance.textColor, badge.badgeTextColor)
+            assertEquals(appearance.font, badge.badgeFont.size, 0f)
+            assertNull("a capsule", badge.badgeCornerRadius)
+            assertEquals(com.cyl.animateditem.CYLOffset(3f, 4f), view.imageView.cylBadgeCenterOffset)
+            view.badgeCenterOffset = floatArrayOf(1f, 2f)
+            assertEquals(com.cyl.animateditem.CYLOffset(1f, 2f), view.imageView.cylBadgeCenterOffset)
+        } finally {
+            appearance.backgroundColor = color
+        }
     }
 
     @Test
@@ -222,12 +261,12 @@ class CYLPlaceholderViewTest {
         try {
             appearance.animatesChanges = true
             view.placeholderBadgeValue = "7"
-            assertEquals("starts small", 0.6f, view.badgeLabel.scaleX, 0.001f)
+            assertEquals("starts small", 0.6f, view.badgeLabel!!.scaleX, 0.001f)
             org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
-            assertEquals("ends at its size", 1f, view.badgeLabel.scaleX, 0.001f)
+            assertEquals("ends at its size", 1f, view.badgeLabel!!.scaleX, 0.001f)
             appearance.animatesChanges = false
             view.placeholderBadgeValue = "8"
-            assertEquals("no pop when off", 1f, view.badgeLabel.scaleX, 0.001f)
+            assertEquals("no pop when off", 1f, view.badgeLabel!!.scaleX, 0.001f)
         } finally {
             appearance.animatesChanges = wasAnimating
         }
