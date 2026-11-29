@@ -2972,6 +2972,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **待确认 / Open question for the owner:** the badge API of `CYLPlaceholderView` is published. Remove it (breaking), or keep it deprecated and forward it to CYLBadge?
 - **验收 / Acceptance:** 100 = the pin is updated, every badge on every platform is drawn by CYLBadge, tests and CI pass, screenshots are in `docs/`, and gaps are listed; 60 = the iOS pin and iOS badges are done with passing local tests.
 - **顺序 / Order:** after the PR #31 CI task. Not started.
+- **直接指令 / Direct prompts in this session (verbatim, about 07:43Z):** "zrepin badge" (read as a typo), "repin badge", then "确认：在 feat/harmonyos-parity 分支上 repin CYLTabBarController 到 e7bb672ede94742794ad52b208f812d6befbbb7f，角标只能用 CYLBadge 的新 API 实现。"
+- **English (last prompt):** "Confirmed: on the feat/harmonyos-parity branch, repin CYLTabBarController to e7bb672e…; badges may only be implemented with CYLBadge's new API."
+- **进度 / Progress (07:46Z, waiting for the owner):** this repository has no `feat/harmonyos-parity` branch, locally or on origin. No code changed. `e7bb672e` is still the tip of `feat/harmony-animated-item-engines` (`git ls-remote`); it was not compared with every other branch (`scripts/resolve-cyltabbarcontroller-commit.sh`, the repository's pin rule). Pin lines with `9dba2f93`: `Cartfile`, the 4 example Podfiles with a pin and the 2 Flutter `pubspec.yaml` files. Question: which branch or repository is meant?
 
 ## 2026-11-29 修复 CI 错误 (TODO) / 2026-11-29 Fix the CI errors (TODO)
 
