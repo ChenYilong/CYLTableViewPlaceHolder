@@ -57,6 +57,7 @@
 | [2026-11-29 代理文件读取范围限制在本仓库 (已完成)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) | [2026-11-29 Limit agent file reading to this repository (DONE)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) |
 | [2026-11-29 用 hook 强制读取范围 (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) | [2026-11-29 Enforce the reading scope with a hook (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) |
 | [2026-11-29 第二次监看 CI 一小时并修复错误 (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour again and fix errors (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) |
+| [2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 macOS: watch CI for one hour and fix errors (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2912,3 +2913,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **要求 / Requirements:** watch the PR #31 CI runs for one hour and fix the errors that appear.
 - **背景 / Context:** the first watch (entry above) scored below 60/100: the Accessibility job failure was open and the iOS runs of newer commits were queued. At 01:17 UTC on head `dee4c894`, the Android runs that finished passed; most iOS runs were still queued.
 - **验收 / Acceptance:** 100 = every CI job on the final head passes; 60 = every failure seen in the window has a proven cause and the ones in this repository's code or CI files are fixed and pushed.
+
+## 2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO) / 2026-11-29 macOS: watch CI for one hour and fix errors (TODO)
+
+- **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31), head `dee4c894` when started (2026-11-29T01:18Z). It follows the Windows session's watch of the same name, which left the Accessibility failure open. The retest of the file-scope hooks ("Retest 2") was stopped by the owner for this task. Worked from a separate worktree; the uncommitted test files of the main checkout are not touched.
+- **Prompt (verbatim):** "fix ci error", then "watch ci for one hour and fix it"
+- **Requirements:** watch the CI of PR #31 for one hour (to about 02:20Z); diagnose each failure from its log and fix it; keep watching after each fix.
+- **Acceptance:** 100 = watched for one hour and every check of the latest head passes; 60 = watched for one hour, each failure has a diagnosis from its log, and each failure that can be fixed has a pushed fix.
+- **At the start:** newest iOS run with results (`75f52d70`, run 46192421151): Accessibility and Demo `.` failed. "iOS 15 runtime" failed on `75f52d70`, `44175d59`, `2d71b0b2` (`testThePageShowsTheRedBarAndTheOfflineTextWins`) and `f4dc6f59` (`testRefreshBegunInViewDidLoadStartsInPlaceDuringThePush`). macOS jobs start about three hours after a push.
