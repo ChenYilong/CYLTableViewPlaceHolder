@@ -59,6 +59,7 @@
 | [2026-11-29 第二次监看 CI 一小时并修复错误 (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour again and fix errors (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) |
 | [2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 macOS: watch CI for one hour and fix errors (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) |
 | [2026-11-29 读取 CI 诊断结果并继续修复 (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) | [2026-11-29 Read the CI diagnostics and keep fixing (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) |
+| [2026-11-29 macOS 验证 CI 修复并处理交接项 (TODO)](#2026-11-29-macos-验证-ci-修复并处理交接项-todo--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-todo) | [2026-11-29 macOS: verify the CI fix and take the handed-over items (TODO)](#2026-11-29-macos-验证-ci-修复并处理交接项-todo--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2946,3 +2947,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **交给 macOS 会话 / For the macOS session (the owner decided on 2026-11-29 that these iOS changes go to a Mac session):**
   1. **Demo `Examples/Example-objc-02` on `8cc892fb` (job 141183394812):** `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` failed at line 56, "the rotation and the drag happen during the refresh". Diagnosis from the log: "Tap Refresh" ran from t=31.61 s (event at 35.19 s) and the check at t=59.45 s, about 24 s later, but the simulated load `CYLSectionsDuration` (`Sources/CYLSectionsViewController.swift`) is 20 s, so the refresh had ended; the drag alone took from 40.71 s to 59.02 s. Proposed: `CYLSectionsDuration` 20 → 40 s, and both `Header completed 1` waits in `CYLSectionsUITests.swift` (lines 28 and 58) 30 → 45 s.
   2. **`testRefreshBegunInViewDidLoadStartsInPlaceDuringThePush`** (`Tests/CYLRefreshIssueBatch6Tests.swift`): see the diagnosis in the macOS watch entry above. Proposed: keep sampling while the time is under 0.6 s, or while the header is not yet `refreshing` and the time is under 5 s; keep every assertion.
+
+## 2026-11-29 macOS 验证 CI 修复并处理交接项 (TODO) / 2026-11-29 macOS: verify the CI fix and take the handed-over items (TODO)
+
+- **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31), head `fd50b338`. `fe280e5a` is not yet checked by a build; its macOS jobs are queued. The Windows session's entry "Read the CI diagnostics and keep fixing" hands two iOS test items to a macOS session.
+- **Prompt (verbatim):** "continue"
+- **Requirements:** (1) build and run the fix of `fe280e5a` locally (main demo launch with its localization check, accessibility tests), build files in the session scratchpad; (2) `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` (Example-objc-02); (3) `testRefreshBegunInViewDidLoadStartsInPlaceDuringThePush`; (4) check CI.
+- **Acceptance:** 100 = the three items pass locally with every assertion kept, and every CI job of the final head passes; 60 = the three items pass locally and are pushed.
