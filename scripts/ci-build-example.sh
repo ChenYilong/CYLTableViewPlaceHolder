@@ -111,7 +111,12 @@ run_localization_check() {
   output=$(xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE_ID" \
     -localizationCheck -exitAfterLocalizationCheck 2>&1) || true
   echo "$output" | grep "CYL_LOCALIZATION_CHECK" -A 40 | tee "$ROOT/build/$SCHEME-localization.log"
-  grep -q "CYL_LOCALIZATION_CHECK PASS" "$ROOT/build/$SCHEME-localization.log"
+  if ! grep -q "CYL_LOCALIZATION_CHECK PASS" "$ROOT/build/$SCHEME-localization.log"; then
+    # An app that stops at launch prints no result line: keep what it did print (dyld's "Library not loaded", for one).
+    echo "Localization check: no PASS line; the app's console output (last 60 lines):" >&2
+    echo "$output" | tail -n 60 | tee -a "$ROOT/build/$SCHEME-localization.log" >&2
+    return 1
+  fi
 }
 
 build_status=0

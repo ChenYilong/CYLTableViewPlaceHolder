@@ -102,5 +102,15 @@ for scheme in "${lower[@]+"${lower[@]}"}"; do
   done
   xcodebuild -create-xcframework "${args[@]}" -allow-internal-distribution -output "Carthage/Build/$scheme.xcframework"
 done
+# Diagnostic: what each simulator binary loads at run time, and which Swift package products were built as frameworks.
+# Apps that embed only the xcframeworks above stop at launch when one of these needs another dynamic framework.
+for binary in Carthage/Build/*.xcframework/*simulator*/*.framework; do
+  [[ -d "$binary" ]] || continue
+  echo "otool -L $binary"
+  otool -L "$binary/$(basename "$binary" .framework)" | grep -E '@rpath|@loader_path|@executable_path' || true
+done
+echo "Package product frameworks of the archive builds:"
+find "$WORK" -type d -name '*.framework' \( -path '*PackageFrameworks*' -o -name '*PackageProduct*' -o -name 'CYLDealloc*' \) 2>/dev/null |
+  sed "s|^$WORK/||" || true
 touch "$STAMP"
 echo "$OUTPUT ($SHA, $SLICES)"
