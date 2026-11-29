@@ -35,6 +35,9 @@ import CYLAnimatedItem
 #elseif canImport(CYLTabBarController)
 import CYLTabBarController
 #endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 
 // MARK: - Helpers
 
@@ -576,20 +579,23 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     @objc open var textLabel: UILabel { titleLabel }
 
     /**
-     * Badge appearance can be customized directly. VoiceOver can read it separately
-     * when the placeholder is not itself an accessibility element.
+     * [EN] Deprecated: use `badgeValue` and `badgeAttributes` (CYLBadge). nil hides the badge, an empty string shows a dot.
+     *      Setting it styles the badge with `CYLPlaceholderBadgeAppearance` and keeps a number as written (CYLBadge hides "0").
+     * [CN] 已弃用：请使用 `badgeValue` 与 `badgeAttributes`（CYLBadge）。nil 隐藏角标，空字符串显示红点。通过它设置时按
+     *      `CYLPlaceholderBadgeAppearance` 设置样式，数字按原样显示（"0" 会被 CYLBadge 隐藏）。
      */
-    @objc public let badgeLabel = UILabel()
+    @available(*, deprecated, message: "Use badgeValue and badgeAttributes (CYLBadge)")
+    @objc open dynamic var placeholderBadgeValue: String? {
+        get { badgeValue }
+        set { setPlaceholderBadge(newValue) }
+    }
 
     /**
-     * A nil value hides the badge; an empty string displays a dot. Named `placeholderBadgeValue` because
-     * `CYLAnimatedItemView` has a `badgeValue` of its own (the item badge, drawn by CYLBadge on `badgeAnchorView`), which is
-     * not `open` and cannot be overridden; this one draws `badgeLabel`.
+     * [EN] Deprecated: use `badgeAnchorView.cyl_badge`. CYLBadge's badge view, nil until a badge has been set.
+     * [CN] 已弃用：请使用 `badgeAnchorView.cyl_badge`。CYLBadge 的角标视图；设置过角标之前为 nil。
      */
-    @objc open dynamic var placeholderBadgeValue: String? {
-        get { storedBadgeValue }
-        set { setBadgeValue(newValue) }
-    }
+    @available(*, deprecated, message: "Use badgeAnchorView.cyl_badge (CYLBadge)")
+    @objc open var badgeLabel: (UIView & CYLBadgeTextDisplaying)? { badgeAnchorView.cyl_badge }
 
     /**
      * Offset from the top-right of the image (or title when there is no image).
@@ -602,6 +608,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
                 return
             }
             storedBadgeCenterOffset = newValue
+            if badgeValue != nil { badgeAttributes = placeholderBadgeAttributes(animated: false) }
             setNeedsLayout()
         }
     }
@@ -862,7 +869,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
 
     // MARK: Private state
 
-    private var storedBadgeValue: String?
     private var storedBadgeCenterOffset = CGPoint.zero
     private var storedDefaultTitlePositionAdjustment = UIOffset.zero
     private var storedPreferredMaxLayoutWidth: CGFloat = 0
@@ -871,10 +877,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private var storedTapHighlighted = false
     private var storedAnimationRepeatCount = 1
 
-    // [EN] Holds the badge label one level below the control, as the old inner item view did: a direct subview of the
-    //      accessibility element was still exposed to UI automation beside it. Same frame as the view, no touches.
-    // [CN] 让角标标签位于控件下一层，与原来的内部条目视图相同：作为无障碍元素的直接子视图时，它仍会与元素并列暴露给 UI 自动化。与视图同大小，不响应触摸。
-    private var badgeContainerView: UIView?
     // [EN] Layout values from the item attributes (adapted from CYLFlatDesignTabBarButton). [CN] 来自 item 属性的布局值。
     private var itemTitleOffset = UIOffset.zero
     private var itemImageOffset = UIOffset.zero
@@ -930,8 +932,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private var normalImageHidden = false
     private var normalTitleHidden = false
     private var normalHasSelectedTrait = false
-    private var accessibilityValueBeforeBadge: String?
-    private var appliedBadgeAccessibilityValue: String?
     // [EN] Read by the tests through KVC. [CN] 测试通过 KVC 读取。
     @objc private(set) var selectionIndicatorView: UIImageView?
     // Appearance layers (see applyAppearance()), keyed by titleColor / iconColor / backgroundColor / titleFont.
@@ -940,10 +940,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private var appearanceExplicitValues = [String: Any]()
     private var appearanceAppliedValues: [String: Any]?
     private var appearanceNormalValues = [String: Any]()
-    // The shared badge appearance values last applied; a label value that differs was set by the caller and is kept.
-    private var appliedBadgeFont: UIFont?
-    private var appliedBadgeTextColor: UIColor?
-    private var appliedBadgeBackgroundColor: UIColor?
 
     // MARK: Life cycle
 
@@ -1322,19 +1318,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             appearanceNormalValues[key] = value
         }
         appearanceAppliedValues = applied
-        // A plain label: badge changes lay the item out explicitly, so the label must not invalidate layout itself.
-        badgeLabel.textAlignment = .center
-        let badgeAppearance = CYLPlaceholderBadgeAppearance.shared()
-        badgeLabel.font = badgeAppearance.font
-        badgeLabel.adjustsFontForContentSizeCategory = true
-        badgeLabel.textColor = badgeAppearance.textColor
-        badgeLabel.backgroundColor = badgeAppearance.backgroundColor
-        appliedBadgeFont = badgeLabel.font
-        appliedBadgeTextColor = badgeLabel.textColor
-        appliedBadgeBackgroundColor = badgeLabel.backgroundColor
-        badgeLabel.clipsToBounds = true
-        badgeLabel.isHidden = true
-        badgeLabel.isAccessibilityElement = true
         itemAttributes = [:]
         // Observe dynamic type changes
         NotificationCenter.default.addObserver(self, selector: #selector(contentSizeCategoryChanged(_:)),
@@ -1515,89 +1498,21 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
 
     // MARK: Badge
 
-    // Applies `CYLPlaceholderBadgeAppearance` like CYLTabBarController's `_updateBadgeAppearance`: a value still equal to
-    // the one applied before follows the shared appearance; one the caller changed on `badgeLabel` is left alone.
-    private func applyBadgeAppearance() {
-        let appearance = CYLPlaceholderBadgeAppearance.shared()
-        let label = badgeLabel
-        if let font = appearance.font, label.font.isEqual(appliedBadgeFont), !label.font.isEqual(font) {
-            label.font = font
+    // [EN] The badge is drawn only by CYLBadge, through the item's `badgeValue` / `badgeAttributes` and the style properties
+    //      of `badgeAnchorView`. [CN] 角标只由 CYLBadge 绘制：通过 item 的 `badgeValue` / `badgeAttributes` 与 `badgeAnchorView` 的样式属性。
+    private func setPlaceholderBadge(_ value: String?) {
+        if badgeValue == value { return }
+        let showsChange = (badgeValue == nil) != (value == nil)
+        if value != nil {
+            let anchor = badgeAnchorView
+            // [EN] CYLBadge waits for a host wider than 10 points; before the first layout, give it a size so the badge
+            //      shows at once (layout then puts the anchor on the icon). [CN] CYLBadge 要求宿主宽于 10 点；首次布局前先给一个尺寸，
+            //      使角标立即显示（随后的布局把锚点放到图标上）。
+            if anchor.frame.width <= 10 { anchor.frame = CGRect(x: 0, y: 0, width: 40, height: 40) }
+            applyPlaceholderBadgeStyle(to: anchor)
+            badgeAttributes = placeholderBadgeAttributes(animated: window != nil)
         }
-        if let color = appearance.textColor, label.textColor.isEqual(appliedBadgeTextColor), !label.textColor.isEqual(color) {
-            label.textColor = color
-        }
-        if let color = appearance.backgroundColor,
-           label.backgroundColor === appliedBadgeBackgroundColor || label.backgroundColor?.isEqual(appliedBadgeBackgroundColor) == true,
-           label.backgroundColor?.isEqual(color) != true {
-            label.backgroundColor = color
-        }
-        if label.font.isEqual(appearance.font) { appliedBadgeFont = label.font }
-        if label.textColor.isEqual(appearance.textColor) { appliedBadgeTextColor = label.textColor }
-        if label.backgroundColor?.isEqual(appearance.backgroundColor) == true { appliedBadgeBackgroundColor = label.backgroundColor }
-    }
-
-    private func setBadgeValue(_ badgeValue: String?) {
-        if storedBadgeValue == badgeValue { return }
-        let appearance = CYLPlaceholderBadgeAppearance.shared()
-        let animate = appearance.animatesChanges && appearance.animationDuration > 0 && badgeValue != nil &&
-            window != nil && !UIAccessibility.isReduceMotionEnabled
-        if storedBadgeValue == nil && badgeValue != nil {
-            accessibilityValueBeforeBadge = accessibilityValue
-        } else if storedBadgeValue != nil, let applied = appliedBadgeAccessibilityValue, accessibilityValue != applied {
-            // The caller replaced the value while the badge was shown: keep theirs.
-            accessibilityValueBeforeBadge = accessibilityValue
-        }
-        let showsChange = (storedBadgeValue == nil) != (badgeValue == nil)
-        storedBadgeValue = badgeValue
-
-        // State changes are synchronous; only the pop below is animated.
-        badgeLabel.text = badgeValue
-        badgeLabel.isHidden = badgeValue == nil
-        if badgeValue != nil {
-            applyBadgeAppearance()
-            let container: UIView
-            if let existing = badgeContainerView {
-                container = existing
-            } else {
-                container = UIView(frame: bounds)
-                container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-                container.isUserInteractionEnabled = false
-                container.isAccessibilityElement = false
-                badgeContainerView = container
-            }
-            if container.superview !== self { addSubview(container) }
-            if badgeLabel.superview !== container { container.addSubview(badgeLabel) }
-        } else {
-            badgeLabel.layer.removeAllAnimations()
-            badgeLabel.transform = .identity
-            badgeLabel.alpha = 1
-            badgeLabel.removeFromSuperview()
-            badgeContainerView?.removeFromSuperview()
-        }
-        // One announcement, no duplicates: when the placeholder is itself an accessibility element, the badge joins its
-        // value and the badge label is hidden from VoiceOver; otherwise the badge label is read on its own.
-        let placeholderIsAccessibilityElement = isAccessibilityElement
-        badgeLabel.isAccessibilityElement = !placeholderIsAccessibilityElement
-        // [EN] Now a direct subview of the control (the old inner item view is gone): hide it from the accessibility tree too,
-        //      or it is still exposed beside the element.
-        // [CN] 现在它直接是控件的子视图（原来的内部条目视图已删除）：同时从无障碍树中隐藏，否则仍会与元素并列出现。
-        badgeLabel.accessibilityElementsHidden = placeholderIsAccessibilityElement
-        badgeContainerView?.accessibilityElementsHidden = placeholderIsAccessibilityElement
-        if let badgeValue = placeholderBadgeValue {
-            let description = badgeValue.isEmpty ?
-                CYLPlaceholderLocalizedStringForKey("CYLPlaceholderBadgeNewContent", "New content") : badgeValue
-            badgeLabel.accessibilityLabel = description
-            let baseValue = accessibilityValueBeforeBadge ?? ""
-            let value = (placeholderIsAccessibilityElement && !baseValue.isEmpty) ? "\(baseValue), \(description)" : description
-            accessibilityValue = value
-            appliedBadgeAccessibilityValue = value
-        } else {
-            if let applied = appliedBadgeAccessibilityValue, accessibilityValue == applied {
-                accessibilityValue = accessibilityValueBeforeBadge
-            }
-            appliedBadgeAccessibilityValue = nil
-            accessibilityValueBeforeBadge = nil
-        }
+        badgeValue = value
         setNeedsLayout()
         if showsChange {
             // [EN] A badge that appears or disappears changes the accessibility tree: tell assistive technologies, or a
@@ -1607,15 +1522,56 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             //      参数为 nil，VoiceOver 焦点保持不动。
             UIAccessibility.post(notification: .layoutChanged, argument: nil)
         }
-        if animate {
-            badgeLabel.transform = CGAffineTransform(scaleX: 0.6, y: 0.6)
-            badgeLabel.alpha = 0.5
-            UIView.animate(withDuration: TimeInterval(appearance.animationDuration), delay: 0,
-                           options: [.beginFromCurrentState, .allowUserInteraction], animations: {
-                self.badgeLabel.transform = .identity
-                self.badgeLabel.alpha = 1
-            }, completion: nil)
+    }
+
+    // [EN] Corner radius and padding have no attribute key: CYLBadge's properties on the anchor.
+    // [CN] 圆角与内边距没有样式键：使用锚点上的 CYLBadge 属性。
+    private func applyPlaceholderBadgeStyle(to anchor: UIView) {
+        let appearance = CYLPlaceholderBadgeAppearance.shared()
+        let insets = appearance.contentInsets
+        // [EN] A radius above half the height is clamped to it: a capsule. [CN] 超过高度一半的圆角会被限制为一半：胶囊形。
+        anchor.cyl_badgeCornerRadius = appearance.cornerRadius > 0 ? appearance.cornerRadius : 1000
+        anchor.cyl_badgeMargin = insets.left + insets.right
+    }
+
+    private func placeholderBadgeAttributes(animated: Bool) -> [String: Any] {
+        let appearance = CYLPlaceholderBadgeAppearance.shared()
+        var attributes: [String: Any] = [
+            CYLBadgeAttributeKey.centerOffset: NSValue(cgPoint: badgeCenterOffset),
+            // [EN] The caller's digits are shown as written; `showBadge(with: .number, …)` applies its own "99+".
+            // [CN] 数字按调用方给出的原样显示；`showBadge(with: .number, …)` 自行处理 "99+"。
+            CYLBadgeAttributeKey.maximumNumber: NSNumber(value: Int32.max)
+        ]
+        if let color = appearance.backgroundColor { attributes[CYLBadgeAttributeKey.color] = color }
+        if let color = appearance.textColor { attributes[CYLBadgeAttributeKey.textColor] = color }
+        if let font = appearance.font { attributes[CYLBadgeAttributeKey.font] = scaledBadgeFont(font) }
+        if animated && appearance.animatesChanges && appearance.animationDuration > 0 && !UIAccessibility.isReduceMotionEnabled {
+            let pop = CABasicAnimation(keyPath: "transform.scale")
+            pop.fromValue = 0.6
+            pop.toValue = 1
+            pop.duration = CFTimeInterval(appearance.animationDuration)
+            attributes[CYLBadgeAttributeKey.animation] = pop
         }
+        return attributes
+    }
+
+    // [EN] A text-style font follows this view's text size (CYLBadge sizes the badge from the font it is given).
+    // [CN] 文字样式字体跟随本视图的字号（CYLBadge 按传入的字体计算角标尺寸）。
+    private func scaledBadgeFont(_ font: UIFont) -> UIFont {
+        // [EN] Fixed system fonts carry a usage name in the same attribute; only real text styles scale.
+        // [CN] 固定字号的系统字体在同一属性中带有用途名；只有真正的文字样式才缩放。
+        guard let style = font.fontDescriptor.object(forKey: .textStyle) as? String, style.hasPrefix("UICTFontTextStyle") else {
+            return font
+        }
+        var descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: UIFont.TextStyle(rawValue: style),
+                                                                  compatibleWith: traitCollection)
+        descriptor = descriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits) ?? descriptor
+        return UIFont(descriptor: descriptor, size: 0)
+    }
+
+    private func refreshPlaceholderBadgeFont() {
+        guard badgeValue != nil, badgeAttributes != nil else { return }
+        badgeAttributes = placeholderBadgeAttributes(animated: false)
     }
 
     /**
@@ -1655,6 +1611,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         super.traitCollectionDidChange(previousTraitCollection)
         // A text-size change can arrive as a trait change only (no notification): re-measure title and badge.
         if traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory {
+            refreshPlaceholderBadgeFont()
             setNeedsLayout()
         }
         if let previous = previousTraitCollection, traitCollection.userInterfaceStyle != previous.userInterfaceStyle {
@@ -2219,7 +2176,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
 
         if horizontal {
             layoutHorizontally(in: item, iconBox: box, showingImage: isShowImageView, title: isShowTitleLabel)
-            layoutBadge(anchoredToImage: isShowImageView)
+            layoutBadgeAnchor(onImage: isShowImageView)
             return
         }
 
@@ -2273,7 +2230,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         } else {
             imageView.frame = CGRect(origin: item.origin, size: .zero)
         }
-        layoutBadge(anchoredToImage: isShowImageView)
+        layoutBadgeAnchor(onImage: isShowImageView)
     }
 
     // [EN] The icon at the leading edge, then the title; both centered vertically. [CN] 图标在前缘，标题在后，二者垂直居中。
@@ -2310,24 +2267,20 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         titleBackgroundView?.isHidden = true
     }
 
-    private func layoutBadge(anchoredToImage isShowImageView: Bool) {
-        // Badge dimensions and top-right placement follow CYLBadgeView (MIT).
-        guard !badgeLabel.isHidden else { return }
-        let appearance = CYLPlaceholderBadgeAppearance.shared()
-        let insets = appearance.contentInsets
-        let dot = (badgeLabel.text ?? "").isEmpty
-        var size = dot ? CGSize(width: 8, height: 8) :
-            badgeLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
-        if !dot {
-            size.height = ceil(size.height) + insets.top + insets.bottom
-            size.width = max(size.height, ceil(size.width) + insets.left + insets.right)
-        }
-        let anchor = isShowImageView ? imageView.frame : titleLabel.frame
-        badgeLabel.bounds = CGRect(origin: .zero, size: size)
-        badgeLabel.center = CGPoint(x: anchor.maxX + 2 + badgeCenterOffset.x, y: anchor.minY + badgeCenterOffset.y)
-        badgeLabel.layer.cornerRadius = appearance.cornerRadius > 0 ? min(appearance.cornerRadius, size.height / 2) : size.height / 2
-        badgeContainerView?.frame = bounds
-        if let container = badgeContainerView { bringSubviewToFront(container) }
+    // [EN] This view lays the icon out itself, so it also places the badge's anchor: on the icon, or on the title when no
+    //      icon shows. CYLBadge puts the badge at the anchor's top trailing corner.
+    // [CN] 本视图自行布局图标，因此也负责放置角标锚点：图标上；没有图标时在标题上。CYLBadge 把角标放在锚点的右上角。
+    private func layoutBadgeAnchor(onImage showsImage: Bool) {
+        guard badgeValue != nil else { return }
+        let anchor = badgeAnchorView
+        anchor.frame = showsImage ? imageView.frame : titleLabel.frame
+        anchor.isHidden = false
+        // [EN] When the placeholder is not itself an accessibility element, CYLBadge makes its badge view one; the item
+        //      hides the anchor from accessibility, so show it again. [CN] 占位图本身不是无障碍元素时，CYLBadge 会把角标视图设为
+        //      无障碍元素；基类把锚点从无障碍中隐藏，因此在此重新显示。
+        anchor.accessibilityElementsHidden = isAccessibilityElement
+        bringSubviewToFront(anchor)
+        anchor.cylLayoutBadgeAtTopRightCorner()
     }
 
     // Validates animation options for a given file extension/backend.
@@ -2747,6 +2700,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     // MARK: Visibility
 
     @objc private func contentSizeCategoryChanged(_ notification: Notification) {
+        refreshPlaceholderBadgeFont()
         setNeedsLayout()
     }
 

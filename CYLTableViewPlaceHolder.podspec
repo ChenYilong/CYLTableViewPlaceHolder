@@ -23,6 +23,8 @@ Pod::Spec.new do |s|
   # static image.
   s.subspec 'Core' do |core|
     core.dependency 'CYLAnimatedItem/Core'
+    # CYLPlaceholderView draws its badge only through CYLBadge's API.
+    core.dependency 'CYLBadge'
     # CYLPlaceholderView is Swift since 2026-11-19 (CYLAnimatedItemView became Swift; Objective-C cannot subclass it), with
     # its Objective-C API unchanged; its keys, enums and badge appearance stay in CYLPlaceholderView.h / .m files.
     core.source_files = 'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/**/*.{h,m,swift}',

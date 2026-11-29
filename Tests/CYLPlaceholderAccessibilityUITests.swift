@@ -35,7 +35,7 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
         let element = element("element")
         XCTAssertTrue(element.waitForExistence(timeout: CYLTestTimeout))
         XCTAssertEqual(element.label, "Inbox")
-        XCTAssertEqual(element.value as? String, "Synced, 3")
+        XCTAssertEqual(element.value as? String, "Synced, 3 new messages")
         XCTAssertFalse(element.isSelected)
         // The badge label is not a second VoiceOver stop.
         XCTAssertFalse(self.element("elementBadge").exists)

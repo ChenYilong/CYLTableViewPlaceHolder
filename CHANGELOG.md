@@ -18,6 +18,14 @@
 
 ### Breaking changes / 破坏性变更
 
+- `CYLPlaceholderView` draws its badge only through CYLBadge (new `CYLBadge` pod dependency). `badgeLabel` is now
+  CYLBadge's badge view: optional, read-only, deprecated, and not necessarily a `UILabel`. VoiceOver reads CYLBadge's
+  wording ("3 new messages", "New content") instead of the digits alone. A text color set directly on the badge view is
+  replaced the next time a value is set; use `CYLPlaceholderBadgeAppearance`. A value of "0" shows no badge. (Owner's
+  decision, 2026-11-30; it replaces the note below that `badgeLabel` is unchanged.) / `CYLPlaceholderView` 的角标只由
+  CYLBadge 绘制（新增 pod 依赖 `CYLBadge`）。`badgeLabel` 现为 CYLBadge 的角标视图：可空、只读、已弃用，且不一定是
+  `UILabel`。VoiceOver 朗读 CYLBadge 的措辞，而不是仅读数字。直接在角标视图上设置的文字颜色会在下次赋值时被替换，请使用
+  `CYLPlaceholderBadgeAppearance`。值为 "0" 时不显示角标。（所有者决定，2026-11-30；取代下文“`badgeLabel` 不变”的说明。）
 - `CYLPlaceholderView.badgeValue` is now `placeholderBadgeValue` (iOS, Swift and Objective-C, and Android): the newest
   CYLAnimatedItemView has a `badgeValue` of its own (the item badge drawn by CYLBadge), which cannot be overridden. The
   placeholder's label badge (`badgeLabel`, `showBadgeWithStyle:value:`) is unchanged; `badgeValue` now reaches the engine's
