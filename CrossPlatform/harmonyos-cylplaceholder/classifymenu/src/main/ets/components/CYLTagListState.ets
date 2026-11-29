@@ -21,13 +21,14 @@ import { CYLTagListCell } from '../tagviews/CYLTagListCell';
 import { CYLMenuDataSource, CYLMenuDefaults, CYLMenuDelegate, CYLMenuItemType } from '../core/CYLMenuDataSource';
 import { CYLTagLongPressAction, CYLTagLongPressActions, CYLTagLongPressHost } from '../core/CYLTagLongPressAction';
 import {
-  CYLFoldControlMaxFontScale, CYLHeaderFoldMaxWidthFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
+  CYLFoldControlMaxFontScale, CYLHeaderAccessoryMaxFraction, CYLHeaderFoldAloneMaxFraction,
+  CYLHeaderFoldSharedMaxFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition
 } from '../core/CYLMenuFoldControl';
 import { CYLMenuLocalizedString, CYLMenuResources } from '../core/CYLMenuResources';
 import {
-  CYLHeaderSeparatorStyle, CYLMenuStyle, CYLTagContentAlignment, CYLTagImagePlacement, CYLTagImagePlacementIsVertical,
-  CYLTagRowAlignment
+  CYLHeaderSeparatorStyle, CYLMenuStyle, CYLSectionStyleMetrics, CYLTagContentAlignment, CYLTagImagePlacement,
+  CYLTagImagePlacementIsVertical, CYLTagRowAlignment
 } from '../core/CYLMenuStyle';
 import { CYLTag, CYLTagDataSource } from '../core/CYLTag';
 import { CYLTagAppearance } from '../core/CYLTagAppearance';
@@ -85,8 +86,21 @@ const FOLD_MINIMUM_TOUCH_WIDTH: number = 44;
 const FOLD_IMAGE_TITLE_SPACING: number = 3;
 /** The vertical padding of a section header around its title lines, vp. */
 const HEADER_VERTICAL_PADDING: number = 12;
-/** The space between the views of a header row (`CYLTagListView`'s header Row), vp. */
-const HEADER_ITEM_SPACING: number = 6;
+/** The padding around the title lines of a header sized to its text (under `insetGrouped`, no divider), vp. */
+const HEADER_BOARD_TITLE_PADDING: number = CYLSectionStyleMetrics.headerBoardTitlePadding;
+/** The space between that header's bottom and the board's top, vp. */
+const HEADER_BOARD_SPACING: number = CYLSectionStyleMetrics.headerBoardSpacing;
+/**
+ * The space between every two adjacent views of a header row, vp. The room math (`headerTitleRoom`) and `CYLTagListView`'s
+ * header Row both use this one constant.
+ */
+export const HEADER_ITEM_SPACING: number = 8;
+/** The gap between a long-press callout's arrow tip and the tag, vp (iOS `gap`). */
+export const CALLOUT_GAP: number = 4;
+/** The height of a one-line callout bubble with its arrow, vp: a 13 vp line, 8 vp padding twice, an 8 vp arrow. */
+export const CALLOUT_ESTIMATED_HEIGHT: number = 40;
+/** The least width a header's title has regardless of the other views (`HEADER_TITLE_MIN_WIDTH`: one em, at least this), vp. */
+const HEADER_TITLE_MIN_WIDTH_FLOOR: number = 1;
 /** The side of a header's More button, vp. */
 const HEADER_MORE_BUTTON_SIDE: number = 24;
 const CREATE_ICON_SIDE: number = 14;
@@ -272,7 +286,7 @@ export class CYLTagButtonMetrics {
    * `heightForTitle`.
    */
   static heightForTitleWidth(title: string | undefined, iconSize: CYLSize, width: number, showsDeleteIndicator: boolean,
-    style: CYLMenuStyle, fontScale: number = 1): number {
+    style: CYLMenuStyle, fontScale: number = 1, showsRenameIndicator: boolean = false): number {
     const single = CYLTagButtonMetrics.heightForTitle(title, iconSize, style, fontScale);
     const displayed = style.displayedTitle(title);
     if (!style.titleWraps || displayed.length === 0 || CYLTagImagePlacementIsVertical(style.imagePlacement)) {
@@ -290,7 +304,10 @@ export class CYLTagButtonMetrics {
         room -= iconSize.width + style.imageTitleSpacing;
       }
       if (showsDeleteIndicator) {
-        room -= style.imageTitleSpacing + CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale);
+        // With the rename indicator, the two editing icons replace the delete indicator, as in `width`.
+        room -= style.imageTitleSpacing + (showsRenameIndicator ?
+          CYLTagButtonMetrics.editingIndicatorsWidth(state, style, fontScale) :
+          CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale));
       }
       const text = CYLTagButtonMetrics.wrappedTextHeight(displayed, style.titleFont(state, fontScale), room,
         style.titleMaxLines);
@@ -376,12 +393,13 @@ export class CYLTagFoldMetrics {
       } else {
         appearance.resetBackgroundColor();
       }
-      appearance.borderColor = normal.borderColor;
-      appearance.borderWidth = normal.borderWidth;
+      // The normal border exactly, explicit flags included: an unset border stays unset (none under Liquid Glass).
+      appearance.inheritBorder(normal);
       appearance.cornerRadius = normal.cornerRadius;
       appearance.margin = normal.margin;
       appearance.font = normal.font;
-      appearance.textColor = normal.textColor;
+      // The normal title color exactly, explicit flag included: the tail cell adapts on dark glass as a plain tag does.
+      appearance.inheritTextColor(normal);
     });
     STATES.forEach((state: number) => style.setIconColor(tint, state));
     const font = control.font;
@@ -470,6 +488,17 @@ export class CYLTagCreateItem {
 
 // MARK: - Layout
 
+/** The displayed rows of a section: each tag's height (aligned per row) and the number of tags per row. */
+class CYLDisplayedRows {
+  heights: number[];
+  rows: number[];
+
+  constructor(heights: number[], rows: number[]) {
+    this.heights = heights;
+    this.rows = rows;
+  }
+}
+
 /** Where an item (or the inline fold control) is, in the list's content (below the title). */
 export class CYLTagListItemFrame {
   section: number = 0;
@@ -546,7 +575,7 @@ export class CYLTagListSectionFrame {
   isRtl: boolean = false;
   /**
    * The x (from the list's left edge) of the header title's leading edge: the left inset in ltr, the list width minus
-   * the right inset in rtl, where the title is aligned to its right end.
+   * the right inset in rtl, where the title is aligned to its right end. Under `insetGrouped` it is the tags' leading edge.
    */
   headerTitleLeadingX: number = 0;
   /**
@@ -554,6 +583,13 @@ export class CYLTagListSectionFrame {
    * at the trailing side (`headerTrailing`) or the leading side (`headerLeading`); rtl mirrors both.
    */
   headerFoldX?: number = undefined;
+  /**
+   * The title's maximum width (`CYLTagListState.headerTitleRoom`): the width the header height is computed for and the
+   * width the title is drawn at.
+   */
+  headerTitleWidth: number = 0;
+  /** The header accessory's maximum width (`CYLHeaderAccessoryMaxFraction` of the inner width); 0 without an accessory. */
+  headerAccessoryMaxWidth: number = 0;
 }
 
 function key(section: number, item: number): string {
@@ -653,6 +689,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   private titleImageStorage?: CYLImage;
   private titlePositionStorage: CYLMenuTitlePosition = CYLMenuTitlePosition.topLeading;
   private scrollEnabledStorage: boolean = true;
+  private maxItemHeightStorage: number = Number.MAX_VALUE;
   private contentHeightStorage: number = 0;
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
@@ -669,6 +706,8 @@ export class CYLTagListState implements CYLTagLongPressHost {
   private titles: string[][] = [];
   private itemWidths: number[][] = [];
   private itemHeights: number[][] = [];
+  /** Each item's own height (before `maxItemHeight` and the row alignment): the displayed rows align these. */
+  private ownHeights: number[][] = [];
   private rows: number[][] = [];
   private selection: Map<string, CYLIndexPath> = new Map<string, CYLIndexPath>();
   private expandedSections: Set<number> = new Set<number>();
@@ -1559,6 +1598,23 @@ export class CYLTagListState implements CYLTagLongPressHost {
 
   // MARK: Size
 
+  /**
+   * The tallest a tag may be, for every tag of the list; `Number.MAX_VALUE` (the default) sets no limit. Rows are always
+   * as tall as their tallest tag and every other tag of the row is stretched to that height; a tag that needs more than
+   * this is cut to it. Values below 1 are treated as 1 (iOS `CYLTagListView.maxItemHeight`).
+   */
+  get maxItemHeight(): number {
+    return this.maxItemHeightStorage;
+  }
+
+  set maxItemHeight(value: number) {
+    if (this.maxItemHeightStorage === value) {
+      return;
+    }
+    this.maxItemHeightStorage = value;
+    this.invalidateMeasurements();
+  }
+
   /** False to embed the list in another scroll view and size it with `contentHeight`. True by default. */
   get isScrollEnabled(): boolean {
     return this.scrollEnabledStorage;
@@ -1834,7 +1890,8 @@ export class CYLTagListState implements CYLTagLongPressHost {
     const measured = width === this.measuredWidth;
     const sectionWidths = measured ? this.itemWidths : this.widths(available);
     const sectionRows = measured ? this.rows : this.rowsFor(sectionWidths, available);
-    const sectionHeights = measured ? this.itemHeights : this.measureItemHeights(sectionWidths);
+    const sectionOwn = measured ? this.ownHeights : this.ownItemHeights(sectionWidths);
+    const sectionHeights = measured ? this.itemHeights : this.alignedToRows(sectionOwn, sectionRows);
     const insets = this.styleStorage.sectionInsets;
     const card = this.cardInsets();
     let height = 0;
@@ -1843,14 +1900,22 @@ export class CYLTagListState implements CYLTagLongPressHost {
       const foldable = this.canFold(rowCount);
       if (foldable && !this.expandedSections.has(section)) {
         rowCount = this.defaultVisibleRowsStorage;
-      } else if (foldable && this.foldControlIsInline) {
-        const withFold = sectionWidths[section].concat([this.inlineFoldSize(section, true).width]);
-        const r = this.rowsFor([withFold], available);
-        rowCount = r.length > 0 ? r[0].length : 0;
       }
-      height += this.headerHeight(section, width, foldable) + insets.top + insets.bottom + card.top + card.bottom;
-      height += this.heightOfRows(rowCount, sectionRows[section],
-        section < sectionHeights.length ? sectionHeights[section] : []);
+      const header = this.headerHeight(section, width, foldable);
+      height += header + this.headerToBoardOffset(header) + insets.bottom + card.top + card.bottom;
+      if (foldable && this.foldControlIsInline) {
+        // The fold cell is a tag of its row: the displayed rows (visible items and the cell) set the height.
+        const expanded = this.expandedSections.has(section);
+        const fold = this.inlineFoldSize(section, expanded);
+        const total = sectionWidths[section].length;
+        const visible = expanded ? total :
+        this.collapsedItemCount(sectionWidths[section], sectionRows[section], total, available, fold.width);
+        height += this.rowsHeight(this.displayedLayout(sectionWidths[section], sectionOwn[section] ?? [], visible, fold,
+          available));
+      } else {
+        height += this.heightOfRows(rowCount, sectionRows[section],
+          section < sectionHeights.length ? sectionHeights[section] : []);
+      }
       if (foldable && this.foldControlIsInFooter) {
         height += this.footerHeight;
       }
@@ -2235,23 +2300,33 @@ export class CYLTagListState implements CYLTagLongPressHost {
     if (section >= this.rows.length || !this.canFoldSection(section) || this.isSectionExpanded(section)) {
       return total;
     }
+    const foldWidth = this.foldControlIsInline && section < this.itemWidths.length ?
+    this.inlineFoldSize(section, false).width : undefined;
+    return this.collapsedItemCount(this.itemWidths[section] ?? [], this.rows[section], total,
+      this.contentWidth(this.measuredWidth), foldWidth);
+  }
+
+  /**
+   * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`foldWidth`),
+   * the last of those rows keeps only the items that leave the cell the room (it joins that row first), so the hidden
+   * items are no members of any displayed row.
+   */
+  private collapsedItemCount(widths: number[], rows: number[], total: number, contentWidth: number,
+    foldWidth: number | undefined): number {
     let visible = 0;
     let lastRowCount = 0;
-    this.rows[section].slice(0, this.defaultVisibleRowsStorage).forEach((count: number) => {
+    rows.slice(0, this.defaultVisibleRowsStorage).forEach((count: number) => {
       lastRowCount = count;
       visible += count;
     });
     visible = Math.min(visible, total);
-    if (this.foldControlIsInline && lastRowCount > 0 && section < this.itemWidths.length) {
-      const widths = this.itemWidths[section];
+    if (foldWidth !== undefined && lastRowCount > 0) {
       const spacing = this.styleStorage.interitemSpacing;
-      const available = this.contentWidth(this.measuredWidth);
-      const foldWidth = this.inlineFoldSize(section, false).width;
       let used = 0;
       for (let item = visible - lastRowCount; item < visible; item++) {
         used += (item > visible - lastRowCount ? spacing : 0) + widths[item];
       }
-      while (lastRowCount > 1 && used + spacing + foldWidth > available) {
+      while (lastRowCount > 1 && used + spacing + foldWidth > contentWidth) {
         used -= widths[visible - 1] + spacing;
         lastRowCount -= 1;
         visible -= 1;
@@ -2516,6 +2591,46 @@ export class CYLTagListState implements CYLTagLongPressHost {
     this.setNeedsDisplay();
   }
 
+  /**
+   * Whether a callout of `height` goes below the target (iOS `placesBelow`). Above first; below when it does not fit above
+   * (`safeTop`) or when it would cover the header (`headerTop`..`headerBottom`, the section header above a first-row tag)
+   * and it fits below (`bottomLimit`); above when neither side is free of the header and below does not fit. Pure; all
+   * values are in one coordinate space (the list's content).
+   */
+  static calloutPlacesBelow(targetTop: number, targetBottom: number, height: number, safeTop: number,
+    bottomLimit: number, headerTop: number | undefined, headerBottom: number | undefined): boolean {
+    const aboveTop = targetTop - height - CALLOUT_GAP;
+    const fitsAbove = aboveTop >= safeTop;
+    const fitsBelow = targetBottom + CALLOUT_GAP + height <= bottomLimit;
+    if (!fitsAbove) {
+      return true;
+    }
+    if (headerTop === undefined || headerBottom === undefined || headerBottom <= headerTop) {
+      return false;
+    }
+    const coversHeader = headerTop < aboveTop + height && headerBottom > aboveTop;
+    return coversHeader && fitsBelow;
+  }
+
+  /**
+   * Whether the callout of the item goes below it: the bubble above would cover the item's section header and fits below.
+   * The popup's own flip still handles a lack of room at the window's edges.
+   */
+  calloutPlacesBelowItem(indexPath: CYLIndexPath, height: number = CALLOUT_ESTIMATED_HEIGHT): boolean {
+    const frames = this.layoutSections();
+    if (indexPath.section < 0 || indexPath.section >= frames.length) {
+      return false;
+    }
+    const section = frames[indexPath.section];
+    const cell = section.items.find((candidate: CYLTagListItemFrame) => candidate.item === indexPath.item);
+    if (cell === undefined) {
+      return false;
+    }
+    const headerBottom = section.headerHeight > 0 ? section.y + section.headerHeight : undefined;
+    return CYLTagListState.calloutPlacesBelow(cell.y, cell.y + cell.height, height, Number.NEGATIVE_INFINITY,
+      this.contentHeightStorage, section.headerHeight > 0 ? section.y : undefined, headerBottom);
+  }
+
   dismissCallout(): void {
     if (this.calloutIndexPath !== undefined) {
       this.calloutIndexPath = undefined;
@@ -2525,7 +2640,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   }
 
   canReorderItem(indexPath: CYLIndexPath): boolean {
-    return this.canReorder;
+    return this.canMoveItem(indexPath);
   }
 
   beginReordering(indexPath: CYLIndexPath): void {
@@ -2564,7 +2679,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
     }
   }
 
-  /** Where a moved item may go: within its section, among the shown items (not onto the inline fold control). */
+  /**
+   * Where a moved item may go: within its section, among the shown items (not onto the inline fold control, nor onto a
+   * create item, which keeps its place: the nearest position before it on the way back is taken).
+   */
   targetIndexPathForMove(original: CYLIndexPath, proposed: CYLIndexPath): CYLIndexPath {
     const last = Math.max(0, this.numberOfVisibleItems(original.section) - 1);
     let item: number;
@@ -2572,6 +2690,9 @@ export class CYLTagListState implements CYLTagLongPressHost {
       item = Math.min(proposed.item, last);
     } else {
       item = proposed.section < original.section ? 0 : last;
+    }
+    while (item !== original.item && this.itemType(makePath(original.section, item)) === CYLMenuItemType.create) {
+      item += item > original.item ? -1 : 1;
     }
     return makePath(original.section, item);
   }
@@ -2800,6 +2921,16 @@ export class CYLTagListState implements CYLTagLongPressHost {
     return CYLTagButtonMetrics.height(this.styleStorage, this.fontScale);
   }
 
+  /** `maxItemHeight`, at least 1. */
+  private get itemHeightLimit(): number {
+    return Math.max(1, this.maxItemHeightStorage);
+  }
+
+  /** The height of a tag with no wrapped title or own style: the list's item height, within `maxItemHeight`. */
+  private get cappedItemHeight(): number {
+    return Math.min(this.itemHeight, this.itemHeightLimit);
+  }
+
   private get foldControlIsInHeader(): boolean {
     const p = this.foldControlStorage.position;
     return p === CYLMenuFoldControlPosition.headerTrailing || p === CYLMenuFoldControlPosition.headerLeading;
@@ -2828,12 +2959,49 @@ export class CYLTagListState implements CYLTagLongPressHost {
   }
 
   /**
-   * The fold control's size in a header: `foldSize`, at most `CYLHeaderFoldMaxWidthFraction` of the header's width
-   * (`width`, default the list width), so the section title keeps the rest and is the one that truncates.
+   * The header's inner width at the list width `width` (default the list width): the width between the header edges
+   * (the tag column: the width minus the leading and trailing header edges).
    */
-  headerFoldSize(expanded: boolean, width: number = this.layoutWidth): CYLSize {
-    const size = this.foldSize(expanded);
-    return width > 0 ? new CYLSize(Math.min(size.width, width * CYLHeaderFoldMaxWidthFraction), size.height) : size;
+  headerInnerWidth(width: number = this.layoutWidth): number {
+    const edges = this.headerEdgeInsets(width);
+    return Math.max(0, width - edges[0] - edges[1]);
+  }
+
+  /**
+   * The fold control's size in a header. Its width is the same collapsed and expanded (so the title room never changes
+   * when toggling): the wider of the two natural widths, at most `CYLHeaderFoldAloneMaxFraction` of the header's inner
+   * width, or `CYLHeaderFoldSharedMaxFraction` when `section` also shows a More button, a clear button or an accessory.
+   * The title keeps the rest and is the one that shrinks. `section` -1 (the default) means the fold control alone.
+   */
+  headerFoldSize(expanded: boolean, width: number = this.layoutWidth, section: number = -1): CYLSize {
+    const height = this.foldSize(expanded).height;
+    const natural = Math.max(this.foldSize(false).width, this.foldSize(true).width);
+    const inner = this.headerInnerWidth(width);
+    if (inner <= 0) {
+      return new CYLSize(natural, height);
+    }
+    const shared = section >= 0 && this.headerSharesRowWithFold(section);
+    const fraction = shared ? CYLHeaderFoldSharedMaxFraction : CYLHeaderFoldAloneMaxFraction;
+    return new CYLSize(Math.min(natural, inner * fraction), height);
+  }
+
+  /** Whether `section`'s header row also shows a More button, a clear button or an accessory (the fold's smaller cap). */
+  private headerSharesRowWithFold(section: number): boolean {
+    return this.showsMoreButton(section) || this.showsClearButton(section) || this.showsHeaderAccessory(section);
+  }
+
+  /** Whether `section`'s header shows an accessory view (`menuAccessoryViewForSection`). */
+  showsHeaderAccessory(section: number): boolean {
+    return this.menuDataSource?.menuAccessoryViewForSection?.(section) !== undefined;
+  }
+
+  /**
+   * The most width a header accessory takes: `CYLHeaderAccessoryMaxFraction` of the inner width, 0 when `section` has no
+   * accessory. An accessory has no measured width on HarmonyOS (it is a builder), so this cap is what the room math
+   * reserves for it and what the render constrains it to.
+   */
+  headerAccessoryMaxWidth(section: number, width: number = this.layoutWidth): number {
+    return this.showsHeaderAccessory(section) ? this.headerInnerWidth(width) * CYLHeaderAccessoryMaxFraction : 0;
   }
 
   get footerHeight(): number {
@@ -2854,8 +3022,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
       return foldHeight;
     }
     const font = this.styleStorage.headerFontFor(this.fontScale);
-    const oneLine = Math.max(this.styleStorage.headerHeight,
-      Math.ceil(CYLTagButtonMetrics.lineHeight(font)) + HEADER_VERTICAL_PADDING, foldHeight);
+    const sizedToText = this.headerIsSizedToText();
+    const padding = sizedToText ? HEADER_BOARD_TITLE_PADDING : HEADER_VERTICAL_PADDING;
+    const minimum = !sizedToText || this.styleStorage.isHeaderHeightSet ? this.styleStorage.headerHeight : 0;
+    const oneLine = Math.max(minimum, Math.ceil(CYLTagButtonMetrics.lineHeight(font)) + padding, foldHeight);
     const maxLines = this.styleStorage.headerMaxLines;
     if (maxLines <= CYLHeaderTitleMaxLines.single || section < 0 || width <= 0) {
       return oneLine;
@@ -2864,17 +3034,43 @@ export class CYLTagListState implements CYLTagLongPressHost {
     if (title.length === 0) {
       return oneLine;
     }
-    const text = CYLTagButtonMetrics.wrappedTextHeight(title, font, this.headerTitleRoom(section, width, font, foldShown), maxLines);
-    return Math.max(oneLine, Math.ceil(text) + HEADER_VERTICAL_PADDING);
+    const text = CYLTagButtonMetrics.wrappedTextHeight(title, font, this.headerTitleRoom(section, width, foldShown), maxLines);
+    return Math.max(oneLine, Math.ceil(text) + padding);
   }
 
-  /** The width a header's title has: the header's width inside its edges, less the other views of its row. */
-  private headerTitleRoom(section: number, width: number, font: CYLFont, foldShown: boolean): number {
+  /**
+   * Whether the header is sized to its text: under `insetGrouped` with no header divider (`headerSeparatorStyle` none) it
+   * is the title lines plus `HEADER_BOARD_TITLE_PADDING` (never below the fold control), and the board follows it
+   * closely; with the divider, or in the plain style, the fixed `headerHeight` band stays.
+   */
+  private headerIsSizedToText(): boolean {
+    return this.styleStorage.isInsetGrouped && this.styleStorage.headerSeparatorStyle === CYLHeaderSeparatorStyle.none;
+  }
+
+  /**
+   * The distance from a header's bottom to the board's top (the card): `HEADER_BOARD_SPACING` below a header sized to its
+   * text, else the section's top inset. The one place it comes from: the frames, the section height and the content height
+   * all read it. A section with no header (`header` 0) keeps the top inset.
+   */
+  private headerToBoardOffset(header: number): number {
+    return header > 0 && this.headerIsSizedToText() ? HEADER_BOARD_SPACING : this.styleStorage.sectionInsets.top;
+  }
+
+  /**
+   * The title's maximum width in `section`'s header at the list width `width`: the inner width less the fixed views of
+   * the row (indicator bar, section icon, clear button, More button, accessory, fold control) and `HEADER_ITEM_SPACING`
+   * for each of them, at least one em of the header font (and 1). With no other view it is the inner width. The title
+   * wraps to `headerMaxLines` at exactly this width. The one function the header height and the render both use (the
+   * frame's `headerTitleWidth`). `foldShown` says whether the fold control is in the header (default: the section's
+   * header shows it).
+   */
+  headerTitleRoom(section: number, width: number = this.layoutWidth, foldShown?: boolean): number {
     const style = this.styleStorage;
-    const edges = this.headerEdgeInsets(width);
-    let room = width - edges[0] - edges[1];
-    if (foldShown) {
-      room -= this.headerFoldSize(false, width).width + HEADER_ITEM_SPACING;
+    const font = style.headerFontFor(this.fontScale);
+    const showsFold = foldShown ?? this.showsHeaderFoldControl(section);
+    let room = this.headerInnerWidth(width);
+    if (showsFold) {
+      room -= this.headerFoldSize(false, width, section).width + HEADER_ITEM_SPACING;
     }
     if (style.headerIndicatorColor !== undefined) {
       room -= style.headerIndicatorSize.width + HEADER_ITEM_SPACING;
@@ -2888,7 +3084,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
     if (this.showsClearButton(section)) {
       room -= Math.ceil(CYLTagButtonMetrics.lineHeight(font)) + HEADER_ITEM_SPACING;
     }
-    return Math.max(1, room);
+    if (this.showsHeaderAccessory(section)) {
+      room -= this.headerAccessoryMaxWidth(section, width) + HEADER_ITEM_SPACING;
+    }
+    return Math.max(HEADER_TITLE_MIN_WIDTH_FLOOR, font.size, room);
   }
 
   /**
@@ -2900,9 +3099,35 @@ export class CYLTagListState implements CYLTagLongPressHost {
     return new CYLRect(insets.left, 0, Math.max(0, width - insets.left - insets.right), 0);
   }
 
-  /** The card's padding around the tags: `sectionContentInsets` under `insetGrouped`, else none. */
+  /**
+   * The card's padding around the tags under `insetGrouped`, else none: `sectionContentInsets`. It never depends on
+   * `sectionBoardInset`: the tag column (and the header's title and fold control, which share it) is the section column
+   * minus these leading and trailing parts, whatever the board inset is.
+   */
   private cardInsets(): CYLEdgeInsets {
-    return this.styleStorage.isInsetGrouped ? this.physical(this.styleStorage.sectionContentInsets) : CYLEdgeInsets.ZERO;
+    const style = this.styleStorage;
+    if (!style.isInsetGrouped) {
+      return CYLEdgeInsets.ZERO;
+    }
+    return this.physical(style.sectionContentInsets);
+  }
+
+  /**
+   * The board's column (the card, the header band and the divider) at the layout width: the tag column extended outward by
+   * one value on both sides. `sectionBoardInset` unset extends it by the card's leading and trailing padding, so the board
+   * spans the section column (the default look); a set value, 0 included, replaces both. A value above the default can
+   * push the board past the list's margin (accepted). Outside `insetGrouped` it is the section column. y and height are 0.
+   */
+  private boardColumnAt(width: number): CYLRect {
+    const column = this.columnAt(width);
+    const style = this.styleStorage;
+    const boardInset = style.sectionBoardInset;
+    if (!style.isInsetGrouped || boardInset === undefined) {
+      return column;
+    }
+    const card = this.cardInsets();
+    const tagWidth = Math.max(0, column.width - card.left - card.right);
+    return new CYLRect(column.x + card.left - boardInset, 0, tagWidth + 2 * boardInset, 0);
   }
 
   /** The section's column at the current layout width (`sectionInsets` taken off the list width). */
@@ -2911,7 +3136,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   }
 
   /**
-   * The column the tags are laid in: `contentColumn(section)`, narrowed by the card's padding under `insetGrouped`. Every
+   * The tag column: `contentColumn(section)`, narrowed by the card's padding under `insetGrouped` (never by `sectionBoardInset`). Every
    * tag width, row count, fold decision, height and frame takes its width and x from here.
    */
   tagColumn(section: number): CYLRect {
@@ -2928,8 +3153,8 @@ export class CYLTagListState implements CYLTagLongPressHost {
 
   /**
    * The distances from the list's leading and trailing edges to a header's title and fold control: the tags' edges inside
-   * the card (`insetGrouped`), the band's edges plus `headerContentInsets` (a plain header with a band), else
-   * `headerHorizontalInset`.
+   * the card (`insetGrouped`: the header and the tags share one content column), the band's edges plus
+   * `headerContentInsets` (a plain header with a band), else `headerHorizontalInset`.
    */
   private headerEdgeInsets(width: number = this.layoutWidth): number[] {
     const style = this.styleStorage;
@@ -2968,9 +3193,66 @@ export class CYLTagListState implements CYLTagLongPressHost {
 
   /**
    * Each item's height; an item whose style wraps its title (`CYLMenuStyle.titleWraps`) is measured at its width in
-   * `widths`, so a long title that wraps gets a taller cell (iOS `measureItemHeights(widths:)`).
+   * `widths`, so a long title that wraps gets a taller cell (iOS `measureItemHeights(widths:contentWidth:)`). Each height
+   * is limited to `maxItemHeight`, then every tag of a row (the rows `rowsFor` makes at `contentWidth`) gets the height
+   * of the row's tallest tag.
    */
-  private measureItemHeights(widths: number[][] = []): number[][] {
+  private measureItemHeights(widths: number[][], contentWidth: number): number[][] {
+    return this.alignedToRows(this.ownItemHeights(widths), this.rowsFor(widths, contentWidth));
+  }
+
+  /** Limits each height to `maxItemHeight` and stretches every tag of a row (`sectionRows`: items per row) to the row's tallest. */
+  private alignedToRows(own: number[][], sectionRows: number[][]): number[][] {
+    return own.map((heights: number[], section: number): number[] =>
+    this.alignRows(heights.map((height: number): number => Math.min(height, this.itemHeightLimit)),
+      sectionRows[section] ?? []));
+  }
+
+  /** Stretches every height of a row (`rows`: items per row) to the row's tallest. */
+  private alignRows(heights: number[], rows: number[]): number[] {
+    const aligned = heights.slice();
+    let start = 0;
+    rows.forEach((count: number) => {
+      const end = Math.min(start + count, aligned.length);
+      if (end > start) {
+        const tallest = Math.max(...aligned.slice(start, end));
+        for (let i = start; i < end; i++) {
+          aligned[i] = tallest;
+        }
+      }
+      start = end;
+    });
+    return aligned;
+  }
+
+  /**
+   * The displayed rows of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`), last.
+   * The cell joins the last row when it fits, else it is the first member of the next row; each row's tags, the cell
+   * included, get the height of the row's tallest (limited to `maxItemHeight`).
+   */
+  private displayedLayout(widths: number[], own: number[], visible: number, fold: CYLSize,
+    contentWidth: number): CYLDisplayedRows {
+    const shownWidths = widths.slice(0, visible);
+    const heights = own.slice(0, visible).map((height: number): number => Math.min(height, this.itemHeightLimit));
+    shownWidths.push(fold.width);
+    heights.push(Math.min(fold.height, this.itemHeightLimit));
+    const sectionRows = this.rowsFor([shownWidths], contentWidth)[0] ?? [];
+    return new CYLDisplayedRows(this.alignRows(heights, sectionRows), sectionRows);
+  }
+
+  /** The height of displayed rows with the spacing between them. */
+  private rowsHeight(layout: CYLDisplayedRows): number {
+    let total = 0;
+    let start = 0;
+    layout.rows.forEach((count: number) => {
+      total += layout.heights[start] ?? this.cappedItemHeight;
+      start += count;
+    });
+    return total + Math.max(0, layout.rows.length - 1) * this.styleStorage.lineSpacing;
+  }
+
+  /** Each tag's own height, before `maxItemHeight` and the alignment of its row. */
+  private ownItemHeights(widths: number[][]): number[][] {
     const listHeight = this.itemHeight;
     return this.titles.map((items: string[], section: number): number[] => items.map((title: string,
       item: number): number => {
@@ -2979,8 +3261,9 @@ export class CYLTagListState implements CYLTagLongPressHost {
       if (itemStyle.titleWraps && section < widths.length && item < widths[section].length && widths[section][item] > 0) {
         const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
           itemStyle);
+        const deletable = this.isDeletable(p);
         return Math.max(listHeight, CYLTagButtonMetrics.heightForTitleWidth(title, iconSize, widths[section][item],
-          this.isDeletable(p), itemStyle, this.fontScale));
+          deletable, itemStyle, this.fontScale, deletable && this.isRenamable(p)));
       }
       return itemStyle === this.styleStorage ? listHeight :
       Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
@@ -2991,7 +3274,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
     let total = 0;
     let item = 0;
     for (let row = 0; row < Math.max(0, rowCount); row++) {
-      let rowHeight = this.itemHeight;
+      let rowHeight = this.cappedItemHeight;
       if (row < rows.length) {
         const count = rows[row];
         const end = Math.min(item + count, heights.length);
@@ -3042,7 +3325,8 @@ export class CYLTagListState implements CYLTagLongPressHost {
     this.measuredWidth = width > 0 ? width : -1;
     const available = this.contentWidth(width);
     this.itemWidths = this.widths(available);
-    this.itemHeights = this.measureItemHeights(this.itemWidths);
+    this.ownHeights = this.ownItemHeights(this.itemWidths);
+    this.itemHeights = this.measureItemHeights(this.itemWidths, available);
     this.rows = this.rowsFor(this.itemWidths, available);
   }
 
@@ -3097,7 +3381,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
     const style = this.styleStorage;
     const insets = style.sectionInsets;
     const available = this.contentWidth(this.layoutWidth);
-    const column = this.columnAt(this.layoutWidth);
+    const column = this.boardColumnAt(this.layoutWidth);
     const card = this.cardInsets();
     const originX = this.tagColumn(0).x;
     const headerEdges = this.headerEdgeInsets();
@@ -3117,11 +3401,13 @@ export class CYLTagListState implements CYLTagLongPressHost {
       frame.headerInsetRight = headerEdges[1];
       frame.isRtl = this.isRtl;
       frame.headerTitleLeadingX = this.isRtl ? this.layoutWidth - headerEdges[1] : headerEdges[0];
+      frame.headerTitleWidth = this.headerTitleRoom(section, this.layoutWidth);
+      frame.headerAccessoryMaxWidth = this.headerAccessoryMaxWidth(section);
       if (this.showsHeaderFoldControl(section)) {
         // At the right end for `headerTrailing` in ltr and for `headerLeading` in rtl.
         const atRight = (this.foldControlStorage.position === CYLMenuFoldControlPosition.headerTrailing) !== this.isRtl;
-        frame.headerFoldX = atRight ? this.layoutWidth - headerEdges[1] - this.headerFoldSize(frame.expanded).width :
-          headerEdges[0];
+        const foldWidth = this.headerFoldSize(frame.expanded, this.layoutWidth, section).width;
+        frame.headerFoldX = atRight ? this.layoutWidth - headerEdges[1] - foldWidth : headerEdges[0];
       }
       const visible = this.numberOfVisibleItems(section);
       const cells: CYLTagListItemFrame[] = [];
@@ -3130,7 +3416,8 @@ export class CYLTagListState implements CYLTagLongPressHost {
         cell.section = section;
         cell.item = item;
         cell.width = Math.max(1, this.itemWidths[section]?.[item] ?? 0);
-        cell.height = this.itemHeights[section]?.[item] ?? this.itemHeight;
+        // The displayed rows (the visible items and the inline fold cell) align the own heights below.
+        cell.height = Math.min(this.ownHeights[section]?.[item] ?? this.itemHeight, this.itemHeightLimit);
         cells.push(cell);
       }
       if (this.showsInlineFoldCell(section)) {
@@ -3139,12 +3426,12 @@ export class CYLTagListState implements CYLTagLongPressHost {
         cell.section = section;
         cell.item = visible;
         cell.width = size.width;
-        cell.height = size.height;
+        cell.height = Math.min(size.height, this.itemHeightLimit);
         cell.isFoldCell = true;
         cells.push(cell);
       }
       const rows = this.rowsFor([cells.map((c: CYLTagListItemFrame) => c.width)], available)[0] ?? [];
-      const cardY = y + header + insets.top;
+      const cardY = y + header + this.headerToBoardOffset(header);
       let rowY = cardY + card.top;
       let index = 0;
       rows.forEach((count: number, row: number) => {
@@ -3155,6 +3442,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
         rowCells.forEach((c: CYLTagListItemFrame, i: number) => {
           rowWidth += (i > 0 ? spacing : 0) + c.width;
           rowHeight = Math.max(rowHeight, c.height);
+        });
+        // Every tag of a row, the inline fold cell included, is as tall as the row's tallest.
+        rowCells.forEach((c: CYLTagListItemFrame) => {
+          c.height = rowHeight;
         });
         let x = originX;
         if (rowAlignment === CYLTagRowAlignment.center) {
@@ -3370,6 +3661,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
     if (showsHeaders !== undefined) {
       this.showsSectionHeaders = showsHeaders;
     }
+    const maxItemHeight = CYLConfigurationValue.number(configuration[CYLTagListKey.maxItemHeight]);
+    if (maxItemHeight !== undefined) {
+      this.maxItemHeight = maxItemHeight;
+    }
     const scrollEnabled = CYLConfigurationValue.bool(configuration[CYLTagListKey.scrollEnabled]);
     if (scrollEnabled !== undefined) {
       this.isScrollEnabled = scrollEnabled;
@@ -3534,6 +3829,18 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
     const remaining = items.slice();
     remaining.splice(indexPath.item, 1);
     this.storedSections[indexPath.section][CYLTagSectionKey.items] = remaining;
+    this.itemStyles.clear();
+  }
+  /** Within a section, so the list can reorder once `allowsReordering` or editing is on. */
+  menuMoveItem = (from: CYLIndexPath, to: CYLIndexPath): void => {
+    const items = this.items(from.section);
+    if (from.section !== to.section || from.item < 0 || from.item >= items.length || to.item < 0 ||
+      to.item >= items.length) {
+      return;
+    }
+    const moved = items.slice();
+    moved.splice(to.item, 0, moved.splice(from.item, 1)[0]);
+    this.storedSections[from.section][CYLTagSectionKey.items] = moved;
     this.itemStyles.clear();
   }
   menuStyleForItem = (indexPath: CYLIndexPath): CYLMenuStyle | undefined => {

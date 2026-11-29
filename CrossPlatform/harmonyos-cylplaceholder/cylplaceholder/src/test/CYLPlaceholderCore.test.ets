@@ -1,5 +1,6 @@
 // Local (host) unit tests of the non-UI placeholder core: localization, scenarios, components and styles.
 import { describe, expect, it } from '@ohos/hypium';
+import { CYLPlaceholderViewModel } from '../main/ets/CYLPlaceholderView';
 import { CYLPlaceholderStackViewModel } from '../main/ets/CYLPlaceholderStackView';
 import { CYLPlaceholderLocalization } from '../main/ets/CYLPlaceholderLocalization';
 import {
@@ -13,6 +14,8 @@ import {
   CYLPlaceholderScenarioCategory
 } from '../main/ets/CYLPlaceholderScenario';
 import {
+  CYLOffset,
+  CYLPlaceholderBadgeStyle,
   CYLPlaceholderIconNameForStyle,
   CYLPlaceholderImageNameForStyle,
   CYLPlaceholderItemTitle,
@@ -25,6 +28,29 @@ import {
 
 export default function placeholderCoreTest() {
   describe('CYLPlaceholderCore', () => {
+    it('drawsTheBadgeThroughCYLBadge', 0, () => {
+      const model = new CYLPlaceholderViewModel();
+      expect(model.badge.isShowBadge()).assertFalse();
+      model.badgeCenterOffset = new CYLOffset(3, -2);
+      model.badgeValue = '';
+      expect(model.badge.isShowBadge()).assertTrue();
+      expect(model.badge.displayText()).assertNull();
+      expect(model.badgeText).assertEqual('');
+      expect(model.badge.centerOffset?.horizontal).assertEqual(3);
+      expect(model.badge.centerOffset?.vertical).assertEqual(-2);
+      model.badgeValue = '120';
+      expect(model.badgeStyle).assertEqual(CYLPlaceholderBadgeStyle.Number);
+      expect(model.badgeText).assertEqual('99+');
+      model.badgeValue = '0';
+      expect(model.badge.isShowBadge()).assertFalse();
+      expect(model.badgeText).assertEqual('');
+      model.badgeValue = 'sale';
+      expect(model.badgeText).assertEqual('sale');
+      model.badgeValue = null;
+      expect(model.badge.isShowBadge()).assertFalse();
+      expect(model.badgeStyle).assertEqual(CYLPlaceholderBadgeStyle.None);
+    });
+
     it('resolvesLanguages', 0, () => {
       expect(CYLPlaceholderLocalization.resolveLanguage('zh_TW')).assertEqual('zh-Hant');
       expect(CYLPlaceholderLocalization.resolveLanguage('zh-Hant-CN')).assertEqual('zh-Hant');

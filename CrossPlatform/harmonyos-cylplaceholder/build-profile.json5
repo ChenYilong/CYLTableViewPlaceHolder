@@ -55,6 +55,14 @@
       "srcPath": "./cyldeallocblockexecutor"
     },
     {
+      "name": "cylbadge",
+      "srcPath": "./cylbadge"
+    },
+    {
+      "name": "cylutils",
+      "srcPath": "./cylutils"
+    },
+    {
       "name": "classifymenu",
       "srcPath": "./classifymenu"
     },

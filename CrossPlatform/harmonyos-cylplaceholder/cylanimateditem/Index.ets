@@ -7,10 +7,13 @@
  */
 export {
   CYLAnimatedItemView, CYLAnimatedItemStyle, CYLAnimatedItemAxis, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItemAnimationContext, CYLAnimatedItemController,
-  CYLAnimatedItemEngines, cylAnimatedItemTypeOf, cylIconColorFilter, cylSetPausesWhileUserScrolls, cylPausesWhileUserScrolls
+  CYLAnimatedItemEngines, CYLAnimatedItemStatics, cylAnimatedItemTypeOf, cylIconColorFilter, cylSetPausesWhileUserScrolls, cylPausesWhileUserScrolls
 } from './src/main/ets/CYLAnimatedItemView';
 export { CYLAnimatedItemStackView } from './src/main/ets/CYLAnimatedItemStackView';
+export { CYLAnimatedItemColorResolver, CYLAnimatedItemColorInput, CYLAnimatedItemColorStates } from './src/main/ets/CYLAnimatedItemColorResolver';
 export { CYLLiquidGlass } from './src/main/ets/CYLLiquidGlass';
+export { CYLAnimatedItemContrast, CYLAnimatedItemContrastRGBA, CYLAnimatedItemContrastHSL, CYLAnimatedItemContrastKindIcon,
+  CYLAnimatedItemContrastKindText } from './src/main/ets/CYLAnimatedItemContrast';
 export { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier, CYLAnimatedItemCornerRadiusCapsule,
   CYLAnimatedItemLiquidGlassContentInset } from './src/main/ets/CYLAnimatedItemBackground';
 export {
@@ -50,6 +53,7 @@ export {
   cylAnimatedItemLottieColorCount, cylAnimatedItemLottieColorKind, cylAnimatedItemGifColorKind, CYL_COLOR_COUNT_ONE, CYL_COLOR_COUNT_MULTI,
   CYL_COLOR_COUNT_UNKNOWN, CYLAnimatedItemColorCountCache
 } from './src/main/ets/CYLAnimatedItemColorCount';
+export { cylAnimatedItemDetectColorKind } from './src/main/ets/CYLAnimatedItemColorCountLoader';
 export {
   CYLSVGALayout, CYLSVGATransform, CYLSVGAColor, CYLSVGAStyle, CYLSVGARect, CYLSVGAEllipse, CYLSVGAShape, CYLSVGAFrame,
   CYLSVGASprite, CYLSVGAMovie, cylLoadSVGAMovie, cylDecodeSVGAMovie

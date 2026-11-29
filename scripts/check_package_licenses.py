@@ -46,6 +46,8 @@ THIRD_PARTY = [
 VENDORED = [
     # [EN] CYLTabBarController's CYLAnimatedItem for HarmonyOS, by scripts/sync-harmonyos-cylanimateditem.sh (MIT).
     ('CrossPlatform/harmonyos-cylplaceholder/cylanimateditem', 'UPSTREAM_COMMIT'),
+    ('CrossPlatform/harmonyos-cylplaceholder/cylbadge', 'UPSTREAM_COMMIT'),
+    ('CrossPlatform/harmonyos-cylplaceholder/cylutils', 'UPSTREAM_COMMIT'),
 ]
 
 # [EN] Manifests that must declare the license. [CN] 必须声明协议的包清单。

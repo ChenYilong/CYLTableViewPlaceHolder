@@ -15,6 +15,7 @@
 // registered with CYLAnimatedItemEngines (registering an animator in the shared registry does it).
 import { drawing, common2D } from '@kit.ArkGraphics2D';
 import { CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemView } from 'cylanimateditem';
+import { CYLBadge, CYLBadgeAnimationType, CYLBadgeView, cylBadgeAccessibilityText } from 'cylbadge';
 import {
   CYLEdgeInsets,
   CYLOffset,
@@ -143,13 +144,24 @@ export class CYLPlaceholderViewModel {
   imageSide: number = CYLScenarioIconSide;
   buttonStyle: CYLPlaceholderButtonStyle = CYLPlaceholderButtonStyle.Filled;
 
+  /** CYLBadge, which holds the badge's state and, through CYLBadgeView, draws it on the icon. */
+  readonly badge: CYLBadge = new CYLBadge();
   /** The badge text; null hides it, "" shows a dot, digits a number, anything else text. */
   private badgeValueStorage: string | null = null;
   badgeStyle: CYLPlaceholderBadgeStyle = CYLPlaceholderBadgeStyle.None;
-  /** The text the badge shows (iOS `badgeLabel.text`). */
+  /** The text CYLBadge shows (iOS `badgeLabel.text`); '' for a dot or no badge. */
   badgeText: string = '';
-  /** Moves the badge from the icon's top-right corner, in vp. */
-  badgeCenterOffset: CYLOffset = new CYLOffset();
+  private badgeCenterOffsetStorage: CYLOffset = new CYLOffset();
+
+  /** Moves the badge's center from CYLBadge's place at the icon's top-right corner, in vp. */
+  get badgeCenterOffset(): CYLOffset {
+    return this.badgeCenterOffsetStorage;
+  }
+
+  set badgeCenterOffset(value: CYLOffset) {
+    this.badgeCenterOffsetStorage = value;
+    this.badge.centerOffset = { horizontal: value.x, vertical: value.y };
+  }
 
   selected: boolean = false;
   selectionIndicatorImage: ResourceStr | null = null;
@@ -250,7 +262,10 @@ export class CYLPlaceholderViewModel {
   accessibilityLabel: string | null = null;
   accessibilityHint: string | null = null;
 
-  /** The badge text (iOS `badgeValue`); setting it shows the matching badge style. */
+  /**
+   * The badge text (iOS `badgeValue`); setting it shows the matching badge style. CYLBadge draws it with its rules: a
+   * number above 99 shows "99+" and a number of 0 or less shows no badge.
+   */
   get badgeValue(): string | null {
     return this.badgeValueStorage;
   }
@@ -274,8 +289,21 @@ export class CYLPlaceholderViewModel {
       return false;
     }
     this.badgeStyle = style;
-    this.badgeText = style === CYLPlaceholderBadgeStyle.Dot || style === CYLPlaceholderBadgeStyle.None || value === null ?
-      '' : value;
+    if (style === CYLPlaceholderBadgeStyle.None) {
+      this.badge.clearBadge();
+    } else {
+      const appearance = CYLPlaceholderBadgeAppearance.sharedAppearance;
+      this.badge.backgroundColor = appearance.backgroundColor;
+      this.badge.textColor = appearance.textColor;
+      this.badge.fontSize = appearance.font;
+      // 0 is CYLBadge's capsule.
+      this.badge.cornerRadius = Math.max(0, appearance.cornerRadius);
+      this.badge.centerOffset = { horizontal: this.badgeCenterOffset.x, vertical: this.badgeCenterOffset.y };
+      this.badge.showBadgeValue(style === CYLPlaceholderBadgeStyle.Dot || value === null ? '' : value,
+        appearance.animatesChanges && appearance.animationDuration > 0 ? CYLBadgeAnimationType.ScaleOnce :
+          CYLBadgeAnimationType.None);
+    }
+    this.badgeText = this.badge.displayText() ?? '';
     return true;
   }
 
@@ -1091,34 +1119,6 @@ export struct CYLPlaceholderView {
     CYLPlaceholderAnimatedItem.detach(this.model);
   }
 
-  @Builder
-  badge() {
-    if (this.model.badgeStyle !== CYLPlaceholderBadgeStyle.None) {
-      Text(this.model.badgeText)
-        .fontSize(CYLPlaceholderBadgeAppearance.sharedAppearance.font)
-        .fontColor(CYLPlaceholderBadgeAppearance.sharedAppearance.textColor)
-        .backgroundColor(CYLPlaceholderBadgeAppearance.sharedAppearance.backgroundColor)
-        .borderRadius(CYLPlaceholderBadgeAppearance.sharedAppearance.cornerRadius < 0 ? 999 :
-          CYLPlaceholderBadgeAppearance.sharedAppearance.cornerRadius)
-        .padding(this.model.badgeStyle === CYLPlaceholderBadgeStyle.Dot ? 0 : {
-          top: CYLPlaceholderBadgeAppearance.sharedAppearance.contentInsets.top,
-          left: CYLPlaceholderBadgeAppearance.sharedAppearance.contentInsets.left,
-          bottom: CYLPlaceholderBadgeAppearance.sharedAppearance.contentInsets.bottom,
-          right: CYLPlaceholderBadgeAppearance.sharedAppearance.contentInsets.right
-        })
-        .constraintSize({ minWidth: this.model.badgeStyle === CYLPlaceholderBadgeStyle.Dot ? 8 : 18 })
-        .width(this.model.badgeStyle === CYLPlaceholderBadgeStyle.Dot ? 8 : undefined)
-        .height(this.model.badgeStyle === CYLPlaceholderBadgeStyle.Dot ? 8 : undefined)
-        .textAlign(TextAlign.Center)
-        .translate({ x: this.model.badgeCenterOffset.x, y: this.model.badgeCenterOffset.y })
-        .animation({
-          duration: CYLPlaceholderBadgeAppearance.sharedAppearance.animatesChanges ?
-            CYLPlaceholderBadgeAppearance.sharedAppearance.animationDuration * 1000 : 0
-        })
-        .accessibilityLevel('no')
-    }
-  }
-
   /**
    * The icon: CYLTabBarController's CYLAnimatedItemView (the animation when a registered engine plays it, else the
    * static image, else its placeholder). Template icons are tinted with the icon color while the image shows: a layer
@@ -1173,10 +1173,17 @@ export struct CYLPlaceholderView {
   @Builder
   item() {
     if (this.model.cyl_showsIcon) {
-      Stack({ alignContent: Alignment.TopEnd }) {
+      // CYLBadgeView places itself from this Stack's top-left corner; the Stack is as large as the icon.
+      Stack({ alignContent: Alignment.TopStart }) {
         this.icon()
-        this.badge()
+        CYLBadgeView({
+          badge: this.model.badge,
+          anchorWidth: Math.max(1, this.model.imageSide),
+          mirrorsInRightToLeft: true
+        })
       }
+      .width(Math.max(1, this.model.imageSide))
+      .height(Math.max(1, this.model.imageSide))
     }
     if (this.model.currentText !== null && (this.model.currentText as string).length > 0) {
       Text(this.model.currentText)
@@ -1269,7 +1276,8 @@ export struct CYLPlaceholderView {
     .id(this.model.accessibilityIdentifier)
     .accessibilityText(this.model.accessibilityLabel !== null ? this.model.accessibilityLabel :
       ((this.model.currentText !== null ? this.model.currentText : '') +
-        (this.model.badgeText.length > 0 ? ', ' + this.model.badgeText : '')))
+        (cylBadgeAccessibilityText(this.model.badge).length > 0 ? ', ' + cylBadgeAccessibilityText(this.model.badge) :
+          '')))
     .accessibilityDescription(this.model.accessibilityHint !== null ? this.model.accessibilityHint : '')
     .hitTestBehavior(this.model.tapInteractive ? HitTestMode.Default : HitTestMode.None)
     .onTouch((event: TouchEvent) => {
