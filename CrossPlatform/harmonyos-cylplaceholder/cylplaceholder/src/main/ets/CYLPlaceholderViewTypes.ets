@@ -180,10 +180,11 @@ export class CYLPlaceholderBadgeAppearance {
   textColor: ResourceColor = '#FFFFFF';
   /** The font size in fp (UIFont). */
   font: number = 12;
-  /** A negative value makes a capsule. */
+  /** A negative value or 0 makes a capsule (CYLBadge has no square corners). */
   cornerRadius: number = -1;
+  /** Not applied: CYLBadge, which draws the badge, has one margin for both directions. */
   contentInsets: CYLEdgeInsets = new CYLEdgeInsets(1, 5, 1, 5);
-  /** Seconds. */
+  /** Seconds; above 0 the badge pops (CYLBadge's ScaleOnce, which has its own timing). */
   animationDuration: number = 0.2;
   animatesChanges: boolean = true;
 

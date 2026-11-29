@@ -37,6 +37,8 @@ export class CYLTagListKey {
   static readonly longPressAction: string = 'longPressAction';
   static readonly scrollEnabled: string = 'scrollEnabled';
   static readonly defaultVisibleRows: string = 'defaultVisibleRows';
+  /** A number: `maxItemHeight` (vp), the tallest a tag may be; missing for no limit. */
+  static readonly maxItemHeight: string = 'maxItemHeight';
   /** An array of index paths ({section, item}), "section-item" strings or [section, item] arrays. */
   static readonly selectedItems: string = 'selectedItems';
   /** A `CYLMenuFoldControl`, a position name, or a dictionary of `CYLMenuFoldControlKey` keys. */
@@ -146,6 +148,8 @@ export class CYLMenuStyleKey {
   static readonly sectionBackgroundStyle: string = 'sectionBackgroundStyle';
   static readonly sectionCornerRadius: string = 'sectionCornerRadius';
   static readonly sectionContentInsets: string = 'sectionContentInsets';
+  /** The horizontal inset of the content column inside the board, one number for both sides; absent: the default 12. */
+  static readonly sectionBoardInset: string = 'sectionBoardInset';
   /** The header band's color; absent: no band. */
   static readonly headerBackgroundColor: string = 'headerBackgroundColor';
   static readonly headerCornerRadius: string = 'headerCornerRadius';
@@ -764,6 +768,10 @@ export class CYLMenuConfiguration {
     const contentInsets = CYLConfigurationValue.insets(configuration[CYLMenuStyleKey.sectionContentInsets]);
     if (contentInsets !== undefined) {
       style.sectionContentInsets = contentInsets;
+    }
+    const boardInset = CYLConfigurationValue.number(configuration[CYLMenuStyleKey.sectionBoardInset]);
+    if (boardInset !== undefined) {
+      style.sectionBoardInset = boardInset;
     }
     if (configuration[CYLMenuStyleKey.headerBackgroundColor] !== undefined) {
       style.headerBackgroundColor = CYLConfigurationValue.color(configuration[CYLMenuStyleKey.headerBackgroundColor]);

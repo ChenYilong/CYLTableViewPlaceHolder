@@ -16,7 +16,7 @@
 #      并把该 commit 写入其中的 UPSTREAM_COMMIT。复制的文件保持上游原样（MIT，ChenYilong，自带 LICENSE），不要修改；--check 只比较。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-MODULES=(cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cyldeallocblockexecutor)
+MODULES=(cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cyldeallocblockexecutor cylbadge cylutils)
 CHECKOUT=$(bash scripts/cyltabbarcontroller-checkout.sh | tail -n 1)
 # [EN] The HarmonyOS copy may be pinned to its own commit, newer than the Cartfile's: the tag list vendored from
 #      CollectionViewClassifyMenu (scripts/sync-harmonyos-classifymenu.sh) needs the engine commit it was built against.

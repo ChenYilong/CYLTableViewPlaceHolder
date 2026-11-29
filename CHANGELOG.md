@@ -18,6 +18,13 @@
 
 ### Breaking changes / 破坏性变更
 
+- HarmonyOS: `CYLPlaceholderViewModel` draws its badge only through CYLBadge (new `cylbadge` and `cylutils` modules; the
+  copied modules move to CYLTabBarController `e7bb672e`). The public names stay. A number above 99 shows "99+", 0 shows no
+  badge, the badge's center sits at CYLBadge's place by the icon's top right corner (`badgeCenterOffset` moves it from
+  there), `contentInsets` is not applied, `cornerRadius` 0 is a capsule, and the pop is CYLBadge's `ScaleOnce` with its own
+  timing. / 鸿蒙：占位页角标只由 CYLBadge 绘制（新增 `cylbadge`、`cylutils` 模块，拷贝模块升级到 CYLTabBarController
+  `e7bb672e`）。公开名称不变。大于 99 的数字显示 "99+"，0 不显示角标，角标中心位于 CYLBadge 在图标右上角的位置，
+  `contentInsets` 不再生效，`cornerRadius` 为 0 时是胶囊形，弹出动画为 CYLBadge 的 `ScaleOnce`。
 - `CYLPlaceholderView` draws its badge only through CYLBadge (new `CYLBadge` pod dependency). `badgeLabel` is now
   CYLBadge's badge view: optional, read-only, deprecated, and not necessarily a `UILabel`. VoiceOver reads CYLBadge's
   wording ("3 new messages", "New content") instead of the digits alone. A text color set directly on the badge view is

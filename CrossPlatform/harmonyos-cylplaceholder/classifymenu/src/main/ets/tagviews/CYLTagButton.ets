@@ -20,6 +20,8 @@ import {
   CYLAnimatedItemEngines, CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, cylIconColorFilter
 } from 'cylanimateditem';
 import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
+import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cylanimateditem';
+import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cylanimateditem';
 import { CYLAnimationPlayer } from '../components/CYLAnimationPlayer';
 import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
@@ -29,6 +31,7 @@ import {
   CYLMenuStyle, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement, CYLTagImagePlacementIsVertical,
   CYLTagTitleMaxLines
 } from '../core/CYLMenuStyle';
+import { CYLTagAppearance } from '../core/CYLTagAppearance';
 import { CYLMenuLocalizedString } from '../core/CYLMenuResources';
 import { CYLUIContext } from '../core/CYLUIContext';
 import {
@@ -171,6 +174,12 @@ export class CYLTagButton {
   editingIndicatorsFrame: CYLRect = new CYLRect();
   /** The color of the editing icons (`CYLMenuStyle.deleteIndicatorColor`, else the text color). */
   editingIconColor: ResourceColor = CYLColor.BLACK;
+  /**
+   * Whether `crossColor`, `editingIconColor` and the delete label's colour are EXPLICIT (the style's `deleteIndicatorColor`, or an
+   * explicit title colour they follow) rather than the built-in default text colour. Only an explicit colour is lifted on a disabled
+   * tag (the built-in disabled look is never adapted); the `resolvedCrossColor` family reads it.
+   */
+  indicatorColorIsExplicit: boolean = false;
   cornerRadius: number = 0;
   /** The appearance's radius as it is (the capsule constant by default): `cylanimateditem` implements the capsule. */
   appearanceCornerRadius: number = 0;
@@ -192,12 +201,96 @@ export class CYLTagButton {
     }
     return explicitColor;
   }
+
+  /** The background style a tag of `style` hands to `CYLAnimatedItemBackgroundModifier` (also the inline fold cell's). */
+  static itemBackgroundStyleOf(style: CYLMenuStyle): CYLAnimatedItemBackgroundStyle {
+    return style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass ?
+    CYLAnimatedItemBackgroundStyle.liquidGlass : CYLAnimatedItemBackgroundStyle.flat;
+  }
+
+  /**
+   * The color a tag in `appearance` hands to `CYLAnimatedItemBackgroundModifier`. Where glass is drawn only an EXPLICIT color
+   * tints it (`glassTintColor`; an unset one means no tint); flat keeps the effective color. `pressed` uses the style's
+   * highlighted color. The inline fold cell shares this rule, so it has the tags' background.
+   */
+  static itemBackgroundColor(style: CYLMenuStyle, appearance: CYLTagAppearance, pressed: boolean = false): ResourceColor {
+    const glass = style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass;
+    const explicitBackground: ResourceColor | undefined = pressed ? style.highlightedBackgroundColor :
+    appearance.explicitBackgroundColor;
+    return glass ? CYLTagButton.glassTintColor(explicitBackground) :
+      (pressed ? (style.highlightedBackgroundColor ?? CYLColor.CLEAR) : appearance.backgroundColor);
+  }
+  /**
+   * The glass tint a tag's colors are judged against on dark glass: while pressed the style's highlighted color, else
+   * the appearance's explicit background (undefined: the frosted default). The inline fold cell shares it.
+   */
+  static itemGlassTint(style: CYLMenuStyle, appearance: CYLTagAppearance, pressed: boolean): ResourceColor | undefined {
+    return pressed && style.highlightedBackgroundColor !== undefined ? style.highlightedBackgroundColor :
+    appearance.explicitBackgroundColor;
+  }
+
+  /** The background image a tag draws: none while a highlighted color shows. */
+  static itemBackgroundImage(style: CYLMenuStyle, appearance: CYLTagAppearance,
+    highlighted: boolean): ResourceStr | undefined {
+    return highlighted && style.highlightedBackgroundColor !== undefined ? undefined : appearance.backgroundImage;
+  }
+
+  /**
+   * The shadow of a tag with `CYLMenuStyle.elevation` (offset down by half of it, blurred by it); none for 0. A tag with
+   * one stops clipping its content, since the shadow is outside its bounds.
+   */
+  static itemShadow(elevation: number): ShadowOptions {
+    return elevation > 0 ? { radius: elevation / 2, color: '#40000000', offsetX: 0, offsetY: elevation / 2 } :
+      { radius: 0, color: Color.Transparent };
+  }
+
+  /**
+   * Whether a tag in `appearance` hands a border to `CYLAnimatedItemBackgroundModifier`. Flat: any border colour. Where glass
+   * is drawn: only a colour the app / configuration / preset set (the built-in default is dropped so the shared glass rim
+   * shows); a width set without a colour draws none. The inline fold cell shares this rule.
+   */
+  static hasItemBorder(style: CYLMenuStyle, appearance: CYLTagAppearance): boolean {
+    const glass = style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass;
+    return glass ? appearance.glassBorderColor !== undefined : appearance.borderColor !== undefined;
+  }
+
+  /** The border colour a tag in `appearance` hands to the modifier (clear when `hasItemBorder` is false). */
+  static itemBorderColor(style: CYLMenuStyle, appearance: CYLTagAppearance): ResourceColor {
+    const glass = style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass;
+    const color: ResourceColor | undefined = glass ? appearance.glassBorderColor : appearance.borderColor;
+    return color ?? CYLColor.CLEAR;
+  }
+
+  /** The border width a tag in `appearance` hands to the modifier: 0 without a border (the shared glass rim then applies). */
+  static itemBorderWidth(style: CYLMenuStyle, appearance: CYLTagAppearance): number {
+    const glass = style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass;
+    return glass ? appearance.glassBorderWidth : (appearance.borderColor !== undefined ? appearance.borderWidth : 0);
+  }
   backgroundColor: ResourceColor = CYLColor.CLEAR;
   /**
    * The background, radius and border are `cylanimateditem`'s (`CYLAnimatedItemBackgroundModifier`, the interface of
    * `CYLAnimatedItemView.itemBackgroundStyle…`): the style; the radius is `cornerRadius` (the appearance's, the capsule constant by default).
    */
   itemBackgroundStyle: CYLAnimatedItemBackgroundStyle = CYLAnimatedItemBackgroundStyle.flat;
+  /**
+   * The glass tint the item's colour resolution judges a colour against: the explicit (or pressed) background color, undefined
+   * while there is none (the frosted default tint). Not `backgroundColor`, which holds `GLASS_DEFAULT_TINT` for "none".
+   */
+  glassTint?: ResourceColor = undefined;
+  /**
+   * The CHANNELS of the title colour, handed to `CYLAnimatedItemColorResolver` (the item's one precedence and adaptation path):
+   * the EXPLICIT colour of the current state (set by the app / configuration / preset: the subclass-explicit level), undefined
+   * while there is none; and the BUILT-IN one (the style's default: the subclass built-in level). The tag never writes the
+   * integrator-owned `titleColor` / `iconColor`.
+   */
+  subclassTitleColor?: ResourceColor = undefined;
+  builtInTitleColor: ResourceColor = CYLTagAppearance.defaultTextColor;
+  /**
+   * The same two channels of the icon colour: the style's icon color, or, while that is unset, an explicit title color the icon
+   * follows; and the style's built-in colour (the icon follows the title's).
+   */
+  subclassIconColor?: ResourceColor = undefined;
+  builtInIconColor: ResourceColor = CYLTagAppearance.defaultTextColor;
   backgroundImage?: ResourceStr;
   borderColor: ResourceColor = CYLColor.CLEAR;
   borderWidth: number = 0;
@@ -215,8 +308,8 @@ export class CYLTagButton {
    */
   animationImage: ResourceStr = '';
   /**
-   * The color `CYLAnimatedItemView` tints the animated icon's static image with (`iconColor`: `animationImage` /
-   * `animationSelectedImage` while the animation loads and after it fails): the state's `CYLMenuStyle.iconColor` when
+   * The explicit color `CYLAnimatedItemView` tints the animated icon's static image with (its `subclassIconColor` channel:
+   * `animationImage` / `animationSelectedImage` while the animation loads and after it fails): the state's `CYLMenuStyle.iconColor` when
    * the style sets one, as the tag's own static icon is tinted; '' (the image's own colors) otherwise or without an
    * animation.
    */
@@ -1076,6 +1169,108 @@ export class CYLTagButton {
     }
   }
 
+  /**
+   * The input of the item's colour resolution for the current state (the title, or the icon): the tag's channels in the slot of
+   * the current state only (so the resolver's "missing selected value falls back to the normal one" never lends the normal
+   * state's explicit colour to a selected tag that has none), and the glass state the colour is judged against.
+   */
+  private colorInput(title: boolean): CYLAnimatedItemColorInput {
+    const input = new CYLAnimatedItemColorInput();
+    const explicit: ResourceColor = (title ? this.subclassTitleColor : this.subclassIconColor) ?? '';
+    const builtIn: ResourceColor = title ? this.builtInTitleColor : this.builtInIconColor;
+    input.enabled = this.enabledValue;
+    input.selected = this.selectedValue;
+    if (!this.enabledValue) {
+      input.subclassExplicit.disabled = explicit;
+    } else if (this.selectedValue) {
+      input.subclassExplicit.selected = explicit;
+      input.subclassBuiltIn.selected = builtIn;
+    } else {
+      input.subclassExplicit.normal = explicit;
+      input.subclassBuiltIn.normal = builtIn;
+    }
+    input.dark = CYLLiquidGlass.isDark();
+    input.drawsGlass = CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
+    input.glassTint = this.glassTint;
+    input.tintAlpha = this.glassTintAlpha;
+    return input;
+  }
+
+  /**
+   * The title color to draw: the item's resolution (`CYLAnimatedItemColorResolver.resolvedTitleColor`) of the tag's channels.
+   * Read when the tag draws, so a light / dark switch re-resolves it.
+   */
+  resolvedTitleColor(): ResourceColor {
+    return CYLAnimatedItemColorResolver.resolvedTitleColor(this.colorInput(true));
+  }
+
+  /**
+   * The icon color to draw (a symbol's font color, a bitmap's tint when `imageView.tintsImage`): the item's resolution
+   * (`CYLAnimatedItemColorResolver.resolvedIconColor`) of the tag's channels.
+   */
+  resolvedIconColor(): ResourceColor {
+    return CYLAnimatedItemColorResolver.resolvedIconColor(this.colorInput(false));
+  }
+
+  /**
+   * The dark-glass rule for a colour the tag draws itself (the item's `adaptedOnGlass`, `CYLAnimatedItemContrast.adaptedOnGlassState`),
+   * judged against the tag's own glass state: `color` itself unless glass is drawn in dark mode, then lifted to 4.5:1 (`kind` text)
+   * or 3:1 (icon). A built-in colour (`explicit` false) of a disabled tag is never adapted; a dynamic colour (a resource) is never changed.
+   */
+  adaptedOnGlass(color: ResourceColor, kind: string, explicit: boolean): ResourceColor {
+    if (!explicit && !this.enabledValue) {
+      return color;
+    }
+    return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle, this.glassTint, this.glassTintAlpha,
+      this.backgroundColor);
+  }
+
+  /**
+   * The same rule for any view that draws a glass of `backgroundStyle` (the inline fold cell shares it): `color` itself unless the
+   * mode is dark; then lifted against the glass of `glassTint` / `tintAlpha` where glass is really drawn, else against `flatFill`, the
+   * flat fill the view draws (CYLTabBarController d5f1b436 `adaptedForContrastState`; no fill, a clear one or a resource: unchanged).
+   */
+  static adaptedOnGlassOf(color: ResourceColor, kind: string, backgroundStyle: CYLAnimatedItemBackgroundStyle,
+    glassTint: ResourceColor | undefined, tintAlpha: number | undefined, flatFill?: ResourceColor): ResourceColor {
+    return CYLAnimatedItemContrast.adaptedForContrastState(color, kind, CYLAnimatedItemBackgroundModifier.isGlassDrawn(backgroundStyle),
+      CYLLiquidGlass.isDark(), glassTint, tintAlpha, flatFill);
+  }
+
+  /** The delete cross's colour to draw (an icon: 3:1 on drawn dark glass). Read when the tag draws, so a light / dark switch re-resolves it. */
+  resolvedCrossColor(): ResourceColor {
+    return this.adaptedOnGlass(this.crossColor, CYLAnimatedItemContrastKindIcon, this.indicatorColorIsExplicit);
+  }
+
+  /** The delete label's colour to draw (a text: 4.5:1 on drawn dark glass). */
+  resolvedDeleteLabelColor(): ResourceColor {
+    return this.adaptedOnGlass(this.deleteIndicatorLabel.textColor, CYLAnimatedItemContrastKindText, this.indicatorColorIsExplicit);
+  }
+
+  /** The delete symbol image's colour to draw (an icon: 3:1). A delete bitmap keeps its own colours. */
+  resolvedDeleteSymbolColor(): ResourceColor {
+    return this.adaptedOnGlass(this.deleteIndicatorLabel.textColor, CYLAnimatedItemContrastKindIcon, this.indicatorColorIsExplicit);
+  }
+
+  /** The editing icons' colour (an icon: 3:1), the value `editingIndicatorsView.iconColor` gets when it is a static colour. */
+  resolvedEditingIconColor(): ResourceColor {
+    return this.adaptedOnGlass(this.editingIconColor, CYLAnimatedItemContrastKindIcon, this.indicatorColorIsExplicit);
+  }
+
+  /**
+   * The explicit icon colour handed to the animated icon (`CYLTagAnimatedIcon.subclassIconColor`), '' while there is none. The
+   * tag lifts it itself (3:1) because the inner `CYLAnimatedItemView` stays flat: giving it the glass state would make it draw a
+   * second glass inside the tag. The item then judges the lifted colour as flat and leaves it as it is.
+   */
+  resolvedAnimationIconColor(): ResourceColor {
+    return CYLAnimatedItemColorResolver.isSet(this.animationIconColor) ?
+    this.adaptedOnGlass(this.animationIconColor, CYLAnimatedItemContrastKindIcon, true) : '';
+  }
+
+  /** The built-in icon colour handed to the animated icon (`CYLTagAnimatedIcon.builtInIconColor`), lifted like `resolvedAnimationIconColor`. */
+  resolvedAnimationBuiltInIconColor(): ResourceColor {
+    return this.adaptedOnGlass(this.builtInIconColor, CYLAnimatedItemContrastKindIcon, false);
+  }
+
   protected updateAppearance(): void {
     const style = this.styleStorage;
     const state = this.currentState;
@@ -1089,12 +1284,11 @@ export class CYLTagButton {
     this.animationImage = animated ? cylTagAnimationImage(this.imageValue) : '';
     this.animationSelectedImage = animated ? cylTagAnimationImage(this.selectedImageValue) : '';
     this.animationOpacity = state === CYLControlState.DISABLED ? DISABLED_ANIMATION_ALPHA : 1;
-    this.imageView.tintColor = style.iconColor(state);
-    this.imageView.tintsImage = style.appearance(state).iconColor !== undefined;
-    this.animationIconColor = animated && this.imageView.tintsImage ? this.imageView.tintColor : '';
     this.titleLabel.text = style.displayedTitle(this.titleValue);
     this.titleLabel.font = style.titleFont(state, this.fontScale);
     this.titleLabel.textColor = appearance.textColor;
+    this.subclassTitleColor = appearance.explicitTextColor;
+    this.builtInTitleColor = appearance.textColor;
 
     const pressed = this.highlightedValue && state !== CYLControlState.DISABLED &&
       style.highlightedBackgroundColor !== undefined;
@@ -1103,24 +1297,30 @@ export class CYLTagButton {
     // drawn only an EXPLICIT color tints it: an unset background (the built-in default, which would hide the backdrop) hands no
     // color, so the modifier uses the glass's frosted default tint. The pressed color is always explicit. Flat (also where the
     // system draws no glass) keeps the effective color.
-    const glass = style.resolvedBackgroundStyle() === CYLTagBackgroundStyle.liquidGlass;
-    const explicitBackground: ResourceColor | undefined = pressed ? style.highlightedBackgroundColor :
-    appearance.explicitBackgroundColor;
-    const stateBackground: ResourceColor = glass ? CYLTagButton.glassTintColor(explicitBackground) :
-      (pressed ? (style.highlightedBackgroundColor ?? CYLColor.CLEAR) : appearance.backgroundColor);
-    this.itemBackgroundStyle = glass ? CYLAnimatedItemBackgroundStyle.liquidGlass : CYLAnimatedItemBackgroundStyle.flat;
+    const stateBackground: ResourceColor = CYLTagButton.itemBackgroundColor(style, appearance, pressed);
+    this.itemBackgroundStyle = CYLTagButton.itemBackgroundStyleOf(style);
     this.appearanceCornerRadius = appearance.cornerRadius;
     this.glassTintAlpha = state === CYLControlState.SELECTED ? 1 : -1;
+    this.glassTint = CYLTagButton.itemGlassTint(style, appearance, pressed);
     this.backgroundColor = stateBackground;
-    this.backgroundImage = this.highlightedValue && style.highlightedBackgroundColor !== undefined ? undefined :
-    appearance.backgroundImage;
+    // The icon tint: the style's icon color as set is the EXPLICIT channel; an unset one follows the title color, explicit only
+    // when that is, else the built-in channel. The item's resolution (`resolvedIconColor`) picks and adapts; the animated icon's
+    // static image gets the same channels (`CYLTagAnimatedIcon`).
+    const explicitIcon = style.explicitIconColor(state);
+    this.subclassIconColor = explicitIcon ?? appearance.explicitTextColor;
+    this.builtInIconColor = appearance.textColor;
+    this.imageView.tintColor = style.iconColor(state);
+    this.imageView.tintsImage = explicitIcon !== undefined;
+    this.animationIconColor = animated && this.imageView.tintsImage ? this.imageView.tintColor : '';
+    this.backgroundImage = CYLTagButton.itemBackgroundImage(style, appearance, this.highlightedValue);
     // With the rename indicator, the two editing icons are drawn instead of the style's indicator.
     const editingIcons = this.showsDeleteIndicatorValue && this.showsRenameIndicatorValue;
     const indicatorImage: CYLImage | undefined = editingIcons ? undefined : style.deleteIndicatorImage;
     const drawsCross = style.deleteIndicatorLineWidth > 0 && indicatorImage === undefined && !editingIcons;
     this.editingIconColor = style.deleteIndicatorColor ?? appearance.textColor;
+    this.indicatorColorIsExplicit = style.deleteIndicatorColor !== undefined || appearance.explicitTextColor !== undefined;
     if (editingIcons) {
-      const color = this.editingIconColor;
+      const color = this.resolvedEditingIconColor();
       this.editingIndicatorsView.iconColor = typeof color === 'string' ? color : '';
     }
     this.deleteIndicatorLabel.isHidden = !this.showsDeleteIndicatorValue || drawsCross || indicatorImage !== undefined ||
@@ -1140,9 +1340,9 @@ export class CYLTagButton {
       Math.min(imageRadius, Math.min(style.imageSize.width, style.imageSize.height) / 2) : 0;
     this.deleteIndicatorLabel.font = style.deleteIndicatorFontFor(state, this.fontScale);
     this.deleteIndicatorLabel.textColor = style.deleteIndicatorColor ?? appearance.textColor;
-    const borderColor = appearance.borderColor;
-    this.borderColor = borderColor ?? CYLColor.CLEAR;
-    this.borderWidth = borderColor !== undefined ? appearance.borderWidth : 0;
+    // Liquid Glass hands only an explicit border; the built-in default is dropped so the shared glass rim shows.
+    this.borderColor = CYLTagButton.itemBorderColor(style, appearance);
+    this.borderWidth = CYLTagButton.itemBorderWidth(style, appearance);
     const badge = this.badgeValueStorage;
     this.badgeLabel.isHidden = badge === undefined;
     this.badgeLabel.text = badge !== undefined && badge.length > 0 ? badge : undefined;
@@ -1212,7 +1412,7 @@ export struct CYLTagButtonComponent {
         Text(this.tl().text ?? '')
           .fontSize(this.tl().font.size)
           .fontWeight(this.tl().font.weight)
-          .fontColor(this.tl().textColor)
+          .fontColor(this.button.resolvedTitleColor())
           // `CYLMenuStyle.titleMaxLines` lines at most (`CYLTagTitleMaxLines.unlimited`: as many as the title needs).
           .maxLines(this.tl().maxLines)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -1224,7 +1424,7 @@ export struct CYLTagButtonComponent {
         // A system symbol (`$r('sys.symbol.camera')`): `SymbolGlyph`, its font color the icon color of the state.
         SymbolGlyph(this.iv().image as Resource)
           .fontSize(this.symbolSide())
-          .fontColor([this.iv().tintColor])
+          .fontColor([this.button.resolvedIconColor()])
           .width(this.part(this.iv()).width > 0 ? this.part(this.iv()).width : this.symbolSide())
           .height(this.part(this.iv()).height > 0 ? this.part(this.iv()).height : this.symbolSide())
           .position({ x: this.part(this.iv()).x, y: this.part(this.iv()).y })
@@ -1236,12 +1436,12 @@ export struct CYLTagButtonComponent {
           .width(this.part(this.iv()).width > 0 ? this.part(this.iv()).width : undefined)
           .height(this.part(this.iv()).height > 0 ? this.part(this.iv()).height : undefined)
           .position({ x: this.part(this.iv()).x, y: this.part(this.iv()).y })
-          .fillColor(this.iv().tintColor)
+          .fillColor(this.button.resolvedIconColor())
           // Bitmaps too, when the style sets an icon color (see `tintsImage`): an orange PNG on an orange selected tag
           // stayed orange and invisible (HarmonyOS issue Y2). A drawing color filter (`ColorFilter`) applies to every
           // image source; the matrix form had no effect after `fillColor` on the emulator. The filter is the shared
           // component's (`cylIconColorFilter`, `CYLAnimatedItemView.iconColor`), as for the animated icon's static image.
-          .colorFilter(new ColorFilter(cylIconColorFilter(this.iv().tintsImage ? this.iv().tintColor : '')))
+          .colorFilter(new ColorFilter(cylIconColorFilter(this.iv().tintsImage ? this.button.resolvedIconColor() : '')))
           .objectFit(this.iv().cornerRadius > 0 ? ImageFit.Cover : ImageFit.Contain)
           .borderRadius(this.iv().cornerRadius)
           .clip(this.iv().cornerRadius > 0)
@@ -1257,7 +1457,10 @@ export struct CYLTagButtonComponent {
             animationURL: this.button.animationURL ?? '',
             image: this.button.animationImage,
             selectedImage: this.button.animationSelectedImage,
-            iconColor: this.button.animationIconColor,
+            subclassIconColor: this.button.resolvedAnimationIconColor(),
+            subclassSelectedIconColor: this.button.resolvedAnimationIconColor(),
+            builtInIconColor: this.button.resolvedAnimationBuiltInIconColor(),
+            builtInSelectedIconColor: this.button.resolvedAnimationBuiltInIconColor(),
             isSelected: this.button.isSelected,
             iconWidth: this.af().width,
             iconHeight: this.af().height,
@@ -1283,7 +1486,7 @@ export struct CYLTagButtonComponent {
         Text(this.dl().text ?? '')
           .fontSize(this.dl().font.size)
           .fontWeight(this.dl().font.weight)
-          .fontColor(this.dl().textColor)
+          .fontColor(this.button.resolvedDeleteLabelColor())
           .textAlign(TextAlign.Center)
           .width(this.part(this.dl()).width)
           .height(this.part(this.dl()).height)
@@ -1309,7 +1512,7 @@ export struct CYLTagButtonComponent {
         // `CYLMenuStyle.deleteIndicatorImage` as a system symbol ($r('sys.symbol.xmark_circle_fill')), in the indicator color.
         SymbolGlyph(this.button.deleteIndicatorImage as Resource)
           .fontSize(this.button.deleteIndicatorImageFrame.height)
-          .fontColor([this.dl().textColor])
+          .fontColor([this.button.resolvedDeleteSymbolColor()])
           .width(this.button.deleteIndicatorImageFrame.width)
           .height(this.button.deleteIndicatorImageFrame.height)
           .position({ x: this.button.deleteIndicatorImageFrame.x, y: this.button.deleteIndicatorImageFrame.y })
@@ -1339,7 +1542,7 @@ export struct CYLTagButtonComponent {
           Line()
             .startPoint([line[0], line[1]])
             .endPoint([line[2], line[3]])
-            .stroke(this.button.crossColor)
+            .stroke(this.button.resolvedCrossColor())
             .strokeWidth(this.button.crossLineWidth)
             .strokeLineCap(LineCapStyle.Round)
             .position({ x: 0, y: 0 })
@@ -1358,9 +1561,7 @@ export struct CYLTagButtonComponent {
     .backgroundImageSize(ImageSize.Cover)
     // `CYLMenuStyle.elevation`: a shadow under the tag (offset down by half of it, blurred by it); the tag stops
     // clipping its content then, since the shadow is outside its bounds.
-    .shadow(this.button.elevation > 0 ?
-      { radius: this.button.elevation / 2, color: '#40000000', offsetX: 0, offsetY: this.button.elevation / 2 } :
-      { radius: 0, color: Color.Transparent })
+    .shadow(CYLTagButton.itemShadow(this.button.elevation))
     .clip(this.button.elevation <= 0)
     .onAreaChange((oldArea: Area, newArea: Area) => {
       this.button.setBounds(Number(newArea.width), Number(newArea.height));

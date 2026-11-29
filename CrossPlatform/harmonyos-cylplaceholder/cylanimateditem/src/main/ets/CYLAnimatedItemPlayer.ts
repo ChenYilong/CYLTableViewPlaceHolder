@@ -40,6 +40,7 @@ export class CYLAnimatedItemPlayer {
   onEnded?: () => void;
   protected speedValue: number = 1;
   protected loopsValue: boolean = false;
+  private pausedValue: boolean = false;
 
   constructor(type: string, source: CYLAnimatedItemSource) {
     this.type = type;
@@ -66,6 +67,26 @@ export class CYLAnimatedItemPlayer {
   set speed(value: number) {
     this.speedValue = value > 0 ? value : 1;
     this.applySpeed();
+  }
+
+  /**
+   * [EN] Holds the current frame without changing `speed` (an item paused by scrolling).
+   * [CN] 保持当前帧且不改变 `speed`（条目因滚动而暂停）。
+   */
+  get paused(): boolean {
+    return this.pausedValue;
+  }
+
+  set paused(value: boolean) {
+    if (value !== this.pausedValue) {
+      this.pausedValue = value;
+      this.applySpeed();
+    }
+  }
+
+  /** [EN] The rate an engine plays at now: 0 while paused, else `speed`. [CN] 引擎当前的播放速率：暂停时为 0，否则为 `speed`。 */
+  protected get playbackRate(): number {
+    return this.pausedValue ? 0 : this.speedValue;
   }
 
   get loops(): boolean {
@@ -103,14 +124,17 @@ export class CYLAnimatedItemPlayer {
    *      undefined 恢复文件自身的颜色。`supportsColors` 为 false 时为空操作。
    */
   applyColors(colors: Map<string, string> | undefined): void {
+    // Intentionally empty: the base player has no colors to change; engine players that support colors override it.
   }
 
   /** [EN] Plays from progress 0. [CN] 从进度 0 播放。 */
   play(): void {
+    // Intentionally empty: the base player has nothing to play; engine players override it.
   }
 
   /** [EN] Stops at `progress` (0...1; 1 is the last frame). [CN] 停在 `progress`（0...1；1 为最后一帧）。 */
   stopAtProgress(progress: number): void {
+    // Intentionally empty: the base player has no frames to stop at; engine players override it.
   }
 
   /** [EN] Releases the engine's resources. [CN] 释放引擎资源。 */
@@ -126,9 +150,11 @@ export class CYLAnimatedItemPlayer {
   }
 
   protected applySpeed(): void {
+    // Intentionally empty: the base player has no engine to forward the speed to; engine players override it.
   }
 
   protected applyLoops(): void {
+    // Intentionally empty: the base player has no engine to forward the loop setting to; engine players override it.
   }
 }
 
@@ -178,6 +204,7 @@ export class CYLAnimatedItemTimedPlayer extends CYLAnimatedItemPlayer {
 
   /** [EN] Shows `progressValue`. [CN] 显示 `progressValue`。 */
   protected render(): void {
+    // Intentionally empty: the base player draws nothing; timed players override it to show `progressValue`.
   }
 
   play(): void {
@@ -207,7 +234,7 @@ export class CYLAnimatedItemTimedPlayer extends CYLAnimatedItemPlayer {
     const now = this.clock.now();
     const elapsed = now - this.lastTick;
     this.lastTick = now;
-    let p = this.progressValue + elapsed * this.speedValue / this.durationMs;
+    let p = this.progressValue + elapsed * this.playbackRate / this.durationMs;
     let ended = false;
     if (p >= 1) {
       if (this.loopsValue) {
@@ -241,6 +268,11 @@ export interface CYLAnimatedItemPlayback {
   speed: number;
   loops: boolean;
   restartToken: number;
+  /**
+   * [EN] true: a selected item rests on the last frame (progress 1) instead of playing (iOS showsLastFrameWhenSelected); a restart still plays. Absent = false.
+   * [CN] true：选中的条目停在最后一帧（进度 1）而不是播放（iOS showsLastFrameWhenSelected）；重播仍会播放。缺省为 false。
+   */
+  showsLastFrameWhenSelected?: boolean;
 }
 
 /**
@@ -254,10 +286,10 @@ export class CYLAnimatedItemPlaybackDriver {
 
   attach(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback): void {
     this.player = player;
-    player.speed = playback.speed;
+    CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     player.loops = playback.loops;
     if (playback.selected) {
-      player.play();
+      CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else {
       player.stopAtProgress(0);
     }
@@ -272,7 +304,7 @@ export class CYLAnimatedItemPlaybackDriver {
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
     if (playback.speed !== last.speed) {
-      player.speed = playback.speed;
+      CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     }
     if (playback.loops !== last.loops) {
       player.loops = playback.loops;
@@ -286,10 +318,32 @@ export class CYLAnimatedItemPlaybackDriver {
       player.play();
     } else if (playback.selected !== last.selected) {
       if (playback.selected) {
-        player.play();
+        CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
       } else {
         player.stopAtProgress(0);
       }
+    } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
+      CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
+    }
+  }
+
+  /**
+   * [EN] An item's playback speed 0 means paused (by scrolling): the player holds its frame and keeps its speed.
+   * [CN] 条目播放速度 0 表示（因滚动而）暂停：播放器保持当前帧并保留原速度。
+   */
+  private static applySpeed(player: CYLAnimatedItemPlayer, speed: number): void {
+    if (speed !== 0) {
+      player.speed = speed;
+    }
+    player.paused = speed === 0;
+  }
+
+  /** [EN] A selected item plays, or rests on the last frame. [CN] 选中的条目播放，或停在最后一帧。 */
+  private static playSelected(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback): void {
+    if (playback.showsLastFrameWhenSelected === true) {
+      player.stopAtProgress(1);
+    } else {
+      player.play();
     }
   }
 
@@ -300,7 +354,8 @@ export class CYLAnimatedItemPlaybackDriver {
 
   private static copy(playback: CYLAnimatedItemPlayback): CYLAnimatedItemPlayback {
     return {
-      selected: playback.selected, speed: playback.speed, loops: playback.loops, restartToken: playback.restartToken
+      selected: playback.selected, speed: playback.speed, loops: playback.loops, restartToken: playback.restartToken,
+      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected
     };
   }
 }
@@ -333,7 +388,7 @@ export interface CYLAnimatedItemEngineHost extends CYLAnimatedItemPlayback {
 export class CYLAnimatedItemEngineBinding {
   private host?: CYLAnimatedItemEngineHost;
   private player?: CYLAnimatedItemPlayer;
-  private driver: CYLAnimatedItemPlaybackDriver = new CYLAnimatedItemPlaybackDriver();
+  private readonly driver: CYLAnimatedItemPlaybackDriver = new CYLAnimatedItemPlaybackDriver();
 
   /** [EN] The player now, if any. [CN] 当前的播放器（如有）。 */
   get current(): CYLAnimatedItemPlayer | undefined {
