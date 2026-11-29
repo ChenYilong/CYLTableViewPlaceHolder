@@ -40,6 +40,17 @@ if [[ "${major:-0}" -lt 26 ]]; then
 fi
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cyltbc-xcframework.XXXXXX")
 trap 'rm -rf "${WORK:?}"' EXIT
+# The frameworks depend on a Swift package that Xcode clones from GitHub, and a clone can fail on a runner ("could not
+# read Username for 'https://github.com'"): resolve first, up to 4 times; the archives reuse the resolved packages.
+for attempt in 1 2 3 4; do
+  if xcodebuild -resolvePackageDependencies -project "$CHECKOUT/CYLTabBarController.xcodeproj" \
+    -scheme CYLTabBarController-Framework -derivedDataPath "$WORK/DerivedData" -quiet; then
+    break
+  fi
+  [[ "$attempt" -lt 4 ]] || { echo "error: could not resolve CYLTabBarController's package dependencies" >&2; exit 1; }
+  echo "Package resolution failed (attempt $attempt), retrying" >&2
+  sleep $((attempt * 15))
+done
 destinations=('generic/platform=iOS Simulator')
 [[ "$SLICES" == simulator ]] || destinations+=('generic/platform=iOS')
 # Since 720dc360 (2026-11-17) CYLTabBarController-Framework links a separate CYLAnimatedItem.framework (scheme
