@@ -15,7 +15,7 @@
                      generic:animation="cyl-lottie" animated="{{true}}" />
     <cyl-placeholder wx:else id="placeholder" scenario="{{scenario}}" components="{{components}}" interactive="{{interactionEnabled}}"
                      language="{{language}}" generic:animation="cyl-lottie" animated="{{true}}" loop="{{loop}}"
-                     speed="{{speed}}" bind:action="onAction" />
+                     speed="{{speed}}" badge-value="{{badgeValue}}" bind:action="onAction" />
   </view>
   <playback-controls class="playback" language="{{language}}" speed="{{speed}}" loop="{{loop}}"
                      bind:playall="onPlayAll" bind:speedchange="onSpeedChange" bind:loopchange="onLoopChange" />
