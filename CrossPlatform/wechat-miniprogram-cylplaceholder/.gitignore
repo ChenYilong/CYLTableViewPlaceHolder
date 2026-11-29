@@ -8,6 +8,8 @@ example/miniprogram/components/cyl-refresh/
 example/miniprogram/components/cyl-animated-item/
 example/miniprogram/components/cyl-animation-placeholder/
 example/miniprogram/components/cyl-dealloc-block-executor/
+example/miniprogram/components/cyl-utils/
+example/miniprogram/components/cyl-badge/
 example/miniprogram/libs/
 example/miniprogram/refresh-engines/libs/
 example/miniprogram/refresh-engines/assets/

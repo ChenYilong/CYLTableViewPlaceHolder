@@ -6,6 +6,9 @@
 // - goShopping:     a short confirmation
 // - chooseManually: a short confirmation (the location permission scenario offers to pick an address by hand)
 // - done:           goes back
+//
+// `?badge=` puts a badge on the placeholder's icon (cyl-placeholder's badge-value): `dot` is a dot, any other text is
+// shown as CYLBadge shows it, for example `?scenario=NoMessage&badge=120` ("99+").
 const { t, effectiveLanguage, showFeedback } = require('../../utils/l10n')
 const { later } = require('../../utils/page')
 const { CYLPlaceholderScenarioCatalog: Catalog, CYLPlaceholderAction } = require('../../components/cyl-placeholder/cyl_placeholder')
@@ -13,6 +16,7 @@ const { CYLPlaceholderScenarioCatalog: Catalog, CYLPlaceholderAction } = require
 Page({
   data: {
     scenario: '',
+    badgeValue: null,
     language: '',
     isLoading: false,
     /** Every component's tap switch; off keeps the components visible but inert. */
@@ -31,7 +35,8 @@ Page({
     const scenario = Catalog.scenarioNamed(query.scenario) || ''
     const language = effectiveLanguage()
     wx.setNavigationBarTitle({ title: scenario ? Catalog.localizedNameForScenario(scenario, language) : '' })
-    this.setData({ scenario, language, clearTitle: t('CYLScenarioActionClear') })
+    const badge = query.badge === undefined ? null : decodeURIComponent(query.badge)
+    this.setData({ scenario, language, badgeValue: badge === 'dot' ? '' : badge, clearTitle: t('CYLScenarioActionClear') })
     this.applyInteraction(true)
   },
 
