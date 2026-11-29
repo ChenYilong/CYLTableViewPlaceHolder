@@ -58,6 +58,7 @@
 | [2026-11-29 用 hook 强制读取范围 (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) | [2026-11-29 Enforce the reading scope with a hook (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) |
 | [2026-11-29 第二次监看 CI 一小时并修复错误 (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour again and fix errors (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) |
 | [2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 macOS: watch CI for one hour and fix errors (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) |
+| [2026-11-29 读取 CI 诊断结果并继续修复 (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) | [2026-11-29 Read the CI diagnostics and keep fixing (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2933,3 +2934,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Not verified locally:** the build and launch with the fix did not run. Only syntax checks and `plutil -lint` passed. Consumers of the released `CYLTableViewPlaceHolder.xcframework` are likely to need the same framework (not checked).
 - **iOS 15 runtime:** `testThePageShowsTheRedBarAndTheOfflineTextWins` is handled in `9bd42c5b` (Windows session). `testRefreshBegunInViewDidLoadStartsInPlaceDuringThePush` failed in one run (`f4dc6f59`) and is not fixed: after the fixed 0.6 s the header was still in raw state 4 (`willRefresh`), with no samples and no refresh call, so a slow push is the likely reason. Next: wait until a deadline for `refreshing`, keeping every assertion.
 - **Result (2026-11-29 about 02:50Z, still TODO): below 60 / 100.** The watch did not cover the hour: from about 01:40Z the session waited at unanswered permission prompts; two of them held commands that named build folders in `/private/tmp/xpr`, which the `file-scope` rule does not allow without the owner, and they were cancelled. The fix was pushed after the window, and no iOS run has checked it.
+
+## 2026-11-29 读取 CI 诊断结果并继续修复 (TODO) / 2026-11-29 Read the CI diagnostics and keep fixing (TODO)
+
+- **日期 / Date:** 2026-11-29 03:15Z, Windows session, branch `feat/android-refresh-port-followup`, PR #31, head `fe280e5a`.
+- **用户原话 / Prompt (verbatim):** "看一下 CI 诊断结果，继续修复、"
+- **要求 / Requirements:** read the results of the CI diagnostics and fix the remaining CI errors.
+- **背景 / Context:** the macOS session reproduced the launch crash (the CYLDeallocBlockExecutor package framework was not embedded) and pushed the fix `fe280e5a`, not yet checked by a build. At 03:13Z the macOS jobs of `9bd42c5b`, `91a1957e` and `fe280e5a` were still queued, except "iOS 15 runtime". On `8cc892fb`, Accessibility failed because cloning CYLDeallocBlockExecutor failed ("could not read Username"), and Demo `Examples/Example-objc-02` failed too (not yet examined).
+- **验收 / Acceptance:** 100 = every CI job on the final head passes; 60 = each failure that appeared is diagnosed from its log and each one that can be fixed has a pushed fix.
