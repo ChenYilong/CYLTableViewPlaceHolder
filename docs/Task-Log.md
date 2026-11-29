@@ -63,6 +63,7 @@
 | [2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) | [2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) |
 | [2026-11-29 修复 CI 错误 (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) | [2026-11-29 Fix the CI errors (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) |
 | [2026-11-29 Android 和鸿蒙占位页角标改用 cylbadge (TODO)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-todo--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-todo) | [2026-11-29 Draw the Android and HarmonyOS placeholder badges with cylbadge (TODO)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-todo--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-todo) |
+| [2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) | [2026-11-30 Bring back the CI checks of PR #31 and fix the failures (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) |
 
 <!-- docs-navigation:end -->
 
