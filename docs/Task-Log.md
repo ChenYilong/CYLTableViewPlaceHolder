@@ -56,6 +56,7 @@
 | [2026-11-29 修正回复问候语规则 (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) | [2026-11-29 Fix the reply-greeting rule (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) |
 | [2026-11-29 代理文件读取范围限制在本仓库 (已完成)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) | [2026-11-29 Limit agent file reading to this repository (DONE)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) |
 | [2026-11-29 用 hook 强制读取范围 (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) | [2026-11-29 Enforce the reading scope with a hook (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) |
+| [2026-11-29 第二次监看 CI 一小时并修复错误 (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour again and fix errors (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2903,3 +2904,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Hook files** (vault, not in this repository): `file_scope.py` `bcb959fe` → `752efc81`, `instructions_hook.py` `4411f7cd` → `24401435` (SHA-1 prefixes); the earlier versions are kept beside them as `*.bak-20261129b`.
 - **Still open:** live check (needs one real permission prompt answered by the owner; not done). Limits: the hook cannot tell who created a file inside the session scratchpad; shell paths built at run time are not all seen; a worktree recorded with a relative path (`worktree.useRelativePaths`) is not recognized, so reading it asks; the vault-root fallback limits listed under "Retest" remain. Reported by another session and not rerun here: at the vault root, the prompt-submit hook still injects the vault-root and `sessions/` instruction files.
 - **Retest 2 (2026-11-29, TODO), prompt (verbatim): "retest the hooks":** another session changed both hooks after the result above: `file_scope.py` SHA-256 `355f29f9`, `instructions_hook.py` `842907ab`, plus a `UserPromptSubmit` entry for `file_scope.py` in the vault settings. Requirement: test the new versions without editing them. Acceptance: 100 = earlier cases and the new behaviour (kept first repository, `cd` prompt, `FILE_SCOPE` marker, memory folder, injection for the kept repository) tested on throwaway repositories, every changed result explained, and the live check done or named as open; 60 = earlier cases rerun.
+
+## 2026-11-29 第二次监看 CI 一小时并修复错误 (TODO) / 2026-11-29 Watch CI for one hour again and fix errors (TODO)
+
+- **日期 / Date:** 2026-11-29, branch `feat/android-refresh-port-followup`, PR #31. Window: 01:18–02:18 UTC.
+- **用户原话 / Prompt (verbatim):** "WATCH", then "WATHC CI FOR 1 HOUR AND FIX IT"
+- **要求 / Requirements:** watch the PR #31 CI runs for one hour and fix the errors that appear.
+- **背景 / Context:** the first watch (entry above) scored below 60/100: the Accessibility job failure was open and the iOS runs of newer commits were queued. At 01:17 UTC on head `dee4c894`, the Android runs that finished passed; most iOS runs were still queued.
+- **验收 / Acceptance:** 100 = every CI job on the final head passes; 60 = every failure seen in the window has a proven cause and the ones in this repository's code or CI files are fixed and pushed.
