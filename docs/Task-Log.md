@@ -66,6 +66,7 @@
 | [2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) | [2026-11-30 Bring back the CI checks of PR #31 and fix the failures (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) |
 | [2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) | [2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) |
 | [2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) | [2026-11-30 Investigate the Accessibility failure on f9bf1bdf (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) |
+| [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3048,3 +3049,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Diagnosis (job 141502296580):** 3 of 4 UI tests passed. `testPlaceholderElementAnnouncesBadgeOnce` failed at line 46, `waitForElement(element, selected: true)` after the first tap on "toggle" (not a badge assertion): the element was not reported selected within 30 s. The runner was slow (element queries up to about 10 s apart). `git diff 05b0c311 f9bf1bdf` shows no change in the iOS sources, `Tests`, `scripts`, `Cartfile`, the podspec or `ios.yml`, and "Accessibility" passed on `05b0c311`, `c8de9632` and `da5ec6b5` (also on `3ae84a7c`). So the failure is intermittent. Whether the tap was lost or the accessibility tree lagged is not established. No code changed.
 - **Next:** read "Accessibility" on `ab5fd16e` (the current iOS code, with the changed test of `561deafe`), queued at the time of writing. The macOS session was asked whether it has a fix or local runs of this test.
 - **Also (for the entry about the uncommitted changes above):** "Android unit tests" passed on `a96b71e7`.
+
+## 2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO) / 2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "watch CI for one hour and fix ci error"
+- **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
