@@ -61,6 +61,7 @@
 | [2026-11-29 读取 CI 诊断结果并继续修复 (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) | [2026-11-29 Read the CI diagnostics and keep fixing (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) |
 | [2026-11-29 macOS 验证 CI 修复并处理交接项 (TODO)](#2026-11-29-macos-验证-ci-修复并处理交接项-todo--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-todo) | [2026-11-29 macOS: verify the CI fix and take the handed-over items (TODO)](#2026-11-29-macos-验证-ci-修复并处理交接项-todo--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-todo) |
 | [2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) | [2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) |
+| [2026-11-29 修复 CI 错误 (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) | [2026-11-29 Fix the CI errors (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2971,3 +2972,12 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **待确认 / Open question for the owner:** the badge API of `CYLPlaceholderView` is published. Remove it (breaking), or keep it deprecated and forward it to CYLBadge?
 - **验收 / Acceptance:** 100 = the pin is updated, every badge on every platform is drawn by CYLBadge, tests and CI pass, screenshots are in `docs/`, and gaps are listed; 60 = the iOS pin and iOS badges are done with passing local tests.
 - **顺序 / Order:** after the PR #31 CI task. Not started.
+
+## 2026-11-29 修复 CI 错误 (TODO) / 2026-11-29 Fix the CI errors (TODO)
+
+- **日期 / Date:** 2026-11-29 07:40Z, Windows session, branch `feat/android-refresh-port-followup`, PR #31, head `64c7d691`.
+- **用户原话 / Prompt (verbatim):** "修复ci错误"
+- **要求 / Requirements:** fix the remaining CI errors of PR #31.
+- **背景 / Context:** on `a209d38c`, "Accessibility" (job 141225951723) failed: 0.5 s after the destination line, git printed "could not read Username for 'https://github.com'" and "expected flush after ref listing", with no "xcodebuild: error:" and no retry message, so the clone or fetch in `scripts/cyltabbarcontroller-checkout.sh` failed; it runs before the package resolution retry of `fd50b338`. On `26f6021c`, attempt 1 of "Accessibility" (job 141231411694) was cancelled at the 45-minute limit: the first app launch timed out and the second stalled; attempt 2 was running at 07:40Z.
+- **验收 / Acceptance:** 100 = every CI job of the final code head passes; 60 = each remaining failure is diagnosed from its log and each one this session can fix has a pushed fix.
+- **During this task (07:42Z):** the owner also typed "repin cylbadge+" in this session. The macOS session had already logged a related task (the entry above, relayed through a peer session, not started). The scope and who does which part are being confirmed with the owner; no pin has been changed.
