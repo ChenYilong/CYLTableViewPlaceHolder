@@ -67,7 +67,8 @@ case "$command" in
     cp -R Carthage/Build/CYLTabBarController.xcframework "$work/Carthage/Build/"
     # Newer commits split CYLAnimatedItem out of CYLTabBarController-Framework (the framework target links both).
     # Since 8f0302d6 CYLAnimatedItem links CYLBadge and CYLUtilsKit, which are frameworks of their own.
-    for framework in CYLAnimatedItem CYLBadge CYLUtilsKit; do
+    # All of them link the CYLDeallocBlockExecutor Swift package framework, which the framework target references too.
+    for framework in CYLAnimatedItem CYLBadge CYLUtilsKit CYLDeallocBlockExecutor; do
       [[ ! -d Carthage/Build/$framework.xcframework ]] || cp -R "Carthage/Build/$framework.xcframework" "$work/Carthage/Build/"
     done
     rm -f "$work/Cartfile" "$work/Cartfile.resolved"

@@ -63,7 +63,8 @@ Dir.mktmpdir('cyl-placeholder-accessibility-') do |dir|
   # (which CYLAnimatedItem links) too; link and embed each one that was built.
   embed = app.new_copy_files_build_phase('Embed Frameworks')
   embed.symbol_dst_subfolder_spec = :frameworks
-  %w[CYLTabBarController CYLAnimatedItem CYLBadge CYLUtilsKit].each do |name|
+  # CYLDeallocBlockExecutor is the Swift package framework the other four link.
+  %w[CYLTabBarController CYLAnimatedItem CYLBadge CYLUtilsKit CYLDeallocBlockExecutor].each do |name|
     path = File.join(root, "Carthage/Build/#{name}.xcframework")
     next unless File.exist?(path)
     ref = project.main_group.new_file(path)

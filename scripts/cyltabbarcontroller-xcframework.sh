@@ -17,8 +17,10 @@ SHA=$(sed -nE 's/^github "ChenYilong\/CYLTabBarController" "([0-9a-f]{40})".*/\1
 [[ -n "$SHA" ]] || { echo "error: Cartfile pins no CYLTabBarController commit" >&2; exit 1; }
 OUTPUT=Carthage/Build/CYLTabBarController.xcframework
 ITEM_OUTPUT=Carthage/Build/CYLAnimatedItem.xcframework
-STAMP=Carthage/Build/.CYLTabBarController.$SLICES.$SHA
-if [[ -f "$OUTPUT/Info.plist" && ( -f "$STAMP" || ( "$SLICES" == simulator && -f "Carthage/Build/.CYLTabBarController.all.$SHA" ) ) ]]; then
+PACKAGE_OUTPUT=Carthage/Build/CYLDeallocBlockExecutor.xcframework
+# "pkg" in the stamp name: outputs built before the package framework was exported are rebuilt.
+STAMP=Carthage/Build/.CYLTabBarController.pkg.$SLICES.$SHA
+if [[ -f "$OUTPUT/Info.plist" && ( -f "$STAMP" || ( "$SLICES" == simulator && -f "Carthage/Build/.CYLTabBarController.pkg.all.$SHA" ) ) ]]; then
   echo "$OUTPUT ($SHA, up to date)"
   exit 0
 fi
@@ -55,6 +57,7 @@ done
 lower_args=()
 tabbar_args=()
 item_args=()
+package_args=()
 for destination in "${destinations[@]}"; do
   name=${destination##*=}
   name=${name// /-}
@@ -81,9 +84,15 @@ for destination in "${destinations[@]}"; do
       [[ -f "$framework/Headers/$(basename "$header")" ]] || cp "$header" "$framework/Headers/"
     done
   fi
+  # CYLTabBarController's frameworks link the CYLDeallocBlockExecutor Swift package, which Xcode builds as one more
+  # dynamic framework ("..._PackageProduct.framework", beside them in the archive). An app that embeds only the
+  # others stops at launch in dyld ("Library not loaded").
+  for package in "$WORK/$name.xcarchive/Products/Library/Frameworks"/CYLDeallocBlockExecutor_*_PackageProduct.framework; do
+    [[ ! -d "$package" ]] || package_args+=(-framework "$package")
+  done
   tabbar_args+=(-framework "$framework")
 done
-rm -rf "$OUTPUT" "$ITEM_OUTPUT" Carthage/Build/CYLBadge.xcframework Carthage/Build/CYLUtilsKit.xcframework Carthage/Build/.CYLTabBarController.*
+rm -rf "$OUTPUT" "$ITEM_OUTPUT" "$PACKAGE_OUTPUT" Carthage/Build/CYLBadge.xcframework Carthage/Build/CYLUtilsKit.xcframework Carthage/Build/.CYLTabBarController.*
 mkdir -p Carthage/Build
 # No .swiftinterface: the same Xcode builds this framework and its users, which then load the binary .swiftmodule. Swift 6.2
 # (Xcode 26.6) crashed rebuilding CYLTabBarController's module from its interface ("Redundant conformance requirements
@@ -91,6 +100,9 @@ mkdir -p Carthage/Build
 xcodebuild -create-xcframework "${tabbar_args[@]}" -allow-internal-distribution -output "$OUTPUT"
 if [[ "$split" == 1 ]]; then
   xcodebuild -create-xcframework "${item_args[@]}" -allow-internal-distribution -output "$ITEM_OUTPUT"
+fi
+if [[ ${#package_args[@]} -gt 0 ]]; then
+  xcodebuild -create-xcframework "${package_args[@]}" -allow-internal-distribution -output "$PACKAGE_OUTPUT"
 fi
 # lower_args holds "<scheme> -framework <path>" triples, one per scheme and destination: create one xcframework per scheme.
 for scheme in "${lower[@]+"${lower[@]}"}"; do
