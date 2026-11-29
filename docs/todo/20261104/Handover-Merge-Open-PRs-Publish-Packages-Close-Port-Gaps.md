@@ -251,7 +251,7 @@ advisor estimates from the project documents, not measurements. "Unverified" mea
    all at once).
 4. Fix the React Native `refreshing` toggle bug (section 8).
 5. Rive: see the "stop ends the hold early" path on screen or cover `CYLRiveStopReportingViewModel` -> `onStop` with a
-   real file.
+   real file. **Done 2026-11-30:** `Tests/CYLRefreshRiveStopTests.swift` (animation runner).
 6. Restore "newest engine commit" resolution and remove the exact-pin step in `ios.yml` only after CYLTabBarController
    #823 / #824 merge.
 7. Release: the CHANGELOG "Unreleased (next major)" entry (iOS 15 minimum, no Objective-C subclassing of CYLRefresh) is
@@ -387,7 +387,7 @@ The 50 missing release points (the individual costs are a guide and overlap, so 
 | Example-SwiftUI installs no refresh control on iOS 27 (SwiftUIIntrospect 26.0.0 has no iOS 27 selector) | iOS example | Fix only on #35 (`a169386c`) and #36 (`05c7f126`) | Port one, run its UI tests on iOS 27 | [issue-progress](../../issue-progress.md) |
 | "Success" still image is the info symbol | iOS | Fix only on #35 (`4236e998`) | Port | [Task-Log](../../Task-Log.md) |
 | JavaScript sets `refreshing` true then false within 0.25 s: the pending block still reports `onRefresh` / `onLoadMore` (one-shot flags `_refreshAskedByJS`, `_loadAskedByJS` in `CYLRefreshContainerView`). Self-score 90 | React Native (iOS wrapper) | Rare; found while fixing CI; not yet done | Suggestion: a token per request instead of a one-shot flag, with a failing-first test | [Task-Log](../../Task-Log.md) |
-| Rive "stop ends the hold early" never seen; Bow relies on the 1.5 s timeout; the stop callback link is untested | iOS | Needs RiveRuntime and a real file; a video could not tell it from the timeout | Test hook or core test with a real file | [Refresh-Library-Parity](../../Refresh-Library-Parity.md) |
+| **Test added 2026-11-30** (`CYLRefreshRiveStopTests`; Bow and a screen recording not covered). Earlier: Rive "stop ends the hold early" never seen; Bow relies on the 1.5 s timeout; the stop callback link is untested | iOS | Needs RiveRuntime and a real file; a video could not tell it from the timeout | Test hook or core test with a real file | [Refresh-Library-Parity](../../Refresh-Library-Parity.md) |
 | Bow END black bars (about the last 0.5 s of the hold) | iOS | Accepted by the advisor, revisable (drawn by the file) | Shorter finish timeout or early hide as on Android, if the owner says `也裁` | [Refresh-Library-Parity](../../Refresh-Library-Parity.md) |
 | Rive art squeezed with black bands during the 0.4 s retract inside the open slot (state after `ba7ea2d3` unverified) | Flutter on iOS | Reason not recorded after the Halloween fix | Suggestion: default Dart `finishDuration` to the finish timeout | [Task-Log](../../Task-Log.md) |
 | Material header circle may be cut at the bottom on a deep pull (a later fix `126d439b`; remaining case unverified); Bezier circle and Delivery deep pull not captured | iOS | Listed as a known limit | Capture a deep pull | [Task-Log](../../Task-Log.md) |
