@@ -3,6 +3,8 @@
 //
 // <cyl-placeholder scenario="RetryButton" bind:action="onPlaceholderAction" />
 //
+// <cyl-placeholder scenario="NoMessage" badge-value="3" />
+//
 // Events: `action` with detail { action, scenario, index } (index is -1 for a tap on the background).
 //
 // Every icon is a cyl-animated-item (CYLTabBarController's CYLAnimatedItem for mini programs, copied into
@@ -14,6 +16,7 @@
 const { CYLPlaceholderScenarioCatalog } = require('./cyl_scenario_catalog')
 const { CYLPlaceholderConfiguration } = require('./cyl_configuration')
 const { cylResolvePath } = require('./cyl_animated_icon')
+const { cylPlaceholderBadge } = require('./cyl_placeholder_badge')
 
 
 Component({
@@ -25,6 +28,14 @@ Component({
   properties: {
     /** A CYLPlaceholderScenario name ("RetryButton", "CYLPlaceholderScenarioRetryButton"). */
     scenario: { type: String, value: '' },
+    /**
+     * The badge on the first icon, drawn by CYLBadge's cyl-badge, as iOS' placeholderBadgeValue: null (the default) no
+     * badge, "" a dot, otherwise the text; 0 shows nothing and a number above 99 shows "99+". A stack without an icon
+     * shows no badge.
+     */
+    badgeValue: { type: null, value: null },
+    /** The badge's style, with CYLBadge's keys: color, textColor, font, radius, centerOffset, maximumNumber, animation, … */
+    badgeAttributes: { type: Object, value: null },
     /** The app's own components; a non-empty list replaces the scenario's components. */
     components: { type: Array, value: null },
     /** A language of CYLPlaceholderLocalization ("en", "zh-Hans", …); empty follows the system and setLanguage. */
@@ -67,7 +78,7 @@ Component({
      */
     configuration: { type: null, value: null },
   },
-  data: { items: [], _background: null, _scenario: null, hasBackgroundAction: false, animationFolder: '', imageFolder: '' },
+  data: { items: [], badge: null, _background: null, _scenario: null, hasBackgroundAction: false, animationFolder: '', imageFolder: '' },
   lifetimes: {
     attached() {
       // `this.is` is the component's package path ("components/cyl-placeholder/index"). cyl-animated-item draws the
@@ -82,6 +93,10 @@ Component({
   observers: {
     'scenario, components, language, backgroundAction, configuration': function () {
       this.reload()
+    },
+    // Only the badge changes: the stack is not rebuilt, so the animations go on.
+    'badgeValue, badgeAttributes'() {
+      this.refreshBadge()
     },
     animationBase(base) {
       if (base) this.setData({ animationFolder: base })
@@ -121,6 +136,11 @@ Component({
       const item = this.selectComponent('#cyl-animated-' + index)
       return (item && item.selectComponent('.cyl-animated-item-animation')) || null
     },
+    /** Places the badge on the current items and describes it in the current language. */
+    refreshBadge() {
+      const { items, badgeValue, badgeAttributes, language } = this.data
+      this.setData({ badge: cylPlaceholderBadge(items, badgeValue, badgeAttributes, language || undefined) })
+    },
     /** Rebuilds the stack, for example after CYLPlaceholderLocalization.setLanguage. */
     reload() {
       const language = this.data.language || undefined
@@ -134,7 +154,7 @@ Component({
           source = parsed.components
           background = parsed.backgroundAction
         } catch (e) {
-          this.setData({ items: [], _background: null, _scenario: null, hasBackgroundAction: false })
+          this.setData({ items: [], badge: null, _background: null, _scenario: null, hasBackgroundAction: false })
           this.triggerEvent('configerror', { message: e.message })
           return
         }
@@ -160,6 +180,7 @@ Component({
       })
       this._plays = {}
       this.setData({ items, _background: background, _scenario: scenario, hasBackgroundAction: !!background })
+      this.refreshBadge()
     },
     /**
      * repeatCount N (above 1) replays the animation until it has played N times: such an item does not loop, so its

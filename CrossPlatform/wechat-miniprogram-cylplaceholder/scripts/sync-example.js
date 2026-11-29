@@ -1,6 +1,6 @@
 // Copies the package's components (src/cyl-placeholder, src/cyl-placeholder-hud, src/cyl-placeholder-status,
-// src/cyl-refresh and the copied CYLTabBarController components they build on, src/cyl-animated-item and
-// src/cyl-animation-placeholder) into the example (a mini program cannot load files outside its miniprogramRoot), plus
+// src/cyl-refresh and the copied CYLTabBarController components they build on, src/cyl-animated-item,
+// src/cyl-animation-placeholder, src/cyl-badge, src/cyl-utils and src/cyl-dealloc-block-executor) into the example (a mini program cannot load files outside its miniprogramRoot), plus
 // the example's Lottie, SVGA, PAG and Rive players (PAG and Rive into the refresh-engines/ subpackage, with the PAG and
 // Rive refresh icons). Runs from `npm run sync-example` and from the DevTools beforeCompile hook in
 // project.config.json.
@@ -22,7 +22,7 @@ function copyDir(from, to, filter = () => true) {
 
 const pkg = path.resolve(__dirname, '..')
 const components = path.join(pkg, 'example/miniprogram/components')
-for (const name of ['cyl-placeholder', 'cyl-placeholder-hud', 'cyl-placeholder-status', 'cyl-refresh', 'cyl-animated-item', 'cyl-animation-placeholder', 'cyl-dealloc-block-executor']) {
+for (const name of ['cyl-placeholder', 'cyl-placeholder-hud', 'cyl-placeholder-status', 'cyl-refresh', 'cyl-animated-item', 'cyl-animation-placeholder', 'cyl-dealloc-block-executor', 'cyl-utils', 'cyl-badge']) {
   const from = path.join(pkg, 'src', name)
   const to = path.join(components, name)
   fs.rmSync(to, { recursive: true, force: true })

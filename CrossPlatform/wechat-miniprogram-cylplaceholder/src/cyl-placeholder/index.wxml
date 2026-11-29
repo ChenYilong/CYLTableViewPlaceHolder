@@ -8,7 +8,7 @@
         <view wx:if="{{item.type === 'icon'}}" class="cyl-placeholder__icon-box" id="{{item.accessibilityIdentifier || ''}}"
               hover-class="{{item.tappable ? item.hoverClass : 'none'}}"
               catchtap="{{item.tappable ? 'onItemTap' : ''}}" data-index="{{index}}"
-              aria-role="{{item.tappable ? 'button' : 'img'}}" aria-label="{{item.title}}">
+              aria-role="{{item.tappable ? 'button' : 'img'}}" aria-label="{{badge && badge.index === index ? item.title + ', ' + badge.description : item.title}}">
           <view class="cyl-placeholder__icon-wrap" aria-hidden="true">
             <cyl-animated-item class="cyl-placeholder__animated-icon" id="cyl-animated-{{index}}" data-index="{{index}}"
                                bind:animationcomplete="onAnimationComplete"
@@ -21,6 +21,13 @@
                                title-line-height="{{22}}" title-spacing="{{12}}" title-lines="{{0}}" icon-tint="{{item.tinted ? '#8c8c8c' : ''}}"
                                generic:cyl-lottie-view="animation" generic:cyl-pag-view="cyl-pag-view"
                                generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view" />
+            <!-- the badge: a zero-size anchor on the icon's top right corner, CYLBadge's cyl-badge centered on it -->
+            <view wx:if="{{badge && badge.index === index}}" class="cyl-placeholder__badge-anchor"
+                  style="margin-left: {{badge.left}}px; top: {{badge.top}}px">
+              <view class="cyl-placeholder__badge">
+                <cyl-badge value="{{badgeValue}}" attributes="{{badgeAttributes}}" />
+              </view>
+            </view>
           </view>
         </view>
         <text wx:elif="{{item.type === 'text'}}" class="cyl-placeholder__title"
