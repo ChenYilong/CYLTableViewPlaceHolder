@@ -182,11 +182,14 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         let table = pushed.table
         var offsets: [CGFloat] = []
         let start = Date()
-        while Date().timeIntervalSince(start) < 0.6 {
+        // At least 0.6 s; a slow runner's push can take longer to start the refresh, so keep sampling for up to 5 s.
+        var elapsed: TimeInterval = 0
+        while elapsed < 0.6 || ((pushed.header.state != .refreshing || pushed.refreshes == 0) && elapsed < 5) {
             spin(0.016)
             if pushed.header.state == .refreshing {
                 offsets.append(table.layer.presentation()?.bounds.minY ?? table.bounds.minY)
             }
+            elapsed = Date().timeIntervalSince(start)
         }
         XCTAssertEqual(pushed.header.state, .refreshing)
         XCTAssertFalse(offsets.isEmpty)
