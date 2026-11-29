@@ -68,6 +68,7 @@
 | [2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) | [2026-11-30 Investigate the Accessibility failure on f9bf1bdf (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) |
 | [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) |
 | [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) |
+| [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3063,3 +3064,12 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **用户原话 / Prompt (verbatim):** "继续watch ci for 1hour and fix ci error"
 - **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
 - **State at the start:** no failed job seen on `03ca784a` (7 passed, 13 queued) or on `085fef00` (4 passed, 16 not finished). The commits after `03ca784a` change only documents. The first watch hour was not completed unbroken: the system stopped the watcher once for low memory.
+
+## 2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO) / 2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "完成本pr合并master评分标准中的missing point为合并到master做准备"
+- **English:** Complete the missing points of this pull request's merge-to-master scoring standard, to prepare the merge into master.
+- **决定 / The owner's answers in this session:** (1) pin: "升到 5ef485a5" (`5ef485a56689b83a2a2729e08c01fed96874a887`); (2) reads outside this repository: "全部授权" for the question's list, at that commit of CYLTabBarController: the folders the mini program sync script reads (with upstream `src/LICENSE` and the test file), the mini program CYLBadge component, the HarmonyOS modules to sync, and Android `cylbadge` / `cylutils`; (3) `android.yml`: "保持跟最新" (no change; the question said hard gate G5 cannot pass as written); (4) mini program: "本 PR 添加" a placeholder badge.
+- **范围 / Scope:** [PR31-Merge-Readiness.md](PR31-Merge-Readiness.md) steps 1 (non-iOS jobs), 2, 9, 10, and moving the HarmonyOS modules (and ClassifyMenu if it must move with them) to the new commit. The macOS session has steps 3, 5 to 8, 12, 13 and the pull request text, and also the `Cartfile`, iOS Podfiles and Flutter refs. Not in this task: approval, merge, upstream tags and issues.
+- **验收 / Acceptance:** 100 = every Windows item above is pushed with passing local tests, Android and HarmonyOS and mini program badge screenshots are under `docs/assets/`, and the non-iOS CI jobs of the final head pass; 60 = the mini program sync (with a `--check` that writes nothing) and the HarmonyOS modules are at `5ef485a5` with passing local tests, pushed.
