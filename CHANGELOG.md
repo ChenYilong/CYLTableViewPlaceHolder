@@ -4,6 +4,9 @@
 
 ### Fixed / 修复
 
+- iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
+  once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
+  刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。
 - iOS CYLRefresh: a trigger rate set while a control prepares is kept, so the Delivery header refreshes at 0.7 and the Fly
   header at 0.5 of their height (both used 1). A subclass that sets `triggerRate` in `prepare` now gets that value. /
   iOS CYLRefresh：控件在准备阶段设置的触发比例会保留，Delivery 刷新头按自身高度的 0.7、Fly 刷新头按 0.5 触发（此前均为 1）。

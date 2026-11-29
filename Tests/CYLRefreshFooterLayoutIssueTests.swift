@@ -139,4 +139,45 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
         XCTAssertEqual(position, position.rounded(), accuracy: 0.001, "rests on a whole page (offset \(table.contentOffset.y))")
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
     }
+
+    // FIX: issue MJRefresh#1610
+    // [EN] An automatic footer's load that ends while a paging table is still decelerating aligns the page once the
+    //      table has stopped (on CI the table rested a footer's height past the last page).
+    // [CN] 分页表格仍在减速时结束的自动刷新尾加载，会在表格停下后对齐整页（CI 上表格曾停在最后一页之后一个刷新尾高度处）。
+    func testPagingAutoFooterLoadEndingWhileDeceleratingAlignsAfterTheStop() {
+        rows = 3
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        let controller = UIViewController()
+        window.rootViewController = controller
+        window.isHidden = false
+        let table = CYLDeceleratingTableView(frame: window.bounds, style: .plain)
+        table.isPagingEnabled = true
+        table.estimatedRowHeight = 0
+        table.contentInsetAdjustmentBehavior = .never
+        table.dataSource = self
+        table.delegate = self
+        controller.view.addSubview(table)
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        table.layoutIfNeeded()
+        let page = table.bounds.height
+        table.contentOffset.y = page * 2 + footer.frame.height
+        table.layoutIfNeeded()
+        footer.state = .refreshing
+        spin(0.3)
+        table.simulatesDeceleration = true
+        footer.endRefreshing()
+        spin(0.8)
+        XCTAssertEqual(table.contentOffset.y, page * 2 + footer.frame.height, accuracy: 0.5, "not moved while decelerating")
+        table.simulatesDeceleration = false
+        spin(0.8)
+        XCTAssertEqual(table.contentOffset.y, page * 2, accuracy: 0.5, "aligned after the stop")
+        window.isHidden = true
+    }
+}
+
+private final class CYLDeceleratingTableView: UITableView {
+    var simulatesDeceleration = false
+    override var isDecelerating: Bool { simulatesDeceleration || super.isDecelerating }
 }
