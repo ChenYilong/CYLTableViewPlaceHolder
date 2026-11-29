@@ -79,7 +79,8 @@ project(":classifymenu").projectDir = file(cylClassifyMenuDir).resolve("android/
 // it. It brings two modules:
 // - `io.github.chenyilong:cyltabbar` (the tab bar of the example app);
 // - `io.github.chenyilong:cyltabbarcontroller-animateditem` (CYLAnimatedItemView and the animation engine), which the
-//   core module :placeholder depends on, so every build needs the checkout.
+//   core module :placeholder depends on, so every build needs the checkout;
+// - `io.github.chenyilong:cyltabbarcontroller-badge` (`:cylbadge`), which draws the placeholder's badge.
 // Where it comes from, first match wins:
 // 1. -PcylTabBarDir=<…/CYLTabBarController/Example-Android> (CI passes a clone of the newest commit);
 // 2. ../Carthage/Checkouts/CYLTabBarController, the commit the repository's Cartfile pins (the same checkout iOS uses);
@@ -115,5 +116,6 @@ includeBuild(cylTabBarDir) {
     dependencySubstitution {
         substitute(module("io.github.chenyilong:cyltabbar")).using(project(":cyltabbar"))
         substitute(module("io.github.chenyilong:cyltabbarcontroller-animateditem")).using(project(":cylanimateditem"))
+        substitute(module("io.github.chenyilong:cyltabbarcontroller-badge")).using(project(":cylbadge"))
     }
 }

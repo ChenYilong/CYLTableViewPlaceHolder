@@ -8,7 +8,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.provider.Settings
 import android.util.TypedValue
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -21,12 +20,24 @@ import com.cyl.animateditem.CYLAnimatedItemAccessibilityText
 import com.cyl.animateditem.CYLAnimatedItemAxis
 import com.cyl.animateditem.CYLAnimatedItemView
 import com.cyl.animateditem.CYLGIFTabBarItemAnimationView
+import com.cyl.animateditem.CYLOffset
 import com.cyl.animateditem.CYLSize
 import com.cyl.animateditem.CYLTabBarItemAnimationBasePlayer
 import com.cyl.animateditem.CYLTabBarItemAnimationPlayer
 import com.cyl.animateditem.CYLTabBarItemAnimator
 import com.cyl.animateditem.CYLTabBarItemAnimatorPriority
 import com.cyl.animateditem.CYLTabBarItemAnimatorRegistry
+import com.cyl.tabbar.CYLBadgeView
+import com.cyl.tabbar.CYLEnums
+import com.cyl.tabbar.CYLFont
+import com.cyl.tabbar.cylBadge
+import com.cyl.tabbar.cylBadgeBackgroundColor
+import com.cyl.tabbar.cylBadgeCenterOffset
+import com.cyl.tabbar.cylBadgeCornerRadius
+import com.cyl.tabbar.cylBadgeFont
+import com.cyl.tabbar.cylBadgeTextColor
+import com.cyl.tabbar.cylClearBadge
+import com.cyl.tabbar.cylShowBadgeValue
 
 /**
  * The built-in icons (iOS `CYLPlaceholderStyle`), in the iOS order.
@@ -205,7 +216,10 @@ class CYLPlaceholderBadgeAppearance {
     /** The corner radius, in dp; below 0 makes a capsule. */
     var cornerRadius: Float = -1f
 
-    /** The text's insets, in dp: top, left, bottom, right. */
+    /**
+     * The text's insets, in dp: top, left, bottom, right. Not applied since the badge is drawn by CYLBadge, which has one
+     * margin for both directions (its default stays).
+     */
     var contentInsets: FloatArray = floatArrayOf(1f, 5f, 1f, 5f)
 
     /** How long a badge change pops (scales from 0.6 to its size), in seconds (`animationDuration`). */
@@ -393,12 +407,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
     /** The text (`textLabel`): the inherited `titleView`; set it through `title`. */
     val textLabel: TextView get() = titleView
 
-    /** The badge's label (`badgeLabel`). */
-    val badgeLabel: TextView = TextView(context).apply {
-        gravity = Gravity.CENTER
-        visibility = GONE
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
+    /** The badge's view (`badgeLabel`): CYLBadge's view on the icon, or null without a badge. */
+    val badgeLabel: CYLBadgeView? get() = iconView.cylBadge
 
     internal var tintsIcon = true
         set(value) { field = value; refreshPlaceholderColors() }
@@ -527,9 +537,10 @@ class CYLPlaceholderView @JvmOverloads constructor(
     }
 
     /**
-     * The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). Named `placeholderBadgeValue` here because the
-     * engine's `CYLAnimatedItemView` has a final `badgeValue` of its own (the item badge through `:cylbadge`), which would otherwise be
-     * hidden; this one draws [badgeLabel].
+     * The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). CYLBadge (`:cylbadge`) draws it on the icon
+     * with its rules: a number above 99 shows "99+", a number of 0 or less shows no badge, and "new" / "NEW" are localized.
+     * Named `placeholderBadgeValue` here because the engine's `CYLAnimatedItemView` has a final `badgeValue` of its own, which would
+     * otherwise be hidden.
      */
     var placeholderBadgeValue: String? = null
         set(value) {
@@ -558,16 +569,20 @@ class CYLPlaceholderView @JvmOverloads constructor(
         }.getOrDefault(1f)
         if (placeholderBadgeValue == null || !appearance.animatesChanges || appearance.animationDuration <= 0 || !isAttachedToWindow ||
             animatorScale == 0f) return
-        badgeLabel.animate().cancel()
-        badgeLabel.scaleX = 0.6f
-        badgeLabel.scaleY = 0.6f
-        badgeLabel.animate().scaleX(1f).scaleY(1f).setDuration((appearance.animationDuration * 1000).toLong())
-            .setInterpolator(android.view.animation.OvershootInterpolator()).start()
+        val badge = badgeLabel ?: return
+        badge.playAnimator(
+            android.animation.ObjectAnimator.ofPropertyValuesHolder(
+                badge,
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 1f),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.6f, 1f),
+            ).setDuration((appearance.animationDuration * 1000).toLong())
+                .apply { interpolator = android.view.animation.OvershootInterpolator() },
+        )
     }
 
-    /** The badge's offset from the icon's top right corner, in dp, x and y (`badgeCenterOffset`). */
+    /** Moves the badge's center from CYLBadge's place at the icon's top right corner, in dp, x and y (`badgeCenterOffset`). */
     var badgeCenterOffset: FloatArray = floatArrayOf(0f, 0f)
-        set(value) { field = value; positionBadge() }
+        set(value) { field = value; iconView.cylBadgeCenterOffset = CYLOffset(value[0], value[1]) }
 
     /** Called when the placeholder is tapped (`tapHandler`); setting it makes the placeholder a button. */
     var tapHandler: CYLPlaceholderTapHandler? = null
@@ -644,7 +659,6 @@ class CYLPlaceholderView @JvmOverloads constructor(
         titleView.maxLines = Int.MAX_VALUE
         titleView.ellipsize = null
         clipChildren = false
-        addView(badgeLabel, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         this.image = image
         title = text
         animationLoops = true
@@ -690,54 +704,22 @@ class CYLPlaceholderView @JvmOverloads constructor(
     fun showBadgeWithStyle(style: CYLPlaceholderBadgeStyle, value: String?) {
         val appearance = CYLPlaceholderBadgeAppearance.sharedAppearance
         if (style == CYLPlaceholderBadgeStyle.None) {
-            badgeLabel.visibility = GONE
+            iconView.cylClearBadge()
             badgeText = null
             updateAccessibility()
             return
         }
-        badgeLabel.text = if (style == CYLPlaceholderBadgeStyle.Dot) "" else value
-        badgeLabel.setTextColor(appearance.textColor)
-        badgeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, appearance.font)
-        appearance.fontTypeface?.let { badgeLabel.typeface = it }
-        val insets = appearance.contentInsets
-        if (style == CYLPlaceholderBadgeStyle.Dot) {
-            badgeLabel.setPadding(0, 0, 0, 0)
-            badgeLabel.minWidth = dp(8f)
-            badgeLabel.minHeight = dp(8f)
-            badgeLabel.layoutParams = badgeLabel.layoutParams.apply { width = dp(8f); height = dp(8f) }
-        } else {
-            badgeLabel.setPadding(dp(insets[1]), dp(insets[0]), dp(insets[3]), dp(insets[2]))
-            badgeLabel.layoutParams = badgeLabel.layoutParams.apply { width = LayoutParams.WRAP_CONTENT; height = LayoutParams.WRAP_CONTENT }
-        }
-        badgeLabel.background = GradientDrawable().apply {
-            setColor(appearance.backgroundColor)
-            cornerRadius = if (appearance.cornerRadius < 0) dp(999f).toFloat() else dp(appearance.cornerRadius).toFloat()
-        }
-        badgeLabel.visibility = VISIBLE
-        positionBadge()
-        requestLayout()
-        // [EN] The badge is part of the placeholder's spoken description (accessibilityText).
-        badgeText = if (style == CYLPlaceholderBadgeStyle.Dot) "" else value
+        iconView.cylBadgeBackgroundColor = appearance.backgroundColor
+        iconView.cylBadgeTextColor = appearance.textColor
+        iconView.cylBadgeFont = CYLFont(appearance.font, appearance.fontTypeface)
+        // [EN] null is CYLBadge's capsule.
+        iconView.cylBadgeCornerRadius = appearance.cornerRadius.takeIf { it >= 0 }
+        iconView.cylBadgeCenterOffset = CYLOffset(badgeCenterOffset[0], badgeCenterOffset[1])
+        iconView.cylShowBadgeValue(if (style == CYLPlaceholderBadgeStyle.Dot) "" else value.orEmpty(), CYLEnums.CYLBadgeAnimationType.None)
+        // [EN] The badge is part of the placeholder's spoken description (accessibilityText): what CYLBadge shows, "" for a
+        //      dot, nothing when CYLBadge shows none (a number of 0 or less).
+        badgeText = badgeLabel?.let { it.text.orEmpty() }
         updateAccessibility()
-    }
-
-    private fun positionBadge() {
-        badgeLabel.translationX = badgeCenterOffset[0] * density
-        badgeLabel.translationY = badgeCenterOffset[1] * density
-    }
-
-    /**
-     * The inherited layout (the icon above the text), then the badge on the icon's top right corner.
-     */
-    override fun layoutContent(left: Int, top: Int, right: Int, bottom: Int) {
-        super.layoutContent(left, top, right, bottom)
-        if (badgeLabel.visibility == GONE) return
-        val params = badgeLabel.layoutParams
-        fun spec(size: Int) = if (size > 0) MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        badgeLabel.measure(spec(params?.width ?: 0), spec(params?.height ?: 0))
-        val x = iconView.right - badgeLabel.measuredWidth
-        val y = iconView.top
-        badgeLabel.layout(x, y, x + badgeLabel.measuredWidth, y + badgeLabel.measuredHeight)
     }
 
     /**

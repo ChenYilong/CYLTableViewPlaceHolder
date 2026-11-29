@@ -63,6 +63,9 @@ dependencies {
     // [CN] 版本取自所构建的 CYLTabBarController 副本（其 podspec 的 s.version，即其 Gradle 构建发布的版本），使发布的 POM
     //      中的依赖带有版本。
     api("io.github.chenyilong:cyltabbarcontroller-animateditem" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
+    // [EN] CYLBadge draws the placeholder's badge (`badgeLabel` is its view, so `api`); same checkout and version.
+    // [CN] 占位页角标由 CYLBadge 绘制（`badgeLabel` 即其视图，因此用 `api`）；同一个副本、同一版本。
+    api("io.github.chenyilong:cyltabbarcontroller-badge" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     // Only for the RecyclerView extensions (cyl_placeholderViewBlock, cyl_reloadData): an app that uses them has
