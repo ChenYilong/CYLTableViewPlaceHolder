@@ -67,6 +67,7 @@
 | [2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) | [2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) |
 | [2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) | [2026-11-30 Investigate the Accessibility failure on f9bf1bdf (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) |
 | [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) |
+| [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3055,3 +3056,10 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "watch CI for one hour and fix ci error"
 - **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
+
+## 2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO) / 2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)
+
+- **日期 / Date:** 2026-11-30, 12:32 to 13:32 NZST, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "继续watch ci for 1hour and fix ci error"
+- **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
+- **State at the start:** no failed job seen on `03ca784a` (7 passed, 13 queued) or on `085fef00` (4 passed, 16 not finished). The commits after `03ca784a` change only documents. The first watch hour was not completed unbroken: the system stopped the watcher once for low memory.
