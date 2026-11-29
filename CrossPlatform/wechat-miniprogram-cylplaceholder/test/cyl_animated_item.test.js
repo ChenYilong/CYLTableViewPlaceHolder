@@ -160,7 +160,7 @@ test('cyl-animated-item: the same file set again keeps the loaded state (the eng
   const item = {
     data: { animationFailed: false },
     setData(data) { if (data.animationLoaded === false) resets.push(data) },
-    cyl_update() {},
+    cylUpdate() {},
   }
   observer.call(item, '/a.json', null, '')
   observer.call(item, '/a.json', null, '')
@@ -182,7 +182,7 @@ test('cyl-animated-item: the same file after a failure is a retry and resets the
   const item = {
     data: { animationFailed: false },
     setData(data) { Object.assign(this.data, data) },
-    cyl_update() {},
+    cylUpdate() {},
   }
   observer.call(item, 'https://x/a.json', null, '')
   item.data.animationFailed = true
@@ -207,7 +207,7 @@ test('title line height and spacing; spacing follows the axis', () => {
   const L = 'color: rgb(0,0,0);'
   assert.equal(model({ title: 'A', titleSpacing: -1 }).titleStyle, L)
   assert.equal(model({ title: 'A', axis: 'vertical', titleLineHeight: 22, titleSpacing: 12 }).titleStyle, L + 'line-height: 22px;margin-top: 12px;')
-  assert.equal(model({ title: 'A', axis: 'horizontal', titleSpacing: 0 }).titleStyle, L + 'margin-left: 0px;')
+  assert.equal(model({ title: 'A', axis: 'horizontal', titleSpacing: 0 }).titleStyle, L + 'margin-inline-start: 0px;')
 })
 
 test('title font weight: keywords and 100–900 only', () => {

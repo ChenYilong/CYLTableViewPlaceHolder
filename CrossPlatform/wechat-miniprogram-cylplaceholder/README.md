@@ -67,10 +67,20 @@ Installed from npm (`npm i cyl-placeholder-miniprogram`, then DevTools > Tools >
 | `interactive` | Boolean | `true` | `false` ignores every tap |
 | `backgroundAction` | String | `''` | Action of a tap on the background; empty uses the scenario's own |
 | `imageBase` | String | `'./images/'` | Folder of the icons |
+| `badgeValue` | any | `null` | Badge on the first icon: `null` none, `''` a dot, otherwise the text; `0` shows nothing, above 99 shows `99+` |
+| `badgeAttributes` | Object | `null` | Badge style, with CYLBadge's keys (`color`, `textColor`, `font`, `radius`, `centerOffset`, `maximumNumber`, `animation`, …) |
 
 Event `action`: `detail = { action, scenario, index }`, `index` is `-1` for a background tap. Actions are the
 `CYLPlaceholderAction*` strings of iOS and Android (`CYLPlaceholderActionRetry`, `…ContactSupport`, `…OpenSettings`,
 `…GoShopping`, `…Done`, `…ChooseManually`).
+
+The badge is drawn by CYLBadge's `cyl-badge` (CYLTabBarController, copied into `src/cyl-badge`), centered on the top right
+corner of the first icon; a screen reader reads it after the icon's title (a dot as "New content", localized). A stack
+without an icon shows no badge. The position does not mirror in right-to-left languages.
+
+```html
+<cyl-placeholder scenario="NoMessage" badge-value="3" badge-attributes="{{ { centerOffset: { x: -4, y: 4 } } }}" />
+```
 
 ## Configuration files
 
@@ -202,14 +212,16 @@ AppID in `project.private.config.json` (git-ignored), for example `{ "appid": "w
 
 - `npm test`: unit tests (`node --test`), including a check that the scenario list matches the Kotlin enum.
 - `npm run import-android`: re-imports the icons and strings from `android/placeholder` after they change.
-- `npm run sync-animated-item`: copies CYLTabBarController's `cyl-animated-item` (and `cyl-animation-placeholder`,
-  upstream's model tests as `test/cyl_animated_item.test.js`) at the `Cartfile` commit; never edit the copy.
+- `npm run sync-animated-item`: copies CYLTabBarController's `cyl-animated-item` (with `cyl-animation-placeholder`,
+  `cyl-dealloc-block-executor`, `cyl-utils`, `cyl-badge` and upstream's model tests as
+  `test/cyl_animated_item.test.js`) at the `Cartfile` commit; never edit the copy.
+- `npm run check-animated-item`: writes nothing; lists the copied files that differ from that commit and exits 1.
 
 ## License
 
 MIT, see `LICENSE`. The icons in `src/cyl-placeholder/images` are copied unchanged from `android/placeholder` (file names without the `cyl_placeholder_` prefix) and keep their licenses: the Material Design icons listed in `NOTICE.material-design-icons` are Apache 2.0 (`LICENSE.material-design-icons`); `LICENSE.placeholder-third-party` covers the images from KLTableViewAndCollectionViewPlaceholder (MIT). The Lottie
 files in `src/cyl-placeholder/animations` come unchanged from the iOS bundle; `NOTICE.animations` there names each
 file's source (lottie-ios, Apache 2.0, `LICENSE.lottie-ios`; react-useanimations, MIT, `LICENSE.useanimations`).
-`src/cyl-animated-item` and `src/cyl-animation-placeholder` (with `cyl_animated_item_placeholder.png`) are
-CYLTabBarController's, MIT, copied unchanged with its license as `LICENSE.CYLTabBarController` in each folder.
+`src/cyl-animated-item`, `src/cyl-animation-placeholder` (with `cyl_animated_item_placeholder.png`),
+`src/cyl-dealloc-block-executor`, `src/cyl-utils` and `src/cyl-badge` are CYLTabBarController's, MIT, copied unchanged with its license as `LICENSE.CYLTabBarController` in each folder.
 It also lists the PAG / Rive / GIF files of the iOS bundle, which this package does not ship.
