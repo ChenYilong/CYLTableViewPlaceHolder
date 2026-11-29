@@ -96,7 +96,8 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
         table.reloadData()
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "the inset is given back at once")
         XCTAssertLessThan(largestHeaderGap(of: table, for: 0.7), 1, "the header stays pinned when loading ends")
-        waitUntil { abs(table.contentOffset.y - maxOffset) <= 0.5 }
+        // The offset can settle before the end completion runs, so wait for both.
+        waitUntil { abs(table.contentOffset.y - maxOffset) <= 0.5 && completions > 0 }
         XCTAssertEqual(table.contentOffset.y, maxOffset, accuracy: 0.5)
         XCTAssertEqual(completions, 1, "the end completion runs once")
     }
