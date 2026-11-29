@@ -291,7 +291,11 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
 
     // [EN] Inside the end-of-load animation of a paging scroll view. [CN] 在分页滚动视图加载结束的动画中调用。
     private func alignPageAfterLoading() {
-        guard let scrollView = scrollView, !scrollView.isDragging, !scrollView.isDecelerating else { return }
+        guard let scrollView = scrollView else { return }
+        if scrollView.isDragging || scrollView.isDecelerating {
+            alignPageAfterScrollingStops()
+            return
+        }
         var offset = scrollView.contentOffset
         let bottomInset = scrollView.cylInsetB - (isHidden ? 0 : cylH)
         let maximumOffset = max(-scrollView.cylInsetT, scrollView.cylContentH + bottomInset - scrollView.cylH)
@@ -316,6 +320,23 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         offset.y = max(-top, target)
         if abs(offset.y - scrollView.contentOffset.y) > 0.5 {
             scrollView.contentOffset = offset
+        }
+    }
+
+    // [EN] A load can end while the table still moves (a slow device, a second swipe); paging then stops where it was
+    //      already heading, a footer's height off. Check again until the scrolling has stopped, unless a new load began
+    //      or the scroll view left the window.
+    // [CN] 加载可能在表格仍在滑动时结束（设备较慢，或又滑了一次）；分页随后停在原先的目标处，错开刷新尾的高度。持续复查直到滚动停止，
+    //      开始了新的加载或滚动视图离开窗口时放弃。
+    private func alignPageAfterScrollingStops() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            guard let self = self, self.state != .refreshing, !self.isHidden, let scrollView = self.scrollView,
+                  scrollView.isPagingEnabled, scrollView.window != nil else { return }
+            if scrollView.isDragging || scrollView.isDecelerating {
+                self.alignPageAfterScrollingStops()
+            } else {
+                UIView.animate(withDuration: self.slowAnimationDuration) { self.alignPageAfterLoading() }
+            }
         }
     }
 
