@@ -1258,7 +1258,7 @@
 | `CYLPlaceholderView` (class) | An icon (or an animation) above a text, with an optional badge and tap (iOS `CYLPlaceholderView`). | `CYLPlaceholderView`, `CYLPlaceholderView` `-initWithImage:text:`, `CYLPlaceholderView` `-initWithStyle:message:` |  |
 | `CYLPlaceholderView.imageView` (val) | The icon (`imageView`): the inherited `iconView`. | `CYLPlaceholderView` `imageView` |  |
 | `CYLPlaceholderView.textLabel` (val) | The text (`textLabel`): the inherited `titleView`; set it through `title`. | `CYLPlaceholderView` `textLabel` |  |
-| `CYLPlaceholderView.badgeLabel` (val) | The badge's label (`badgeLabel`). | `CYLPlaceholderView` `badgeLabel` |  |
+| `CYLPlaceholderView.badgeLabel` (val) | The badge's view (`badgeLabel`): CYLBadge's view on the icon, or null without a badge. | `CYLPlaceholderView` `badgeLabel` |  |
 | `CYLPlaceholderView.autoPlaysAnimation` (var) | Whether the animation (a file or an image sequence) plays by itself while the view is on screen, true by default; a component that drives it, such as a refresh icon following the pull, sets false and calls [playPlacehold | -[CYLPlaceholderView stopPlaceholderAnimation] | iOS has no flag: a component that drives the animation stops it after creating the view (CYLRefreshIconView) and plays or scrubs it itself |
 | `CYLPlaceholderView.defaultTitleFont` (var) | The text size in sp (`defaultTitleFont`, the size of the iOS UIFont). | `CYLPlaceholderView` `defaultTitleFont` |  |
 | `CYLPlaceholderView.defaultTitleTypeface` (var) | The text's typeface, or null for the default (the family and weight of the iOS `defaultTitleFont`). | `CYLPlaceholderView` `defaultTitleFont` | matched by the iOS name its KDoc cites |
@@ -1271,7 +1271,7 @@
 | `CYLPlaceholderView.preferredMaxLayoutWidth` (var) | The widest the text lays out, in px, or 0 for no limit (`preferredMaxLayoutWidth`). | `CYLPlaceholderView` `preferredMaxLayoutWidth` |  |
 | `CYLPlaceholderView.reportsContentSize` (var) | false (the default, as on iOS): the view fills the room it is given (a wrap-content size up to its limit) and centers its content. | `CYLPlaceholderView` `reportsContentSize` |  |
 | `CYLPlaceholderView.placeholderBadgeValue` (var) | The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). | `CYLPlaceholderView` `placeholderBadgeValue` |  |
-| `CYLPlaceholderView.badgeCenterOffset` (var) | The badge's offset from the icon's top right corner, in dp, x and y (`badgeCenterOffset`). | `CYLPlaceholderView` `badgeCenterOffset` |  |
+| `CYLPlaceholderView.badgeCenterOffset` (var) | Moves the badge's center from CYLBadge's place at the icon's top right corner, in dp, x and y (`badgeCenterOffset`). | `CYLPlaceholderView` `badgeCenterOffset` |  |
 | `CYLPlaceholderView.tapHandler` (var) | Called when the placeholder is tapped (`tapHandler`); setting it makes the placeholder a button. | `CYLPlaceholderView` `tapHandler` |  |
 | `CYLPlaceholderView.tapInteractionEnabled` (var) | Whether taps reach [tapHandler] (`tapInteractionEnabled`). | `CYLPlaceholderView` `tapInteractionEnabled` |  |
 | `CYLPlaceholderView.tapHighlightStyle` (var) | How the placeholder answers a finger (`tapHighlightStyle`). | `CYLPlaceholderView` `tapHighlightStyle` |  |
