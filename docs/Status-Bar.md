@@ -148,7 +148,7 @@ Texts of the two keys, for the core tables of every platform (`CYLPlaceholderRes
 | 核心的接线：`CYLPlaceholderViewModel.setAnimationFile` 和 `cyl_attachAnimation` 对不存在的文件报告 `file not found`，播放器出错报告 `unreadable`；播放器“就绪”时只在文件确实存在时才清除（Android 真机上动画器对不存在的文件也会“就绪”）。 | Wiring in the core: `CYLPlaceholderViewModel.setAnimationFile` and `cyl_attachAnimation` report `file not found` for a file that does not exist, a failing player reports `unreadable`; a player becoming "ready" clears the report only for a file that exists (on a device an animator is ready even for a missing file, the lesson from Android). |
 | 验证（Windows，HarmonyOS 6.0.1 x86_64 Mate 70 Pro 模拟器）：`scripts/build.sh test` 构建成功，主机单元测试 133/133（新增 9 个：守卫、短名、格式、计数、多个、清除、红条文字与还原、页面自己打开的红条、网络优先）；示例“网络状态条”页新增按钮“动画文件缺失”，点击后红条显示 `缺少资源：CYLMissingDemo.pag（file not found）`，再点一次不变。未验证：多个缺失资源在模拟器上的画面（单元测试覆盖）、飞行模式、旋转。 | Verified (Windows, HarmonyOS 6.0.1 x86_64 Mate 70 Pro emulator): `scripts/build.sh test` builds, host unit tests 133/133 (9 new: the guard, short name, format, counting, several, clearing, the bar's text and restore, a bar the page opened, network first); the example's "Network status bar" page has a new "Missing animation file" button, and the bar then reads `缺少资源：CYLMissingDemo.pag（file not found）`, a second tap changes nothing. Not verified: several missing resources on the emulator (covered by unit tests), airplane mode, rotation. |
 
-![Missing resource bar on HarmonyOS](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-status-bar-missing-resource-20261125.jpeg)
+![Missing resource bar on HarmonyOS](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-status-bar-missing-resource-65857aa3-20261125-sheet.png)
 
 ## 演示 / Demo
 

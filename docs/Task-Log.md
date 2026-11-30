@@ -70,6 +70,7 @@
 | [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) |
 | [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) |
 | [2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) | [2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) |
+| [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
 
 <!-- docs-navigation:end -->
 
@@ -3100,3 +3101,21 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   colors), the mini program arrows (replacing text glyphs), and the license notices. Local: mini program 99/99,
   `flutter test` 209/209, analyze without errors or warnings, the example bundle contains the package images. Pushed as 45fe45cb. CI at 13:29 NZST: on 59e4268d (the same code without this change) Android unit tests, shellcheck, Localization files and Docs navigation passed; the runs of 45fe45cb had not finished.
   **Missing for 100:** the Android arrow and the other TODOs of `docs/instructions/resources.md`, screenshots, CI.
+
+## 2026-11-30 把不合规的鸿蒙截图补成合规拼图 / 2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "补成合规拼图： 页眉需要的设备、IDE 版本等信息我手里没有，不能凭猜测填写。根据图片所在文档上下文推测完成拼图"
+- **English:** Make them conforming sheets; infer the missing header facts from the context of the documents the images belong to.
+- **验收 / Acceptance:** 100 = `scripts/check_screenshots.py` passes and every inferred header fact is marked as inferred on the sheet; 60 = the checker passes.
+- **结果 / Result:** 7 captures of 2026-11-25 are 5 sheets; the originals are renamed with their commit; nothing was added to the legacy list. Each footer says which facts were inferred (device, DevEco Studio and Windows versions, branch); the library commits come from the pin files at each commit. The checker passes (1152 images, 193 sheets).
+
+![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-status-bar-missing-resource-65857aa3](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-status-bar-missing-resource-65857aa3-20261125-sheet.png)
+
+![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-e1fd7196](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-e1fd7196-20261125-sheet.png)
+
+![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-liquid-glass-a71ac8ba](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-liquid-glass-a71ac8ba-20261125-sheet.png)
+
+![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-tail-fold-a722b359](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-tail-fold-a722b359-20261125-sheet.png)
+
+![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-liquid-board-tail-a3cb9821](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-liquid-board-tail-a3cb9821-20261125-sheet.png)
