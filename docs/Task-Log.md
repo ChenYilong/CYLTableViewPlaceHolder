@@ -75,6 +75,7 @@
 | [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
 | [2026-11-30 仙人掌占位图深色模式不可见 (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) | [2026-11-30 cactus placeholder invisible in dark mode (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) |
 | [2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) |
+| [2026-11-30 占位图图标默认黑白与 repin 范围 (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) | [2026-11-30 black or white default placeholder icon, and the repin scope (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3260,3 +3261,10 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: the repin with the Android launch crash fix. Windows reports the upstream commit with the fix sits on a 478-file merge that touches CYLBadge, CYLAnimatedItem, HarmonyOS and the mini program, so the iOS checks must be repeated on the repin commit.
   - TODO: green CI on the final head, then the lock files, `pod lib lint`, Carthage, RTL, MJRefresh #1610 and flaky-test points; `testPlaceholderElementAnnouncesBadgeOnce` stays unexplained.
   - TODO: Android and mini program badge captures (Windows); the owner's approval comment.
+
+## 2026-11-30 占位图图标默认黑白与 repin 范围 (TODO) / 2026-11-30 black or white default placeholder icon, and the repin scope (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim, the owner's answers to two questions):** repin: "只带修复的提交 (推荐)"; 仙人掌颜色: "改成黑/白".
+- **English:** Re-pin CYLTabBarController to a commit that carries only the Android crash fix on top of `5ef485a5`, not the 478-file merge under `8ef055f0` (passed to the Windows session, which makes the commit through the CYLTabBarController session and repins). Change the placeholder's default icon color from the app tint to black in light and white in dark appearance (CYLAnimatedItemView's built-in label color).
+- **验收 / Acceptance:** 100 = on iOS an icon with no explicit or appearance color is the label color in light and dark (selected: the tint color), explicit and appearance colors still win, all iOS unit tests pass, light and dark screenshots, other platforms match or are listed with the reason, the SHA sent to the Windows and CYLSearch sessions, and the repin is pushed and verified. 60 = the iOS change with tests and screenshots, and both messages sent.
