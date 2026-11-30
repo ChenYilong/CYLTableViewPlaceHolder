@@ -83,6 +83,7 @@
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE)](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
 | [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
 | [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
+| [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 75/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-75100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-75100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3391,3 +3392,23 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - -2: Reduce Motion was not tested again after this change (the wave restart code is unchanged).
   - -3: iOS 15 to 25 not run.
 - ![appearance sheet](assets/ios-27.2-iphone18pro-sim-appearance-sheet-caf57a36-20261130.png)
+
+## 2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 75/100) / 2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "在 PR #31 里做"；HarmonyOS："本 PR 接入鸿蒙版组件"。
+- **English:** Port the new examples rule to the Windows-owned platforms inside PR #31; bring the HarmonyOS port of CYLTabBarController into this PR.
+- **读取仓库外文件 / Read outside the repository (owner authorized):** CYLTabBarController `b3ac9633` Example-Android, docs and CrossPlatform/harmonyos-cyltabbar (read and copy, with its LICENSE); CollectionViewClassifyMenu `fd5b804a` android/. No upstream edits.
+- **验收 / Acceptance:** 100 = every non-iOS example with a tag list or a CYLTabBarController starts in Liquid Glass, has one localized switch (memory only), draws the light and dark gradient with waves that follow the system while running, are still under Reduce Motion, and each is checked on screen.
+- **结果 / Result:**
+  - Android `10675e71`: unit tests 77 (placeholder) and 14 (example). API 37 emulator: both styles, both appearances, live switch (the tab stays), waves move again after the background, still with animations off, no crash.
+  - HarmonyOS `16a6f2dc`: the `cyltabbar` module replaces the example's own ArkUI tab bar (copied by `scripts/sync-harmonyos-cylanimateditem.sh`). Unit tests 144 and 3, UI tests 5/5, both styles and appearances seen on the emulator, live switch.
+  - WeChat mini program `ca758bfe`, `4905482d`: npm test 102/102. This example has no tag list.
+  - React Native and Flutter: their examples have no tag list and no tab bar, so the rule does not apply; nothing was built.
+- **缺分 / Missing points (TODO):**
+  - -10: mini program not run in WeChat DevTools (APPID_ERROR); its Reduce Motion uses the CSS media query, which WeChat does not document.
+  - -6: HarmonyOS waves do not stop for Reduce Motion: no documented HarmonyOS API was found.
+  - -6: HarmonyOS outlined SVG tab icons are painted with a black fill (and a gray disc in flat style) by the pinned cyltabbar module (`fillColor(undefined)`); to be fixed upstream, then repinned.
+  - -3: Android: a theme change while the plus page is shown goes back to the first tab.
+- ![Android sheet](assets/android-17-api37-x86_64-emulator-ph-liquid-glass-sheet-10675e71-20261130.png)
+- ![HarmonyOS sheet](assets/harmonyos-6-mate70pro-x86_64-emulator-ph-liquid-glass-sheet-16a6f2dc-20261130.png)
