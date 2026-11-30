@@ -222,6 +222,7 @@ enum CYLScenarioL10n: String, CaseIterable {
     case formatComponents = "CYLScenarioFormatComponents"
     case language = "CYLScenarioLanguage"
     case followSystem = "CYLScenarioFollowSystem"
+    case liquidGlass = "CYLScenarioStyleLiquidGlass"
     case titleSwitchStates = "CYLScenarioTitleSwitchStates"
     case titleKeepTableHeader = "CYLScenarioTitleKeepTableHeader"
     case titleKeepSectionHeaders = "CYLScenarioTitleKeepSectionHeaders"

@@ -60,7 +60,10 @@ final class CYLScenarioTabBarController: CYLTabBarController {
                 throw NSError(domain: "Example-Scenarios", code: 1,
                               userInfo: [NSLocalizedDescriptionKey: "CYLScenarioExample.bundle/TabBar/tabbar.json is missing"])
             }
-            return try CYLScenarioTabBarController(configurationFile: path)
+            // The file asks for Liquid Glass; the demo's switch replaces the style with flat.
+            var configuration = try CYLTabBarController.configuration(withContentsOfFile: path)
+            configuration[cylTabBarControllerStyleType] = CYLScenarioStyle.tabBarStyle
+            return CYLScenarioTabBarController(configuration: configuration)
         } catch {
             // The file ships in the app; a failure is a build mistake, shown instead of an empty tab bar.
             NSLog("Example-Scenarios: %@", error.localizedDescription)
@@ -114,9 +117,12 @@ final class CYLPublishViewController: UIViewController {
     private var placeholder: CYLPlaceholderStackView?
     private var successWork: DispatchWorkItem?
 
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        CYLScenarioStyle.applyPageLook(to: self)
+        CYLScenarioBackdropView.install(in: view)
     }
 
     override func viewWillAppear(_ animated: Bool) {

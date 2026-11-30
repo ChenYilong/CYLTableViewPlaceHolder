@@ -45,6 +45,7 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
     }
 
     override func viewDidLoad() {
+        navigationItem.leftBarButtonItem = CYLScenarioStyle.barButtonItem()
         navigationItem.rightBarButtonItem = CYLScenarioLanguage.barButtonItem()
         sections = makeSections()
         super.viewDidLoad()

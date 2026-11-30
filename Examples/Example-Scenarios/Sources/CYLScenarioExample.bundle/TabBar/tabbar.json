@@ -1,5 +1,6 @@
 {
   "CYLTabBarControllerContext": "CYLScenarioExample",
+  "CYLTabBarControllerStyleType": "liquidGlass",
   "CYLTabBarControllerLocalization": {
     "CYLTabBarLocalizationTableName": "CYLScenarioExample",
     "CYLTabBarLocalizationPath": "bundle:CYLScenarioExample.bundle"
