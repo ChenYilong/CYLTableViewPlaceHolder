@@ -32,7 +32,7 @@ belong to the core.
   the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
   clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's
   30 pt bulge above the bar is NOT in the safe area: at the end of a list the section card's bottom padding keeps the
-  circle off the last row, but their tap frames overlap by 8 pt (question open with CYLTabBarController).
+  circle off the last row, but their tap frames overlap by 8 pt (CYLTabBarController's owner chose to leave this as it is, 2026-11-30).
 - Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
   (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at its newest commit
   (`scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/Example-Scenarios/Podfile` before every build; CI
