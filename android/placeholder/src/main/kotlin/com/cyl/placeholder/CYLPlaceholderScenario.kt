@@ -475,6 +475,23 @@ object CYLPlaceholderScenarioCatalog {
         else -> 1
     }
 
+    // The bundled black line-art animations (iOS `scenarioLineIcons`): painted whole, gray without an icon color.
+    private val lineIconNames = setOf(
+        "CYLPlaceholderNoInternet.json", "CYLPlaceholderLoadFailed.json", "CYLPlaceholderServerError.json",
+        "CYLPlaceholderRefresh.json", "CYLPlaceholderNoResults.json", "CYLPlaceholderNoPermission.json",
+        "CYLPlaceholderContactSupport.json", "CYLPlaceholderNoMessages.json", "CYLPlaceholderNoNotifications.json",
+        "CYLPlaceholderSad.json", "CYLPlaceholderCloudOff.json", "CYLPlaceholderTapHint.json",
+        "CYLPlaceholderSettings.json", "CYLPlaceholderLocationPermission.json", "CYLPlaceholderCameraPermission.json",
+        "CYLPlaceholderPhotoLibraryPermission.json", "CYLPlaceholderMicrophonePermission.json", "CYLPlaceholderContactsPermission.json",
+        "CYLPlaceholderCalendarPermission.json", "CYLPlaceholderBluetoothPermission.json", "CYLPlaceholderNotificationPermission.json",
+        "CYLRefreshSpinnerRing.json", "CYLRefreshArc.json", "CYLRefreshClockwise.json",
+        "CYLRefreshCounterClockwise.json", "CYLRefreshPullCircle.json", "CYLRefreshMoreDots.json",
+        "CYLRefreshDoneCircle.json", "CYLRefreshPullArrow.json", "CYLRefreshLoadMore.json",
+        "CYLRefreshCycle.json", "CYLRefreshDone.json", "CYLPlaceholderNoOrders.json",
+    )
+
+    internal fun isScenarioLineIcon(fileName: String): Boolean = fileName in lineIconNames
+
     internal fun allAnimationFileNames(): List<String> = CYLPlaceholderScenario.values().flatMap { animationFileNamesForScenario(it) }.distinct()
 
     /**
