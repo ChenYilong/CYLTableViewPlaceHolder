@@ -90,7 +90,7 @@
 | [2026-11-30 非 iOS 默认图标颜色与线条图标跟随应用颜色 (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) | [2026-11-30 Default icon color and line icon color on the non-iOS ports (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) |
 | [2026-11-30 Flutter 固定版本换到 9cb6a1b3 (TODO, 70/100)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) | [2026-11-30 repin Flutter to 9cb6a1b3 (TODO)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) |
 | [2026-11-30 向我提问前先由 advisor 审核 (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) | [2026-11-30 the advisor reviews questions before they reach the owner (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) |
-| [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 50/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-50100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-50100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
+| [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3511,7 +3511,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **English:** Change the agent files and apply at once: when the model ends a session with something for the owner to confirm, a hook triggers an advisor review of whether the owner must be asked. Check the task's documents, memory and Context; where the owner gave an explicit instruction or decided something similar before, the advisor decides; only what it cannot decide is asked.
 - **验收 / Acceptance:** 100 = rule in the agent files, `Stop` hook with a passing self-test and seen blocking in a real session, and the currently open questions put through the process with each decision and its basis recorded; 60 = rule written, hook self-test passing, open questions processed.
 
-## 2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 50/100) / 2026-11-30 authorize Bash hook operations by default (TODO)
+## 2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100) / 2026-11-30 authorize Bash hook operations by default (TODO)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash 操作。无需询问。立即执行"
@@ -3519,4 +3519,6 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **验收 / Acceptance:** 100 = the owner's sessions stop asking to confirm these Bash operations, without widening anyone else's permissions; 60 = the agent rule is written and the owner has the exact local change.
 - **Done:** `AGENTS.md` now says not to ask in chat before running a command the task needs.
 - **Not done, on purpose:** no Bash allow rule or approving hook was added. `.claude/settings.json` is tracked in this public repository, so it would auto-approve every shell command for anyone who opens the repository with Claude Code; it is not loaded by the session that was asked (started outside the repository); and removing the agent's own confirmation step is left to the owner's hand (the sandbox write-protects both settings files). The owner was given a local-only snippet.
-- **Missing (-50):** TODO (owner): add the local allow rule if still wanted, or send the exact prompt text so the hook that asks can be found.
+- **后续指令 / Follow-up (verbatim, after the above was explained):** "我现在授权给你， 记下， 更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash 操作。无需询问。立即执行" English: the owner now authorizes it; record it, update the agent files and settings, and allow these Bash operations by default.
+- **Done after the follow-up:** `.claude/settings.local.json` on the owner's Mac (untracked; ignored by the machine's global gitignore) allows `Bash`, with `ask` rules kept for `gh pr merge`, `gh release`, `gh repo delete`, force pushes, remote branch deletion, `git tag`, `git branch -D`, `pod trunk`, `npm publish` and `rm -rf` (prefix matching: a command written another way is not caught). `AGENTS.md` records the authorization.
+- **Missing (-30):** TODO: not seen taking effect: the session that wrote it was started outside the repository, where this file and the repository hooks do not load. TODO: if a prompt reads "Hook PreToolUse:Bash requires confirmation", an allow rule does not remove it; the hook that asks has to be changed, and no such hook is in this repository.
