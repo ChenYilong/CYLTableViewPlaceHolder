@@ -72,6 +72,7 @@
 | [2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) | [2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) |
 | [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
 | [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
+| [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
 
 <!-- docs-navigation:end -->
 
@@ -3196,3 +3197,31 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   the window for 1 s on a cold start, because a theme cannot crop-scale it and Android 12+ draws only an icon on a color:
   that solid-color moment stays) and is not compiled or committed yet. iOS belongs to the macOS session and was not asked
   there. Next: build, capture each in light and dark mode.
+
+## 2026-11-30 macOS 释放内存脚本与文档 (DONE) / 2026-11-30 macOS free-RAM script and documentation (DONE)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):**
+
+```text
+全英文处理本任务：在docs文档中找到或者新建文件，名字为全英文释放RAM文档。区分windows和macos章节，如果该文件已经存在切windows和macos章节已经存在切含有内容则直接阅读文档执行匹配本机的章节。如果章节内容缺失则将你以下执行的脚本相关放进根目录的脚本文件，名字为全英文释放RAM。要求脚本放根目录，文档是一个给开发者开的如何手动调用刚刚那个提到的脚本。如果一个脚本不够用可以在脚本文件夹创建多个脚本，文档采用相对文件路径链接的方式指出脚本位置：开发者会按照该文档找到脚本手动运行。写完后你自己调试一边脚本运行，重点测试的是在模拟器被占用的情况下依然能强制该模拟器重启。
+
+你记录到该文档的任务是：  
+
+我确定没有模拟器在调试，关闭以下进程，完成后向所有windows 和macos上的session发送消息 模拟器已经重启，如果在等待模拟器来调试可以重新开始模拟器调试：关闭微信小程序和 关闭鸿蒙模拟器 关闭，关闭ReactNative watchman，关闭graddle 关闭obsidian  关闭android studio 关闭android模拟器，关闭Chrome 关闭所有finder 窗口。包含baidu关键词的app， 关闭oneDeive， 关闭包含 Coplit关键词的app。 关闭jetbrains关键词的app，关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。 不活跃的模拟器让他休眠或者关掉。关闭bionic 关闭opencode ，关闭minimax code。关闭textExpander 。调低所有显示器显示亮度接近为全黑。重置模拟器锁。关闭
+llama-server。
+  本次插入的是macos章节 ，关闭CleanMyMac 关闭微信小程序和鸿蒙ide 关闭鸿蒙模拟器 关闭graddle 关闭obsidian 关闭xcode 关闭android studio 关闭android模拟器，关闭Chrome 重启finder 关闭所有finder 窗口。关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。重启iOS模拟器，仅保留最多两个模拟器。不活跃的模拟器让他休眠或者关掉. 将多块屏幕均使用镜像方式显示。
+操作系统，降低透明度。隐藏
+iTerm2 终端所有窗口。并保持后台活跃。
+```
+
+- **English:** Do this task in English. Find or create the free-RAM document under `docs/`, with Windows and macOS sections. If both sections exist with content, follow the one for this machine. If a section is missing, put the scripts for the steps below into a free-RAM script in the repository root (more scripts may go under `scripts/`). The document tells a developer how to run the script by hand and links it by relative path. Debug the script yourself; the key test is that a simulator that is in use can still be force restarted. The task to record: "I am sure no simulator is being debugged. Close these, then tell every Windows and macOS session that the simulators were restarted and waiting sessions may debug again": WeChat mini program tools, HarmonyOS emulator, React Native watchman, Gradle, Obsidian, Android Studio, Android emulators, Chrome, all Finder windows, apps containing "baidu", OneDrive, apps containing "Copilot", apps containing "jetbrains", inactive simulators (inactive: no session is debugging on it; sleep or shut down), Bionic, OpenCode, MiniMax Code, TextExpander, dim every display to nearly black, reset the simulator lock, llama-server. For the macOS section added now: CleanMyMac, WeChat mini program tools and HarmonyOS IDE, HarmonyOS emulator, Gradle, Obsidian, Xcode, Android Studio, Android emulators, Chrome, restart Finder and close all its windows, shut down inactive simulators, restart the iOS simulator and keep at most two, mirror all displays, reduce transparency in the operating system, hide every iTerm2 window and keep it running in the background.
+- **验收 / Acceptance:** 100 = the macOS section and the scripts, a forced restart of an occupied simulator that this session owns, the real cleanup run, and the messages sent; 60 = the section and scripts, a dry run and the forced-restart test.
+- **Found before starting:** another session's `xcodebuild test` was running on simulator `9F762C22` ("iPhone 18 Pro (CYLSearch iOS TODOs)"), so by the definition above it was active.
+- **Owner's answers (2026-11-30):** force restart the busy simulator `9F762C22`; for the lock, "按照windows逻辑新建该锁 并重制。与Windows逻辑保持一致。" (create the lock following the Windows logic and reset it, consistent with Windows). The CYLSearch session was told first; it answered that its test had already finished.
+- **Result (2026-11-30, DONE, score 90/100):** [free-ram-macos.sh](../free-ram-macos.sh), three helpers under `scripts/`, and the macOS section of [Free-RAM.md](Free-RAM.md), which records the tests and the real run. The restart-while-in-use test passed. The "simulators restarted" message went to the macOS peer sessions and the Windows Remote Control sessions that could be reached; messages to offline ones are queued, delivery to Windows is not confirmed, cloud sessions got none, and two short-lived macOS sessions had ended before they could be reached.
+- **Missing points (TODO):**
+  - TODO: dim the external display. Only the built-in display is verified at 1 %; the external one reports no brightness.
+  - TODO: `opencode serve --service` is started again by `launchd`; turn the service off if it must stay closed.
+  - TODO: exercise quitting the listed apps that were not seen running (baidu, Copilot and JetBrains apps, OneDrive, CleanMyMac, WeChat DevTools, Android Studio, Obsidian, Xcode, Android and HarmonyOS emulators).
+  - TODO (Windows session): add the Windows script gaps listed in [Free-RAM.md](Free-RAM.md).
