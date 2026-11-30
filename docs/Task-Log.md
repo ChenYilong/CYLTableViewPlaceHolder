@@ -86,6 +86,7 @@
 | [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
 | [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) | [2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) |
 | [2026-11-30 合并缺口：小程序角标从右到左镜像与 G5 固定版本分叉 (TODO, 40/100)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) | [2026-11-30 merge gaps: mini program badge right to left, and the split pins of gate G5 (TODO)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) |
+| [2026-11-30 仓库外文件读取权限规则 (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) | [2026-11-30 rule for reading files outside the repository (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3424,6 +3425,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **English:** Keep closing the missing points of this PR's merge-to-`master` scoring rules, to prepare the merge. "2修" answers the second open question: fix the blank Success icon under Reduce Motion (the other open questions are not answered).
 - **验收 / Acceptance:** 100 = with Reduce Motion on (also switched while running) the library's Success placeholder shows its check mark, fixed in the library with a test and a CHANGELOG entry; the intermittent failure of `testCollectionWithContentInsetsMovesSmoothlyIntoAndOutOfRefreshing` has a cause shown by evidence and is fixed without loosening an assertion; the full local unit suite and accessibility tests pass; CI of the final head is green and the readiness score is updated from it. 60 = the Success fix is in with its test and the local tests pass, and the refresh failure has a recorded diagnosis.
 - **Found before starting:** run 46367412156 attempt 1 (iOS 15, `f20de6e3`) and run 46373511324 (iOS unit tests, `3a05c17d`) failed at line 70 of `Tests/CYLRefreshIssueBatch6Tests.swift` (offset -94.7 and -109 instead of -74); attempt 2 and the iOS 15 run of `3a05c17d` passed. The Success animation ends on an empty frame, so resting on the last frame (suggested earlier) would not fix the icon.
+- **后续指令 1 / Follow-up 1 (verbatim, during the task):** "同意把所有平台 repin 到 9cb6a1b3" and "同意授权". English: the owner agrees that every platform is repinned to CYLTabBarController `9cb6a1b3` (the confirmation the macOS session asked for after the Windows session relayed it). Acceptance: 100 = every iOS pin file names `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`, locks regenerated, iOS tests and CI green on it; 60 = pins changed and local tests pass.
+- **失败原因 / Refresh test cause (shown by evidence):** the header moves a collection view with a background view with a display link. With a 0.6 s main thread stall injected early in the move, the unchanged test fails at line 74 with offset -107.3 instead of -74 after only 3 samples, and the driver's next tick then ends the move at -74. The test stopped sampling before that tick. With the test waiting for the target (limit 10 s, assertions unchanged) the same stall passes. 25 runs without a stall had no failure.
+- **无障碍 CI / Accessibility on CI:** runs 46373511324 (`3a05c17d`) and 46384966378 (`947f4626`) hit the 45 minute job limit: `testAccessibilityAudit` failed with "Timed out while launching application via Xcode", then the next launch hung. The same job passed in 12 minutes on `9f3e8b0d`. Cause on the runner not known.
 
 ## 2026-11-30 合并缺口：小程序角标从右到左镜像与 G5 固定版本分叉 (TODO, 40/100) / 2026-11-30 merge gaps: mini program badge right to left, and the split pins of gate G5 (TODO)
 
@@ -3438,3 +3442,11 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **缺分 / Missing points (TODO):**
   - -30: G5, one pin for every platform (iOS, Cartfile, Flutter and mini program still on `b3ac9633`).
   - -30: neither the new left-to-right layout nor the right-to-left layout of the mini program badge has been seen in the developer tools (APPID_ERROR).
+
+## 2026-11-30 仓库外文件读取权限规则 (TODO) / 2026-11-30 rule for reading files outside the repository (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 1 / Prompt 1 (verbatim):** "跟新agent文件， 遇到访问本仓库访问外权限，请advisor帮我授权， 授权时注意不要阅读与本项目无关的文件夹。避免无关资源消耗。"
+- **用户原话 2 / Prompt 2 (verbatim, later, replaces prompt 1 where they differ):** "再次更新agent文档， 关于访问仓库外文件权限设置， 要求放宽权限设置， 如果仅仅访问单个文件， 无需授权， 超过2个及以上才需要授权。 超过两个及以上文件， 授权前先询问advisor是否有必要访问， 如果有必要直接访问。直接访问经由advisor同意即可访问， 如果advisor无法决定再由我授权。"
+- **English:** Reading one file outside the repository needs no authorization; two or more need it. First ask the advisor whether the access is necessary; if it says so, read directly. Only when the advisor cannot decide, the owner authorizes. Never read folders unrelated to this project.
+- **验收 / Acceptance:** 100 = the rule in `AGENTS.md` says exactly this, no other copy contradicts it, `AGENTS.md` stays under 200 lines, pushed; 60 = the rule is written and pushed.
