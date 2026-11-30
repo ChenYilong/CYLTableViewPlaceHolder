@@ -18,6 +18,8 @@
   sets (`defaultIconColor`, `defaultSelectedIconColor`, `CYLPlaceholderItemIconColor`), following Dark Mode; without
   one they stay gray. / iOS：内置线条图标（断网、加载失败、权限等）现在跟随应用设置的图标颜色（`defaultIconColor`、
   `defaultSelectedIconColor`、`CYLPlaceholderItemIconColor`）并跟随深色模式；未设置时仍为灰色。
+  The gray is the animation's; without an animation engine the still image takes the label color, per the entry above. /
+  灰色仅用于动画；没有动画引擎时，静态图按上一条使用 label 颜色。
 - iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
   once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
   刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。
