@@ -75,6 +75,11 @@ export struct ScenarioDetailPage {
     placeholder.componentViews.forEach((component: CYLPlaceholderViewModel) => {
       component.tapInteractionEnabled = this.interactionEnabled;
     });
+    // The launch parameter `cylBadge` (EntryAbility): empty, the default, shows no badge.
+    const badge = AppStorage.get<string>('cylBadge') ?? '';
+    if (badge.length > 0 && placeholder.componentViews.length > 0) {
+      placeholder.componentViews[0].badgeValue = badge === 'dot' ? '' : badge;
+    }
     this.placeholder = placeholder;
     this.applyPlayback();
   }

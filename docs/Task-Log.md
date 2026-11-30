@@ -71,6 +71,7 @@
 | [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) |
 | [2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) | [2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) |
 | [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
+| [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3084,6 +3085,17 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   - **Android:** upstream `Example-Android/{cylbadge,cylutils}` do not change between `e7bb672e` and `5ef485a5`. `android.yml` is unchanged by the owner's decision.
   - **Authorization for the example (2026-11-30):** the owner answered "授权" to: may `sync-example` read, at `5ef485a5`, the folders it copies (`lottie-miniprogram`, `svga-miniprogram`, `pag-miniprogram`, `rive-miniprogram` and the mini program `src/`) with their `LICENSE` and `NOTICE` files. Only `miniprogram_dist` (or `src/`), `LICENSE` and `NOTICE` were extracted with `git archive` into a temporary folder given as `CYL_TABBAR_DIR` (99 files), deleted after the run.
   - **Example (local commit `14407197`):** `pages/scenario-detail?badge=` shows the badge (`dot` is a dot); `.gitignore` covers the two new copied components. `npm test` 98 of 98 with the `Cartfile` set to `5ef485a5` for the run only. The DevTools screenshot is not taken yet (build lock held by another session, about 3.4 GB of memory free).
+  - **HarmonyOS build and tests (2026-11-30 13:38-13:40 NZST, Windows):** `scripts/build.sh test` and `scripts/build.sh emulator`
+    were BUILD SUCCESSFUL with the copied modules at CYLTabBarController `5ef485a5`; host tests 143/143, entry 3/3. Tree:
+    `8071b36a` plus the example's `cylBadge` launch parameter (`aa start ... --ps cylBadge 3`, off by default), committed with
+    this entry. ClassifyMenu stays at `fd5b804a`.
+  - **HarmonyOS badge wording (finding):** the copied `CYLBadge` shows `new` / `NEW` in English unless the host sets
+    `badge.newText` / `newUppercaseText`; `CYLPlaceholderView` does not set them (the Android property is documented as
+    localized). Open.
+  - **No emulator screenshot yet:** the first start failed without the `-path` / `-imageRoot` arguments; the second run was
+    stopped by the system for low memory (13:51) and is not restarted without the owner asking. Badge screenshots for
+    Android, HarmonyOS and the mini program are still missing. The Android half of the launch parameter is not compiled and
+    not committed.
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 
@@ -3119,3 +3131,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 ![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-tail-fold-a722b359](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-taglist-tail-fold-a722b359-20261125-sheet.png)
 
 ![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-liquid-board-tail-a3cb9821](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-flows-liquid-board-tail-a3cb9821-20261125-sheet.png)
+
+## 2026-11-30 统一各端示例启动页 (TODO) / 2026-11-30 Give every example the same launch screen (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "启动图保持统一，不能是空白页，模仿cyltabbarcontroller项目中iOS某一个example中使用2016年那张图片局中显示"
+- **English:** Keep the launch screens the same, never blank; like one iOS example of CYLTabBarController, show the "2016" picture in the center.
+- **验收 / Acceptance:** 100 = every example app (native Android, HarmonyOS, Flutter, React Native; iOS by the macOS session) shows the same picture centered on launch, in light and dark mode, with a screenshot per platform; 60 = the non-iOS native examples show it and build.
+- **现状 / State:** this repository already has CYLTabBarController's launch image `CYLTabBar.imageset` (copied unmodified for `Examples/Example-Scenarios`, see its `LICENSE.third-party`), centered with aspect fit by two iOS examples. The picture itself shows no "2016", so which picture is meant is being asked before any change.
