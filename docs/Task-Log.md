@@ -3159,3 +3159,18 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **English:** Keep the launch screens the same, never blank; like one iOS example of CYLTabBarController, show the "2016" picture in the center.
 - **验收 / Acceptance:** 100 = every example app (native Android, HarmonyOS, Flutter, React Native; iOS by the macOS session) shows the same picture centered on launch, in light and dark mode, with a screenshot per platform; 60 = the non-iOS native examples show it and build.
 - **现状 / State:** this repository already has CYLTabBarController's launch image `CYLTabBar.imageset` (copied unmodified for `Examples/Example-Scenarios`, see its `LICENSE.third-party`), centered with aspect fit by two iOS examples. The picture itself shows no "2016", so which picture is meant is being asked before any change.
+
+- **图片与方式 / Picture and mode (2026-11-30):** the owner authorized reading `LaunchImage` at CYLTabBarController
+  `6ab81f98`; all 14 PNGs there are byte-identical to `Examples/Example/Assets.xcassets/LaunchImage.launchimage`. The owner
+  confirmed the picture and chose "确认，铺满" (fill and center). Used: `iPhone6-Plus-portrait@3x.png` (the repository's
+  `iPhonex-portrait@3x.png` is taller but was not in that commit and shows stitching seams). This replaces the state line above.
+- **HarmonyOS (done in light mode, commit `e43c9637`):** `startWindow` profile, fit `Cover`, color `#FEE4C0`. Emulator HAP built;
+  cold-start frames show the image, then the first page. On the 1316x2832 screen the cover crop cuts both sides, including
+  most of the "@" letter; the owner may prefer another crop. Dark mode not captured.
+
+  ![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-launch-sheet-light-e43c9637](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-launch-sheet-light-e43c9637-20261130.png)
+
+- **TODO (score 40):** native Android, Flutter and React Native Android code is written (the color first, then the image over
+  the window for 1 s on a cold start, because a theme cannot crop-scale it and Android 12+ draws only an icon on a color:
+  that solid-color moment stays) and is not compiled or committed yet. iOS belongs to the macOS session and was not asked
+  there. Next: build, capture each in light and dark mode.
