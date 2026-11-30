@@ -117,7 +117,7 @@ final class CYLPublishViewController: UIViewController {
     private var placeholder: CYLPlaceholderStackView?
     private var successWork: DispatchWorkItem?
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { CYLScenarioStyle.statusBarStyle(for: traitCollection) }
 
     override func viewDidLoad() {
         super.viewDidLoad()

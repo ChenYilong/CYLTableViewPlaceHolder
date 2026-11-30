@@ -116,7 +116,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
         fatalError("init(coder:) is not supported")
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { CYLScenarioStyle.statusBarStyle(for: traitCollection) }
 
     override func viewDidLoad() {
         super.viewDidLoad()
