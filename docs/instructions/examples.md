@@ -108,3 +108,22 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
 - **If DevTools still answers `APPID_ERROR`:** follow the error guide of the `wechatide` skill (retry once with the same
   parameters), then stop and tell the owner; open the project from a long path, not an 8.3 short path, with a
   configuration file that has no byte order mark.
+
+## The cover on the first tab shows the platform's icon (owner's rule, 2026-12-01)
+
+- **What it replaces:** where an example covers the first CYLTabBarController tab with a round image (the "淘" cover),
+  show the icon of the platform it runs on instead: the Apple logo on iOS, the Android robot on Android, the HarmonyOS
+  logo on HarmonyOS. Keep the size, the position and the round shape of the image it replaces.
+- **Light and dark:** each icon has at least two images, one for light and one for dark appearance. The right one shows
+  on the first frame after launch, and the cover changes by itself when the system appearance changes while the app
+  runs, without a restart or a tap. On iOS the owner suggests observing the change with CYLDeallocBlockExecutor; if
+  another way is used, say why.
+- **Core first:** if CYLTabBarController's API cannot do this, add it to the core, usable from initialization, with
+  both forms: (1) a pair of images, light and dark; (2) one image with a tint for each appearance. An example never
+  works around the core, and a copied or vendored core module is never edited by hand.
+- **Trademarks:** platform logos belong to their owners and have their own terms of use. Record the source and the
+  license of every image as the license rules ask; do not guess them.
+- **Check on screen:** each platform, light and dark, with the appearance switched while the app runs.
+- **Who:** the core and its examples are CYLTabBarController work: `Mac…` sessions for iOS, `Win…` sessions for
+  Android and HarmonyOS. No example in this repository covers a tab today (checked 2026-12-01).
+

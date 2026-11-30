@@ -98,6 +98,7 @@
 | [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
 | [2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) | [2026-12-01 Mini program AppID rule and DevTools verification (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) |
 | [2026-12-01 鸿蒙角标位置对比与从右到左检查 (TODO, 90/100)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) | [2026-12-01 HarmonyOS badge anchor comparison and right to left check (TODO)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) |
+| [2026-12-01 首个标签覆盖图标换成平台图标，支持浅色与深色 (TODO)](#2026-12-01-首个标签覆盖图标换成平台图标支持浅色与深色-todo--2026-12-01-platform-icon-on-the-first-tab-cover-light-and-dark-todo) | [2026-12-01 Platform icon on the first tab cover, light and dark (TODO)](#2026-12-01-首个标签覆盖图标换成平台图标支持浅色与深色-todo--2026-12-01-platform-icon-on-the-first-tab-cover-light-and-dark-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3639,3 +3640,14 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **缺分 / Missing points (TODO):**
   - -10: the HarmonyOS row of the readiness score is for the macOS session to rescore.
 - ![HarmonyOS badge anchor sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-badge-anchor-sheet-49f24324-20261201.png)
+
+## 2026-12-01 首个标签覆盖图标换成平台图标，支持浅色与深色 (TODO) / 2026-12-01 Platform icon on the first tab cover, light and dark (TODO)
+
+- **日期 / Date:** 2026-12-01, macOS session, branch `feat/android-refresh-port-followup`.
+- **用户原话 / Prompt (verbatim):** "更新或者新增agent 中example tag，全英文写入并在本次执行，要求现有第一个tabbaritem的覆盖icon，也就是“淘”字样的圆形icon，替换为当前模拟器的icon，要求尺寸大小，形状圆形，一致，且具备一个icon至少两张，一张暗黑模式与一张白天模式。比如iOS端使用Apple标识，你可以通过cyldealloc库，监听模式切换自动更换对应 图片， 根据暗黑白天自动支持更换图片。。。android使用android端icon（安卓机器人icon）两张，鸿蒙使用鸿蒙icon。如果现有cyltabbar 接口不支持此操作，为core增加接口，支持启动初始化时就支持图片暗黑与白天模式切换。注意此新增接口也应支持一张图片通过tint调整模式切换样式变更。"
+- **English:** Add or update the `examples` tag in the agent files, in English, and carry it out now. Replace the round "淘" cover on the first tab item with the icon of the platform the simulator runs (iOS: Apple logo, for example swapping images on appearance changes with CYLDeallocBlockExecutor; Android: Android robot; HarmonyOS: HarmonyOS icon), same size and round shape, at least two images per icon (light and dark). If CYLTabBar's API cannot do it, add an API to the core that switches between light and dark images from initialization, and that also supports one image restyled by a tint.
+- **验收 / Acceptance:** 100 = the rule is in the agent files; iOS, Android and HarmonyOS show their icons in place of the "淘" cover, light and dark, correct at launch and after a switch while running; the core API takes an image pair or one tinted image, with core tests, screenshots and image licenses recorded. 60 = the rule is in the agent files, and iOS with its core API is done and checked.
+- **Where it is done:** no example in this repository sets a tab cover; the comment in the vendored HarmonyOS `cyltabbar` says the Taobao-style cover is in CYLTabBarController's Example (that repository was not opened by this session). The work was forwarded with the verbatim prompt: iOS to the session `Mac-CYLTabBarController 小程序开发`, Android and HarmonyOS to `Windows/CYLTabBarController:`. The latter answered that it will ask its user to confirm before starting. No reply from the Mac session yet.
+- **Done here:** the rule, in `docs/instructions/examples.md`, `instructions.md` and `AGENTS.md`. Committed locally, not pushed: a push would start the whole `iOS` workflow of PR #31 again.
+- **Not in scope:** the mini program; adding a tab cover to this repository's examples.
+
