@@ -76,6 +76,7 @@
 | [2026-11-30 仙人掌占位图深色模式不可见 (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) | [2026-11-30 cactus placeholder invisible in dark mode (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) |
 | [2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) |
 | [2026-11-30 占位图图标默认黑白与 repin 范围 (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) | [2026-11-30 black or white default placeholder icon, and the repin scope (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) |
+| [2026-11-30 线条图标跟随 defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) | [2026-11-30 built-in line icons follow defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3275,3 +3276,11 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO (Windows session): Android, HarmonyOS and mini program default icon color: match, or list why not.
   - TODO: accessibility, animation and example runs of `3c196dd9` come from CI; not run locally.
 - **After the review (2026-11-30):** a new test keeps an icon color equal to the tint through select and deselect (the placeholder test class passed, 39/39); the doc comment and the comparison document no longer say the icon follows the tint. The animation tests were not run locally: their default fixtures are in a CYLTabBarController checkout outside this repository, which the file-scope rule does not allow reading; CI runs them.
+
+## 2026-11-30 线条图标跟随 defaultIconColor (TODO) / 2026-11-30 built-in line icons follow defaultIconColor (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **背景 / Context:** the owner first asked whether an app can still choose its own dark mode icon color after the default became the label color. Checked: `defaultIconColor` (instance and UIAppearance proxy), `CYLPlaceholderItemIconColor` and `defaultSelectedIconColor` follow a dynamic color across light and dark; `view.tintColor` no longer colors an unselected icon; the built-in line icons stayed gray, because the scenario writes a fixed gray animation color for them.
+- **用户原话 / Prompt (verbatim):** "请确认core内将tint设置为黑白后，接入方还有方法设置暗黑模式下的自定义tint吗？能满足该需求吗" then "要让线条图标也跟随 defaultIconColor"
+- **English:** Make the built-in line icons follow `defaultIconColor` too. As proposed to the owner: gray as before when the app sets no icon color, the app's color when it sets one.
+- **验收 / Acceptance:** 100 = in core: a line icon with no app color is the same gray as before; with an item, selected or appearance icon color it takes that color, following light and dark live, two-color line icon files included; the app's explicit animation colors still win; the dark mode cases and the color rule are unit tests in the repository; all iOS unit tests pass; on screen "Network unavailable" and "No notifications" with and without a custom color, in light and dark, with a sheet in `docs/`; CHANGELOG; the rule sent to the Windows session. 60 = the core change with tests and the on-screen check.
