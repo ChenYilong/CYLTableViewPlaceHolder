@@ -73,6 +73,7 @@
 | [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
 | [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
 | [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
+| [2026-11-30 仙人掌占位图深色模式不可见 (TODO)](#2026-11-30-仙人掌占位图深色模式不可见-todo--2026-11-30-cactus-placeholder-invisible-in-dark-mode-todo) | [2026-11-30 cactus placeholder invisible in dark mode (TODO)](#2026-11-30-仙人掌占位图深色模式不可见-todo--2026-11-30-cactus-placeholder-invisible-in-dark-mode-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3225,3 +3226,12 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: `opencode serve --service` is started again by `launchd`; turn the service off if it must stay closed.
   - TODO: exercise quitting the listed apps that were not seen running (baidu, Copilot and JetBrains apps, OneDrive, CleanMyMac, WeChat DevTools, Android Studio, Obsidian, Xcode, Android and HarmonyOS emulators).
   - TODO (Windows session): add the Windows script gaps listed in [Free-RAM.md](Free-RAM.md).
+
+## 2026-11-30 仙人掌占位图深色模式不可见 (TODO) / 2026-11-30 cactus placeholder invisible in dark mode (TODO)
+
+- **Branch:** `feat/android-refresh-port-followup` (PR #31).
+- **Prompt (verbatim):** "fix cactus"
+- **English:** Fix the cactus placeholder. This answers the decision put to the owner: apply the one-color fix, knowing it changes four platform copies and is reported to turn the icon the tint color (blue) in light mode too.
+- **Context:** reported by the CYLSearch session (iOS 26.5, pin `a96b71e7`): in dark mode the `.noContent` icon (`CYLPlaceholderEmpty.json`) shows only its gray ground shadow. `CYLAnimatedItem` tints only one-color files; this file has five fills `(0,0,0)` and one `(0.229181985294, …)`.
+- **Change:** set that one fill to the black of the other five, in all four byte-identical copies (iOS, Android, HarmonyOS, mini program), without re-serializing the files.
+- **Acceptance:** 100 = four copies identical and only those three numbers changed; iOS light and dark screenshots show the whole cactus; related iOS tests pass; every other platform verified on screen, or listed as TODO; the commit sent to the CYLSearch session. 60 = the change plus the iOS verification.
