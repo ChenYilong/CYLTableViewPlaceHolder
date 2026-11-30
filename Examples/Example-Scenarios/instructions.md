@@ -28,6 +28,9 @@ belong to the core.
   accessibility identifier). On Liquid Glass, five tabs plus the plus page are six, so UIKit's More tab holds Feed and
   Refresh, as before. To change a tab, edit the file and its provider together.
 
+- Tag list pages (`Sources/CYLTagListScreen.swift`) fill the whole screen: the list is pinned to the view's edges and
+  the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
+  clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30).
 - Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
   (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at its newest commit
   (`scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/Example-Scenarios/Podfile` before every build; CI
