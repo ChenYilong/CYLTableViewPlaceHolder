@@ -1218,7 +1218,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderView` `selectionIndicatorImage` | The image drawn behind a selected placeholder. | `CYLPlaceholderView.selectionIndicatorImage` |
 | `CYLPlaceholderView` `selectionIndicatorTintColor` | Property of `CYLPlaceholderView`. | `CYLPlaceholderView.selectionIndicatorTintColor` |
 | `CYLPlaceholderView` `defaultTitleColor` | Property of `CYLPlaceholderView`. | `CYLPlaceholderView.defaultTitleColor` |
-| `CYLPlaceholderView` `defaultIconColor` | Property of `CYLPlaceholderView`. | `CYLPlaceholderView.defaultIconColor` |
+| `CYLPlaceholderView` `defaultIconColor` | The icon color. | `CYLPlaceholderView.defaultIconColor` |
 | `CYLPlaceholderView` `defaultBackgroundColor` | Property of `CYLPlaceholderView`. | `CYLPlaceholderView.defaultBackgroundColor` |
 | `CYLPlaceholderView` `defaultTitleFont` | The text size in sp. | `CYLPlaceholderView.defaultTitleFont (sp)` |
 | `CYLPlaceholderView` `defaultTitlePositionAdjustment` | The text's offset in dp, x and y. | `CYLPlaceholderView.defaultTitlePositionAdjustment` |

@@ -2,6 +2,7 @@ package com.cyl.placeholder
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.AnimationDrawable
 import android.graphics.drawable.Drawable
@@ -446,9 +447,16 @@ class CYLPlaceholderView @JvmOverloads constructor(
     @ColorInt var defaultTitleColor: Int = Color.rgb(0x8E, 0x8E, 0x93)
         set(value) { field = value; refreshPlaceholderColors() }
 
-    /** The icon color (`defaultIconColor`). */
-    @ColorInt var defaultIconColor: Int = ACCENT
-        set(value) { field = value; refreshPlaceholderColors() }
+    private var ownedIconColor: Int? = null
+
+    /**
+     * The icon color (`defaultIconColor`). Until one is set it is the label color, black in the light appearance and
+     * white in the dark one, and a selected icon is the tint color (the accent blue).
+     */
+    @get:ColorInt
+    var defaultIconColor: Int
+        get() = ownedIconColor ?: labelColor()
+        set(value) { ownedIconColor = value; refreshPlaceholderColors() }
 
     /** The background color (`defaultBackgroundColor`). */
     @ColorInt var defaultBackgroundColor: Int = Color.TRANSPARENT
@@ -681,10 +689,22 @@ class CYLPlaceholderView @JvmOverloads constructor(
         animationLoops = animationRepeatCount != 1
     }
 
+    /** iOS `UIColor.label`: black, or white in night mode. */
+    private fun labelColor(): Int {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return if (night == Configuration.UI_MODE_NIGHT_YES) Color.WHITE else Color.BLACK
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshPlaceholderColors()
+    }
+
     private fun refreshPlaceholderColors() {
         val selected = selectedState
         val title = if (selected && defaultSelectedTitleColor != 0) defaultSelectedTitleColor else defaultTitleColor
-        val icon = if (selected && defaultSelectedIconColor != 0) defaultSelectedIconColor else defaultIconColor
+        val icon = (if (selected && defaultSelectedIconColor != 0) defaultSelectedIconColor else ownedIconColor)
+            ?: if (selected) ACCENT else labelColor()
         val backgroundColor = if (selected && defaultSelectedBackgroundColor != 0) defaultSelectedBackgroundColor else defaultBackgroundColor
         val size = if (selected && defaultSelectedTitleFont != 0f) defaultSelectedTitleFont else defaultTitleFont
         titleView.setTextColor(title)
