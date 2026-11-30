@@ -3522,3 +3522,18 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **后续指令 / Follow-up (verbatim, after the above was explained):** "我现在授权给你， 记下， 更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash 操作。无需询问。立即执行" English: the owner now authorizes it; record it, update the agent files and settings, and allow these Bash operations by default.
 - **Done after the follow-up:** `.claude/settings.local.json` on the owner's Mac (untracked; ignored by the machine's global gitignore) allows `Bash`, with `ask` rules kept for `gh pr merge`, `gh release`, `gh repo delete`, force pushes, remote branch deletion, `git tag`, `git branch -D`, `pod trunk`, `npm publish` and `rm -rf` (prefix matching: a command written another way is not caught). `AGENTS.md` records the authorization.
 - **Missing (-30):** TODO: not seen taking effect: the session that wrote it was started outside the repository, where this file and the repository hooks do not load. TODO: if a prompt reads "Hook PreToolUse:Bash requires confirmation", an allow rule does not remove it; the hook that asks has to be changed, and no such hook is in this repository.
+- **后续指令 / Follow-up (verbatim):** "如果弹窗写的是 \"Hook PreToolUse:Bash requires confirmation\"，以上两种办法都消不掉它。把弹窗原文贴给我。 想办法消掉他。如果消不掉， 转交给advisor帮我消掉。"
+- **Cause:** a vault-wide `file-scope` hook (outside this repository) answered "ask" to Bash commands that named outside paths, or when it failed to parse a command (77 times in the macOS session's records, the last at 10:56:43Z).
+- **Fixed:** another session, on the owner's same instruction, removed Bash from that hook's matcher (10:59Z) and made the script skip Bash (11:00Z). Verified here: 6 Bash hook records after 11:00:46Z, 0 "ask" decisions, one of them a command naming outside paths. The macOS session changed nothing outside the repository. The vault hook still asks about outside reads by the file tools (Read, Grep, Glob and the edit tools).
+- **仓库外文件 / Outside files read (two or more, authorized by the advisor):** the `PreToolUse` and `permissions` entries of the vault's `.claude/settings.json` and `settings.local.json` and of the user's `~/.claude/settings.json` (nothing else printed), and matching lines of the vault's `.claude/hooks/file_scope.py`. Why: to find which hook asked.
+
+### ask-owner：2026-11-30 未决问题的审核结果 / review of the open questions
+
+Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vault's `Context/` (nothing relevant). The advisor decided:
+
+1. **Dark gradient end `#005769`: keep.** Basis: the owner's target is the reference screenshot, dark base in dark mode. Samples of the reference's lower half differ from the gradient by at most 4 of 255 per channel in dark (corner `#005568`, end `#005769`; reference end about `#005B6B`) and 1 in light (`#B6BECC`, end `#B8B8CA`). This corrects the earlier "at most 2 in dark", which sampled the upper half only.
+2. **The Windows ports of the example look inside PR #31: accept.** Basis: the owner's one-pull-request instruction, the session roles, and the `examples` rule, which is not limited to iOS.
+3. **The pin stays `9cb6a1b3`,** not the newer `b611aaf2`. Basis: the owner's latest instruction names it; it replaces the "newest commit" line for this pull request.
+4. **HarmonyOS's separate pin: closed** by the same decision.
+
+**Left for the owner (does not block the merge):** in the flat style the plus button's circle covers about 12 pt of the last row of the Scenarios list. The record conflicts: examples must not hide content, the only "leave it" came through another session and was about a tap frame with nothing covered, and a fix is either example-only (needs the owner's approval) or in CYLTabBarController.
