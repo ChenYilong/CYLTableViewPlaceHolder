@@ -414,6 +414,10 @@ class CYLPlaceholderView @JvmOverloads constructor(
     internal var tintsIcon = true
         set(value) { field = value; refreshPlaceholderColors() }
 
+    /** Whether the animation playing is one of the bundled black line-art files (iOS `CYLScenarioIsLineIcon`). */
+    internal var isScenarioLineIcon = false
+        set(value) { field = value; refreshPlaceholderColors() }
+
     /**
      * Whether the animation (a file or an image sequence) plays by itself while the view is on screen, true by default;
      * a component that drives it, such as a refresh icon following the pull, sets false and calls
@@ -703,14 +707,21 @@ class CYLPlaceholderView @JvmOverloads constructor(
     private fun refreshPlaceholderColors() {
         val selected = selectedState
         val title = if (selected && defaultSelectedTitleColor != 0) defaultSelectedTitleColor else defaultTitleColor
-        val icon = (if (selected && defaultSelectedIconColor != 0) defaultSelectedIconColor else ownedIconColor)
-            ?: if (selected) ACCENT else labelColor()
+        val owned = if (selected && defaultSelectedIconColor != 0) defaultSelectedIconColor else ownedIconColor
+        val builtIn = if (selected) ACCENT else labelColor()
+        val icon = owned ?: builtIn
         val backgroundColor = if (selected && defaultSelectedBackgroundColor != 0) defaultSelectedBackgroundColor else defaultBackgroundColor
         val size = if (selected && defaultSelectedTitleFont != 0f) defaultSelectedTitleFont else defaultTitleFont
         titleView.setTextColor(title)
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         defaultTitleTypeface?.let { titleView.typeface = it }
         if (tintsIcon) ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(icon)) else ImageViewCompat.setImageTintList(iconView, null)
+        // [EN] The engine paints a one-color image or animation itself, over the tint list, so it gets the color too (iOS
+        //      `applyIconTintColor(_:)`). A built-in line icon without a color is gray, selected too. null leaves an
+        //      untinted illustration to the engine.
+        // [CN] 引擎会自己给单色图片或动画着色（盖过 tint），所以颜色也要交给它（iOS `applyIconTintColor(_:)`）。没有设置颜色的
+        //      内置线条图标为灰色（选中时也是）。null 表示未着色的插图由引擎处理。
+        applyIconTintColor(owned ?: if (isScenarioLineIcon) SCENARIO_LINE_ICON else builtIn.takeIf { tintsIcon })
         val indicator = if (selected) (selectionIndicatorImage ?: defaultSelectionIndicatorImage) else null
         background = indicator?.mutate()?.also { drawable ->
             val tint = if (selectionIndicatorTintColor != 0) selectionIndicatorTintColor else defaultSelectionIndicatorTintColor
@@ -971,6 +982,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
      */
     companion object {
         private const val TITLE_SPACING = 12f
+
+        // iOS `CYLScenarioLineIconColor` (white 0.6): reads on light and dark backgrounds.
+        private val SCENARIO_LINE_ICON = Color.rgb(0x99, 0x99, 0x99)
 
         private val factoryAnimators = HashMap<String, CYLPlaceholderFactoryAnimator>()
 

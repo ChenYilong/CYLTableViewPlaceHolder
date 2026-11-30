@@ -416,6 +416,12 @@ export default function placeholderAnimationTest() {
       line.defaultSelectedIconColor = '#FFCC00';
       line.selected = true;
       expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] === '#FFCC00').assertTrue();
+      // A resource color cannot be given to the player: the gray stays, not the files' black.
+      line.selected = false;
+      line.defaultIconColor = CYLPlaceholderDefaultIconColor;
+      expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] ===
+        CYLScenarioLineIconColor).assertTrue();
+      line.selected = true;
       // The item's own animation colors win.
       const explicit: CYLPlaceholderAnimationColors = { '**.Color': '#00FF00' };
       line.animationColors = explicit;

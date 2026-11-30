@@ -155,6 +155,7 @@ class CYLPlaceholderStackView internal constructor(
         for (name in names) {
             if (!item.setAnimationFile("asset:$ANIMATION_FOLDER/$name")) continue
             animatedItem = item
+            item.isScenarioLineIcon = CYLPlaceholderScenarioCatalog.isScenarioLineIcon(name)
             item.animationRepeatCount = CYLPlaceholderScenarioCatalog.scenarioAnimationRepeatCount(name, itemComponents[item])
             itemComponents[item]?.animationSpeed?.takeIf { it != 1f }?.let { item.animationSpeed = it }
             // [EN] An animation whose last frame is empty (Success) hands back to the still image when it ends.

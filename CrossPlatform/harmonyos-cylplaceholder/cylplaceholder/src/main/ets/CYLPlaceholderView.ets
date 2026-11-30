@@ -413,7 +413,8 @@ export class CYLPlaceholderViewModel {
     }
     const owned = this.cyl_ownedIconColor();
     const colors: CYLPlaceholderAnimationColors = {};
-    colors['**.Color'] = owned !== null ? owned : CYLScenarioLineIconColor;
+    // A color the player cannot take (a $r(...) resource) leaves the gray: the files' black is invisible in dark.
+    colors['**.Color'] = owned !== null && CYLPlaceholderDrawingColor(owned) !== null ? owned : CYLScenarioLineIconColor;
     const explicit = this.animationColors;
     if (explicit !== null) {
       Object.keys(explicit).forEach((key: string) => {

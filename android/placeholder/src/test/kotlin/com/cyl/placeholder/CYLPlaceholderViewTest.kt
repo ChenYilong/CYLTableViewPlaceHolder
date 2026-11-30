@@ -1,6 +1,7 @@
 package com.cyl.placeholder
 
 import android.content.Context
+import android.graphics.Color
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.cyl.animateditem.CYLAnimatedItemAxis
@@ -84,6 +85,32 @@ class CYLPlaceholderViewTest {
         assertEquals(android.graphics.Color.GREEN, tint())
         view.selectedState = false
         assertEquals(android.graphics.Color.RED, tint())
+    }
+
+    // The engine paints one-color icons itself, over the tint list: these are the colors it is given.
+    @Test
+    fun theEngineGetsTheIconColor() {
+        val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "x")
+        assertEquals(Color.BLACK, view.resolvedIconColor())
+        view.selectedState = true
+        assertEquals(Color.rgb(0x00, 0x7A, 0xFF), view.resolvedIconColor())
+        view.selectedState = false
+        view.isScenarioLineIcon = true
+        assertEquals(Color.rgb(0x99, 0x99, 0x99), view.resolvedIconColor())
+        view.selectedState = true
+        assertEquals(Color.rgb(0x99, 0x99, 0x99), view.resolvedIconColor())
+        view.selectedState = false
+        view.defaultIconColor = Color.RED
+        assertEquals(Color.RED, view.resolvedIconColor())
+        view.defaultSelectedIconColor = Color.GREEN
+        view.selectedState = true
+        assertEquals(Color.GREEN, view.resolvedIconColor())
+    }
+
+    @Test
+    fun onlyTheBundledLineArtFilesAreLineIcons() {
+        assertTrue(CYLPlaceholderScenarioCatalog.isScenarioLineIcon("CYLPlaceholderNoInternet.json"))
+        assertFalse(CYLPlaceholderScenarioCatalog.isScenarioLineIcon("CYLPlaceholderSuccess.json"))
     }
 
     /** CYLBadge's number rules: capped at 99, and no badge for 0. */
