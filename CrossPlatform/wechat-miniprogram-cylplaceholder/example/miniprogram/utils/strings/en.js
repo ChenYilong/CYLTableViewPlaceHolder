@@ -10,6 +10,7 @@ module.exports = {
   "CYLScenarioFormatComponents": "%ld components",
   "CYLScenarioLanguage": "Language",
   "CYLScenarioFollowSystem": "Follow system",
+  "CYLScenarioStyleLiquidGlass": "Liquid Glass",
   "CYLScenarioTitleSwitchStates": "Switch states",
   "CYLScenarioTitleKeepTableHeader": "Keep table header",
   "CYLScenarioTitleKeepSectionHeaders": "Keep section headers",

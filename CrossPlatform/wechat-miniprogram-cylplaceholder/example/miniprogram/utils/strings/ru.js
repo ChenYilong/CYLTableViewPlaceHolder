@@ -10,6 +10,7 @@ module.exports = {
   "CYLScenarioFormatComponents": "Компонентов: %ld",
   "CYLScenarioLanguage": "Язык",
   "CYLScenarioFollowSystem": "Как в системе",
+  "CYLScenarioStyleLiquidGlass": "Жидкое стекло",
   "CYLScenarioTitleSwitchStates": "Смена состояний",
   "CYLScenarioTitleKeepTableHeader": "Сохранить шапку таблицы",
   "CYLScenarioTitleKeepSectionHeaders": "Сохранить заголовки секций",

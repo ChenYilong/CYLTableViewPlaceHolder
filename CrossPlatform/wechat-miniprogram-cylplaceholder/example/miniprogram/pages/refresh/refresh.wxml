@@ -1,4 +1,5 @@
-<view class="page">
+<cyl-backdrop />
+<view class="page gradient">
   <cyl-refresh id="refresh" header="normal" footer="back" automatically-change-alpha="{{true}}"
                bind:refresh="onRefresh" bind:loadmore="onLoadMore">
     <view class="inset">

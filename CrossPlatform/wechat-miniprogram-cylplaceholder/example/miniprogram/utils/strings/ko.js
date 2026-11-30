@@ -10,6 +10,7 @@ module.exports = {
   "CYLScenarioFormatComponents": "구성 요소 %ld개",
   "CYLScenarioLanguage": "언어",
   "CYLScenarioFollowSystem": "시스템 설정 따르기",
+  "CYLScenarioStyleLiquidGlass": "리퀴드 글래스",
   "CYLScenarioTitleSwitchStates": "상태 전환",
   "CYLScenarioTitleKeepTableHeader": "테이블 헤더 유지",
   "CYLScenarioTitleKeepSectionHeaders": "섹션 헤더 유지",

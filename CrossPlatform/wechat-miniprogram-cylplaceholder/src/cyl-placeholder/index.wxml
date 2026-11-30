@@ -44,7 +44,7 @@
               aria-role="button" aria-disabled="{{!item.tappable}}" aria-label="{{item.title}}">{{item.title}}</view>
         <!-- item: a title drawn with raw item attributes (configuration "item" type) -->
         <view wx:elif="{{item.type === 'item'}}" id="{{item.accessibilityIdentifier || ''}}" class="cyl-placeholder__raw-item"
-              style="color: {{item.color || '#333'}}; background: {{item.backgroundColor || 'transparent'}}; border-radius: {{item.cornerRadius}}px; {{item.padding ? 'padding: ' + item.padding + ';' : ''}} min-width: {{item.minWidth}}px"
+              style="color: {{item.color || 'var(--cyl-placeholder-title-color, #333)'}}; background: {{item.backgroundColor || 'transparent'}}; border-radius: {{item.cornerRadius}}px; {{item.padding ? 'padding: ' + item.padding + ';' : ''}} min-width: {{item.minWidth}}px"
               hover-class="{{item.tappable ? item.hoverClass : 'none'}}" catchtap="{{item.tappable ? 'onItemTap' : ''}}" data-index="{{index}}"
               aria-role="{{item.tappable ? 'button' : 'text'}}" aria-label="{{item.title}}">{{item.title}}</view>
       </view>

@@ -1,4 +1,5 @@
-<view class="page">
+<cyl-backdrop />
+<view class="page gradient">
   <view class="bar">
     <view class="bar__button bar__button--icon" hover-class="bar__button--pressed" bindtap="onRefreshIcons"
           aria-role="button" aria-label="{{refreshIconsLabel}}">⟳</view>

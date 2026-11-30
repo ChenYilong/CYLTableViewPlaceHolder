@@ -1,9 +1,10 @@
 <!-- CYLAnimationListViewController: insetGrouped, one section per engine; the right bar item "Sources". -->
-<view class="bar">
+<cyl-backdrop />
+<view class="bar gradient">
   <view class="bar__button" hover-class="bar__button--pressed" bindtap="showNotice">{{sourcesTitle}}</view>
 </view>
-<view wx:if="{{sections.length === 0}}" class="empty">{{emptyText}}</view>
-<view class="inset">
+<view wx:if="{{sections.length === 0}}" class="empty gradient">{{emptyText}}</view>
+<view class="inset gradient">
   <block wx:for="{{sections}}" wx:for-item="section" wx:for-index="sectionIndex" wx:key="title">
     <view class="section__header">{{section.title}}</view>
     <view class="section__body">

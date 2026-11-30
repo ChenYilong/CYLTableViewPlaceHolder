@@ -10,6 +10,7 @@ module.exports = {
   "CYLScenarioFormatComponents": "%ld 個元件",
   "CYLScenarioLanguage": "語言",
   "CYLScenarioFollowSystem": "跟隨系統",
+  "CYLScenarioStyleLiquidGlass": "液態玻璃",
   "CYLScenarioTitleSwitchStates": "狀態切換",
   "CYLScenarioTitleKeepTableHeader": "保留表頭",
   "CYLScenarioTitleKeepSectionHeaders": "保留分組頭",

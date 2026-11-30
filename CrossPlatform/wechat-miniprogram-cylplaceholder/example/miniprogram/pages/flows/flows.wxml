@@ -1,5 +1,6 @@
 <!-- CYLFlowListViewController: insetGrouped table, 3 sections, every row with a disclosure indicator. -->
-<view class="inset flows">
+<cyl-backdrop />
+<view class="inset flows gradient">
   <block wx:for="{{sections}}" wx:for-item="section" wx:key="index">
     <view wx:if="{{section.header}}" class="section__header">{{section.header}}</view>
     <view wx:else class="section__spacer" />
