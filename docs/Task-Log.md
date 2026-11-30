@@ -3097,5 +3097,5 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   `ios.yml`). Carried out: placeholder icons were already identical on Android, HarmonyOS and the mini program; added
   Android `status_fail` `@3x`, the 55 Flutter assets (the view and the refresh arrow draw them; `empty` keeps its
   colors), the mini program arrows (replacing text glyphs), and the license notices. Local: mini program 99/99,
-  `flutter test` 209 expected, analyze without errors or warnings, the example bundle contains the package images.
+  `flutter test` 209/209, analyze without errors or warnings, the example bundle contains the package images. Pushed as 45fe45cb. CI at 13:29 NZST: on 59e4268d (the same code without this change) Android unit tests, shellcheck, Localization files and Docs navigation passed; the runs of 45fe45cb had not finished.
   **Missing for 100:** the Android arrow and the other TODOs of `docs/instructions/resources.md`, screenshots, CI.
