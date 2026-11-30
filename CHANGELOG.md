@@ -9,6 +9,9 @@
   because the animation rested on an empty first frame. iOS only. An explicit stop, last frame or seek still shows the animation.
   开启“减弱动态效果”时，播放有限次数后显示静态图的动画（`showsImageWhenAnimationEnds`，如“成功”场景的图标）现在直接显示该图片；
   此前动画停在空白的第一帧，图标是空的。仅 iOS。显式停止、停在最后一帧或定位时仍显示动画。
+- Android: right to left the placeholder badge now sits on the icon's top left corner, with the horizontal offset
+  mirrored, as on iOS (it stayed top right). /
+  Android：从右到左布局时占位角标现在位于图标左上角，横向偏移随之镜像，与 iOS 一致（此前停在右上角）。
 - **Android behaviour change:** a color the app sets now shows on one-color placeholder icons and animations (it was
   ignored); without one an icon is black in light and white in dark appearance, the accent blue when selected (a selected
   icon was almost invisible); built-in line icons take the app's color, else are gray. /

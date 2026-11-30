@@ -242,3 +242,29 @@ What blocks the merge after this update (it replaces the list above): (1) green 
 | Score | Unchanged (52) until CI is green on the final head |
 | What blocks the merge | (1) green CI on the final head (including M13 and M20), (2) Android and mini program badge captures, (3) the owner's approval comment, asked for once CI is green |
 
+## 14. CI results of the final head `49f24324` (2026-12-01, local first)
+
+Rule: tag `ci`, "CI results: local first, GitHub CI last" (owner, 2026-12-01). The iOS jobs ran on this Mac (macOS 27, Xcode 27.2, iPhone 18 Pro simulator iOS 27.2, APFS worktree) at `6a90432a`; `6a90432a..49f24324` changes only `android/` and `docs/`, so no iOS file differs. CI itself runs on macOS 26.
+
+| CI job | Local command | Result | Commit | Who |
+| --- | --- | --- | --- | --- |
+| Localization files | the three `check_*.py` scripts of the job | Pass | `6a90432a` | macOS |
+| shellcheck | `shellcheck scripts/*.sh` | Pass | `6a90432a` | macOS |
+| Docs navigation | the five checks of the job | Pass | `6a90432a` | macOS |
+| pod lib lint | `scripts/pod-lint.sh lib` | Pass on the second run (819 s). The first ended with exit 137 (killed, cause not known) after 262 s | `6a90432a` | macOS |
+| Carthage | `scripts/pod-lint.sh xcframework` and the job's two zip checks | Pass | `6a90432a` | macOS |
+| Demo (5 jobs) | `scripts/ci-build-example.sh <demo>` | 5 of 5 build and write screenshots; the UI tests of `Example-objc-02` and `Example-SwiftUI` pass; tracked lock files unchanged | `6a90432a` | macOS |
+| Unit tests | `scripts/unit-tests.sh` | 422 of 422 | `6a90432a` | macOS |
+| Accessibility | `scripts/accessibility-tests.sh` | 4 of 4 | `6a90432a` | macOS |
+| Animation (static PAG, dynamic PAG, static PAGEnterprise) | `scripts/animation-tests.sh` | 14 of 14 in each | `6a90432a` | macOS |
+| Framework build and analyze | `scripts/framework-build.sh` | Pass | `6a90432a` | macOS |
+| iOS 15 deployment build | `scripts/ios15-build.sh` | Pass | `6a90432a` | macOS |
+| iOS 15 runtime | not possible here: the iOS 15.0 simulator runtime does not run on hosts after macOS 14.99 | GitHub: success (run 46418962756) | `49f24324` | GitHub |
+| Android | `android.yml` steps, with the pinned CYLTabBarController `9cb6a1b3` (the workflow takes the newest commit) and Android Studio's JDK (not Temurin 17) | Pass: 81 + 82 + 14 and React Native 34 tests. GitHub: success (run 46418962584) | `49f24324` | Windows, GitHub |
+| Other platforms (not CI jobs) | Flutter, mini program, HarmonyOS host tests and emulator build, Python checks | Pass (Flutter 209 + 18, mini program 103, HarmonyOS 145 + 3; HarmonyOS UI tests not rerun) | `49f24324` | Windows |
+| Example screenshots | none: the job only publishes the demos' screenshots on the pull request | Not run locally | | GitHub |
+
+`testPlaceholderElementAnnouncesBadgeOnce` (M13) passed here in 12 s; the 129 s of the earlier local run did not repeat, and its cause and that of the CI launch timeout (M20) are still not known.
+
+Score: 55 (was 52). B pins 4 to 5 (the iOS, HarmonyOS, Flutter and mini program pins name `9cb6a1b3`; G5 already covers the Android workflow). B Android 3 to 5 (Windows: the crash is fixed, the badge page was captured in light, dark and right to left, [sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png); right to left mirroring fixed in `7c6a77cb`). Rows A, C and E stay as they were: section 4 counts a local pass only where a row says so, and the new `ci` rule is about how to get results, not about this rubric. Open: the GitHub `iOS` run of the final head (the merge gate), mini program badge capture (WeChat DevTools `APPID_ERROR`, the owner checks the AppID), lock files row, MJRefresh #1610 rescore, the unexplained flaky test, the owner's approval comment.
+
