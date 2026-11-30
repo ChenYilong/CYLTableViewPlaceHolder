@@ -73,7 +73,7 @@
 | [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
 | [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
 | [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
-| [2026-11-30 仙人掌占位图深色模式不可见 (TODO)](#2026-11-30-仙人掌占位图深色模式不可见-todo--2026-11-30-cactus-placeholder-invisible-in-dark-mode-todo) | [2026-11-30 cactus placeholder invisible in dark mode (TODO)](#2026-11-30-仙人掌占位图深色模式不可见-todo--2026-11-30-cactus-placeholder-invisible-in-dark-mode-todo) |
+| [2026-11-30 仙人掌占位图深色模式不可见 (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) | [2026-11-30 cactus placeholder invisible in dark mode (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) |
 
 <!-- docs-navigation:end -->
 
@@ -3227,7 +3227,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: exercise quitting the listed apps that were not seen running (baidu, Copilot and JetBrains apps, OneDrive, CleanMyMac, WeChat DevTools, Android Studio, Obsidian, Xcode, Android and HarmonyOS emulators).
   - TODO (Windows session): add the Windows script gaps listed in [Free-RAM.md](Free-RAM.md).
 
-## 2026-11-30 仙人掌占位图深色模式不可见 (TODO) / 2026-11-30 cactus placeholder invisible in dark mode (TODO)
+## 2026-11-30 仙人掌占位图深色模式不可见 (DONE) / 2026-11-30 cactus placeholder invisible in dark mode (DONE)
 
 - **Branch:** `feat/android-refresh-port-followup` (PR #31).
 - **Prompt (verbatim):** "fix cactus"
@@ -3235,3 +3235,8 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **Context:** reported by the CYLSearch session (iOS 26.5, pin `a96b71e7`): in dark mode the `.noContent` icon (`CYLPlaceholderEmpty.json`) shows only its gray ground shadow. `CYLAnimatedItem` tints only one-color files; this file has five fills `(0,0,0)` and one `(0.229181985294, …)`.
 - **Change:** set that one fill to the black of the other five, in all four byte-identical copies (iOS, Android, HarmonyOS, mini program), without re-serializing the files.
 - **Acceptance:** 100 = four copies identical and only those three numbers changed; iOS light and dark screenshots show the whole cactus; related iOS tests pass; every other platform verified on screen, or listed as TODO; the commit sent to the CYLSearch session. 60 = the change plus the iOS verification.
+- **Result (2026-11-30, score 80/100):** commit `fa4664a8`; four JSON copies identical (sha256 `03283680d85880a9f22935bd30e6628d33b4c16f6866c92af8e5cfef6ec4ab2b`), five `NOTICE.animations` entries record the change, CHANGELOG line added. Resource and license checks pass in a clean worktree; iOS unit tests 417/417. On screen: [light and dark sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-sim-ph-cactus-sheet-fa4664a8-20261130.png) (the cactus is the tint color in both).
+- **Missing points (TODO):**
+  - TODO: owner's decision on the color. After this task started, the CYLSearch session reported that its user wants `CYLAnimatedItemView`'s default (label color: black in light, white in dark). That needs a `CYLPlaceholderView.swift` change affecting every untinted template icon on iOS; not made.
+  - TODO (Windows session): check Android and HarmonyOS on screen; the mini program cannot recolor Lottie files (its `cyl-animated-item` comment), so it still needs its own fix there.
+- **Incident:** running `import-example-animations.js --help` executed the script (it takes no such flag) and regenerated the mini program example assets in the checkout; its output was undone with `git clean` on that folder (31 files it had just created) and `git checkout` of the example. Nothing from the run was committed.
