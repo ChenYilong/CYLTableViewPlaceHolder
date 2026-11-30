@@ -4,6 +4,22 @@ Full text of the `ci` rules (GitHub workflows and CI screenshots), moved verbati
 rule: instruction files by tag, at most 200 lines each). Summaries: [instructions.md](../../instructions.md) and
 [AGENTS.md](../../AGENTS.md), heading "Tag: CI/CD scenario". English only.
 
+## CI results: local first, GitHub CI last
+
+Owner's rule, 2026-12-01 ("github ci为最差选择": GitHub CI is the worst choice). When a task needs a CI result, get it
+in this order and do not wait for GitHub while an earlier step can still produce it:
+
+1. **Build and run it on this machine**, with the same scripts as the workflow (`scripts/`, the job's `run` block).
+2. **If this machine cannot, forward the job to the fitting session:** sessions whose names start with `Mac` do the iOS
+   jobs, sessions whose names start with `Win` do the other platforms' jobs.
+3. **Only when neither can produce a result that replaces the job, wait for the GitHub CI result**, and say which job and
+   why.
+
+Record for each job: the command, the result, the commit and which session ran it. A local or peer result counts only
+for the code it ran on: rerun the affected jobs after a later change to that code. This rule is about getting results.
+It changes nothing else: commits never carry a CI skip marker, GitHub CI still runs on every push, and merging still
+needs the owner's approval and a green `iOS` workflow.
+
 ## CI/CD
 
 The default runner environment for iOS on GitHub CI/CD is **macOS 26**
