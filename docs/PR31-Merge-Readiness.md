@@ -44,7 +44,7 @@ Any failed or pending gate means "do not merge", whatever the score is.
 | G2 | Owner approves the merge | No review, no approval. Since 2026-11-30 `master` requires 19 status checks (not `Android unit tests`, which has a path filter; no review requirement; administrators can bypass) | Not met |
 | G3 | `Android` and `iOS 15 runtime` workflows green | Not finished on the final head | Pending |
 | G4 | PR is mergeable and is the only open PR | `MERGEABLE` (state `UNSTABLE` while checks run); #31 is the only open PR | Met |
-| G5 | Every pin file names one reachable CYLTabBarController commit, and `android.yml` is green on the newest upstream commit (redefined by the owner, 2026-11-30) | All pin files name `5ef485a5`; the Android run of the final head has not finished | Pending |
+| G5 | Every pin file names one reachable CYLTabBarController commit, and `android.yml` is green on the newest upstream commit (redefined by the owner, 2026-11-30) | All pin files name `5ef485a5`; the Android run of the final head has not finished | Pending. Update 2026-12-01: the iOS, HarmonyOS and Flutter pins name `9cb6a1b3` (owner's decision, section 13) |
 
 ## 4. Scoring rubric and current score
 
@@ -221,9 +221,24 @@ Classified **from the title only**; the entry bodies were not reviewed. 36 level
 | Repin scope | The owner chose a commit with only the Android crash fix on top of `5ef485a5`, not the 478-file merge under `8ef055f0` |
 | Repin verified on iOS | `9f3e8b0d` (pin `b3ac9633`): 421 / 421 unit and 4 / 4 accessibility tests, five demo builds, locks unchanged, installed iOS pod sources identical to `5ef485a5`. CI on `9f3e8b0d` finished later: iOS, iOS 15 runtime and Android all concluded success. Later commits are newer than that run, so the score stays 52 until CI is green on the final head |
 
-Update later on 2026-11-30 (replaces the order below this line's first version):
+What blocks the merge, in order: (1) the repin with the Android fix (Windows, waiting upstream), (2) the retest and green CI on that final head (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (3) Android and mini program badge captures, (4) the owner's approval comment.
+
+Update later on 2026-11-30:
 
 - M18 closed: the pin is `b3ac9633`; the Windows Task-Log records the Android example of `10675e71` on an API 37 emulator without a crash (not rerun by the macOS session).
 - M13 (flaky tests) has a second case: `testCollectionWithContentInsetsMovesSmoothlyIntoAndOutOfRefreshing` failed on `f20de6e3` (iOS 15, passed on the second attempt) and on `3a05c17d` (iOS unit tests).
 
-What blocks the merge, in order: (1) green CI on the final head, starting with that refresh test (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (2) Android and mini program badge captures, (3) the owner's approval comment.
+What blocks the merge after this update (it replaces the list above): (1) green CI on the final head, starting with that refresh test (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (2) Android and mini program badge captures, (3) the owner's approval comment.
+
+## 13. Update of 2026-12-01 (macOS: one pin, Reduce Motion, refresh test)
+
+| Item | State now |
+| --- | --- |
+| G5 one pin | The owner chose one commit for every platform: `9cb6a1b3`. iOS (`Cartfile`, Podfiles, locks) moved here; HarmonyOS and Flutter already name it; the mini program follows the `Cartfile` (Windows, after this push). It is not the newest upstream commit (`b611aaf2` on 2026-11-30): that is the owner's choice, and `android.yml` still checks the newest one, as G5 asks |
+| M13, refresh test | Cause shown: the header moves a collection view with a background view frame by frame. A 0.6 s main thread stall injected early in the move made the unchanged test fail (offset -107.3 instead of -74 after 3 samples); the next frame then ended the move at -74. The test now also waits for the target (limit 10 s), assertions unchanged, and passes with the same stall, then 25 of 25 without it. `testPlaceholderElementAnnouncesBadgeOnce` stays unexplained (passed locally, 129 s) |
+| M20 (new, Major) | `Accessibility` on CI hit the 45 minute job limit on `3a05c17d` and `947f4626` (runs 46373511324, 46384966378): the host app timed out at launch and the next launch hung. The same job passed in 12 minutes on `9f3e8b0d`; locally 4 of 4 pass at `9cb6a1b3`. Cause on the runner not known |
+| Success icon, Reduce Motion | Fixed in the core (iOS), CHANGELOG, a regression test that forces no layout. [Sheet](assets/ios-27.2-iphone18pro-sim-rm-sheet-e70d64c7-20261201.png). iOS 15 to 25 not run on screen |
+| Local iOS runs at `9cb6a1b3` | 422 of 422 unit tests (before the later test-only change, whose one test was rerun and passes), 5 of 5 animation tests with static and with dynamic linkage (PAG), 4 of 4 accessibility tests, 25 of 25 refresh repeats, `pod install` in the four examples with a Podfile |
+| Score | Unchanged (52) until CI is green on the final head |
+| What blocks the merge | (1) green CI on the final head (including M13 and M20), (2) Android and mini program badge captures, (3) the owner's approval comment, asked for once CI is green |
+
