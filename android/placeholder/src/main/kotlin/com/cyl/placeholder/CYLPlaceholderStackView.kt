@@ -122,6 +122,10 @@ class CYLPlaceholderStackView internal constructor(
     init {
         stackView.orientation = LinearLayout.VERTICAL
         stackView.gravity = Gravity.CENTER_HORIZONTAL
+        // [EN] CYLBadge draws a badge partly outside its item: neither container may clip it.
+        // [CN] CYLBadge 绘制的角标有一部分超出组件视图：两层容器都不能裁剪它。
+        clipChildren = false
+        stackView.clipChildren = false
         val margin = dp(16f)
         addView(stackView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
             leftMargin = margin

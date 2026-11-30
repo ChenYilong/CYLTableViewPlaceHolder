@@ -53,6 +53,13 @@ class CYLPlaceholderViewTest {
         assertEquals("Inbox", view.contentDescription)
     }
 
+    @Test
+    fun theStackDoesNotClipTheBadgeThatLeavesItsItem() {
+        val stack = CYLPlaceholderStackView(context, CYLPlaceholderScenario.NoContent)
+        assertFalse(stack.clipChildren)
+        assertFalse(stack.stackView.clipChildren)
+    }
+
     /** CYLBadge's number rules: capped at 99, and no badge for 0. */
     @Test
     fun badgeNumbersFollowCYLBadge() {
