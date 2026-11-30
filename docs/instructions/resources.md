@@ -56,4 +56,6 @@ Full text of the `resources` rule (owner's rule, 2026-11-30). Summary: [instruct
   square `iconSize` box (20), so it is half that size.
 - **TODO, Flutter state marks:** the refresh finish marks and the HUD still draw Material symbols; they have not been
   compared with what iOS draws. When the native switch is on, Android and iOS draw with the native cores' images.
+- **TODO, mini program arrow color and size:** both arrows are tinted `#666666`, the light state label color; they do not
+  follow the trailer label's dark-mode color (`#c7c7cc`), and the footer arrow is 12 x 32 where iOS draws 15 x 40.
 - **TODO, not seen on screen:** the mini program arrows and the Flutter icons are covered by tests only.
