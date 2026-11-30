@@ -14,6 +14,8 @@ export default class EntryAbility extends UIAbility {
       hilog.warn(DOMAIN, 'testTag', 'setColorMode failed');
     }
     CYLPlaceholderAnimationSetDefaultContext(this.context);
+    // The badge a scenario's page puts on its first icon: `aa start ... --ps cylBadge 120` ("dot" is a dot).
+    AppStorage.setOrCreate<string>('cylBadge', (want.parameters?.['cylBadge'] as string | undefined) ?? '');
     // The core plays no Lottie, PAG or Rive by itself: the example registers the engines it depends on.
     ExampleRegisterAnimationEngines(this.context);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
