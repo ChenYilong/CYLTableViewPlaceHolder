@@ -24,7 +24,7 @@ private extension UIViewController {
     func cylPushPreview(of placeholder: UIView, title: String) {
         let preview = UIViewController()
         preview.title = title
-        preview.view.backgroundColor = .white
+        preview.view.backgroundColor = .systemBackground
         placeholder.frame = preview.view.bounds
         placeholder.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         preview.view.addSubview(placeholder)
