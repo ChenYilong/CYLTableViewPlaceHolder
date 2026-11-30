@@ -9,9 +9,9 @@
 
 ## 1. Verdict
 
-**Not ready to merge. Score: 40 / 100** (30 at the first assessment on `03ca784a`; re-scored 2026-11-30, section 10). The proposed threshold is 85 with every hard gate passed.
+**Not ready to merge. Score: 47 / 100** (30 at the first assessment on `03ca784a`; 40, then 47, on 2026-11-30, section 10). The proposed threshold is 85 with every hard gate passed.
 
-- Four of the five hard gates are not met: G1 and G3 are pending, G2 and G5 are not met.
+- Four of the five hard gates are not met: G1, G3 and G5 are pending, G2 is not met.
 - The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: HarmonyOS has not been built on it, and Android, HarmonyOS and the mini program have no badge screenshot.
 - This PR **introduces** dependencies that are not on CocoaPods trunk. `master` has none of them today.
 
@@ -44,7 +44,7 @@ Any failed or pending gate means "do not merge", whatever the score is.
 | G2 | Owner approves the merge | No review, no approval. Since 2026-11-30 `master` requires 19 status checks (not `Android unit tests`, which has a path filter; no review requirement; administrators can bypass) | Not met |
 | G3 | `Android` and `iOS 15 runtime` workflows green | Not finished on the final head | Pending |
 | G4 | PR is mergeable and is the only open PR | `MERGEABLE` (state `UNSTABLE` while checks run); #31 is the only open PR | Met |
-| G5 | Every platform builds and is tested against one reachable CYLTabBarController commit | All pin files name `5ef485a5`; `android.yml` keeps building the newest upstream commit (owner's decision), which was `afcc3f69` at 13:17 NZST. As written, G5 cannot pass while upstream moves; changing the gate is the owner's decision | Not met |
+| G5 | Every pin file names one reachable CYLTabBarController commit, and `android.yml` is green on the newest upstream commit (redefined by the owner, 2026-11-30) | All pin files name `5ef485a5`; the Android run of the final head has not finished | Pending |
 
 ## 4. Scoring rubric and current score
 
@@ -53,13 +53,13 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Area | Max | Now | How the points are earned |
 | --- | ---: | ---: | --- |
 | A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. All code jobs are pending |
-| B. CYLBadge repin and migration | 35 | 19 | See the breakdown below |
+| B. CYLBadge repin and migration | 35 | 21 | See the breakdown below |
 | C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
 | D. Docs and public API | 10 | 10 | API maps and doc comment check 2/2 (comment check rerun on `45fe45cb`); CHANGELOG 3/3; README integration 3/3 (the consumer install); PR description and migration notes 2/2 |
 | E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (unit test and screenshot pass locally; step 8 asks for a CI pass) |
-| F. Known limits and TODO triage | 10 | 0 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage: 0/3; open issue triage: 0/2 |
-| G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2 |
-| **Total** | **100** | **40** | 0 + 19 + 5 + 10 + 3 + 0 + 3 |
+| F. Known limits and TODO triage | 10 | 5 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage 3/3 and open issue triage 2/2 (the owner accepted section 11 on 2026-11-30) |
+| G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2. The PR author is the owner, so GitHub allows no self-approval: the owner decided that an approval comment on the PR, written after CI is green, counts as the review |
+| **Total** | **100** | **47** | 0 + 21 + 5 + 10 + 3 + 5 + 3 |
 
 ### 4.1 CYLBadge breakdown (area B)
 
@@ -67,15 +67,17 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | --- | ---: | ---: | --- |
 | Pins | 5 | 4 | `Cartfile`, iOS example Podfiles, Flutter `pubspec.yaml` files, HarmonyOS modules and mini program copies name `5ef485a5`. Android CI follows the newest commit instead (gap M4) |
 | Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending |
-| iOS | 7 | 6 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light appearance. Dark appearance not shown: the example's preview page has a fixed white background |
-| Android | 5 | 4 | `:placeholder` draws with CYLBadge; 76 unit tests, 0 failures, against `e7bb672e` on Windows (`c8de9632`, from the Task-Log). Example app and emulator not run there |
+| iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left |
+| Android | 5 | 4 | `:placeholder` draws with CYLBadge; the `Android` workflow passed on `59e4268d` (code on `5ef485a5` pins); upstream `cylbadge` / `cylutils` are unchanged between `e7bb672e` and `5ef485a5` (Task-Log, Windows entry). Example app and emulator badge page not shown yet |
 | HarmonyOS | 5 | 0 | The modules moved to `5ef485a5` and the sync `--check` passes, but they were not built or tested on it (Task-Log, Windows entry). The earlier host tests ran on `e7bb672e` |
 | Mini program and other ports | 3 | 2 | Mini program copies at `5ef485a5` and a CYLBadge placeholder badge, `npm test` 98/98 (Task-Log, Windows entry); not run in the developer tools, no right-to-left mirroring. React Native and Flutter: no placeholder badge API found by text search |
-| Screenshots | 4 | 1 | iOS sheet below (light and right-to-left). No dark iOS capture; no Android, HarmonyOS or mini program badge capture |
+| Screenshots | 4 | 2 | iOS sheets below (light, right-to-left, dark). No Android, HarmonyOS or mini program badge capture |
 | Gap list | 3 | 2 | Listed in section 5; HarmonyOS localization of "new" / "NEW" and the mini program files were not reviewed |
-| **Subtotal** | **35** | **19** | |
+| **Subtotal** | **35** | **21** | |
 
 ![iOS placeholder badges drawn by CYLBadge](assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
+
+![iOS placeholder badges in dark appearance](assets/ios-27.2-iphone18pro-badge-dark-sheet-8071b36a-20261130.png)
 
 ## 5. Acceptance criteria
 
@@ -146,7 +148,7 @@ Do them in this order. "Points" is what the step can recover; steps that change 
 | 11 | File upstream requests | Mac or Windows, upstream | CYLTagButton to draw tag badges with CYLBadge; CYLBadge options for `contentInsets`, square corners, animation duration. Never edit copied modules here | Issue links in section 6 | B gap list 1 |
 | 12 | Triage open TODOs and issues | Mac, project owner | One table: every "(TODO" Task-Log heading and issues #8, #10, #11, #16 marked blocking, after merge, or done | Owner accepts the table | F triage 3 and 2 |
 | 13 | Rescore MJRefresh #1610 and the badge task | Mac | After green CI, update `docs/issue-progress.md`, the Example-objc-02 table and the Task-Log | Scores match the evidence | F #1610 3 |
-| 14 | Update the PR title and description, request review, get the merge decision | Mac, project owner | Describe scope, breaking changes, the unpublished dependencies, and this document. Merge with a merge commit (recommended, keeps the history of 1253 commits); enable required checks on `master` | Owner approval recorded; gates G1 to G5 met | D PR 2; G review 2; gate G2 |
+| 14 | Update the PR title and description, request review, get the merge decision | Mac, project owner | Describe scope, breaking changes, the unpublished dependencies, and this document. Merge with a merge commit (recommended, keeps the history of 1253 commits); enable required checks on `master`; when merging, replace GitHub's default message with an English `git cz` subject and the `By @ChenYilong <luohanchenyilong@163.com>` line | Owner approval recorded; gates G1 to G5 met | D PR 2; G review 2; gate G2 |
 | 15 | Release plan, after the merge | Project owner, upstream | Publish in this order: CYLDeallocBlockExecutor 1.4, CYLUtils, CYLBadge, CYLAnimatedItem; then set `s.version` to `2.0.0`, run `scripts/pod-lint.sh lib`, tag | A clean `pod install` works from trunk without `:git` pins | Release only |
 
 After steps 1 to 14 are done as described, every row of section 4 is at full marks. That is a plan, not a result: each score is updated only from evidence.
@@ -181,14 +183,15 @@ Sections 3, 4 and 4.1 show the new state. Sections 6, 7 and 9 keep the first ass
 | Merge method (decision 5) | Merge commit. The merge itself is still not approved |
 | Gaps closed | M3, M6, M7, M8, M15, M17 (title and description; the review is still open) |
 | Gaps partly closed | M9 (iOS light and right-to-left only), M13 (longer `pod install` retry delays; the flaky tests are not explained) |
-| Gaps open | M1, M2, M4, M5, M10, M11 (table in section 11, not yet accepted), M12, M14, M16 |
+| Gaps open | M1, M2, M5, M10, M12, M14, M16 |
+| Owner decisions, second round | G5 redefined (closes M4); the owner's approval comment counts as the review; section 11 accepted (closes M11); the example's preview background changed from `.white` to `.systemBackground` for the dark captures |
 | CI evidence | On `03ca784a` before it was superseded: the iOS jobs pod lib lint, Carthage, Framework build and analyze, iOS 15 deployment build, Animation static PAG and one demo passed; Unit tests failed in `pod install` (four anonymous clones refused; no test ran). That code is older, so it scores nothing here |
-| Screenshot checker | `scripts/check_screenshots.py` reports two HarmonyOS JPEG files that this task did not add; it reports nothing for the iOS badge sheet |
+| Screenshot checker | `scripts/check_screenshots.py` reports 7 HarmonyOS images that this task did not add (the Windows session has an unpushed fix); it reports nothing for the iOS badge sheets |
 | New scope | The `resources` rule and port image copies joined the PR (Windows session, owner's request there); they add code that CI has to verify |
 
-Not reachable by an agent session: owner approval and review (G2, G 2/2), the acceptance of the triage table (F 5 points), the meaning of gate G5, upstream tags, issues and releases.
+Not reachable by an agent session: owner approval and review (G2, G 2/2), upstream tags, issues and releases.
 
-## 11. Triage proposal for open TODOs and issues (for the owner to accept)
+## 11. Triage of open TODOs and issues (accepted by the owner on 2026-11-30)
 
 Classified **from the title only**; the entry bodies were not reviewed. 36 level-2 headings of [Task-Log.md](Task-Log.md) contained "TODO" on `45fe45cb`; one of them is marked DONE in its title, and two more only quote the word.
 
