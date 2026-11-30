@@ -32,6 +32,7 @@
         "label": "$string:EntryAbility_label",
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
+        "startWindow": "$profile:start_window",
         "exported": true,
         "skills": [
           {
