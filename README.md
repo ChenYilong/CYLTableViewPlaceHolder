@@ -116,7 +116,7 @@ use_frameworks!
 
 target 'YourApp' do
   tab_bar = 'https://github.com/ChenYilong/CYLTabBarController.git'
-  commit = '5ef485a56689b83a2a2729e08c01fed96874a887' # [CN] 见 Cartfile / [EN] see the Cartfile
+  commit = 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f' # [CN] 见 Cartfile / [EN] see the Cartfile
   pod 'CYLAnimatedItem', :git => tab_bar, :commit => commit
   pod 'CYLBadge', :git => tab_bar, :commit => commit
   pod 'CYLUtils', :git => tab_bar, :commit => commit
