@@ -22,11 +22,16 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    // [EN] The offsets drawn on each frame for the given time. [CN] 给定时长内每帧绘制的 offset。
-    private func drawnOffsets(of scrollView: UIScrollView, for seconds: TimeInterval) -> [CGFloat] {
+    // [EN] The offsets drawn on each frame for at least the given time, and on until the offset is at `target` (limit
+    //      10 s). The header moves collection views with a background view frame by frame (a display link), so a stalled
+    //      main thread, as on a loaded CI runner, can leave the move unfinished when the time is up: its next frame ends it.
+    // [CN] 至少在给定时长内每帧绘制的 offset，并持续到 offset 到达 `target`（最多 10 秒）。刷新头对带背景视图的 collection view
+    //      用 display link 逐帧移动，主线程卡住时（如负载高的 CI 机器）到时间可能还没移完：下一帧才结束。
+    private func drawnOffsets(of scrollView: UIScrollView, for seconds: TimeInterval, until target: CGFloat) -> [CGFloat] {
         var offsets: [CGFloat] = []
         let start = Date()
-        while Date().timeIntervalSince(start) < seconds {
+        while Date().timeIntervalSince(start) < seconds ||
+                (abs(scrollView.contentOffset.y - target) > 0.5 && Date().timeIntervalSince(start) < 10) {
             spin(0.016)
             offsets.append(scrollView.layer.presentation()?.bounds.minY ?? scrollView.bounds.minY)
         }
@@ -65,13 +70,13 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
             collection.contentOffset.y = -20 - 90
             collection.layoutIfNeeded()
             header.state = .refreshing
-            let start = drawnOffsets(of: collection, for: 0.5)
+            let start = drawnOffsets(of: collection, for: 0.5, until: -20 - header.frame.height)
             XCTAssertTrue(isMonotonic(start), "background \(withBackground): one way into refreshing \(start)")
-            XCTAssertEqual(collection.contentOffset.y, -20 - header.frame.height, accuracy: 0.5)
+            XCTAssertEqual(collection.contentOffset.y, -20 - header.frame.height, accuracy: 0.5, "background \(withBackground) \(start)")
             header.endRefreshing()
-            let end = drawnOffsets(of: collection, for: 0.8)
+            let end = drawnOffsets(of: collection, for: 0.8, until: -20)
             XCTAssertTrue(isMonotonic(end), "background \(withBackground): one way back \(end)")
-            XCTAssertEqual(collection.contentOffset.y, -20, accuracy: 0.5)
+            XCTAssertEqual(collection.contentOffset.y, -20, accuracy: 0.5, "background \(withBackground) \(end)")
             XCTAssertEqual(collection.contentInset.top, 20, accuracy: 0.5, "its own top inset is kept")
             window.isHidden = true
         }
