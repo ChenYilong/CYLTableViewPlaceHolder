@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -128,9 +129,13 @@ abstract class StackPage : Fragment() {
         buttons.forEach { addView(it) }
     }
 
+    // The theme's page color: on a fixed white page the light text and icons of the dark theme cannot be seen.
+    internal fun pageColor(context: Context): Int =
+        TypedValue().also { context.theme.resolveAttribute(android.R.attr.colorBackground, it, true) }.data
+
     internal fun page(context: Context, bar: View, content: View): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(pageColor(context))
         addView(bar)
         addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
     }
@@ -287,7 +292,7 @@ open class ScenariosPage : StackPage() {
             launchBadge?.let { badge ->
                 stack.componentViews.filterIsInstance<CYLPlaceholderView>().firstOrNull()?.placeholderBadgeValue = if (badge == "dot") "" else badge
             }
-            stack.setBackgroundColor(Color.WHITE)
+            stack.setBackgroundColor(pageColor(context))
             return stack
         }
         list.cyl_placeholderViewBlock { placeholder() }
