@@ -9,10 +9,10 @@
 
 ## 1. Verdict
 
-**Not ready to merge. Score: 52 / 100** (30 at the first assessment on `03ca784a`; 40, 47, 50, then 52 on 2026-11-30, sections 10 and 12). The proposed threshold is 85 with every hard gate passed.
+**Not ready to merge. Score: 55 / 100** (30 at the first assessment on `03ca784a`; 40, 47, 50, then 52 on 2026-11-30, sections 10 and 12; 55 on 2026-12-01, section 14; unchanged in section 15). The proposed threshold is 85 with every hard gate passed.
 
-- Four of the five hard gates are not met: G1, G3 and G5 are pending, G2 is not met.
-- The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: the Android merged example crashes at launch at that commit (gap M18), and Android and the mini program have no badge screenshot. Another repin is planned (section 12).
+- Four of the five hard gates are not met: G1, G3 and G5 are pending on the final head, G2 is not met. G4 is met.
+- The CYLTabBarController pin is `9cb6a1b3` (section 13). The Android launch crash (M18) is fixed. iOS, Android and HarmonyOS badge pages have captures; the mini program has none (updated 2026-12-01; the older state is in sections 10 and 12).
 - This PR **introduces** dependencies that are not on CocoaPods trunk. `master` has none of them today.
 
 ## 2. Merge and release are different decisions
@@ -52,11 +52,11 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 
 | Area | Max | Now | How the points are earned |
 | --- | ---: | ---: | --- |
-| A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. All code jobs are pending |
+| A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. Pending on the final head; on `755f7d7c` three `iOS` jobs never got a runner (section 15) |
 | B. CYLBadge repin and migration | 35 | 29 | See the breakdown below |
-| C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
+| C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending on the final head; passed on GitHub on `755f7d7c`, run 46432842808); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
 | D. Docs and public API | 10 | 10 | API maps and doc comment check 2/2 (comment check rerun on `45fe45cb`); CHANGELOG 3/3; README integration 3/3 (the consumer install); PR description and migration notes 2/2 |
-| E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (unit test and screenshot pass locally; step 8 asks for a CI pass) |
+| E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (pending on the final head; `testBadgeSitsAtTheTopTrailingCornerInRightToLeft` passed in the GitHub `Unit tests` job on `755f7d7c`, 422 of 422; screenshot from the local run) |
 | F. Known limits and TODO triage | 10 | 5 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage 3/3 and open issue triage 2/2 (the owner accepted section 11 on 2026-11-30) |
 | G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2. The PR author is the owner, so GitHub allows no self-approval: the owner decided that an approval comment on the PR, written after CI is green, counts as the review |
 | **Total** | **100** | **55** | 0 + 29 + 5 + 10 + 3 + 5 + 3 |
@@ -66,13 +66,13 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Item | Max | Now | Evidence |
 | --- | ---: | ---: | --- |
 | Pins | 5 | 5 | `Cartfile`, iOS example Podfiles, Flutter `pubspec.yaml` files, HarmonyOS modules and mini program copies name `5ef485a5`. Android CI follows the newest commit instead (gap M4) **2026-12-01:** the pin is now `9cb6a1b3` (iOS, HarmonyOS, Flutter, mini program); the Android workflow takes the newest commit, which G5 covers. |
-| Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending |
+| Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending **2026-12-01:** on `755f7d7c` four of the five Demo jobs passed on GitHub; `Examples/Example-objc-02` never got a runner |
 | iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left **2026-12-01:** at `9cb6a1b3` (`6a90432a`, local): 422 unit tests and 4 accessibility tests, 0 failures (section 14). |
 | Android | 5 | 5 | `:placeholder` draws with CYLBadge and the `Android` workflow passes, but the merged example **crashes at launch** at `5ef485a5` on an API 37 emulator (gap M18; Task-Log, Windows entry), so no badge page was shown **2026-12-01:** Windows: the crash is fixed, the badge page was captured in light, dark and right to left, and right to left mirroring was fixed (`7c6a77cb`); [sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png). |
-| HarmonyOS | 5 | 4 | On `5ef485a5` (Windows): builds, host tests 144/144 with localized "new" / "NEW" wording (`c91ce2e8`), entry 3/3, emulator badge page captured (dot, number, text; sheet below). Open: a visible gap between badge and drawing, not compared with iOS |
+| HarmonyOS | 5 | 4 | On `5ef485a5` (Windows): builds, host tests 144/144 with localized "new" / "NEW" wording (`c91ce2e8`), entry 3/3, emulator badge page captured (dot, number, text; sheet below). Open: a visible gap between badge and drawing, not compared with iOS **2026-12-01:** Windows: the badge's center is 2 vp outside the top trailing corner of the icon frame and mirrors in right to left (UI test bounds); the gap is the empty margin of the HarmonyOS bell asset. iOS looks tighter, but its frame was not measured. New: in right to left the capped number reads "+99" (gap M21), so the point stays open. [Sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-badge-anchor-sheet-49f24324-20261201.png) |
 | Mini program and other ports | 3 | 2 | Mini program copies at `5ef485a5` and a CYLBadge placeholder badge, `npm test` 98/98 (Task-Log, Windows entry); not run in the developer tools, no right-to-left mirroring. React Native and Flutter: no placeholder badge API found by text search |
 | Screenshots | 4 | 3 | iOS sheets (light, right-to-left, dark) and the HarmonyOS sheet (light) below. No Android or mini program badge capture |
-| Gap list | 3 | 3 | Gaps M1-M19 (sections 6 and 12). The mini program draws "new" / "NEW" as given, without localized words (Windows review) |
+| Gap list | 3 | 3 | Gaps M1-M21 (sections 6, 12, 13 and 15). The mini program draws "new" / "NEW" as given, without localized words (Windows review) |
 | **Subtotal** | **35** | **29** | |
 
 ![iOS placeholder badges drawn by CYLBadge](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
@@ -268,3 +268,19 @@ Rule: tag `ci`, "CI results: local first, GitHub CI last" (owner, 2026-12-01). T
 
 Score: 55 (was 52). B pins 4 to 5 (the iOS, HarmonyOS, Flutter and mini program pins name `9cb6a1b3`; G5 already covers the Android workflow). B Android 3 to 5 (Windows: the crash is fixed, the badge page was captured in light, dark and right to left, [sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png); right to left mirroring fixed in `7c6a77cb`). Rows A, C and E stay as they were: section 4 counts a local pass only where a row says so, and the new `ci` rule is about how to get results, not about this rubric. Open: the GitHub `iOS` run of the final head (the merge gate), mini program badge capture (WeChat DevTools `APPID_ERROR`, the owner checks the AppID), lock files row, MJRefresh #1610 rescore, the unexplained flaky test, the owner's approval comment.
 
+## 15. Update of 2026-12-01: GitHub runs of `755f7d7c`
+
+Runs [46432842808](https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/46432842808) (`iOS`), 46432842978 (`iOS 15 runtime`) and 46432842938 (`Android`).
+
+| Item | State |
+| --- | --- |
+| `Android`, `iOS 15 runtime` | Passed (`iOS 15 runtime` on the second attempt) |
+| `iOS` | 16 of 19 jobs passed, among them `pod lib lint`, `Unit tests` (422 of 422), `Accessibility` (second attempt), the three animation jobs, `iOS 15 deployment build` and four of the five Demo jobs. The run concluded `failure` |
+| Not run on GitHub | `Carthage`, `Framework build and analyze`, `Demo Examples/Example-objc-02`: cancelled in both attempts with "The job was not acquired by Runner of type hosted even after multiple attempts". They passed locally at `6a90432a` (section 14); outside the documents, `6a90432a..755f7d7c` changes only two Android Kotlin files. `Example screenshots` passed without an `Example-objc-02` artifact |
+| M19, more evidence | Three runs of superseded heads were still queued ahead of the newest one after about four hours and were cancelled. In the first attempt five macOS jobs waited about two hours and were dropped; in the second, three were dropped after 45 to 55 minutes (macOS arm64 capacity, per the job annotations) |
+| M13 | `testPlaceholderElementAnnouncesBadgeOnce` passed on GitHub in this run, which does not explain the earlier failure. The test now also checks that the tap reached the button (no assertion removed; 4 of 4 locally). Row F stays 0 |
+| M21 (new, Minor) | HarmonyOS, right to left: the capped number reads "+99" (iOS and Android: "99+"). It is built and drawn in `cylbadge/src/main/ets/CYLBadge.ets`, copied from CYLTabBarController and not edited here; the text direction cause is inferred. Also seen in right to left: the Liquid Glass tab bar's selection pill stays under the leftmost tab (`cyltabbar`, cause not examined). Windows observations |
+
+Score: 55, unchanged. Sections 12 and 13 count `pod lib lint` (3) and the right-to-left badge test (2) only with green CI on the final head, and `755f7d7c` is no longer the final head; its passes are earlier evidence. The score becomes 60 when `pod lib lint` and `Unit tests` pass on the final head. The run of the final head also decides A (25), Carthage (2), lock files (3) and MJRefresh #1610 (3).
+
+**Where the final result is recorded:** any new commit restarts every `iOS` job, so the run IDs and the score after the final run go in the description of PR #31 (editing it starts no workflow), not in another commit.
