@@ -8,7 +8,9 @@
   </view>
   <!-- The trailer: an arrow and the vertical "Swipe to see details" text, revealed by the pull. -->
   <view wx:if="{{pull > 0}}" class="cyl-trailer__trailer" style="width: {{pull}}px" aria-role="text" aria-label="{{text}}">
-    <text class="cyl-trailer__arrow {{state !== 'Idle' ? 'cyl-trailer__arrow--flipped' : ''}}">←</text>
+    <view class="cyl-trailer__arrow {{state !== 'Idle' ? 'cyl-trailer__arrow--flipped' : ''}}" aria-hidden="true">
+      <cyl-animated-item image="{{arrowImage}}" icon-size="20" icon-width="20" icon-height="20" icon-tint="#666666" />
+    </view>
     <text wx:if="{{!stateHidden}}" class="cyl-trailer__text">{{text}}</text>
   </view>
 </view>

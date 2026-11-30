@@ -12,5 +12,7 @@ CYLTabBarController" in the root `instructions.md`.
 `check_package_licenses.py` checks that every package published to an external registry (CocoaPods, Carthage, Maven,
 ohpm, npm) carries the root `LICENSE` in its resource folder, that the third-party licenses it must ship are there, and
 that the manifests declare MIT; see "License in every published package" in the root `instructions.md`.
+`check_resources.py` checks that every port's core images are byte-identical to the iOS core bundle (`--sync` copies
+them); see "Resource files" in the root `instructions.md`.
 `cyltabbarcontroller-checkout.sh` / `cyltabbarcontroller-xcframework.sh` check out and build the CYLTabBarController
 dependency the Cartfile pins.

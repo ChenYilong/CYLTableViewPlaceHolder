@@ -34,7 +34,9 @@
         </block>
         <block wx:elif="{{header === 'normal'}}">
           <view wx:if="{{headerState === 'Refreshing'}}" class="cyl-refresh__spinner" />
-          <text wx:else class="cyl-refresh__arrow {{headerState === 'Pulling' ? 'cyl-refresh__arrow--up' : ''}}">↓</text>
+          <view wx:else class="cyl-refresh__arrow {{headerState === 'Pulling' ? 'cyl-refresh__arrow--up' : ''}}" aria-hidden="true">
+            <cyl-animated-item class="cyl-refresh__arrow-image" image="{{arrowImage}}" icon-size="40" icon-width="15" icon-height="40" icon-tint="#666666" />
+          </view>
         </block>
       </view>
       <view wx:if="{{!stateHidden || !lastUpdatedTimeHidden}}" class="cyl-refresh__labels">
@@ -74,7 +76,9 @@
           </view>
           <view wx:else class="cyl-refresh__spinner" />
         </block>
-        <text wx:elif="{{footer === 'back' && footerState !== 'NoMoreData' && !footerFinishing}}" class="cyl-refresh__arrow cyl-refresh__arrow--small {{footerState === 'Pulling' ? '' : 'cyl-refresh__arrow--up'}}">↓</text>
+        <view wx:elif="{{footer === 'back' && footerState !== 'NoMoreData' && !footerFinishing}}" class="cyl-refresh__arrow cyl-refresh__arrow--small {{footerState === 'Pulling' ? '' : 'cyl-refresh__arrow--up'}}" aria-hidden="true">
+            <cyl-animated-item class="cyl-refresh__arrow-image" image="{{arrowImage}}" icon-size="32" icon-width="12" icon-height="32" icon-tint="#666666" />
+          </view>
         <text wx:if="{{texts.footer}}" class="cyl-refresh__footer-text" style="{{footerLabelStyle}}">{{texts.footer}}</text>
       </block>
     </view>

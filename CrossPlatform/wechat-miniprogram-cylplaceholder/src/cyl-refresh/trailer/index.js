@@ -6,6 +6,7 @@
 'use strict'
 
 const { CYLRefresh, CYLRefreshState } = require('../cyl_refresh')
+const { cylResolvePath } = require('../../cyl-placeholder/cyl_animated_icon')
 
 const S = CYLRefreshState
 
@@ -22,7 +23,7 @@ Component({
     /** Custom texts { Idle, Pulling }. */
     titles: { type: null, value: null },
   },
-  data: { pull: 0, state: S.Idle, text: '' },
+  data: { pull: 0, state: S.Idle, text: '', arrowImage: '' },
   observers: {
     'state, language, titles': function () {
       this._render()
@@ -30,6 +31,7 @@ Component({
   },
   lifetimes: {
     attached() {
+      this.setData({ arrowImage: cylResolvePath('../images/CYLRefreshTrailArrow.png', this.is) })
       this._unsubscribe = CYLRefresh.onLanguageChange(() => this._render())
       this._render()
     },

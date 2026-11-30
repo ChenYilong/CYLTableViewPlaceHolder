@@ -22,7 +22,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - **Score against acceptance criteria:** the `TODO` entry states what full marks (100) and a pass (60) are.
 - **A hung emulator is restarted:** when a shared emulator stays hung or does not open, tell the other sessions first, then restart it from the command line without asking (restart is the first strategy); say "done" after.
 - When the docs link to another project's GitHub repository as the source of a translation or port, bring in its open pull requests (merge them first, or translate and merge them afterwards) and keep a table of its open pull requests and issues with their status.
-- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task.
+- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `cyl-resources` (resource files), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task.
 - Before starting a task, check the active session names: `Mac…` sessions (case-insensitive) mainly develop and test iOS, `Win…` sessions the other platforms; give each platform part to the fitting session, or finish alone when none exists.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -123,7 +123,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - Localization is several files and always needs a file structure: on iOS, `<language>.lproj` folders inside a `.bundle`, never loose `.strings` files or hard-coded user-facing text.
 - Accessibility is required everywhere (VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type, Reduce Motion, Bold Text): every control and text is an element with a localized label, trait and value; fix gaps when you meet them.
-- Resources follow the localization split: the core reads only its bundle through `CYLPlaceholderResourceBundle()` / `CYLPlaceholderResourceURL(path)`, each example only its own bundle through its own lookup.
+- Resources follow the localization split: the core reads only its bundle through `CYLPlaceholderResourceBundle()` / `CYLPlaceholderResourceURL(path)`, each example only its own bundle through its own lookup. All platforms ship the iOS core's images unchanged (tag `resources`, in `instructions.md`; skill `cyl-resources`).
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Documentation scenario (tag: `docs`)

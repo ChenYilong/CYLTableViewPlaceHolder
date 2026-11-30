@@ -83,3 +83,12 @@ at the slot edge closes; missing or 0 keeps the style's own height. The second f
 
 The native placeholder's repeat count N > 1, its Reduce Motion policy, the scenario catalog, HUD and status views are not in
 this package. Not built or run (written statically). MIT, see `LICENSE`.
+
+## Images
+
+`assets/images` holds the iOS core bundle's placeholder icons and refresh arrows, copied unchanged by
+`scripts/check_resources.py`. `CYLPlaceholderStyle.assetName` names a style's icon; `CYLPlaceholderView` tints it with
+`iconColor`. The Material Design icons listed in `NOTICE.material-design-icons` are Apache 2.0
+(`LICENSE.material-design-icons`); `LICENSE.placeholder-third-party` covers the images from
+KLTableViewAndCollectionViewPlaceholder (MIT); `LICENSE.MJRefresh` is CYLRefresh's MJRefresh notice for the refresh
+arrows (MIT).

@@ -1,4 +1,4 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": { "cyl-animated-item": "../../cyl-animated-item/index" }
 }

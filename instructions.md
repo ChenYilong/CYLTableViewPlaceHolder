@@ -93,6 +93,10 @@ Localization files and accessibility on every platform. Full text: [docs/instruc
   - Subsections: [iOS: `.lproj` folders inside a `.bundle`](docs/instructions/l10n-a11y.md#ios-lproj-folders-inside-a-bundle), [The core bundle is permanent](docs/instructions/l10n-a11y.md#the-core-bundle-is-permanent), [Lookup macros: one per layer, at least two per project](docs/instructions/l10n-a11y.md#lookup-macros-one-per-layer-at-least-two-per-project), [Example-level bundles, always with macros](docs/instructions/l10n-a11y.md#example-level-bundles-always-with-macros), [Resource lookups: the same split for files](docs/instructions/l10n-a11y.md#resource-lookups-the-same-split-for-files), [Right-to-left and locale formatting](docs/instructions/l10n-a11y.md#right-to-left-and-locale-formatting), [Other platforms](docs/instructions/l10n-a11y.md#other-platforms).
 - [Accessibility (VoiceOver, Voice Control, Switch Control, Dynamic Type)](docs/instructions/l10n-a11y.md#accessibility-voiceover-voice-control-switch-control-dynamic-type): Adapted from CYLTabBarController's rule "Accessibility is required everywhere".
 
+## Tag: Resource files (`resources`)
+
+Every platform ships the same images: the iOS core bundle is the only source, ports keep byte-identical copies in their core packages (with the licenses), and `python3 scripts/check_resources.py` must pass (`--sync` copies). Full text: [docs/instructions/resources.md](docs/instructions/resources.md).
+
 ## Tag: Documentation scenario (`docs`)
 
 Bilingual docs, instruction files and their tags. Full text: [docs/instructions/docs.md](docs/instructions/docs.md).
