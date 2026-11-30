@@ -4,7 +4,7 @@
 //
 //  The demo's one place for its look (docs/instructions/examples.md, "Liquid Glass first, a flat switch, and the page
 //  gradient"): Liquid Glass or flat for the tag lists and the tab bar together, switched at the top of the first tab, and
-//  the two-color gradient behind the tab pages.
+//  the two-color gradient behind the tab pages, pale in light mode and deep in dark mode.
 //
 
 import UIKit
@@ -21,25 +21,62 @@ enum CYLScenarioStyle {
     /// The value of the tab bar configuration key `CYLTabBarControllerStyleType`.
     static var tabBarStyle: String { isFlat ? "flatDesign" : "liquidGlass" }
 
-    /// The gradient's two colors, read on 2026-11-30 from the profile the iTerm2 running on macOS uses (only a macOS session
-    /// reads them): its Background Color, #00033F.
-    static let gradientStartColor = UIColor(red: 0x00 / 255.0, green: 0x03 / 255.0, blue: 0x3F / 255.0, alpha: 1)
-    /// The same profile's Foreground Color, #00FFBC.
-    static let gradientEndColor = UIColor(red: 0x00 / 255.0, green: 0xFF / 255.0, blue: 0xBC / 255.0, alpha: 1)
+    /// A color of `source` blended into `base` by `fraction` (0 is `source`, 1 is `base`).
+    private static func blend(_ source: UIColor, toward base: UIColor, _ fraction: CGFloat) -> UIColor {
+        var (r1, g1, b1, a1, r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0, 0, 0, 0, 0)
+        source.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        base.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(red: r1 + (r2 - r1) * fraction, green: g1 + (g2 - g1) * fraction, blue: b1 + (b2 - b1) * fraction, alpha: 1)
+    }
 
-    /// The look of a page with the gradient. The gradient is the same in light and dark appearance and starts dark, so
-    /// the page's content and its navigation bar use light colors in both.
+    private static func rgb(_ hex: Int) -> UIColor {
+        UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+
+    /// Dark mode's sources, read on 2026-11-30 from the profile the iTerm2 running on macOS uses (only a macOS session
+    /// reads them): its Background Color and Foreground Color.
+    private static let terminalBackground = rgb(0x00033F)
+    private static let terminalForeground = rgb(0x00FFBC)
+    /// Dark mode must be a deep base: the gradient ends a third of the way from the background to the foreground color.
+    private static let darkEndForegroundPart: CGFloat = 1.0 / 3.0
+
+    /// Light mode's two colors, a pale base: measured on 2026-11-30 from the owner's reference screenshot (mint at the
+    /// top left; the gray-lavender end is extrapolated to the corner from the lowest point the screenshot shows).
+    private static let lightStart = rgb(0xA6FEE7)
+    private static let lightEnd = rgb(0xB8B8CA)
+
+    /// The page gradient of one appearance, with its two waves.
+    struct Palette {
+        let start: UIColor
+        let end: UIColor
+        let upperWave: UIColor
+        let lowerWave: UIColor
+    }
+
+    static func palette(for style: UIUserInterfaceStyle) -> Palette {
+        if style == .dark {
+            return Palette(start: terminalBackground,
+                           end: blend(terminalBackground, toward: terminalForeground, darkEndForegroundPart),
+                           upperWave: terminalForeground.withAlphaComponent(0.16),
+                           lowerWave: terminalBackground.withAlphaComponent(0.35))
+        }
+        return Palette(start: lightStart, end: lightEnd,
+                       upperWave: lightStart.withAlphaComponent(0.55),
+                       lowerWave: lightEnd.withAlphaComponent(0.45))
+    }
+
+    /// Dark content over the pale light-mode gradient, light content over the deep dark-mode one.
+    static func statusBarStyle(for traits: UITraitCollection) -> UIStatusBarStyle {
+        traits.userInterfaceStyle == .dark ? .lightContent : .darkContent
+    }
+
+    /// The navigation bar of a page with the gradient: clear at the top, a thin material once content scrolls under it.
     static func applyPageLook(to page: UIViewController) {
-        page.overrideUserInterfaceStyle = .dark
         let atEdge = UINavigationBarAppearance()
         atEdge.configureWithTransparentBackground()
         let scrolled = UINavigationBarAppearance()
         scrolled.configureWithTransparentBackground()
-        scrolled.backgroundEffect = UIBlurEffect(style: .systemThinMaterialDark)
-        for appearance in [atEdge, scrolled] {
-            appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
-            appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
-        }
+        scrolled.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
         page.navigationItem.scrollEdgeAppearance = atEdge
         page.navigationItem.standardAppearance = scrolled
     }
@@ -50,7 +87,7 @@ enum CYLScenarioStyle {
         let label = UILabel()
         label.text = title
         label.font = .preferredFont(forTextStyle: .footnote)
-        label.textColor = .white
+        label.textColor = .label
         label.isAccessibilityElement = false
         let toggle = UISwitch()
         toggle.isOn = !isFlat
@@ -71,7 +108,8 @@ enum CYLScenarioStyle {
     }
 }
 
-/// The page background of the tab pages: the two-color diagonal gradient over the whole screen, behind everything, with
+/// The page background of the tab pages: the two-color diagonal gradient of the current appearance (pale in light mode,
+/// deep in dark mode) over the whole screen, behind everything, with
 /// two waves moving across its lower part, so the glass section cards, tags and tail fold control have something to
 /// refract. Core Animation runs the waves (no timer); with Reduce Motion the gradient is still, without waves.
 final class CYLScenarioBackdropView: UIView {
@@ -79,7 +117,7 @@ final class CYLScenarioBackdropView: UIView {
 
     private struct Wave {
         let layer = CAShapeLayer()
-        let color: UIColor
+        let color: KeyPath<CYLScenarioStyle.Palette, UIColor>
         /// Where the wave's middle line is, as a part of the height. Kept low: the title and status bar stay on the dark end.
         let level: CGFloat
         let amplitude: CGFloat
@@ -90,12 +128,9 @@ final class CYLScenarioBackdropView: UIView {
         let movesRight: Bool
     }
 
-    /// The gradient's two colors again, thin: the light one rising over the darker middle, the dark one over the light end.
     private let waves = [
-        Wave(color: CYLScenarioStyle.gradientEndColor.withAlphaComponent(0.22), level: 0.60, amplitude: 28, length: 1.0,
-             period: 9, movesRight: false),
-        Wave(color: CYLScenarioStyle.gradientStartColor.withAlphaComponent(0.24), level: 0.76, amplitude: 22, length: 0.75,
-             period: 7, movesRight: true),
+        Wave(color: \.upperWave, level: 0.60, amplitude: 28, length: 1.0, period: 9, movesRight: false),
+        Wave(color: \.lowerWave, level: 0.76, amplitude: 22, length: 0.75, period: 7, movesRight: true),
     ]
     private static let animationKey = "wave"
     private var wavePathSize = CGSize.zero
@@ -109,11 +144,8 @@ final class CYLScenarioBackdropView: UIView {
         let gradient = layer as! CAGradientLayer
         gradient.startPoint = CGPoint(x: 0, y: 0)
         gradient.endPoint = CGPoint(x: 1, y: 1)
-        gradient.colors = [CYLScenarioStyle.gradientStartColor.cgColor, CYLScenarioStyle.gradientEndColor.cgColor]
-        for wave in waves {
-            wave.layer.fillColor = wave.color.cgColor
-            gradient.addSublayer(wave.layer)
-        }
+        waves.forEach { gradient.addSublayer($0.layer) }
+        updateColors()
         // Core Animation drops a repeating animation while the app is in the background, so it is added again.
         for name in [UIApplication.willEnterForegroundNotification, UIAccessibility.reduceMotionStatusDidChangeNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(restartWaves), name: name, object: nil)
@@ -121,6 +153,23 @@ final class CYLScenarioBackdropView: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// Layer colors do not follow the appearance by themselves.
+    private func updateColors() {
+        let palette = CYLScenarioStyle.palette(for: traitCollection.userInterfaceStyle)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        (layer as! CAGradientLayer).colors = [palette.start.cgColor, palette.end.cgColor]
+        for wave in waves { wave.layer.fillColor = palette[keyPath: wave.color].cgColor }
+        CATransaction.commit()
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        guard previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+        updateColors()
+        window?.rootViewController?.setNeedsStatusBarAppearanceUpdate()
+    }
 
     /// Behind the content of `view`, filling it.
     static func install(in view: UIView) {

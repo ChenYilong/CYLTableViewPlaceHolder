@@ -22,8 +22,8 @@ struct CYLTagEntry {
     var subtitle: String?
     /// An SF Symbol name; nil draws no icon.
     var symbol: String?
-    /// White reads on the gradient from its dark start to its light end; teal did not (checked on screen, 2026-11-30).
-    var tint: UIColor = .white
+    /// The text color of the appearance reads on both gradients; teal did not on the earlier one (checked 2026-11-30).
+    var tint: UIColor = .label
     var accessibilityIdentifier: String?
     let action: () -> Void
 }
@@ -50,9 +50,17 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
 
     let tagList = CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))
 
-    /// Light content: the gradient starts dark at the top in both appearances. The navigation controller
-    /// (`CYLScenarioNavigationController`) forwards to this page and the tab bar controller to the shown tab.
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    /// Follows the appearance, as the gradient does. The navigation controller (`CYLScenarioNavigationController`)
+    /// forwards to this page and the tab bar controller to the shown tab.
+    override var preferredStatusBarStyle: UIStatusBarStyle { CYLScenarioStyle.statusBarStyle(for: traitCollection) }
+
+    /// The tag icon colors are static per appearance, so the tags are styled again when it changes.
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+        setNeedsStatusBarAppearanceUpdate()
+        reloadSections()
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -156,9 +164,9 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
         if let style = itemStyles[indexPath] { return style }
         let style = tagList.style.copy() as! CYLMenuStyle
         // The lists use selection mode none, so the normal state is the only one drawn.
-        // A STATIC colour (the light-mode value): the core lifts only explicit static colours under dark glass; a dynamic system
-        // colour is left as it is (CYLIconContrast).
-        style.setIconColor(entry(at: indexPath).tint.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)), for: .normal)
+        // A STATIC colour (the current appearance's value): the core adjusts only explicit static colours under dark glass; a
+        // dynamic system colour is left as it is (CYLIconContrast).
+        style.setIconColor(entry(at: indexPath).tint.resolvedColor(with: traitCollection), for: .normal)
         itemStyles[indexPath] = style
         return style
     }
