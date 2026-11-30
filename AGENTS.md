@@ -36,7 +36,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## CI/CD scenario (tag: `ci`)
 
-- CI/CD (`instructions.md`, "CI/CD"): iOS jobs on GitHub run on macOS 26 by default (`vars.MACOS_RUNNER || 'macos-26'`).
+- CI/CD (`instructions.md`, "CI/CD"): iOS jobs on GitHub run on macOS 26 by default (`vars.MACOS_RUNNER || 'macos-26'`). **A needed CI result (owner, 2026-12-01): local first, GitHub CI last:** build and run it on this machine; if that cannot, forward it to a `Mac…` session (iOS) or a `Win…` session (other platforms); wait for GitHub CI only when none can replace the job. The merge gate and "never skip CI" are unchanged.
 - Every CI run that builds code must provide a screenshot of each example running (artifacts `example-screenshot-*` from the `Demo` jobs, shown inline by the `Example screenshots` job and its pull request comment).
 - Full rule: at reference of this tag (not required; do not read by default).
 

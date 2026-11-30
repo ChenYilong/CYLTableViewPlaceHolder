@@ -15,12 +15,12 @@
   **Android 行为变更：**应用设置的颜色现在会显示在单色占位图标和动画上（此前不生效）；未设置时浅色下黑、深色下白，
   选中时为强调蓝（此前选中图标几乎看不见）；内置线条图标跟随应用颜色，未设置时为灰色。
 - **HarmonyOS behaviour change:** an unset icon color is black in light and white in dark appearance instead of the accent
-  blue (selected: the accent blue); built-in line icons take an app color given as a string or number, else are gray. /
+  blue (selected: the accent blue); built-in line icons take an app color given as a string or number, else are gray (not seen on screen). /
   **鸿蒙行为变更：**未设置的图标颜色由强调蓝改为浅色下黑、深色下白（选中时仍为强调蓝）；内置线条图标跟随以字符串或数值
   设置的应用颜色，否则为灰色。
   The Flutter and React Native wrappers that host these native views are expected to change with them (inferred, not
   run). As reported by the Windows session; the macOS session did not run these platforms. /
-  承载这些原生视图的 Flutter 与 React Native 封装预计随之变化（推断，未运行验证）。内容来自 Windows 会话，macOS 会话未运行这些平台。
+  承载这些原生视图的 Flutter 与 React Native 封装预计随之变化（推断，未运行验证）。内容来自 Windows 会话，macOS 会话未运行这些平台。（未在屏幕上查看过）
 - The bundled "No content" cactus (`CYLPlaceholderEmpty.json`) is a one-color file now, so automatic tinting applies and
   it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
   ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，

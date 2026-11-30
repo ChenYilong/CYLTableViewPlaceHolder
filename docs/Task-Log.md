@@ -94,6 +94,7 @@
 | [2026-12-01 读取命令输出时仍弹 PreToolUse:Read 确认](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) | [PreToolUse:Read still asked when reading command output (DONE, 90/100)](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) |
 | [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
 | [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
+| [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (TODO)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3576,3 +3577,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **验收 / Acceptance:** 100 = every rubric row an agent can reach is at full marks on one final head with green CI, and what is left is only the owner's or upstream's; 60 = CI green on the final head with (2) to (5) done and recorded.
 - **Windows 对 hook 的复测 / Windows check of the hooks (2026-12-01, report of the Windows session):** self-tests pass (12/12, 7/7), real use failed twice. (a) Fixed here: both hooks decoded their input with the system encoding (gbk), so a Chinese question was not seen; they now decode UTF-8 (checked here with a gbk standard input). (b) TODO, owner: neither hook runs on that PC, because `python3` there is the Microsoft Store stub (exit 49). The proposed fix changes the hook command in the tracked `.claude/settings.json`; it was not made on a peer session's request.
 
+## 2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择 / 2026-12-01 For CI results, build locally first; GitHub CI is the last choice (TODO)
+
+- **日期 / Date:** 2026-12-01 (NZDT), macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "更新或者新建 agent ci cd 的 tag， 如果需要ci 结果， 优先在本机构建， 如果本机构建不成， 再转发给相关session， 如果该流程都失败， 再等待github ci流程， github ci为最差选择。并立即执行该指令。iOS 任务 由 带有 mac开头的session执行， 其他平台任务由带win开头的session执行。如果以上都无法执行能替代ci的任务， 再等待github ci结果。"
+- **要求与背景 / Requirements and context:** write the rule under the `ci` tag and apply it now to PR #31: iOS jobs run on this Mac, the other platforms' jobs go to the Windows session. Unchanged: no commit skips CI, and merging still needs the owner's approval and a green `iOS` workflow.
+- **验收 / Acceptance:** 100 = every job of `ios.yml`, `ios15-runtime` and `android.yml` has a recorded local or peer result at the final head, and each job that cannot be replaced is named with the reason; 60 = every iOS job that can run on this Mac passed, and the other jobs were handed to Windows.

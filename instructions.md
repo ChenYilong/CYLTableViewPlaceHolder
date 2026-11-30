@@ -35,6 +35,7 @@ Verification, shared emulators, screenshots. Full text: [docs/instructions/testi
 
 GitHub workflows and CI screenshots. Full text: [docs/instructions/ci.md](docs/instructions/ci.md).
 
+- [CI results: local first, GitHub CI last](docs/instructions/ci.md#ci-results-local-first-github-ci-last) (owner's rule, 2026-12-01): build on this machine; else forward to a `Mac…` session (iOS) or a `Win…` session (other platforms); wait for GitHub CI only when none can replace the job.
 - [CI/CD](docs/instructions/ci.md#cicd): The default runner environment for iOS on GitHub CI/CD is **macOS 26** (`runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}`, the stable image with its default Xcode 26.x); Linux-only jobs (docs,…
 - [CI example screenshots](docs/instructions/ci.md#ci-example-screenshots): Every CI run that builds code must provide a screenshot of each example app running.
 
