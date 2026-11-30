@@ -31,6 +31,12 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
         return XCTWaiter.wait(for: [expectation], timeout: CYLTestTimeout) == .completed
     }
 
+    private func waitForToggleCount(_ count: Int) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", String(count)),
+                                                    object: element("toggle"))
+        return XCTWaiter.wait(for: [expectation], timeout: CYLTestTimeout) == .completed
+    }
+
     func testPlaceholderElementAnnouncesBadgeOnce() {
         let element = element("element")
         XCTAssertTrue(element.waitForExistence(timeout: CYLTestTimeout))
@@ -42,10 +48,17 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
 
         // Wait for the accessibility tree to report the new state; on loaded CI runners it can
         // lag behind the tap, as the badge-clearing check below already allows for.
+        // The tap counter is checked first: this test once failed on CI because the element was not reported selected,
+        // and the log could not show whether the tap had reached the button.
+        // 先检查点击计数：本测试在 CI 上失败过一次（元素未报告为选中），当时日志无法判断点击是否到达按钮。
         self.element("toggle").tap()
-        XCTAssertTrue(waitForElement(element, selected: true))
+        XCTAssertTrue(waitForToggleCount(1), "the first tap did not reach the button")
+        XCTAssertTrue(waitForElement(element, selected: true),
+                      "the tap reached the button, the element is not selected: \(element.debugDescription)")
         self.element("toggle").tap()
-        XCTAssertTrue(waitForElement(element, selected: false))
+        XCTAssertTrue(waitForToggleCount(2), "the second tap did not reach the button")
+        XCTAssertTrue(waitForElement(element, selected: false),
+                      "the tap reached the button, the element is still selected: \(element.debugDescription)")
 
         self.element("clear").tap()
         let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Synced"), object: element)
