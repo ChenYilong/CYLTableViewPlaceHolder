@@ -9,10 +9,10 @@
 
 ## 1. Verdict
 
-**Not ready to merge. Score: 47 / 100** (30 at the first assessment on `03ca784a`; 40, then 47, on 2026-11-30, section 10). The proposed threshold is 85 with every hard gate passed.
+**Not ready to merge. Score: 50 / 100** (30 at the first assessment on `03ca784a`; 40, 47, then 50 on 2026-11-30, section 10). The proposed threshold is 85 with every hard gate passed.
 
 - Four of the five hard gates are not met: G1, G3 and G5 are pending, G2 is not met.
-- The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: HarmonyOS has not been built on it, and Android, HarmonyOS and the mini program have no badge screenshot.
+- The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: HarmonyOS has not run on an emulator, and Android, HarmonyOS and the mini program have no badge screenshot.
 - This PR **introduces** dependencies that are not on CocoaPods trunk. `master` has none of them today.
 
 ## 2. Merge and release are different decisions
@@ -53,13 +53,13 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Area | Max | Now | How the points are earned |
 | --- | ---: | ---: | --- |
 | A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. All code jobs are pending |
-| B. CYLBadge repin and migration | 35 | 21 | See the breakdown below |
+| B. CYLBadge repin and migration | 35 | 24 | See the breakdown below |
 | C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
 | D. Docs and public API | 10 | 10 | API maps and doc comment check 2/2 (comment check rerun on `45fe45cb`); CHANGELOG 3/3; README integration 3/3 (the consumer install); PR description and migration notes 2/2 |
 | E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (unit test and screenshot pass locally; step 8 asks for a CI pass) |
 | F. Known limits and TODO triage | 10 | 5 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage 3/3 and open issue triage 2/2 (the owner accepted section 11 on 2026-11-30) |
 | G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2. The PR author is the owner, so GitHub allows no self-approval: the owner decided that an approval comment on the PR, written after CI is green, counts as the review |
-| **Total** | **100** | **47** | 0 + 21 + 5 + 10 + 3 + 5 + 3 |
+| **Total** | **100** | **50** | 0 + 24 + 5 + 10 + 3 + 5 + 3 |
 
 ### 4.1 CYLBadge breakdown (area B)
 
@@ -69,11 +69,11 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending |
 | iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left |
 | Android | 5 | 4 | `:placeholder` draws with CYLBadge; the `Android` workflow passed on `59e4268d` (code on `5ef485a5` pins); upstream `cylbadge` / `cylutils` are unchanged between `e7bb672e` and `5ef485a5` (Task-Log, Windows entry). Example app and emulator badge page not shown yet |
-| HarmonyOS | 5 | 0 | The modules moved to `5ef485a5` and the sync `--check` passes, but they were not built or tested on it (Task-Log, Windows entry). The earlier host tests ran on `e7bb672e` |
+| HarmonyOS | 5 | 3 | On `5ef485a5` (Windows, 13:38 to 13:40 NZST, code of `03305866`): test and emulator builds successful, host tests 143/143, entry tests 3/3 (Task-Log, Windows entry). No emulator run; the "new" / "NEW" wording is not localized |
 | Mini program and other ports | 3 | 2 | Mini program copies at `5ef485a5` and a CYLBadge placeholder badge, `npm test` 98/98 (Task-Log, Windows entry); not run in the developer tools, no right-to-left mirroring. React Native and Flutter: no placeholder badge API found by text search |
 | Screenshots | 4 | 2 | iOS sheets below (light, right-to-left, dark). No Android, HarmonyOS or mini program badge capture |
 | Gap list | 3 | 2 | Listed in section 5; HarmonyOS localization of "new" / "NEW" and the mini program files were not reviewed |
-| **Subtotal** | **35** | **21** | |
+| **Subtotal** | **35** | **24** | |
 
 ![iOS placeholder badges drawn by CYLBadge](assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
 
@@ -186,14 +186,14 @@ Sections 3, 4 and 4.1 show the new state. Sections 6, 7 and 9 keep the first ass
 | Gaps open | M1, M2, M5, M10, M12, M14, M16 |
 | Owner decisions, second round | G5 redefined (closes M4); the owner's approval comment counts as the review; section 11 accepted (closes M11); the example's preview background changed from `.white` to `.systemBackground` for the dark captures |
 | CI evidence | On `03ca784a` before it was superseded: the iOS jobs pod lib lint, Carthage, Framework build and analyze, iOS 15 deployment build, Animation static PAG and one demo passed; Unit tests failed in `pod install` (four anonymous clones refused; no test ran). That code is older, so it scores nothing here |
-| Screenshot checker | `scripts/check_screenshots.py` reports 7 HarmonyOS images that this task did not add (the Windows session has an unpushed fix); it reports nothing for the iOS badge sheets |
+| Screenshot checker | `scripts/check_screenshots.py` passes on `03305866` plus this change (the Windows session fixed the 7 older HarmonyOS images in `923a85dc`) |
 | New scope | The `resources` rule and port image copies joined the PR (Windows session, owner's request there); they add code that CI has to verify |
 
 Not reachable by an agent session: owner approval and review (G2, G 2/2), upstream tags, issues and releases.
 
 ## 11. Triage of open TODOs and issues (accepted by the owner on 2026-11-30)
 
-Classified **from the title only**; the entry bodies were not reviewed. 36 level-2 headings of [Task-Log.md](Task-Log.md) contained "TODO" on `45fe45cb`; one of them is marked DONE in its title, and two more only quote the word.
+Classified **from the title only**; the entry bodies were not reviewed. 36 level-2 headings of [Task-Log.md](Task-Log.md) contained "TODO" on `45fe45cb`; one of them is marked DONE in its title, and two more only quote the word. An entry added later (the same launch screen in every example) is not part of the accepted table.
 
 | Group (heading dates and topics) | Proposal |
 | --- | --- |
