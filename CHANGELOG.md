@@ -9,6 +9,13 @@
   because the animation rested on an empty first frame. iOS only. An explicit stop, last frame or seek still shows the animation.
   开启“减弱动态效果”时，播放有限次数后显示静态图的动画（`showsImageWhenAnimationEnds`，如“成功”场景的图标）现在直接显示该图片；
   此前动画停在空白的第一帧，图标是空的。仅 iOS。显式停止、停在最后一帧或定位时仍显示动画。
+- **Android and HarmonyOS behaviour change:** a placeholder icon with no color of its own is black in light and white in
+  dark appearance instead of the accent blue; selected it is still the accent blue. HarmonyOS: built-in line icons take
+  the icon color an app sets, else stay gray (Android line icons: not done or verified). Apps that use the Flutter or
+  React Native wrappers are affected where those host these native views (inferred, not run). Checked by unit tests
+  only, not on screen. / **Android 与鸿蒙行为变更：**没有设置颜色的占位图标由强调蓝改为浅色下黑、深色下白，选中时仍为强调蓝。
+  鸿蒙：内置线条图标跟随应用设置的图标颜色，未设置时为灰色（Android 线条图标尚未完成或验证）。使用 Flutter 或
+  React Native 封装且由其承载这些原生视图的应用也会受影响（推断，未运行验证）。仅有单元测试，未在界面上检查。
 - The bundled "No content" cactus (`CYLPlaceholderEmpty.json`) is a one-color file now, so automatic tinting applies and
   it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
   ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，
