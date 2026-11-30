@@ -79,7 +79,7 @@
 | [2026-11-30 线条图标跟随 defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) | [2026-11-30 built-in line icons follow defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) |
 | [2026-11-30 Android 角标裁剪与深色示例页 (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) | [2026-11-30 clipped Android badges and the dark example page (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) |
 | [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
-| [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (TODO)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-todo--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-todo) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (TODO)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-todo--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-todo) |
+| [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成)](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
 
 <!-- docs-navigation:end -->
@@ -3322,7 +3322,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: green CI on it.
   - TODO: HarmonyOS build and tests were not run again for the repin.
 
-## 2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (TODO) / 2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (TODO)
+## 2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100) / 2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 更新或新增example tag : taglist优先使用液态玻璃样式。cyltabbar优先使用液态样式。允许example点击开关切换扁平与液态，优先展示液态。cyltabbar 对应的视图背景色使用渐变色，渐变色 颜色取 iterm2里的配置，也就是macos正在运行的进程的item2所使用的配置文件中的自定义颜色，主要为两个颜色。请macos获取windows系统转发任务给macos session完成背景色颜色获取。"
@@ -3337,3 +3337,16 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **Environment:** macOS, Xcode 27.2, iPhone 18 Pro simulator (iOS 27.2), clean worktree at `9f3e8b0d` plus documentation-only commit.
 - **Result:** unit tests 421 / 421, accessibility tests 4 / 4, and the builds of the root demo, Example-objc-01, Example-objc-02, Example-SwiftUI and Example-Scenarios all exit 0. `pod install` left every `Podfile.lock` unchanged, so the hand-edited locks match. The installed CYLTabBarController, CYLAnimatedItem, CYLBadge and CYLUtils files in Example-Scenarios are identical to those at `5ef485a5`.
 - **CI on `9f3e8b0d` when written:** Android and the iOS 15 runtime passed; the iOS workflow had 9 jobs passed, none failed, the rest queued.
+
+### 示例样式任务结果 / Result of the examples style task
+
+- **Rule:** `docs/instructions/examples.md` ("Liquid Glass first, a flat switch, and the page gradient"), a summary in `instructions.md` and `AGENTS.md` (199 lines), and a section added to the `cyl-examples` skill. The CYLDeallocBlockExecutor session uses the same two color keys (its message of 2026-11-30).
+- **Carried out (commit `967905a1`, `Example-Scenarios`):** Liquid Glass tags, cards and tab bar at every launch; the "Liquid Glass" switch rebuilds the interface flat and back (CYLTabBarController `flatDesign`, tag list `.flat`; the Podfile adds the `CYLFlatDesignTabBar` subspec); the gradient `#00033F` to `#00FFBC` on the tag list, Feed, Refresh and plus pages; tag icons white (teal was unreadable on the gradient); the switch label in seven languages.
+- **Checked:** the build succeeded; on the iOS 27.2 iPhone 18 Pro simulator, switching to flat and relaunching back to liquid, the flat list scrolled to its end (it ends above the tab bar), light and dark appearance; `check_localizations.py` passed; no "still alive" warning after the rebuild.
+- **截图 / Screenshot:** ![Liquid Glass and flat in light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-sim-style-sheet-967905a1-20261130.png) 2026-11-30, commit `967905a1`.
+- **扣分 / TODO (-20):**
+  1. TODO: in flat style the plus button's bulge covers about 11 pt of the last row at the end of the Scenarios list (CYLTabBarController behaviour; not worked around in the example).
+  2. TODO: Liquid Glass on iOS 15 to 25 (its fallback to the flat or classic look) was not run on screen.
+  3. TODO: the Flows, Animations and Refresh pages were not looked at on screen after the change; UIKit's More page and pushed detail pages keep the system background.
+  4. TODO: the "Submitted" hint on the plus page is low-contrast gray on the gradient.
+  5. TODO: the other platforms (Android, HarmonyOS, mini program, React Native, Flutter) belong to the Windows session; it gets the rule and the two values after the push.
