@@ -154,7 +154,8 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     try:
-        data = json.load(sys.stdin)
+        # The input is UTF-8; the interpreter's default encoding is not on every system (gbk on Chinese Windows).
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         reason = decide(data, root, state_folder(root))
     except Exception as error:  # fail open: never block every read because the hook broke

@@ -76,7 +76,8 @@ def main():
     if "--self-test" in sys.argv:
         return self_test()
     try:
-        reason = decide(json.load(sys.stdin))
+        # The input is UTF-8; the interpreter's default encoding is not on every system (gbk on Chinese Windows).
+        reason = decide(json.loads(sys.stdin.buffer.read().decode("utf-8")))
     except Exception as error:  # fail open: never trap a session because the hook broke
         sys.stderr.write("ask-owner hook skipped: %s\n" % error)
         return 1
