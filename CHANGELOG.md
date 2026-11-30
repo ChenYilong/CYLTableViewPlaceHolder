@@ -4,6 +4,10 @@
 
 ### Fixed / 修复
 
+- The bundled "No content" cactus (`CYLPlaceholderEmpty.json`) is a one-color file now, so automatic tinting applies and
+  it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
+  ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，
+  自动着色因此生效，深色模式下可见（此前只能看到阴影）。iOS 上浅色模式同样使用 tint 颜色；各平台使用同一文件（仅在 iOS 上看过实际画面）。
 - iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
   once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
   刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。
