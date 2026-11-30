@@ -250,7 +250,7 @@ Rule: tag `ci`, "CI results: local first, GitHub CI last" (owner, 2026-12-01). T
 | --- | --- | --- | --- | --- |
 | Localization files | the three `check_*.py` scripts of the job | Pass | `6a90432a` | macOS |
 | shellcheck | `shellcheck scripts/*.sh` | Pass | `6a90432a` | macOS |
-| Docs navigation | the five checks of the job | Pass | `6a90432a` | macOS |
+| Docs navigation | the five checks of the job | Pass at `6a90432a`; **failed on GitHub at `49f24324`**: the Android right to left fix changed a doc comment, so `iOS-API-Map.md` and `iOS-Android-Parity.md` were stale. Regenerated (2 lines); all five checks and the three checks of `Localization files` pass | `43e552ec` plus the two lines | macOS |
 | pod lib lint | `scripts/pod-lint.sh lib` | Pass on the second run (819 s). The first ended with exit 137 (killed, cause not known) after 262 s | `6a90432a` | macOS |
 | Carthage | `scripts/pod-lint.sh xcframework` and the job's two zip checks | Pass | `6a90432a` | macOS |
 | Demo (5 jobs) | `scripts/ci-build-example.sh <demo>` | 5 of 5 build and write screenshots; the UI tests of `Example-objc-02` and `Example-SwiftUI` pass; tracked lock files unchanged | `6a90432a` | macOS |
