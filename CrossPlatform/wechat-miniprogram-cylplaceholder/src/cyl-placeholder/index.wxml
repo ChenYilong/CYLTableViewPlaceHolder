@@ -18,7 +18,7 @@
                                icon-size="{{item.side}}" loop="{{item.ownLoop !== null ? item.ownLoop : (loop === null ? item.defaultLoop : loop)}}" speed="{{speed}}"
                                accessibility-label="{{item.title}}"
                                title="{{item.title}}" axis="vertical" title-color="#333333" title-font-size="{{16}}"
-                               title-line-height="{{22}}" title-spacing="{{12}}" title-lines="{{0}}" icon-tint="{{item.tinted ? '#8c8c8c' : ''}}"
+                               title-line-height="{{22}}" title-spacing="{{12}}" title-lines="{{0}}" icon-tint="{{item.tinted ? (theme === 'dark' ? '#ffffff' : '#000000') : ''}}"
                                generic:cyl-lottie-view="animation" generic:cyl-pag-view="cyl-pag-view"
                                generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view" />
             <!-- the badge: a zero-size anchor on the icon's top right corner, CYLBadge's cyl-badge centered on it -->

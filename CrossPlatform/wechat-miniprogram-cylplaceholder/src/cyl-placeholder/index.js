@@ -78,16 +78,31 @@ Component({
      */
     configuration: { type: null, value: null },
   },
-  data: { items: [], badge: null, _background: null, _scenario: null, hasBackgroundAction: false, animationFolder: '', imageFolder: '' },
+  data: { theme: 'light', items: [], badge: null, _background: null, _scenario: null, hasBackgroundAction: false, animationFolder: '', imageFolder: '' },
   lifetimes: {
     attached() {
       // `this.is` is the component's package path ("components/cyl-placeholder/index"). cyl-animated-item draws the
       // files from its own folder and the engines need absolute paths, so both folders become absolute.
       this.cylRestartToken = this.data.restartToken
+      // [EN] The system theme, for the icons' default color; wx reports it only with "darkmode": true in app.json, so an
+      //      app without Dark Mode keeps black icons. [CN] 系统主题，用于图标默认颜色；仅当 app.json 设置 "darkmode": true 时 wx 才提供，
+      //      因此未适配深色模式的应用保持黑色图标。
+      if (typeof wx !== 'undefined') {
+        const info = wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync && wx.getSystemInfoSync()
+        this.applyTheme(info && info.theme)
+        if (wx.onThemeChange) {
+          this.cylThemeListener = (result) => this.applyTheme(result && result.theme)
+          wx.onThemeChange(this.cylThemeListener)
+        }
+      }
       this.setData({
         animationFolder: this.data.animationBase || cylResolvePath('./animations/', this.is),
         imageFolder: cylResolvePath(this.data.imageBase, this.is),
       })
+    },
+    detached() {
+      if (this.cylThemeListener && wx.offThemeChange) wx.offThemeChange(this.cylThemeListener)
+      this.cylThemeListener = null
     },
   },
   observers: {
@@ -113,6 +128,10 @@ Component({
     },
   },
   methods: {
+    applyTheme(theme) {
+      const next = theme === 'dark' ? 'dark' : 'light'
+      if (next !== this.data.theme) this.setData({ theme: next })
+    },
     /** "Play all": restarts every animation of the placeholder from progress 0. */
     playAll() {
       this._plays = {}
