@@ -46,10 +46,14 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, a flat switch, 
 2. Add one switch that a tap flips between flat and Liquid Glass for both; every launch starts in Liquid Glass;
    localize the label, set the style in one shared place. Use the cores' style APIs; a missing one is added to the core first. In flat style check
    that the tab bar hides no content.
-3. Give the tab pages one shared two-color gradient: `#00033f` (profile background) to `#00ffbc` (profile foreground) (read 2026-11-30 from the running macOS
-   iTerm2 profile). Check text, status bar and headers on it in light and dark.
-4. To read the colors again: only on macOS, and only the profile names and the Background / Foreground Color keys (see
+3. Give the tab pages one shared two-color gradient per appearance. Principle: pale base in light mode, deep base in
+   dark mode, clearly different, so the components can be tested over both. Light: `#a6fee7` to `#b8b8ca` (from the
+   owner's reference screenshot). Dark: `#00033f` to `#005769` (a third of the way to `#00ffbc`; the sources are the
+   macOS iTerm2 profile's background and foreground, read 2026-11-30). It switches by itself while the app runs: never
+   force an appearance, and apply layer colors, static icon colors and cached styles again on every change. Check live
+   switches on screen, in Liquid Glass and flat, including a tab hidden during the switch.
+4. To read the dark source colors again: only on macOS, and only the profile names and the Background / Foreground Color keys (see
    the full rule for the commands and the limits). On Windows, forward the task to a macOS session.
-5. The gradient moves as slow waves in the two colors, low on the page, drawn in the same shared place by the
+5. The gradient moves as slow waves in the colors of the current appearance, low on the page, drawn in the same shared place by the
    platform's animation system (no frame timer), restarted after a return from the background, and replaced by the still
    gradient with Reduce Motion (also when it changes while running). See the full rule for the on-screen checks.
