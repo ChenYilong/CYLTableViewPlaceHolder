@@ -81,6 +81,7 @@
 | [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成)](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
+| [2026-11-30 渐变背景波浪动效 (TODO)](#2026-11-30-渐变背景波浪动效-todo--2026-11-30-moving-wave-gradient-background-todo) | [2026-11-30 moving wave gradient background (TODO)](#2026-11-30-渐变背景波浪动效-todo--2026-11-30-moving-wave-gradient-background-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3350,3 +3351,11 @@ iTerm2 终端所有窗口。并保持后台活跃。
   3. TODO: the Flows, Animations and Refresh pages were not looked at on screen after the change; UIKit's More page and pushed detail pages keep the system background.
   4. TODO: the "Submitted" hint on the plus page is low-contrast gray on the gradient.
   5. TODO: the other platforms (Android, HarmonyOS, mini program, React Native, Flutter) belong to the Windows session; it gets the rule and the two values after the push.
+
+## 2026-11-30 渐变背景波浪动效 (TODO) / 2026-11-30 moving wave gradient background (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "更新example tag ，文档，并 让渐变背景动起来，实现波动效果"
+- **English:** Update the `examples` tag and the documents, and make the gradient background move, with a wave effect.
+- **理解 / Reading:** visible wave shapes that move over the gradient, not only a gradient sliding back and forth, using only the two colors `#00033F` and `#00FFBC` (the rule names two). Still open from earlier tasks and not answered by this prompt: the flat-style plus button overlap, and whether the other platforms' style ports belong to PR #31.
+- **验收 / Acceptance:** 100 = the wave requirement is in `docs/instructions/examples.md`, `instructions.md`, `AGENTS.md` (under 200 lines), the `cyl-examples` skill and the example's instructions; in `Example-Scenarios` every gradient page shows smoothly looping waves from one shared view, without a timer; Reduce Motion shows a still gradient, also when changed while the app runs; the waves keep moving after the app returns from the background; text stays readable at the highest crest; frames taken at different times and one with Reduce Motion are in `docs/`. 60 = the rule written and the waves moving on screen in the iOS example.
