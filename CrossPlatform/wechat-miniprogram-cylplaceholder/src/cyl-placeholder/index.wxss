@@ -9,8 +9,12 @@
 /* cyl-animated-item pads its icon by 4px on each side (a 44px touch target); the negative margin keeps the icon's
    own size in the stack. */
 .cyl-placeholder__icon-wrap { position: relative; display: flex; flex-direction: column; align-items: center; margin: -4px; }
-.cyl-placeholder__badge-anchor { position: absolute; left: 50%; width: 0; height: 0; z-index: 1; }
-.cyl-placeholder__badge { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; }
+/* As cyl-animated-item's anchor: logical properties, so a right-to-left page mirrors the badge to the icon's top left
+   corner; the zero-size flex box keeps the badge centered on the point in both directions.
+   与 cyl-animated-item 的锚点一致：使用逻辑属性，从右到左的页面会把角标镜像到图标左上角；零尺寸的 flex 盒子让角标始终以该点为中心。 */
+.cyl-placeholder__badge-anchor { position: absolute; inset-inline-start: 50%; width: 0; height: 0; display: flex;
+  align-items: center; justify-content: center; overflow: visible; z-index: 1; }
+.cyl-placeholder__badge { flex: none; white-space: nowrap; }
 .cyl-placeholder__animated-icon { display: block; }
 /* Tinted template icons: cyl-animated-item's icon-tint (#8c8c8c, the old 45 % black on white) colors the static image and
    the static image of an animated icon; an animation keeps its own colors. */

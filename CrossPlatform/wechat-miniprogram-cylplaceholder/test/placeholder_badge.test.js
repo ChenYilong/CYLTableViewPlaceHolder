@@ -11,12 +11,12 @@ const { CYLPlaceholderScenario, CYLPlaceholderScenarioCatalog } = require('../sr
 const items = [{ type: 'text', text: 'Above' }, { type: 'icon', side: 80, title: 'Inbox' }, { type: 'icon', side: 40, title: 'Second' }]
 
 test('the badge sits on the top right corner of the first icon', () => {
-  assert.deepStrictEqual(cylPlaceholderBadge(items, '3', null, 'en'), { index: 1, left: 40, top: 4, description: '3' })
+  assert.deepStrictEqual(cylPlaceholderBadge(items, '3', null, 'en'), { index: 1, start: 40, top: 4, description: '3' })
 })
 
 test('centerOffset moves the badge from that corner', () => {
   const badge = cylPlaceholderBadge(items, '3', { centerOffset: { x: -6, y: 5 } }, 'en')
-  assert.strictEqual(badge.left, 34)
+  assert.strictEqual(badge.start, 34)
   assert.strictEqual(badge.top, 9)
 })
 
@@ -67,4 +67,14 @@ test('the example receives every copied component the package components require
   for (const name of ['cyl-badge', 'cyl-utils', 'cyl-dealloc-block-executor', 'cyl-animated-item']) {
     assert.ok(sync.includes(`'${name}'`), name)
   }
+})
+
+test('the badge anchor uses logical properties, so right to left puts it on the top left corner', () => {
+  const read = (name) => fs.readFileSync(path.join(__dirname, '../src/cyl-placeholder', name), 'utf8')
+  const style = read('index.wxss').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = style.match(/\.cyl-placeholder__badge(-anchor)? \{[^}]*\}/g)
+  assert.strictEqual(rules.length, 2)
+  assert.match(rules[0], /inset-inline-start: 50%/)
+  assert.doesNotMatch(rules.join(' '), /(^|[\s;{])(left|right|transform)\s*:/)
+  assert.match(read('index.wxml'), /margin-inline-start: \{\{badge\.start\}\}px/)
 })

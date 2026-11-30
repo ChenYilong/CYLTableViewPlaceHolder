@@ -85,6 +85,7 @@
 | [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
 | [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
 | [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) | [2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) |
+| [2026-11-30 合并缺口：小程序角标从右到左镜像与 G5 固定版本分叉 (TODO, 40/100)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) | [2026-11-30 merge gaps: mini program badge right to left, and the split pins of gate G5 (TODO)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3423,3 +3424,15 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **English:** Keep closing the missing points of this PR's merge-to-`master` scoring rules, to prepare the merge. "2修" answers the second open question: fix the blank Success icon under Reduce Motion (the other open questions are not answered).
 - **验收 / Acceptance:** 100 = with Reduce Motion on (also switched while running) the library's Success placeholder shows its check mark, fixed in the library with a test and a CHANGELOG entry; the intermittent failure of `testCollectionWithContentInsetsMovesSmoothlyIntoAndOutOfRefreshing` has a cause shown by evidence and is fixed without loosening an assertion; the full local unit suite and accessibility tests pass; CI of the final head is green and the readiness score is updated from it. 60 = the Success fix is in with its test and the local tests pass, and the refresh failure has a recorded diagnosis.
 - **Found before starting:** run 46367412156 attempt 1 (iOS 15, `f20de6e3`) and run 46373511324 (iOS unit tests, `3a05c17d`) failed at line 70 of `Tests/CYLRefreshIssueBatch6Tests.swift` (offset -94.7 and -109 instead of -74); attempt 2 and the iOS 15 run of `3a05c17d` passed. The Success animation ends on an empty frame, so resting on the last frame (suggested earlier) would not fix the icon.
+
+## 2026-11-30 合并缺口：小程序角标从右到左镜像与 G5 固定版本分叉 (TODO, 40/100) / 2026-11-30 merge gaps: mini program badge right to left, and the split pins of gate G5 (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- **English:** Keep closing the missing points of the merge-readiness rubric.
+- **验收 / Acceptance:** 100 = on a right-to-left page the mini program badge sits on the icon's top left corner, seen in the developer tools, and every pin file again names one CYLTabBarController commit.
+- **结果 / Result:** the placeholder's badge anchor now uses the logical properties of the copied `cyl-animated-item` anchor (`inset-inline-start`, `margin-inline-start`, a zero-size flex box); no new API. npm test 103/103.
+- **G5 now not met:** the HarmonyOS repin `e4664bd2` moved only the HarmonyOS modules to `9cb6a1b3`; the Cartfile, iOS, Flutter and mini program pins stay on `b3ac9633`. The two commits have diverged (`9cb6a1b3` is 122 commits ahead and 20 behind). The earlier entry and report did not say this. The owner has to choose; not decided yet.
+- **缺分 / Missing points (TODO):**
+  - -30: G5, one pin for every platform (owner decision).
+  - -30: neither the new left-to-right layout nor the right-to-left layout of the mini program badge has been seen in the developer tools (APPID_ERROR).
