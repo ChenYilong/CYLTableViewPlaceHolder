@@ -92,6 +92,7 @@
 | [2026-11-30 向我提问前先由 advisor 审核 (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) | [2026-11-30 the advisor reviews questions before they reach the owner (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) |
 | [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
 | [2026-12-01 读取命令输出时仍弹 PreToolUse:Read 确认](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) | [PreToolUse:Read still asked when reading command output (DONE, 90/100)](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) |
+| [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3552,3 +3553,16 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Second cause, found by the live check (the first fix still asked):** a third id. The process started as one session and resumed another, so command outputs are under the start id, which the hook is not told. The hook now also allows a `tasks` folder of the same project that this session's transcript reports as its own ("Output is being written to: …").
 - **Checks:** 8 of 8 pipe tests (including: another session's output asks, an approved sensitive file still asks), 3 of 3 for the second cause (an unknown session's output asks). **Live:** the same `Read` that had asked at 11:29Z ran without a prompt at 11:33Z.
 - **Missing (-10):** TODO: the second-or-later file still shows a prompt until its line is in the `.approved` file; the hook cannot call the advisor itself.
+
+## 2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100) / 2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)
+
+- **日期 / Date:** 2026-12-01, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "全部换到一个新提交"（2026-11-30）。钩子检查是 macOS 会话的请求。
+- **English:** Move every pin to one new commit (gate G5). The macOS session asked for the hook check.
+- **读取仓库外文件 / Read outside the repository (owner authorized):** the mini program sync read CYLTabBarController `9cb6a1b3` CrossPlatform/wechat-miniprogram-cyltabbar (its copied folders and license). No upstream edits.
+- **验收 / Acceptance:** 100 = the copied modules and `UPSTREAM_COMMIT` name `9cb6a1b3`, tests pass, no pin file names an older commit, the example is seen in WeChat DevTools, CI of the pushed head is green. 80 = all but the DevTools run and CI.
+- **结果 / Result:** `npm run sync-animated-item` from a `9cb6a1b3` checkout copied 40 files; `check-animated-item` matches; `npm test` 103/103; `check_package_licenses.py` and `check_resources.py` pass.
+- **钩子 / Hooks on Windows:** with a real Python both self-tests pass (`file_scope.py` 12/12, `ask_owner_gate.py` 7/7). In real use on this PC: (1) neither hook runs, because `command -v python3` finds the Microsoft Store stub, which exits 49; (2) `ask_owner_gate.py` run with `-I` decodes stdin as gbk and misses a Chinese question; `-X utf8` fixes it. Reported to the macOS session, which owns `.claude/`; nothing there was changed.
+- **缺分 / Missing points (TODO):**
+  - -15: the example was not run in WeChat DevTools (APPID_ERROR).
+  - -5: CI of the pushed head is not yet known.
