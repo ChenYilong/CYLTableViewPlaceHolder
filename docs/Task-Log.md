@@ -77,6 +77,7 @@
 | [2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) |
 | [2026-11-30 占位图图标默认黑白与 repin 范围 (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) | [2026-11-30 black or white default placeholder icon, and the repin scope (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) |
 | [2026-11-30 线条图标跟随 defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) | [2026-11-30 built-in line icons follow defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) |
+| [2026-11-30 Android 角标裁剪与深色示例页 (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) | [2026-11-30 clipped Android badges and the dark example page (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3288,3 +3289,20 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **Missing points (TODO):**
   - TODO: green CI on this code (animation, accessibility and example jobs were not run locally).
   - TODO (Windows session): the ports' line icon gray still ignores the app's color.
+
+## 2026-11-30 Android 角标裁剪与深色示例页 (TODO) / 2026-11-30 clipped Android badges and the dark example page (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- **English:** Keep closing the missing points of this PR's merge-into-master score, for the Android, HarmonyOS and mini program rows.
+- **验收 / Acceptance:** 100 = on an Android screen the three badges show whole, the "No content" page can be read in light and dark, the launch image shows on a cold start, unit tests and the merged example build pass.
+- **Progress (2026-11-30, score 70/100, past 60):** `7ac360d2`: the stack view and its inner stack no longer clip their children (a library change; new unit test), and the shared example page uses the theme's page color instead of white. Seen on an API 37 x86_64 emulator. The merged unit tests and the merged example build passed; so did the upstream `cylbadge` (13) and `cyltabbar` (186) unit tests, and a start of the example left no crash log line. All of this used a local CYLTabBarController checkout of `8ef055f0`, not the pinned `5ef485a5`.
+
+  ![android-17-api37-medium-phone-x86_64-emulator-ph-badge-cactus-sheet-7ac360d2-20261130](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-medium-phone-x86_64-emulator-ph-badge-cactus-sheet-7ac360d2-20261130.png)
+
+- **Missing points (TODO):**
+  - TODO: the Android launch image never appeared in 28 cold-start screen captures (plain launch color, a fade, black, then the page). Cause not confirmed; a guess is that its one second ends before the first frame is on screen. The timer change tried for it did not help and is not committed; the Flutter and React Native launch screens are not committed or built.
+  - TODO: other Android example pages still force a white background, so their dark mode is likely unreadable (not captured).
+  - TODO: Android right-to-left badge capture.
+  - TODO: the default icon color rule of `3c196dd9` and the line icon rule of `f35eddce` on Android, HarmonyOS and the mini program. On this Android screen the cactus was dark in light mode and white in dark mode; template images, line icons and selection were not checked, and the code rule was not traced.
+  - TODO: the repin to the fix-only commit on top of `5ef485a5`; until then the Android example crashes at launch at the pinned commit.
