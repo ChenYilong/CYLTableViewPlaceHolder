@@ -95,6 +95,7 @@
 | [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
 | [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
 | [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (TODO)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) |
+| [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3583,3 +3584,17 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **用户原话 / Prompt (verbatim):** "更新或者新建 agent ci cd 的 tag， 如果需要ci 结果， 优先在本机构建， 如果本机构建不成， 再转发给相关session， 如果该流程都失败， 再等待github ci流程， github ci为最差选择。并立即执行该指令。iOS 任务 由 带有 mac开头的session执行， 其他平台任务由带win开头的session执行。如果以上都无法执行能替代ci的任务， 再等待github ci结果。"
 - **要求与背景 / Requirements and context:** write the rule under the `ci` tag and apply it now to PR #31: iOS jobs run on this Mac, the other platforms' jobs go to the Windows session. Unchanged: no commit skips CI, and merging still needs the owner's approval and a green `iOS` workflow.
 - **验收 / Acceptance:** 100 = every job of `ios.yml`, `ios15-runtime` and `android.yml` has a recorded local or peer result at the final head, and each job that cannot be replaced is named with the reason; 60 = every iOS job that can run on this Mac passed, and the other jobs were handed to Windows.
+
+## 2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100) / 2026-12-01 Android badge captures and the right-to-left fix (TODO)
+
+- **日期 / Date:** 2026-12-01, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备"（2026-11-30）。Android 角标页截图由 macOS 会话在 2026-12-01 提出。
+- **English:** Keep closing the missing points of this PR's merge-to-`master` scoring rules. The macOS session asked for the Android badge page captures (rubric B: Android and screenshots).
+- **读取仓库外文件 / Read outside the repository (owner authorized):** CYLTabBarController `9cb6a1b3` Example-Android (`cylbadge`, `cylanimateditem`: how the badge mirrors). No upstream edits.
+- **验收 / Acceptance:** 100 = the badge preview page (dot, number, text) is captured in light, dark and right to left from a named commit; right to left the badge is on the icon's top left corner with a unit test; Android unit tests and CI of the final head pass. 90 = all but CI.
+- **发现与修复 / Found and fixed:** the first captures showed that right to left the badge stayed on the top right corner. CYLBadge mirrors only when `mirrorsInRightToLeft` is set, which `CYLPlaceholderView` did not set. Fixed in `7c6a77cb`; `theBadgeSitsOnTheTrailingCorner` fails without the fix (the badge center is 97.5 px inside the leading edge instead of 1.5 px outside it) and passes with it (also with a 6 dp offset).
+- **注意 / Note:** `debug.force_rtl` did not mirror the running app on this emulator, so those first three right-to-left captures were discarded; the kept ones use the app locale `ar`. A library's unit test manifest declares no RTL support; the test sets the application flag and asserts the direction.
+- **缺分 / Missing points (TODO):**
+  - -10: CI of the final head is not yet known.
+  - Not checked: the HarmonyOS badge right to left; the mini program badge in WeChat DevTools (APPID_ERROR).
+- ![Android badge sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png)
