@@ -94,7 +94,7 @@
 | [2026-12-01 读取命令输出时仍弹 PreToolUse:Read 确认](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) | [PreToolUse:Read still asked when reading command output (DONE, 90/100)](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) |
 | [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
 | [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
-| [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (TODO)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-todo) |
+| [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (DONE, 95/100)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) |
 | [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
 
 <!-- docs-navigation:end -->
@@ -3578,7 +3578,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **验收 / Acceptance:** 100 = every rubric row an agent can reach is at full marks on one final head with green CI, and what is left is only the owner's or upstream's; 60 = CI green on the final head with (2) to (5) done and recorded.
 - **Windows 对 hook 的复测 / Windows check of the hooks (2026-12-01, report of the Windows session):** self-tests pass (12/12, 7/7), real use failed twice. (a) Fixed here: both hooks decoded their input with the system encoding (gbk), so a Chinese question was not seen; they now decode UTF-8 (checked here with a gbk standard input). (b) TODO, owner: neither hook runs on that PC, because `python3` there is the Microsoft Store stub (exit 49). The proposed fix changes the hook command in the tracked `.claude/settings.json`; it was not made on a peer session's request.
 
-## 2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择 / 2026-12-01 For CI results, build locally first; GitHub CI is the last choice (TODO)
+## 2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择 / 2026-12-01 For CI results, build locally first; GitHub CI is the last choice (DONE, 95/100)
 
 - **日期 / Date:** 2026-12-01 (NZDT), macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新或者新建 agent ci cd 的 tag， 如果需要ci 结果， 优先在本机构建， 如果本机构建不成， 再转发给相关session， 如果该流程都失败， 再等待github ci流程， github ci为最差选择。并立即执行该指令。iOS 任务 由 带有 mac开头的session执行， 其他平台任务由带win开头的session执行。如果以上都无法执行能替代ci的任务， 再等待github ci结果。"
@@ -3598,3 +3598,6 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -10: CI of the final head is not yet known.
   - Not checked: the HarmonyOS badge right to left; the mini program badge in WeChat DevTools (APPID_ERROR).
 - ![Android badge sheet](assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png)
+- **结果 / Result (2026-12-01):** rule written (tag `ci`) and applied. Every job has a result at the final head `49f24324` or at `6a90432a` with identical iOS files: [PR31-Merge-Readiness.md](PR31-Merge-Readiness.md), section 14. Not replaceable here: `iOS 15 runtime` (GitHub: success) and the `Example screenshots` publishing job. Android: Windows ran it locally. TODO (-5): the Android local run used the pinned dependency and another JDK than the workflow; the GitHub run, which uses both, passed.
+- **PR #31 缺失项进度 / PR #31 missing points:** score 52 to 55; see section 14 for what is open.
+
