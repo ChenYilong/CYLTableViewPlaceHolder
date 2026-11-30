@@ -41,7 +41,8 @@ export {
   CYLPlaceholderAnimatedItem,
   cylPlaceholderAnimatedItemBuilder as CYLPlaceholderAnimatedItemBuilder,
   CYLScenarioIsLineIcon,
-  CYLScenarioLineIconColor
+  CYLScenarioLineIconColor,
+  CYLPlaceholderDefaultIconColor
 } from './src/main/ets/CYLPlaceholderView';
 export {
   CYLPlaceholderStackView,

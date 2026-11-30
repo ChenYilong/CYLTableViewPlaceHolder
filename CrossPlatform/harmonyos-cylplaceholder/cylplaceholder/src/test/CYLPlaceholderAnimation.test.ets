@@ -29,9 +29,15 @@ import {
 import { CYLAnimatedItemEngines, CYLAnimatedItemPlayer, cylAnimatedItemTypeOf } from 'cylanimateditem';
 import { CYLAnimatedItemEnginePlaceholderAnimator, CYLAnimatedItemEngineContentView } from '../main/ets/CYLAnimatedItemEnginePlaceholderAnimator';
 import { CYLAnimatedItemGIF } from 'cylanimateditem';
-import { CYLPlaceholderViewModel, CYLScenarioIsLineIcon, CYLScenarioLineIconColor } from '../main/ets/CYLPlaceholderView';
+import {
+  CYLPlaceholderDefaultIconColor,
+  CYLPlaceholderViewModel,
+  CYLScenarioIsLineIcon,
+  CYLScenarioLineIconColor
+} from '../main/ets/CYLPlaceholderView';
 import { CYLPlaceholderHUD, CYLPlaceholderHUDState } from '../main/ets/hud/CYLPlaceholderHUD';
 import {
+  CYLPlaceholderAccentColor,
   CYLPlaceholderComponent,
   CYLPlaceholderAnimationLoopsByDefault,
   CYLPlaceholderComponentKind,
@@ -397,10 +403,46 @@ export default function placeholderAnimationTest() {
       const icons = CYLPlaceholderScenarioCatalog.componentsForScenario(CYLPlaceholderScenario.NetworkUnavailable)
         .filter((c: CYLPlaceholderComponent) => c.kind === CYLPlaceholderComponentKind.Item && c.animationFileName !== null);
       const line = CYLPlaceholderViewModel.initWithComponent(icons[0]);
-      expect(line.animationColors !== null && line.animationColors['**.Color'] === CYLScenarioLineIconColor).assertTrue();
+      const painted = line.cyl_effectiveAnimationColors();
+      expect(painted !== null && painted['**.Color'] === CYLScenarioLineIconColor).assertTrue();
+      // No app color: gray when selected too.
+      line.selected = true;
+      expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] ===
+        CYLScenarioLineIconColor).assertTrue();
+      line.selected = false;
+      // The app's icon color, and its selected one, replace the gray.
+      line.defaultIconColor = '#800080';
+      expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] === '#800080').assertTrue();
+      line.defaultSelectedIconColor = '#FFCC00';
+      line.selected = true;
+      expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] === '#FFCC00').assertTrue();
+      // The item's own animation colors win.
+      const explicit: CYLPlaceholderAnimationColors = { '**.Color': '#00FF00' };
+      line.animationColors = explicit;
+      expect((line.cyl_effectiveAnimationColors() as CYLPlaceholderAnimationColors)['**.Color'] === '#00FF00').assertTrue();
       const empty = CYLPlaceholderViewModel.initWithComponent(CYLPlaceholderComponent.componentWithBundledAnimation(
         'CYLPlaceholderEmpty.json', CYLPlaceholderStyle.Empty, null, 0, null));
       expect(empty.animationColors === null).assertTrue();
+    });
+
+    it('iconWithoutAColorIsTheLabelColorAndTheTintWhenSelected', 0, () => {
+      // iOS 3c196dd9: black or white by the appearance (a color resource), the tint when selected; set colors win.
+      const model = new CYLPlaceholderViewModel();
+      expect(model.currentIconColor === CYLPlaceholderDefaultIconColor).assertTrue();
+      expect(model.defaultIconColor === CYLPlaceholderDefaultIconColor).assertTrue();
+      model.selected = true;
+      expect(model.currentIconColor === CYLPlaceholderAccentColor).assertTrue();
+      model.defaultIconColor = CYLPlaceholderAccentColor;
+      model.selected = false;
+      expect(model.currentIconColor === CYLPlaceholderAccentColor).assertTrue();
+      model.defaultIconColor = '#FF0000';
+      model.selected = true;
+      expect(model.currentIconColor === '#FF0000').assertTrue();
+      model.defaultSelectedIconColor = '#0000FF';
+      expect(model.currentIconColor === '#0000FF').assertTrue();
+      model.selected = false;
+      expect(model.currentIconColor === '#FF0000').assertTrue();
+      expect(model.cyl_effectiveAnimationColors() === null).assertTrue();
     });
 
     it('placeholderPlaysWithFactoriesAndFallsBack', 0, () => {

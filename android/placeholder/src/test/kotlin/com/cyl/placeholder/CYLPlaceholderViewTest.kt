@@ -60,6 +60,32 @@ class CYLPlaceholderViewTest {
         assertFalse(stack.stackView.clipChildren)
     }
 
+    /** iOS 3c196dd9: an icon without a color is black or white by the appearance, and the tint color when selected. */
+    @Test
+    fun anIconWithoutAColorIsTheLabelColorAndTheTintWhenSelected() {
+        val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
+        fun tint() = androidx.core.widget.ImageViewCompat.getImageTintList(view.imageView)!!.defaultColor
+        assertEquals(android.graphics.Color.BLACK, tint())
+        assertEquals(android.graphics.Color.BLACK, view.defaultIconColor)
+        view.selectedState = true
+        assertEquals(ACCENT, tint())
+        view.selectedState = false
+        // A change of appearance while the view lives.
+        val night = android.content.res.Configuration(view.resources.configuration)
+        night.uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES
+        org.robolectric.RuntimeEnvironment.setQualifiers("+night")
+        view.dispatchConfigurationChanged(night)
+        assertEquals(android.graphics.Color.WHITE, tint())
+        view.defaultIconColor = android.graphics.Color.RED
+        assertEquals(android.graphics.Color.RED, tint())
+        view.selectedState = true
+        assertEquals("a set color is kept when selected", android.graphics.Color.RED, tint())
+        view.defaultSelectedIconColor = android.graphics.Color.GREEN
+        assertEquals(android.graphics.Color.GREEN, tint())
+        view.selectedState = false
+        assertEquals(android.graphics.Color.RED, tint())
+    }
+
     /** CYLBadge's number rules: capped at 99, and no badge for 0. */
     @Test
     fun badgeNumbersFollowCYLBadge() {

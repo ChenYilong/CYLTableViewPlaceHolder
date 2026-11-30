@@ -127,6 +127,12 @@ export function CYLScenarioIsLineIcon(fileName: string | null): boolean {
   return CYL_LINE_ICON_NAMES.has(slash >= 0 ? fileName.substring(slash + 1) : fileName);
 }
 
+/**
+ * The icon color while no color is set: black in the light appearance, white in the dark one, following a switch while the
+ * app runs (iOS `UIColor.label`; the module's base and dark color resources).
+ */
+export const CYLPlaceholderDefaultIconColor: Resource = $r('app.color.cyl_placeholder_icon');
+
 /** The state of a CYLPlaceholderView (the iOS view's properties and initializers). */
 @Observed
 export class CYLPlaceholderViewModel {
@@ -165,18 +171,51 @@ export class CYLPlaceholderViewModel {
     this.badge.centerOffset = { horizontal: value.x, vertical: value.y };
   }
 
-  selected: boolean = false;
+  private selectedStorage: boolean = false;
+
+  get selected(): boolean {
+    return this.selectedStorage;
+  }
+
+  set selected(value: boolean) {
+    this.selectedStorage = value;
+    this.cyl_applyLineIconColor();
+  }
+
   selectionIndicatorImage: ResourceStr | null = null;
   selectionIndicatorTintColor: ResourceColor | null = null;
 
   defaultTitleColor: ResourceColor = DEFAULT_TITLE_COLOR;
-  defaultIconColor: ResourceColor = CYLPlaceholderAccentColor;
+  /** null while no icon color is set: the label color, and the tint color (CYLPlaceholderAccentColor) when selected. */
+  private iconColorStorage: ResourceColor | null = null;
+
+  /** The icon color (iOS `defaultIconColor`); CYLPlaceholderDefaultIconColor until one is set. */
+  get defaultIconColor(): ResourceColor {
+    return this.iconColorStorage !== null ? this.iconColorStorage : CYLPlaceholderDefaultIconColor;
+  }
+
+  set defaultIconColor(value: ResourceColor) {
+    this.iconColorStorage = value;
+    this.cyl_applyLineIconColor();
+  }
+
   defaultBackgroundColor: ResourceColor = Color.Transparent;
   /** The title's font size in fp (UIFont). */
   defaultTitleFont: number = 17;
   defaultTitlePositionAdjustment: CYLOffset = new CYLOffset();
   defaultSelectedTitleColor: ResourceColor | null = null;
-  defaultSelectedIconColor: ResourceColor | null = null;
+  private selectedIconColorStorage: ResourceColor | null = null;
+
+  /** The icon color when selected (iOS `defaultSelectedIconColor`). */
+  get defaultSelectedIconColor(): ResourceColor | null {
+    return this.selectedIconColorStorage;
+  }
+
+  set defaultSelectedIconColor(value: ResourceColor | null) {
+    this.selectedIconColorStorage = value;
+    this.cyl_applyLineIconColor();
+  }
+
   defaultSelectedBackgroundColor: ResourceColor | null = null;
   defaultSelectedTitleFont: number = 0;
   defaultSelectionIndicatorImage: ResourceStr | null = null;
@@ -234,6 +273,8 @@ export class CYLPlaceholderViewModel {
    * CYLScenarioLineIconColor (initWithComponent), as on iOS.
    */
   animationColors: CYLPlaceholderAnimationColors | null = null;
+  /** true for a built-in scenario's line icon (see cyl_effectiveAnimationColors). */
+  cyl_isScenarioLineIcon: boolean = false;
   /** The player of animationFileName once the view appeared, or null. */
   animationPlayer: CYLPlaceholderAnimationPlayer | null = null;
   /** true once the player has loaded: the animation replaces the image. */
@@ -347,9 +388,47 @@ export class CYLPlaceholderViewModel {
       this.defaultTitleColor;
   }
 
+  /** The color the icon is tinted with now: a set color, else the label color, or the tint color when selected. */
   get currentIconColor(): ResourceColor {
-    return this.selected && this.defaultSelectedIconColor !== null ? this.defaultSelectedIconColor :
-      this.defaultIconColor;
+    const owned = this.cyl_ownedIconColor();
+    if (owned !== null) {
+      return owned;
+    }
+    return this.selected ? CYLPlaceholderAccentColor : CYLPlaceholderDefaultIconColor;
+  }
+
+  /** The icon color that was set and applies now, or null. */
+  private cyl_ownedIconColor(): ResourceColor | null {
+    return this.selected && this.selectedIconColorStorage !== null ? this.selectedIconColorStorage :
+      this.iconColorStorage;
+  }
+
+  /**
+   * The color overrides of the animation now (iOS `effectiveAnimationColors`). A built-in line icon is painted whole in
+   * the icon color that was set, else in its gray (selected too); the item's own animationColors win.
+   */
+  cyl_effectiveAnimationColors(): CYLPlaceholderAnimationColors | null {
+    if (!this.cyl_isScenarioLineIcon) {
+      return this.animationColors;
+    }
+    const owned = this.cyl_ownedIconColor();
+    const colors: CYLPlaceholderAnimationColors = {};
+    colors['**.Color'] = owned !== null ? owned : CYLScenarioLineIconColor;
+    const explicit = this.animationColors;
+    if (explicit !== null) {
+      Object.keys(explicit).forEach((key: string) => {
+        colors[key] = explicit[key];
+      });
+    }
+    return colors;
+  }
+
+  /** Paints a playing line icon again after the icon color or the selection changed. */
+  private cyl_applyLineIconColor(): void {
+    const colors = this.cyl_isScenarioLineIcon ? this.cyl_effectiveAnimationColors() : null;
+    if (colors !== null && this.animationPlayer !== null) {
+      this.animationPlayer.setAnimationColors(colors);
+    }
   }
 
   get currentBackgroundColor(): ResourceColor {
@@ -442,8 +521,9 @@ export class CYLPlaceholderViewModel {
     }
     const made: CYLPlaceholderAnimationPlayer = player;
     made.setAnimationRepeatCount(this.animationRepeatCount);
-    if (this.animationColors !== null) {
-      made.setAnimationColors(this.animationColors);
+    const colors = this.cyl_effectiveAnimationColors();
+    if (colors !== null) {
+      made.setAnimationColors(colors);
     }
     if (this.animationRequestedSpeed > 0) {
       made.setAnimationSpeed(this.animationRequestedSpeed);
@@ -771,11 +851,9 @@ export class CYLPlaceholderViewModel {
     m.animationRepeatCount = component.animationRepeatCount;
     m.showsImageWhenAnimationEnds = component.showsImageWhenAnimationEnds;
     m.animationFileName = component.animationFileName;
-    if (CYLScenarioIsLineIcon(component.animationFileName)) {
-      // The black line art stays visible on dark backgrounds (iOS CYLPlaceholderScenario "**.Color").
-      const gray: CYLPlaceholderAnimationColors = { '**.Color': CYLScenarioLineIconColor };
-      m.animationColors = gray;
-    }
+    // The black line art stays visible on dark backgrounds, in the app's icon color once one is set. Not stored in
+    // animationColors, so the app's own animation colors can be told apart and still win.
+    m.cyl_isScenarioLineIcon = CYLScenarioIsLineIcon(component.animationFileName);
     m.accessibilityIdentifier = component.accessibilityIdentifier !== null ? component.accessibilityIdentifier : '';
     m.reportsContentSize = true;
     m.contentMargin = 0;
