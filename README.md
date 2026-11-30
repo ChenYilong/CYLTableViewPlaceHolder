@@ -85,18 +85,32 @@
 
 | 中文 | English |
 | --- | --- |
-| **CocoaPods**：在 `Podfile` 中加入下面一行（版本取自 podspec：1.1.0）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **CocoaPods**: add the line below to your `Podfile` (the version is read from the podspec: 1.1.0). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
-| 要播放动画，在 `subspecs` 中加入需要的子规格（`LottieSwift`、`PAG`、`Rive`、`SVGA`、`GIF`；`Core` 为默认）。`CYLAnimatedItem` pod 尚未发布到 CocoaPods trunk，按 commit 从 CYLTabBarController 仓库引入（commit 见仓库的 `Cartfile`）。完整的子规格表见 [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version)。 | To play animations, add the subspecs you need to `subspecs` (`LottieSwift`, `PAG`, `Rive`, `SVGA`, `GIF`; `Core` is the default). The `CYLAnimatedItem` pod is not on the CocoaPods trunk yet, so it is taken from the CYLTabBarController repository by commit (the commit is in the repository's `Cartfile`). The full subspec table is in [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version). |
+| **CocoaPods**：trunk 上的最新发布版 1.1.0 只需下面第一行；开发版本还需按 commit 引入下面列出的几个 pod。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **CocoaPods**: for the latest release on trunk, 1.1.0, the first line below is enough; the development version also needs the pods listed below, by commit. The refresh component `CYLRefresh` is included; no other refresh library is needed. |
+| 要播放动画，在 `subspecs` 中加入需要的子规格（`LottieSwift`、`PAG`、`Rive`、`SVGA`、`GIF`；`Core` 为默认）。开发版本的核心依赖 `CYLAnimatedItem`、`CYLBadge`、`CYLUtils` 和 `CYLDeallocBlockExecutor` 1.4，这些版本尚未发布到 CocoaPods trunk，必须按 commit 引入（前三个的 commit 见仓库的 `Cartfile`）。完整的子规格表见 [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version)。 | To play animations, add the subspecs you need to `subspecs` (`LottieSwift`, `PAG`, `Rive`, `SVGA`, `GIF`; `Core` is the default). The development version's core depends on `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` and `CYLDeallocBlockExecutor` 1.4; these are not on the CocoaPods trunk yet, so they must be taken by commit (the commit of the first three is in the repository's `Cartfile`). The full subspec table is in [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version). |
 | 开发版本可用本地路径或 Git 分支集成。**Carthage**：`github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`，以 `carthage update --use-xcframeworks --platform iOS` 构建；注意 Carthage 的限制见 Placeholder-Usage.md。本仓库没有 `Package.swift`，不提供 Swift Package Manager 集成。 | A development version can be integrated with a local path or a Git branch. **Carthage**: `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`, built with `carthage update --use-xcframeworks --platform iOS`; for the Carthage limits see Placeholder-Usage.md. This repository has no `Package.swift`, so Swift Package Manager is not offered. |
 | 安装细节与常见问题（`pod update --no-repo-update`、`ld: library not found for -lPods`）见 [Placeholder-Usage.md](docs/Placeholder-Usage.md#第一步使用-cocoapods-导入--step-1-install-with-cocoapods)。 | Installation details and common problems (`pod update --no-repo-update`, `ld: library not found for -lPods`) are in [Placeholder-Usage.md](docs/Placeholder-Usage.md#第一步使用-cocoapods-导入--step-1-install-with-cocoapods). |
 
 ```ruby
+# [CN] 最新发布版 / [EN] Latest release
 pod 'CYLTableViewPlaceHolder', '~> 1.1.0'
+```
 
-# [CN] 需要动画时：先按 commit 引入 CYLAnimatedItem，再选择子规格
-# [EN] For animations: take CYLAnimatedItem by commit first, then choose the subspecs
-# pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '<sha>'
-# pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
+```ruby
+# [CN] 开发版本（iOS 15+）：用下面几行替换上面的发布版 / [EN] Development version (iOS 15+): use these lines instead
+platform :ios, '15.0'
+use_frameworks!
+
+target 'YourApp' do
+  tab_bar = 'https://github.com/ChenYilong/CYLTabBarController.git'
+  commit = '5ef485a56689b83a2a2729e08c01fed96874a887' # [CN] 见 Cartfile / [EN] see the Cartfile
+  pod 'CYLAnimatedItem', :git => tab_bar, :commit => commit
+  pod 'CYLBadge', :git => tab_bar, :commit => commit
+  pod 'CYLUtils', :git => tab_bar, :commit => commit
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '4276a6dab5a428ccc3a5f3f347eab991881fb97c'
+  pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :branch => 'master'
+  # [CN] 需要动画时选择子规格 / [EN] For animations, choose the subspecs:
+  #   :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
+end
 ```
 
 ## 快速开始（Swift） / Quick start (Swift)

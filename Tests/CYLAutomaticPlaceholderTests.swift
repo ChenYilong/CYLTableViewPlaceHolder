@@ -357,6 +357,21 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertTrue(placeholder.showBadge(with: .none, value: nil))
     }
 
+    // [EN] Right to left: the badge sits at the icon's top trailing corner, its top left on screen.
+    // [CN] 从右到左：角标位于图标的后缘上角，即屏幕上的左上角。
+    func testBadgeSitsAtTheTopTrailingCornerInRightToLeft() {
+        let placeholder = CYLPlaceholderView(image: CYLPlaceholderView.image(for: .empty), text: "Empty")
+        placeholder.semanticContentAttribute = .forceRightToLeft
+        placeholder.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
+        placeholder.badgeCenterOffset = CGPoint(x: 3, y: 5)
+        placeholder.placeholderBadgeValue = "5"
+        placeholder.layoutIfNeeded()
+        placeholder.imageView.superview?.layoutIfNeeded()
+        let icon = placeholder.convert(placeholder.imageView.bounds, from: placeholder.imageView)
+        XCTAssertEqual(badgeCenter(placeholder).x, icon.minX - 5, accuracy: 0.01)
+        XCTAssertEqual(badgeCenter(placeholder).y, icon.minY + 5, accuracy: 0.01)
+    }
+
     func testSelectionIndicatorFollowsStateAndItemBounds() throws {
         let image = try XCTUnwrap(CYLPlaceholderView.image(for: .empty))
         let placeholder = CYLPlaceholderView(image: image, text: "Empty")

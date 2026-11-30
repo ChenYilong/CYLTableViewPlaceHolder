@@ -32,16 +32,18 @@
   CYLBadge's badge view: optional, read-only, deprecated, and not necessarily a `UILabel`. VoiceOver reads CYLBadge's
   wording ("3 new messages", "New content") instead of the digits alone. A text color set directly on the badge view is
   replaced the next time a value is set; use `CYLPlaceholderBadgeAppearance`. A value of "0" shows no badge. (Owner's
-  decision, 2026-11-30; it replaces the note below that `badgeLabel` is unchanged.) / `CYLPlaceholderView` 的角标只由
+  decision, 2026-11-30.) Migration: `badgeLabel.text` -> `badgeAnchorView.cyl_badge?.text`; a text color or font set on
+  `badgeLabel` -> `CYLPlaceholderBadgeAppearance.shared()`. / `CYLPlaceholderView` 的角标只由
   CYLBadge 绘制（新增 pod 依赖 `CYLBadge`）。`badgeLabel` 现为 CYLBadge 的角标视图：可空、只读、已弃用，且不一定是
   `UILabel`。VoiceOver 朗读 CYLBadge 的措辞，而不是仅读数字。直接在角标视图上设置的文字颜色会在下次赋值时被替换，请使用
-  `CYLPlaceholderBadgeAppearance`。值为 "0" 时不显示角标。（所有者决定，2026-11-30；取代下文“`badgeLabel` 不变”的说明。）
+  `CYLPlaceholderBadgeAppearance`。值为 "0" 时不显示角标。（所有者决定，2026-11-30。）
 - `CYLPlaceholderView.badgeValue` is now `placeholderBadgeValue` (iOS, Swift and Objective-C, and Android): the newest
   CYLAnimatedItemView has a `badgeValue` of its own (the item badge drawn by CYLBadge), which cannot be overridden. The
-  placeholder's label badge (`badgeLabel`, `showBadgeWithStyle:value:`) is unchanged; `badgeValue` now reaches the engine's
-  badge. (Owner's decision, 2026-11-28.) / `CYLPlaceholderView.badgeValue` 现为 `placeholderBadgeValue`（iOS 的 Swift 与
+  placeholder's own badge API (`badgeLabel`, `showBadgeWithStyle:value:`) was not changed by this rename (`badgeLabel`
+  changed later: see the CYLBadge entry above); `badgeValue` now reaches the engine's badge. (Owner's decision, 2026-11-28.) / `CYLPlaceholderView.badgeValue` 现为 `placeholderBadgeValue`（iOS 的 Swift 与
   Objective-C，以及 Android）：最新的 CYLAnimatedItemView 自带 `badgeValue`（由 CYLBadge 绘制的 item 角标），无法重写。占位视图的
-  标签角标（`badgeLabel`、`showBadgeWithStyle:value:`）不变；`badgeValue` 现在指向引擎的角标。（所有者决定，2026-11-28。）
+  角标接口（`badgeLabel`、`showBadgeWithStyle:value:`）未因本次改名而改变（`badgeLabel` 其后有变化，见上面的 CYLBadge 条目）；
+  `badgeValue` 现在指向引擎的角标。（所有者决定，2026-11-28。）
 - The minimum iOS version is now **iOS 15.0** (was 12.0): the podspec says `s.platform = :ios, '15.0'`, the framework
   project's `IPHONEOS_DEPLOYMENT_TARGET` is 15.0, and the Lottie, LottieSwift and Rive subspecs no longer set a lower
   target. Apps that still support iOS 12-14 must stay on the previous release. The reason: the CYLAnimatedItem dependency
