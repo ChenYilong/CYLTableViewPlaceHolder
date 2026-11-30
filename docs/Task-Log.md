@@ -81,7 +81,7 @@
 | [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成)](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
-| [2026-11-30 渐变背景波浪动效 (TODO)](#2026-11-30-渐变背景波浪动效-todo--2026-11-30-moving-wave-gradient-background-todo) | [2026-11-30 moving wave gradient background (TODO)](#2026-11-30-渐变背景波浪动效-todo--2026-11-30-moving-wave-gradient-background-todo) |
+| [2026-11-30 渐变背景波浪动效 (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-90100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-90100--2026-11-30-moving-wave-gradient-background-done-90100) |
 
 <!-- docs-navigation:end -->
 
@@ -3352,10 +3352,21 @@ iTerm2 终端所有窗口。并保持后台活跃。
   4. TODO: the "Submitted" hint on the plus page is low-contrast gray on the gradient.
   5. TODO: the other platforms (Android, HarmonyOS, mini program, React Native, Flutter) belong to the Windows session; it gets the rule and the two values after the push.
 
-## 2026-11-30 渐变背景波浪动效 (TODO) / 2026-11-30 moving wave gradient background (TODO)
+## 2026-11-30 渐变背景波浪动效 (DONE, 90/100) / 2026-11-30 moving wave gradient background (DONE, 90/100)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新example tag ，文档，并 让渐变背景动起来，实现波动效果"
 - **English:** Update the `examples` tag and the documents, and make the gradient background move, with a wave effect.
 - **理解 / Reading:** visible wave shapes that move over the gradient, not only a gradient sliding back and forth, using only the two colors `#00033F` and `#00FFBC` (the rule names two). Still open from earlier tasks and not answered by this prompt: the flat-style plus button overlap, and whether the other platforms' style ports belong to PR #31.
 - **验收 / Acceptance:** 100 = the wave requirement is in `docs/instructions/examples.md`, `instructions.md`, `AGENTS.md` (under 200 lines), the `cyl-examples` skill and the example's instructions; in `Example-Scenarios` every gradient page shows smoothly looping waves from one shared view, without a timer; Reduce Motion shows a still gradient, also when changed while the app runs; the waves keep moving after the app returns from the background; text stays readable at the highest crest; frames taken at different times and one with Reduce Motion are in `docs/`. 60 = the rule written and the waves moving on screen in the iOS example.
+
+### 波浪动效任务结果 / Result of the wave task
+
+- **Done (commit `77d306c0`):** the rule (a wave bullet in `docs/instructions/examples.md`, summaries in `instructions.md` and `AGENTS.md` (199 lines), a step in the `cyl-examples` skill, the Scenarios instructions) and two waves in `CYLScenarioBackdropView` (Core Animation; no timer).
+- **Checked on the iOS 27.2 iPhone 18 Pro simulator** by comparing the pixels of the wave band in frames about 2 s apart: they differ on the Scenarios, plus and Feed pages; they still differ after Settings was brought to the front and the app returned (same process); with Reduce Motion turned on while running, no pixel changes and the waves are not drawn; turned off, they move again. Reduce Motion was set with `defaults write com.apple.Accessibility ReduceMotionEnabled` and its two change notifications, not through the Settings screen; the background and Reduce Motion pixel tests ran on the Scenarios page, and the plus page repeated the Reduce Motion test. No UI test starts this example. The app process used 0.0 % CPU in five samples (the render server is not included).
+- **截图 / Screenshot:** ![Waves over time and with Reduce Motion](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-sim-wave-sheet-77d306c0-20261130.png) 2026-11-30, commit `77d306c0`.
+- **扣分 / TODO (-10):**
+  1. TODO: GPU and battery cost, with Liquid Glass resampling the moving background, was not measured on a device.
+  2. TODO: seen while testing, cause not investigated: with Reduce Motion on, the Success icon of the plus page (a library placeholder, not the background) is not drawn; it is drawn again when the setting is off.
+  3. TODO: not run on iOS 15 to 25; the gray "Submitted" hint is still low-contrast, also when a wave passes behind it.
+  4. TODO: the other platforms belong to the Windows session; the flat-style plus button overlap still waits for the owner.
