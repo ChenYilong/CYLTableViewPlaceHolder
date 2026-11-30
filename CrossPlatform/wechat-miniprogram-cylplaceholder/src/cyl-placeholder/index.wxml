@@ -23,7 +23,7 @@
                                generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view" />
             <!-- the badge: a zero-size anchor on the icon's top right corner, CYLBadge's cyl-badge centered on it -->
             <view wx:if="{{badge && badge.index === index}}" class="cyl-placeholder__badge-anchor"
-                  style="margin-left: {{badge.left}}px; top: {{badge.top}}px">
+                  style="margin-inline-start: {{badge.start}}px; top: {{badge.top}}px">
               <view class="cyl-placeholder__badge">
                 <cyl-badge value="{{badgeValue}}" attributes="{{badgeAttributes}}" />
               </view>

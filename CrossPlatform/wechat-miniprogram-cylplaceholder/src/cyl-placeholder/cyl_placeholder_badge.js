@@ -11,8 +11,9 @@ const ICON_PADDING = 4
 /**
  * The badge of the stack: on the first icon, centered on its top right corner and moved by `attributes.centerOffset`.
  * `value` follows iOS' placeholderBadgeValue: null no badge, '' a dot, otherwise the text (0 and below: no badge).
- * Returns { index, left, top, description } (left from the icon's horizontal center, top from the top of the icon's
- * box, in px), or null when there is no icon or CYLBadge shows nothing.
+ * Returns { index, start, top, description } (start from the icon's horizontal center towards its trailing side, so
+ * `centerOffset.x` is mirrored right to left; top from the top of the icon's box; in px), or null when there is no icon
+ * or CYLBadge shows nothing.
  */
 function cylPlaceholderBadge(items, value, attributes, language) {
   const index = (items || []).findIndex((item) => item.type === 'icon')
@@ -20,7 +21,7 @@ function cylPlaceholderBadge(items, value, attributes, language) {
   if (index < 0 || !model.showsBadge) return null
   return {
     index,
-    left: (items[index].side || 0) / 2 + model.offset.x,
+    start: (items[index].side || 0) / 2 + model.offset.x,
     top: ICON_PADDING + model.offset.y,
     description: model.isDot ? localizedString('badge_new_content', language) : model.text,
   }
