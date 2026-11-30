@@ -37,3 +37,16 @@ an inset-grouped list, ArkUI `List` with groups). Build it with the tag list, no
 
 It vendors CollectionViewClassifyMenu's HarmonyOS modules at a pinned commit (the commit is in `CrossPlatform/harmonyos-cylplaceholder/classifymenu.commit`, copied by `scripts/sync-harmonyos-classifymenu.sh`) and
 re-pins `cylanimateditem` to the commit those modules need; never edit the vendored copy by hand.
+
+## Liquid Glass first, a flat switch, and the page gradient (2026-11-30)
+
+Full rule: `docs/instructions/examples.md`, "Liquid Glass first, a flat switch, and the page gradient".
+
+1. Tag lists (tags and section boards) and CYLTabBarController start in Liquid Glass; set the style explicitly.
+2. Add one switch that a tap flips between flat and Liquid Glass for both; every launch starts in Liquid Glass;
+   localize the label, set the style in one shared place. Use the cores' style APIs; a missing one is added to the core first. In flat style check
+   that the tab bar hides no content.
+3. Give the tab pages one shared two-color gradient: `#00033f` (profile background) to `#00ffbc` (profile foreground) (read 2026-11-30 from the running macOS
+   iTerm2 profile). Check text, status bar and headers on it in light and dark.
+4. To read the colors again: only on macOS, and only the profile names and the Background / Foreground Color keys (see
+   the full rule for the commands and the limits). On Windows, forward the task to a macOS session.

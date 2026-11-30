@@ -67,6 +67,7 @@ The HarmonyOS port, DevEco Studio, the emulator, arm64-only Rive and PAG. Full t
 
 ## Tag: Example demos (`examples`)
 
+- **Liquid Glass first (owner's rule, 2026-11-30):** tag lists and CYLTabBarController show Liquid Glass first, a switch changes both to flat and back, and the tab pages use the two-color gradient of the running macOS iTerm2 profile (read only by a macOS session; Windows forwards it). ([details](docs/instructions/examples.md#liquid-glass-first-a-flat-switch-and-the-page-gradient-owners-rule-2026-11-30))
 - A demo screen that needs a sectioned list (table view with sections) uses CollectionViewClassifyMenu's tag list: titles and icons only, a tail fold control (the last tag is the expand / collapse button, icon only, itself a Liquid Glass tag), a colourful page behind the list (set in one shared place; the library draws one Liquid Glass card per section, the example draws no plate; long headers use headerMaxLines 2, icon colours are static template colours through menuStyleForItem + setIconColor, never .alwaysOriginal), a tap = the cell's tap, a long press = the subtitle in a callout with an arrow, `titleMaxLines` for wrapping titles (never a magic number), a title on every section header, content-wide tags, and the Liquid Glass tag style (`backgroundStyle`, never faked). ([details](docs/instructions/examples.md))
 
 ## Tag: Code and architecture (`code`)
