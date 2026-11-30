@@ -9,10 +9,10 @@
 
 ## 1. Verdict
 
-**Not ready to merge. Score: 50 / 100** (30 at the first assessment on `03ca784a`; 40, 47, then 50 on 2026-11-30, section 10). The proposed threshold is 85 with every hard gate passed.
+**Not ready to merge. Score: 52 / 100** (30 at the first assessment on `03ca784a`; 40, 47, 50, then 52 on 2026-11-30, sections 10 and 12). The proposed threshold is 85 with every hard gate passed.
 
 - Four of the five hard gates are not met: G1, G3 and G5 are pending, G2 is not met.
-- The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: HarmonyOS has not run on an emulator, and Android, HarmonyOS and the mini program have no badge screenshot.
+- The CYLBadge repin is at `5ef485a5` in every pin file, but it is **not complete**: the Android merged example crashes at launch at that commit (gap M18), and Android and the mini program have no badge screenshot. Another repin is planned (section 12).
 - This PR **introduces** dependencies that are not on CocoaPods trunk. `master` has none of them today.
 
 ## 2. Merge and release are different decisions
@@ -53,13 +53,13 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Area | Max | Now | How the points are earned |
 | --- | ---: | ---: | --- |
 | A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. All code jobs are pending |
-| B. CYLBadge repin and migration | 35 | 24 | See the breakdown below |
+| B. CYLBadge repin and migration | 35 | 26 | See the breakdown below |
 | C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
 | D. Docs and public API | 10 | 10 | API maps and doc comment check 2/2 (comment check rerun on `45fe45cb`); CHANGELOG 3/3; README integration 3/3 (the consumer install); PR description and migration notes 2/2 |
 | E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (unit test and screenshot pass locally; step 8 asks for a CI pass) |
 | F. Known limits and TODO triage | 10 | 5 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage 3/3 and open issue triage 2/2 (the owner accepted section 11 on 2026-11-30) |
 | G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2. The PR author is the owner, so GitHub allows no self-approval: the owner decided that an approval comment on the PR, written after CI is green, counts as the review |
-| **Total** | **100** | **50** | 0 + 24 + 5 + 10 + 3 + 5 + 3 |
+| **Total** | **100** | **52** | 0 + 26 + 5 + 10 + 3 + 5 + 3 |
 
 ### 4.1 CYLBadge breakdown (area B)
 
@@ -68,16 +68,18 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Pins | 5 | 4 | `Cartfile`, iOS example Podfiles, Flutter `pubspec.yaml` files, HarmonyOS modules and mini program copies name `5ef485a5`. Android CI follows the newest commit instead (gap M4) |
 | Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending |
 | iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left |
-| Android | 5 | 4 | `:placeholder` draws with CYLBadge; the `Android` workflow passed on `59e4268d` (code on `5ef485a5` pins); upstream `cylbadge` / `cylutils` are unchanged between `e7bb672e` and `5ef485a5` (Task-Log, Windows entry). Example app and emulator badge page not shown yet |
-| HarmonyOS | 5 | 3 | On `5ef485a5` (Windows, 13:38 to 13:40 NZST, code of `03305866`): test and emulator builds successful, host tests 143/143, entry tests 3/3 (Task-Log, Windows entry). No emulator run; the "new" / "NEW" wording is not localized |
+| Android | 5 | 3 | `:placeholder` draws with CYLBadge and the `Android` workflow passes, but the merged example **crashes at launch** at `5ef485a5` on an API 37 emulator (gap M18; Task-Log, Windows entry), so no badge page was shown |
+| HarmonyOS | 5 | 4 | On `5ef485a5` (Windows): builds, host tests 144/144 with localized "new" / "NEW" wording (`c91ce2e8`), entry 3/3, emulator badge page captured (dot, number, text; sheet below). Open: a visible gap between badge and drawing, not compared with iOS |
 | Mini program and other ports | 3 | 2 | Mini program copies at `5ef485a5` and a CYLBadge placeholder badge, `npm test` 98/98 (Task-Log, Windows entry); not run in the developer tools, no right-to-left mirroring. React Native and Flutter: no placeholder badge API found by text search |
-| Screenshots | 4 | 2 | iOS sheets below (light, right-to-left, dark). No Android, HarmonyOS or mini program badge capture |
-| Gap list | 3 | 2 | Listed in section 5; HarmonyOS localization of "new" / "NEW" and the mini program files were not reviewed |
-| **Subtotal** | **35** | **24** | |
+| Screenshots | 4 | 3 | iOS sheets (light, right-to-left, dark) and the HarmonyOS sheet (light) below. No Android or mini program badge capture |
+| Gap list | 3 | 3 | Gaps M1-M19 (sections 6 and 12). The mini program draws "new" / "NEW" as given, without localized words (Windows review) |
+| **Subtotal** | **35** | **26** | |
 
 ![iOS placeholder badges drawn by CYLBadge](assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
 
 ![iOS placeholder badges in dark appearance](assets/ios-27.2-iphone18pro-badge-dark-sheet-8071b36a-20261130.png)
+
+![HarmonyOS placeholder badges](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-badge-sheet-light-03305866-20261130.png)
 
 ## 5. Acceptance criteria
 
@@ -202,3 +204,17 @@ Classified **from the title only**; the entry bodies were not reviewed. 36 level
 | Rive END animation decisions (11-25), example tag lists (11-25), tab bar dark mode (11-27), React Native second-floor race (11-27), Android compile clash on an old commit (11-27), earlier mini program sync (11-27) | After merge |
 | Hand-over document and PR merge entries (11-26, 11-27), API score review (11-27), `CYL` prefix naming, document TODO collection, iOS defect TODOs (11-29), reply greeting and reading scope rules (11-29) | After merge |
 | Open issues #8, #10, #11, #16 | After merge: all concern the Objective-C placeholder usage; none was reproduced here |
+
+## 12. Re-score of 2026-11-30, second pass (macOS, head after `5bfa1d62`)
+
+| Item | State now |
+| --- | --- |
+| M18 (new, Blocker) | The Android merged example crashes at launch at `5ef485a5`: `PatternSyntaxException` in upstream `CYLRemoteConfigReader` (Windows). `android.yml` (unit tests and assemble) does not catch it. The fix is two lines upstream, verified locally by Windows, not pushed: it waits for a merge into CYLTabBarController's PR branch that may also change iOS and HarmonyOS sources |
+| M19 (new, Major) | No `iOS` run has finished on any recent head: runs of superseded commits queued ahead of the newest one. Cancel superseded runs after each push, and push in batches |
+| Final head | **Not final until the repin.** The repin changes pins, so the iOS local runs (unit, accessibility, five example builds, consumer install) and all CI must be repeated on it |
+| G3 evidence so far | `Android` and `iOS 15 runtime` passed on `83b50ea3` (not the final head) |
+| M13 (flaky tests) | `testFullScreenRowsStartLoadingWhenReleasedPastTheBackFooterOnEveryScreenSize` failed once on `77cef51b` (iOS 15, run 46333040218, 22.6 s; passed in about 3 s in two later runs). Cause from the log: only "the block ran" failed, so the footer was refreshing but its animation had not completed within the fixed 0.5 s. The test now waits for the block (limit 10 s) and still requires exactly one run; the class passed 5/5 on iOS 27.2, CI pending. `testPlaceholderElementAnnouncesBadgeOnce` and the Rive stop test stay unexplained, so F "no unexplained flaky test" stays 0 |
+| Scenarios example, cut-off band | Fixed (`c52eed54`), an example-only bug: the example raised its list 40 pt above the tab bar, although the bottom safe area already includes the bar (83 pt, measured). No library or CYLTabBarController change, no repin for it. [Sheet](assets/ios-27.2-iphone18pro-sim-ph-fullscreen-sheet-c52eed54-20261130.png) |
+| Cactus color | The one-color asset fix is in (`fa4664a8`). Tint color or label color is an open owner decision (Task-Log) |
+
+What blocks the merge, in order: (1) the repin with the Android fix (Windows, waiting upstream), (2) the retest and green CI on that final head (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (3) Android and mini program badge captures, (4) the owner's approval comment.
