@@ -210,7 +210,7 @@ scripts/free-ram-macos-lock.sh status
 | Forced restart of a simulator held by a screen recording, a console app launch and a running `xcodebuild test` | Pass: about 20 s; all three stopped (the test ended with `BUILD INTERRUPTED`); `Booted` again; another simulator in use was not touched |
 | Forced restart while `simctl shutdown` hangs (a stand-in `xcrun`) | Pass: 65 s; only that device's `launchd_sim` was killed; `Booted` again |
 | Lock: second acquire, release by another name or by a prefix of the owner's name, reset | Pass: only the owner releases; reset prints the owner |
-| Full run | Done: listed apps quit, Finder restarted with 0 windows, displays mirrored, built-in display at 1 %, Reduce transparency on, iTerm2 hidden and running, 2 simulators booted afterwards. External display brightness not verified. `opencode serve --service` came back |
+| Full run | Done: listed apps quit, Finder restarted with 0 windows, displays mirrored, built-in display at 1 %, Reduce transparency on, iTerm2 hidden and running (after the `pgrep` fix below, by rerunning that step). The run ended with 3 simulators running and a warning: the forced one and two in use by other sessions; one of those had stopped a few minutes later, leaving 2. External display brightness not verified. `opencode serve --service` came back |
 
 The first full run was stopped after about 11 minutes: finding an app's processes started several subprocesses for each
 of about 1,400 system processes. It now uses one `awk` (about 1 second). The full run also showed that macOS `pgrep`
