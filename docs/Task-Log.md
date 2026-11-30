@@ -3105,6 +3105,17 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
     session started was stopped, and the build lock released.
 
     ![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-badge-sheet-light-03305866](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-badge-sheet-light-03305866-20261130.png)
+  - **Mini program badge screenshot not taken (2026-11-30 14:37-14:39 NZST):** DevTools passed `check_wechatide_status`, but
+    project tools mostly failed with `APPID_ERROR` ("There is no such AppID"), also after reopening the window, using a
+    temporary copy of the local `project.private.config.json` (deleted afterwards; the AppID was not changed). One
+    open succeeded and showed an empty scenario page; its query contained `&`, which `wechatide.cmd` lets cmd.exe split
+    when PowerShell passes it unprotected, so it proves nothing about the badge. TODO: the owner checks the AppID.
+  - **Android (2026-11-30):** the owner authorized building with CYLTabBarController `Example-Android` at `5ef485a5`
+    (exported to the git-ignored `Carthage/Checkouts/CYLTabBarController-5ef485a5`). Not built: `android/settings.gradle.kts`
+    also needs CollectionViewClassifyMenu `fd5b804a`, whose authorization is not given yet.
+  - **Launch picture (2026-11-30):** the owner authorized reading `LaunchImage` at CYLTabBarController `6ab81f98`; its 14
+    PNGs are byte-identical to `Examples/Example/Assets.xcassets/LaunchImage.launchimage`. Waiting for the owner to
+    confirm the picture and how to show it.
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 
