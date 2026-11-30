@@ -125,6 +125,7 @@ with the markers on their own lines, no trailing comment follows code, and a fil
 
 ## License in every published package
 
+- Run `python3 scripts/check_resources.py` after changing an image or animation of any platform (skill `cyl-resources`).
 - Run `python3 scripts/check_package_licenses.py` after changing a package, its resources or a manifest: every
   published package carries the root `LICENSE` in its resource folder (skill `cyl-package-licenses`).
 
