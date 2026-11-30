@@ -28,8 +28,12 @@ final class CYLFeedViewController: UITableViewController {
         fatalError("init(coder:) is not supported")
     }
 
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        CYLScenarioStyle.applyPageLook(to: self)
+        tableView.backgroundView = CYLScenarioBackdropView()
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "feed")
         tableView.tableFooterView = UIView()
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
@@ -127,6 +131,7 @@ final class CYLFeedViewController: UITableViewController {
         // System image on a list cell: a row icon, not a placeholder, so CYLPlaceholderView does not apply.
         content.image = UIImage(systemName: "person.crop.circle")
         cell.contentConfiguration = content
+        cell.backgroundColor = .clear
         return cell
     }
 }

@@ -22,7 +22,8 @@ struct CYLTagEntry {
     var subtitle: String?
     /// An SF Symbol name; nil draws no icon.
     var symbol: String?
-    var tint: UIColor = .systemTeal
+    /// White reads on the gradient from its dark start to its light end; teal did not (checked on screen, 2026-11-30).
+    var tint: UIColor = .white
     var accessibilityIdentifier: String?
     let action: () -> Void
 }
@@ -31,39 +32,6 @@ struct CYLTagEntry {
 struct CYLTagSection {
     let title: String
     let entries: [CYLTagEntry]
-}
-
-/// The page background of a tag list screen: a saturated diagonal gradient of four hues over the whole screen, behind everything,
-/// so the glass section cards, the Liquid Glass tags and the tail fold control (also glass) have something to refract; the colours
-/// follow light and dark mode.
-final class CYLTagListBackdropView: UIView {
-    override class var layerClass: AnyClass { CAGradientLayer.self }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        isUserInteractionEnabled = false
-        let gradient = layer as! CAGradientLayer
-        gradient.startPoint = CGPoint(x: 0, y: 0)
-        gradient.endPoint = CGPoint(x: 1, y: 1)
-        updateColors()
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
-        super.traitCollectionDidChange(previous)
-        updateColors()
-    }
-
-    private func updateColors() {
-        let dark = traitCollection.userInterfaceStyle == .dark
-        let colors: [UIColor] = dark
-            ? [UIColor(red: 0.45, green: 0.20, blue: 0.85, alpha: 1), UIColor(red: 0.10, green: 0.45, blue: 0.85, alpha: 1),
-               UIColor(red: 0.05, green: 0.60, blue: 0.50, alpha: 1), UIColor(red: 0.85, green: 0.25, blue: 0.45, alpha: 1)]
-            : [UIColor(red: 0.62, green: 0.48, blue: 1.00, alpha: 1), UIColor(red: 0.30, green: 0.68, blue: 1.00, alpha: 1),
-               UIColor(red: 0.30, green: 0.88, blue: 0.62, alpha: 1), UIColor(red: 1.00, green: 0.50, blue: 0.60, alpha: 1)]
-        (layer as! CAGradientLayer).colors = colors.map { $0.cgColor }
-    }
 }
 
 /// Base class of the sectioned index screens: set `sections` (before the view loads or later, then `reloadSections()`).
@@ -82,45 +50,30 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
 
     let tagList = CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))
 
-    /// Dark content on the light gradient, light content on the dark one, whatever the system would pick from the mid-tone
-    /// gradient under the bar (iOS 26 and later choose by the content behind it; the same build showed both colours, task log
-    /// 2026-11-26). `traitCollection` is the page's own, so a live light / dark switch follows. The navigation controller
-    /// (`CYLScenarioNavigationController`) forwards to this page and the engine's tab bar controller to the shown tab (also
-    /// at launch, CYLTabBarController 01a77be5); without this rule the white clock stayed on the light gradient (tested 2026-11-26).
-    override var preferredStatusBarStyle: UIStatusBarStyle {
-        traitCollection.userInterfaceStyle == .dark ? .lightContent : .darkContent
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle {
-            setNeedsStatusBarAppearanceUpdate()
-        }
-    }
+    /// Light content: the gradient starts dark at the top in both appearances. The navigation controller
+    /// (`CYLScenarioNavigationController`) forwards to this page and the tab bar controller to the shown tab.
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
-        // Glass shows what is behind it: a plain grouped background makes it look like the flat tag, so the page is a
-        // colourful gradient (examples only; the tag list itself stays transparent). The plate behind each section is the
-        // library's own section card (`sectionStyle` insetGrouped, the default), drawn as Liquid Glass below.
-        let backdrop = CYLTagListBackdropView()
-        backdrop.frame = view.bounds
-        backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(backdrop)
+        CYLScenarioStyle.applyPageLook(to: self)
+        // Glass shows what is behind it, so the page is the demo's gradient (examples only; the tag list itself stays
+        // transparent). The plate behind each section is the library's own section card (`sectionStyle` insetGrouped, the
+        // default).
+        CYLScenarioBackdropView.install(in: view)
         let style = tagList.style
         // 0 items per row: a tag is as wide as its content and a row holds as many tags as fit.
         style.numberOfItemsPerRow = 0
         style.titleMaxLines = Self.titleMaxLines
         // A long section header wraps onto at most two lines instead of ending in an ellipsis.
         style.headerMaxLines = Self.headerMaxLines
-        // The one Liquid Glass parameter (docs/tag-liquid-glass.md of CollectionViewClassifyMenu): glass where the system
-        // draws it (iOS 27 and later, iOS 26 without `UIDesignRequiresCompatibility`), the flat tag elsewhere.
-        style.backgroundStyle = .liquidGlass
+        // Liquid Glass unless the demo's switch chose flat. The one Liquid Glass parameter (docs/tag-liquid-glass.md of
+        // CollectionViewClassifyMenu): glass where the system draws it (iOS 27 and later, iOS 26 without `UIDesignRequiresCompatibility`), the flat tag elsewhere.
+        style.backgroundStyle = CYLScenarioStyle.tagBackgroundStyle
         style.backgroundColor = .clear
         // The card behind each section's tags is the library's (docs/tag-section-style.md): Liquid Glass too, so the
         // gradient page shows through it; flat where the system cannot draw glass.
-        style.sectionBackgroundStyle = .liquidGlass
+        style.sectionBackgroundStyle = CYLScenarioStyle.tagBackgroundStyle
         tagList.style = style
         tagList.defaultVisibleRows = Self.defaultVisibleRows
         // A tap reports through the delegate and leaves the tag unselected.

@@ -9,6 +9,7 @@
 "CYLScenarioFormatComponents" = "%ld 个组件";
 "CYLScenarioLanguage" = "语言";
 "CYLScenarioFollowSystem" = "跟随系统";
+"CYLScenarioStyleLiquidGlass" = "液态玻璃";
 "CYLScenarioTitleSwitchStates" = "状态切换";
 "CYLScenarioTitleKeepTableHeader" = "保留表头";
 "CYLScenarioTitleKeepSectionHeaders" = "保留分组头";

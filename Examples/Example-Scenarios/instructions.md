@@ -28,6 +28,13 @@ belong to the core.
   accessibility identifier). On Liquid Glass, five tabs plus the plus page are six, so UIKit's More tab holds Feed and
   Refresh, as before. To change a tab, edit the file and its provider together.
 
+- Look (`Sources/CYLScenarioStyle.swift`, the one shared place; rule `examples`, "Liquid Glass first, a flat switch, and
+  the page gradient"): the "Liquid Glass" switch at the top of the Scenarios tab is on at every launch; off rebuilds the
+  root with flat tags, flat section cards and CYLTabBarController's flat style (`tabbar.json` says `liquidGlass`, the code
+  replaces it with `flatDesign`, which needs the `CYLTabBarController/CYLFlatDesignTabBar` subspec). The tag list,
+  Feed, Refresh and plus pages have the two-color gradient `#00033F` to `#00FFBC` and light content in both appearances
+  (`applyPageLook(to:)`). Pushed detail pages and UIKit's More page keep the system background. In flat style the plus
+  button's bulge covers about 11 pt of the last row at the end of the Scenarios list (checked 2026-11-30).
 - Tag list pages (`Sources/CYLTagListScreen.swift`) fill the whole screen: the list is pinned to the view's edges and
   the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
   clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's

@@ -30,6 +30,7 @@
 		AA102A4FBA26B8E03872FA75 /* CYLAnimationListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D81305DF85AB35A58B61517 /* CYLAnimationListViewController.swift */; };
 		AA90B2391470FF69B724B146 /* CYLRefreshStylesDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6382C12DADB4445478112D5F /* CYLRefreshStylesDemoViewController.swift */; };
 		AD0329B913AA04ECFA3B5E10 /* CYLScenarioLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13E82D09E815D175DC3CEF18 /* CYLScenarioLanguage.swift */; };
+		C1A55701E57A1E0000000001 /* CYLScenarioStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A55701E57A1E0000000002 /* CYLScenarioStyle.swift */; };
 		B26CABD477E78B83A3C5ADBF /* CYLEasyRefreshDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 079331D57882E2E2E0DAD5EB /* CYLEasyRefreshDemoViewController.swift */; };
 		C9F1A2B3D4E5F60718293A4B /* CYLRiveRoomsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B3D4E5F60718293A4C /* CYLRiveRoomsViewController.swift */; };
 		C9F1A2B3D4E5F60718293B01 /* CYLPlaybackControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F1A2B3D4E5F60718293B02 /* CYLPlaybackControlsView.swift */; };
@@ -49,6 +50,7 @@
 		131C9625AC464973F7A03EC7 /* CYLScenarioTabBarController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLScenarioTabBarController.swift; sourceTree = "<group>"; };
 		13B14D1EAFCCE253B346514C /* ExampleScenarios.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExampleScenarios.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13E82D09E815D175DC3CEF18 /* CYLScenarioLanguage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLScenarioLanguage.swift; sourceTree = "<group>"; };
+		C1A55701E57A1E0000000002 /* CYLScenarioStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLScenarioStyle.swift; sourceTree = "<group>"; };
 		1F29ACD8CBF66125D7275B22 /* CYLRefreshCollectionViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLRefreshCollectionViewController.swift; sourceTree = "<group>"; };
 		2623D7D8C1C3530FC88F60EF /* CYLRefreshTableViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLRefreshTableViewController.swift; sourceTree = "<group>"; };
 		2F3F5991C8A84CF73BE6C377 /* CYLHUDViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLHUDViewController.swift; sourceTree = "<group>"; };
@@ -112,6 +114,7 @@
 				8479F51753F34B13BCFB2EBD /* CYLScenarioExample.bundle */,
 				D310BE0FC2B59B42C561C71C /* CYLScenarioFeedback.swift */,
 				13E82D09E815D175DC3CEF18 /* CYLScenarioLanguage.swift */,
+				C1A55701E57A1E0000000002 /* CYLScenarioStyle.swift */,
 				3A3DA852BAE6058FB57F2A0F /* CYLScenarioListViewController.swift */,
 				1211FEE6636FFFBFD912631E /* CYLScenarioLocalization.swift */,
 				131C9625AC464973F7A03EC7 /* CYLScenarioTabBarController.swift */,
@@ -350,6 +353,7 @@
 				0B8DC7AAF1A0D398D9E021EB /* CYLScenarioDetailViewController.swift in Sources */,
 				27AF429E11B4A7B32924E04B /* CYLScenarioFeedback.swift in Sources */,
 				AD0329B913AA04ECFA3B5E10 /* CYLScenarioLanguage.swift in Sources */,
+				C1A55701E57A1E0000000001 /* CYLScenarioStyle.swift in Sources */,
 				20D18BBAC6B51A8CD38E887D /* CYLScenarioListViewController.swift in Sources */,
 				991513E249BFF9872B395F81 /* CYLScenarioLocalization.swift in Sources */,
 				578333D417A39E43D3C7692A /* CYLScenarioTabBarController.swift in Sources */,

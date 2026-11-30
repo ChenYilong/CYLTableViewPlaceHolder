@@ -13,7 +13,8 @@ target 'ExampleScenarios' do
   # CYLTabBarController"); scripts/resolve-cyltabbarcontroller-commit.sh rewrites the commit before every build.
   # CYLTabBarController depends on CYLAnimatedItem at the same version: both from the same commit.
   pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f'
-  pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f'
+  # Core and the flat style, which the demo's "Liquid Glass" switch turns on (one line: the commit script rewrites it).
+  pod 'CYLTabBarController', :subspecs => ['Core', 'CYLFlatDesignTabBar'], :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f'
   # The newest commit splits CYLBadge and CYLUtils out as pods of their own (CYLAnimatedItem/Core depends on CYLBadge, which depends on
   # CYLUtils, which needs CYLDeallocBlockExecutor ~> 1.4); none of the three is on the CocoaPods trunk, so each is pinned here.
   pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f'

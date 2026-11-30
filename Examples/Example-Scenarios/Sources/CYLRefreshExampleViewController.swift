@@ -116,8 +116,12 @@ final class CYLRefreshExampleViewController: UITableViewController {
         fatalError("init(coder:) is not supported")
     }
 
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
     override func viewDidLoad() {
         super.viewDidLoad()
+        CYLScenarioStyle.applyPageLook(to: self)
+        tableView.backgroundView = CYLScenarioBackdropView()
         tableView.accessibilityIdentifier = "refreshExamples"
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "example")
         // Pull down to refresh
