@@ -3122,6 +3122,11 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
     `:merged-example` 10, 0 failures, 0 skipped, `:merged-rive:compileDebugKotlin` and `:merged-example:assembleDebug`
     successful. Tree: `0e6bf2a1` plus the example's `cylBadge` parameter and launch screen. The React Native library tests
     of `android.yml` were not run here. Emulator screenshots are still TODO.
+  - **HarmonyOS `new` / `NEW` wording fixed (2026-11-30 14:58-15:00 NZST):** `CYLPlaceholderView` now gives CYLBadge the words
+    of the language in use (`locales/CYLPlaceholderBadgeWords.ets`, 7 languages, the words of CYLTabBarController's Android
+    `cylbadge` resources at `5ef485a5`). Host tests 144/144, entry 3/3, emulator build successful. TODO: a badge already on
+    screen keeps its word when the language changes until its value is set again; not seen on the emulator in another
+    language. iOS wording was not compared.
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 

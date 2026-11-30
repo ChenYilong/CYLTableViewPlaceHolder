@@ -51,6 +51,25 @@ export default function placeholderCoreTest() {
       expect(model.badgeStyle).assertEqual(CYLPlaceholderBadgeStyle.None);
     });
 
+    it('localizesTheNewBadgeWords', 0, () => {
+      const previous = CYLPlaceholderLocalization.language;
+      const model = new CYLPlaceholderViewModel();
+      CYLPlaceholderLocalization.language = 'ru';
+      model.badgeValue = 'new';
+      expect(model.badgeText).assertEqual('новое');
+      model.badgeValue = 'NEW';
+      expect(model.badgeText).assertEqual('НОВОЕ');
+      CYLPlaceholderLocalization.language = 'en';
+      model.badgeValue = 'new';
+      expect(model.badgeText).assertEqual('new');
+      CYLPlaceholderLocalization.supportedLanguages.forEach((language: string) => {
+        CYLPlaceholderLocalization.language = language;
+        model.badgeValue = 'new';
+        expect(model.badgeText.length > 0).assertTrue();
+      });
+      CYLPlaceholderLocalization.language = previous;
+    });
+
     it('resolvesLanguages', 0, () => {
       expect(CYLPlaceholderLocalization.resolveLanguage('zh_TW')).assertEqual('zh-Hant');
       expect(CYLPlaceholderLocalization.resolveLanguage('zh-Hant-CN')).assertEqual('zh-Hant');
