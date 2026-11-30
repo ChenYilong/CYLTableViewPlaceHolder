@@ -45,6 +45,11 @@ import CYLBadge
 private let placeholderHorizontalSpacing: CGFloat = 5
 private let placeholderAnimationsDirectory = "Animations"
 // [EN] The appearance layers' keys. [CN] 外观层级的 key。
+// [EN] Internal item attribute of a built-in line icon: the color its animation is painted while no icon color is set.
+//      Not `CYLPlaceholderItemAnimationColors`, so that an app's own animation colors can be told apart and still win.
+// [CN] 内置线条图标的内部条目属性：未设置图标颜色时动画使用的颜色。不使用 `CYLPlaceholderItemAnimationColors`，
+//      这样应用自己的动画颜色可以区分开并仍然优先。
+let placeholderLineIconColorKey = "CYLPlaceholderItemLineIconColor"
 private let placeholderAppearanceKeys = ["titleColor", "iconColor", "backgroundColor", "titleFont"]
 // [EN] Marks a value the caller changed while selected. [CN] 标记选中期间被调用方修改的值。
 private let placeholderCustomizedMarker: NSString = "CYLPlaceholderCustomized"
@@ -638,7 +643,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * Default icon color for the normal state.
+     * Default icon color for the normal state. Built-in line icons take it too; without it they are gray.
      */
     @objc open dynamic var defaultIconColor: UIColor? {
         didSet { applyAppearance() }
@@ -1972,7 +1977,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         guard let view = animationView, let player = animationPlayer else { return }
         view.contentMode = animationContentMode
-        if let colors = animationColors, !colors.isEmpty {
+        if let colors = effectiveAnimationColors(), !colors.isEmpty {
             if player.responds(to: #selector(CYLTabBarItemAnimationPlayer.applyColors(_:traitCollection:))) {
                 player.applyColors?(colors, traitCollection: traitCollection)
             } else {
@@ -2366,9 +2371,22 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         reapplyAnimationColors()
     }
 
+    /**
+     * [EN] The color overrides to give the player now. A built-in line icon is painted whole (some of its files have two
+     *      colors) in the icon color this view owns, else in its gray; resolved at each pass, so a dynamic color follows
+     *      Dark Mode. The item's explicit animation colors win.
+     * [CN] 当前要交给播放器的颜色覆盖。内置线条图标整体着色（部分文件有两种颜色）：使用本视图拥有的图标颜色，否则使用其灰色；
+     *      每次着色时解析，因此动态颜色跟随深色模式。条目显式的动画颜色优先。
+     */
+    func effectiveAnimationColors() -> [String: UIColor]? {
+        guard let gray = itemAttributes[placeholderLineIconColorKey] as? UIColor else { return animationColors }
+        let lineColor = (ownedIconColor ?? gray).resolvedColor(with: traitCollection)
+        return ["**.Color": lineColor].merging(animationColors ?? [:]) { _, explicit in explicit }
+    }
+
     private func reapplyAnimationColors() {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
-        guard let colors = animationColors, !colors.isEmpty, let player = animationPlayer,
+        guard let colors = effectiveAnimationColors(), !colors.isEmpty, let player = animationPlayer,
               player.responds(to: #selector(CYLTabBarItemAnimationPlayer.applyColors(_:traitCollection:))) else { return }
         player.applyColors?(colors, traitCollection: traitCollection)
         #endif

@@ -26,8 +26,9 @@ private func CYLScenarioSecondaryTextColor() -> UIColor {
 }
 
 private func CYLScenarioLineIconColor() -> UIColor {
-    // [EN] A middle gray reads on light and dark backgrounds; Lottie takes the color once, when it is set.
-    // [CN] 中灰色在浅色和深色背景上都清晰；Lottie 在设置时读取一次颜色。
+    // [EN] A middle gray reads on light and dark backgrounds. Used only while the app sets no icon color
+    //      (`placeholderLineIconColorKey`).
+    // [CN] 中灰色在浅色和深色背景上都清晰。仅在应用没有设置图标颜色时使用（`placeholderLineIconColorKey`）。
     UIColor(white: 0.6, alpha: 1)
 }
 
@@ -546,7 +547,7 @@ open class CYLPlaceholderComponent: NSObject, NSCopying {
             attributes[CYLPlaceholderItemAnimationRepeatCount] = NSNumber(value: CYLScenarioAnimationLoopsByDefault(fileName) ? 0 : 1)
             if let options = scenarioAnimationOptions[fileName] { attributes[CYLPlaceholderItemAnimationOptions] = options }
             if scenarioLineIcons.contains(fileName) {
-                attributes[CYLPlaceholderItemAnimationColors] = ["**.Color": CYLScenarioLineIconColor()]
+                attributes[placeholderLineIconColorKey] = CYLScenarioLineIconColor()
             }
         } else if let fileName = fileName {
             NSLog("CYLTableViewPlaceHolder: bundled animation %@ not found; showing the static style.", fileName)

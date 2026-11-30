@@ -14,6 +14,10 @@
   single-color animations and template images. Set `defaultIconColor` to keep a color of your own. /
   **iOS 行为变更：**没有显式颜色或 appearance 颜色的占位图标现在使用 label 颜色（浅色下黑、深色下白），不再使用应用的
   `tintColor`；选中状态仍为 tint 颜色。单色动画与模板图片都受影响。需要自定义颜色请设置 `defaultIconColor`。
+- iOS: the built-in line icons (network unavailable, load failed, permissions and so on) now take the icon color an app
+  sets (`defaultIconColor`, `defaultSelectedIconColor`, `CYLPlaceholderItemIconColor`), following Dark Mode; without
+  one they stay gray. / iOS：内置线条图标（断网、加载失败、权限等）现在跟随应用设置的图标颜色（`defaultIconColor`、
+  `defaultSelectedIconColor`、`CYLPlaceholderItemIconColor`）并跟随深色模式；未设置时仍为灰色。
 - iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
   once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
   刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。
