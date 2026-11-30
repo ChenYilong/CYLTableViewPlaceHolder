@@ -84,6 +84,7 @@
 | [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
 | [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
 | [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
+| [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) | [2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3414,3 +3415,11 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - ![Android sheet](assets/android-17-api37-x86_64-emulator-ph-liquid-glass-sheet-10675e71-20261130.png)
 - ![HarmonyOS sheet, before the repin](assets/harmonyos-6-mate70pro-x86_64-emulator-ph-liquid-glass-sheet-16a6f2dc-20261130.png)
 - ![HarmonyOS tab icons after the repin](assets/harmonyos-6-mate70pro-x86_64-emulator-ph-tab-icons-sheet-e4664bd2-20261130.png)
+
+## 2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO) / 2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备 2修"
+- **English:** Keep closing the missing points of this PR's merge-to-`master` scoring rules, to prepare the merge. "2修" answers the second open question: fix the blank Success icon under Reduce Motion (the other open questions are not answered).
+- **验收 / Acceptance:** 100 = with Reduce Motion on (also switched while running) the library's Success placeholder shows its check mark, fixed in the library with a test and a CHANGELOG entry; the intermittent failure of `testCollectionWithContentInsetsMovesSmoothlyIntoAndOutOfRefreshing` has a cause shown by evidence and is fixed without loosening an assertion; the full local unit suite and accessibility tests pass; CI of the final head is green and the readiness score is updated from it. 60 = the Success fix is in with its test and the local tests pass, and the refresh failure has a recorded diagnosis.
+- **Found before starting:** run 46367412156 attempt 1 (iOS 15, `f20de6e3`) and run 46373511324 (iOS unit tests, `3a05c17d`) failed at line 70 of `Tests/CYLRefreshIssueBatch6Tests.swift` (offset -94.7 and -109 instead of -74); attempt 2 and the iOS 15 run of `3a05c17d` passed. The Success animation ends on an empty frame, so resting on the last frame (suggested earlier) would not fix the icon.

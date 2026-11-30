@@ -221,4 +221,9 @@ Classified **from the title only**; the entry bodies were not reviewed. 36 level
 | Repin scope | The owner chose a commit with only the Android crash fix on top of `5ef485a5`, not the 478-file merge under `8ef055f0` |
 | Repin verified on iOS | `9f3e8b0d` (pin `b3ac9633`): 421 / 421 unit and 4 / 4 accessibility tests, five demo builds, locks unchanged, installed iOS pod sources identical to `5ef485a5`. CI on `9f3e8b0d` finished later: iOS, iOS 15 runtime and Android all concluded success. Later commits are newer than that run, so the score stays 52 until CI is green on the final head |
 
-What blocks the merge, in order: (1) the repin with the Android fix (Windows, waiting upstream), (2) the retest and green CI on that final head (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (3) Android and mini program badge captures, (4) the owner's approval comment.
+Update later on 2026-11-30 (replaces the order below this line's first version):
+
+- M18 closed: the pin is `b3ac9633`; the Windows Task-Log records the Android example of `10675e71` on an API 37 emulator without a crash (not rerun by the macOS session).
+- M13 (flaky tests) has a second case: `testCollectionWithContentInsetsMovesSmoothlyIntoAndOutOfRefreshing` failed on `f20de6e3` (iOS 15, passed on the second attempt) and on `3a05c17d` (iOS unit tests).
+
+What blocks the merge, in order: (1) green CI on the final head, starting with that refresh test (A 25, lock files 3, `pod lib lint` 3, Carthage 2, RTL 2, flaky 2, then #1610 3), (2) Android and mini program badge captures, (3) the owner's approval comment.
