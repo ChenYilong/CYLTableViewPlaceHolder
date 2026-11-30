@@ -1272,7 +1272,7 @@
 | `CYLPlaceholderView.preferredMaxLayoutWidth` (var) | The widest the text lays out, in px, or 0 for no limit (`preferredMaxLayoutWidth`). | `CYLPlaceholderView` `preferredMaxLayoutWidth` |  |
 | `CYLPlaceholderView.reportsContentSize` (var) | false (the default, as on iOS): the view fills the room it is given (a wrap-content size up to its limit) and centers its content. | `CYLPlaceholderView` `reportsContentSize` |  |
 | `CYLPlaceholderView.placeholderBadgeValue` (var) | The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). | `CYLPlaceholderView` `placeholderBadgeValue` |  |
-| `CYLPlaceholderView.badgeCenterOffset` (var) | Moves the badge's center from CYLBadge's place at the icon's top right corner, in dp, x and y (`badgeCenterOffset`). | `CYLPlaceholderView` `badgeCenterOffset` |  |
+| `CYLPlaceholderView.badgeCenterOffset` (var) | Moves the badge's center from CYLBadge's place at the icon's top trailing corner (top left right to left, x mirrored), in dp, x and y (`badgeCenterOffset`). | `CYLPlaceholderView` `badgeCenterOffset` |  |
 | `CYLPlaceholderView.tapHandler` (var) | Called when the placeholder is tapped (`tapHandler`); setting it makes the placeholder a button. | `CYLPlaceholderView` `tapHandler` |  |
 | `CYLPlaceholderView.tapInteractionEnabled` (var) | Whether taps reach [tapHandler] (`tapInteractionEnabled`). | `CYLPlaceholderView` `tapInteractionEnabled` |  |
 | `CYLPlaceholderView.tapHighlightStyle` (var) | How the placeholder answers a finger (`tapHighlightStyle`). | `CYLPlaceholderView` `tapHighlightStyle` |  |
