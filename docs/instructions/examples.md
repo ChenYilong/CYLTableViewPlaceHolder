@@ -18,7 +18,7 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
     in one shared place per example, and make the glass visible in captures (a colorful background behind the list when the page
     background is plain).
   - **Every section header has a title**: a group without a natural title gets a localized one (never an empty header).
-  - **Colourful page, library plate.** The page behind the list is colourful (a gradient or an image, set in one shared place per example). The library draws the plate itself, one Liquid Glass card per section (sectionStyle insetGrouped, the default, with sectionBackgroundStyle = liquidGlass); the example draws no plate.
+  - **Colourful page, library plate.** The page behind the list is colourful (a gradient or an image, set in one shared place per example; on a page behind a CYLTabBarController it is the two-color gradient of "Liquid Glass first, a flat switch, and the page gradient" below). The library draws the plate itself, one Liquid Glass card per section (sectionStyle insetGrouped, the default, with sectionBackgroundStyle = liquidGlass); the example draws no plate.
   - **Headers and icon colours.** Long headers use headerMaxLines 2 (a named constant); icon colours are static colours passed through the item style (menuStyleForItem + setIconColor), template images, never .alwaysOriginal.
   - **The tail fold control is itself a Liquid Glass tag**, icon only (the same tag background style as the other tags).
   - **The board is Liquid Glass too, on a gradient page.** The example's tag list sets, in ONE place (its style builder):
@@ -43,3 +43,31 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
   (the commit is in `classifymenu.commit` and in the copy's `UPSTREAM_COMMIT`, copied by `scripts/sync-harmonyos-classifymenu.sh`; never edit the copy by hand) and keeps `cylanimateditem` at the commit those modules need.
 - After a change like this, ask for (or run) the contact-list long-press reordering check in CollectionViewClassifyMenu:
   reordering is the tag list's built-in `reorder` long-press action and must stay unchanged.
+
+## Liquid Glass first, a flat switch, and the page gradient (owner's rule, 2026-11-30)
+
+- **Tag lists use Liquid Glass first**: tags and section boards use the core's Liquid Glass background style.
+- **CYLTabBarController uses its Liquid Glass style first**: set the style explicitly (`tabBarStyleType = .liquidGlass`,
+  configuration value `"liquidGlass"`, or the platform's equivalent), never rely on the default.
+- **A switch changes between flat and liquid.** An example that has a tag list or a CYLTabBarController offers a switch
+  that a tap flips between flat and Liquid Glass. **Liquid is shown first** (the state of a first launch). One switch
+  changes the tag lists and the tab bar together, and its label is localized. The choice lasts until the app is closed:
+  every launch starts in Liquid Glass. Set
+  the style in one shared place per example. Use each core's own style API; if a core cannot switch, add it to the core
+  first (CYLTabBarController or CollectionViewClassifyMenu); never imitate either style in an example. Flat style must
+  not hide content under the tab bar.
+- **The page behind CYLTabBarController is a two-color gradient**, defined in one shared place per example and used by
+  its tab pages. The two colors are the custom colors of the iTerm2 profile that the iTerm2 running on macOS uses:
+  - **Current values (read 2026-11-30):** `#00033f` (the profile's Background Color) at the start and
+    `#00ffbc` (its Foreground Color) at the end, the two main colors of a terminal profile. The values are the same in light and dark appearance, so choose the content
+    colors (status bar, headers, fold controls) from the gradient, not from the system appearance, and check both
+    appearances on screen.
+  - **Only a macOS session reads them.** A session on Windows (or any machine without that iTerm2) **forwards the task to
+    a macOS session** and uses the values recorded here; it never invents or samples colors itself.
+  - **How to read them (macOS):** take this session's profile name from the running iTerm2 (`it2 session get-var
+    profileName --session <the id in ITERM_SESSION_ID>`; the `ITERM_PROFILE` environment variable can be out of date),
+    then read only that profile's Background Color and Foreground Color keys (`~/Library/Preferences/com.googlecode.iterm2.plist`,
+    `New Bookmarks`; or its file in iTerm2's `DynamicProfiles` folder).
+  - **Reading outside the repository:** this rule is the owner's authorization (tag `file-scope`) for those profile names
+    and color keys only. Do not read, print or commit anything else from those files, and do not put profile names in
+    documents. Read them again when the owner asks for the current colors, then update the values here.
