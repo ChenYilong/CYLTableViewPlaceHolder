@@ -1250,6 +1250,92 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertEqual(explicit.imageView.tintColor, tint)
     }
 
+    // The app's own light and dark icon colors, through every way of setting them.
+    private var appIconColor: UIColor {
+        UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.8, blue: 0, alpha: 1)
+                                                 : UIColor(red: 0.5, green: 0, blue: 0.5, alpha: 1) }
+    }
+
+    // Light, dark, light, dark in a window: `read` must give `expected` for the style each time.
+    private func assertFollowsAppearance(_ view: CYLPlaceholderView, selected: Bool = false, _ message: String,
+                                         expected: UIColor, read: (CYLPlaceholderView) -> UIColor?) throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.overrideUserInterfaceStyle = .light
+        window.isHidden = false
+        view.frame = window.bounds
+        window.addSubview(view)
+        view.isSelected = selected
+        for style in [UIUserInterfaceStyle.light, .dark, .light, .dark] {
+            window.overrideUserInterfaceStyle = style
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            view.layoutIfNeeded()
+            let got = try XCTUnwrap(read(view), message).resolvedColor(with: view.traitCollection)
+            let want = expected.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+            func rgba(_ color: UIColor) -> [CGFloat] {
+                var red: CGFloat = -1, green: CGFloat = -1, blue: CGFloat = -1, alpha: CGFloat = -1
+                XCTAssertTrue(color.getRed(&red, green: &green, blue: &blue, alpha: &alpha), message)
+                return [red, green, blue, alpha]
+            }
+            for (a, b) in zip(rgba(got), rgba(want)) {
+                XCTAssertEqual(a, b, accuracy: 0.01, "\(message), style \(style.rawValue)")
+            }
+        }
+        window.isHidden = true
+    }
+
+    private func plainIconView() -> CYLPlaceholderView {
+        CYLPlaceholderView(image: CYLPlaceholderView.image(for: .error), text: "Empty")
+    }
+
+    func testAnAppsOwnDarkModeIconColorIsFollowed() throws {
+        let tint: (CYLPlaceholderView) -> UIColor? = { $0.imageView.tintColor }
+        let instance = plainIconView()
+        instance.defaultIconColor = appIconColor
+        try assertFollowsAppearance(instance, "instance default", expected: appIconColor, read: tint)
+        CYLPlaceholderView.appearance().defaultIconColor = appIconColor
+        defer { CYLPlaceholderView.appearance().defaultIconColor = nil }
+        try assertFollowsAppearance(plainIconView(), "appearance proxy", expected: appIconColor, read: tint)
+        CYLPlaceholderView.appearance().defaultIconColor = nil
+        let item = try XCTUnwrap(makePlaceholder([CYLPlaceholderItemTitle: "Item",
+                                                  CYLPlaceholderItemImage: CYLPlaceholderView.image(for: .error),
+                                                  CYLPlaceholderItemIconColor: appIconColor]).view)
+        try assertFollowsAppearance(item, "item attribute", expected: appIconColor, read: tint)
+        let selected = plainIconView()
+        selected.defaultSelectedIconColor = appIconColor
+        try assertFollowsAppearance(selected, selected: true, "selected default", expected: appIconColor, read: tint)
+    }
+
+    // The one line icon of the built-in "network unavailable" scenario, with extra item attributes.
+    private func lineIconView(_ extra: [String: Any] = [:]) throws -> CYLPlaceholderView {
+        let component = try XCTUnwrap(CYLPlaceholderScenarioCatalog.components(for: .networkUnavailable)
+            .first { $0.attributes[placeholderLineIconColorKey] != nil })
+        let attributes = component.attributes.merging(extra) { _, new in new }
+        return try CYLPlaceholderView(itemAttributes: attributes, imageBundle: component.imageBundle)
+    }
+
+    func testBuiltInLineIconsFollowTheAppsIconColorAndStayGrayWithoutOne() throws {
+        let paint: (CYLPlaceholderView) -> UIColor? = { $0.effectiveAnimationColors()?["**.Color"] }
+        let gray = UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1)
+        try assertFollowsAppearance(try lineIconView(), "no app color", expected: gray, read: paint)
+        try assertFollowsAppearance(try lineIconView(), selected: true, "selected, no app color", expected: gray, read: paint)
+        let custom = try lineIconView()
+        custom.defaultIconColor = appIconColor
+        try assertFollowsAppearance(custom, "app color", expected: appIconColor, read: paint)
+        custom.defaultIconColor = nil
+        try assertFollowsAppearance(custom, "app color removed", expected: gray, read: paint)
+        try assertFollowsAppearance(try lineIconView([CYLPlaceholderItemIconColor: appIconColor]),
+                                    "item color", expected: appIconColor, read: paint)
+        let selected = try lineIconView()
+        selected.defaultSelectedIconColor = appIconColor
+        try assertFollowsAppearance(selected, selected: true, "selected color", expected: appIconColor, read: paint)
+        // The app's explicit animation colors win over its icon color.
+        let explicit = try lineIconView([CYLPlaceholderItemAnimationColors: ["**.Color": UIColor.green]])
+        explicit.defaultIconColor = appIconColor
+        try assertFollowsAppearance(explicit, "explicit animation colors", expected: .green, read: paint)
+        // Other animations are not touched.
+        XCTAssertNil(plainIconView().effectiveAnimationColors())
+    }
+
     func testAppearanceProxyAndTintFollowTheHierarchy() {
         let proxyColor = UIColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)
         CYLPlaceholderView.appearance(whenContainedInInstancesOf: [AppearanceTestContainer.self]).defaultTitleColor = proxyColor
