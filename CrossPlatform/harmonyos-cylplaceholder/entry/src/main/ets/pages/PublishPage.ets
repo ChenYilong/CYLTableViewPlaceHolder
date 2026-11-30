@@ -6,7 +6,7 @@ import { t } from '../common/L10n';
 import { pop } from '../common/Routes';
 
 import { NavTitle } from '../common/Ui';
-import { UiColor } from '../common/Ui';
+import { CYLExampleBackdrop } from '../common/ExampleStyle';
 
 @Component
 export struct PublishPage {
@@ -34,9 +34,13 @@ export struct PublishPage {
 
   build() {
     NavDestination() {
-      CYLPlaceholderStackView({ model: this.placeholder })
+      // The same page background as the tab pages (common/ExampleStyle.ets).
+      Stack() {
+        CYLExampleBackdrop()
+        CYLPlaceholderStackView({ model: this.placeholder })
+      }
     }
     .title(this.navTitle)
-    .backgroundColor(UiColor.background)
+    .backgroundColor($r('app.color.cyl_gradient_start'))
   }
 }

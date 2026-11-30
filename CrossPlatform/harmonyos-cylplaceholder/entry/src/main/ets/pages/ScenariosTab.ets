@@ -13,6 +13,7 @@ import {
 } from 'cylplaceholder';
 import { LANGUAGES, ExampleLanguage, chosenLanguage, effectiveLanguage, setLanguage, t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
+import { isFlat, setFlat } from '../common/ExampleStyle';
 import { InsetTable, LargeTitle, TableRow, TableSection, UiColor } from '../common/Ui';
 import { CONFIGURATION_FILES } from './ConfigurationPage';
 
@@ -179,6 +180,16 @@ export struct ScenariosTab {
   header() {
     Column() {
       Row() {
+        // The example's one style switch (common/ExampleStyle.ets): on at launch; off shows the tag list and the tab
+        // bar flat.
+        Text(t('CYLScenarioStyleLiquidGlass'))
+          .fontSize(13)
+          .fontColor(UiColor.label)
+          .margin({ left: 8, right: 6 })
+        Toggle({ type: ToggleType.Switch, isOn: !isFlat() })
+          .id('styleSwitch')
+          .accessibilityText(t('CYLScenarioStyleLiquidGlass'))
+          .onChange((on: boolean) => setFlat(!on))
         Blank()
         Text(this.languageTitle())
           .fontSize(17)
@@ -196,6 +207,7 @@ export struct ScenariosTab {
   build() {
     InsetTable({
       sections: this.sections,
+      onGradient: true,
       header: () => {
         this.header()
       },

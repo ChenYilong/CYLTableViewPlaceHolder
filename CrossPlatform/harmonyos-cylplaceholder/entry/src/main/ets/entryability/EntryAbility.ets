@@ -1,5 +1,6 @@
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { CYLPlaceholderAnimationSetDefaultContext } from 'cylplaceholder';
+import { cyl_updateColorMode } from 'cyltabbar';
 import { ExampleRegisterAnimationEngines } from '../engines/ExampleAnimationEngines';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
@@ -13,12 +14,18 @@ export default class EntryAbility extends UIAbility {
     } catch (e) {
       hilog.warn(DOMAIN, 'testTag', 'setColorMode failed');
     }
+    // The tab bar draws its dark colors when it is told the color mode, now and on every change.
+    cyl_updateColorMode(this.context.config.colorMode);
     CYLPlaceholderAnimationSetDefaultContext(this.context);
     // The badge a scenario's page puts on its first icon: `aa start ... --ps cylBadge 120` ("dot" is a dot).
     AppStorage.setOrCreate<string>('cylBadge', (want.parameters?.['cylBadge'] as string | undefined) ?? '');
     // The core plays no Lottie, PAG or Rive by itself: the example registers the engines it depends on.
     ExampleRegisterAnimationEngines(this.context);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+  }
+
+  onConfigurationUpdate(config: Configuration): void {
+    cyl_updateColorMode(config.colorMode);
   }
 
   onDestroy(): void {

@@ -7,6 +7,7 @@
   "license": "MIT",
   "dependencies": {
     "cylplaceholder": "file:../cylplaceholder",
+    "cyltabbar": "file:../cyltabbar",
     "@cyl/classifymenu": "file:../classifymenu",
     "cylanimateditem": "file:../cylanimateditem",
     "cyldeallocblockexecutor": "file:../cyldeallocblockexecutor",

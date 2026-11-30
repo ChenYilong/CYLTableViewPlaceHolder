@@ -1,13 +1,15 @@
-// The app shell of the iOS example (CYLScenarioAppDelegate + CYLScenarioTabBarController): five tabs (Scenarios,
-// Animations, Flows, Feed, Refresh) in a tab bar tinted systemTeal, and the raised teal plus button at index 3
-// (84 x 84, image 66, center Y -24) that presents the Publish page. CYLTabBarController has no HarmonyOS port, so the
-// bar is an ArkUI Tabs with a custom bar (the SF Symbols are replaced by the mini program's SVG icons).
+// The app shell of the iOS example (CYLScenarioAppDelegate + CYLScenarioTabBarController): CYLTabBarController (its
+// HarmonyOS port, module cyltabbar) with five tabs (Scenarios, Animations, Flows, Feed, Refresh) tinted systemTeal and
+// the raised teal plus button at index 3 (image 66, center Y -24) that presents the Publish page. The SF Symbols are
+// replaced by the mini program's SVG icons. The bar starts in Liquid Glass (common/ExampleStyle.ets holds the switch),
+// over the example's gradient with waves.
 // Every pushed page lives on one NavPathStack (common/Routes.ets). Choosing a language rebuilds the whole interface
 // and goes back to the first tab, as the iOS example's cyl_setRootViewControllerProvider does.
 import { CYLPlaceholderSharedHUD } from 'cylplaceholder';
 import { EXAMPLE_GENERATION_KEY, applyStoredLanguage, effectiveLanguage, t } from '../common/L10n';
 import { Route, RouteParam, pathStack, push } from '../common/Routes';
 import { UiColor } from '../common/Ui';
+import { CYLExampleBackdrop, EXAMPLE_FLAT_KEY, tabBarStyleType } from '../common/ExampleStyle';
 import { ScenariosTab } from './ScenariosTab';
 import { AnimationsTab } from './AnimationsTab';
 import { FlowsTab } from './FlowsTab';
@@ -33,8 +35,8 @@ import { RefreshCollectionPage } from './RefreshCollectionPage';
 import { RefreshWebPage } from './RefreshWebPage';
 import { RefreshI18nPage } from './RefreshI18nPage';
 import { RefreshStylesPage } from './RefreshStylesPage';
-import { tabBarText } from '../common/TabBarStrings';
 import { RefreshEasyPage } from './RefreshEasyPage';
+import { CYLPlusButton, CYLTabBarController, CYLTabBarItemAttributes } from 'cyltabbar';
 
 /** One tab: identifier, title key and the icons (rawfile/example/tab, from the mini program). */
 class Tab {
@@ -64,20 +66,34 @@ const TABS: Tab[] = [
     $rawfile('example/tab/refresh_selected.svg')),
 ];
 
-/** The index of the plus button among the bar's items (indexOfPlusButtonInTabBar). */
-const PLUS_INDEX: number = 3;
-const BAR_HEIGHT: number = 49;
-const PLUS_SIZE: number = 84;
-const PLUS_IMAGE_SIZE: number = 66;
-const PLUS_CENTER_Y_OFFSET: number = -24;
+/** The plus button (indexOfPlusButtonInTabBar 3, image 66, center Y -24). */
+function plusButton(): CYLPlusButton {
+  return {
+    image: $rawfile('example/tab/plus.svg'),
+    index: 3,
+    imageSize: 66,
+    centerYOffset: -24,
+    identifier: 'plus',
+    // The part of the circle that rises above the bar takes taps too.
+    touchableAreaScale: 1.7,
+  };
+}
+
+function tabAttributes(): CYLTabBarItemAttributes[] {
+  return TABS.map((tab: Tab): CYLTabBarItemAttributes => {
+    return {
+      title: t(tab.titleKey), image: tab.icon, selectedImage: tab.selectedIcon, identifier: tab.identifier
+    };
+  });
+}
 
 @Entry
 @Component
 struct Index {
   @StorageLink(EXAMPLE_GENERATION_KEY) @Watch('onLanguageChanged') generation: number = 0;
+  @StorageLink(EXAMPLE_FLAT_KEY) flat: boolean = false;
   @State selected: number = 0;
   private stack: NavPathStack = pathStack();
-  private controller: TabsController = new TabsController();
 
   aboutToAppear(): void {
     applyStoredLanguage(this.getUIContext().getHostContext()!);
@@ -153,106 +169,22 @@ struct Index {
   }
 
   @Builder
-  barItem(tab: Tab, index: number) {
-    Column() {
-      Image(index === this.selected ? tab.selectedIcon : tab.icon)
-        .width(26)
-        .height(26)
-        .objectFit(ImageFit.Contain)
-      Text(t(tab.titleKey))
-        .fontSize(10)
-        .fontColor(index === this.selected ? UiColor.teal : UiColor.gray)
-        .margin({ top: 2 })
-        .maxLines(1)
-        // Long translations (Japanese "アニメーション" was cut to "アニメーショ") shrink to fit the tab.
-        .minFontSize(7)
-        .maxFontSize(10)
-    }
-    .layoutWeight(1)
-    .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .accessibilityText(t(tab.titleKey))
-    // The selected tab says so (CYLTabBarController's "Selected", copied with its translations), as VoiceOver reads a
-    // selected UITabBarItem.
-    .accessibilitySelected(index === this.selected)
-    .accessibilityDescription(index === this.selected ? tabBarText('Selected', effectiveLanguage()) : '')
-    .accessibilityRole(AccessibilityRoleType.BUTTON)
-    .id('tab-' + tab.identifier)
-    .onClick(() => {
-      this.selected = index;
-      this.controller.changeIndex(index);
-    })
-  }
-
-  @Builder
   shell() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Column() {
-        Tabs({ index: this.selected, controller: this.controller }) {
-          ForEach(TABS, (tab: Tab) => {
-            TabContent() {
-              this.tabContent(tab.identifier)
-            }
-          }, (tab: Tab) => tab.identifier)
-        }
-        .barHeight(0)
-        .scrollable(false)
-        .animationDuration(0)
-        .layoutWeight(1)
-        .onChange((index: number) => {
-          this.selected = index;
-        })
-
-        // The tab bar: the five items with an empty slot for the plus button at PLUS_INDEX.
-        Column() {
-          Divider().strokeWidth(0.5).color(UiColor.separator)
-          Row() {
-            ForEach(TABS, (tab: Tab, index: number) => {
-              if (index === PLUS_INDEX) {
-                Column().layoutWeight(1).height('100%')
-              }
-              this.barItem(tab, index)
-            }, (tab: Tab) => tab.identifier)
-          }
-          .height(BAR_HEIGHT)
-          .width('100%')
-        }
-        .backgroundColor(UiColor.tabBar)
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-      }
-      .width('100%')
-      .height('100%')
-
-      // The plus button, raised above the bar: its center sits 24 above the bar's center.
-      Row() {
-        Column().layoutWeight(PLUS_INDEX).hitTestBehavior(HitTestMode.Transparent)
-        Column() {
-          Column() {
-            Image($rawfile('example/tab/plus.svg'))
-              .width(PLUS_IMAGE_SIZE)
-              .height(PLUS_IMAGE_SIZE)
-              .objectFit(ImageFit.Contain)
-          }
-          .width(PLUS_SIZE)
-          .height(PLUS_SIZE)
-          .justifyContent(FlexAlign.Center)
-          .id('plusButton')
-          // The plus button reads its action ("Publish"), and says it is the plus button (CYLTabBarController's text).
-          .accessibilityText(t('CYLScenarioActionPublish'))
-          .accessibilityDescription(tabBarText('PlusButton', effectiveLanguage()))
-          .accessibilityRole(AccessibilityRoleType.BUTTON)
-          .onClick(() => push(Route.Publish, new RouteParam()))
-        }
-        .layoutWeight(1)
-        .alignItems(HorizontalAlign.Center)
-        .hitTestBehavior(HitTestMode.Transparent)
-        Column().layoutWeight(TABS.length - PLUS_INDEX).hitTestBehavior(HitTestMode.Transparent)
-      }
-      .width('100%')
-      .height(PLUS_SIZE)
-      .justifyContent(FlexAlign.Center)
-      .hitTestBehavior(HitTestMode.Transparent)
-      .margin({ bottom: BAR_HEIGHT / 2 - PLUS_CENTER_Y_OFFSET - PLUS_SIZE / 2 })
+    Stack() {
+      // The gradient and the waves lie behind the whole controller, so the Liquid Glass bar floats over them too.
+      CYLExampleBackdrop()
+      CYLTabBarController({
+        tabBarStyleType: tabBarStyleType(this.flat),
+        tabBarItemsAttributes: tabAttributes(),
+        plusButton: plusButton(),
+        selectedIndex: $selected,
+        tintColor: UiColor.teal,
+        unselectedColor: UiColor.gray,
+        plusButtonAction: () => push(Route.Publish, new RouteParam()),
+        pageBuilder: (index: number, identifier: string) => {
+          this.tabContent(identifier)
+        },
+      })
     }
     .width('100%')
     .height('100%')
@@ -260,10 +192,10 @@ struct Index {
 
   build() {
     Navigation(this.stack) {
-      // Keyed by the language generation: a new language builds every tab again.
-      ForEach([this.generation], (generation: number) => {
+      // Keyed by the language generation and the style: either builds every tab again.
+      ForEach([this.generation + (this.flat ? '-flat' : '-glass')], (key: string) => {
         this.shell()
-      }, (generation: number) => 'shell-' + generation)
+      }, (key: string) => 'shell-' + key)
     }
     .hideTitleBar(true)
     .hideToolBar(true)

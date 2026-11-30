@@ -54,6 +54,7 @@ VENDORED = [
     ('CrossPlatform/harmonyos-cylplaceholder/cylanimateditem', 'UPSTREAM_COMMIT'),
     ('CrossPlatform/harmonyos-cylplaceholder/cylbadge', 'UPSTREAM_COMMIT'),
     ('CrossPlatform/harmonyos-cylplaceholder/cylutils', 'UPSTREAM_COMMIT'),
+    ('CrossPlatform/harmonyos-cylplaceholder/cyltabbar', 'UPSTREAM_COMMIT'),
 ]
 
 # [EN] Manifests that must declare the license. [CN] 必须声明协议的包清单。

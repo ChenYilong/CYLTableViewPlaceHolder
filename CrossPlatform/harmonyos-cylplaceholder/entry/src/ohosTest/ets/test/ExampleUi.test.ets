@@ -88,7 +88,7 @@ async function back(driver: Driver): Promise<void> {
 }
 
 async function openTab(driver: Driver, tab: string[]): Promise<void> {
-  await (await find(driver, translations(tab[1]), 'tab-' + tab[0])).click();
+  await (await find(driver, translations(tab[1]), 'cyl-tab-' + tab[0])).click();
   await driver.delayMs(1000);
 }
 
@@ -107,7 +107,7 @@ export default function exampleUiTest() {
       await delegator.startAbility(want);
       const driver = Driver.create();
       await driver.delayMs(2500);
-      await find(driver, translations('CYLScenarioTabScenarios'), 'tab-scenarios');
+      await find(driver, translations('CYLScenarioTabScenarios'), 'cyl-tab-scenarios');
       await shot(driver, 'launch');
     });
 
@@ -147,7 +147,7 @@ export default function exampleUiTest() {
       const driver = Driver.create();
       const plusLabels = translations('CYLScenarioActionPublish');
       LANGUAGES.forEach((code: string) => plusLabels.push(tabBarText('PlusButton', code)));
-      await (await find(driver, plusLabels, 'plusButton')).click();
+      await (await find(driver, plusLabels, 'cyl-plus-button')).click();
       await driver.delayMs(1200);
       await shot(driver, 'publish');
       await back(driver);

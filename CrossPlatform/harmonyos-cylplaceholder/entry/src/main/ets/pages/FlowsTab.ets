@@ -9,11 +9,12 @@
 import {
   CYLColor, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagLongPressActions, CYLTagListState,
-  CYLTagBackgroundStyle, CYLTagListView, CYLTagTap, CYLTagTitleMaxLines
+  CYLTagListView, CYLTagTap, CYLTagTitleMaxLines
 } from '@cyl/classifymenu';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { LargeTitle, TableRow, TableSection } from '../common/Ui';
+import { tagBackgroundStyle } from '../common/ExampleStyle';
 
 /** CYLFlow: identifier, title key, API detail (not translated) and the system symbol standing in for the SF Symbol. */
 class Flow {
@@ -46,10 +47,6 @@ export const FLOWS: Flow[] = [
 /** The most lines a title takes in this example (the tag list leaves the number to the app). */
 const TITLE_LINES: number = 3;
 /** A colorful backdrop, so that the Liquid Glass of the tags is visible (glass on a plain page looks like a flat tag). */
-const BACKDROP_ANGLE: number = 160;
-/** The tint of the built-in header and fold views: dark, because the plate is light pastel in light and dark mode. */
-const PLATE_TINT: string = '#FF1C1C1E';
-const BACKDROP_COLORS: Array<[ResourceColor, number]> = [[0xFFB6E3FF, 0], [0xFFFFD6E8, 0.5], [0xFFFFF2B8, 1]];
 /** The rows a section shows before More. */
 const VISIBLE_ROWS: number = 2;
 
@@ -128,14 +125,12 @@ function buildTagList(sections: FlowSection[]): CYLTagListState {
   const style = new CYLMenuStyle();
   // numberOfItemsPerRow stays 0: a tag is as wide as its content and a row holds as many tags as fit.
   style.titleMaxLines = TITLE_LINES;
-  // The whole look of the example's tag list, in this one place: Liquid Glass tags AND a Liquid Glass board (the section card),
-  // on a clear list so that the gradient page behind shows through (the core draws glass where the device supports it and a
-  // flat tag or card elsewhere). The gradient page is a fixed light pastel in both modes, so the built-in header and fold views
-  // get an explicit dark tint: the default tint follows the system mode and would be white on the pastel in dark mode.
-  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
-  style.sectionBackgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+  // Liquid Glass or flat, tags and board, from the example's one switch (common/ExampleStyle.ets); the core draws glass
+  // where the device supports it and a flat tag or card elsewhere. The list is clear so that the gradient behind the tab
+  // bar controller shows through; the built-in views take the system tint, which follows light and dark mode.
+  style.backgroundStyle = tagBackgroundStyle();
+  style.sectionBackgroundStyle = tagBackgroundStyle();
   style.backgroundColor = CYLColor.CLEAR;
-  style.tintColor = PLATE_TINT;
   list.style = style;
   list.longPressAction = CYLTagLongPressActions.callout;
   // A data source set from code is read by reloadMenuData() (a configuration does this itself).
@@ -192,7 +187,6 @@ export struct FlowsTab {
       .width('100%')
     }
     .align(Alignment.Top)
-    .linearGradient({ angle: BACKDROP_ANGLE, colors: BACKDROP_COLORS })
     .width('100%')
     .height('100%')
   }

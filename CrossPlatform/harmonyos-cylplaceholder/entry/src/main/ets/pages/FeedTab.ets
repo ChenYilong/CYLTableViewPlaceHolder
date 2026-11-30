@@ -144,7 +144,7 @@ export struct FeedTab {
               Row() {
                 Text('👤').fontSize(18).width(26).margin({ right: 12 })
                 Column() {
-                  Text(row).fontSize(17)
+                  Text(row).fontSize(17).fontColor(UiColor.label)
                   Text(t('CYLScenarioTextFeedHint')).fontSize(12).fontColor(UiColor.gray).margin({ top: 2 })
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -163,13 +163,12 @@ export struct FeedTab {
         .edgeEffect(EdgeEffect.None)
         .width('100%')
         .height('100%')
-        .backgroundColor(UiColor.background)
+        .backgroundColor(Color.Transparent)
       }
       }
       .layoutWeight(1)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(UiColor.groupedBackground)
   }
 }

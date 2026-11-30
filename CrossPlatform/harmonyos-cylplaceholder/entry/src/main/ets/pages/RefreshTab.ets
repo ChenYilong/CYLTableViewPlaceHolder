@@ -167,7 +167,7 @@ export struct RefreshTab {
                       Divider().strokeWidth(0.5).color(UiColor.separator).margin({ left: 16 })
                     }
                     TableCell(new TableRow(row.vc + row.method, t(row.key), row.vc + ' - ' + row.method),
-                      () => push(routeFor(row), RouteParam.of(routeValue(row), t(row.key))))
+                      () => push(routeFor(row), RouteParam.of(routeValue(row), t(row.key))), UiColor.gradientCell)
                   }, (row: MenuRow, r: number) => s + '-' + r)
                 }
                 .borderRadius(10)
@@ -190,6 +190,5 @@ export struct RefreshTab {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(UiColor.groupedBackground)
   }
 }
