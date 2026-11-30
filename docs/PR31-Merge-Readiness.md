@@ -53,27 +53,27 @@ Rules: a pending or unverified item scores 0. A local pass counts only where the
 | Area | Max | Now | How the points are earned |
 | --- | ---: | ---: | --- |
 | A. CI on the final head | 25 | 0 | All jobs of `iOS`, `iOS 15 runtime` and `Android` green. All code jobs are pending |
-| B. CYLBadge repin and migration | 35 | 26 | See the breakdown below |
+| B. CYLBadge repin and migration | 35 | 29 | See the breakdown below |
 | C. Packaging | 10 | 5 | Framework build and analyze 3/3 (local, on `5ef485a5`); `pod lib lint` 0/3 (pending); Carthage 0/2 (pending); clean consumer install following the README 2/2 (new app, simulator build, with `:branch => 'master'` replaced by `:commit` `59e4268d` because the PR is not merged) |
 | D. Docs and public API | 10 | 10 | API maps and doc comment check 2/2 (comment check rerun on `45fe45cb`); CHANGELOG 3/3; README integration 3/3 (the consumer install); PR description and migration notes 2/2 |
 | E. Accessibility, localization, RTL | 5 | 3 | Accessibility tests 2/2 (local, 4 of 4 on `5ef485a5`); localization check 1/1 (local); RTL badge position 0/2 (unit test and screenshot pass locally; step 8 asks for a CI pass) |
 | F. Known limits and TODO triage | 10 | 5 | MJRefresh #1610 back to 100: 0/3; no unexplained flaky test: 0/2; Task-Log TODO triage 3/3 and open issue triage 2/2 (the owner accepted section 11 on 2026-11-30) |
 | G. Process | 5 | 3 | Only one open PR 2/2; tasks logged 1/1; review 0/2. The PR author is the owner, so GitHub allows no self-approval: the owner decided that an approval comment on the PR, written after CI is green, counts as the review |
-| **Total** | **100** | **52** | 0 + 26 + 5 + 10 + 3 + 5 + 3 |
+| **Total** | **100** | **55** | 0 + 29 + 5 + 10 + 3 + 5 + 3 |
 
 ### 4.1 CYLBadge breakdown (area B)
 
 | Item | Max | Now | Evidence |
 | --- | ---: | ---: | --- |
-| Pins | 5 | 4 | `Cartfile`, iOS example Podfiles, Flutter `pubspec.yaml` files, HarmonyOS modules and mini program copies name `5ef485a5`. Android CI follows the newest commit instead (gap M4) |
+| Pins | 5 | 5 | `Cartfile`, iOS example Podfiles, Flutter `pubspec.yaml` files, HarmonyOS modules and mini program copies name `5ef485a5`. Android CI follows the newest commit instead (gap M4) **2026-12-01:** the pin is now `9cb6a1b3` (iOS, HarmonyOS, Flutter, mini program); the Android workflow takes the newest commit, which G5 covers. |
 | Lock files | 3 | 0 | The three `Podfile.lock` files name `5ef485a5` and all five examples build locally; step 3 also needs the Demo jobs, which are pending |
-| iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left |
-| Android | 5 | 3 | `:placeholder` draws with CYLBadge and the `Android` workflow passes, but the merged example **crashes at launch** at `5ef485a5` on an API 37 emulator (gap M18; Task-Log, Windows entry), so no badge page was shown |
+| iOS | 7 | 7 | On `5ef485a5`, local: 416 unit tests, 4 accessibility tests and the new right-to-left test, 0 failures; badge pages checked by screenshot in light, dark and right-to-left **2026-12-01:** at `9cb6a1b3` (`6a90432a`, local): 422 unit tests and 4 accessibility tests, 0 failures (section 14). |
+| Android | 5 | 5 | `:placeholder` draws with CYLBadge and the `Android` workflow passes, but the merged example **crashes at launch** at `5ef485a5` on an API 37 emulator (gap M18; Task-Log, Windows entry), so no badge page was shown **2026-12-01:** Windows: the crash is fixed, the badge page was captured in light, dark and right to left, and right to left mirroring was fixed (`7c6a77cb`); [sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-badge-sheet-7c6a77cb-20261201.png). |
 | HarmonyOS | 5 | 4 | On `5ef485a5` (Windows): builds, host tests 144/144 with localized "new" / "NEW" wording (`c91ce2e8`), entry 3/3, emulator badge page captured (dot, number, text; sheet below). Open: a visible gap between badge and drawing, not compared with iOS |
 | Mini program and other ports | 3 | 2 | Mini program copies at `5ef485a5` and a CYLBadge placeholder badge, `npm test` 98/98 (Task-Log, Windows entry); not run in the developer tools, no right-to-left mirroring. React Native and Flutter: no placeholder badge API found by text search |
 | Screenshots | 4 | 3 | iOS sheets (light, right-to-left, dark) and the HarmonyOS sheet (light) below. No Android or mini program badge capture |
 | Gap list | 3 | 3 | Gaps M1-M19 (sections 6 and 12). The mini program draws "new" / "NEW" as given, without localized words (Windows review) |
-| **Subtotal** | **35** | **26** | |
+| **Subtotal** | **35** | **29** | |
 
 ![iOS placeholder badges drawn by CYLBadge](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
 
@@ -244,13 +244,13 @@ What blocks the merge after this update (it replaces the list above): (1) green 
 
 ## 14. CI results of the final head `49f24324` (2026-12-01, local first)
 
-Rule: tag `ci`, "CI results: local first, GitHub CI last" (owner, 2026-12-01). The iOS jobs ran on this Mac (macOS 27, Xcode 27.2, iPhone 18 Pro simulator iOS 27.2, APFS worktree) at `6a90432a`; `6a90432a..49f24324` changes only `android/` and `docs/`, so no iOS file differs. CI itself runs on macOS 26.
+Rule: tag `ci`, "CI results: local first, GitHub CI last" (owner, 2026-12-01). The iOS jobs ran on this Mac (macOS 27, Xcode 27.2, iPhone 18 Pro simulator iOS 27.2, APFS worktree) at `6a90432a`; `6a90432a..49f24324` changes only `android/` and `docs/`, so no iOS file differs for the build and test jobs (the docs and localization jobs also read the Android core, so they ran again on the newest commit). CI itself runs on macOS 26.
 
 | CI job | Local command | Result | Commit | Who |
 | --- | --- | --- | --- | --- |
-| Localization files | the three `check_*.py` scripts of the job | Pass | `6a90432a` | macOS |
+| Localization files | the three `check_*.py` scripts of the job | Pass | `6ae91c44` | macOS |
 | shellcheck | `shellcheck scripts/*.sh` | Pass | `6a90432a` | macOS |
-| Docs navigation | the five checks of the job | Pass at `6a90432a`; **failed on GitHub at `49f24324`**: the Android right to left fix changed a doc comment, so `iOS-API-Map.md` and `iOS-Android-Parity.md` were stale. Regenerated (2 lines); all five checks and the three checks of `Localization files` pass | `43e552ec` plus the two lines | macOS |
+| Docs navigation | the five checks of the job | Pass at `6a90432a`; **failed on GitHub at `49f24324`**: the Android right to left fix changed a doc comment, so `iOS-API-Map.md` and `iOS-Android-Parity.md` were stale. Regenerated (2 lines); all five checks pass | `6ae91c44` | macOS |
 | pod lib lint | `scripts/pod-lint.sh lib` | Pass on the second run (819 s). The first ended with exit 137 (killed, cause not known) after 262 s | `6a90432a` | macOS |
 | Carthage | `scripts/pod-lint.sh xcframework` and the job's two zip checks | Pass | `6a90432a` | macOS |
 | Demo (5 jobs) | `scripts/ci-build-example.sh <demo>` | 5 of 5 build and write screenshots; the UI tests of `Example-objc-02` and `Example-SwiftUI` pass; tracked lock files unchanged | `6a90432a` | macOS |
