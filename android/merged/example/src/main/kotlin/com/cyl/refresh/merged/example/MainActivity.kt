@@ -3,6 +3,9 @@ package com.cyl.refresh.merged.example
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
@@ -19,8 +22,10 @@ import com.cyl.tabbar.CYLTabBarPageRegistry
 class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.CYLExampleTheme)
         super.onCreate(savedInstanceState)
         ExamplePages.registerOnce()
+        ScenariosPage.launchBadge = intent.getStringExtra("cylBadge")
         CYLPlusButton.registerPlusButton(ExamplePlusButton.Provider)
         val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, "cyl_tabbar_configuration.json")
         setContentView(controller.view)
@@ -29,6 +34,24 @@ class MainActivity : AppCompatActivity() {
         // light theme, light icons in the dark one.
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !night
+        // A cold start only: a recreated activity (rotation, theme or language change) shows its page at once.
+        if (savedInstanceState == null) cylShowLaunchImage()
+    }
+
+    /**
+     * The launch image over the whole window, scaled to fill it and centered, for a short time. A theme cannot draw it so:
+     * a window background cannot crop-scale a bitmap, and Android 12+ draws only an icon on a color.
+     */
+    private fun cylShowLaunchImage() {
+        val image = ImageView(this)
+        image.setImageResource(R.drawable.cyl_launch_image)
+        image.scaleType = ImageView.ScaleType.CENTER_CROP
+        image.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        // Touches must not reach the page under the image.
+        image.isClickable = true
+        val decor = window.decorView as ViewGroup
+        decor.addView(image, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        image.postDelayed({ decor.removeView(image) }, 1000L)
     }
 }
 

@@ -3116,6 +3116,12 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   - **Launch picture (2026-11-30):** the owner authorized reading `LaunchImage` at CYLTabBarController `6ab81f98`; its 14
     PNGs are byte-identical to `Examples/Example/Assets.xcassets/LaunchImage.launchimage`. Waiting for the owner to
     confirm the picture and how to show it.
+  - **Android at the pin (2026-11-30 14:54-14:57 NZST, Windows):** with the owner's authorization, exports of CYLTabBarController
+    `5ef485a5` (`Example-Android`, `CYLTabBarController.podspec`, `docs`) and CollectionViewClassifyMenu `fd5b804a`
+    (`android/`), passed with `-PcylTabBarDir` / `-PcylClassifyMenuDir`: unit tests `:placeholder` 76, `:merged` 82,
+    `:merged-example` 10, 0 failures, 0 skipped, `:merged-rive:compileDebugKotlin` and `:merged-example:assembleDebug`
+    successful. Tree: `0e6bf2a1` plus the example's `cylBadge` parameter and launch screen. The React Native library tests
+    of `android.yml` were not run here. Emulator screenshots are still TODO.
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 
