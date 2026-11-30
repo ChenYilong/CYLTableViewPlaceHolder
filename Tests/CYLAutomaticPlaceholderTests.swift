@@ -733,14 +733,16 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         placeholder.frame = window.bounds
         window.addSubview(placeholder)
+        window.isHidden = false
         let player = try XCTUnwrap(placeholder.animationPlayer as? TestEnginePlayer)
         func change(_ value: Bool) {
             reduces = value
             NotificationCenter.default.post(name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
         }
+        // [EN] No forced layout: the icon has to be right after the run loop's own passes.
+        // [CN] 不强制布局：经过 run loop 自身的布局后图标就应当正确。
         func assertShows(stillImage: Bool, _ when: String) throws {
-            placeholder.setNeedsLayout()
-            placeholder.layoutIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
             let animationView = try XCTUnwrap(placeholder.animationView)
             XCTAssertEqual(placeholder.imageView.isHidden, !stillImage, "still image, \(when)")
             XCTAssertEqual(animationView.isHidden, stillImage, "animation view, \(when)")
@@ -757,6 +759,10 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         placeholder.removeFromSuperview()
         window.addSubview(placeholder)
         try assertShows(stillImage: true, "back in the window")
+        window.overrideUserInterfaceStyle = .dark
+        try assertShows(stillImage: true, "after switching to dark")
+        window.overrideUserInterfaceStyle = .light
+        try assertShows(stillImage: true, "after switching to light")
         placeholder.isSelected = true
         placeholder.isSelected = false
         try assertShows(stillImage: true, "after a selection change")
