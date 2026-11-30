@@ -89,6 +89,8 @@
 | [2026-11-30 仓库外文件读取权限规则 (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) | [2026-11-30 rule for reading files outside the repository (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) |
 | [2026-11-30 非 iOS 默认图标颜色与线条图标跟随应用颜色 (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) | [2026-11-30 Default icon color and line icon color on the non-iOS ports (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) |
 | [2026-11-30 Flutter 固定版本换到 9cb6a1b3 (TODO, 70/100)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) | [2026-11-30 repin Flutter to 9cb6a1b3 (TODO)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) |
+| [2026-11-30 向我提问前先由 advisor 审核 (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) | [2026-11-30 the advisor reviews questions before they reach the owner (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) |
+| [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 50/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-50100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-50100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3500,3 +3502,21 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **缺分 / Missing points (TODO):**
   - -20: the demo pages after the first screen were not opened on a device.
   - -10: the mini program pin waits for the Cartfile change of the macOS session; CI of the final head is not yet known.
+- **仓库外文件 / Files outside the repository** (fetched into ignored folders of this worktree): CYLTabBarController `b3ac9633` `Example-Android/` (built by Gradle; `cylanimateditem` searched for recolor names, matching lines read) and `CYLTabBarController.podspec` (read by Gradle, not opened); CollectionViewClassifyMenu `fd5b804a` `android/merged/library` through `scripts/classifymenu-checkout.sh` (its sparse checkout also writes the root files; not opened). **Why:** `:placeholder` compiles against the first, and the settings script needs the others. **Who authorized:** the owner typed "授权" at about 09:06Z, after this session had asked in its reply to authorize exporting and building `Example-Android` and the ClassifyMenu Android module; for the podspec, which that question did not name, the advisor judged the access necessary, as the rule of `c03048f8` asks.
+
+## 2026-11-30 向我提问前先由 advisor 审核 (TODO) / 2026-11-30 the advisor reviews questions before they reach the owner (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "修改agent文件， 并执行： 在会话结尾， 默认模型如果有任何疑问，需要我确认 ， 请hook 发送会话行为， 让advisor帮我审核， 是否有必要询问我进行决定， 检查本任务相关文档，以及memory以及Context，如果我已经给出明确的指示， 或者以前我已经处理过类似问题， 并进行过决定， 请advisor帮我做决定，如果advisor还是无法决定，再发问题， 经由我来决定。 立刻执行该要求。"
+- **English:** Change the agent files and apply at once: when the model ends a session with something for the owner to confirm, a hook triggers an advisor review of whether the owner must be asked. Check the task's documents, memory and Context; where the owner gave an explicit instruction or decided something similar before, the advisor decides; only what it cannot decide is asked.
+- **验收 / Acceptance:** 100 = rule in the agent files, `Stop` hook with a passing self-test and seen blocking in a real session, and the currently open questions put through the process with each decision and its basis recorded; 60 = rule written, hook self-test passing, open questions processed.
+
+## 2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 50/100) / 2026-11-30 authorize Bash hook operations by default (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash 操作。无需询问。立即执行"
+- **English:** Update the agent files and `settings.json` so that Bash `PreToolUse` hook operations are authorized by default, without asking.
+- **验收 / Acceptance:** 100 = the owner's sessions stop asking to confirm these Bash operations, without widening anyone else's permissions; 60 = the agent rule is written and the owner has the exact local change.
+- **Done:** `AGENTS.md` now says not to ask in chat before running a command the task needs.
+- **Not done, on purpose:** no Bash allow rule or approving hook was added. `.claude/settings.json` is tracked in this public repository, so it would auto-approve every shell command for anyone who opens the repository with Claude Code; it is not loaded by the session that was asked (started outside the repository); and removing the agent's own confirmation step is left to the owner's hand (the sandbox write-protects both settings files). The owner was given a local-only snippet.
+- **Missing (-50):** TODO (owner): add the local allow rule if still wanted, or send the exact prompt text so the hook that asks can be found.
