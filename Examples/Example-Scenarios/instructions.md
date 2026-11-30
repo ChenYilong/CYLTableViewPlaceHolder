@@ -48,9 +48,9 @@ belong to the core.
   30 pt bulge above the bar is NOT in the safe area: at the end of a list the section card's bottom padding keeps the
   circle off the last row, but their tap frames overlap by 8 pt (CYLTabBarController's owner chose to leave this as it is, 2026-11-30).
 - Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
-  (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at its newest commit
-  (`scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/Example-Scenarios/Podfile` before every build; CI
-  does it) and the latest MJRefresh.
+  (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at the commit in the
+  `Cartfile` (for PR #31 the owner's `9cb6a1b3`, 2026-11-30: do not move it to the newest commit with
+  `resolve-cyltabbarcontroller-commit.sh --write`; the iOS CI does not) and the latest MJRefresh.
 - Language switch (`Sources/CYLScenarioLanguage.swift`): sets `CYLPlaceholderLocalization.language`,
   `CYLRefreshConfig.default.languageCode` and `CYLSetLocalizationLanguage`; the window's
   `cyl_setRootViewControllerProvider` (`CYLScenarioAppDelegate.swift`) rebuilds the whole interface.
