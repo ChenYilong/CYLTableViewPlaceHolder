@@ -16,6 +16,8 @@
 import { drawing, common2D } from '@kit.ArkGraphics2D';
 import { CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemView } from 'cylanimateditem';
 import { CYLBadge, CYLBadgeAnimationType, CYLBadgeView, cylBadgeAccessibilityText } from 'cylbadge';
+import { CYLPlaceholderLocalization } from './CYLPlaceholderLocalization';
+import { CYLPlaceholderBadgeWord, CYLPlaceholderBadgeWords } from './locales/CYLPlaceholderBadgeWords';
 import {
   CYLEdgeInsets,
   CYLOffset,
@@ -299,6 +301,10 @@ export class CYLPlaceholderViewModel {
       // 0 is CYLBadge's capsule.
       this.badge.cornerRadius = Math.max(0, appearance.cornerRadius);
       this.badge.centerOffset = { horizontal: this.badgeCenterOffset.x, vertical: this.badgeCenterOffset.y };
+      // "new" and "NEW" show in the language in use when the badge is shown.
+      const word: CYLPlaceholderBadgeWord = CYLPlaceholderBadgeWords[CYLPlaceholderLocalization.effectiveLanguage];
+      this.badge.newText = word.lowercase;
+      this.badge.newUppercaseText = word.uppercase;
       this.badge.showBadgeValue(style === CYLPlaceholderBadgeStyle.Dot || value === null ? '' : value,
         appearance.animatesChanges && appearance.animationDuration > 0 ? CYLBadgeAnimationType.ScaleOnce :
           CYLBadgeAnimationType.None);
