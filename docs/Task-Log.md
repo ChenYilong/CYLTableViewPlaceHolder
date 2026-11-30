@@ -74,6 +74,7 @@
 | [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
 | [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
 | [2026-11-30 仙人掌占位图深色模式不可见 (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) | [2026-11-30 cactus placeholder invisible in dark mode (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) |
+| [2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3240,3 +3241,16 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: owner's decision on the color. After this task started, the CYLSearch session reported that its user wants `CYLAnimatedItemView`'s default (label color: black in light, white in dark). That needs a `CYLPlaceholderView.swift` change affecting every untinted template icon on iOS; not made.
   - TODO (Windows session): check Android and HarmonyOS on screen; the mini program cannot recolor Lottie files (its `cyl-animated-item` comment), so it still needs its own fix there.
 - **Incident:** running `import-example-animations.js --help` executed the script (it takes no such flag) and regenerated the mini program example assets in the checkout; its output was undone with `git clean` on that folder (31 files it had just created) and `git checkout` of the example. Nothing from the run was committed.
+
+## 2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO) / 2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)
+
+- **Branch:** `feat/android-refresh-port-followup` (PR #31).
+- **Prompt (verbatim):**
+
+```text
+继续完成本pr合并master评分标准中的missing point为合并到master做准备
+检查/private/tmp/claude-501/-Volumes-obsidian-chenyilong-chenyilong/3b7b8700-09cf-49c2-877b-bbd39c528b7a/scratchpad/cactus-list.png 截图中为什么视图与tabbar中间有一段是被截断的，检查tabbar安全区逻辑，要保证视图铺满整个屏幕，如有必要转发给cyltabbarcontrollersession处理后repin。
+```
+
+- **English:** Keep closing the missing points of this PR's merge-into-master score. Check why the screenshot `cactus-list.png` (Scenarios example, Scenarios tab) shows a band cut off between the view and the tab bar; check the tab bar safe area logic; the view must fill the whole screen; if needed, hand it to the CYLTabBarController session and re-pin after it is fixed.
+- **Acceptance:** 100 = root cause shown with measurements, the page's content reaches the bottom of the screen and still scrolls clear of the tab bar (screenshots), re-pinned if the fix is in CYLTabBarController, and the readiness document rescored from evidence with every point that can be closed without the owner closed. 60 = root cause shown and the truncation fixed or handed over with a reproducible report, plus the rescore.
