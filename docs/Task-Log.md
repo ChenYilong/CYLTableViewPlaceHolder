@@ -99,6 +99,7 @@
 | [2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) | [2026-12-01 Mini program AppID rule and DevTools verification (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) |
 | [2026-12-01 鸿蒙角标位置对比与从右到左检查 (TODO, 90/100)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) | [2026-12-01 HarmonyOS badge anchor comparison and right to left check (TODO)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) |
 | [2026-12-01 首个标签覆盖图标换成平台图标，支持浅色与深色 (TODO)](#2026-12-01-首个标签覆盖图标换成平台图标支持浅色与深色-todo--2026-12-01-platform-icon-on-the-first-tab-cover-light-and-dark-todo) | [2026-12-01 Platform icon on the first tab cover, light and dark (TODO)](#2026-12-01-首个标签覆盖图标换成平台图标支持浅色与深色-todo--2026-12-01-platform-icon-on-the-first-tab-cover-light-and-dark-todo) |
+| [2026-12-01 home_select_cover 换成各 app 自己的图标 (TODO)](#2026-12-01-home_select_cover-换成各-app-自己的图标-todo--2026-12-01-replace-every-home_select_cover-with-the-apps-own-icon-todo) | [2026-12-01 Replace every home_select_cover with the app's own icon (TODO)](#2026-12-01-home_select_cover-换成各-app-自己的图标-todo--2026-12-01-replace-every-home_select_cover-with-the-apps-own-icon-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3651,4 +3652,15 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Done here:** the rule, in `docs/instructions/examples.md`, `instructions.md` and `AGENTS.md`. Committed locally, not pushed: a push would start the whole `iOS` workflow of PR #31 again.
 - **Not in scope:** the mini program; adding a tab cover to this repository's examples.
 - **评分 / Score:** 20/100, still TODO (this session did the rule only). Missing: the iOS cover and any core API (Mac session), Android and HarmonyOS (Windows session), screenshots and image licenses, and the push of the rule commit.
+
+## 2026-12-01 home_select_cover 换成各 app 自己的图标 (TODO) / 2026-12-01 Replace every home_select_cover with the app's own icon (TODO)
+
+- **日期 / Date:** 2026-12-01, macOS session, branch `feat/android-refresh-port-followup`.
+- **用户原话 / Prompt (verbatim):** "遍历项目中所有名字叫home_select_cover的资源进行如下操作：同时移除 本资源库中旧有的“淘”字样的icon 名为 home_select_cover 复制本app 的icon创建同名home_select_cover 资源覆盖它。"
+- **English:** Go through every resource named `home_select_cover` in the project: remove the old "淘" icon of that name from this repository, and replace it with a resource of the same name copied from this app's icon.
+- **验收 / Acceptance:** 100 = every `home_select_cover` in every platform's example is the app's own icon (same name, same pixel size per scale, round), no "淘" image is left, and each example is checked on screen. 60 = the iOS copies are done and checked.
+- **发现 / Finding:** this repository tracks no `home_select_cover` file and no reference to it. The only copies are inside `Carthage/Checkouts/CYLTabBarController`, which is ignored (`.gitignore`), is its own clone of CYLTabBarController at the pin `9cb6a1b3`, and would be reset by the next checkout, so nothing was edited there. At the pin there are six locations with 11 images: the two iOS example imagesets, Flutter (1x, 2x, 3x), React Native (2x, 3x), the mini program and HarmonyOS; no Android copy by that name.
+- **转发 / Forwarded:** the verbatim prompt, split by platform, to `Mac-CYLTabBarController 小程序开发` (iOS) and `Windows/CYLTabBarController:` (the others). This repository gets the new images only through a later repin, which PR #31 cannot take now.
+- **规则 / Rule:** the first tab cover rule written earlier the same day now says "the app's own icon" instead of the platform logos; the light and dark and core API parts stay. The owner can correct this reading.
+- **评分 / Score:** 15/100, TODO (found, forwarded, rule updated; no image replaced).
 

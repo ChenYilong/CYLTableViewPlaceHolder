@@ -109,11 +109,13 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
   parameters), then stop and tell the owner; open the project from a long path, not an 8.3 short path, with a
   configuration file that has no byte order mark.
 
-## The cover on the first tab shows the platform's icon (owner's rule, 2026-12-01)
+## The cover on the first tab shows the app's own icon (owner's rule, 2026-12-01)
 
-- **What it replaces:** where an example covers the first CYLTabBarController tab with a round image (the "淘" cover),
-  show the icon of the platform it runs on instead: the Apple logo on iOS, the Android robot on Android, the HarmonyOS
-  logo on HarmonyOS. Keep the size, the position and the round shape of the image it replaces.
+- **What it replaces:** every resource named `home_select_cover` (the round "淘" image that covers the first
+  CYLTabBarController tab) is replaced by a copy of that app's own icon, under the same resource name; the "淘" image is
+  removed. Keep each file's pixel size per scale, and the size, position and round shape on screen. Where a copy is
+  synced from another folder, change the source and run the sync script. A newer prompt of the same day: it replaces the
+  first wording, which asked for the platform's logo (Apple, Android robot, HarmonyOS).
 - **Light and dark:** each icon has at least two images, one for light and one for dark appearance. The right one shows
   on the first frame after launch, and the cover changes by itself when the system appearance changes while the app
   runs, without a restart or a tap. On iOS the owner suggests observing the change with CYLDeallocBlockExecutor; if
@@ -121,9 +123,9 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
 - **Core first:** if CYLTabBarController's API cannot do this, add it to the core, usable from initialization, with
   both forms: (1) a pair of images, light and dark; (2) one image with a tint for each appearance. An example never
   works around the core, and a copied or vendored core module is never edited by hand.
-- **Trademarks:** platform logos belong to their owners and have their own terms of use. Record the source and the
-  license of every image as the license rules ask; do not guess them.
+- **Source and license:** record where every image comes from, as the license rules ask; do not guess.
 - **Check on screen:** each platform, light and dark, with the appearance switched while the app runs.
 - **Who:** the core and its examples are CYLTabBarController work: `Mac…` sessions for iOS, `Win…` sessions for
-  Android and HarmonyOS. No example in this repository covers a tab today (checked 2026-12-01).
+  Android and HarmonyOS. No example in this repository covers a tab, and no `home_select_cover` is tracked here (checked
+  2026-12-01); the copies under the ignored `Carthage/Checkouts` belong to the dependency and are never edited there.
 
