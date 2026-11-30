@@ -82,6 +82,7 @@
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成)](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
 | [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
+| [2026-11-30 背景随白天与暗黑模式切换 (TODO)](#2026-11-30-背景随白天与暗黑模式切换-todo--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-todo--2026-11-30-background-follows-light-and-dark-mode-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3371,3 +3372,11 @@ iTerm2 终端所有窗口。并保持后台活跃。
   3. TODO (acceptance "readable at the highest crest" not met in full): titles and tags stay readable, but in the Feed capture the gray subtitles that sit over the light crest and the light end of the gradient look faint; their contrast was not measured, and the flat style was not captured with the waves.
   4. TODO: not run on iOS 15 to 25; the gray "Submitted" hint is still low-contrast, also when a wave passes behind it.
   5. TODO: the other platforms belong to the Windows session; the flat-style plus button overlap still waits for the owner.
+
+## 2026-11-30 背景随白天与暗黑模式切换 (TODO) / 2026-11-30 background follows light and dark mode (TODO)
+
+- **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "更新example tag 文档，将目前的配色作为暗黑模式的背景色，白天模式使用本项目icon图片中两个占比最大的色块，在example切换白天黑夜模式时自动更换背景颜色。 更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png"
+- **English:** Update the `examples` rule and documents: the current colors become the dark mode background; light mode uses the two largest color areas of this project's icon; the example changes the background by itself when light / dark mode changes. Light and dark backgrounds must stay different, or the components cannot be tested over both. Principle: a light base in light mode, a deep base in dark mode ("浅色低" read as "浅色底"); the wanted effect is that of the picture.
+- **读取仓库外文件 / Read outside the repository:** the owner named that picture, which authorizes reading that one file. It is another project's screenshot and is not copied here.
+- **验收 / Acceptance:** 100 = the rule says which colors each mode uses, where they come from and the light-base / deep-base principle, in `docs/instructions/examples.md`, `instructions.md`, `AGENTS.md` (under 200 lines), the `cyl-examples` skill and the example's instructions; in `Example-Scenarios`, switching the appearance while the app runs changes the background, waves, text, status bar, tags and tab bar on the tag list, Feed and plus pages in Liquid Glass and flat style; the light base is clearly light and the dark base clearly deep; text stays readable in both and the waves are visible in both; screenshots of live switches are in `docs/`. 60 = the two backgrounds follow a live switch in the iOS example.
