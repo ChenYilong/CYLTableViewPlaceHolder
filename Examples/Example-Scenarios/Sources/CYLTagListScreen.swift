@@ -131,33 +131,26 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
         tagList.menuDelegate = self
         tagList.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tagList)
-        let guide = view.safeAreaLayoutGuide
-        bottomConstraint = tagList.bottomAnchor.constraint(equalTo: guide.bottomAnchor)
+        // The list fills the whole screen, under the navigation bar and the tab bar: it scrolls, and the safe area (which
+        // includes the tab bar) becomes its content inset, so the last row still ends above the bar. Shortening the list's
+        // frame instead cut the rows off in a straight line above the tab bar.
         NSLayoutConstraint.activate([
-            tagList.topAnchor.constraint(equalTo: guide.topAnchor),
-            bottomConstraint!,
-            tagList.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
-            tagList.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            tagList.topAnchor.constraint(equalTo: view.topAnchor),
+            tagList.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            tagList.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            tagList.trailingAnchor.constraint(equalTo: view.trailingAnchor),
         ])
+        // The list is not the first subview (the backdrop is), so tell the bars which scroll view to follow: without
+        // this the large title stays expanded on top of the scrolled rows.
+        if let scrollView = Self.scrollView(in: tagList) {
+            setContentScrollView(scrollView, for: .top)
+            setContentScrollView(scrollView, for: .bottom)
+        }
         reloadSections()
     }
 
-    /// The bulge of the raised plus button above the floating tab bar, in points.
-    private static let plusButtonBulge: CGFloat = 40
-    private var bottomConstraint: NSLayoutConstraint?
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        // The floating tab bar and the plus button float over the view and are not in the bottom safe area: end the list
-        // above them, so the last row is never covered.
-        // A screen pushed above a root hides the tab bar, then nothing is covered.
-        let isRoot = navigationController.map { $0.viewControllers.first === self } ?? true
-        var inset: CGFloat = 0
-        if isRoot, let tabBar = tabBarController?.tabBar, !tabBar.isHidden, tabBar.window != nil {
-            let overlap = view.bounds.maxY - view.convert(tabBar.bounds, from: tabBar).minY
-            inset = max(0, overlap + Self.plusButtonBulge - view.safeAreaInsets.bottom)
-        }
-        if bottomConstraint?.constant != -inset { bottomConstraint?.constant = -inset }
+    private static func scrollView(in view: UIView) -> UIScrollView? {
+        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
 
     private var itemStyles: [IndexPath: CYLMenuStyle] = [:]
