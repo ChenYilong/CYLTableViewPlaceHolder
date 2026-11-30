@@ -1,8 +1,13 @@
 <!-- CYLScenarioListViewController: an insetGrouped table; the language button is the right bar button. -->
-<view class="bar">
+<cyl-backdrop />
+<view class="bar bar--left gradient">
+  <label class="style-switch">
+    <text>{{styleTitle}}</text>
+    <switch checked="{{liquidGlass}}" bindchange="onStyleChange" color="#30b0c7" aria-label="{{styleTitle}}" />
+  </label>
   <view class="bar__button" hover-class="bar__button--pressed" bindtap="onLanguageTap" aria-role="button">{{languageTitle}}</view>
 </view>
-<view class="inset list">
+<view class="inset list gradient">
   <block wx:for="{{sections}}" wx:for-item="section" wx:key="title">
     <view class="section__header">{{section.title}}</view>
     <view class="section__body">

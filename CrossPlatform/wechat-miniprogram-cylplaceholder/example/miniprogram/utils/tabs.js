@@ -1,6 +1,7 @@
 // The tab bar of the iOS example (CYLScenarioTabBarController.swift): five tabs, the teal plus button at index 3
 // (after the first three tabs, center Y −24, 84×84), as a CYLTabBarController configuration for cyl-tab-bar.
 const { t } = require('./l10n')
+const style = require('./style')
 
 const TEAL = '#30B0C7'
 
@@ -27,7 +28,7 @@ const ICONS = { scenarios: 'stack', animations: 'sparkles', flows: 'branch', fee
 function tabBarConfiguration() {
   return {
     CYLTabBarControllerContext: 'CYLScenarioExample',
-    CYLTabBarControllerStyleType: 'default',
+    CYLTabBarControllerStyleType: style.tabBarStyle(),
     CYLTabBarControllerTitlePositionAdjustment: '{0, -2}',
     CYLTabBarControllerThemes: {
       default: { CYLTabBarItemSelectedTitleColor: TEAL, CYLTabBarItemSelectedIconColor: TEAL },

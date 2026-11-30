@@ -1,1 +1,10 @@
-{ "navigationBarTitleText": "" }
+{
+  "navigationBarTitleText": "",
+  "navigationBarBackgroundColor": "#00033F",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#00033F",
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "cyl-backdrop": "/widgets/cyl-backdrop/index"
+  }
+}

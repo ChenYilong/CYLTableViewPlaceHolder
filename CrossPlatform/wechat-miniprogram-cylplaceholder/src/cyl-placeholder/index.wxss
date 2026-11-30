@@ -14,12 +14,14 @@
 .cyl-placeholder__animated-icon { display: block; }
 /* Tinted template icons: cyl-animated-item's icon-tint (#8c8c8c, the old 45 % black on white) colors the static image and
    the static image of an animated icon; an animation keeps its own colors. */
-.cyl-placeholder__title { margin-top: 12px; font-size: 16px; line-height: 22px; color: #333333; text-align: center; }
+/* A page on a dark background sets these two custom properties; they reach into the isolated component.
+   深色背景的页面设置这两个自定义属性，它们能穿透隔离的组件样式。 */
+.cyl-placeholder__title { margin-top: 12px; font-size: 16px; line-height: 22px; color: var(--cyl-placeholder-title-color, #333333); text-align: center; }
 .cyl-placeholder__item > .cyl-placeholder__title { margin-top: 0; }
-.cyl-placeholder__hint { font-size: 14px; line-height: 20px; color: #8e8e93; text-align: center; }
+.cyl-placeholder__hint { font-size: 14px; line-height: 20px; color: var(--cyl-placeholder-text-color, #8e8e93); text-align: center; }
 .cyl-placeholder__separator { display: flex; flex-direction: row; align-items: center; width: 200px; }
 .cyl-placeholder__line { flex: 1; height: 1px; background: #d1d1d6; }
-.cyl-placeholder__separator-text { margin: 0 10px; font-size: 13px; color: #8e8e93; }
+.cyl-placeholder__separator-text { margin: 0 10px; font-size: 13px; color: var(--cyl-placeholder-text-color, #8e8e93); }
 .cyl-placeholder__button { min-width: 140px; height: 40px; line-height: 40px; padding: 0 20px; box-sizing: border-box;
   border-radius: 20px; font-size: 15px; text-align: center; }
 .cyl-placeholder__button--Filled { background: #007aff; color: #ffffff; }

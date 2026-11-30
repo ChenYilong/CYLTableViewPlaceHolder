@@ -48,3 +48,16 @@ page { background: #f2f2f7; color: #000; font-family: -apple-system, "PingFang S
   .cell--pressed { background: #3a3a3c; }
   .section__header, .section__footer { color: #8d8d93; }
 }
+
+/* Tab pages on the two-color gradient (widgets/cyl-backdrop, utils/style.js). The gradient is the same in light and
+   dark and starts dark, so the content is light in both. These rules follow the Dark Mode ones to win over them. */
+.gradient { color: #fff; --cyl-placeholder-title-color: #ffffff; --cyl-placeholder-text-color: rgba(255, 255, 255, 0.78); }
+.gradient .section__body, .gradient .plain { background: rgba(255, 255, 255, 0.1); }
+.gradient .cell { background: transparent; }
+.gradient .cell + .cell::before { background: rgba(255, 255, 255, 0.25); }
+.gradient .cell--pressed { background: rgba(255, 255, 255, 0.18); }
+.gradient .cell__title, .gradient .cell__icon, .gradient .bar__button { color: #fff; }
+.gradient .cell__subtitle, .gradient .cell__detail, .gradient .cell__chevron, .gradient .section__header,
+.gradient .section__footer, .gradient.empty { color: rgba(255, 255, 255, 0.78); }
+.style-switch { display: flex; flex-direction: row; align-items: center; font-size: 13px; color: #fff; }
+.style-switch switch { margin-left: 6px; transform: scale(0.8); transform-origin: left center; }

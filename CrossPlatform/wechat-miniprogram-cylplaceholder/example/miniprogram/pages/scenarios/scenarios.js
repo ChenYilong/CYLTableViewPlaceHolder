@@ -2,6 +2,7 @@
 // permissions, business cases), then the configuration files. The language button sits at the top of this page.
 const { t, LANGUAGES, chosenLanguage, effectiveLanguage, setLanguage } = require('../../utils/l10n')
 const { showTab } = require('../../utils/page')
+const style = require('../../utils/style')
 const {
   CYLPlaceholderScenarioCatalog: Catalog,
   CYLPlaceholderScenarioCategory,
@@ -104,7 +105,7 @@ function buildSections(language) {
 }
 
 Page({
-  data: { sections: [], languageTitle: '', menuTitle: '', menu: [], menuShown: false },
+  data: { sections: [], languageTitle: '', menuTitle: '', menu: [], menuShown: false, styleTitle: '', liquidGlass: true },
 
   onLoad() {
     const language = effectiveLanguage()
@@ -117,11 +118,20 @@ Page({
       sections: buildSections(language),
       languageTitle: '🌐 ' + current.flag + ' ' + current.name,
       menuTitle: t('CYLScenarioLanguage'),
+      styleTitle: t('CYLScenarioStyleLiquidGlass'),
+      liquidGlass: !style.isFlat(),
       menu,
     })
   },
 
   onShow() {
+    showTab(this, 'scenarios')
+  },
+
+  onStyleChange(e) {
+    style.setFlat(!e.detail.value)
+    this.setData({ liquidGlass: !style.isFlat() })
+    // The custom tab bar takes its style from the configuration again.
     showTab(this, 'scenarios')
   },
 

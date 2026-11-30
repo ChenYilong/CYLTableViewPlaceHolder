@@ -10,6 +10,7 @@ module.exports = {
   "CYLScenarioFormatComponents": "コンポーネント %ld 個",
   "CYLScenarioLanguage": "言語",
   "CYLScenarioFollowSystem": "システムに従う",
+  "CYLScenarioStyleLiquidGlass": "Liquid Glass",
   "CYLScenarioTitleSwitchStates": "状態の切り替え",
   "CYLScenarioTitleKeepTableHeader": "テーブルヘッダーを残す",
   "CYLScenarioTitleKeepSectionHeaders": "セクションヘッダーを残す",
