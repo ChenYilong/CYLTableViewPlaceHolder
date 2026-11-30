@@ -93,3 +93,18 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
   - **Reading outside the repository:** this rule is the owner's authorization (tag `file-scope`) for those profile names
     and color keys only. Do not read, print or commit anything else from those files, and do not put profile names in
     documents. Read them again when the owner asks for the current colors, then update the values here.
+
+## WeChat mini program AppID and who develops it (owner's rule, 2026-12-01)
+
+- **Where the AppID is (the owner's Windows machine):** the `appid` field of
+  `C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json`.
+- **How to use it:** copy only that field into the git-ignored `project.private.config.json` of the mini program package
+  (`CrossPlatform/wechat-miniprogram-cylplaceholder/`). Keep `touristappid` in the committed `project.config.json`.
+- **Reading outside the repository:** this rule is the owner's authorization (tag `file-scope`) for that one file's
+  `appid` field only. Do not print the value, commit it, or write it into documents, logs or messages; crop DevTools
+  captures to the simulator so that no panel shows it. Read nothing else from that folder.
+- **Who develops it:** mini program development and WeChat DevTools runs belong to a `Win…` session. A `Mac…` session
+  forwards such a task to a `Win…` session, with this rule.
+- **If DevTools still answers `APPID_ERROR`:** follow the error guide of the `wechatide` skill (retry once with the same
+  parameters), then stop and tell the owner; open the project from a long path, not an 8.3 short path, with a
+  configuration file that has no byte order mark.

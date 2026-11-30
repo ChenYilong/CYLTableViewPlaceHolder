@@ -96,6 +96,7 @@
 | [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
 | [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (DONE, 95/100)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) |
 | [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
+| [2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) | [2026-12-01 Mini program AppID rule and DevTools verification (TODO)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3601,3 +3602,17 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **结果 / Result (2026-12-01):** rule written (tag `ci`) and applied. Every job has a result at the final head `49f24324` or at `6a90432a` with identical iOS files: [PR31-Merge-Readiness.md](PR31-Merge-Readiness.md), section 14. Not replaceable here: `iOS 15 runtime` (GitHub: success) and the `Example screenshots` publishing job. Android: Windows ran it locally. TODO (-5): the Android local run used the pinned dependency and another JDK than the workflow; the GitHub run, which uses both, passed.
 - **PR #31 缺失项进度 / PR #31 missing points:** score 52 to 55; see section 14 for what is open.
 
+## 2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO) / 2026-12-01 Mini program AppID rule and DevTools verification (TODO)
+
+- **日期 / Date:** 2026-12-01, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
+- **English:** Write into the agent rules, under the example tag (add one if there is none), where the WeChat mini program AppID is stored locally; macOS forwards the work to a Windows session, which completes the mini program development; use the AppID from that file; all in English.
+- **读取仓库外文件 / Read outside the repository:** one file, the one above, named by the owner. Only the `appid` field was used; its value was not printed. It equals the value already in this package's ignored `project.private.config.json`, the file the earlier `APPID_ERROR` runs used.
+- **验收 / Acceptance:** 100 = the rule is under the `examples` tag, and in WeChat DevTools the placeholder badge (left to right and right to left), the default and line icon colors in light and dark, and reduced motion are checked on screen with captures, with `npm test` passing; 60 = the rule is written and DevTools opens the example with this AppID and shows the badge, or the DevTools error is recorded with what the owner has to do.
+- **进展 / Progress (2026-12-01):**
+  - Rule written under the `examples` tag: summaries in `AGENTS.md` and `instructions.md`, full text in `docs/instructions/examples.md`.
+  - WeChat DevTools: `check_wechatide_status` (skill 0.3.11, versions equal) answers `loginExpired: true`, so no project was opened. Whether this caused the earlier `APPID_ERROR` is not verified. **TODO (owner):** log in to DevTools (scan the QR code).
+  - A second change, held out of PR #31: `cyl-placeholder` template icons take the label color of the system theme. It is a separate local commit (`feat`), not pushed until it has been seen in WeChat DevTools, because a new code commit moves the final head and no CI job runs the mini program tests. The owner can ask for it earlier.
+  - `wechatide login` showed the QR window (task `login_77fdf807-de34-4720-b772-dca6e0cd6fb9`); it was still pending after 5 minutes.
+  - **TODO:** badge left to right and right to left, the icon colors of the held change in light and dark, and reduced motion in DevTools.
+  - Pushing is on hold at the macOS session's request (relayed by the other Windows session; PR head `7408ab5f`). This rule commit changes only `.md` files.
