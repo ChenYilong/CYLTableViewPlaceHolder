@@ -3098,6 +3098,13 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
     stopped by the system for low memory (13:51) and is not restarted without the owner asking. Badge screenshots for
     Android, HarmonyOS and the mini program are still missing. The Android half of the launch parameter is not compiled and
     not committed.
+  - **HarmonyOS badge screenshots (2026-11-30 14:33 NZST, Windows):** on the Mate 70 Pro x86_64 emulator the dot, number
+    (120 shows as `99+`) and text badges draw on the "No content" scenario's icon, light mode. This replaces the missing
+    HarmonyOS screenshot above. Seen but not compared with iOS: a visible gap between the badge and the drawing. Still
+    TODO: dark mode, right-to-left, Android and mini program screenshots. The app was force-stopped, the emulator this
+    session started was stopped, and the build lock released.
+
+    ![harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-badge-sheet-light-03305866](assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-badge-sheet-light-03305866-20261130.png)
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 
