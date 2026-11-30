@@ -36,6 +36,7 @@ import com.cyl.tabbar.cylBadgeBackgroundColor
 import com.cyl.tabbar.cylBadgeCenterOffset
 import com.cyl.tabbar.cylBadgeCornerRadius
 import com.cyl.tabbar.cylBadgeFont
+import com.cyl.tabbar.cylBadgeState
 import com.cyl.tabbar.cylBadgeTextColor
 import com.cyl.tabbar.cylClearBadge
 import com.cyl.tabbar.cylShowBadgeValue
@@ -592,7 +593,7 @@ class CYLPlaceholderView @JvmOverloads constructor(
         )
     }
 
-    /** Moves the badge's center from CYLBadge's place at the icon's top right corner, in dp, x and y (`badgeCenterOffset`). */
+    /** Moves the badge's center from CYLBadge's place at the icon's top trailing corner (top left right to left, x mirrored), in dp, x and y (`badgeCenterOffset`). */
     var badgeCenterOffset: FloatArray = floatArrayOf(0f, 0f)
         set(value) { field = value; iconView.cylBadgeCenterOffset = CYLOffset(value[0], value[1]) }
 
@@ -746,6 +747,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         // [EN] null is CYLBadge's capsule.
         iconView.cylBadgeCornerRadius = appearance.cornerRadius.takeIf { it >= 0 }
         iconView.cylBadgeCenterOffset = CYLOffset(badgeCenterOffset[0], badgeCenterOffset[1])
+        // FIX: right to left the badge stayed on the top right corner; as on iOS it takes the trailing one.
+        // [EN] Off by default in CYLBadge; it mirrors the horizontal offset too. [CN] CYLBadge 默认关闭；横向偏移也随之镜像。
+        iconView.cylBadgeState.mirrorsInRightToLeft = true
         iconView.cylShowBadgeValue(if (style == CYLPlaceholderBadgeStyle.Dot) "" else value.orEmpty(), CYLEnums.CYLBadgeAnimationType.None)
         // [EN] The badge is part of the placeholder's spoken description (accessibilityText): what CYLBadge shows, "" for a
         //      dot, nothing when CYLBadge shows none (a number of 0 or less).
