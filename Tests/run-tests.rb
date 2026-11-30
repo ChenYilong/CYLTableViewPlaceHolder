@@ -133,7 +133,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
       next true if system('pod', 'install', '--silent')
       if attempt < 4
         warn "pod install failed (attempt #{attempt}), retrying"
-        sleep(attempt * 5)
+        sleep(attempt * 15)
       end
       false
     end

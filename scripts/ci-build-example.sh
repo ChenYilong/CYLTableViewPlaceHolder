@@ -49,7 +49,7 @@ for attempt in 1 2 3 4; do
   pod install && break
   [[ $attempt -lt 4 ]] || { echo "error: pod install failed after $attempt attempts" >&2; exit 1; }
   echo "pod install failed (attempt $attempt), retrying" >&2
-  sleep $((attempt * 5))
+  sleep $((attempt * 15))
 done
 WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
 LOG="$ROOT/build/$SCHEME.log"
