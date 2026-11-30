@@ -1,0 +1,14 @@
+{
+  "light": {
+    "gradientNavColor": "#A6FEE7",
+    "gradientNavText": "black",
+    "gradientBackground": "#A6FEE7",
+    "gradientBackgroundText": "dark"
+  },
+  "dark": {
+    "gradientNavColor": "#00033F",
+    "gradientNavText": "white",
+    "gradientBackground": "#00033F",
+    "gradientBackgroundText": "light"
+  }
+}
