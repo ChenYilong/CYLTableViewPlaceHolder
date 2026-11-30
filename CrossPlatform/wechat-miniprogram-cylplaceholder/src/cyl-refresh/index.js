@@ -28,6 +28,7 @@ const {
   CYLRefreshFooterHeight,
   CYLRefreshCupertinoHeaderHeight,
 } = require('./cyl_refresh')
+const { cylResolvePath } = require('../cyl-placeholder/cyl_animated_icon')
 
 const S = CYLRefreshState
 const TICKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -125,6 +126,7 @@ Component({
     texts: {},
     headerIcon: null,
     footerIcon: null,
+    arrowImage: '',
     headerLabelStyle: '',
     timeLabelStyle: '',
     footerLabelStyle: '',
@@ -157,6 +159,8 @@ Component({
   },
   lifetimes: {
     attached() {
+      // The iOS arrow, drawn by cyl-animated-item from its own folder: it needs an absolute path.
+      this.setData({ arrowImage: cylResolvePath('./images/CYLRefreshArrow.png', this.is) })
       this._scrollTop = 0
       this._scrollHeight = 0
       this._viewHeight = 0

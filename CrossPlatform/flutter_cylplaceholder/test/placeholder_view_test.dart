@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
@@ -9,10 +11,25 @@ void main() {
       await tester.pumpWidget(const MaterialApp(
         home: CYLPlaceholderView(style: CYLPlaceholderStyle.wifiOff, title: 'No connection', message: 'Check your network', iconColor: Colors.red),
       ));
-      expect(find.byIcon(Icons.wifi_off), findsOneWidget);
-      expect(tester.widget<Icon>(find.byIcon(Icons.wifi_off)).color, Colors.red);
+      final icon = tester.widget<ImageIcon>(find.byType(ImageIcon));
+      expect(icon.image, const AssetImage('assets/images/wifi_off.png', package: 'flutter_cylplaceholder'));
+      expect(icon.color, Colors.red);
       expect(find.text('No connection'), findsOneWidget);
       expect(find.text('Check your network'), findsOneWidget);
+    });
+
+    test('every style has its iOS icon in the package assets', () {
+      for (final style in CYLPlaceholderStyle.values) {
+        expect(File(style.assetName).existsSync(), isTrue, reason: '${style.name}: ${style.assetName}');
+      }
+    });
+
+    testWidgets('the empty style keeps its colors, as on iOS', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: CYLPlaceholderView(iconColor: Colors.red)));
+      expect(find.byType(ImageIcon), findsNothing);
+      final picture = tester.widget<Image>(find.byType(Image));
+      expect(picture.image, const AssetImage('assets/images/empty.png', package: 'flutter_cylplaceholder'));
+      expect(picture.color, isNull);
     });
 
     testWidgets('tapHandler runs on a tap unless tapInteractionEnabled is false', (tester) async {

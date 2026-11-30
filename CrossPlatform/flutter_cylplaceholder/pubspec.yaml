@@ -27,6 +27,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  # [EN] The iOS core bundle's icons and refresh arrows, copied by scripts/check_resources.py.
+  # [CN] iOS 核心资源包的图标与刷新箭头，由 scripts/check_resources.py 复制。
+  assets:
+    - assets/images/
   plugin:
     platforms:
       # [EN] The Android half (android/) and the iOS half (ios/) host the native CYLPlaceholderView, CYLPlaceholderStackView and

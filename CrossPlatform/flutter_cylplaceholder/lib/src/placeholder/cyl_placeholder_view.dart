@@ -67,8 +67,13 @@ enum CYLPlaceholderStyle {
 
   const CYLPlaceholderStyle(this.icon);
 
-  /// The icon drawn for this style.
+  /// A Material symbol with the same meaning. The view draws [assetName], not this.
   final IconData icon;
+
+  /// The asset of the style's icon in this package: the iOS core bundle's image, copied by
+  /// `scripts/check_resources.py`.
+  String get assetName =>
+      'assets/images/${name.replaceAllMapped(RegExp('[A-Z]'), (match) => '_${match[0]!.toLowerCase()}')}.png';
 }
 
 /// The item keys shared with the iOS and Android placeholder (the values of the `CYLPlaceholderItem...` constants).
@@ -264,7 +269,12 @@ class CYLPlaceholderView extends StatelessWidget {
         ),
       );
     } else {
-      picture = image ?? Icon(style.icon, size: imageSize, color: iconColor ?? theme.colorScheme.outline);
+      // As on iOS, every style's image is a template tinted by the icon color, except `empty`, which keeps its colors.
+      picture = image ??
+          (style == CYLPlaceholderStyle.empty
+              ? Image.asset(style.assetName, package: 'flutter_cylplaceholder', width: imageSize, height: imageSize, fit: BoxFit.contain)
+              : ImageIcon(AssetImage(style.assetName, package: 'flutter_cylplaceholder'),
+                  size: imageSize, color: iconColor ?? theme.colorScheme.outline));
     }
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,

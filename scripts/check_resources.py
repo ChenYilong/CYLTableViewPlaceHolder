@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Keeps every port's core images identical to the iOS core bundle (instructions.md, tag `resources`).
+
+Usage: scripts/check_resources.py          compare; exit 1 on a missing, different or unknown file
+       scripts/check_resources.py --sync   copy the iOS files over every missing or different one, then compare
+
+The iOS core bundle is the only source. Each port keeps byte-identical copies under its own naming; what a port
+deliberately does not carry is listed in this script with the reason (and in docs/instructions/resources.md).
+"""
+import filecmp
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+IOS = ROOT / "CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle"
+ANDROID = ROOT / "android/placeholder/src/main"
+HARMONY = ROOT / "CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder"
+MINI = ROOT / "CrossPlatform/wechat-miniprogram-cylplaceholder/src"
+FLUTTER = ROOT / "CrossPlatform/flutter_cylplaceholder/assets/images"
+ARROWS = ("CYLRefreshArrow@2x.png", "CYLRefreshTrailArrow@2x.png")
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+
+
+def snake(name):
+    """CYLPlaceholderBatteryAlert@2x.png -> battery_alert"""
+    stem = re.sub(r"@\dx$", "", Path(name).stem)[len("CYLPlaceholder"):]
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", stem).lower()
+
+
+def expected_images():
+    """{port file: iOS source} for every image a port core must carry."""
+    expected = {}
+    for source in sorted(IOS.glob("CYLPlaceholder*.png")):
+        name = snake(source.name)
+        if source.name.endswith("@3x.png"):
+            # Only Android has a density folder for a second resolution; the other ports ship one file per icon.
+            expected[ANDROID / "res/drawable-xxhdpi" / f"cyl_placeholder_{name}.png"] = source
+            continue
+        expected[ANDROID / "res/drawable-xhdpi" / f"cyl_placeholder_{name}.png"] = source
+        for folder in (HARMONY / "images", MINI / "cyl-placeholder/images", FLUTTER):
+            expected[folder / f"{name}.png"] = source
+    for arrow in ARROWS:
+        # Android's classic arrow is still a vector drawable (docs/instructions/resources.md, "Known gaps").
+        expected[HARMONY / "refresh" / arrow] = IOS / arrow
+        expected[MINI / "cyl-refresh/images" / arrow.replace("@2x", "")] = IOS / arrow
+        expected[FLUTTER / arrow.replace("@2x", "")] = IOS / arrow
+    # The activity indicator is also an image of the HarmonyOS and mini program icon folders.
+    for folder in (HARMONY / "images", MINI / "cyl-placeholder/images"):
+        expected[folder / "refresh_activity.gif"] = IOS / "Animations/CYLRefreshActivity.gif"
+    return expected
+
+
+def image_folders():
+    """The folders that hold only copies of iOS images."""
+    return [ANDROID / "res/drawable-xhdpi", ANDROID / "res/drawable-xxhdpi", HARMONY / "images",
+            MINI / "cyl-placeholder/images", MINI / "cyl-refresh/images", FLUTTER]
+
+
+# Animation folders: (folder, files that must be there, why the others are not).
+ANIMATIONS = [
+    (ANDROID / "assets/CYLPlaceholderAnimations", lambda name: True, ""),
+    (HARMONY / "animations", lambda name: not name.startswith("CYLRefresh"),
+     "refresh animations: HarmonyOS carries only the ones its refresh components load"),
+    (MINI / "cyl-placeholder/animations",
+     lambda name: name.endswith(".json") and not name.startswith("CYLRefresh"),
+     "no PAG / Rive player and a 2 MB main package; refresh animations are not used by the package"),
+]
+
+
+def relative(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def main(arguments):
+    if [a for a in arguments if a != "--sync"]:
+        print(__doc__)
+        return 2
+    problems, copies = [], dict(expected_images())
+    sources = {p.name: p for p in (IOS / "Animations").iterdir() if not p.name.startswith(("LICENSE", "NOTICE"))}
+    for folder, required, _reason in ANIMATIONS:
+        for name, source in sources.items():
+            # A file a port carries must be identical, whether or not the port has to carry it.
+            if required(name) or (folder / name).exists():
+                copies[folder / name] = source
+        if folder.is_dir():
+            problems += [f"unknown animation: {relative(p)}" for p in sorted(folder.iterdir())
+                         if p.name not in sources and not p.name.startswith(("LICENSE", "NOTICE"))]
+    for name in ("CYLRefreshArrows.gif", "CYLRefreshPullArrow.json"):
+        copies[HARMONY / "refresh" / name] = sources[name]
+    for target, source in sorted(copies.items()):
+        if target.exists() and filecmp.cmp(source, target, shallow=False):
+            continue
+        if "--sync" in arguments:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            print(f"copied {relative(target)}")
+        else:
+            kind = "different" if target.exists() else "missing"
+            problems.append(f"{kind}: {relative(target)} (iOS {source.name})")
+    for folder in image_folders():
+        if folder.is_dir():
+            problems += [f"unknown image: {relative(p)}" for p in sorted(folder.iterdir())
+                         if p.suffix.lower() in IMAGE_SUFFIXES and p not in copies]
+    if problems:
+        print("\n".join(problems))
+        print(f"error: {len(problems)} resource problem(s); run scripts/check_resources.py --sync", file=sys.stderr)
+        return 1
+    print(f"{len(copies)} port resource files are identical to the iOS core bundle.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

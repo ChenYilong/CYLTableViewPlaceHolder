@@ -161,7 +161,7 @@ decisions. Skill: `.agents/skills/cyl-session-roles/SKILL.md`.
 
 - Use the project skills in `.agents/skills/`: `cyl-api-map` for API locations,
   `cyl-xcode-compat` for project settings, `cyl-verify` for verification, and
-  `cyl-docs` for documentation changes, `cyl-package-licenses` for the license in every published package; `ios-accessibility`, `accessibility-audit` and `ios-localization` (copied from
+  `cyl-docs` for documentation changes, `cyl-package-licenses` for the license in every published package, `cyl-resources` for resource files; `ios-accessibility`, `accessibility-audit` and `ios-localization` (copied from
   CYLTabBarController, with their upstream licenses) for accessibility and localization work; `cyl-session-roles`
   before every task, to split platform work between Mac (iOS) and Win (other platforms) sessions.
 

@@ -9,7 +9,7 @@
 .cyl-refresh__header { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; flex-direction: row;
   align-items: center; justify-content: center; pointer-events: none; }
 .cyl-refresh__mark { font-size: 20px; color: #8e8e93; }
-.cyl-refresh__arrow--small { font-size: 18px; }
+.cyl-refresh__arrow.cyl-refresh__arrow--small { width: 12px; height: 32px; }
 /* UIActivityIndicatorView (medium): 12 gray ticks; spinning steps through them. */
 .cyl-refresh__activity { position: relative; width: 20px; height: 20px; }
 .cyl-refresh__activity--spinning { animation: cyl-refresh-spin 1s steps(12) infinite; }
@@ -19,7 +19,9 @@
 .cyl-refresh__labels { display: flex; flex-direction: column; align-items: center; }
 .cyl-refresh__state { font-size: 14px; font-weight: 600; line-height: 18px; color: #666; }
 .cyl-refresh__time { font-size: 13px; line-height: 17px; color: #888; }
-.cyl-refresh__arrow { display: inline-block; font-size: 24px; color: #8e8e93; transition: transform 0.2s; }
+/* The iOS arrow (CYLRefreshArrow@2x.png, 30 x 80 px). */
+.cyl-refresh__arrow { display: flex; align-items: center; justify-content: center; width: 15px; height: 40px; transition: transform 0.2s; }
+.cyl-refresh__arrow-image { flex: none; }
 .cyl-refresh__arrow--up { transform: rotate(180deg); }
 .cyl-refresh__spinner { width: 20px; height: 20px; border: 2px solid #c7c7cc; border-top-color: #636366; border-radius: 50%;
   animation: cyl-refresh-spin 0.8s linear infinite; }

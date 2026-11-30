@@ -69,6 +69,7 @@
 | [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) |
 | [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) |
 | [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) |
+| [2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) | [2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3081,3 +3082,20 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   - **Android:** upstream `Example-Android/{cylbadge,cylutils}` do not change between `e7bb672e` and `5ef485a5`. `android.yml` is unchanged by the owner's decision.
   - **Authorization for the example (2026-11-30):** the owner answered "授权" to: may `sync-example` read, at `5ef485a5`, the folders it copies (`lottie-miniprogram`, `svga-miniprogram`, `pag-miniprogram`, `rive-miniprogram` and the mini program `src/`) with their `LICENSE` and `NOTICE` files. Only `miniprogram_dist` (or `src/`), `LICENSE` and `NOTICE` were extracted with `git archive` into a temporary folder given as `CYL_TABBAR_DIR` (99 files), deleted after the run.
   - **Example (local commit `14407197`):** `pages/scenario-detail?badge=` shows the badge (`dot` is a dot); `.gitignore` covers the two new copied components. `npm test` 98 of 98 with the `Cartfile` set to `5ef485a5` for the run only. The DevTools screenshot is not taken yet (build lock held by another session, about 3.4 GB of memory free).
+
+## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+新建或更新 资源文件 tag
+ 全平台资源图保持一致 复制iOS端icon到croasplatform平台，放进core核心代码资源包文件中，修复资源图不一致的问题。"
+- **English:** Find the instruction files and skills, classify the rule below, write it in English (into `docs/instructions/` when an AGENTS / CLAUDE file would pass 200 lines; add files when none fits), and carry it out once in this task: create or update a "resource files" tag: every platform keeps the same images; copy the iOS icons to the cross-platform ports, into the core packages' resource files, and fix the differences.
+- **验收 / Acceptance:** 100 = the rule and a skill are written, a repository check passes with every difference from the iOS core bundle either fixed or listed as an explained exception, every port that draws its own arrow or placeholder icon draws the copied iOS image, with passing tests, pushed; 60 = the rule and skill are written, the copies are in the core packages and the check passes.
+- **进展 / Progress (score 85/100):** Classified as a new tag `resources` (nearest: `l10n-a11y`, `code`). `AGENTS.md` is at
+  199 lines, so only two lines were edited in place; the tag has no heading or table row there. Written: `instructions.md`
+  section, `docs/instructions/resources.md`, skill `cyl-resources`, `scripts/check_resources.py` (also a step in
+  `ios.yml`). Carried out: placeholder icons were already identical on Android, HarmonyOS and the mini program; added
+  Android `status_fail` `@3x`, the 55 Flutter assets (the view and the refresh arrow draw them; `empty` keeps its
+  colors), the mini program arrows (replacing text glyphs), and the license notices. Local: mini program 99/99,
+  `flutter test` 209 expected, analyze without errors or warnings, the example bundle contains the package images.
+  **Missing for 100:** the Android arrow and the other TODOs of `docs/instructions/resources.md`, screenshots, CI.

@@ -90,7 +90,12 @@ mixin CYLRefreshClassicStyle on CYLRefreshComponent {
       icon = CupertinoActivityIndicator(radius: iconSize / 2.5);
     } else {
       final armed = phase == CYLRefreshPhase.releaseToRefresh;
-      final arrow = pullIconBuilder?.call(context, this) ?? Icon(isHeader ? Icons.arrow_downward : Icons.arrow_upward, size: iconSize, color: color);
+      // The iOS arrow (CYLRefreshArrow), pointing down for a header and up for a footer.
+      final arrow = pullIconBuilder?.call(context, this) ??
+          RotatedBox(
+              quarterTurns: isHeader ? 0 : 2,
+              child: ImageIcon(const AssetImage('assets/images/CYLRefreshArrow.png', package: 'flutter_cylplaceholder'),
+                  size: iconSize, color: color));
       icon = AnimatedRotation(turns: armed ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: arrow);
     }
     return SizedBox(width: iconSize, height: iconSize, child: Center(child: icon));
