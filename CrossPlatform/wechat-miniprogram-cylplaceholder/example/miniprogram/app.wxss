@@ -49,15 +49,26 @@ page { background: #f2f2f7; color: #000; font-family: -apple-system, "PingFang S
   .section__header, .section__footer { color: #8d8d93; }
 }
 
-/* Tab pages on the two-color gradient (widgets/cyl-backdrop, utils/style.js). The gradient is the same in light and
-   dark and starts dark, so the content is light in both. These rules follow the Dark Mode ones to win over them. */
-.gradient { color: #fff; --cyl-placeholder-title-color: #ffffff; --cyl-placeholder-text-color: rgba(255, 255, 255, 0.78); }
-.gradient .section__body, .gradient .plain { background: rgba(255, 255, 255, 0.1); }
+/* Tab pages on the two-color gradient (widgets/cyl-backdrop, utils/style.js): dark content over the pale light-mode
+   gradient, light content over the deep dark-mode one. These rules follow the Dark Mode ones to win over them. */
+.gradient { color: #000; --cyl-placeholder-title-color: #000000; --cyl-placeholder-text-color: rgba(0, 0, 0, 0.72); }
+.gradient .section__body, .gradient .plain { background: rgba(255, 255, 255, 0.45); }
 .gradient .cell { background: transparent; }
-.gradient .cell + .cell::before { background: rgba(255, 255, 255, 0.25); }
-.gradient .cell--pressed { background: rgba(255, 255, 255, 0.18); }
-.gradient .cell__title, .gradient .cell__icon, .gradient .bar__button { color: #fff; }
+.gradient .cell + .cell::before { background: rgba(0, 0, 0, 0.18); }
+.gradient .cell--pressed { background: rgba(0, 0, 0, 0.1); }
+.gradient .cell__title, .gradient .cell__icon, .gradient .bar__button { color: #000; }
 .gradient .cell__subtitle, .gradient .cell__detail, .gradient .cell__chevron, .gradient .section__header,
-.gradient .section__footer, .gradient.empty { color: rgba(255, 255, 255, 0.78); }
-.style-switch { display: flex; flex-direction: row; align-items: center; font-size: 13px; color: #fff; }
+.gradient .section__footer, .gradient.empty { color: rgba(0, 0, 0, 0.72); }
+.style-switch { display: flex; flex-direction: row; align-items: center; font-size: 13px; color: #000; }
 .style-switch switch { margin-left: 6px; transform: scale(0.8); transform-origin: left center; }
+
+@media (prefers-color-scheme: dark) {
+  .gradient { color: #fff; --cyl-placeholder-title-color: #ffffff; --cyl-placeholder-text-color: rgba(255, 255, 255, 0.72); }
+  .gradient .section__body, .gradient .plain { background: rgba(255, 255, 255, 0.1); }
+  .gradient .cell { background: transparent; }
+  .gradient .cell + .cell::before { background: rgba(255, 255, 255, 0.25); }
+  .gradient .cell--pressed { background: rgba(255, 255, 255, 0.18); }
+  .gradient .cell__title, .gradient .cell__icon, .gradient .bar__button, .style-switch { color: #fff; }
+  .gradient .cell__subtitle, .gradient .cell__detail, .gradient .cell__chevron, .gradient .section__header,
+  .gradient .section__footer, .gradient.empty { color: rgba(255, 255, 255, 0.72); }
+}

@@ -1,6 +1,7 @@
-/* utils/style.js GRADIENT_START and GRADIENT_END. */
+/* utils/style.js PALETTES: pale in light mode, deep in dark mode. */
 .backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  background: linear-gradient(to bottom right, #00033F, #00FFBC); }
+  background: linear-gradient(to bottom right, #A6FEE7, #B8B8CA); }
+@media (prefers-color-scheme: dark) { .backdrop { background: linear-gradient(to bottom right, #00033F, #005769); } }
 .wave { position: absolute; bottom: 0; background-repeat: repeat-x;
   animation-name: cyl-wave; animation-timing-function: linear; animation-iteration-count: infinite; }
 .wave--paused { animation-play-state: paused; }
