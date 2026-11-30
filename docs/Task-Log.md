@@ -80,9 +80,9 @@
 | [2026-11-30 Android 角标裁剪与深色示例页 (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) | [2026-11-30 clipped Android badges and the dark example page (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) |
 | [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
-| [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成)](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done-ci-待完成--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
+| [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE)](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
 | [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
-| [2026-11-30 背景随白天与暗黑模式切换 (TODO)](#2026-11-30-背景随白天与暗黑模式切换-todo--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-todo--2026-11-30-background-follows-light-and-dark-mode-todo) |
+| [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3333,12 +3333,13 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **验收 / Acceptance:** 100 = the rule is in `docs/instructions/examples.md`, summarized in `instructions.md` and `AGENTS.md` (kept under 200 lines) and added to the `cyl-examples` skill; in `Example-Scenarios` the tag lists and the tab bar are Liquid Glass at first launch, a switch changes both to flat and back (every launch starts on liquid), the tab pages show the two-color gradient from one shared place, text stays readable in light and dark, flat mode does not hide rows under the tab bar, new texts are localized, screenshots of liquid and flat in light and dark are in `docs/`, and Windows has the rule and the two values. 60 = the rule written and the iOS switch and gradient working and checked on screen.
 - **颜色更正 / Color correction (same day, before any code):** the second color is the profile's Foreground Color `#00ffbc` (also read, same authorization), not the Badge Color: background and foreground are a terminal profile's two main colors. The choice of flat is not kept across launches, because the prompt asks for liquid to be shown first.
 
-## 2026-11-30 repin b3ac9633 的 iOS 复测 (DONE, CI 待完成) / 2026-11-30 iOS check of the repin to b3ac9633
+## 2026-11-30 repin b3ac9633 的 iOS 复测 (DONE) / 2026-11-30 iOS check of the repin to b3ac9633
 
 - **用户原话 / Prompt (verbatim):** "Windows 已完成 repin 并推送：PR #31 head 9f3e8b0d，固定到 CYLTabBarController b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f（上游 PR #825，不合并，分支需保留）。相对 5ef485a5 只改 2 个 Android Kotlin 文件和 1 篇文档。无需用户再确认，请在 9f3e8b0d 上跑 iOS 检查。"
 - **Environment:** macOS, Xcode 27.2, iPhone 18 Pro simulator (iOS 27.2), clean worktree at `9f3e8b0d` plus documentation-only commit.
 - **Result:** unit tests 421 / 421, accessibility tests 4 / 4, and the builds of the root demo, Example-objc-01, Example-objc-02, Example-SwiftUI and Example-Scenarios all exit 0. `pod install` left every `Podfile.lock` unchanged, so the hand-edited locks match. The installed CYLTabBarController, CYLAnimatedItem, CYLBadge and CYLUtils files in Example-Scenarios are identical to those at `5ef485a5`.
 - **CI on `9f3e8b0d` when written:** Android and the iOS 15 runtime passed; the iOS workflow had 9 jobs passed, none failed, the rest queued.
+- **CI on `9f3e8b0d`, finished (checked later the same day):** runs 46354161803 (iOS), 46354161877 (iOS 15 runtime) and 46354161789 (Android) all concluded `success`.
 
 ### 示例样式任务结果 / Result of the examples style task
 
@@ -3373,7 +3374,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   4. TODO: not run on iOS 15 to 25; the gray "Submitted" hint is still low-contrast, also when a wave passes behind it.
   5. TODO: the other platforms belong to the Windows session; the flat-style plus button overlap still waits for the owner.
 
-## 2026-11-30 背景随白天与暗黑模式切换 (TODO) / 2026-11-30 background follows light and dark mode (TODO)
+## 2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100) / 2026-11-30 background follows light and dark mode (TODO)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新example tag 文档，将目前的配色作为暗黑模式的背景色，白天模式使用本项目icon图片中两个占比最大的色块，在example切换白天黑夜模式时自动更换背景颜色。 更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png"
@@ -3381,3 +3382,12 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **读取仓库外文件 / Read outside the repository:** the owner named that picture, which authorizes reading that one file. It is another project's screenshot and is not copied here.
 - **验收 / Acceptance:** 100 = the rule says which colors each mode uses, where they come from and the light-base / deep-base principle, in `docs/instructions/examples.md`, `instructions.md`, `AGENTS.md` (under 200 lines), the `cyl-examples` skill and the example's instructions; in `Example-Scenarios`, switching the appearance while the app runs changes the background, waves, text, status bar, tags and tab bar on the tag list, Feed and plus pages in Liquid Glass and flat style; the light base is clearly light and the dark base clearly deep; text stays readable in both and the waves are visible in both; screenshots of live switches are in `docs/`. 60 = the two backgrounds follow a live switch in the iOS example.
 - **追加指令 / Follow-up (verbatim, while the task was running; it replaces the icon colors for light mode):** "更换你白天模式背景色以下面截图的颜色为准：更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png" English: use the screenshot's colors as the light mode background. Extra acceptance: pixels sampled from the example at the screenshot's positions match the screenshot's light colors.
+- **结果 / Result (code `caf57a36`):** every launch still starts in Liquid Glass. The gradient and waves now follow the appearance while the app runs. Light: `#A6FEE7` to `#B8B8CA`, measured from the owner's screenshot (follow-up instruction). Dark: `#00033F` to `#005769`. The forced dark look is gone; status bar, navigation bar, switch label, tag icons and tab bar follow the appearance.
+- **Changed besides the colors:** the dark gradient now ends a third of the way from `#00033F` to `#00FFBC` instead of at `#00FFBC`, which left the lower half bright (not a deep base). Both source colors stay the dark mode sources. The owner can reverse this. The icon colors (`#FD9242`, `#F3E5D2`) were tried first and replaced on the follow-up instruction.
+- **Checked on iOS 27.2 (iPhone 18 Pro simulator, Debug):** appearance switched with `simctl ui appearance` while running, on the Scenarios tag list (Liquid Glass and flat), plus page (both), Feed (Liquid Glass live; flat light and dark), a scrolled navigation bar, and a tab that was hidden during the switch; Refresh, Animations and Flows seen in both. Waves move in both modes (about 190,000 and 200,000 pixels changed in the wave area between frames about 2 s apart).
+- **Compared with the screenshot:** four points sampled at the same relative positions per mode differ by at most 1 level per channel in light and 2 in dark. The points are in the upper half, free of waves and controls.
+- **缺分 / Missing points (TODO):**
+  - -5: gray secondary text is faint on both gradients: computed 2.6:1 in light on the darkest end and 3.5:1 in dark for the system secondary label (Feed subtitles, Refresh section headers, the library's "Submitted" hint is similar by eye).
+  - -2: Reduce Motion was not tested again after this change (the wave restart code is unchanged).
+  - -3: iOS 15 to 25 not run.
+- ![appearance sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-sim-appearance-sheet-caf57a36-20261130.png)

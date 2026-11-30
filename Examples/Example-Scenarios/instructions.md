@@ -32,8 +32,11 @@ belong to the core.
   the page gradient"): the "Liquid Glass" switch at the top of the Scenarios tab is on at every launch; off rebuilds the
   root with flat tags, flat section cards and CYLTabBarController's flat style (`tabbar.json` says `liquidGlass`, the code
   replaces it with `flatDesign`, which needs the `CYLTabBarController/CYLFlatDesignTabBar` subspec). The tag list,
-  Feed, Refresh and plus pages have the two-color gradient `#00033F` to `#00FFBC` and light content in both appearances
-  (`applyPageLook(to:)`). `CYLScenarioBackdropView` draws the gradient and two waves over its lower part
+  Feed, Refresh and plus pages have a two-color gradient that follows the appearance while the app runs: light mode
+  `#A6FEE7` to `#B8B8CA` with dark content, dark mode `#00033F` to `#005769` with light content (`palette(for:)`,
+  `statusBarStyle(for:)`; the rule says where the colors come from). Nothing forces an appearance; the backdrop applies its
+  layer colors again in `traitCollectionDidChange`, and the tag list pages restyle their tags (static icon colors).
+  `CYLScenarioBackdropView` draws the gradient and two waves over its lower part
   (Core Animation, one wavelength per loop, 9 s and 7 s in opposite directions; added only while in a window and again on
   return from the background; hidden with Reduce Motion). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
   breaks the rule's "hides no content"):** at the end of the Scenarios list the plus circle covers the bottom ~12 pt of

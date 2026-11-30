@@ -57,20 +57,34 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
   first (CYLTabBarController or CollectionViewClassifyMenu); never imitate either style in an example. Flat style must
   not hide content under the tab bar.
 - **The page behind CYLTabBarController is a two-color gradient**, defined in one shared place per example and used by
-  its tab pages. The two colors are the custom colors of the iTerm2 profile that the iTerm2 running on macOS uses:
-  - **Current values (read 2026-11-30):** `#00033f` (the profile's Background Color) at the start and
-    `#00ffbc` (its Foreground Color) at the end, the two main colors of a terminal profile. The values are the same in light and dark appearance, so choose the content
-    colors (status bar, headers, fold controls) from the gradient, not from the system appearance, and check both
-    appearances on screen.
+  its tab pages, with one pair of colors for light mode and one for dark mode.
+  - **Principle: light mode has a pale base, dark mode a deep base (owner's rule, 2026-11-30).** The two backgrounds must
+    differ clearly. Otherwise the components cannot be tested over both: how they look on top of a light and of a dark
+    background is the point of the page.
+  - **Switch by itself:** when the system switches between light and dark while the app runs, the background changes at
+    once, without a restart or a tap, and so do the waves, status bar, navigation bar, text, icons and tab bar. Never
+    force one appearance on these pages. Colors that do not follow the appearance by themselves (layer colors, static
+    icon colors, cached styles) are applied again when it changes.
+  - **Light mode:** `#a6fee7` (mint) at the top left to `#b8b8ca` (gray lavender) at the bottom right, both measured on
+    2026-11-30 from the light screens of the owner's reference screenshot (its lowest visible point reads `#b6becc`; the
+    end color is extrapolated to the corner). The owner chose the screenshot over the app icon's colors, which were asked
+    for first. The values are recorded here; the screenshot is not part of this repository.
+  - **Dark mode:** from `#00033f` to `#005769`. The sources are the custom colors of the iTerm2 profile that the iTerm2
+    running on macOS uses (read 2026-11-30): `#00033f` (Background Color) and `#00ffbc` (Foreground Color). The gradient
+    starts at the first and ends **a third of the way** to the second: ending at the full foreground color leaves the
+    lower half of the page bright, which breaks the deep-base principle.
+  - **Check on screen:** switch the appearance while the app runs, on a tag list page, a plain list and the plus page, in
+    Liquid Glass and in flat style, including a tab that was hidden during the switch.
   - **The background moves, as waves (owner's rule, 2026-11-30):** visible wave shapes travel across the gradient and
-    loop without a seam. Use only the two gradient colors, partly transparent, keep the crests in the lower part so the
-    title and the status bar stay on the dark end, and move slowly (several seconds for one wavelength). Draw them in the
+    loop without a seam. Use the colors of the current appearance, partly transparent (light: its two gradient colors;
+    dark: the two source colors, faint enough to keep the base deep), keep the crests in the lower part so the title and
+    the status bar stay on the plain gradient, and move slowly (several seconds for one wavelength). Draw them in the
     same shared place as the gradient. Let the platform's animation system run them (iOS: Core Animation, one wavelength
     per loop; no frame timer or display link), only while the page is on screen, and **start them again when the app
     returns from the background**. **With Reduce Motion (or the platform's equivalent) show the still gradient without
     waves**, also when the setting changes while the app runs. Check on screen: two frames at different times differ,
     the waves still move after a return from the background, and nothing moves with Reduce Motion.
-  - **Only a macOS session reads them.** A session on Windows (or any machine without that iTerm2) **forwards the task to
+  - **Only a macOS session reads the dark mode source colors.** A session on Windows (or any machine without that iTerm2) **forwards the task to
     a macOS session** and uses the values recorded here; it never invents or samples colors itself.
   - **How to read them (macOS):** take this session's profile name from the running iTerm2 (`it2 session get-var
     profileName --session <the id in ITERM_SESSION_ID>`; the `ITERM_PROFILE` environment variable can be out of date),
