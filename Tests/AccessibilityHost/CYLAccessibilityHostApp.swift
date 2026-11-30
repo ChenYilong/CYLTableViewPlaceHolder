@@ -15,6 +15,7 @@ import CYLBadge
 private final class CYLAccessibilityHostViewController: UIViewController {
     private var element: CYLPlaceholderView!
     private var grouped: CYLPlaceholderView!
+    private var toggleCount = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -57,7 +58,7 @@ private final class CYLAccessibilityHostViewController: UIViewController {
         toggleConfiguration.title = "Toggle selection"
         let toggle = UIButton(configuration: toggleConfiguration, primaryAction: nil)
         toggle.accessibilityIdentifier = "toggle"
-        toggle.addTarget(self, action: #selector(toggleSelection), for: .touchUpInside)
+        toggle.addTarget(self, action: #selector(toggleSelection(_:)), for: .touchUpInside)
 
         // A button configuration wraps its title at large text sizes instead of clipping it.
         var clearConfiguration = UIButton.Configuration.plain()
@@ -90,8 +91,12 @@ private final class CYLAccessibilityHostViewController: UIViewController {
         }
     }
 
-    @objc private func toggleSelection() {
+    // The button's value counts the taps that reached it, so a UI test can tell a lost tap from a late tree.
+    // 按钮的值记录到达它的点击次数，UI 测试据此区分点击丢失与无障碍树更新滞后。
+    @objc private func toggleSelection(_ sender: UIButton) {
         element.isSelected = !element.isSelected
+        toggleCount += 1
+        sender.accessibilityValue = String(toggleCount)
     }
 
     @objc private func clearBadges() {
