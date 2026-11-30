@@ -1278,8 +1278,6 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     private func placeholderSetUp() {
-        // [EN] The icon follows `tintColor` until a color is set (see `setIconColor`). [CN] 设置颜色之前图标跟随 `tintColor`（见 `setIconColor`）。
-        setIconColor(nil)
         // [EN] See CYLPlaceholderItemImageView: relayout and the static image follow values set on the subviews.
         // [CN] 见 CYLPlaceholderItemImageView：子视图上设置的值会触发重新布局并同步静态图片。
         if object_getClass(imageView) == UIImageView.self { object_setClass(imageView, CYLPlaceholderItemImageView.self) }
@@ -1626,9 +1624,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
 
     open override func tintColorDidChange() {
         super.tintColorDidChange()
-        // [EN] The engine keeps the tint it was given (`applyIconTintColor`); give it the new one. [CN] 引擎保留收到的 tint（`applyIconTintColor`），把新的交给它。
-        if ownedIconColor == nil { applyIconTintColor(tintColor) }
-        // Like the FlatDesign button: an icon without an explicit or appearance color follows the tint color.
+        // The appearance layers are applied again; an icon without an explicit or appearance color stays the engine's.
         applyAppearance()
     }
 
@@ -2379,16 +2375,15 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Sets the icon color this view owns (nil: the icon follows `tintColor`). Since CYLTabBarController 3c6a4d2 the engine
-     *      paints the icon with its own built-in color (`UIColor.label` when normal) on every state or trait change, so the color
-     *      goes to the engine as the subclass level (`applyIconTintColor(_:)`), which the engine keeps applying.
-     * [CN] 设置本视图拥有的图标颜色（nil：图标跟随 `tintColor`）。自 CYLTabBarController 3c6a4d2 起，引擎在每次状态或 trait 变化时用自己的
-     *      内置颜色（普通状态为 `UIColor.label`）为图标着色，所以颜色以子类层（`applyIconTintColor(_:)`）交给引擎，由引擎持续应用。
+     * [EN] Sets the icon color this view owns. The engine paints the icon again on every state or trait change, so the color
+     *      goes to it as the subclass level (`applyIconTintColor(_:)`). nil forgets it: the engine's built-in color applies,
+     *      `UIColor.label` (black in light, white in dark appearance) when normal and the `tintColor` when selected.
+     * [CN] 设置本视图拥有的图标颜色。引擎在每次状态或 trait 变化时重新着色，所以颜色以子类层（`applyIconTintColor(_:)`）交给引擎。
+     *      nil 表示忘记该颜色：使用引擎内置颜色，普通状态为 `UIColor.label`（浅色下黑、深色下白），选中状态为 `tintColor`。
      */
     private func setIconColor(_ color: UIColor?) {
         ownedIconColor = color
-        applyIconTintColor(color ?? tintColor)
-        if color == nil { imageView.tintColor = nil }
+        applyIconTintColor(color)
     }
 
     /**

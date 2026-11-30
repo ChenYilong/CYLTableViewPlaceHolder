@@ -8,6 +8,12 @@
   it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
   ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，
   自动着色因此生效，深色模式下可见（此前只能看到阴影）。iOS 上浅色模式同样使用 tint 颜色；各平台使用同一文件（仅在 iOS 上看过实际画面）。
+  Changed by the next entry. / 此处的颜色已由下一条修改。
+- **iOS behaviour change:** a placeholder icon with no explicit or appearance color is now the label color (black in
+  light, white in dark appearance), not the app's `tintColor`; a selected icon is still the tint color. This covers
+  single-color animations and template images. Set `defaultIconColor` to keep a color of your own. /
+  **iOS 行为变更：**没有显式颜色或 appearance 颜色的占位图标现在使用 label 颜色（浅色下黑、深色下白），不再使用应用的
+  `tintColor`；选中状态仍为 tint 颜色。单色动画与模板图片都受影响。需要自定义颜色请设置 `defaultIconColor`。
 - iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
   once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
   刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。

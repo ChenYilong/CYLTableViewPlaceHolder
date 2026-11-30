@@ -1175,8 +1175,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         let image = CYLPlaceholderView.image(for: .empty)
         let placeholder = CYLPlaceholderView(image: image, text: "Empty")
         XCTAssertEqual(placeholder.textLabel.textColor, UIColor.gray)
-        // The engine resolves the icon color against the view's traits (CYLTabBarController 3c6a4d2).
-        XCTAssertEqual(placeholder.imageView.tintColor, placeholder.tintColor.resolvedColor(with: placeholder.traitCollection))
+        // The engine resolves the icon color against the view's traits; its built-in color is the label color.
+        XCTAssertEqual(placeholder.imageView.tintColor, UIColor.label.resolvedColor(with: placeholder.traitCollection))
         placeholder.defaultTitleColor = .red
         placeholder.defaultIconColor = .green
         placeholder.defaultTitleFont = UIFont.systemFont(ofSize: 21)
@@ -1184,7 +1184,7 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertEqual(placeholder.imageView.tintColor, UIColor.green)
         XCTAssertEqual(placeholder.textLabel.font.pointSize, 21, accuracy: 0.01)
         placeholder.defaultIconColor = nil
-        XCTAssertEqual(placeholder.imageView.tintColor, placeholder.tintColor)
+        XCTAssertEqual(placeholder.imageView.tintColor, UIColor.label.resolvedColor(with: placeholder.traitCollection))
         // Selected defaults sit above the normal values and below explicit selected values.
         placeholder.defaultSelectedTitleColor = .blue
         placeholder.isSelected = true
@@ -1211,6 +1211,25 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         XCTAssertEqual(configured.textLabel.textColor, UIColor.cyan)
     }
 
+    func testIconWithoutAColorIsBlackInLightAndWhiteInDark() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.overrideUserInterfaceStyle = .light
+        window.isHidden = false
+        let placeholder = CYLPlaceholderView(image: CYLPlaceholderView.image(for: .error), text: "Empty")
+        placeholder.frame = window.bounds
+        window.addSubview(placeholder)
+        for (style, expected) in [(UIUserInterfaceStyle.light, CGFloat(0)), (.dark, 1), (.light, 0)] {
+            window.overrideUserInterfaceStyle = style
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            placeholder.layoutIfNeeded()
+            var white: CGFloat = -1
+            let color = try XCTUnwrap(placeholder.imageView.tintColor).resolvedColor(with: placeholder.traitCollection)
+            XCTAssertTrue(color.getWhite(&white, alpha: nil), "\(style.rawValue): \(color)")
+            XCTAssertEqual(white, expected, accuracy: 0.01, "style \(style.rawValue)")
+        }
+        window.isHidden = true
+    }
+
     func testAppearanceProxyAndTintFollowTheHierarchy() {
         let proxyColor = UIColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)
         CYLPlaceholderView.appearance(whenContainedInInstancesOf: [AppearanceTestContainer.self]).defaultTitleColor = proxyColor
@@ -1223,8 +1242,13 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         container.addSubview(placeholder)
         placeholder.layoutIfNeeded()
         XCTAssertEqual(placeholder.textLabel.textColor, proxyColor)
+        // The icon without a color of its own is the label color, whatever the tint; the selected one is the tint.
         window.tintColor = .orange
+        XCTAssertEqual(placeholder.imageView.tintColor, UIColor.label.resolvedColor(with: placeholder.traitCollection))
+        placeholder.isSelected = true
         XCTAssertEqual(placeholder.imageView.tintColor, UIColor.orange)
+        placeholder.isSelected = false
+        XCTAssertEqual(placeholder.imageView.tintColor, UIColor.label.resolvedColor(with: placeholder.traitCollection))
         let titleFrame = placeholder.textLabel.frame
         placeholder.defaultTitlePositionAdjustment = UIOffset(horizontal: 3, vertical: -4)
         placeholder.layoutIfNeeded()
