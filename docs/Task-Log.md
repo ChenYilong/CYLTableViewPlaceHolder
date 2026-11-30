@@ -3242,6 +3242,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: owner's decision on the color. After this task started, the CYLSearch session reported that its user wants `CYLAnimatedItemView`'s default (label color: black in light, white in dark). That needs a `CYLPlaceholderView.swift` change affecting every untinted template icon on iOS; not made.
   - TODO (Windows session): check Android and HarmonyOS on screen; the mini program cannot recolor Lottie files (its `cyl-animated-item` comment), so it still needs its own fix there.
 - **Incident:** running `import-example-animations.js --help` executed the script (it takes no such flag) and regenerated the mini program example assets in the checkout; its output was undone with `git clean` on that folder (31 files it had just created) and `git checkout` of the example. Nothing from the run was committed.
+- **Update (2026-11-30):** the owner decided on the color: black in light, white in dark. Made in `3c196dd9` (see the last entry of this log, "black or white default placeholder icon"), which closes the first missing point above.
 
 ## 2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO) / 2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)
 
@@ -3273,3 +3274,4 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: the repin to the fix-only commit (Windows session), then the iOS checks and CI on it.
   - TODO (Windows session): Android, HarmonyOS and mini program default icon color: match, or list why not.
   - TODO: accessibility, animation and example runs of `3c196dd9` come from CI; not run locally.
+- **After the review (2026-11-30):** a new test keeps an icon color equal to the tint through select and deselect (the placeholder test class passed, 39/39); the doc comment and the comparison document no longer say the icon follows the tint. The animation tests were not run locally: their default fixtures are in a CYLTabBarController checkout outside this repository, which the file-scope rule does not allow reading; CI runs them.
