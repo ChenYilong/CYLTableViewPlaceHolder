@@ -50,3 +50,6 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, a flat switch, 
    iTerm2 profile). Check text, status bar and headers on it in light and dark.
 4. To read the colors again: only on macOS, and only the profile names and the Background / Foreground Color keys (see
    the full rule for the commands and the limits). On Windows, forward the task to a macOS session.
+5. The gradient moves as slow waves in the two colors, low on the page, drawn in the same shared place by the
+   platform's animation system (no frame timer), restarted after a return from the background, and replaced by the still
+   gradient with Reduce Motion (also when it changes while running). See the full rule for the on-screen checks.

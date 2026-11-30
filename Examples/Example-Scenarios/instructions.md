@@ -33,7 +33,9 @@ belong to the core.
   root with flat tags, flat section cards and CYLTabBarController's flat style (`tabbar.json` says `liquidGlass`, the code
   replaces it with `flatDesign`, which needs the `CYLTabBarController/CYLFlatDesignTabBar` subspec). The tag list,
   Feed, Refresh and plus pages have the two-color gradient `#00033F` to `#00FFBC` and light content in both appearances
-  (`applyPageLook(to:)`). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
+  (`applyPageLook(to:)`). `CYLScenarioBackdropView` draws the gradient and two waves over its lower part
+  (Core Animation, one wavelength per loop, 9 s and 7 s in opposite directions; added only while in a window and again on
+  return from the background; hidden with Reduce Motion). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
   breaks the rule's "hides no content"):** at the end of the Scenarios list the plus circle covers the bottom ~12 pt of
   the last row, about 22 pt wide on each of its last tag and the fold control (measured 2026-11-30). The owner's "leave
   it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this.

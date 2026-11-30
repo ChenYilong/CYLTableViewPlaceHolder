@@ -62,6 +62,14 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
     `#00ffbc` (its Foreground Color) at the end, the two main colors of a terminal profile. The values are the same in light and dark appearance, so choose the content
     colors (status bar, headers, fold controls) from the gradient, not from the system appearance, and check both
     appearances on screen.
+  - **The background moves, as waves (owner's rule, 2026-11-30):** visible wave shapes travel across the gradient and
+    loop without a seam. Use only the two gradient colors, partly transparent, keep the crests in the lower part so the
+    title and the status bar stay on the dark end, and move slowly (several seconds for one wavelength). Draw them in the
+    same shared place as the gradient. Let the platform's animation system run them (iOS: Core Animation, one wavelength
+    per loop; no frame timer or display link), only while the page is on screen, and **start them again when the app
+    returns from the background**. **With Reduce Motion (or the platform's equivalent) show the still gradient without
+    waves**, also when the setting changes while the app runs. Check on screen: two frames at different times differ,
+    the waves still move after a return from the background, and nothing moves with Reduce Motion.
   - **Only a macOS session reads them.** A session on Windows (or any machine without that iTerm2) **forwards the task to
     a macOS session** and uses the values recorded here; it never invents or samples colors itself.
   - **How to read them (macOS):** take this session's profile name from the running iTerm2 (`it2 session get-var
