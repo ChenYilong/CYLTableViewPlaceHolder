@@ -107,7 +107,7 @@
 | **角标动画** | 角标值变化时的缩放 + 淡入淡出动画（时长可配置） | 角标行为：40→85 |
 | **无障碍策略** | 占位图有内容 / 属性时是无障碍元素；只有占位图**不是**元素时角标才单独播报；是元素时合并播报 | 无障碍：75→85 |
 | **动态字体支持** | `UIContentSizeCategoryDidChangeNotification` 观察者触发布局；标签上设置 `adjustsFontForContentSizeCategory` | 条目布局：85→95 |
-| **TintColor 处理** | 未设置显式颜色时，`tintColorDidChange` 更新图标颜色；trait 变化时解析外观代理默认值 | 普通外观：85→95 |
+| **TintColor 处理** | 未设置显式颜色时，`tintColorDidChange` 更新图标颜色（2026-11-30 起：无颜色的图标为 label 颜色，仅选中时跟随 tint）；trait 变化时解析外观代理默认值 | 普通外观：85→95 |
 | **选中指示器外观代理** | `defaultSelectionIndicatorImage`、`defaultSelectionIndicatorTintColor` | 选中 / 指示器：80→95 |
 | **PAG 深色颜色** | 新增对 `CYLPlaceholderItemPAGDarkColors` 键的支持 | 深色颜色：55→75 |
 | **动画选项校验** | 按后端校验（Lottie：loopMode、animationSpeed、contentMode；PAG：loopMode、contentMode；Rive：artboard、stateMachine、active、trigger、input、triggerInput、animation、legacy、duration、color、numberInput、values；GIF：contentMode） | 动画配置：75→90 |
@@ -121,7 +121,7 @@
 | **Badge Animation** | Scale + fade animation on badge value change (configurable duration) | Badge Behavior: 40→85 |
 | **Accessibility Strategy** | Placeholder is accessibility element when it has content/attributes; badge announces separately only when placeholder is NOT an element; combined announcement when it IS | Accessibility: 75→85 |
 | **Dynamic Type Support** | `UIContentSizeCategoryDidChangeNotification` observer triggers layout; `adjustsFontForContentSizeCategory` on labels | Item Layout: 85→95 |
-| **TintColor Handling** | `tintColorDidChange` updates icon color when no explicit color set; appearance proxy defaults resolved on trait change | Normal Appearance: 85→95 |
+| **TintColor Handling** | `tintColorDidChange` updates icon color when no explicit color set (since 2026-11-30 such an icon is the label color; only the selected one follows the tint); appearance proxy defaults resolved on trait change | Normal Appearance: 85→95 |
 | **Selection Indicator Appearance Proxy** | `defaultSelectionIndicatorImage`, `defaultSelectionIndicatorTintColor` | Selection/Indicator: 80→95 |
 | **PAG Dark Colors** | Added `CYLPlaceholderItemPAGDarkColors` key support | Dark Colors: 55→75 |
 | **Animation Options Validation** | Per-backend validation (Lottie: loopMode, animationSpeed, contentMode; PAG: loopMode, contentMode; Rive: artboard, stateMachine, active, trigger, input, triggerInput, animation, legacy, duration, color, numberInput, values; GIF: contentMode) | Animation Config: 75→90 |

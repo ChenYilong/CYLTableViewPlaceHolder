@@ -631,7 +631,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
      * Appearance layers, as in CYLFlatDesignTabBarButton: explicit item attributes win, then these
      * values (directly or through the UIAppearance proxy, applied live), then the built-in values.
      * A value set directly on `textLabel` or `imageView` is never overwritten. Without an icon color
-     * the icon follows `tintColor`. Default title color for the normal state.
+     * the icon is the label color, and the `tintColor` when selected. Default title color for the normal state.
      */
     @objc open dynamic var defaultTitleColor: UIColor? {
         didSet { applyAppearance() }

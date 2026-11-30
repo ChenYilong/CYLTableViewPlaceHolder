@@ -1230,6 +1230,26 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         window.isHidden = true
     }
 
+    func testExplicitIconColorEqualToTheTintSurvivesSelection() throws {
+        let tint = UIColor(red: 0.2, green: 0.6, blue: 0.4, alpha: 1)
+        let placeholder = try XCTUnwrap(makePlaceholder([CYLPlaceholderItemTitle: "Item"]).view)
+        placeholder.tintColor = tint
+        placeholder.defaultSelectedIconColor = .red
+        placeholder.defaultIconColor = tint
+        for round in 1...2 {
+            placeholder.isSelected = true
+            XCTAssertEqual(placeholder.imageView.tintColor, UIColor.red, "round \(round)")
+            placeholder.isSelected = false
+            XCTAssertEqual(placeholder.imageView.tintColor, tint, "round \(round)")
+        }
+        // A color set on the view itself, not by an appearance default, also survives.
+        let explicit = try XCTUnwrap(makePlaceholder([CYLPlaceholderItemTitle: "Item", CYLPlaceholderItemIconColor: tint]).view)
+        explicit.tintColor = tint
+        explicit.isSelected = true
+        explicit.isSelected = false
+        XCTAssertEqual(explicit.imageView.tintColor, tint)
+    }
+
     func testAppearanceProxyAndTintFollowTheHierarchy() {
         let proxyColor = UIColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 1)
         CYLPlaceholderView.appearance(whenContainedInInstancesOf: [AppearanceTestContainer.self]).defaultTitleColor = proxyColor
