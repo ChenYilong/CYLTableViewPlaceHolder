@@ -112,10 +112,10 @@ class TagMenuMappingTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val list = tagListOf(tagMenu(context, sections()))
         val itemStyle = list.menuDataSource!!.menuStyleForItemAtIndexPath(CYLIndexPath(0, 0))!!
-        assertEquals(ICON_COLOR, itemStyle.iconColorForState(CYLControlState.NORMAL))
+        assertEquals(ExampleStyle.labelColor(context), itemStyle.iconColorForState(CYLControlState.NORMAL))
         // A copy: the list style itself keeps no icon colour, and the copy keeps the list's settings.
         assertTrue(itemStyle !== list.style)
-        assertTrue(list.style!!.iconColorForState(CYLControlState.NORMAL) != ICON_COLOR)
+        assertTrue(list.style!!.iconColorForState(CYLControlState.NORMAL) != ExampleStyle.labelColor(context))
         assertEquals(CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass, itemStyle.backgroundStyle)
         assertEquals(TITLE_MAX_LINES, itemStyle.titleMaxLines)
     }

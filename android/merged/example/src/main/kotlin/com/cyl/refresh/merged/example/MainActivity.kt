@@ -2,6 +2,7 @@ package com.cyl.refresh.merged.example
 
 import android.content.Context
 import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +22,13 @@ import com.cyl.tabbar.CYLTabBarPageRegistry
  */
 class MainActivity : AppCompatActivity() {
 
+    private var tabs: CYLTabBarController? = null
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        tabs?.let { outState.putInt(SELECTED_TAB, it.selectedIndex) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.CYLExampleTheme)
         super.onCreate(savedInstanceState)
@@ -28,10 +36,18 @@ class MainActivity : AppCompatActivity() {
         ScenariosPage.launchBadge = intent.getStringExtra("cylBadge")
         CYLPlusButton.registerPlusButton(ExamplePlusButton.Provider)
         val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, "cyl_tabbar_configuration.json")
+        // The configuration file says Liquid Glass; the example's switch may have made it flat.
+        controller.tabBarStyleType = ExampleStyle.tabBarStyle
         setContentView(controller.view)
-        // Android 15 draws the app edge to edge: the status bar area shows the light window background, while the
-        // DarkActionBar theme asks for light status bar icons (white on white, nearly invisible). Dark icons in the
-        // light theme, light icons in the dark one.
+        // A recreation (the system theme or the language changed) stays on the tab that was shown.
+        savedInstanceState?.let { controller.selectedIndex = it.getInt(SELECTED_TAB, 0) }
+        tabs = controller
+        // The title bar takes the gradient's top color; its title follows the theme.
+        val palette = ExampleStyle.palette(resources.configuration)
+        supportActionBar?.setBackgroundDrawable(ColorDrawable(palette.start))
+        supportActionBar?.elevation = 0f
+        // Android 15 draws the app edge to edge: the status bar area shows the window background. Dark status bar
+        // icons in the light theme, light icons in the dark one.
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !night
         // A cold start only: a recreated activity (rotation, theme or language change) shows its page at once.
@@ -54,6 +70,9 @@ class MainActivity : AppCompatActivity() {
         image.postDelayed({ decor.removeView(image) }, 1000L)
     }
 }
+
+/** The saved state's key of the selected tab. */
+private const val SELECTED_TAB = "cylSelectedTab"
 
 /**
  * The example's pages, registered by the page IDs of its configuration file, and the icons of its "system:…" names.

@@ -292,4 +292,5 @@
     <string name="o2_hint_last_page">Прокручивает к последней странице.</string>
     <string name="o2_format_page">Страница %1$d</string>
     <string name="merged_status_missing_resource">Нет файла</string>
+    <string name="merged_style_liquid_glass">Жидкое стекло</string>
 </resources>

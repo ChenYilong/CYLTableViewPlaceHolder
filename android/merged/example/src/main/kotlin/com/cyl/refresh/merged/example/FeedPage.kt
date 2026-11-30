@@ -1,6 +1,5 @@
 package com.cyl.refresh.merged.example
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -49,7 +48,7 @@ class FeedPage : Fragment() {
                 setPadding((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (8 * density).toInt())
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 addView(TextView(context).apply { textSize = 17f; tag = "title" })
-                addView(TextView(context).apply { textSize = 13f; setTextColor(Color.GRAY); tag = "hint" })
+                addView(TextView(context).apply { textSize = 13f; setTextColor(ExampleStyle.secondaryLabelColor(context)); tag = "hint" })
             }
             return object : RecyclerView.ViewHolder(cell) {}
         }
@@ -116,6 +115,9 @@ class FeedPage : Fragment() {
             }
         }
         layout.post { loadFirstPage() }
-        return layout
+        return FrameLayout(context).apply {
+            addView(BackdropView(context), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(layout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
     }
 }

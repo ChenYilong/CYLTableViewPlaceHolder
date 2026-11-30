@@ -41,7 +41,7 @@ class AnimationsPage : StackPage() {
 
     override fun root(): View {
         val context = requireContext()
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; background = plateDrawable(context) }
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start) }
         column.addView(LinearLayout(context).apply {
             gravity = Gravity.END
             addView(Button(context).apply {
@@ -53,7 +53,7 @@ class AnimationsPage : StackPage() {
         val sections = sections(context)
         if (sections.isEmpty()) {
             column.addView(header(context, context.t(R.string.merged_text_no_animations)))
-            return ScrollView(context).apply { setBackgroundColor(Color.WHITE); addView(column) }
+            return ScrollView(context).apply { setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start); addView(column) }
         }
         // One tag per file; the long press shows its size.
         column.addView(tagMenu(context, sections.map { section ->
