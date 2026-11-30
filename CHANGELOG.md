@@ -28,6 +28,12 @@
   timing. / 鸿蒙：占位页角标只由 CYLBadge 绘制（新增 `cylbadge`、`cylutils` 模块，拷贝模块升级到 CYLTabBarController
   `e7bb672e`）。公开名称不变。大于 99 的数字显示 "99+"，0 不显示角标，角标中心位于 CYLBadge 在图标右上角的位置，
   `contentInsets` 不再生效，`cornerRadius` 为 0 时是胶囊形，弹出动画为 CYLBadge 的 `ScaleOnce`。
+- All ports now ship the iOS core bundle's images: Flutter draws the iOS placeholder icons and refresh arrow instead of
+  Material icons; the mini program draws the iOS refresh arrows instead of text glyphs. / 各端现在使用 iOS 核心 bundle 的图片：
+  Flutter 用 iOS 占位图标和刷新箭头替换 Material 图标；小程序用 iOS 刷新箭头替换文字符号。
+- Mini program: `cyl-placeholder` gains `badgeValue` / `badgeAttributes`; CYLBadge's `cyl-badge` draws the badge on the
+  first icon (not run in the developer tools yet; no right-to-left mirroring). / 小程序：`cyl-placeholder` 新增 `badgeValue` /
+  `badgeAttributes`，由 CYLBadge 的 `cyl-badge` 在第一个图标上绘制角标（尚未在开发者工具中运行；不支持从右到左镜像）。
 - `CYLPlaceholderView` draws its badge only through CYLBadge (new `CYLBadge` pod dependency). `badgeLabel` is now
   CYLBadge's badge view: optional, read-only, deprecated, and not necessarily a `UILabel`. VoiceOver reads CYLBadge's
   wording ("3 new messages", "New content") instead of the digits alone. A text color set directly on the badge view is
