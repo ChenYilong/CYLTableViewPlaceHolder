@@ -31,6 +31,7 @@ import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.placeholder.CYLPlaceholderScenarioCategory
 import com.cyl.placeholder.CYLPlaceholderScenarioCatalog
 import com.cyl.placeholder.CYLPlaceholderStackView
+import com.cyl.placeholder.CYLPlaceholderView
 import com.cyl.placeholder.CYLPlaceholderStyle
 import com.cyl.placeholder.cyl_placeholderViewBlock
 import com.cyl.placeholder.cyl_reloadData
@@ -140,6 +141,14 @@ abstract class StackPage : Fragment() {
  * configuration files, and a language button. A row opens the scenario's page; the system back button returns.
  */
 open class ScenariosPage : StackPage() {
+
+    companion object {
+        /**
+         * The badge a scenario's page puts on its first icon, from the launch extra `cylBadge` ("dot" is a dot, else the
+         * value, for example `adb shell am start -n <activity> --es cylBadge 120`); null, the default, shows none.
+         */
+        var launchBadge: String? = null
+    }
 
     override fun root(): View = list()
 
@@ -275,6 +284,9 @@ open class ScenariosPage : StackPage() {
                 CYLPlaceholderAction.Done to { _: String -> pop() },
             ))
             stack.componentViews.forEach { it.isClickable = it.isClickable && interactionEnabled; it.isEnabled = interactionEnabled || !it.isClickable }
+            launchBadge?.let { badge ->
+                stack.componentViews.filterIsInstance<CYLPlaceholderView>().firstOrNull()?.placeholderBadgeValue = if (badge == "dot") "" else badge
+            }
             stack.setBackgroundColor(Color.WHITE)
             return stack
         }
