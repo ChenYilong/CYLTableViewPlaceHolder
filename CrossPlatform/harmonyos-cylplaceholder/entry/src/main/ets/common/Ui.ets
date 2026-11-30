@@ -14,6 +14,7 @@ export class UiColor {
   static readonly chevron: ResourceColor = $r('app.color.cyl_chevron');
   static readonly destructive: ResourceColor = $r('app.color.cyl_destructive');
   static readonly label: ResourceColor = $r('app.color.cyl_label');
+  static readonly gradientCell: ResourceColor = $r('app.color.cyl_gradient_cell'); // a cell on the gradient
   static readonly tabBar: ResourceColor = $r('app.color.cyl_tab_bar');
   static readonly segmentBackground: ResourceColor = $r('app.color.cyl_segment_background');
   static readonly segmentSelected: ResourceColor = $r('app.color.cyl_segment_selected');
@@ -115,7 +116,7 @@ export const PAGE_LIST_END_INSET: number = 28;
 
 /** One cell: optional leading glyph, title, subtitle, trailing detail, check mark or chevron. */
 @Builder
-export function TableCell(row: TableRow, action: () => void) {
+export function TableCell(row: TableRow, action: () => void, cell: ResourceColor) {
   Row() {
     if (row.icon.length > 0) {
       Text(row.icon)
@@ -149,10 +150,10 @@ export function TableCell(row: TableRow, action: () => void) {
   .width('100%')
   .constraintSize({ minHeight: 44 })
   .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-  .backgroundColor(UiColor.cell)
+  .backgroundColor(cell)
   .stateStyles({
     pressed: { .backgroundColor(UiColor.pressed) },
-    normal: { .backgroundColor(UiColor.cell) }
+    normal: { .backgroundColor(cell) }
   })
   // A row reads as one element (its title and detail) and acts as a button.
   .accessibilityGroup(true)
@@ -184,6 +185,8 @@ export type TableRowAction = (section: number, row: number) => void;
 @Component
 export struct InsetTable {
   @Prop sections: TableSection[] = [];
+  /** A tab's root page: clear, so the gradient behind the tab bar controller shows. */
+  onGradient: boolean = false;
   @BuilderParam header: () => void = EmptyHeader;
   onRow: TableRowAction = (section: number, row: number) => {
   };
@@ -204,7 +207,7 @@ export struct InsetTable {
                 if (r > 0) {
                   Divider().strokeWidth(0.5).color(UiColor.separator).margin({ left: row.icon.length > 0 ? 54 : 16 })
                 }
-                TableCell(row, () => this.onRow(s, r))
+                TableCell(row, () => this.onRow(s, r), this.onGradient ? UiColor.gradientCell : UiColor.cell)
               }, (row: TableRow, r: number) => s + '-' + r + '-' + row.key + row.title + row.checked)
             }
             .borderRadius(10)
@@ -222,7 +225,7 @@ export struct InsetTable {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(UiColor.groupedBackground)
+    .backgroundColor(this.onGradient ? Color.Transparent : UiColor.groupedBackground)
   }
 }
 

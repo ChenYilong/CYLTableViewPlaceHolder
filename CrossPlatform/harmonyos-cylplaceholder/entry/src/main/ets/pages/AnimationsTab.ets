@@ -147,6 +147,7 @@ export struct AnimationsTab {
     Stack() {
       InsetTable({
         sections: this.sections,
+        onGradient: true,
         header: () => {
           this.header()
         },

@@ -59,6 +59,26 @@
     {
       "name": "cyl_segment_selected",
       "value": "#636366"
+    },
+    {
+      "name": "cyl_gradient_start",
+      "value": "#00033F"
+    },
+    {
+      "name": "cyl_gradient_end",
+      "value": "#005769"
+    },
+    {
+      "name": "cyl_wave_upper",
+      "value": "#2800FFBC"
+    },
+    {
+      "name": "cyl_wave_lower",
+      "value": "#5900033F"
+    },
+    {
+      "name": "cyl_gradient_cell",
+      "value": "#1AFFFFFF"
     }
   ]
 }
