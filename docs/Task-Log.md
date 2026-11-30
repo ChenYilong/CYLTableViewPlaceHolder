@@ -78,6 +78,7 @@
 | [2026-11-30 占位图图标默认黑白与 repin 范围 (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) | [2026-11-30 black or white default placeholder icon, and the repin scope (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) |
 | [2026-11-30 线条图标跟随 defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) | [2026-11-30 built-in line icons follow defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) |
 | [2026-11-30 Android 角标裁剪与深色示例页 (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) | [2026-11-30 clipped Android badges and the dark example page (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) |
+| [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3306,3 +3307,15 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: Android right-to-left badge capture.
   - TODO: the default icon color rule of `3c196dd9` and the line icon rule of `f35eddce` on Android, HarmonyOS and the mini program. On this Android screen the cactus was dark in light mode and white in dark mode; template images, line icons and selection were not checked, and the code rule was not traced.
   - TODO: the repin to the fix-only commit on top of `5ef485a5`; until then the Android example crashes at launch at the pinned commit.
+
+## 2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO) / 2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)
+
+- **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "同意在 CYLTabBarController 上基于 5ef485a5 新建只含崩溃修复的分支并开 PR，完成后 repin 本仓库"
+- **English:** Make a branch on CYLTabBarController from `5ef485a5` with only the crash fix, open a pull request, then pin this repository to it.
+- **验收 / Acceptance:** 100 = the pinned commit carries only the fix, every pin names it, and the Android, HarmonyOS, mini program and iOS checks and CI pass on it.
+- **Progress (2026-11-30, score 70/100, past 60):** CYLTabBarController `b3ac9633` on `fix/android-icu-brace-5ef485a5` ([#825](https://github.com/ChenYilong/CYLTabBarController/pull/825), not meant to be merged; the branch must stay while it is pinned). It differs from `5ef485a5` in two Android Kotlin files and one document, so the HarmonyOS and mini program copies are unchanged and only their recorded commit moved. All pins, the three lock files and their Podfile checksums now name it (the checksums were computed as the SHA-1 of each Podfile, the way the previous values match; `pod install` was not run). Passed on Windows: on that upstream tree, `cylbadge` (7) and `cyltabbar` (185) unit tests, the merged unit tests and example build, and an API 37 emulator start with no crash log line; here, the repository's Python checks and the mini program tests (99/99).
+- **Missing points (TODO):**
+  - TODO (macOS session): the iOS checks on this commit.
+  - TODO: green CI on it.
+  - TODO: HarmonyOS build and tests were not run again for the repin.
