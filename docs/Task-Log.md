@@ -83,7 +83,7 @@
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE)](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
 | [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
 | [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
-| [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 70/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-70100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-70100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
+| [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3393,7 +3393,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - -3: iOS 15 to 25 not run.
 - ![appearance sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-sim-appearance-sheet-caf57a36-20261130.png)
 
-## 2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 70/100) / 2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)
+## 2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100) / 2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "在 PR #31 里做"；HarmonyOS："本 PR 接入鸿蒙版组件"。
@@ -3403,13 +3403,14 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **结果 / Result:**
   - Android `10675e71`: unit tests 77 (placeholder) and 14 (example). API 37 emulator: both styles, both appearances, live switch (the tab stays), waves move again after the background, still with animations off, no crash.
   - HarmonyOS `16a6f2dc`: the `cyltabbar` module replaces the example's own ArkUI tab bar (copied by `scripts/sync-harmonyos-cylanimateditem.sh`). Unit tests 144 and 3, UI tests 5/5, both styles and appearances seen on the emulator, live switch. In flat style the last rows of Scenarios and Refresh scroll clear of the bar and the plus button. A `touchableAreaScale` of 1.7, tried for the plus button, took taps from both neighbor tabs and was removed again.
+  - HarmonyOS repin `e4664bd2` (owner: "换", authorizing a read and copy of CYLTabBarController `9cb6a1b3` CrossPlatform/harmonyos-cyltabbar only): fixes the black tab icons of the first HarmonyOS build. Unit tests 144 and 3, UI tests 5/5; outline icons seen in both styles, light and dark. Upstream CI for `9cb6a1b3` at the time: Android, WeChat mini program, animation tests and docs navigation passed; iOS and Plus child theme test were still queued. The two plus button tap problems were not worked on upstream.
   - WeChat mini program `ca758bfe`, `4905482d`: npm test 102/102. This example has no tag list.
   - React Native and Flutter: their examples have no tag list and no tab bar, so the rule does not apply; nothing was built.
 - **缺分 / Missing points (TODO):**
   - -10: mini program not run in WeChat DevTools (APPID_ERROR); its Reduce Motion uses the CSS media query, which WeChat does not document.
   - -6: HarmonyOS waves do not stop for Reduce Motion: no documented HarmonyOS API was found.
-  - -6: HarmonyOS outlined SVG tab icons are painted with a black fill (and a gray disc in flat style) by the pinned cyltabbar module (`fillColor(undefined)`); to be fixed upstream, then repinned.
   - -5: HarmonyOS, a regression against the example's former own bar: the part of the plus button above the bar takes no taps (they reach the list below). The pinned module's `touchableAreaOutsets` had no effect and `touchableAreaScale` grows sideways too. Also, in a strip about 5 vp wide where the 66 vp plus image overlaps the right edge of the Flows tab, a tap reaches the page below. Both need an upstream fix.
   - -3: Android: a theme change while the plus page is shown goes back to the first tab.
 - ![Android sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-x86_64-emulator-ph-liquid-glass-sheet-10675e71-20261130.png)
-- ![HarmonyOS sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6-mate70pro-x86_64-emulator-ph-liquid-glass-sheet-16a6f2dc-20261130.png)
+- ![HarmonyOS sheet, before the repin](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6-mate70pro-x86_64-emulator-ph-liquid-glass-sheet-16a6f2dc-20261130.png)
+- ![HarmonyOS tab icons after the repin](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6-mate70pro-x86_64-emulator-ph-tab-icons-sheet-e4664bd2-20261130.png)
