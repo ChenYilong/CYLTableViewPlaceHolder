@@ -3127,6 +3127,17 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
     `cylbadge` resources at `5ef485a5`). Host tests 144/144, entry 3/3, emulator build successful. TODO: a badge already on
     screen keeps its word when the language changes until its value is set again; not seen on the emulator in another
     language. iOS wording was not compared.
+  - **TODO (score 0), merge blocker: the Android merged example crashes at launch at the pin (2026-11-30 15:01 NZST, `emulator-5556`,
+    API 37).** `java.util.regex.PatternSyntaxException: Syntax error in regexp pattern near index 38` in the static initializer
+    of CYLTabBarController `5ef485a5` `CYLRemoteConfigReader` (`CYLTabBarConfigurationParser.kt:2584`, pattern
+    `^{s*-?[0-9.]+(s*,s*-?[0-9.]+)*s*}$`), reached from `MainActivity.onCreate` through
+    `tabBarControllerWithConfigurationFile`. The closing brace is not escaped: the unit tests (desktop JVM) and `assembleDebug`
+    pass, Android's ICU engine rejects it. So the unit-test result above does not mean the example runs, and `android.yml` (no
+    device run) cannot see it. By the same path, an Android app that loads a CYLTabBarController configuration file at this
+    commit would crash too (inferred from the trace; only this example was run). Other patterns in that module were not checked
+    on a device. The fix belongs upstream (escape the brace), followed by a repin, both for the owner to decide; the export was
+    not edited and newer upstream commits were not read. Android launch-screen and badge screenshots are blocked until then.
+    Verify: cold start of `com.cyl.refresh.merged.example` on a device or emulator shows the tab bar with no `FATAL EXCEPTION`.
 
 ## 2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO) / 2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)
 
