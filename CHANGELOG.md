@@ -4,6 +4,11 @@
 
 ### Fixed / 修复
 
+- With Reduce Motion on, an animation that plays a set number of times and then shows its still image
+  (`showsImageWhenAnimationEnds`, as the Success scenario's icon) now shows that image. Before, its icon was blank,
+  because the animation rested on an empty first frame. iOS only. An explicit stop, last frame or seek still shows the animation.
+  开启“减弱动态效果”时，播放有限次数后显示静态图的动画（`showsImageWhenAnimationEnds`，如“成功”场景的图标）现在直接显示该图片；
+  此前动画停在空白的第一帧，图标是空的。仅 iOS。显式停止、停在最后一帧或定位时仍显示动画。
 - The bundled "No content" cactus (`CYLPlaceholderEmpty.json`) is a one-color file now, so automatic tinting applies and
   it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
   ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，

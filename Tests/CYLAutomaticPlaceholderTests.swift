@@ -709,6 +709,68 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
     }
 
     #if CYL_ANIMATION_ENGINE_AVAILABLE
+    // FIX: with Reduce Motion the Success icon was blank.
+    // [EN] A play-once animation that ends in its still image shows that image while Reduce Motion is on, also when the
+    //      setting changes on screen; looping animations, an explicit stop and items without the flag are unchanged.
+    // [CN] 只播一次且结束后显示静态图的动画在开启“减弱动态效果”时显示该图片（运行中切换同样生效）；循环动画、显式停止和未开启
+    //      该开关的 item 保持原行为。
+    func testReduceMotionShowsTheStillImageOfAnAnimationThatEndsInIt() throws {
+        let animator = TestEngineAnimator()
+        animator.identifier = "CYLTestStillImage"
+        animator.fileExtensions = ["gif"]
+        animator.priority = CYLTabBarItemAnimatorPriority(rawValue: 2100)
+        CYLTabBarItemAnimatorRegistry.shared().register(animator)
+        let path = CYLPlaceholderView.path(forBundledAnimation: "CYLRefreshArrows.gif")
+        var result = makePlaceholder([
+            CYLPlaceholderItemGIFFilePath: path as Any, CYLPlaceholderItemGIFSize: [40, 30],
+            CYLPlaceholderItemTitle: "Submitted"
+        ])
+        let placeholder = try XCTUnwrap(result.view)
+        var reduces = true
+        placeholder.reducesMotion = { reduces }
+        placeholder.image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { $0.fill(CGRect(x: 0, y: 0, width: 20, height: 20)) }
+        placeholder.showsImageWhenAnimationEnds = true
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        placeholder.frame = window.bounds
+        window.addSubview(placeholder)
+        let player = try XCTUnwrap(placeholder.animationPlayer as? TestEnginePlayer)
+        func change(_ value: Bool) {
+            reduces = value
+            NotificationCenter.default.post(name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+        }
+        func assertShows(stillImage: Bool, _ when: String) throws {
+            placeholder.setNeedsLayout()
+            placeholder.layoutIfNeeded()
+            let animationView = try XCTUnwrap(placeholder.animationView)
+            XCTAssertEqual(placeholder.imageView.isHidden, !stillImage, "still image, \(when)")
+            XCTAssertEqual(animationView.isHidden, stillImage, "animation view, \(when)")
+            if stillImage { XCTAssertFalse(placeholder.imageView.frame.isEmpty, "the image has a place, \(when)") }
+        }
+        placeholder.playPlaceholderAnimation()
+        try assertShows(stillImage: true, "Reduce Motion on from the start")
+        XCTAssertEqual(player.plays, 0, "nothing plays")
+        change(false)
+        try assertShows(stillImage: false, "Reduce Motion switched off")
+        XCTAssertGreaterThan(player.plays, 0, "it plays again")
+        change(true)
+        try assertShows(stillImage: true, "Reduce Motion switched on while running")
+        placeholder.removeFromSuperview()
+        window.addSubview(placeholder)
+        try assertShows(stillImage: true, "back in the window")
+        placeholder.isSelected = true
+        placeholder.isSelected = false
+        try assertShows(stillImage: true, "after a selection change")
+        placeholder.stopPlaceholderAnimation()
+        try assertShows(stillImage: false, "an explicit stop shows the animation")
+        placeholder.playPlaceholderAnimation()
+        try assertShows(stillImage: true, "a replay")
+        placeholder.animationRepeatCount = 0
+        try assertShows(stillImage: false, "a looping animation rests as before")
+        placeholder.animationRepeatCount = 1
+        placeholder.showsImageWhenAnimationEnds = false
+        try assertShows(stillImage: false, "without the flag as before")
+    }
+
     func testAnAnimationFilePlaysThroughTheEngineAndFollowsThePlaybackPolicy() throws {
         let animator = TestEngineAnimator()
         animator.identifier = "CYLTestGIF"

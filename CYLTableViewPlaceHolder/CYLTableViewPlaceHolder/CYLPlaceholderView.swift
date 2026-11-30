@@ -903,6 +903,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private var animationImageBundle: Bundle?
     private var animationStopped = false
     private var animationShowsLastFrame = false
+    private var showsStillImageForReducedMotion = false
+    // [EN] The Reduce Motion setting; tests replace it (XCTest cannot switch the system setting).
+    // [CN] “减弱动态效果”设置；测试会替换它（XCTest 无法切换系统设置）。
+    var reducesMotion: () -> Bool = { UIAccessibility.isReduceMotionEnabled }
     // [EN] Set by playPlaceholderAnimation(): the next play starts from progress 0 (also when the view becomes visible
     //      later), so a finished one-shot animation plays again.
     // [CN] 由 playPlaceholderAnimation() 设置：下一次播放从进度 0 开始（视图稍后才可见时也是），播放结束的单次动画因此能再次播放。
@@ -2151,6 +2155,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         itemFrame = item
         selectionIndicatorView?.frame = item
         if item.isEmpty { return }
+        updateStillImageForReducedMotion()
         layoutItem(in: item)
     }
 
@@ -2164,8 +2169,12 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         //      icon, so the layout must not read it as "no icon" and hide the animation too.
         // [CN] 基类会在就绪的动画下隐藏图片视图，这与调用方隐藏图标是同一个属性，因此布局不能把它当作“没有图标”而把动画也隐藏。
         let imageHiddenByCaller = imageView.isHidden && !animationCoversImage
-        animationView?.isHidden = imageView.image != nil && imageHiddenByCaller
-        let animationShows = animationView.map { !$0.isHidden } ?? false
+        // [EN] Set once per pass: hiding and showing it again within a layout asks for another layout, without end.
+        // [CN] 每次布局只设置一次：同一次布局内先显示再隐藏会不断请求下一次布局。
+        let hidesForStillImage = showsStillImageForReducedMotion
+        animationView?.isHidden = hidesForStillImage || (imageView.image != nil && imageHiddenByCaller)
+        // [EN] The still image takes the animation's place and box. [CN] 静态图使用动画的位置与尺寸框。
+        let animationShows = hidesForStillImage || (animationView.map { !$0.isHidden } ?? false)
         let isShowImageView = (imageView.image != nil && !imageView.isHidden) || animationShows
         let isShowTitleLabel = !(titleLabel.text ?? "").isEmpty && !titleLabel.isHidden
         var box = CGSize.zero
@@ -2502,7 +2511,7 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         } else if let progress = animationSeekProgress {
             animationRestingProgress = progress
             super.stopAnimation()
-        } else if !animationStopped && window != nil && !isHidden && !UIAccessibility.isReduceMotionEnabled {
+        } else if !animationStopped && window != nil && !isHidden && !reducesMotion() {
             // [EN] A replay starts from progress 0; any other update (visibility, repeat count) resumes.
             // [CN] 重播从进度 0 开始；其他更新（可见性、重复次数）继续播放。
             // [EN] Not `super.restartAnimation()`: it calls `self.playAnimation()`, which this class routes back here.
@@ -2516,7 +2525,29 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         } else {
             super.stopAnimation()
         }
+        updateStillImageForReducedMotion()
         #endif
+    }
+
+    // FIX: with Reduce Motion the Success icon was blank: its animation rests on an empty first frame.
+    // [EN] An animation that ends in its still image (`showsImageWhenAnimationEnds`, not looping) shows that image while
+    //      Reduce Motion keeps it from playing: the state it would end in. An explicit stop, last frame or seek still shows
+    //      the animation. Called after every playback update and every layout (the base class shows the animation again).
+    // [CN] 结束后显示静态图的动画（`showsImageWhenAnimationEnds` 且不循环）在“减弱动态效果”阻止播放时直接显示该图片，即它结束时的
+    //      状态。显式停止、最后一帧或定位仍显示动画。每次播放状态更新和布局后调用（基类会重新显示动画）。
+    private func updateStillImageForReducedMotion() {
+        let wanted = reducesMotion() && showsImageWhenAnimationEnds && animationRepeatCount != 0 && !animationStopped &&
+            animationSeekProgress == nil && animationView != nil && imageView.image != nil
+        // [EN] Written only on a change, so a call from a layout pass asks for no further layout.
+        // [CN] 仅在变化时写入，使布局过程中的调用不会再请求布局。
+        if wanted {
+            if imageView.isHidden { imageView.isHidden = false }
+            if animationView?.isHidden == false { animationView?.isHidden = true }
+        } else if showsStillImageForReducedMotion {
+            animationView?.isHidden = false
+            imageView.isHidden = animationCoversImage
+        }
+        showsStillImageForReducedMotion = wanted
     }
 
     // [EN] A repeat count N > 1: the player plays once and is replayed N - 1 times when it reaches the end (it must
