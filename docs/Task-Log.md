@@ -93,6 +93,7 @@
 | [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
 | [2026-12-01 读取命令输出时仍弹 PreToolUse:Read 确认](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) | [PreToolUse:Read still asked when reading command output (DONE, 90/100)](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) |
 | [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
+| [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3566,3 +3567,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **缺分 / Missing points (TODO):**
   - -15: the example was not run in WeChat DevTools (APPID_ERROR).
   - -5: CI of the pushed head is not yet known.
+
+## 2026-12-01 继续修复 PR #31 合并到 master 的缺失项 / 2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)
+
+- **日期 / Date:** 2026-12-01 (NZDT), macOS session, branch `feat/android-refresh-port-followup`, PR #31.
+- **用户原话 / Prompt (verbatim):** "continue fix TODO (missing points) for merge this pr to master"
+- **要求与背景 / Requirements and context:** close the open rows of [PR31-Merge-Readiness.md](PR31-Merge-Readiness.md) (score 52). Order: (1) CI on one final head, nothing else pushed while it runs, superseded runs cancelled; (2) the unexplained Accessibility test (local 129 s) and the CI launch timeout (M13, M20); (3) all five examples built at `9cb6a1b3`; (4) local `pod lib lint` and Carthage; (5) move the iOS and pin evidence of section 4 to `9cb6a1b3`. Android and mini program badge captures: Windows. Merging and the approval comment stay with the owner.
+- **验收 / Acceptance:** 100 = every rubric row an agent can reach is at full marks on one final head with green CI, and what is left is only the owner's or upstream's; 60 = CI green on the final head with (2) to (5) done and recorded.
