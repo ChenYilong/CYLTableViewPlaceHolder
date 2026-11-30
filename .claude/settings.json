@@ -15,6 +15,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/ask_owner_gate.py\"; [ -f \"$f\" ] || exit 0; py=$(command -v python3 || command -v python) || exit 0; \"$py\" -I \"$f\"",
+            "timeout": 15
+          }
+        ]
+      }
     ]
   }
 }

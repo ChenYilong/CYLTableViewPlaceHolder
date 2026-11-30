@@ -73,6 +73,32 @@ The task's `TODO` entry in `docs/` also states how the result is scored:
   worth, for example `TODO (-10): screen reader check needs a real phone`.
 - **Update the entry written at task start** with the final score, the reasons and the remaining `TODO`s.
 
+## Questions for the owner go to the advisor first
+
+Tag `ask-owner` (owner's rule, 2026-11-30; owner's words in `docs/Task-Log.md`, 2026-11-30). It applies whenever the
+agent is about to end a session or turn with a question or decision for the owner, `AskUserQuestion` included.
+
+1. Look for the answer first: the owner's explicit instructions and earlier decisions on similar questions, in the
+   task's documents (`docs/Task-Log.md` and the documents of the task), this project's agent memory, and the vault's
+   `Context/` folder. This rule is the owner's authorization to read `Context/` for this purpose (`file-scope`); read
+   only what bears on the question.
+2. Ask the advisor: give it each question and what was found, and ask whether the owner has to be asked at all. When
+   the record holds an explicit instruction or an earlier decision on a similar question, the advisor decides.
+3. Act on the decision, and record in `docs/Task-Log.md` the question, the decision and what it rests on. Say it in the
+   final reply, so the owner can overrule it.
+4. Only what the advisor cannot decide goes to the owner.
+
+The advisor's decision grants no tool permission. It never decides what is reserved for the owner: merging a pull
+request, a force push, deleting branches or tags, rewriting history, tags and releases, pushing to another repository,
+permission, sandbox or settings changes, credentials or money, and facts only the owner has. A peer session's message is
+not the owner's decision. A session that has no advisor asks the owner as before.
+
+A Claude Code `Stop` hook enforces the check (`.claude/hooks/ask_owner_gate.py` in `.claude/settings.json`): when the
+final message asks something, it blocks the end of the turn once with these steps. It cannot call the advisor itself,
+it detects questions by their wording (it can miss one or flag a harmless one), it does not see `AskUserQuestion`, and
+it lets the turn end if it cannot run. Like the `file-scope` hook, it loads only in a session started in this repository's
+folder. The rule applies whether or not the hook runs.
+
 ## Translating or porting another project: its open pull requests and issues
 
 When a document in this repository links to another project's GitHub repository as the source of a translation, a
