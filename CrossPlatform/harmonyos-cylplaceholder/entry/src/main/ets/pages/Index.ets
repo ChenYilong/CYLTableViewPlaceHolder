@@ -74,8 +74,6 @@ function plusButton(): CYLPlusButton {
     imageSize: 66,
     centerYOffset: -24,
     identifier: 'plus',
-    // The part of the circle that rises above the bar takes taps too.
-    touchableAreaScale: 1.7,
   };
 }
 
