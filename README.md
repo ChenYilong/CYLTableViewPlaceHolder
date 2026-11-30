@@ -22,6 +22,7 @@
 | [简介](#简介--overview) | [Overview](#简介--overview) |
 | [功能](#功能--features) | [Features](#功能--features) |
 | [集成后的效果](#集成后的效果--the-result) | [The result](#集成后的效果--the-result) |
+| [角标](#角标--badge) | [Badge](#角标--badge) |
 | [安装](#安装--installation) | [Installation](#安装--installation) |
 | [快速开始（Swift）](#快速开始swift--quick-start-swift) | [Quick start (Swift)](#快速开始swift--quick-start-swift) |
 | [HUD 与状态红条](#hud-与状态红条--the-hud-and-the-status-bar) | [The HUD and the status bar](#hud-与状态红条--the-hud-and-the-status-bar) |
@@ -80,6 +81,15 @@
 ## 集成后的效果 / The result
 
 ![集成后的效果 / The result after integration](assets/cyl-placeholder-effect.gif)
+
+## 角标 / Badge
+
+占位图标上的角标由 CYLBadge 绘制：圆点、数字（大于 99 显示 99+）和文字；从右到左布局时位于左上角。
+The badge on the placeholder icon is drawn by CYLBadge: a dot, a number (above 99 it shows 99+) or text; in a right-to-left layout it sits at the top left corner.
+
+iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://github.com/ChenYilong/CYLTableViewPlaceHolder/commit/cc93d542), 2026-11-30 13:17 NZST. 仅浅色外观 / Light appearance only.
+
+![iOS 占位角标 / iOS placeholder badges](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-sheet-cc93d542-20261130.png)
 
 ## 安装 / Installation
 
