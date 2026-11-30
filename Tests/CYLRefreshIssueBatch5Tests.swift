@@ -160,6 +160,10 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
                 XCTAssertEqual(footer.state, .pulling, "\(size) paging \(paging): pulling")
                 table.fakeDragging = false
                 table.contentOffset.y = maxOffset + footer.frame.height + 9
+                // The block runs when the footer's animation completes: on a slow CI simulator that took longer than a
+                // fixed 0.5 s (iOS 15 runtime, run 46333040218). Wait for it, then 0.5 s more so a second run would show.
+                let deadline = Date().addingTimeInterval(10)
+                while loads == 0 && Date() < deadline { spin(0.05) }
                 spin(0.5)
                 XCTAssertEqual(footer.state, .refreshing, "\(size) paging \(paging): refreshing")
                 XCTAssertEqual(loads, 1, "\(size) paging \(paging): the block ran")
