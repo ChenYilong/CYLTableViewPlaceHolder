@@ -8,6 +8,7 @@ import com.cyl.animateditem.CYLAnimatedItemAxis
 import com.cyl.animateditem.CYLAnimatedItemView
 import com.cyl.tabbar.cylBadge
 import com.cyl.tabbar.cylBadgeCenterOffset
+import com.cyl.tabbar.cylRefreshBadge
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,6 +146,34 @@ class CYLPlaceholderViewTest {
             assertEquals(com.cyl.animateditem.CYLOffset(1f, 2f), view.imageView.cylBadgeCenterOffset)
         } finally {
             appearance.backgroundColor = color
+        }
+    }
+
+    /** The badge sits on the icon's top trailing corner, the left one right to left, with the offset mirrored. */
+    @Test
+    fun theBadgeSitsOnTheTrailingCorner() {
+        // A library test manifest declares no RTL support, without which every view stays left to right.
+        context.applicationInfo.flags = context.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        // The badge's center, measured from the icon's trailing edge towards outside.
+        fun outwards(direction: Int, offset: Float): Float {
+            val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
+            view.imageView.layoutDirection = direction
+            assertEquals("the direction applies", direction, view.imageView.layoutDirection)
+            view.badgeCenterOffset = floatArrayOf(offset, 0f)
+            view.placeholderBadgeValue = "new"
+            view.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, 600, 800)
+            view.imageView.cylRefreshBadge()
+            val badge = view.badgeLabel!!
+            val icon = view.imageView
+            assertTrue("measured", badge.width > 0 && icon.width > 0)
+            val center = (badge.left + badge.right) / 2f
+            return if (direction == View.LAYOUT_DIRECTION_RTL) icon.left - center else center - icon.right
+        }
+        for (offset in floatArrayOf(0f, 6f)) {
+            val ltr = outwards(View.LAYOUT_DIRECTION_LTR, offset)
+            assertTrue("past the right edge: $ltr", ltr > 0)
+            assertEquals(ltr, outwards(View.LAYOUT_DIRECTION_RTL, offset), 1f)
         }
     }
 
