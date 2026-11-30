@@ -4,7 +4,7 @@
     "CYLTabBarLocalizationPath": "Localization",
     "CYLTabBarLocalizationTableName": "MergedExample"
   },
-  "CYLTabBarControllerStyleType": "default",
+  "CYLTabBarControllerStyleType": "liquidGlass",
   "CYLTabBarControllerTitlePositionAdjustment": "{0, -2}",
   "CYLTabBarControllerShowsAllTabs": true,
   "CYLTabBarControllerIconRenderingMode": "template",

@@ -18,6 +18,7 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.widget.SwitchCompat
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
@@ -153,6 +154,9 @@ open class ScenariosPage : StackPage() {
          * value, for example `adb shell am start -n <activity> --es cylBadge 120`); null, the default, shows none.
          */
         var launchBadge: String? = null
+
+        /** The tag of the style switch. */
+        const val STYLE_SWITCH_TAG = "styleSwitch"
     }
 
     override fun root(): View = list()
@@ -193,7 +197,30 @@ open class ScenariosPage : StackPage() {
         sections += MenuSection(context.t(R.string.merged_section_configurations), context.assets.list("Configurations").orEmpty().sorted().map { name ->
             MenuItem(name, "CYLPlaceholderStackView.fromConfiguration · JSON", "📄") { push(configuration(name)) }
         })
-        return tagMenu(context, sections)
+        return tagMenu(context, sections).also { addStyleSwitch(it) }
+    }
+
+    /**
+     * The example's one style switch, pinned at the top of the first tab: on at launch (Liquid Glass); off shows the tag
+     * lists and the tab bar flat. The activity is recreated, as after a language change.
+     */
+    private fun addStyleSwitch(menu: FrameLayout) {
+        val context = requireContext()
+        val toggle = SwitchCompat(context).apply {
+            text = context.t(R.string.merged_style_liquid_glass)
+            textSize = 13f
+            tag = STYLE_SWITCH_TAG
+            isChecked = !ExampleStyle.isFlat
+            setPadding(context.dp(16f), 0, context.dp(16f), 0)
+            setOnCheckedChangeListener { _, checked ->
+                ExampleStyle.isFlat = !checked
+                // After the thumb has moved.
+                postDelayed({ activity?.recreate() }, 250L)
+            }
+        }
+        val height = context.dp(44f)
+        (menu.getChildAt(1).layoutParams as FrameLayout.LayoutParams).topMargin = height
+        menu.addView(toggle, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, height, Gravity.TOP or Gravity.START))
     }
 
     /**

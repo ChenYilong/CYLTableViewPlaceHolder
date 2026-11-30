@@ -7,7 +7,6 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -22,7 +21,6 @@ import com.cyl.classifymenu.CYLMenuFoldControlPosition
 import com.cyl.classifymenu.CYLMenuSelectionMode
 import com.cyl.classifymenu.CYLMenuStyle
 import com.cyl.classifymenu.CYLSize
-import com.cyl.classifymenu.CYLTagBackgroundStyle
 import com.cyl.classifymenu.CYLTagListView
 import com.cyl.classifymenu.CYLTagLongPressActions
 
@@ -55,9 +53,6 @@ internal const val TITLE_MAX_LINES = 3
 /** Lines a long section header wraps onto instead of ending in an ellipsis (iOS `CYLTagListScreen.headerMaxLines`). */
 internal const val HEADER_MAX_LINES = 2
 
-/** The static icon colour of every tag (systemTeal, light value), passed through the item style (iOS `CYLTagEntry.tint`). */
-internal const val ICON_COLOR = 0xFF30B0C7.toInt()
-
 /**
  * The pure mapping from menu sections to the tag list: sections and items for the data source, the subtitle for the
  * long press, and the tap that runs the original action. Empty sections are left out (a header with no tag).
@@ -66,6 +61,7 @@ internal class MenuMapping(
     sections: List<MenuSection>,
     private val iconFor: (MenuItem) -> Drawable? = { null },
     private val baseStyle: () -> CYLMenuStyle? = { null },
+    private val iconColor: Int = 0xFF000000.toInt(),
 ) : CYLMenuDataSource, CYLMenuDelegate {
 
     val sections: List<MenuSection> = sections.filter { it.items.isNotEmpty() }
@@ -85,7 +81,7 @@ internal class MenuMapping(
      * normal state is the only one drawn.
      */
     override fun menuStyleForItemAtIndexPath(indexPath: CYLIndexPath): CYLMenuStyle? =
-        baseStyle()?.copy()?.apply { setIconColor(ICON_COLOR, CYLControlState.NORMAL) }
+        baseStyle()?.copy()?.apply { setIconColor(iconColor, CYLControlState.NORMAL) }
 
     override fun menuDidSelectItemAtIndexPath(menu: Any, indexPath: CYLIndexPath) {
         item(indexPath).onTap()
@@ -99,7 +95,8 @@ internal class MenuMapping(
 internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout {
     val list = CYLTagListView(context)
     // The item styles copy the list style, so the mapping reads it from the list (set below, before the first reload).
-    val mapping = MenuMapping(sections, { item -> item.icon?.let { GlyphDrawable(context, it) } }, { list.style })
+    val mapping = MenuMapping(sections, { item -> item.icon?.let { GlyphDrawable(context, it) } }, { list.style },
+        ExampleStyle.labelColor(context))
     val plate = backingPlate(context)
     list.apply {
         // The glass tags, the tail control and the section cards blur and refract the plate: a sibling view BEHIND the list,
@@ -113,12 +110,12 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
             headerMaxLines = HEADER_MAX_LINES
             numberOfItemsPerRow = 0
             imageSize = CYLSize(20f, 20f)
-            // One shared place: every converted tag list uses the Liquid Glass tag background; where the device cannot draw
-            // glass the library falls back to flat (CYLMenuStyle.resolvedBackgroundStyle), the example fakes nothing.
-            backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
-            // The card behind each section's tags is the library's (sectionStyle insetGrouped, the default), Liquid Glass too,
+            // Liquid Glass or flat, from the example's one switch (ExampleStyle); where the device cannot draw glass the
+            // library falls back to flat (CYLMenuStyle.resolvedBackgroundStyle), the example fakes nothing.
+            backgroundStyle = ExampleStyle.tagBackgroundStyle
+            // The card behind each section's tags is the library's (sectionStyle insetGrouped, the default), in the same style,
             // so the page gradient shows through it; the example draws no card.
-            sectionBackgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+            sectionBackgroundStyle = ExampleStyle.tagBackgroundStyle
         }
         selectionMode = CYLMenuSelectionMode.CYLMenuSelectionModeNone
         showsSectionHeaders = true
@@ -145,35 +142,20 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
 /** The tag list inside [menu] made by [tagMenu] (for tests and callers that need it). */
 internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView).getChildAt(0) as CYLTagListView
 
-// The colourful page behind the tag list (one shared place, docs/instructions/examples.md): a pastel gradient the Liquid
-// Glass tags and section cards sample through CYLTagListView.backdropSource. It is the page, not a card: the library draws those.
-internal const val PLATE_TOP = 0xFFFFD6E8.toInt()
-internal const val PLATE_MIDDLE = 0xFFD6E4FF.toInt()
-internal const val PLATE_BOTTOM = 0xFFD9FFE3.toInt()
-// The same plate in dark mode: deep tones, so light titles and glass tags stay readable.
-internal const val PLATE_NIGHT_TOP = 0xFF4A2F55.toInt()
-internal const val PLATE_NIGHT_MIDDLE = 0xFF27355E.toInt()
-internal const val PLATE_NIGHT_BOTTOM = 0xFF1F4A3C.toInt()
 internal const val BACKING_PLATE_TAG = "backingPlate"
 
-/** The pastel gradient, shared: the plate behind every tag list and the background of a page that hosts one. */
-internal fun plateDrawable(context: Context): GradientDrawable {
-    val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
-    val colors = if (night) intArrayOf(PLATE_NIGHT_TOP, PLATE_NIGHT_MIDDLE, PLATE_NIGHT_BOTTOM) else intArrayOf(PLATE_TOP, PLATE_MIDDLE, PLATE_BOTTOM)
-    return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors)
-}
-
-/** The shared backing plate: a view with [plateDrawable]; the list and its scroll view above it are transparent. */
-internal fun backingPlate(context: Context): View = View(context).apply {
+/**
+ * The shared backing plate, the page behind the tag list (ExampleStyle's [BackdropView]): the Liquid Glass tags and
+ * section cards sample it through CYLTagListView.backdropSource. The list and its scroll view above it are transparent.
+ */
+internal fun backingPlate(context: Context): View = BackdropView(context).apply {
     tag = BACKING_PLATE_TAG
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    background = plateDrawable(context)
 }
 
 /**
  * A text glyph (the example's row icons are emoji and symbols) as a template drawable: drawn in one opaque colour, and the
- * tag tints it with the item style's icon colour ([ICON_COLOR]).
+ * tag tints it with the item style's icon colour (ExampleStyle.labelColor).
  */
 private class GlyphDrawable(context: Context, private val glyph: String) : Drawable() {
     private val density = context.resources.displayMetrics.density
