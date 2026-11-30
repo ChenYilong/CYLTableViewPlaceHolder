@@ -3451,6 +3451,8 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 1 / Prompt 1 (verbatim):** "跟新agent文件， 遇到访问本仓库访问外权限，请advisor帮我授权， 授权时注意不要阅读与本项目无关的文件夹。避免无关资源消耗。"
 - **用户原话 2 / Prompt 2 (verbatim, later, replaces prompt 1 where they differ):** "再次更新agent文档， 关于访问仓库外文件权限设置， 要求放宽权限设置， 如果仅仅访问单个文件， 无需授权， 超过2个及以上才需要授权。 超过两个及以上文件， 授权前先询问advisor是否有必要访问， 如果有必要直接访问。直接访问经由advisor同意即可访问， 如果advisor无法决定再由我授权。"
+- **用户原话 3 / Prompt 3 (verbatim):** "改hook执行" followed by the text of prompt 2.
+- **Hook:** `.claude/hooks/file_scope.py`, `PreToolUse` for Read, Grep, Glob, NotebookRead. It only denies or stays silent (never "allow"). This repository had no such hook before; the vault-wide hooks outside it were not changed. Self-test 12/12 and pipe tests (script missing: no block; broken input: warning, no block; outside folder: denied) pass. **Not proven live:** it did not fire in the macOS session that wrote it, which was not started in the repository folder. Acceptance for the hook: 100 = seen denying a second outside file in a real session; 60 = self-test and pipe tests pass.
 - **English:** Reading one file outside the repository needs no authorization; two or more need it. First ask the advisor whether the access is necessary; if it says so, read directly. Only when the advisor cannot decide, the owner authorizes. Never read folders unrelated to this project.
 - **验收 / Acceptance:** 100 = the rule in `AGENTS.md` says exactly this, no other copy contradicts it, `AGENTS.md` stays under 200 lines, pushed; 60 = the rule is written and pushed.
 
