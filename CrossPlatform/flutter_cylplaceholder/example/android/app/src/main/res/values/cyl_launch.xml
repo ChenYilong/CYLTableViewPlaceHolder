@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The color at the top of the launch image: the system draws it until the app can draw the image. -->
+    <color name="cyl_launch_background">#FEE4C0</color>
+</resources>

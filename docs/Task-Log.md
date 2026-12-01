@@ -3224,6 +3224,14 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   the window for 1 s on a cold start, because a theme cannot crop-scale it and Android 12+ draws only an icon on a color:
   that solid-color moment stays) and is not compiled or committed yet. iOS belongs to the macOS session and was not asked
   there. Next: build, capture each in light and dark mode.
+- **2026-12-01 提交 / commit (still TODO, score 40):** the owner asked to commit ("提交", then "commit push") and chose to put it on
+  PR #42's branch (`feat/repin-tabbar-a707c1ff`), the repin, although it is a separate change. The Flutter and React Native
+  Android launch code of the state line above is now committed. It has **not been compiled** (the shared build lock was held
+  by another session; the React Native example also has no installed dependencies) and **not been seen on a screen**. It uses
+  the same approach as the native Android example, whose launch image never appeared in the cold-start captures recorded
+  under "clipped Android badges" below, so it must not be read as working. `.gitignore` gained `docs/todo/**/memory/`
+  (from CYLTabBarController's file, read at `a707c1ff` as the one outside file of this task; its other missing lines are
+  paths of that repository only) and `**/.kotlin/`. Next: build both examples and capture a cold start in light and dark.
 
 ## 2026-11-30 macOS 释放内存脚本与文档 (DONE) / 2026-11-30 macOS free-RAM script and documentation (DONE)
 

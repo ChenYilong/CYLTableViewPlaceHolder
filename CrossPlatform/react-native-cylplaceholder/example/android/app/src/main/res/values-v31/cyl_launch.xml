@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CYLLaunchTheme" parent="AppTheme">
+        <item name="android:windowBackground">@color/cyl_launch_background</item>
+        <!-- Android 12+ draws its own splash: the launch color and no icon, until the app shows the launch image. -->
+        <item name="android:windowSplashScreenBackground">@color/cyl_launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>
