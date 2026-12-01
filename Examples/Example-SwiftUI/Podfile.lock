@@ -16,11 +16,11 @@ PODS:
   - SwiftUIIntrospect (26.0.0)
 
 DEPENDENCIES:
-  - CYLAnimatedItem (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
-  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
+  - CYLAnimatedItem (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
+  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
   - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `4276a6dab5a428ccc3a5f3f347eab991881fb97c`)
   - CYLTableViewPlaceHolder (from `../..`)
-  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
+  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
   - SwiftUIIntrospect (= 26.0.0)
 
 SPEC REPOS:
@@ -29,10 +29,10 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   CYLAnimatedItem:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: 4276a6dab5a428ccc3a5f3f347eab991881fb97c
@@ -40,21 +40,21 @@ EXTERNAL SOURCES:
   CYLTableViewPlaceHolder:
     :path: "../.."
   CYLUtils:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 CHECKOUT OPTIONS:
   CYLAnimatedItem:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: 4276a6dab5a428ccc3a5f3f347eab991881fb97c
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLUtils:
-    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 SPEC CHECKSUMS:
@@ -65,6 +65,6 @@ SPEC CHECKSUMS:
   CYLUtils: 43fed9d95cc73e312183a76dd4513baf0872a11d
   SwiftUIIntrospect: 74b21afe4589aa3979192844ac1cbba381712e61
 
-PODFILE CHECKSUM: 707b764725caefc4669c336e7fc901b4f68e3936
+PODFILE CHECKSUM: f89cd550cac234670948a86cb74cdd2c0145a171
 
 COCOAPODS: 1.17.0
