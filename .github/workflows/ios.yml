@@ -29,7 +29,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
 
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/check_localizations.py
       # Every published package carries the license (instructions.md, "License in every published package").
       - run: python3 scripts/check_package_licenses.py
@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/update-docs-navigation.py --check
       # Public API documentation comments: one block comment, not stacked /// lines (instructions.md, "Code conventions").
       - run: python3 scripts/check_doc_comments.py
@@ -93,10 +93,10 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: CocoaPods cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -121,11 +121,11 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and analyze CYLTableViewPlaceHolderFramework
         if: needs.changes.outputs.code == 'true'
         run: scripts/framework-build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -144,7 +144,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # CocoaPods builds the CYLAnimatedItem pod with the selected Xcode (scripts/ios15-build.sh).
       - name: Tools
         if: needs.changes.outputs.code == 'true'
@@ -163,7 +163,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: xcodeproj gem
         if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
@@ -174,7 +174,7 @@ jobs:
       - name: Unit tests
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -189,14 +189,14 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: xcodeproj gem
         if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Accessibility tests
         if: needs.changes.outputs.code == 'true'
         run: scripts/accessibility-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -220,7 +220,7 @@ jobs:
           - { linkage: dynamic, pag: PAG }
           - { linkage: static, pag: PAGEnterprise }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # CYLTabBarController is exactly the commit the Cartfile pins (the examples' Podfiles pin the same one).
       - name: Pinned CYLTabBarController commit
         id: cyltabbarcontroller
@@ -228,7 +228,7 @@ jobs:
         run: echo "sha=$(sed -nE 's/^github "ChenYilong\/CYLTabBarController" "([0-9a-f]{40})".*/\1/p' Cartfile)" >> "$GITHUB_OUTPUT"
       - name: Animation fixtures (CYLTabBarController)
         if: needs.changes.outputs.code == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ChenYilong/CYLTabBarController
           ref: ${{ steps.cyltabbarcontroller.outputs.sha }}
@@ -239,7 +239,7 @@ jobs:
           sparse-checkout-cone-mode: true
       - name: CocoaPods cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -256,7 +256,7 @@ jobs:
         env:
           CYL_FIXTURES_ROOT: ${{ github.workspace }}/.fixtures/CYLTabBarController
         run: scripts/animation-tests.sh "${{ matrix.linkage }}" "${{ matrix.pag }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -271,7 +271,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Carthage
         if: needs.changes.outputs.code == 'true'
         run: carthage version || brew install carthage
@@ -298,13 +298,13 @@ jobs:
           - Examples/Example-SwiftUI
           - Examples/Example-Scenarios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: CocoaPods
         if: needs.changes.outputs.code == 'true'
         run: pod --version || sudo gem install cocoapods
       - name: CocoaPods cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -324,7 +324,7 @@ jobs:
           echo "name=example-screenshot-$slug" >> "$GITHUB_OUTPUT"
       - name: Upload screenshot
         if: always() && needs.changes.outputs.code == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.artifact.outputs.name }}
           path: |
@@ -357,8 +357,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: example-screenshot-*
           merge-multiple: true
