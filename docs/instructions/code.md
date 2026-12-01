@@ -201,6 +201,12 @@ spans several lines must reach them as one comment.
 This project always integrates CYLTabBarController through CocoaPods: never Swift Package Manager,
 Carthage, copied or vendored sources. Which form the `pod` line takes depends on the project's name.
 
+### Exception: Swift Package Manager for the core and Example-SwiftUI (owner's request, 2026-12-02)
+
+The owner asked for Swift Package Manager support ("给 CYLTableViewPlaceHolder 加 SPM ... 要先给它拆 target 并补 Package.swift", Task-Log, "iOS example with Swift Package Manager"). The repository root now has a `Package.swift` (product `CYLTableViewPlaceHolder`, CYLTabBarController by `revision`, the same commit as the `Cartfile`), and `Examples/Example-SwiftUI` uses it (a local package at `../..`) instead of CocoaPods. The other examples, the podspec and every other rule in this section stay on CocoaPods. The owner can overrule this exception.
+
+How the core is split (SwiftPM cannot mix Objective-C and Swift in one target; the CocoaPods layout is untouched): a C target `CYLTableViewPlaceHolderObjC` (forwarding headers in `CYLTableViewPlaceHolder/Package/ObjC/include`, the constants and `+load` shims) under the Swift target `CYLTableViewPlaceHolder`. What a C target cannot see (block typedefs and protocols that mention Swift classes, `NS_SWIFT_NAME` extensions of Swift classes, the three C functions of `CYLPlaceholderLocalizationSupport.m`) is declared in `CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift` under `#if SWIFT_PACKAGE`, so the CocoaPods build is unaffected. Under SwiftPM the variadic Objective-C categories `-isInPhases:` and `-inStatus:` are not available (the Swift API `isIn(phases:)` / `isIn(statuses:)` is). Keep the two declarations in sync with the headers they repeat.
+
 ### Not named CYLTabBarController (this project, and every other): by commit
 
 Depend on the **latest commit** of CYLTabBarController, written as a commit, never as a version, tag
