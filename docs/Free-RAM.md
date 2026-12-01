@@ -8,7 +8,13 @@ emulator the current task needs. This page has one section per operating system.
 
 ## Windows
 
-Script: [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1)
+Main script, in the repository root: [`free-ram-windows.ps1`](../free-ram-windows.ps1). It forwards its arguments to the
+real script and a helper, which you can also run by hand:
+
+| Script | What it does |
+| --- | --- |
+| [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1) | The cleanup itself (stop apps and daemons, stop idle emulators, restart File Explorer, restart the emulators a task needs) |
+| [`scripts/free-ram-windows-display.ps1`](../scripts/free-ram-windows-display.ps1) | Set the brightness of every monitor through DDC/CI and print each old value |
 
 ### When to run it
 
@@ -20,12 +26,12 @@ If one emulator is in use, keep it with `-KeepEmulator`.
 
 | Group | Processes |
 | --- | --- |
-| WeChat mini program | WeChat devtools (all processes) |
+| WeChat mini program | WeChat devtools, the mini program IDE (all its processes; the WeChat chat app is not touched) |
 | HarmonyOS | DevEco Studio, the HarmonyOS emulator, `hdc`, hvigor `node` and `java` daemons |
 | Android | Android Studio, Gradle and Kotlin `java` daemons, every emulator not listed in `-KeepEmulator`, then the adb server |
 | React Native | watchman, Metro `node`, and whatever listens on the Metro ports 8081, 8097 and 8099 |
-| Apps | Obsidian, Chrome, Edge (and WebView2), opencode, minimax, bionic, TextExpander |
-| Windows shell | closes every File Explorer window (`explorer.exe` is not killed) |
+| Apps | Obsidian, Chrome, the Edge browser (not the WebView2 runtime that other apps use), opencode, minimax, bionic, TextExpander |
+| Windows shell | closes every File Explorer window, restarts `explorer.exe` (Windows starts it again; the script starts it only if it did not), then closes the windows Windows reopens |
 
 `node` and `java` are matched by command line (DevEco, hvigor, Metro, Gradle, Kotlin), so Claude Code, git and unrelated
 programs keep running.
@@ -37,14 +43,14 @@ Open PowerShell in the repository root.
 1. Preview first. This stops nothing and lists what would be stopped:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/free-ram-windows.ps1 -DryRun
+   powershell -ExecutionPolicy Bypass -File free-ram-windows.ps1 -DryRun
    ```
 
 2. Clean up and boot the emulator the task needs (serial `emulator-5556`, AVD `Medium_Phone_API_37.0`). The script waits
    for boot and sets light mode (`uimode night no`):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/free-ram-windows.ps1 -Restart emulator-5556:Medium_Phone_API_37.0
+   powershell -ExecutionPolicy Bypass -File free-ram-windows.ps1 -Restart emulator-5556:Medium_Phone_API_37.0
    ```
 
 3. Tell the other sessions the emulators were restarted, so a session that was waiting can start its debugging again.
@@ -56,19 +62,41 @@ Open PowerShell in the repository root.
 | `-DryRun` | List what would be stopped; stop nothing. |
 | `-KeepEmulator emulator-5556,emulator-5558` | These serials stay running; every other emulator is stopped. |
 | `-Restart serial:Avd[,serial:Avd]` | Boot these emulators after the cleanup. |
-| `-Dim 1` | Set the built-in display brightness to 1 %. |
+| `-Dim 1` | Set every display to 1 %: a laptop panel through WMI, other monitors through DDC/CI (each old value is printed). A monitor without DDC/CI is reported and left as it is. |
+| `-NoExplorerRestart` | Close the File Explorer windows but do not restart `explorer.exe`. |
 | `-SkipBrowsers` | Keep Chrome and Edge running. |
 | `-KeepGradle` | Keep Gradle and Kotlin daemons, for example while a build is running (hvigor daemons are still stopped). |
 
 ### Notes
 
-- **Brightness:** only laptop panels accept software brightness. An external monitor answers "Not supported"; dim it
-  with the monitor buttons.
+- **Brightness:** a laptop panel accepts WMI; other monitors need DDC/CI, which some do not offer or have switched off in
+  their menu. The script then says "not supported" and does nothing; dim that monitor with its buttons. To restore, run
+  `scripts/free-ram-windows-display.ps1 -Percent 70`. On the test PC the one monitor ("Generic PnP Monitor") offered neither.
 - **Emulator paths:** the script uses `ANDROID_HOME`, or `%LOCALAPPDATA%\Android\Sdk` when it is not set. Find AVD names
   with `emulator -list-avds`.
 - **Emulator run rules:** stop the app and the emulator after every test; see
   [Testing, emulator run rules](instructions/testing.md).
 - **Restart only what you need:** do not start `emulator-5558` or the HarmonyOS emulator unless the task uses it.
+- **Restarting an emulator that is in use:** `-Restart` always ends the emulator first, whatever is running on it (a test, a
+  screen recording, an `adb shell`). Before booting, it also stops any `emulator.exe` or `qemu-system-*.exe` that still
+  holds the console port, so the same serial comes back. This is what the test record below exercises. Without `-Restart`
+  an emulator not named in `-KeepEmulator` is stopped and stays stopped.
+- **Shared lock:** the script does not take `C:/w/heavy.lock`. If another session holds it, that session is building or
+  debugging: wait, or ask its owner. See [Testing, emulator run rules](instructions/testing.md).
+- **Encoding:** `scripts/free-ram-windows.ps1` is ASCII only on purpose (Windows PowerShell 5 reads a file without a
+  byte order mark as ANSI); the Chinese process name of WeChat devtools is written as regex escapes.
+
+### Test record (2026-12-02, Windows 11, Windows PowerShell 5.1, emulator API 37)
+
+| Test | Result |
+| --- | --- |
+| Dry run (`-DryRun -Dim 1 -Restart ...`) | The old script did not list WeChat devtools (47 processes), but would have stopped 20 `msedgewebview2` processes of other apps; fixed, then the list matched the task |
+| Force restart of `emulator-5556` while a screen recording and an endless `adb shell` ran on it (full cleanup, `-Restart`) | Pass: 34 s; old `qemu-system` process gone, both occupying `adb` processes ended, the same serial back, `sys.boot_completed=1`, light mode |
+| Same, with `-KeepEmulator emulator-5556 -Restart emulator-5556:...` (adb is not asked to kill it) | Pass: 33 s; `emulator.exe` and `qemu-system` that held port 5556 were stopped by the script, the same serial came back |
+| Full cleanup | Done: WeChat devtools (47 processes), DevEco Studio and `hdc`, Bionic, DevEco/hvigor/Metro `node`, Gradle and Kotlin `java` daemons stopped; File Explorer windows closed and the shell restarted by Windows with 0 windows left. Obsidian, Android Studio, Chrome and Edge were not running, so stopping them is not exercised |
+| Dimming | Not verified: the monitor offers neither WMI nor DDC/CI |
+
+Both test runs took `C:/w/heavy.lock` themselves and released only their own lock; the script does not use it.
 
 ## macOS
 
@@ -221,6 +249,9 @@ seen running, so quitting those has not been exercised.
 ## TODO: Windows script gaps
 
 The task of 2026-11-30 lists these for every machine; [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1)
-does not have them yet (owner of the file: a Windows session): apps containing `baidu`, OneDrive, apps containing
+does not have them yet (owner of the file: a Windows session; the task of 2026-12-02 did not ask for them): apps containing `baidu`, OneDrive, apps containing
 `Copilot`, apps containing `jetbrains` (beyond Android Studio), `llama-server`, dimming every display, and an explicit
 lock reset for `C:/w/heavy.lock` with the owner line printed first.
+
+TODO: dimming is unverified on a monitor without DDC/CI (the test PC's only monitor). Check on a laptop panel or a monitor
+with DDC/CI switched on.
