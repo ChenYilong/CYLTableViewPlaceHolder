@@ -3666,3 +3666,12 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **规则 / Rule:** the first tab cover rule written earlier the same day now says "the app's own icon" instead of the platform logos; the light and dark and core API parts stay. The owner can correct this reading.
 - **评分 / Score:** 15/100, TODO (found, forwarded, rule updated; no image replaced).
 
+
+## 2026-12-01 合并其余分支到本分支 (TODO) / 2026-12-01 Merge the other branches into this branch (TODO)
+
+- **日期 / Date:** 2026-12-01, macOS session, branch `feat/android-refresh-port-followup`.
+- **用户原话 / Prompt (verbatim):** "合并其余分支到本分支"
+- **English:** Merge the other branches into this branch.
+- **Context:** PR #31 is merged (merge commit `129a759e`). The owner approved it in the Windows `CYLTableViewPlaceHolder` session ("批准 继续"), recorded in PR comment 7298086401, which that session posted. Open pull requests: #40 (dependabot), #41 (mini program icons), #42 (CYLTabBarController repin to `a707c1ff`, iOS part left to the macOS session).
+- **读法 / Reading:** merge `master` and the three open pull request branches. `ci-screenshots` is not merged (it only holds CI screenshots and shares no history). Local branches with their own commits are checked and reported, not merged by guesswork.
+- **验收 / Acceptance:** 100 = the heads of `master`, #40, #41 and #42 are reachable from this branch; no task log entry or other content is lost; every iOS pin file names `a707c1ff` and local iOS checks pass on the result; the branch is pushed; every branch not merged is listed with its reason. 60 = the four are merged with nothing lost and the branch is pushed.
