@@ -79,7 +79,7 @@ corner of the first icon; a screen reader reads it after the icon's title (a dot
 without an icon shows no badge. The position does not mirror in right-to-left languages.
 
 ```html
-<cyl-placeholder scenario="NoMessage" badge-value="3" badge-attributes="{{ { centerOffset: { x: -4, y: 4 } } }}" />
+<cyl-placeholder scenario="NoMessages" badge-value="3" badge-attributes="{{ { centerOffset: { x: -4, y: 4 } } }}" />
 ```
 
 ## Configuration files

@@ -3,7 +3,7 @@
 //
 // <cyl-placeholder scenario="RetryButton" bind:action="onPlaceholderAction" />
 //
-// <cyl-placeholder scenario="NoMessage" badge-value="3" />
+// <cyl-placeholder scenario="NoMessages" badge-value="3" />
 //
 // Events: `action` with detail { action, scenario, index } (index is -1 for a tap on the background).
 //
