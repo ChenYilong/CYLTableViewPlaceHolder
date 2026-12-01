@@ -110,6 +110,13 @@
      animation keeps its colors. Test: "tinted template icons use the item tint" (`npm test` 65 / 65). WeChat DevTools:
      Network unavailable with the animation (black Lottie) and with the animation off (gray static icon), console clean
      ([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/wechat-miniprogram-devtools2.02.2609250-baselib3.17.6-icon-tint-5919ab7-20261118-sheet.png)).
+     Changed 2026-12-01: the tint is the label color of the system theme, as iOS (black, or white in Dark Mode, which wx
+     reports with `"darkmode": true`), followed while attached. Seen in WeChat DevTools on 2026-12-01 in the light theme only (static icon and line animation black,
+     [sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/wechat-miniprogram-devtools-ph-icon-badge-ltr-rtl-light-c0d36a15-20261201-sheet.png)). In the dark theme (simulated with a temporary example change) the static icon is
+     white ([sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/wechat-miniprogram-devtools-ph-icon-dark-c0d36a15-20261201-sheet.png)). **TODO:** the line animation and the icon title stay dark there; the simulator's
+     own theme switch and a live theme change were not exercised.
+     **TODO:** an app with `"darkmode": true` and its own light page gets a white icon on it (checked only by the example's style sheets, whose pages turn dark); the built-in line animations stay black (this mini program cannot tint a Lottie animation, and the
+     resource files ship unchanged), the icon title stays #333333 in Dark Mode, and an app cannot set an icon color.
   4. Open, upstream: move to the published npm package (or an npm git dependency) once CYLTabBarController publishes the
      component inside its package's `src/`; until then run `npm run sync-animated-item` whenever the `Cartfile` moves. Blocked (2026-11-19, the owner's decision relayed by the CYLTabBarController mini program session): `cyl-tabbar-miniprogram` is published later from master in a normal release, once its docs have an npm release section (CYLTabBarController `docs/WeChat-Mini-Program.md`, TODO); until then the commit-pinned copy (`npm run sync-animated-item`) stays.
 - **Why not 100:** item 4 (upstream publishing, -5) waits for CYLTabBarController.
