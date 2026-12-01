@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "",
+  "disableScroll": true,
+  "usingComponents": {
+    "cyl-refresh": "/components/cyl-refresh/index",
+    "cyl-backdrop": "/widgets/cyl-backdrop/index"
+  },
+  "navigationBarBackgroundColor": "@gradientNavColor",
+  "navigationBarTextStyle": "@gradientNavText",
+  "backgroundColor": "@gradientBackground",
+  "backgroundTextStyle": "@gradientBackgroundText"
+}

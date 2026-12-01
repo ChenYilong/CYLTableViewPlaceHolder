@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The color at the top of the launch image: the system draws it until the app can draw the image. -->
+    <color name="cyl_launch_background">#FEE4C0</color>
+    <style name="CYLExampleTheme" parent="Theme.AppCompat.DayNight" />
+    <style name="CYLLaunchTheme" parent="CYLExampleTheme">
+        <item name="android:windowBackground">@color/cyl_launch_background</item>
+    </style>
+</resources>

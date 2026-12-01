@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "",
+  "navigationBarBackgroundColor": "@gradientNavColor",
+  "navigationBarTextStyle": "@gradientNavText",
+  "backgroundColor": "@gradientBackground",
+  "backgroundTextStyle": "@gradientBackgroundText",
+  "usingComponents": {
+    "cyl-backdrop": "/widgets/cyl-backdrop/index"
+  }
+}

@@ -26,7 +26,8 @@ CYLPlaceholderEmpty.json
   source:  https://github.com/airbnb/lottie-ios (1fb4d7d5b45b0e81239c0c0cab95136a10153762)
   path:    Tests/Samples/LottieFiles/cactus.json
   license: Apache-2.0 (LICENSE.lottie-ios)*
-  sha256:  ebcf52c4ce325e606e0c8c85a9e2c0174615c6432da61e6a672bdd31ddaa4e33
+  note:    Modified 2026-11-30: one fill changed from gray (0.229181985294) to black, so the file has one color.
+  sha256:  03283680d85880a9f22935bd30e6628d33b4c16f6866c92af8e5cfef6ec4ab2b
 
 CYLPlaceholderEmptyCart.json
   source:  https://github.com/airbnb/lottie-ios (1fb4d7d5b45b0e81239c0c0cab95136a10153762)

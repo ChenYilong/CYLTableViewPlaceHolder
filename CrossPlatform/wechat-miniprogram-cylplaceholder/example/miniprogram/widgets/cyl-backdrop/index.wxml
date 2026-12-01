@@ -1,0 +1,4 @@
+<view class="backdrop" aria-hidden="true">
+  <view wx:for="{{waves}}" wx:key="period" class="wave {{running ? '' : 'wave--paused'}}"
+        style="top: {{item.top}}px; left: {{item.left}}px; width: {{item.width}}px; background-image: url('{{item.image}}'); background-size: {{item.length}}px 100%; --cyl-wave-shift: {{item.shift}}px; animation-duration: {{item.period}}s;" />
+</view>

@@ -1,0 +1,107 @@
+# Changelog / 更新日志
+
+## Unreleased (next major version) / 未发布（下一个大版本）
+
+### Fixed / 修复
+
+- With Reduce Motion on, an animation that plays a set number of times and then shows its still image
+  (`showsImageWhenAnimationEnds`, as the Success scenario's icon) now shows that image. Before, its icon was blank,
+  because the animation rested on an empty first frame. iOS only. An explicit stop, last frame or seek still shows the animation.
+  开启“减弱动态效果”时，播放有限次数后显示静态图的动画（`showsImageWhenAnimationEnds`，如“成功”场景的图标）现在直接显示该图片；
+  此前动画停在空白的第一帧，图标是空的。仅 iOS。显式停止、停在最后一帧或定位时仍显示动画。
+- Android: right to left the placeholder badge now sits on the icon's top left corner, with the horizontal offset
+  mirrored, as on iOS (it stayed top right). /
+  Android：从右到左布局时占位角标现在位于图标左上角，横向偏移随之镜像，与 iOS 一致（此前停在右上角）。
+- **Android behaviour change:** a color the app sets now shows on one-color placeholder icons and animations (it was
+  ignored); without one an icon is black in light and white in dark appearance, the accent blue when selected (a selected
+  icon was almost invisible); built-in line icons take the app's color, else are gray. /
+  **Android 行为变更：**应用设置的颜色现在会显示在单色占位图标和动画上（此前不生效）；未设置时浅色下黑、深色下白，
+  选中时为强调蓝（此前选中图标几乎看不见）；内置线条图标跟随应用颜色，未设置时为灰色。
+- **HarmonyOS behaviour change:** an unset icon color is black in light and white in dark appearance instead of the accent
+  blue (selected: the accent blue); built-in line icons take an app color given as a string or number, else are gray (not seen on screen). /
+  **鸿蒙行为变更：**未设置的图标颜色由强调蓝改为浅色下黑、深色下白（选中时仍为强调蓝）；内置线条图标跟随以字符串或数值
+  设置的应用颜色，否则为灰色。
+  The Flutter and React Native wrappers that host these native views are expected to change with them (inferred, not
+  run). As reported by the Windows session; the macOS session did not run these platforms. /
+  承载这些原生视图的 Flutter 与 React Native 封装预计随之变化（推断，未运行验证）。内容来自 Windows 会话，macOS 会话未运行这些平台。（未在屏幕上查看过）
+- The bundled "No content" cactus (`CYLPlaceholderEmpty.json`) is a one-color file now, so automatic tinting applies and
+  it is visible in dark mode (only its shadow showed). On iOS it takes the tint color, in light mode too; the same file
+  ships to every port (only iOS checked on screen). / 内置的"暂无内容"仙人掌（`CYLPlaceholderEmpty.json`）改为单色文件，
+  自动着色因此生效，深色模式下可见（此前只能看到阴影）。iOS 上浅色模式同样使用 tint 颜色；各平台使用同一文件（仅在 iOS 上看过实际画面）。
+  Changed by the next entry. / 此处的颜色已由下一条修改。
+- **iOS behaviour change:** a placeholder icon with no explicit or appearance color is now the label color (black in
+  light, white in dark appearance), not the app's `tintColor`; a selected icon is still the tint color. This covers
+  single-color animations and template images. Set `defaultIconColor` to keep a color of your own. /
+  **iOS 行为变更：**没有显式颜色或 appearance 颜色的占位图标现在使用 label 颜色（浅色下黑、深色下白），不再使用应用的
+  `tintColor`；选中状态仍为 tint 颜色。单色动画与模板图片都受影响。需要自定义颜色请设置 `defaultIconColor`。
+- iOS: the built-in line icons (network unavailable, load failed, permissions and so on) now take the icon color an app
+  sets (`defaultIconColor`, `defaultSelectedIconColor`, `CYLPlaceholderItemIconColor`), following Dark Mode; without
+  one they stay gray. / iOS：内置线条图标（断网、加载失败、权限等）现在跟随应用设置的图标颜色（`defaultIconColor`、
+  `defaultSelectedIconColor`、`CYLPlaceholderItemIconColor`）并跟随深色模式；未设置时仍为灰色。
+  The gray is the animation's; without an animation engine the still image takes the label color, per the entry above. /
+  灰色仅用于动画；没有动画引擎时，静态图按上一条使用 label 颜色。
+- iOS CYLRefresh: a paging scroll view whose automatic footer load ends while it is still scrolling is aligned to a page
+  once it stops (it could rest a footer's height off, MJRefresh#1610). / iOS CYLRefresh：分页滚动视图在仍滑动时结束自动
+  刷新尾加载，停下后会对齐整页（此前可能错开一个刷新尾高度，MJRefresh#1610）。
+- iOS CYLRefresh: a trigger rate set while a control prepares is kept, so the Delivery header refreshes at 0.7 and the Fly
+  header at 0.5 of their height (both used 1). A subclass that sets `triggerRate` in `prepare` now gets that value. /
+  iOS CYLRefresh：控件在准备阶段设置的触发比例会保留，Delivery 刷新头按自身高度的 0.7、Fly 刷新头按 0.5 触发（此前均为 1）。
+  在 `prepare` 中设置 `triggerRate` 的子类现在会得到该值。
+- iOS CYLRefresh: `loadsAfterNoMoreData` also works while `followsContentWhenNoMoreData` (or
+  `noMoreDataDisplayDuration`) holds the footer open. / iOS CYLRefresh：`followsContentWhenNoMoreData`（或
+  `noMoreDataDisplayDuration`）让刷新尾保持显示时，`loadsAfterNoMoreData` 现在同样生效。
+- iOS CYLPlaceholderHUD: a loading or progress HUD shown again while it fades out stays on screen. / iOS
+  CYLPlaceholderHUD：在淡出过程中再次显示的加载或进度 HUD 会保留在屏幕上。
+- iOS CYLRefresh: `zh`, `zh-CN` and `zh-SG` show Simplified Chinese (they showed Traditional). / iOS CYLRefresh：
+  `zh`、`zh-CN`、`zh-SG` 显示简体中文（此前显示繁体）。
+
+### Breaking changes / 破坏性变更
+
+- HarmonyOS: `CYLPlaceholderViewModel` draws its badge only through CYLBadge (new `cylbadge` and `cylutils` modules; the
+  copied modules move to CYLTabBarController `e7bb672e`). The public names stay. A number above 99 shows "99+", 0 shows no
+  badge, the badge's center sits at CYLBadge's place by the icon's top right corner (`badgeCenterOffset` moves it from
+  there), `contentInsets` is not applied, `cornerRadius` 0 is a capsule, and the pop is CYLBadge's `ScaleOnce` with its own
+  timing. / 鸿蒙：占位页角标只由 CYLBadge 绘制（新增 `cylbadge`、`cylutils` 模块，拷贝模块升级到 CYLTabBarController
+  `e7bb672e`）。公开名称不变。大于 99 的数字显示 "99+"，0 不显示角标，角标中心位于 CYLBadge 在图标右上角的位置，
+  `contentInsets` 不再生效，`cornerRadius` 为 0 时是胶囊形，弹出动画为 CYLBadge 的 `ScaleOnce`。
+- All ports now ship the iOS core bundle's images: Flutter draws the iOS placeholder icons and refresh arrow instead of
+  Material icons; the mini program draws the iOS refresh arrows instead of text glyphs. / 各端现在使用 iOS 核心 bundle 的图片：
+  Flutter 用 iOS 占位图标和刷新箭头替换 Material 图标；小程序用 iOS 刷新箭头替换文字符号。
+- Mini program: `cyl-placeholder` gains `badgeValue` / `badgeAttributes`; CYLBadge's `cyl-badge` draws the badge on the
+  first icon (not run in the developer tools yet; no right-to-left mirroring). / 小程序：`cyl-placeholder` 新增 `badgeValue` /
+  `badgeAttributes`，由 CYLBadge 的 `cyl-badge` 在第一个图标上绘制角标（尚未在开发者工具中运行；不支持从右到左镜像）。
+- `CYLPlaceholderView` draws its badge only through CYLBadge (new `CYLBadge` pod dependency). `badgeLabel` is now
+  CYLBadge's badge view: optional, read-only, deprecated, and not necessarily a `UILabel`. VoiceOver reads CYLBadge's
+  wording ("3 new messages", "New content") instead of the digits alone. A text color set directly on the badge view is
+  replaced the next time a value is set; use `CYLPlaceholderBadgeAppearance`. A value of "0" shows no badge. (Owner's
+  decision, 2026-11-30.) Migration: `badgeLabel.text` -> `badgeAnchorView.cyl_badge?.text`; a text color or font set on
+  `badgeLabel` -> `CYLPlaceholderBadgeAppearance.shared()`. / `CYLPlaceholderView` 的角标只由
+  CYLBadge 绘制（新增 pod 依赖 `CYLBadge`）。`badgeLabel` 现为 CYLBadge 的角标视图：可空、只读、已弃用，且不一定是
+  `UILabel`。VoiceOver 朗读 CYLBadge 的措辞，而不是仅读数字。直接在角标视图上设置的文字颜色会在下次赋值时被替换，请使用
+  `CYLPlaceholderBadgeAppearance`。值为 "0" 时不显示角标。（所有者决定，2026-11-30。）
+- `CYLPlaceholderView.badgeValue` is now `placeholderBadgeValue` (iOS, Swift and Objective-C, and Android): the newest
+  CYLAnimatedItemView has a `badgeValue` of its own (the item badge drawn by CYLBadge), which cannot be overridden. The
+  placeholder's own badge API (`badgeLabel`, `showBadgeWithStyle:value:`) was not changed by this rename (`badgeLabel`
+  changed later: see the CYLBadge entry above); `badgeValue` now reaches the engine's badge. (Owner's decision, 2026-11-28.) / `CYLPlaceholderView.badgeValue` 现为 `placeholderBadgeValue`（iOS 的 Swift 与
+  Objective-C，以及 Android）：最新的 CYLAnimatedItemView 自带 `badgeValue`（由 CYLBadge 绘制的 item 角标），无法重写。占位视图的
+  角标接口（`badgeLabel`、`showBadgeWithStyle:value:`）未因本次改名而改变（`badgeLabel` 其后有变化，见上面的 CYLBadge 条目）；
+  `badgeValue` 现在指向引擎的角标。（所有者决定，2026-11-28。）
+- The minimum iOS version is now **iOS 15.0** (was 12.0): the podspec says `s.platform = :ios, '15.0'`, the framework
+  project's `IPHONEOS_DEPLOYMENT_TARGET` is 15.0, and the Lottie, LottieSwift and Rive subspecs no longer set a lower
+  target. Apps that still support iOS 12-14 must stay on the previous release. The reason: the CYLAnimatedItem dependency
+  needs iOS 13+, and the Xcode 26/27 SDKs cannot build below iOS 15. (Owner's decision, 2026-11-20.)
+- 最低 iOS 版本现为 **iOS 15.0**（原为 12.0）：podspec 为 `s.platform = :ios, '15.0'`，framework 工程的
+  `IPHONEOS_DEPLOYMENT_TARGET` 为 15.0，Lottie、LottieSwift、Rive 子 spec 不再设置更低的目标版本。仍需支持 iOS 12-14 的
+  App 请停留在上一个版本。原因：依赖 CYLAnimatedItem 需要 iOS 13 及以上，Xcode 26/27 的 SDK 也无法编译 iOS 15 以下。（所有者决定，2026-11-20。）
+- Swift names follow SonarCloud S100/S115/S116 (see `docs/Swift-Naming.md`): members of the library's own types lost the
+  `cyl_` prefix (`link(to:)`), members of extensions on system types are `cylName` (`scrollView.cylHeader`). Objective-C
+  selectors are unchanged. / Swift 名按 SonarCloud S100/S115/S116 调整（见 `docs/Swift-Naming.md`）：本库自有类型的成员去掉
+  `cyl_` 前缀（`link(to:)`），系统类型扩展的成员改为 `cylName`（`scrollView.cylHeader`）。Objective-C 选择子不变。
+- The Swift migration of the core (see `docs/Swift-Migration.md`): an app can no longer subclass the CYLRefresh classes in
+  Objective-C. / 核心迁移到 Swift（见 `docs/Swift-Migration.md`）：App 不能再用 Objective-C 继承 CYLRefresh 的类。
+
+### Internal / 内部
+
+- Removed the unreachable `#available(iOS 13...)` and `@available(iOS 13/14...)` branches and their fallbacks.
+  / 删除了不再可达的 `#available(iOS 13...)`、`@available(iOS 13/14...)` 分支及其回退代码。
+- CI tests iOS 15 (`iOS 15 deployment build`, `iOS 15 runtime`) instead of iOS 12. / CI 改为测试 iOS 15。

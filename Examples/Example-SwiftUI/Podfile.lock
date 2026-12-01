@@ -1,9 +1,26 @@
 PODS:
-  - CYLTableViewPlaceHolder (1.1.0)
+  - CYLAnimatedItem (1.100.0):
+    - CYLAnimatedItem/Core (= 1.100.0)
+  - CYLAnimatedItem/Core (1.100.0):
+    - CYLBadge (= 1.100.0)
+  - CYLBadge (1.100.0):
+    - CYLUtils (= 1.100.0)
+  - CYLDeallocBlockExecutor (1.4.0)
+  - CYLTableViewPlaceHolder (1.1.0):
+    - CYLTableViewPlaceHolder/Core (= 1.1.0)
+  - CYLTableViewPlaceHolder/Core (1.1.0):
+    - CYLAnimatedItem/Core
+    - CYLBadge
+  - CYLUtils (1.100.0):
+    - CYLDeallocBlockExecutor (< 3.0, >= 1.4)
   - SwiftUIIntrospect (26.0.0)
 
 DEPENDENCIES:
+  - CYLAnimatedItem (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
+  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
+  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `4276a6dab5a428ccc3a5f3f347eab991881fb97c`)
   - CYLTableViewPlaceHolder (from `../..`)
+  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3`)
   - SwiftUIIntrospect (= 26.0.0)
 
 SPEC REPOS:
@@ -11,13 +28,43 @@ SPEC REPOS:
     - SwiftUIIntrospect
 
 EXTERNAL SOURCES:
+  CYLAnimatedItem:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLBadge:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLDeallocBlockExecutor:
+    :commit: 4276a6dab5a428ccc3a5f3f347eab991881fb97c
+    :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLTableViewPlaceHolder:
     :path: "../.."
+  CYLUtils:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+
+CHECKOUT OPTIONS:
+  CYLAnimatedItem:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLBadge:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLDeallocBlockExecutor:
+    :commit: 4276a6dab5a428ccc3a5f3f347eab991881fb97c
+    :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+  CYLUtils:
+    :commit: 9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 SPEC CHECKSUMS:
-  CYLTableViewPlaceHolder: 9010940bbdf7596f6f79c5189027486600db7678
+  CYLAnimatedItem: c08b34a55ea7ab3fb062c2b30b67960087e40376
+  CYLBadge: de5053affcc29847c87cc81897f3e4589753e0b5
+  CYLDeallocBlockExecutor: f596e5de54c18a2245d87994137f7f47874a0eaa
+  CYLTableViewPlaceHolder: 526c3a5af56ad8ff55ee7297463f3a24a9bce622
+  CYLUtils: 43fed9d95cc73e312183a76dd4513baf0872a11d
   SwiftUIIntrospect: 74b21afe4589aa3979192844ac1cbba381712e61
 
-PODFILE CHECKSUM: c6dc31301d090a9d9ad36adba6a76e6c9fef9b75
+PODFILE CHECKSUM: 707b764725caefc4669c336e7fc901b4f68e3936
 
 COCOAPODS: 1.17.0

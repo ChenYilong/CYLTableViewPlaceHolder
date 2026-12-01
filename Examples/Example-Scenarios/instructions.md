@@ -1,5 +1,7 @@
 # Folder instructions
 
+## Tag: macOS-only scenario (`macos`)
+
 Aggregated placeholder demo, written in Swift: a CYLTabBarController tab bar with a plus button, modeled on
 CYLTabBarController's Objective-C demo. It only calls the library's core API; scenario structure, texts and animations
 belong to the core.
@@ -10,12 +12,45 @@ belong to the core.
 | Animations | `Sources/CYLAnimationListViewController.swift` | Every file of `CYLTableViewPlaceHolder.bundle/Animations`, by engine; "Sources" shows `NOTICE.animations`. |
 | Flows | `Sources/CYLFlowListViewController.swift` | Switching states (#3), keeping the table header (#17) and section headers (#16), refresh controls (#8), a scrollable placeholder, a collection view (#11). |
 | Feed | `Sources/CYLFeedViewController.swift` | Loading, alternately failing refresh with a Retry scenario, load more. |
-| Plus button | `Sources/CYLScenarioTabBarController.swift` | The Uploading scenario, then Success with a Done button. |
+| Refresh | `Sources/CYLRefreshExampleViewController.swift` | MJRefresh's example layer in Swift on the CYLRefresh API. |
+| Plus button | `Sources/CYLScenarioTabBarController.swift` (`CYLPublishViewController`) | The plus button's own page (`plusChildViewController`): the Uploading scenario, then Success with a Done button that goes back to Scenarios. |
 
+- Tab bar: created the examples' default way (root `instructions.md`, "Integrating CYLTabBarController in the
+  examples") from `Sources/CYLScenarioExample.bundle/TabBar/tabbar.json` with `try CYLTabBarController(configurationFile:)`
+  (context `CYLScenarioExample`). The file lists the five tabs in order (`CYLTabBarItemPageIdentifier` scenarios,
+  animations, flows, feed, refresh) and the plus button (`CYLTabBarControllerPlusButton`: title, the teal image asset `CYLScenarioPlusButton` (an SVG in
+  `Sources/Assets.xcassets`, original rendering, so Liquid Glass's stand-in shows the same color when its page is selected),
+  page `publish`, `CYLPlusButtonIndexInTabBar` 3 because five tabs are an odd count, `CYLPlusButtonCenterYOffset` -24 so it
+  bulges). Titles are keys of `CYLScenarioExample.strings`, translated by CYLTabBarController
+  (`CYLTabBarControllerLocalization` with the example bundle's table) in the language `CYLScenarioLanguage.select(_:)` sets.
+  `CYLScenarioTabBarController.registerPages()` registers each page identifier in `CYLTabBarPageRegistry.shared`; code
+  only adds what the file cannot hold (the plus button's localized accessibility label and the `plusButton`
+  accessibility identifier). On Liquid Glass, five tabs plus the plus page are six, so UIKit's More tab holds Feed and
+  Refresh, as before. To change a tab, edit the file and its provider together.
+
+- Look (`Sources/CYLScenarioStyle.swift`, the one shared place; rule `examples`, "Liquid Glass first, a flat switch, and
+  the page gradient"): the "Liquid Glass" switch at the top of the Scenarios tab is on at every launch; off rebuilds the
+  root with flat tags, flat section cards and CYLTabBarController's flat style (`tabbar.json` says `liquidGlass`, the code
+  replaces it with `flatDesign`, which needs the `CYLTabBarController/CYLFlatDesignTabBar` subspec). The tag list,
+  Feed, Refresh and plus pages have a two-color gradient that follows the appearance while the app runs: light mode
+  `#A6FEE7` to `#B8B8CA` with dark content, dark mode `#00033F` to `#005769` with light content (`palette(for:)`,
+  `statusBarStyle(for:)`; the rule says where the colors come from). Nothing forces an appearance; the backdrop applies its
+  layer colors again in `traitCollectionDidChange`, and the tag list pages restyle their tags (static icon colors).
+  `CYLScenarioBackdropView` draws the gradient and two waves over its lower part
+  (Core Animation, one wavelength per loop, 9 s and 7 s in opposite directions; added only while in a window and again on
+  return from the background; hidden with Reduce Motion). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
+  breaks the rule's "hides no content"):** at the end of the Scenarios list the plus circle covers the bottom ~12 pt of
+  the last row, about 22 pt wide on each of its last tag and the fold control (measured 2026-11-30). The owner's "leave
+  it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this.
+- Tag list pages (`Sources/CYLTagListScreen.swift`) fill the whole screen: the list is pinned to the view's edges and
+  the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
+  clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's
+  30 pt bulge above the bar is NOT in the safe area: at the end of a list the section card's bottom padding keeps the
+  circle off the last row, but their tap frames overlap by 8 pt (CYLTabBarController's owner chose to leave this as it is, 2026-11-30).
 - Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
-  (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at its newest commit
-  (`scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/Example-Scenarios/Podfile` before every build; CI
-  does it) and the latest MJRefresh.
+  (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at the commit in the
+  `Cartfile` (for PR #31 the owner's `9cb6a1b3`, 2026-11-30: do not move it to the newest commit with
+  `resolve-cyltabbarcontroller-commit.sh --write`; the iOS CI does not) and the latest MJRefresh.
 - Language switch (`Sources/CYLScenarioLanguage.swift`): sets `CYLPlaceholderLocalization.language`,
   `CYLRefreshConfig.default.languageCode` and `CYLSetLocalizationLanguage`; the window's
   `cyl_setRootViewControllerProvider` (`CYLScenarioAppDelegate.swift`) rebuilds the whole interface.

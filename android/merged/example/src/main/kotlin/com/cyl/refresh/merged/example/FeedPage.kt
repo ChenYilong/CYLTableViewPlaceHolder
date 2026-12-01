@@ -1,6 +1,5 @@
 package com.cyl.refresh.merged.example
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -21,7 +20,7 @@ import com.cyl.refresh.CYLRefreshAutoNormalFooter
 import com.cyl.refresh.CYLRefreshNormalHeader
 import com.cyl.refresh.cyl_footer
 import com.cyl.refresh.cyl_header
-import com.scwang.smart.refresh.layout.SmartRefreshLayout
+import com.cyl.refresh.layout.CYLRefreshLayout
 
 /**
  * The Feed tab (iOS `CYLFeedViewController`): a list like a real one. The first load shows the loading scenario, a pull
@@ -49,7 +48,7 @@ class FeedPage : Fragment() {
                 setPadding((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (8 * density).toInt())
                 layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 addView(TextView(context).apply { textSize = 17f; tag = "title" })
-                addView(TextView(context).apply { textSize = 13f; setTextColor(Color.GRAY); tag = "hint" })
+                addView(TextView(context).apply { textSize = 13f; setTextColor(ExampleStyle.secondaryLabelColor(context)); tag = "hint" })
             }
             return object : RecyclerView.ViewHolder(cell) {}
         }
@@ -67,7 +66,7 @@ class FeedPage : Fragment() {
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); adapter = posts }
         // The list sits in a frame so its placeholder takes the list's place inside the refresh layout's content.
         val content = FrameLayout(context).apply { addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
-        val layout = SmartRefreshLayout(context)
+        val layout = CYLRefreshLayout(context)
         layout.setRefreshContent(content)
         val header = CYLRefreshNormalHeader(context)
         val footer = CYLRefreshAutoNormalFooter(context)
@@ -116,6 +115,9 @@ class FeedPage : Fragment() {
             }
         }
         layout.post { loadFirstPage() }
-        return layout
+        return FrameLayout(context).apply {
+            addView(BackdropView(context), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(layout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
     }
 }

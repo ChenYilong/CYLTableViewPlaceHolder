@@ -1,0 +1,11 @@
+/* utils/style.js PALETTES: pale in light mode, deep in dark mode. */
+.backdrop { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(to bottom right, #A6FEE7, #B8B8CA); }
+@media (prefers-color-scheme: dark) { .backdrop { background: linear-gradient(to bottom right, #00033F, #005769); } }
+.wave { position: absolute; bottom: 0; background-repeat: repeat-x;
+  animation-name: cyl-wave; animation-timing-function: linear; animation-iteration-count: infinite; }
+.wave--paused { animation-play-state: paused; }
+@keyframes cyl-wave { from { transform: translateX(0); } to { transform: translateX(var(--cyl-wave-shift)); } }
+/* Reduce Motion: the still gradient without waves. WeChat documents no API for it; the standard media query is not
+   verified in its renderer. 减弱动态效果：只显示静态渐变；微信没有公开的接口，标准媒体查询未在其渲染器中验证。 */
+@media (prefers-reduced-motion: reduce) { .wave { display: none; } }

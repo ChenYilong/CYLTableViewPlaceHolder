@@ -1,0 +1,6 @@
+# CYLTableViewPlaceHolder's core depends on CYLTabBarController's CYLAnimatedItem component (CYLPlaceholderView is a
+# CYLAnimatedItemView). Always CYLTabBarController's newest commit on any branch (instructions.md, "Depending on
+# CYLTabBarController"); scripts/resolve-cyltabbarcontroller-commit.sh --write Cartfile updates it.
+# Exception for PR #31 (owner, 2026-11-30): every platform is pinned to 9cb6a1b3, not the newest commit. Do not run
+# --write until the owner moves the pin.
+github "ChenYilong/CYLTabBarController" "9cb6a1b3dda16560e3e5fae78ebb9cce11f0bdc3"

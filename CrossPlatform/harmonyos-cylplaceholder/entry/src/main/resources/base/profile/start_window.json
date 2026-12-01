@@ -1,0 +1,5 @@
+{
+  "startWindowBackgroundColor": "$color:start_window_background",
+  "startWindowBackgroundImage": "$media:cyl_launch_image",
+  "startWindowBackgroundImageFit": "Cover"
+}
