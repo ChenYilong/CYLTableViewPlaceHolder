@@ -3232,6 +3232,12 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   under "clipped Android badges" below, so it must not be read as working. `.gitignore` gained `docs/todo/**/memory/`
   (from CYLTabBarController's file, read at `a707c1ff` as the one outside file of this task; its other missing lines are
   paths of that repository only) and `**/.kotlin/`. Next: build both examples and capture a cold start in light and dark.
+- **2026-12-01 编译 / build (still TODO, score 40):** on the owner's instruction ("先补编译"), at head `493c870d` with upstream
+  `a707c1ff` on the Windows PC: the native components were published to Maven local again, then the Flutter example
+  (`flutter build apk --debug`) and the React Native example (`npm install`, `:app:assembleDebug`, x86_64 only) both built;
+  each APK contains `res/drawable-nodpi-v4/cyl_launch_image.png`. This replaces the "not compiled" statement above.
+  Neither app was installed or started: whether the launch image shows is still unverified. The generated
+  `package-lock.json` was deleted, not committed.
 
 ## 2026-11-30 macOS 释放内存脚本与文档 (DONE) / 2026-11-30 macOS free-RAM script and documentation (DONE)
 
