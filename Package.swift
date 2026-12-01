@@ -27,6 +27,7 @@ let package = Package(
             sources: [
                 "Package/ObjC/CYLTableViewPlaceHolderObjC.m",
                 "Package/ObjC/CYLPlaceholderLocalizationConstants.m",
+                "Package/ObjC/CYLPhaseListSPM.m",
                 "CYLRefresh/CYLRefreshConst.m",
                 "CYLPlaceholderHUD/CYLPlaceholderHUDSupport.m",
                 "CYLRefresh/UICollectionViewLayout+CYLRefreshSupport.m",
@@ -48,9 +49,10 @@ let package = Package(
         ),
         .target(
             name: "CYLTableViewPlaceHolder",
+            // No `CYLTabBarController` product on purpose: it links the Lottie engine, and with it the placeholder hid both its
+            // image and its animation (2026-12-02, iOS 27.2). The CocoaPods Core subspec has CYLAnimatedItem, CYLBadge, CYLUtils only.
             dependencies: [
                 "CYLTableViewPlaceHolderObjC",
-                .product(name: "CYLTabBarController", package: tabBar),
                 .product(name: "CYLAnimatedItem", package: tabBar),
                 .product(name: "CYLBadge", package: tabBar),
                 .product(name: "CYLUtilsKit", package: tabBar)
@@ -81,6 +83,10 @@ let package = Package(
                 .copy("CYLRefresh/LICENSE.refresh-third-party.txt"),
                 .process("CYLRefresh/PrivacyInfo.xcprivacy"),
             ]
-        )
+        ),
+        // Tests of the SwiftPM build: the bundle (.lproj inside it) and a placeholder that shows its image and text.
+        // The variadic Objective-C categories, called from Objective-C.
+        .testTarget(name: "CYLTableViewPlaceHolderObjCTests", dependencies: ["CYLTableViewPlaceHolder", "CYLTableViewPlaceHolderObjC"], path: "Tests/CYLTableViewPlaceHolderObjCTests"),
+        .testTarget(name: "CYLTableViewPlaceHolderTests", dependencies: ["CYLTableViewPlaceHolder"], path: "Tests/CYLTableViewPlaceHolderTests")
     ]
 )
