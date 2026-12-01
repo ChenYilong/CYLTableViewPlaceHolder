@@ -4,7 +4,6 @@ import PackageDescription
 let tabBar = "CYLTabBarController"
 let package = Package(
     name: "CYLTableViewPlaceHolder",
-    defaultLocalization: "en",
     platforms: [.iOS(.v15)],
     products: [.library(name: "CYLTableViewPlaceHolder", targets: ["CYLTableViewPlaceHolder"])],
     dependencies: [
@@ -16,6 +15,15 @@ let package = Package(
             name: "CYLTableViewPlaceHolderObjC",
             dependencies: [.product(name: "CYLAnimatedItem", package: tabBar)],
             path: "CYLTableViewPlaceHolder",
+            // The resources (the .lproj folders live INSIDE CYLTableViewPlaceHolder.bundle, which the Swift target copies whole) belong to
+            // the Swift target only; without this the C target would also pick up the bundle's .lproj folders as flat resources.
+            exclude: [
+                "CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle",
+                "CYLTableViewPlaceHolder/LICENSE.placeholder-third-party",
+                "CYLRefresh/LICENSE.third-party",
+                "CYLRefresh/LICENSE.refresh-third-party.txt",
+                "CYLRefresh/PrivacyInfo.xcprivacy",
+            ],
             sources: [
                 "Package/ObjC/CYLTableViewPlaceHolderObjC.m",
                 "Package/ObjC/CYLPlaceholderLocalizationConstants.m",
@@ -64,7 +72,15 @@ let package = Package(
                 "CYLRefresh/Custom/Rive",
                 "Package"
             ],
-            resources: [.copy("CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle")]
+            resources: [
+                // The core bundle keeps its layout (<language>.lproj, Animations/, images): copied whole, never flattened. The code reads it
+                // through Bundle.module (CYLPlaceholderSPMImports.swift), as the podspec's `resources` does for CocoaPods.
+                .copy("CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle"),
+                .copy("CYLTableViewPlaceHolder/LICENSE.placeholder-third-party"),
+                .copy("CYLRefresh/LICENSE.third-party"),
+                .copy("CYLRefresh/LICENSE.refresh-third-party.txt"),
+                .process("CYLRefresh/PrivacyInfo.xcprivacy"),
+            ]
         )
     ]
 )
