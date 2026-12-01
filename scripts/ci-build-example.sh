@@ -98,8 +98,13 @@ run_ui_tests() {
   [[ -n "$only" ]] || return 0
   for name in $only; do selection+=("-only-testing:$name"); done
   echo "UI tests: $only on $UDID"
+  # A Swift Package Manager demo (no Podfile) tests in derived data of its own: after the generic-simulator build above, a test for
+  # one simulator in the same derived data fails in CYLTabBarController's CYLAnimatedItemSwift target with "Unable to resolve
+  # module dependency: 'CYLUtilsObjC'" (reproduced locally, 2026-12-02, Xcode 27.2).
+  local test_data=$DERIVED_DATA
+  [[ -f Podfile ]] || test_data="$DERIVED_DATA/ui-tests"
   TEST_RUNNER_CYL_SCREENSHOT_DIR="$ROOT/build/screenshots" xcodebuild test -workspace "$WORKSPACE" -scheme "$SCHEME" \
-    -destination "id=$UDID" -derivedDataPath "$DERIVED_DATA" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
+    -destination "id=$UDID" -derivedDataPath "$test_data" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
 }
 
 # The example layer's localization self-check (the example's *Localization.swift): the app starts with
