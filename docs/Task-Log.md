@@ -98,6 +98,7 @@
 | [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
 | [2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO, 85/100)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo-85100--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo-85100) | [2026-12-01 Mini program AppID rule and DevTools verification (TODO, 85/100)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo-85100--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo-85100) |
 | [2026-12-01 鸿蒙角标位置对比与从右到左检查 (TODO, 90/100)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) | [2026-12-01 HarmonyOS badge anchor comparison and right to left check (TODO)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) |
+| [2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) | [2026-12-01 repin to CYLTabBarController a707c1ff (TODO)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3223,6 +3224,14 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   the window for 1 s on a cold start, because a theme cannot crop-scale it and Android 12+ draws only an icon on a color:
   that solid-color moment stays) and is not compiled or committed yet. iOS belongs to the macOS session and was not asked
   there. Next: build, capture each in light and dark mode.
+- **2026-12-01 提交 / commit (still TODO, score 40):** the owner asked to commit ("提交", then "commit push") and chose to put it on
+  PR #42's branch (`feat/repin-tabbar-a707c1ff`), the repin, although it is a separate change. The Flutter and React Native
+  Android launch code of the state line above is now committed. It has **not been compiled** (the shared build lock was held
+  by another session; the React Native example also has no installed dependencies) and **not been seen on a screen**. It uses
+  the same approach as the native Android example, whose launch image never appeared in the cold-start captures recorded
+  under "clipped Android badges" below, so it must not be read as working. `.gitignore` gained `docs/todo/**/memory/`
+  (from CYLTabBarController's file, read at `a707c1ff` as the one outside file of this task; its other missing lines are
+  paths of that repository only) and `**/.kotlin/`. Next: build both examples and capture a cold start in light and dark.
 
 ## 2026-11-30 macOS 释放内存脚本与文档 (DONE) / 2026-11-30 macOS free-RAM script and documentation (DONE)
 
@@ -3652,3 +3661,21 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **缺分 / Missing points (TODO):**
   - -10: the HarmonyOS row of the readiness score is for the macOS session to rescore.
 - ![HarmonyOS badge anchor sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-badge-anchor-sheet-49f24324-20261201.png)
+
+## 2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100) / 2026-12-01 repin to CYLTabBarController a707c1ff (TODO)
+
+- **日期 / Date:** 2026-12-01, Windows session, branch `feat/repin-tabbar-a707c1ff` from `master` `129a759e` (merge of PR #31).
+- **用户原话 / Prompt (verbatim):** "换到 a707c1ff"
+- **English:** Repin to CYLTabBarController `a707c1ff` ("switch to a707c1ff"). The CYLTabBarController session had relayed the request first; nothing was changed until the owner typed this.
+- **分工 / Split:** Windows: `Cartfile` line (the macOS session did not object), Flutter, HarmonyOS, mini program, Android. macOS session: iOS Podfiles, lock files, `Examples/Example-Scenarios/instructions.md`, iOS checks, once its own user asks. Do not merge before they are in.
+- **验收 / Acceptance:** 100 = every pin names `a707c1ff`, copies equal upstream, local non-iOS checks pass, Android, Flutter and HarmonyOS seen on screen, iOS CI green. 70 = non-iOS checks pass and HarmonyOS seen on screen.
+- **结果 / Result:** commit `5ef33d38`. `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2` is on `feat/harmony-animated-item-engines`, 65 ahead and 0 behind `9cb6a1b3`. `sync-harmonyos-cylanimateditem.sh --check`: nine modules match; `sync-cyl-animated-item.js --check`: 40 files match.
+- **本机检查 / Local checks (third run, the tree of `5ef33d38`):** Android unit placeholder 81, merged 82, merged-example 14; React Native 34; Flutter 209 and 18, example debug APK; mini program 103/103; HarmonyOS host 145 and 3, emulator HAP; the Python checks and the five docs navigation checks. All passed. Runs one and two do not count: Git Bash rewrote the sparse checkout paths, then `CYLTabBarController.podspec` was missing, so nothing was published and the Maven cache still held the old build.
+- **鸿蒙模拟器 / HarmonyOS emulator (API 21):** bell badge bounds, left to right and right to left, equal those at `9cb6a1b3`. Tabs 1, 2, 3 and back switched without a freeze (the CYLTabBarController session reports a freeze in its own example). Right to left still reads "+99" and the Liquid Glass pill stays under the leftmost tab. Right to left used the temporary 3 line change of `EntryAbility.ets`, reverted. The emulator was already running; the app was uninstalled.
+- **读取仓库外文件 / Files read outside this repository:** CYLTabBarController at `a707c1ff`, sparse checkout in `Carthage/Checkouts`: commit list and diffs, `CrossPlatform/harmonyos-cyltabbar/`, `CrossPlatform/wechat-miniprogram-cyltabbar/src/` and `test/cyl_animated_item.test.js`, `CrossPlatform/flutter_cyltabbar/`, `Example-Android/` (build). Authorized by the advisor on the owner's instruction above. `CYLTabBarController.podspec` (read by the Gradle build): the owner's earlier grant ("podspec 和 docs"), confirmed by the advisor. Build tools also fetch the pinned commit (Flutter pub).
+- **缺分 / Missing points (TODO):**
+  - -15: iOS Podfiles, lock files and iOS CI (macOS session).
+  - -10: Android and Flutter were built and unit tested, not launched on screen; the plus button badge changes were not looked at on any platform.
+  - -3: `npm run sync-example` stops at the upstream `wechat-miniprogram-cyltabbar/LICENSE`, outside the authorized paths: the DevTools example libraries were not regenerated and the mini program was not run in DevTools.
+  - -2: not run: shellcheck, HarmonyOS UI tests; `.gitignore` was not compared with CYLTabBarController's (an outside read not asked for).
+- ![HarmonyOS repin sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-repin-sheet-5ef33d38-20261201.png)

@@ -104,3 +104,10 @@ CrossPlatform/RiveViewer-miniapp/
 # Claude Code agent worktrees (machine-local)
 .claude/worktrees/
 .claude/*.log
+
+# From CYLTabBarController .gitignore (agent memory notes). Its cylclassifymenu copies and HarmonyOS rawfile/pag/ are
+# paths of that repository only and are left out.
+docs/todo/**/memory/
+
+# Kotlin compiler session files and error logs
+**/.kotlin/
