@@ -81,7 +81,7 @@
 | [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE)](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
-| [2026-11-30 渐变背景波浪动效 (DONE, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
+| [2026-11-30 渐变背景波浪动效 (TODO, CI on the new head not seen, 85/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-done-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
 | [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
 | [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
 | [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) | [2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) |
@@ -117,6 +117,15 @@
 | 开始任何任务前，先在 `docs/` 中找到最合适的文档，把任务记为 TODO，写下任务的详细上下文、用户的要求和用户的原始提示词，然后才开始工作；任务结束后把该 TODO 标为已完成。这样任务中断后，下一次会话能从文档中找回上下文。没有更合适的文档时（例如流程、说明文件类任务），记在本文件。规则见 `instructions.md` 的 “Record every task in docs before starting it”。 | Before any task, find the most fitting document in `docs/`, record the task there as a TODO with its detailed context, the user's requirements and the user's original prompt, and only then start; when the task ends, mark that TODO done. If a task is interrupted, the next session finds its context in the document. Tasks with no better document (process or instruction changes, for example) are recorded here. The rule is "Record every task in docs before starting it" in `instructions.md`. |
 
 ## 任务 / Tasks
+
+### 2026-12-02 Repin CYLTabBarController to the newest commit of `feat/harmony-animated-item-engines` (TODO, CI on the new head not seen, 85/100)
+
+- **Prompt (verbatim):** "repin cyltabbarcontroller 对应分支feat/harmony-animated-item-engines最新commit修复本pr的ci错误"
+- **Why:** CYLTabBarController's history was rewritten (issue 826). The old pins `9cb6a1b3` and `a707c1ff` are on no branch or tag any more, so a fresh `pod install` can stop fetching them. The new commits live on that feature branch only.
+- **Done:** `Cartfile`, the four example Podfiles, the three Podfile.lock files that exist and both Flutter `pubspec.yaml` refs now pin `09e923ae40b684ad41b21622d07c9f3ace01a705` (head of the branch on 2026-12-02). `pod install` ran for objc-01, objc-02 and SwiftUI; only the commit and `PODFILE CHECKSUM` lines changed, spec checksums are unchanged.
+- **Not changed:** the HarmonyOS and mini program `UPSTREAM_COMMIT` / `cyltabbar-harmony.commit` files. They record the commit their copied sources came from; changing the hash without running the sync scripts would be false. They still name `a707c1ff`.
+- **Acceptance:** 100 = every pin fetchable and GitHub CI green on the new head. Missing: CI on the new head not seen yet (-15); the copied platform sources still record the old commit.
+- **Note:** before this change #41 and #42 CI were already green (those runs predate the rewrite; old objects are still served until GitHub removes them. This repin is preventive).
 
 ### TODO：Flutter 原生刷新视图的 `style` 参数（手绘指示器，Android 一半）/ TODO: Flutter native refresh view `style` creation parameter (drawn indicators, Android half)
 
@@ -3379,7 +3388,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   4. TODO: the "Submitted" hint on the plus page is low-contrast gray on the gradient.
   5. TODO: the other platforms (Android, HarmonyOS, mini program, React Native, Flutter) belong to the Windows session; it gets the rule and the two values after the push.
 
-## 2026-11-30 渐变背景波浪动效 (DONE, 85/100) / 2026-11-30 moving wave gradient background (DONE, 90/100)
+## 2026-11-30 渐变背景波浪动效 (TODO, CI on the new head not seen, 85/100) / 2026-11-30 moving wave gradient background (DONE, 90/100)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新example tag ，文档，并 让渐变背景动起来，实现波动效果"
