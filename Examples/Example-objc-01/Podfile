@@ -9,11 +9,11 @@ target 'ExampleObjC01' do
   # lives in the CYLTabBarController repository and is not on the trunk yet. Always that repository's newest commit on
   # any branch (instructions.md, "Depending on CYLTabBarController"); scripts/resolve-cyltabbarcontroller-commit.sh
   # rewrites the commit before every build.
-  pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '7ddef91ae05c36255a6e804247c60432799a62f5'
+  pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
   # The newest commit splits CYLBadge and CYLUtils out as pods of their own (CYLAnimatedItem/Core depends on CYLBadge, which depends on
   # CYLUtils, which needs CYLDeallocBlockExecutor ~> 1.4); none of the three is on the CocoaPods trunk, so each is pinned here.
-  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '7ddef91ae05c36255a6e804247c60432799a62f5'
-  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '7ddef91ae05c36255a6e804247c60432799a62f5'
+  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
+  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
   pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
   # CYLRefresh is the only refresh library; no other refresh pod (instructions.md, "One refresh library: CYLRefresh").
 end

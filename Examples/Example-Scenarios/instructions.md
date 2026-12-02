@@ -49,7 +49,7 @@ belong to the core.
   circle off the last row, but their tap frames overlap by 8 pt (CYLTabBarController's owner chose to leave this as it is, 2026-11-30).
 - Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
   (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at the commit in the
-  `Cartfile` (`7ddef91a`, owner's pin of 2026-12-02; `09e923ae` before it, and the earlier pins `9cb6a1b3` and `a707c1ff` are gone after the CYLTabBarController history rewrite: do not move it to the newest commit with
+  `Cartfile` (`ee8ed370`, owner's pin of 2026-12-02 "tab bar pin 移"; `7ddef91a` before it; `09e923ae` before it, and the earlier pins `9cb6a1b3` and `a707c1ff` are gone after the CYLTabBarController history rewrite: do not move it to the newest commit with
   `resolve-cyltabbarcontroller-commit.sh --write`; the iOS CI does not) and the latest MJRefresh.
 - Language switch (`Sources/CYLScenarioLanguage.swift`): sets `CYLPlaceholderLocalization.language`,
   `CYLRefreshConfig.default.languageCode` and `CYLSetLocalizationLanguage`; the window's

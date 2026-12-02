@@ -2,5 +2,6 @@
 # CYLAnimatedItemView). Always CYLTabBarController's newest commit on any branch (instructions.md, "Depending on
 # CYLTabBarController"); scripts/resolve-cyltabbarcontroller-commit.sh --write Cartfile updates it.
 # Owner's pin (2026-12-02): the iOS pins moved to 7ddef91a (head of feat/harmony-animated-item-engines, which names CYLDeallocBlockExecutor d8d1470a), not necessarily the newest commit. Do not run
+# Owner's pin (2026-12-02, later): "tab bar pin 移": the iOS pins moved again to ee8ed370 (head of feat/harmony-animated-item-engines, PR 824), which requires CYLDeallocBlockExecutor `from: 1.4.0` (resolved 7c636dde).
 # --write until the owner moves the pin.
-github "ChenYilong/CYLTabBarController" "7ddef91ae05c36255a6e804247c60432799a62f5"
+github "ChenYilong/CYLTabBarController" "ee8ed37006111ae8be5422730c719463f0fa9f28"

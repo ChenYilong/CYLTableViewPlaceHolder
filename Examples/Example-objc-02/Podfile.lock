@@ -15,18 +15,18 @@ PODS:
     - CYLDeallocBlockExecutor (< 3.0, >= 1.4)
 
 DEPENDENCIES:
-  - CYLAnimatedItem (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `7ddef91ae05c36255a6e804247c60432799a62f5`)
-  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `7ddef91ae05c36255a6e804247c60432799a62f5`)
+  - CYLAnimatedItem (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
   - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `7c636dde08e6d54174a7b58423c1f6002ae5208d`)
   - CYLTableViewPlaceHolder (from `../..`)
-  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `7ddef91ae05c36255a6e804247c60432799a62f5`)
+  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
 
 EXTERNAL SOURCES:
   CYLAnimatedItem:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: 7c636dde08e6d54174a7b58423c1f6002ae5208d
@@ -34,21 +34,21 @@ EXTERNAL SOURCES:
   CYLTableViewPlaceHolder:
     :path: "../.."
   CYLUtils:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 CHECKOUT OPTIONS:
   CYLAnimatedItem:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: 7c636dde08e6d54174a7b58423c1f6002ae5208d
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLUtils:
-    :commit: 7ddef91ae05c36255a6e804247c60432799a62f5
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 SPEC CHECKSUMS:
@@ -58,6 +58,6 @@ SPEC CHECKSUMS:
   CYLTableViewPlaceHolder: 526c3a5af56ad8ff55ee7297463f3a24a9bce622
   CYLUtils: 43fed9d95cc73e312183a76dd4513baf0872a11d
 
-PODFILE CHECKSUM: bdd45718de3fc75e86546e683493bd519ef06980
+PODFILE CHECKSUM: 1d1a74cad0d13305d6d36b43451e3efb08426975
 
 COCOAPODS: 1.17.0
