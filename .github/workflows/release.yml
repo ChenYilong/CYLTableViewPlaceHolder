@@ -38,7 +38,10 @@ jobs:
           xcodebuild -version
           pod --version || sudo gem install cocoapods
 
+      # CocoaPods trunk became read-only on 2026-12-02 (reported by the CYLTabBarController release run 46874544145): no new
+      # podspec can be pushed. The step runs only when the repository variable CYL_TRUNK_PUSH is 1 (set it if trunk accepts pushes again).
       - name: Publish to CocoaPods trunk
+        if: vars.CYL_TRUNK_PUSH == '1'
         env:
           COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
         run: |
