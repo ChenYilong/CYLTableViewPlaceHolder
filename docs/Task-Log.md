@@ -101,6 +101,7 @@
 | [2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) | [2026-12-01 repin to CYLTabBarController a707c1ff (TODO)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) |
 | [2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) | [2026-12-02 Free RAM, Windows section (TODO)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) |
 | [2026-12-02 全部换到 09e923ae (TODO, 70/100)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) | [2026-12-02 Move every platform to 09e923ae (TODO)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) |
+| [2026-12-02 副本跟随 7ddef91a (TODO, 75/100)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) | [2026-12-02 Copies follow 7ddef91a (TODO)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3807,3 +3808,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -3: HarmonyOS right to left "+99" and the pill under the leftmost tab not re-checked at `09e923ae`.
   - -7: Android, Flutter and React Native were built and unit tested, not launched on screen (the launch image is unseen); the mini program was not run in DevTools (`sync-example` stops at the upstream LICENSE path).
   - -5: PR #41's `UPSTREAM_COMMIT` test fails until it takes these copies (the owner's and the PR #41 session's call); the pull request title and description still name `a707c1ff`; the history rewrite will change every commit id.
+
+## 2026-12-02 副本跟随 7ddef91a (TODO, 75/100) / 2026-12-02 Copies follow 7ddef91a (TODO)
+
+- **日期 / Date:** 2026-12-02, Windows session, replayed onto the head of #43 (`208e9cba`, which already names `7ddef91a`) on the owner's choice ("同意放 #43"); pushed to `feat/spm-core`. #43 already carried the Cartfile and the optional chain and duplication fixes of the macOS session.
+- **用户原话 / Prompt:** "认领处理归属你的任务" (the pasted macOS report says the HarmonyOS and mini program copies still record `09e923ae` while its `Cartfile` names `7ddef91a`; those copies belong to the Windows session).
+- **Result:** between `09e923ae` and `7ddef91a` the synced paths differ only in `harmonyos-cyltabbar/cylanimateditem/README.md` (and Flutter iOS Podfiles, not synced); the nine HarmonyOS modules, `cyltabbar-harmony.commit`, the mini program copy (41 files), `Cartfile` and both Flutter `pubspec.yaml` now name `7ddef91ae05c36255a6e804247c60432799a62f5`. Both sync scripts pass `--check`; mini program 103/103; Flutter 209 and 18. Not run: HarmonyOS host tests and emulator, Android, React Native, iOS (macOS session).
+- **缺分 / Missing points (TODO):** -10 HarmonyOS and Android builds not re-run at the new pin;
