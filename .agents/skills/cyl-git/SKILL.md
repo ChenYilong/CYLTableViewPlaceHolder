@@ -13,3 +13,4 @@ description: Use before any git operation in this repository (commit, push, pull
    `By @ChenYilong <luohanchenyilong@163.com>` line, an open pull request for the branch, and commit and push at the end of
    every turn on a non-default branch.
 3. The rule's place: tag `git` in `AGENTS.md` and `instructions.md` (instruction files by tag: `docs/instructions/docs.md`).
+4. **Transport (owner's rule, 2026-12-02): HTTP/1.1 first.** Run git over HTTP/1.1 (`git -c http.version=HTTP/1.1 ...`, or `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` for a tool that starts git), because HTTP/2 streams are cancelled while a large repository (CYLTabBarController) is downloaded (`curl 92 HTTP/2 stream ... CANCEL`). No global git setting without the owner. Full text: `docs/instructions/git.md`, "Git transport: HTTP/1.1 first".

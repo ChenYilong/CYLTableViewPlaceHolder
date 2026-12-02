@@ -40,3 +40,7 @@ Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watc
 - **Background watchers.** A watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
 - **Workflow files.** In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
 - **Surprising results.** When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+
+## Git transport: HTTP/1.1 first
+
+When a local equivalent of a CI job downloads a large repository (`pod install`, `carthage`, `swift package resolve`), run it with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1`; `curl 92 HTTP/2 stream ... CANCEL` is a transport failure, not a pin failure. Before any git operation read `docs/instructions/git.md` in full. Full text: `docs/instructions/ci.md`, "Git transport: HTTP/1.1 first".

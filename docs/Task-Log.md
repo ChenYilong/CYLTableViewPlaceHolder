@@ -131,6 +131,25 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 Rule: read the git tag file in full first; git over HTTP/1.1 (TODO, in progress)
+
+- **Prompt (verbatim):**
+
+> 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+>
+> 执行git 操作前，必须全文阅读git 对应的tag文件。再进行git操作。全英文更新将该经验写进ci cd tag，与git tag 用 HTTP/1.1 拉 git,优先级高于 HTTP/2，优先使用HTTP/1.1 拉 git。避免以下问题: 用 HTTP/1.1 拉 git,避开 tab bar 大仓库下载时 HTTP/2 流被取消的问题
+
+- **Classification:** tags `git` and `ci`. **Written to:** `docs/instructions/git.md` and `docs/instructions/ci.md` (full text, English), pointers in `AGENTS.md` (still 199 lines, appended to existing bullets), `instructions.md`, `.github/copilot-instructions.md`, skills `cyl-git` and `cyl-ci-wait`.
+- **Executed once in this task:** `docs/instructions/git.md` was read in full (319 lines) before the git operations of this task; the local demo build and the later fetch and push run with `http.version=HTTP/1.1`.
+- **Evidence behind the rule:** on 2026-12-02 `pod install` of `Examples/Example-Scenarios` failed repeatedly while downloading the large CYLTabBarController repository: `error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)`.
+
+### 2026-12-02 Fix the Demo Examples/Example-Scenarios CI failure: ClassifyMenu pin b05de049 is gone (TODO, in progress)
+
+- **Prompt (verbatim):** 修复修复ci 错误https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/46830323891/job/143285632160#step:5:1
+- **English:** Fix the CI error at that link (job 143285632160, `Demo Examples/Example-Scenarios`, step 5).
+- **Cause (log, head `02525bf9`):** `pod install` fails four times with `fatal: unable to read tree (b05de049626d404e9ede8946d63eb38ca604556c)` while installing `CollectionViewClassifyMenu`. That commit (pinned in `Examples/Example-Scenarios/Podfile`) is on no branch or tag of ClassifyMenu any more (its history was rewritten); in a plain clone it cannot be checked out.
+- **Fix:** repin to `d0e3f724be1bc8fe4e5ea83d2ddf9d0cae61f98f`, the rewritten twin: same author, same timestamp (2026-11-29 04:15:35 +1300), same subject ("regenerate mini program strings, record the port result"), same parent chain subjects; it is reachable from `feat/harmony` and `fix/shared-contrast-ios`. This is the pin the Podfile comment already names ("the tip of feat/harmony (b05de049)") with the same meaning, not a newer ClassifyMenu head (the tip is `5e5f95dc`, which pins the tab bar `543073de`).
+
 ### 2026-12-02 SPM missing points: repin CYLDeallocBlockExecutor to 1.4.0, then the next plan step (TODO, in progress)
 
 - **Prompt (verbatim):** 继续完成spm missing point。repin cyldealloc 然后下一步
