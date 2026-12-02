@@ -20,6 +20,32 @@ for the code it ran on: rerun the affected jobs after a later change to that cod
 It changes nothing else: commits never carry a CI skip marker, GitHub CI still runs on every push, and merging still
 needs the owner's approval and a green `iOS` workflow.
 
+## While GitHub CI runs: run the local equivalent and fix failures
+
+Owner's rule, 2026-12-02. It applies **every time a CI result has to be awaited** (a pull request just pushed, a rerun, a
+watch for an hour). "CI results: local first, GitHub CI last" above says how to get a result; this rule says what to do in
+the meantime: do not idle on the GitHub result.
+
+1. **List the jobs** (`gh pr checks <number>`) and note which are pending and which already failed.
+2. **Run the local equivalent of each job while it runs.** The job's `run` block in `.github/workflows/*.yml` is the
+   definition: use the same script, not a lookalike. Examples: Docs navigation is `python3 scripts/update-docs-navigation.py --check`,
+   `check_doc_comments.py`, `ios-api-map.py --check`, `android-api-map.py --check` and `ios-android-parity.py --check`;
+   Localization files is `check_localizations.py`; pod lib lint is `scripts/pod-lint.sh lib`; Framework build is
+   `scripts/framework-build.sh`; iOS 15 is `scripts/ios15-build.sh`; Unit tests is `scripts/unit-tests.sh`; Accessibility
+   is `scripts/accessibility-tests.sh`; a Demo job is `scripts/ci-build-example.sh <example>`. Cheap checks first, then builds
+   and tests on this machine's own simulator.
+3. **Debug and fix** every local failure and every GitHub failure: read the job log, reproduce it locally, fix the cause,
+   rerun the local equivalent until it is green.
+4. **Push the fixes in one batch**: a push restarts every running job. Commits never carry a CI skip marker.
+5. **Watch CI for one hour and keep fixing** (owner's rule, 2026-12-02): after the push, poll `gh pr checks <number>` about every minute
+   for one hour (a background watcher script is fine; it must keep polling after a failure it has already reported, and
+   it must report a job that never starts). On every new failure: read the log, fix, rerun the local equivalent, and push
+   the next batch; the hour restarts only if the user asks. Do not report a job as passing unless GitHub shows it passed.
+6. **Record** per job the command, the result, the commit and the session; a local result counts only for the code it ran
+   on. Say plainly which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
+
+Skill: `.agents/skills/cyl-ci-wait/SKILL.md`.
+
 ## CI/CD
 
 The default runner environment for iOS on GitHub CI/CD is **macOS 26**

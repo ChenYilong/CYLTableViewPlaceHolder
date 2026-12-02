@@ -129,6 +129,13 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 CI/CD tag rule, second part: watch CI for one hour and keep fixing CI errors (TODO, in progress, 0/100)
+
+- **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：\n更新 或新增ci cd tag：每一次需要等待ci结果的时候\n等ci的同时，watch ci for 1hour keep fix ci error"
+- **English:** find the instructions files and the skill files, decide the tag, keep each agent file at most 200 lines (overflow into `docs/instructions/`), add files where none exists, write in English, and apply the rule once in this task. The rule: update or add to the CI/CD tag: every time a CI result has to be awaited, meanwhile watch CI for one hour and keep fixing CI errors.
+- **Classification:** tag `ci`; it extends "While GitHub CI runs: run the local equivalent and fix failures" (same task family, written earlier today), so the new text is added to that section, not a second one.
+- **Acceptance:** 100 = the rule added to `docs/instructions/ci.md`, `AGENTS.md` (at most 200 lines), `instructions.md`, `.github/copilot-instructions.md` and the skill `cyl-ci-wait`, in English, navigation check green; and applied once: PR #43 watched for one hour from the push of the fixes, every failure fixed and the fix pushed, the end state recorded honestly (jobs that never ran are listed as such). 60 = rule written, watch started.
+
 ### 2026-12-02 CI/CD tag rule: while waiting for CI, run the local equivalent and fix failures (TODO, in progress, 0/100)
 
 - **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：\n更新 或新增ci cd tag：每一次需要等待ci结果的时候\n等ci的同时，在本机运行与ci任务相同效果 等效的本机验证 调试修复ci失败。"
