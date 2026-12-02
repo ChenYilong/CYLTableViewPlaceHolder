@@ -104,7 +104,7 @@ if (Test-Path $adb) {
 if ($DryRun) { "[dry-run] would close all File Explorer windows" }
 else {
   function Close-ExplorerWindows {
-    try { $shell = New-Object -ComObject Shell.Application; foreach ($w in @($shell.Windows())) { try { $w.Quit() } catch {} } } catch {}
+    try { $shell = New-Object -ComObject Shell.Application; foreach ($w in @($shell.Windows())) { try { $w.Quit() } catch { Write-Verbose "window already closed" } } } catch { Write-Verbose "no shell windows" }
     Start-Sleep -Seconds 1
     try { @((New-Object -ComObject Shell.Application).Windows()).Count } catch { -1 }
   }
