@@ -118,6 +118,12 @@
 
 ## 任务 / Tasks
 
+### 2026-12-02 Merge all open pull requests into PR #43's branch and watch CI for one hour (TODO, in progress, 0/100)
+
+- **Prompt (verbatim):** "合并merge所有open pr到当前pr所在分支。\nwatch ci for 1hour and fix ci error"
+- **Requirements:** merge the branches of the open pull requests #41 (`win/mp-icon-color`), #42 (`feat/repin-tabbar-a707c1ff`) and #40 (`dependabot/github_actions/actions-a5cde2f575`) into `feat/spm-core` (PR #43); push; watch the GitHub CI of the new head for one hour and fix every CI error. No skip markers in any commit; no pull request is closed or merged on GitHub by this task.
+- **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
+
 ### 2026-12-02 SwiftPM support: assess, rubric, acceptance criteria and plan for Sonnet (TODO, doc written, 21/100 against the parity rubric)
 
 - **Prompt (verbatim):** "advisor评估spm目前支持情况。新增或更新spm相关文档重点阅读cyltabbarcontroller spm瘦身文档评估当前完成情况，需要本仓库支持的情况，制定评分标准以及验收标准给出进一步计划，给出建议由sonnet执行代码实现。"
