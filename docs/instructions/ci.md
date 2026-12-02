@@ -46,6 +46,19 @@ the meantime: do not idle on the GitHub result.
 
 Skill: `.agents/skills/cyl-ci-wait/SKILL.md`.
 
+## Documents-only pushes skip the CI jobs
+
+Owner's rule, 2026-12-02. A push that changes only documents does not run the CI jobs; a push that changes any code runs all of them.
+
+- **What a document is:** any Markdown file (README, `AGENTS.md`, `CLAUDE.md`, `instructions.md`, every `SKILL.md`), anything under `docs/`, `LICENSE`, the README images in the top-level `assets/` folder and the Obsidian `*.base` files. Workflows, scripts, sources, resources, build files and lock files are code. Add a path to the list only if it is a pure document, in `scripts/ci-docs-only.sh` and here.
+- **How the job decides:** the first job of every workflow that runs on pushes and pull requests (`ios.yml`, `android.yml`, `ios15-runtime.yml`) is `changes`. It runs `scripts/ci-docs-only.sh <before> <head>` (`github.event.before` and `github.event.pull_request.head.sha || github.sha`) and publishes `code=true|false`. Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'`, so a documents-only push shows them as `skipped`. The decision is per push, never per pull request and never `paths-ignore`: a pull request is compared with its base as a whole, so a documents commit on a pull request that also changes code would still run CI.
+- **Matrix jobs** (`Demo ...`, `Animation ...`): a skipped matrix job is reported under its unexpanded name, which would leave the required checks with the expanded names waiting for ever. They are not skipped as a whole: with `code=false` they run on `ubuntu-latest` and each step is skipped by its own `if`.
+- **Safety rule:** `code` is `true` (CI runs) when the before commit is empty, all zeros or not fetchable (first push, force push, manual run), and when no completed run of the same workflow for the before commit has the conclusion `success`. A documents commit on top of a red or cancelled commit never turns the branch green.
+- **No skip markers:** never write `[skip ci]` or the like in a commit message. The `changes` job is the only way to skip.
+- **Waiting for CI after a documents-only push:** there is nothing to watch. The checks show `skipped` and the run is green. Do not wait an hour for it and do not report it as a CI result of the code: the last code run counts.
+- **Check on change:** test `scripts/ci-docs-only.sh` on real commit pairs (documents only gives `docs_only=true`; a workflow, script or source file gives `false`; empty, unknown, all-zero and equal before commits give `false`) and run `shellcheck` and `actionlint`.
+- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result.
+
 ## CI/CD
 
 The default runner environment for iOS on GitHub CI/CD is **macOS 26**

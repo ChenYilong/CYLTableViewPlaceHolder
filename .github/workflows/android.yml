@@ -21,8 +21,42 @@ concurrency:
   cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
 
 jobs:
+  # A push that changed only documents (Markdown files, docs/, LICENSE, assets/, *.base) needs no CI run: the job below is skipped.
+  # The decision is scripts/ci-docs-only.sh on the commits of this push (`before` to the head); `code` is `true`, so CI runs,
+  # when there is no known before commit or no run of this workflow for the before commit succeeded (docs/instructions/ci.md).
+  changes:
+    name: Changes (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          CODE=true
+          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
+            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?head_sha=$BEFORE&status=completed" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' || echo 0)"
+            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
+
   unit-tests:
     name: Android unit tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:

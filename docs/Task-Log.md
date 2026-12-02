@@ -130,7 +130,7 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
-### 2026-12-02 CI skips a push that changes only documents (TODO, in progress, 0/100)
+### 2026-12-02 CI skips a push that changes only documents (TODO, in progress, 70/100)
 
 - **Prompt (verbatim):**
 
@@ -157,6 +157,8 @@
 - **Classification:** tag `ci` (CI/CD scenario); it changes what "wait for CI" means in `docs/instructions/ci.md`.
 - **Plan:** `scripts/ci-docs-only.sh` (copied from CYLDeallocBlockExecutor `Tests/ci-docs-only.sh`); a new job `changes` in `ios.yml` (replaces the old per-pull-request job of the same name, which stays named `Changes` because it is a required check), `android.yml` and `ios15-runtime.yml` (`release.yml` runs on version tags only: not applicable); every other job gets `needs: changes` and a job-level `if`; the matrix jobs (`Demo ...`, `Animation ...`) need a different treatment, see the decisions below.
 - **Acceptance:** 100 = the script tested on real commits (documents-only true; workflow, script and source false; empty, unknown, equal false), shellcheck green, agent rules and skill updated in English, the workflow change pushed and its GitHub run watched for up to one hour with every failure fixed, one documents-only commit afterwards with the jobs shown `skipped` and a green run, both run URLs reported. 60 = script, workflow and rules written and the script tested; the GitHub runs not finished.
+- **Done so far (70/100):** `scripts/ci-docs-only.sh` written and shellcheck-clean; tested on real commit pairs of this repository (workflow, script, source, `Package.swift`, lock file: `false`; the task-log commit: `true`) and in a throwaway repository (every document type `true`; `sub/assets`, third-party licence under `CrossPlatform/`, mixed documents and code, empty commit `false`; empty, all-zero, unknown, equal and missing before commits `false`). `ios.yml`, `android.yml`, `ios15-runtime.yml` have the `changes` job; `release.yml` runs on version tags only and is not changed. `actionlint` is clean. Rules: `docs/instructions/ci.md`, `AGENTS.md` (still 199 lines), `instructions.md`, `.github/copilot-instructions.md`, skill `cyl-ci-wait`. Decision: `assets/` (README images, nothing in CI reads it) and `*.base` count as documents on top of the reference list; a matrix job runs on `ubuntu-latest` with its steps skipped when `code` is false, because a skipped matrix job would leave the required checks with the expanded names without a result.
+- **Observed on #43 meanwhile:** `Accessibility` failed on `bc63107c` in `testPlaceholderElementAnnouncesBadgeOnce` ("the first tap did not reach the button"), the CI flake that the test's own comment already names; the run was superseded by the next push.
 
 ### 2026-12-02 One pull request for all work, keep every CI workflow, watch and fix CI for one hour (TODO, in progress, 0/100)
 

@@ -20,34 +20,44 @@ concurrency:
   cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
 
 jobs:
-  # Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/) skips
-  # their steps; the jobs still run and report success, so required checks pass. Pushes and manual runs always build.
+  # A push that changed only documents (Markdown files, docs/, LICENSE, assets/, *.base) needs no CI run: every other job is skipped.
+  # The decision is scripts/ci-docs-only.sh on the commits of this push (`before` to the head), per push and not per pull request.
+  # `code` is `true`, so CI runs, when there is no known before commit (first push, force push, manual run) or when no run of
+  # this workflow for the before commit succeeded: a documents commit on top of a red or cancelled commit never turns the
+  # branch green. Never use a skip marker in a commit message; this job is the only way to skip (docs/instructions/ci.md).
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: diff
-        name: Code changed?
+      - id: decide
+        name: Documents only?
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          CODE=true
+          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
+            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&status=completed" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length' || echo 0)"
+            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
           fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/)|\.md$|\.base$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
 
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -58,6 +68,8 @@ jobs:
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
   localization:
     name: Localization files
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -72,6 +84,8 @@ jobs:
   # (instructions.md, "Bilingual documentation"). Runs on every pull request, including documentation-only ones.
   docs-navigation:
     name: Docs navigation
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -90,12 +104,12 @@ jobs:
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v6
         with:
           path: |
@@ -104,30 +118,28 @@ jobs:
           key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLTableViewPlaceHolder.podspec') }}
           restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
-        if: needs.changes.outputs.code == 'true'
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
           pod --version || sudo gem install cocoapods
       - name: pod lib lint
-        if: needs.changes.outputs.code == 'true'
         run: scripts/pod-lint.sh lib
 
   # The framework target Carthage builds, then the static analyzer; a warning in the placeholder's sources fails the job.
   framework:
     name: Framework build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Build and analyze CYLTableViewPlaceHolderFramework
-        if: needs.changes.outputs.code == 'true'
         run: scripts/framework-build.sh
       - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: framework-logs
           path: |
@@ -141,42 +153,39 @@ jobs:
   ios15:
     name: iOS 15 deployment build
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       # CocoaPods builds the CYLAnimatedItem pod with the selected Xcode (scripts/ios15-build.sh).
       - name: Tools
-        if: needs.changes.outputs.code == 'true'
         run: |
           xcodebuild -version
           pod --version || sudo gem install cocoapods
           ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Build at iOS 15.0
-        if: needs.changes.outputs.code == 'true'
         run: scripts/ios15-build.sh
 
   # Tests/run-tests.rb: placeholder, refresh, built-in GIF and the shared animation module on a simulator.
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
-        if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       # Tests/run-tests.rb installs the CYLAnimatedItem pod.
       - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
         run: pod --version || sudo gem install cocoapods
       - name: Unit tests
-        if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
       - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: unit-tests-log
           path: build/unit-tests.log
@@ -186,19 +195,18 @@ jobs:
   accessibility:
     name: Accessibility
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
-        if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Accessibility tests
-        if: needs.changes.outputs.code == 'true'
         run: scripts/accessibility-tests.sh
       - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: accessibility-log
           path: build/accessibility-tests.log
@@ -210,7 +218,10 @@ jobs:
   animation:
     name: Animation ${{ matrix.linkage }} ${{ matrix.pag }}
     needs: changes
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    # A matrix job cannot be skipped as a whole: GitHub reports a skipped matrix job under the unexpanded name, so the
+    # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
+    # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -268,15 +279,14 @@ jobs:
   carthage:
     name: Carthage
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Install Carthage
-        if: needs.changes.outputs.code == 'true'
         run: carthage version || brew install carthage
       - name: XCFramework
-        if: needs.changes.outputs.code == 'true'
         run: |
           scripts/pod-lint.sh xcframework
           unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist"
@@ -286,7 +296,10 @@ jobs:
   examples:
     name: Demo ${{ matrix.demo }}
     needs: changes
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    # A matrix job cannot be skipped as a whole: GitHub reports a skipped matrix job under the unexpanded name, so the
+    # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
+    # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
