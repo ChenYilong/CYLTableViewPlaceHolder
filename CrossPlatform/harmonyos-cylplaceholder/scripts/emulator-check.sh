@@ -16,7 +16,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 DEVECO="${DEVECO_STUDIO:-/c/Program Files/Huawei/DevEco Studio}"
 HDC="$DEVECO/sdk/default/openharmony/toolchains/hdc.exe"
 OUT="${CYL_HARMONY_BUILD_DIR:-/c/cylbuild/harmonyos-cylplaceholder}"
-ASSETS="$HERE/../../docs/assets"
+ASSETS="${CYL_ASSETS_DIR:-$HERE/../../../ChenYilong/CYLTableViewPlaceHolder/docs/assets}"  # the image repository, see instructions.md
 BUNDLE=com.cyl.placeholder.harmonyos
 
 shot() {

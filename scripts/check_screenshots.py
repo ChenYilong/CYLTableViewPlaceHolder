@@ -24,8 +24,19 @@ except ImportError:  # Pillow is not part of the system Python on macOS or Ubunt
     raise SystemExit("error: this script needs Pillow: python3 -m pip install pillow (or a venv)")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = os.path.join(ROOT, "docs", "assets")
-LEGACY = os.path.join(ASSETS, "screenshot-legacy.txt")
+# [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
+#      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
+#      "docs/assets/<file>" in a sheet file mean that folder.
+def assets_dir(root):
+    return os.environ.get("CYL_ASSETS_DIR") or os.path.join(os.path.dirname(root), "ChenYilong", "CYLTableViewPlaceHolder", "docs", "assets")
+
+
+def resolve(root, path):
+    prefix = "docs/assets/"
+    return os.path.join(assets_dir(root), path[len(prefix):]) if path.startswith(prefix) else os.path.join(root, path)
+
+ASSETS = assets_dir(ROOT)
+LEGACY = os.path.join(ROOT, "docs", "assets", "screenshot-legacy.txt")
 IMAGE = re.compile(r"\.(png|jpe?g)$", re.I)
 ORIGINAL = re.compile(r"^(ios|android|harmonyos|wechat-miniprogram|flutter|react-native)-[a-z0-9._-]+-[0-9a-f]{7,40}-\d{8}"
                       r"\.(png|jpe?g)$")
@@ -55,6 +66,8 @@ def sheet_meta(name):
 
 
 def main():
+    if not os.path.isdir(ASSETS):
+        raise SystemExit("error: %s not found: clone https://github.com/ChenYilong/ChenYilong next to this repository or set CYL_ASSETS_DIR to its CYLTableViewPlaceHolder/docs/assets folder" % ASSETS)
     old = legacy()
     files = images()
     if "--legacy" in sys.argv:
@@ -85,7 +98,7 @@ def main():
         for original in originals:
             base = os.path.basename(original)
             used.add(base)
-            if not os.path.exists(os.path.join(ROOT, original)):
+            if not os.path.exists(resolve(ROOT, original)):
                 errors.append("%s: original %s is missing" % (name, original))
     for name in files:
         if name in old or name in sheets:

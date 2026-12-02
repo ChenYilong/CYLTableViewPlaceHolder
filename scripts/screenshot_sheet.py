@@ -39,6 +39,17 @@ except ImportError:  # Pillow is not part of the system Python on macOS or Ubunt
     raise SystemExit("error: this script needs Pillow: python3 -m pip install pillow (or a venv)")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
+#      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
+#      "docs/assets/<file>" in a sheet file mean that folder.
+def assets_dir(root):
+    return os.environ.get("CYL_ASSETS_DIR") or os.path.join(os.path.dirname(root), "ChenYilong", "CYLTableViewPlaceHolder", "docs", "assets")
+
+
+def resolve(root, path):
+    prefix = "docs/assets/"
+    return os.path.join(assets_dir(root), path[len(prefix):]) if path.startswith(prefix) else os.path.join(root, path)
+
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
 COLOR = (208, 2, 27)
 MARGIN = 24
@@ -125,7 +136,7 @@ def make(spec_path):
     for p in spec["panels"]:
         if not str(p.get("caption", "")).strip():
             raise SystemExit("error: every panel needs a caption: " + p["image"])
-        image = Image.open(os.path.join(ROOT, p["image"])).convert("RGB")
+        image = Image.open(resolve(ROOT, p["image"])).convert("RGB")
         if p.get("crop"):
             image = image.crop(tuple(p["crop"]))
         panels.append(image)
@@ -177,7 +188,8 @@ def make(spec_path):
     meta.add_text("cyl-screenshot-sheet", json.dumps({
         "header": spec["header"], "captions": captions, "footer": footer, "originals": originals,
     }, ensure_ascii=False))
-    out = os.path.join(ROOT, spec["out"])
+    out = resolve(ROOT, spec["out"])
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     if not out.lower().endswith(".png"):
         raise SystemExit("error: a sheet is a PNG (lossless)")
     sheet.save(out, pnginfo=meta)

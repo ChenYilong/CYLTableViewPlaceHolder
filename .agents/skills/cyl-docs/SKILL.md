@@ -127,3 +127,5 @@ solve it and why the example layer does.
   applies.
 - New rule: full text in the tag file, one summary line under the tag heading; check `wc -l` afterwards. Full rule:
   `docs/instructions/docs.md`, "Instruction files: tags and the 200-line limit".
+
+- **Screenshot storage (owner, 2026-12-02):** screenshots live in `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (embed with `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`), never in this repository; see `docs/instructions/testing.md`, "Screenshot storage".

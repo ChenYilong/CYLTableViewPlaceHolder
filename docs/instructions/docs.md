@@ -130,3 +130,7 @@ touched.
 
 - Update relevant documentation and skills with user-visible changes. Explain
   what could not be verified; do not claim a visual behavior from compilation.
+
+## Screenshot links (2026-12-02)
+
+Screenshots are not in this repository any more: embed them with the raw URL of the image repository (`docs/instructions/testing.md`, "Screenshot storage"); the `assets/name.png` form in the table above stays for the small images of the root `assets/` folder.

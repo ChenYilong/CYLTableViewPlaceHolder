@@ -13,3 +13,5 @@ use the `CYL` prefix, and new UIKit category selectors use `cyl_`. Preserve
 required third-party copyright and license notices.
 
 Rules are grouped by tag in `instructions.md` and `AGENTS.md`; full texts in `docs/instructions/<tag>.md`.
+
+- **Where screenshots live (owner's rule, 2026-12-02):** the image repository `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (browse `https://github.com/ChenYilong/ChenYilong/tree/master/CYLTableViewPlaceHolder/docs/assets`; embed `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`); never commit screenshots to this repository (full rule: `docs/instructions/testing.md`, "Screenshot storage").
