@@ -1,0 +1,30 @@
+{
+  "pins" : [
+    {
+      "identity" : "cyldeallocblockexecutor",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git",
+      "state" : {
+        "revision" : "4276a6dab5a428ccc3a5f3f347eab991881fb97c"
+      }
+    },
+    {
+      "identity" : "cyltabbarcontroller",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLTabBarController.git",
+      "state" : {
+        "revision" : "09e923ae40b684ad41b21622d07c9f3ace01a705"
+      }
+    },
+    {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
+        "version" : "4.6.1"
+      }
+    }
+  ],
+  "version" : 2
+}

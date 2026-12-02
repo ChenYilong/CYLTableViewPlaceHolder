@@ -48,7 +48,14 @@ def assets_dir(root):
 
 def resolve(root, path):
     prefix = "docs/assets/"
-    return os.path.join(assets_dir(root), path[len(prefix):]) if path.startswith(prefix) else os.path.join(root, path)
+    if path.startswith(prefix):
+        base, relative = os.path.realpath(assets_dir(root)), path[len(prefix):]
+    else:
+        base, relative = os.path.realpath(root), path
+    target = os.path.realpath(os.path.join(base, relative))
+    if os.path.commonpath([base, target]) != base:
+        raise SystemExit("error: %s leaves %s" % (path, base))
+    return target
 
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
 COLOR = (208, 2, 27)
@@ -189,9 +196,9 @@ def make(spec_path):
         "header": spec["header"], "captions": captions, "footer": footer, "originals": originals,
     }, ensure_ascii=False))
     out = resolve(ROOT, spec["out"])
-    os.makedirs(os.path.dirname(out), exist_ok=True)
     if not out.lower().endswith(".png"):
         raise SystemExit("error: a sheet is a PNG (lossless)")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     sheet.save(out, pnginfo=meta)
     print("wrote %s (%d x %d, %d column(s))" % (spec["out"], width, height, columns))
 

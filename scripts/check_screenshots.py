@@ -33,7 +33,14 @@ def assets_dir(root):
 
 def resolve(root, path):
     prefix = "docs/assets/"
-    return os.path.join(assets_dir(root), path[len(prefix):]) if path.startswith(prefix) else os.path.join(root, path)
+    if path.startswith(prefix):
+        base, relative = os.path.realpath(assets_dir(root)), path[len(prefix):]
+    else:
+        base, relative = os.path.realpath(root), path
+    target = os.path.realpath(os.path.join(base, relative))
+    if os.path.commonpath([base, target]) != base:
+        raise SystemExit("error: %s leaves %s" % (path, base))
+    return target
 
 ASSETS = assets_dir(ROOT)
 LEGACY = os.path.join(ROOT, "docs", "assets", "screenshot-legacy.txt")
