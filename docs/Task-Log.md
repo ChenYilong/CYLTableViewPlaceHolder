@@ -130,6 +130,30 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 CI queries go through the GitHub MCP first (TODO, in progress, 0/100)
+
+- **Prompt (verbatim):**
+
+> Task: update this repository's agent rules so that every CI query prefers the GitHub MCP over curl or the unauthenticated GitHub REST API.
+>
+> Why (observed 2026-12-02 in CYLSearchViewController): a background watcher that polled https://api.github.com/... with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the machine). It returned an error body, and one earlier watcher version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited. The same limit also broke a branch-protection lookup.
+>
+> Steps:
+> 1. Find the repository's agent rule files: the root agent files (AGENTS.md, CLAUDE.md, instructions.md), the instruction files under docs/instructions/ (or the equivalent folder), and the skills (.agents/skills or .claude/skills). Read the instructions of each folder before writing. Classify the rule under the existing ci-cd tag (add the tag if there is none). If a root file would pass 200 lines, put the text in the matching docs/instructions/ file and keep one pointer line in the root file. Unwrap long bullets rather than deleting content. Write in English only. Append to existing text; never overwrite or delete rules.
+> 2. Add these rules to the ci-cd rule file and to the CI skill (one short section each, same wording):
+>    - To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: actions_list, actions_get, get_job_logs, pull_request_read (get_status), list_branches, actions_run_trigger. Do not use curl, WebFetch or the unauthenticated REST API for this.
+>    - curl against api.github.com is allowed only when the MCP cannot answer, and then with a token (GH_TOKEN) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+>    - A background watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+>    - In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+>    - When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+> 3. In the CI skill description, add the words "query CI through the GitHub MCP, never an unauthenticated curl".
+> 4. Check the line count of every root agent file you touched (at most 200 lines each) and that the skill files keep their frontmatter (name, description). Run shellcheck / actionlint if you changed a script or a workflow.
+> 5. Log this prompt verbatim in the repository's task log before you start (the task-log rule of the repository), commit with the repository's commit rules (English subject, no CI skip marker), push, and then follow the ci-cd rule: while CI runs, run the equivalent checks locally.
+>
+> Report in one short message: the files changed, their line counts, and any rule you could not place.
+
+- **Classification:** tag `ci`. **Acceptance:** 100 = section in `docs/instructions/ci.md` and in skill `cyl-ci-wait` with the same wording, skill description extended, pointers in `AGENTS.md` (at most 200 lines), `instructions.md`, `.github/copilot-instructions.md`, frontmatter intact, pushed, local equivalents run. 60 = text written, not pushed.
+
 ### 2026-12-02 CI skips a push that changes only documents (TODO, in progress, 70/100)
 
 - **Prompt (verbatim):**
