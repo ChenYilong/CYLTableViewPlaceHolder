@@ -17,7 +17,8 @@
 		C3613978218B3FE96B4AE824 /* CYLSongViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93526619133A9BF1BBCFF56E /* CYLSongViewModel.swift */; };
 		CF0481FAC531BB4288789F69 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 23932273A569440C26002DB3 /* LaunchScreen.storyboard */; };
 		D0A8308B640F6A5C234B47FE /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0EBDC8B59FF03DC0292CD50C /* Foundation.framework */; };
-		E4C7D85239B83F2FE7B8BED5 /* Pods_ExampleSwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B6468501FDA443E3B77F78CB /* Pods_ExampleSwiftUI.framework */; };
+		DC1C490C8303EEE1E91A5462 /* SwiftUIIntrospect in Frameworks */ = {isa = PBXBuildFile; productRef = 9BF22FB22EEDD11DB1AA5FB8 /* SwiftUIIntrospect */; };
+		EC667763E3020BEC53A70B5B /* CYLTableViewPlaceHolder in Frameworks */ = {isa = PBXBuildFile; productRef = EE987B3B82197F8635E7F037 /* CYLTableViewPlaceHolder */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,14 +38,11 @@
 		3106722B7D4DCC7126341A4E /* ExampleSwiftUIUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExampleSwiftUIUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		73042ED353292E4EFF721F9C /* Color+CYLExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Color+CYLExtension.swift"; sourceTree = "<group>"; };
 		7EEA6858E3DAB356D080267D /* CYLExampleSwiftUIApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLExampleSwiftUIApp.swift; sourceTree = "<group>"; };
-		8844D8763E43B86A23C47E49 /* Pods-ExampleSwiftUI.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExampleSwiftUI.release.xcconfig"; path = "Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI.release.xcconfig"; sourceTree = "<group>"; };
 		93526619133A9BF1BBCFF56E /* CYLSongViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSongViewModel.swift; sourceTree = "<group>"; };
 		A654295E82B68D2AD3654961 /* CYLExampleSwiftUIUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLExampleSwiftUIUITests.swift; sourceTree = "<group>"; };
-		B6468501FDA443E3B77F78CB /* Pods_ExampleSwiftUI.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ExampleSwiftUI.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B82D3F1831953C594DA4F4BA /* CYLSongInfo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSongInfo.swift; sourceTree = "<group>"; };
 		C2CF2FB89C544F482F30B099 /* CYLContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLContentView.swift; sourceTree = "<group>"; };
 		C3879896277DDC2A209B0A49 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		E2ED32B219B783C6466BBB8A /* Pods-ExampleSwiftUI.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExampleSwiftUI.debug.xcconfig"; path = "Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI.debug.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,7 +51,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				2A3E8F14BC657E3386C1EEDC /* Foundation.framework in Frameworks */,
-				E4C7D85239B83F2FE7B8BED5 /* Pods_ExampleSwiftUI.framework in Frameworks */,
+				EC667763E3020BEC53A70B5B /* CYLTableViewPlaceHolder in Frameworks */,
+				DC1C490C8303EEE1E91A5462 /* SwiftUIIntrospect in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -68,16 +67,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		41B1918FE00DBB77EE8E7257 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				8844D8763E43B86A23C47E49 /* Pods-ExampleSwiftUI.release.xcconfig */,
-				E2ED32B219B783C6466BBB8A /* Pods-ExampleSwiftUI.debug.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		5F3FD1660BEE743E44C9C3F0 = {
 			isa = PBXGroup;
 			children = (
@@ -85,7 +74,6 @@
 				6CF3FCFAAC327C5FEBDFCC0B /* Frameworks */,
 				9ED10E3E6759A3D87BBE4167 /* Sources */,
 				C300B4D7C7622B2F51EB15E6 /* UITests */,
-				41B1918FE00DBB77EE8E7257 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -102,7 +90,6 @@
 			isa = PBXGroup;
 			children = (
 				903A15B50664CC27D5ACE2B2 /* iOS */,
-				B6468501FDA443E3B77F78CB /* Pods_ExampleSwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -164,18 +151,19 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00211E7D33935F89E85C79DF /* Build configuration list for PBXNativeTarget "ExampleSwiftUI" */;
 			buildPhases = (
-				8C203F4D49C04F60E4040981 /* [CP] Check Pods Manifest.lock */,
 				B0B8996B2840E8AC01FC7374 /* Sources */,
 				CB8D63FED1E64D62FAE36628 /* Frameworks */,
 				4D3D095CD13010EA0FE9B71A /* Resources */,
-				769B92F7217F8E41EBBD6838 /* [CP] Embed Pods Frameworks */,
-				8B1BE42110656FCDBDA16853 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = ExampleSwiftUI;
+			packageProductDependencies = (
+				EE987B3B82197F8635E7F037 /* CYLTableViewPlaceHolder */,
+				9BF22FB22EEDD11DB1AA5FB8 /* SwiftUIIntrospect */,
+			);
 			productName = ExampleSwiftUI;
 			productReference = 1F4D2EF1AC90F82B57B60FBD /* ExampleSwiftUI.app */;
 			productType = "com.apple.product-type.application";
@@ -199,6 +187,10 @@
 			);
 			mainGroup = 5F3FD1660BEE743E44C9C3F0;
 			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				683873F811B3CD7C3C0C0064 /* XCLocalSwiftPackageReference ".." */,
+				3D64B85C7DA3A4B783137A3E /* XCRemoteSwiftPackageReference "swiftui-introspect" */,
+			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 65733519DAF938817F81E3CC /* Products */;
 			projectDirPath = "";
@@ -228,83 +220,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		769B92F7217F8E41EBBD6838 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
-				"${BUILT_PRODUCTS_DIR}/SwiftUIIntrospect/SwiftUIIntrospect.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SwiftUIIntrospect.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8B1BE42110656FCDBDA16853 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI-resources.sh",
-				"${PODS_ROOT}/CYLAnimatedItem/CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
-				"${PODS_ROOT}/CYLBadge/CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLRefresh/LICENSE.refresh-third-party.txt",
-				"${PODS_CONFIGURATION_BUILD_DIR}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolderPrivacy.bundle",
-				"${PODS_ROOT}/CYLUtils/CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolder.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.placeholder-third-party",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.third-party",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.refresh-third-party.txt",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolderPrivacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExampleSwiftUI/Pods-ExampleSwiftUI-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8C203F4D49C04F60E4040981 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ExampleSwiftUI-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		B0B8996B2840E8AC01FC7374 /* Sources */ = {
@@ -417,7 +332,6 @@
 		};
 		8078A73F47C829D171197C78 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8844D8763E43B86A23C47E49 /* Pods-ExampleSwiftUI.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -437,7 +351,6 @@
 		};
 		97230E3F1D9412ABCE34E60A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = E2ED32B219B783C6466BBB8A /* Pods-ExampleSwiftUI.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -555,6 +468,36 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		683873F811B3CD7C3C0C0064 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3D64B85C7DA3A4B783137A3E /* XCRemoteSwiftPackageReference "swiftui-introspect" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/siteline/swiftui-introspect.git";
+			requirement = {
+				kind = exactVersion;
+				version = 26.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9BF22FB22EEDD11DB1AA5FB8 /* SwiftUIIntrospect */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3D64B85C7DA3A4B783137A3E /* XCRemoteSwiftPackageReference "swiftui-introspect" */;
+			productName = SwiftUIIntrospect;
+		};
+		EE987B3B82197F8635E7F037 /* CYLTableViewPlaceHolder */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CYLTableViewPlaceHolder;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 9023A0F8EB98B598C9F95971 /* Project object */;
 }

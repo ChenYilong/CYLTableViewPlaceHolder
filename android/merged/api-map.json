@@ -3011,6 +3011,18 @@
   "status": "n/a",
   "note": "the iOS resource bundle; Android reads its resources (R.string / R.drawable) per module"
  },
+ "NSObject(CYLPhaseListSPM)": {
+  "status": "n/a",
+  "note": "SwiftPM only: the same variadic checks as CYLRefreshComponent+CYLPhaseList.h, declared on NSObject because a C target cannot see the Swift classes"
+ },
+ "NSObject(CYLPhaseListSPM) -inStatus:": {
+  "status": "n/a",
+  "note": "SwiftPM copy of CYLRefreshDrawnHeader -inStatus:, which is mapped separately"
+ },
+ "NSObject(CYLPhaseListSPM) -isInPhases:": {
+  "status": "n/a",
+  "note": "SwiftPM copy of CYLRefreshComponent -isInPhases:, which is mapped above"
+ },
  "UICollectionView(CYLPlaceholder)": {
   "status": "done",
   "android": "RecyclerView extensions (com.cyl.placeholder.CYLTableViewPlaceHolderKt)",

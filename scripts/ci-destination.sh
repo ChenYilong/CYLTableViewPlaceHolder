@@ -5,7 +5,8 @@
 # newest iOS runtime at or above the minimum (default 17, needed by the accessibility audit). Adapted from
 # CYLTabBarController's scripts/unit-tests.sh. Fails with the list of devices when none matches.
 set -eu
-NAME="${1:-}"
+# CYL_SIMULATOR_NAME picks a simulator by name for scripts that pass none (a shared Mac: use your own, never a shared one).
+NAME="${1:-${CYL_SIMULATOR_NAME:-}}"
 MINIMUM="${2:-17}"
 ID=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys

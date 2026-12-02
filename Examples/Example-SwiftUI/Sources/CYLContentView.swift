@@ -25,6 +25,7 @@ struct CYLContentView: View {
         NavigationView {
           VStack {
             NavigationLink("Open footer lifecycle", destination: CYLFooterLifecycleView())
+            NavigationLink("Open placeholder", destination: CYLPlaceholderDemoView())
             Text(refreshStatus)
                 .accessibilityIdentifier("refreshStatus")
             Button("Start refresh") {
@@ -70,6 +71,30 @@ struct CYLContentView: View {
         }
 
         func updateUIView(_ uiView: CYLRefreshBackNormalFooter, context: Context) {}
+    }
+
+    // The core placeholder (an icon and a text from the core bundle) in SwiftUI: proves the resource bundle and the localized
+    // strings load when the library comes through Swift Package Manager.
+    private struct CYLRepresentedPlaceholder: UIViewRepresentable {
+        func makeUIView(context _: Context) -> CYLPlaceholderStackView {
+            CYLPlaceholderStackView(scenario: .networkUnavailable, actions: nil)
+        }
+
+        func updateUIView(_: CYLPlaceholderStackView, context _: Context) {
+            // Nothing to update: the placeholder has no state of its own.
+        }
+    }
+
+    private struct CYLPlaceholderDemoView: View {
+        var body: some View {
+            VStack {
+                Text("Placeholder")
+                CYLRepresentedPlaceholder()
+                    .accessibilityIdentifier("placeholderDemo")
+                Spacer()
+            }
+            .navigationTitle("Placeholder")
+        }
     }
 
     private struct CYLFooterLifecycleView: View {

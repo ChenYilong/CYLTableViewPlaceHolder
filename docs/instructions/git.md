@@ -317,3 +317,15 @@ user asks; otherwise create a branch and open a pull request (`docs/CI-CD.md`).
   - **Commit and push at the end of every turn (added 2026-11-16).** When a question-and-answer turn ends and the current
     branch is not `master` or `main`, commit and push the work right away, without asking. The code is always on a
     branch and never pushed to `master` or `main`, so this is safe; there is no risk to weigh after the push.
+
+## Git transport: HTTP/1.1 first (owner's rule, 2026-12-02)
+
+Owner's rule, 2026-12-02. Git runs over HTTP/1.1 first, not HTTP/2, for every clone, fetch, pull and push of a large repository (CYLTabBarController is the known case), and for every tool that starts git: `pod install`, `carthage`, `swift package resolve`, `xcodebuild` package resolution, and `scripts/*.sh`.
+
+- **Why:** on 2026-12-02 `pod install` of `Examples/Example-Scenarios` failed repeatedly while it downloaded the CYLTabBarController repository over HTTP/2: `error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)` and `error: 4760 bytes of body are still expected`. The same command over HTTP/1.1 does not hit the cancelled stream. A failure with these messages is a transport failure, not a pin or code failure: retry over HTTP/1.1 before changing a pin.
+- **How:** prefer an environment variable or `-c` for one command, so no global setting changes:
+  - `git -c http.version=HTTP/1.1 fetch origin`
+  - `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 pod install` (any tool that starts git inherits it)
+  - Changing the global setting (`git config --global http.version HTTP/1.1`) changes the machine for every project: do it only when the owner asks.
+- **Priority:** HTTP/1.1 outranks HTTP/2 for git in this repository. Use HTTP/2 again only for a command that is known to work and fast over it.
+- **Before any git operation, read the `git` tag file in full** ([git.md](git.md), "Read this file in full before any git operation"), then run the command; this section is part of that file's rules.

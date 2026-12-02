@@ -29,12 +29,11 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// CYLDeallocBlockExecutor at the commit the owner named, 43f94ad, as in the repository's android/build.gradle.kts: the commit
-// CYLTabBarController pins is not built on JitPack.
+// CYLDeallocBlockExecutor at the released version 1.4.0, as in the repository's android/build.gradle.kts (JitPack builds the tag).
 allprojects {
     configurations.configureEach {
         resolutionStrategy.eachDependency {
-            if (requested.group == "com.github.ChenYilong.CYLDeallocBlockExecutor") useVersion("43f94ad")
+            if (requested.group == "com.github.ChenYilong.CYLDeallocBlockExecutor") useVersion("1.4.0")
         }
     }
 }

@@ -34,23 +34,27 @@ cd "$DEMO"
 # CYLTabBarController's newest commit can depend on a CYLDeallocBlockExecutor version that is not on CocoaPods trunk yet
 # (81d012a3, CYLTabBarController draft PR #823, needs ~> 1.4 while trunk has 1.3.0; 1.4.0 is on CYLDeallocBlockExecutor's
 # feat/lifecycle-callbacks, 2026-11-22). Pin that pod to its own newest commit on any branch, as CYLTabBarController is.
-if grep -Eq "pod '(CYLTabBarController|CYLAnimatedItem)'.*:commit" Podfile && ! grep -q "pod 'CYLDeallocBlockExecutor'" Podfile; then
-  DEALLOC=$(CYL_TABBARCONTROLLER_URL=https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh")
-  echo "CYLDeallocBlockExecutor newest commit: $DEALLOC"
-  sed -E -i.bak "/pod +'CYLTabBarController'/ a\\
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '${DEALLOC%% *}'
-" Podfile
-  rm -f Podfile.bak
+# A demo without a Podfile uses Swift Package Manager (Examples/Example-SwiftUI, since 2026-12-02): nothing to install; xcodebuild
+# resolves the packages (the repository root Package.swift and its CYLTabBarController revision).
+if [[ -f Podfile ]]; then
+  if grep -Eq "pod '(CYLTabBarController|CYLAnimatedItem)'.*:commit" Podfile && ! grep -q "pod 'CYLDeallocBlockExecutor'" Podfile; then
+    DEALLOC=$(CYL_TABBARCONTROLLER_URL=https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh")
+    echo "CYLDeallocBlockExecutor newest commit: $DEALLOC"
+    sed -E -i.bak "/pod +'CYLTabBarController'/ a\\
+    pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '${DEALLOC%% *}'
+  " Podfile
+    rm -f Podfile.bak
+  fi
+  # pod install clones CYLTabBarController; GitHub sometimes drops an anonymous clone on CI (2026-11-22): never prompt,
+  # retry up to 4 times.
+  export GIT_TERMINAL_PROMPT=0
+  for attempt in 1 2 3 4; do
+    pod install && break
+    [[ $attempt -lt 4 ]] || { echo "error: pod install failed after $attempt attempts" >&2; exit 1; }
+    echo "pod install failed (attempt $attempt), retrying" >&2
+    sleep $((attempt * 15))
+  done
 fi
-# pod install clones CYLTabBarController; GitHub sometimes drops an anonymous clone on CI (2026-11-22): never prompt,
-# retry up to 4 times.
-export GIT_TERMINAL_PROMPT=0
-for attempt in 1 2 3 4; do
-  pod install && break
-  [[ $attempt -lt 4 ]] || { echo "error: pod install failed after $attempt attempts" >&2; exit 1; }
-  echo "pod install failed (attempt $attempt), retrying" >&2
-  sleep $((attempt * 15))
-done
 WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
 LOG="$ROOT/build/$SCHEME.log"
 SCREENSHOT="$ROOT/build/screenshots/$SCHEME.png"
@@ -94,8 +98,13 @@ run_ui_tests() {
   [[ -n "$only" ]] || return 0
   for name in $only; do selection+=("-only-testing:$name"); done
   echo "UI tests: $only on $UDID"
+  # A Swift Package Manager demo (no Podfile) tests in derived data of its own: after the generic-simulator build above, a test for
+  # one simulator in the same derived data fails in CYLTabBarController's CYLAnimatedItemSwift target with "Unable to resolve
+  # module dependency: 'CYLUtilsObjC'" (reproduced locally, 2026-12-02, Xcode 27.2).
+  local test_data=$DERIVED_DATA
+  [[ -f Podfile ]] || test_data="$DERIVED_DATA/ui-tests"
   TEST_RUNNER_CYL_SCREENSHOT_DIR="$ROOT/build/screenshots" xcodebuild test -workspace "$WORKSPACE" -scheme "$SCHEME" \
-    -destination "id=$UDID" -derivedDataPath "$DERIVED_DATA" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
+    -destination "id=$UDID" -derivedDataPath "$test_data" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
 }
 
 # The example layer's localization self-check (the example's *Localization.swift): the app starts with

@@ -4,9 +4,10 @@
   Documentation: docs/Free-RAM.md (Windows section).
 
 .DESCRIPTION
-  Stops: WeChat devtools, DevEco Studio (+ HarmonyOS emulator, hdc, hvigor), Android Studio, Gradle/Kotlin daemons,
-  Android emulators that no session is using, watchman, Obsidian, Chrome, Edge, opencode, minimax, bionic,
-  TextExpander, and closes every File Explorer window (explorer.exe itself is NOT killed).
+  Stops: WeChat devtools (the mini program IDE, not the WeChat chat app), DevEco Studio (+ HarmonyOS emulator, hdc,
+  hvigor), Android Studio, Gradle/Kotlin daemons, Android emulators that no session is using, watchman, Obsidian,
+  Chrome, the Edge browser, opencode, minimax, bionic, TextExpander. It closes every File Explorer window and restarts
+  explorer.exe (the shell), then closes the windows Windows reopens.
   It never stops claude / Claude Code, git, or unrelated node/java processes: node and java are matched by command line.
 
   Run it ONLY when no session is debugging on an emulator. Use -KeepEmulator for an emulator a session is using.
@@ -15,8 +16,10 @@
 .PARAMETER KeepEmulator   Serials (for example emulator-5556) that stay running. All other Android emulators are stopped.
 .PARAMETER Restart        Serial:AvdName pairs to boot after the cleanup, for example emulator-5556:Medium_Phone_API_37.0.
                           A restarted emulator is set to light mode (uimode night no).
-.PARAMETER Dim            Try to set the built-in display brightness to this percent (default: leave unchanged).
-                          Only laptop panels support it; external monitors return "Not supported" (use the monitor buttons).
+.PARAMETER Dim            Set the brightness of every display to this percent (default: leave unchanged). A laptop panel is set
+                          through WMI, other monitors through DDC/CI (scripts/free-ram-windows-display.ps1); a monitor without
+                          DDC/CI is reported as not changed (use its buttons). Each display's old value is printed.
+.PARAMETER NoExplorerRestart  Close the File Explorer windows but do not restart explorer.exe.
 .PARAMETER SkipBrowsers   Keep Chrome and Edge running.
 .PARAMETER KeepGradle     Keep Gradle/Kotlin java daemons (use while a build is running; stop idle ones with `gradlew --stop`-like tools by hand).
 
@@ -32,7 +35,8 @@ param(
   [string[]]$Restart = @(),
   [int]$Dim = -1,
   [switch]$SkipBrowsers,
-  [switch]$KeepGradle
+  [switch]$KeepGradle,
+  [switch]$NoExplorerRestart
 )
 
 $ErrorActionPreference = 'Continue'
@@ -58,13 +62,17 @@ function Get-CommandLine([int]$id) {
 }
 
 # 1. Apps by name.
-Stop-Matching 'WeChat devtools' { $_.ProcessName -match 'wechat|微信开发者工具|wechatdevtools' }
-Stop-Matching 'DevEco Studio and the HarmonyOS emulator' { $_.ProcessName -match '^(devecostudio64|Emulator|hdc)$' }
+# The mini program IDE only. The Chinese name is written as regex escapes so the file does not depend on its encoding.
+# Not a bare 'wechat': that would also close the WeChat chat app.
+Stop-Matching 'WeChat devtools' { $_.ProcessName -match '^(wechatdevtools|\u5fae\u4fe1\u5f00\u53d1\u8005\u5de5\u5177)$' }
+# -cmatch: the HarmonyOS emulator is Emulator.exe; a case-insensitive match would also stop Android's emulator.exe,
+# whatever -KeepEmulator says.
+Stop-Matching 'DevEco Studio and the HarmonyOS emulator' { $_.ProcessName -cmatch '^(devecostudio64|Emulator|hdc)$' }
 Stop-Matching 'Android Studio' { $_.ProcessName -match '^studio(64)?$' }
 Stop-Matching 'watchman' { $_.ProcessName -match 'watchman' }
 Stop-Matching 'Obsidian' { $_.ProcessName -match '^obsidian$' }
 Stop-Matching 'opencode / minimax / bionic / TextExpander' { $_.ProcessName -match 'opencode|minimax|bionic|textexpander' }
-if (-not $SkipBrowsers) { Stop-Matching 'Chrome and Edge' { $_.ProcessName -match '^(chrome|msedge|msedgewebview2)$' } }
+if (-not $SkipBrowsers) { Stop-Matching 'Chrome and Edge' { $_.ProcessName -match '^(chrome|msedge)$' } }
 
 # 2. node and java: only the dev-tool daemons (matched by command line), never Claude Code or unrelated tools.
 Stop-Matching 'DevEco/hvigor node' { $_.ProcessName -eq 'node' -and ((Get-CommandLine $_.Id) -match 'DevEco|hvigor|metro|react-native') }
@@ -95,16 +103,36 @@ if (Test-Path $adb) {
 # 4. Close every File Explorer window (the shell itself keeps running).
 if ($DryRun) { "[dry-run] would close all File Explorer windows" }
 else {
-  try { $shell = New-Object -ComObject Shell.Application; foreach ($w in @($shell.Windows())) { try { $w.Quit() } catch {} }; "closed File Explorer windows" } catch {}
+  function Close-ExplorerWindows {
+    try { $shell = New-Object -ComObject Shell.Application; foreach ($w in @($shell.Windows())) { try { $w.Quit() } catch { Write-Verbose "window already closed" } } } catch { Write-Verbose "no shell windows" }
+    Start-Sleep -Seconds 1
+    try { @((New-Object -ComObject Shell.Application).Windows()).Count } catch { -1 }
+  }
+  $left = Close-ExplorerWindows
+  "closed File Explorer windows (left: $left)"
+  if (-not $NoExplorerRestart) {
+    # Restart the shell: Windows normally starts it again by itself; start it only when it did not.
+    Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 4
+    if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe; Start-Sleep -Seconds 4; "explorer.exe started by the script" } else { "explorer.exe restarted by Windows" }
+    # "Restore previous folder windows" may reopen folders: close them again.
+    $left = Close-ExplorerWindows
+    "File Explorer windows after the restart: $left"
+  }
 }
 
-# 5. Optional: dim the built-in display (laptop panels only).
-if ($Dim -ge 0 -and -not $DryRun) {
-  try {
-    Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction Stop |
-      Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{ Timeout = 0; Brightness = [Math]::Max(0, [Math]::Min(100, $Dim)) } | Out-Null
-    "brightness set to $Dim%"
-  } catch { "brightness not changed: this display does not support software control (use the monitor buttons)" }
+# 5. Optional: dim every display. A laptop panel through WMI, every monitor through DDC/CI.
+if ($Dim -ge 0) {
+  $pct = [Math]::Max(0, [Math]::Min(100, $Dim))
+  if ($DryRun) { "[dry-run] would set every display to $pct%" }
+  else {
+    try {
+      Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction Stop |
+        Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{ Timeout = 0; Brightness = $pct } | Out-Null
+      "built-in panel brightness set to $pct%"
+    } catch { "built-in panel: no software brightness (WMI: not supported)" }
+    & (Join-Path $PSScriptRoot 'free-ram-windows-display.ps1') -Percent $pct
+  }
 }
 
 # 6. Restart the emulators this task needs, then wait for boot and force light mode.
@@ -113,6 +141,14 @@ foreach ($pair in $Restart) {
   if (-not $avd) { "skip '$pair': use serial:AvdName"; continue }
   if ($DryRun) { "[dry-run] would start $avd as $serial"; continue }
   $port = ($serial -replace 'emulator-', '')
+  # Force the serial free first: an emulator that is in use, hung, or that adb no longer lists keeps its port, and a new
+  # one would then take another serial. Only processes started with this console port are stopped.
+  for ($try = 0; $try -lt 12; $try++) {
+    $held = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(emulator|qemu-system-.*)\.exe$' -and $_.CommandLine -match "-ports?\s+$port\b" })
+    if (-not $held) { break }
+    foreach ($h in $held) { Stop-Process -Id $h.ProcessId -Force -ErrorAction SilentlyContinue; "stopped $($h.Name) ($($h.ProcessId)) that held port $port" }
+    Start-Sleep -Seconds 2
+  }
   Start-Process -FilePath $emulatorExe -ArgumentList '-avd', $avd, '-port', $port, '-no-snapshot-load', '-no-boot-anim' -WindowStyle Minimized
   & $adb start-server 2>$null | Out-Null
   $booted = $false

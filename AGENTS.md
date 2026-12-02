@@ -22,21 +22,21 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - **Score against acceptance criteria:** the `TODO` entry states what full marks (100) and a pass (60) are.
 - **A hung emulator is restarted:** when a shared emulator stays hung or does not open, tell the other sessions first, then restart it from the command line without asking (restart is the first strategy); say "done" after.
 - When the docs link to another project's GitHub repository as the source of a translation or port, bring in its open pull requests (merge them first, or translate and merge them afterwards) and keep a table of its open pull requests and issues with their status.
-- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `cyl-resources` (resource files), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task.
+- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `cyl-resources` (resource files), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task; `cyl-ci-wait` whenever a CI result is awaited.
 - Before starting a task, check the active session names: `Mac…` sessions (case-insensitive) mainly develop and test iOS, `Win…` sessions the other platforms; give each platform part to the fitting session, or finish alone when none exists.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Testing scenario (tag: `testing`)
 
 - **Read before any emulator or simulator run (mandatory, owner's rule, 2026-11-25):** Emulator run rules. In short: after a test and its screenshots are finished, immediately kill the app and the emulator process; start the emulator again only when it is needed. Never leave the app or the emulator process running after the task is done (do not kill an emulator another session is using; tell it "done").
-- **Screenshots are enforced:** every stitched image is made with `python3 scripts/screenshot_sheet.py`, originals are named `<platform>-...-<commit>-<yyyymmdd>`, and `python3 scripts/check_screenshots.py` must pass before every commit that adds an image.
+- **Screenshots are enforced:** every stitched image is made with `python3 scripts/screenshot_sheet.py`, originals are named `<platform>-...-<commit>-<yyyymmdd>`, and `python3 scripts/check_screenshots.py` must pass before every commit that adds an image. **Where screenshots live (owner's rule, 2026-12-02): the image repository, not this one; load and store them as the tag `assets` says**.
 - WeChat DevTools Skills (`https://developers.weixin.qq.com/miniprogram/dev/devtools/Skills.html`): run `wechatide` (WeChat DevTools 2.02.2607032 or later) to install the skill for the agent, authorize the client once, and use it to build, run and screenshot the mini program.
 - Screenshots (local and CI/CD): take them at key moments (a `TODO` can go, a pull request can merge, a result meets its expectation), crop to the key detail, and stitch them into a portrait sheet with an English header, captions and a footer.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## CI/CD scenario (tag: `ci`)
 
-- CI/CD (`instructions.md`, "CI/CD"): iOS jobs on GitHub run on macOS 26 by default (`vars.MACOS_RUNNER || 'macos-26'`). **A needed CI result (owner, 2026-12-01): local first, GitHub CI last:** build and run it on this machine; if that cannot, forward it to a `Mac…` session (iOS) or a `Win…` session (other platforms); wait for GitHub CI only when none can replace the job. The merge gate and "never skip CI" are unchanged.
+- CI/CD (`instructions.md`, "CI/CD"): iOS jobs on GitHub run on macOS 26 by default (`vars.MACOS_RUNNER || 'macos-26'`). **A needed CI result (owner, 2026-12-01): local first, GitHub CI last:** build and run it on this machine; if that cannot, forward it to a `Mac…` session (iOS) or a `Win…` session (other platforms); wait for GitHub CI only when none can replace the job. **Every time a CI result is awaited (owner, 2026-12-02): while it runs, run the local equivalent of each job (the job's `run` block) and debug and fix failures; push fixes in one batch; watch CI for one hour and keep fixing errors (owner, 2026-12-02)** (`docs/instructions/ci.md`, skill `cyl-ci-wait`). **A push that changes only documents skips the CI jobs (owner, 2026-12-02):** the `changes` job runs `scripts/ci-changes.sh <workflow file> (reference: the nearest earlier commit with a successful run of the workflow; scripts/ci-docs-only.sh <reference> <head>)`; no run of the before commit with `success` means CI runs; never a skip marker; after such a push the checks show `skipped`, there is nothing to watch (`docs/instructions/ci.md`, "Documents-only pushes skip the CI jobs"). **CI queries go through the GitHub MCP first (owner, 2026-12-02):** `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read`; unauthenticated curl hits the 60-per-hour limit and an error body is UNKNOWN, never "finished" (`docs/instructions/ci.md`, "Query CI through the GitHub MCP"). **Git runs over HTTP/1.1 first (owner, 2026-12-02), after reading `docs/instructions/git.md` in full:** `git -c http.version=HTTP/1.1 ...` or `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` for tools that start git (`docs/instructions/ci.md`, "Git transport"). The merge gate and "never skip CI" are unchanged.
 - Every CI run that builds code must provide a screenshot of each example running (artifacts `example-screenshot-*` from the `Demo` jobs, shown inline by the `Example screenshots` job and its pull request comment).
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -81,12 +81,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
   - **What x86_64 verifies:** Lottie, SVGA and GIF playback, still images, placeholders, `showsImageWhenAnimationEnds` with Lottie or SVGA, layout, dark mode, accessibility and localization; Rive and PAG playback need arm64 or the debug kit below.
 - `@ohos/rive` and `@tencent/libpag` ship native libraries for arm64-v8a only, so Rive and PAG playback cannot be tested on the x86_64 HarmonyOS emulator today.
 - **Option 1: x86_64 libraries in CYLTabBarController's CYLAnimatedItemView.** CYLTabBarController's HarmonyOS CYLAnimatedItem brings in x86_64 builds of the Rive and PAG libraries from their GitHub sources (licenses kept) and plays them on the x86_64 emulator.
-  - **Guard condition:** the architecture of the running system: the x86_64 libraries are used only when the device ABI list (`deviceInfo.abiList`) is x86_64 (no arm64-v8a).
-  - **Order of work:** first the x86_64 build must compile and must not crash or break any other feature; only then make Rive and PAG playback work correctly.
-  - **Debug guard:** until option 1 has passed its tests, it is also guarded by a debug build option (debug builds only), because today it only matters when running on the emulator.
-  - **Debug guard removed (2026-11-23):** option 1 passed (Rive and PAG 4.5.102 play on the x86_64 emulator, no crash) and the owner approved removing the guard; CYLTabBarController `269eff24` loads the kit in debug and release builds, still only when `cyl_hap_x86_64.py install` added it and the device is x86_64.
-- **Option 2: hand the test to a macOS session.** If option 1 fails, forward the arm64-only tests to an active `Mac…` session (Apple silicon is arm64) with the build, HAP, steps and expected result; with no macOS session, record them as a `TODO`.
-- Until one option has passed, report Rive and PAG playback as not verified on x86_64 (still images only), and say in every report and screenshot footer which part ran on x86_64 and which needs arm64.
+  - Option 1 details (guard condition, order of work, debug guard and its removal), option 2 and the rule for reporting Rive and PAG on x86_64: at reference of this tag.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Example demos (tag: `examples`)
@@ -178,6 +173,10 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - **Before running `learn-codebase`, read `docs/learn-codebase/README.md` in full (owner's rule, 2026-11-29)**; also before changing claude-mem deliverables or `CLAUDE_MEM_MEMORY_WATCH_ROOTS`, or committing the notes.
 
+## Attachments and images (tag: `assets`)
+
+- **Attachments and images (owner's rule, 2026-12-02):** when downloading or loading an attachment, especially an image, use the local path `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, not the GitHub URL; assume the repository `https://github.com/ChenYilong/ChenYilong` is already cloned next to this project. If the file is not there, run `git pull` in that clone and look again; only if it is still missing, load it from the network (`https://github.com/ChenYilong/ChenYilong/blob/master/CYLTableViewPlaceHolder/docs/assets/<file>` or the raw URL). To add one, commit and push it to that repository first, then embed the raw URL; never commit screenshots here. Full rule: at reference of this tag (not required; do not read by default).
+
 ## Tag reference
 
 | Tag | Heading | Reference (not required; do not read by default) |
@@ -196,4 +195,5 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `git` | Git and commits | [reference](docs/instructions/git.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
+| `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `memory` | Codebase memory | [reference](docs/learn-codebase/README.md) (required before `learn-codebase`) |

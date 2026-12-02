@@ -78,6 +78,7 @@
 | [`CYLTableViewPlaceHolder/UITableView+CYLPlaceholder.h`](#cyltableviewplaceholderuitableviewcylplaceholderh) | [`CYLTableViewPlaceHolder/UITableView+CYLPlaceholder.h`](#cyltableviewplaceholderuitableviewcylplaceholderh) |
 | [`CYLTableViewPlaceHolder/UITableView+CYLTableViewPlaceHolder.h`](#cyltableviewplaceholderuitableviewcyltableviewplaceholderh) | [`CYLTableViewPlaceHolder/UITableView+CYLTableViewPlaceHolder.h`](#cyltableviewplaceholderuitableviewcyltableviewplaceholderh) |
 | [`CYLTableViewPlaceHolder/UIViewController+CYLPlaceholderStatus.h`](#cyltableviewplaceholderuiviewcontrollercylplaceholderstatush) | [`CYLTableViewPlaceHolder/UIViewController+CYLPlaceholderStatus.h`](#cyltableviewplaceholderuiviewcontrollercylplaceholderstatush) |
+| [`Package/ObjC/include/CYLPhaseListSPM.h`](#packageobjcincludecylphaselistspmh) | [`Package/ObjC/include/CYLPhaseListSPM.h`](#packageobjcincludecylphaselistspmh) |
 
 <!-- docs-navigation:end -->
 
@@ -95,7 +96,7 @@ Every public API and feature of the iOS library (the public headers under `CYLTa
 
 Scoring: a row is TODO when it has no Android counterpart yet or its note names missing work. **Score = rows without TODO / counted rows**, rounded down; no TODO is 100, all TODO is 0. Rows marked n/a are iOS only (UIKit categories, the Lottie / PAG / Rive runtimes...) and are not counted.
 
-**Score: 100 / 100** (646 counted rows, 0 TODO, 208 n/a).
+**Score: 100 / 100** (646 counted rows, 0 TODO, 211 n/a).
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -1310,3 +1311,11 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `UIScrollView(CYLPlaceholderVisibility)` | Whether a list's placeholder may show, and the placeholder it shows now. | `RecyclerView extensions` |
 | `UIScrollView(CYLPlaceholderVisibility)` `cyl_placeholderHidden` | YES keeps the placeholder from showing even when the list is empty; NO (the default) shows it as before. `cyl_statusDisplay` sets it. | `RecyclerView.cyl_placeholderHidden` |
 | `UIScrollView(CYLPlaceholderVisibility)` `cyl_placeholderView` | The placeholder shown for this list now, or nil: the view of `cyl_placeholderViewBlock:` (or of the delegate API, `cyl_reloadData`) while the list is empty. | `RecyclerView.cyl_placeholderView` |
+
+## `Package/ObjC/include/CYLPhaseListSPM.h`
+
+| iOS API / feature | Description | Android counterpart |
+|:---|:---|:---|
+| `NSObject(CYLPhaseListSPM)` | The variadic phase and status checks of the refresh components, declared on NSObject for SwiftPM. | n/a (iOS only: SwiftPM only: the same variadic checks as CYLRefreshComponent+CYLPhaseList.h, declared on NSObject because a C target cannot see the Swift classes) |
+| `NSObject(CYLPhaseListSPM)` `-isInPhases:` | YES when the refresh component's phase is one of the listed phases; end the list with 0. | n/a (iOS only: SwiftPM copy of CYLRefreshComponent -isInPhases:, which is mapped above) |
+| `NSObject(CYLPhaseListSPM)` `-inStatus:` | YES when the drawn header's status is one of the listed statuses; end the list with 0. | n/a (iOS only: SwiftPM copy of CYLRefreshDrawnHeader -inStatus:, which is mapped separately) |

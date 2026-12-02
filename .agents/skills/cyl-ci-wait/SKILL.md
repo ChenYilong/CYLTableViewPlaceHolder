@@ -1,0 +1,46 @@
+---
+name: cyl-ci-wait
+description: Use every time a GitHub CI result has to be awaited: while CI runs, run the equivalent of each job on this machine, debug and fix failures; query CI through the GitHub MCP, never an unauthenticated curl.
+---
+
+# While waiting for CI: run the local equivalent and fix failures
+
+Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While GitHub CI runs: run the local equivalent and fix failures".
+
+1. **List the jobs** of the pull request: `gh pr checks <number>`. Note which are pending and which already failed.
+2. **Map each job to its local equivalent.** Use the job's `run` block in `.github/workflows/*.yml`; the same script, not a lookalike. Common mappings:
+
+   | CI job | Local equivalent |
+   | --- | --- |
+   | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
+   | Localization files | `python3 scripts/check_localizations.py` |
+   | shellcheck | `shellcheck` on the changed `.sh` files |
+   | pod lib lint | `scripts/pod-lint.sh lib` |
+   | Framework build and analyze | `scripts/framework-build.sh` |
+   | iOS 15 deployment build | `scripts/ios15-build.sh` |
+   | Unit tests | `scripts/unit-tests.sh` |
+   | Accessibility | `scripts/accessibility-tests.sh` |
+   | Demo jobs | `scripts/ci-build-example.sh <example>` |
+   | Android unit tests | the Gradle command in the job |
+
+3. **Run them while CI runs**, cheap checks first, then the builds and tests on this machine's own simulator (never shut down all simulators). Do not idle on the GitHub result.
+4. **Debug and fix** every local failure and every GitHub failure: read the job log (`gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<id>/logs`), reproduce it locally, fix the cause, rerun the local equivalent until it is green.
+5. **Push the fixes in one batch.** A push restarts every running job, so collect the fixes first. Never use a CI skip marker.
+6. **Watch CI for one hour and keep fixing** (owner, 2026-12-02): poll `gh pr checks <number>` about every minute for one hour after the push; on every new failure read the log, fix, rerun the local equivalent, push the next batch. The watcher must keep polling after a reported failure and must report a job that never starts. Never call a job passing unless GitHub shows it passed.
+7. **Record** per job: the command, the result, the commit, the session. A local result counts only for the code it ran on.
+8. **Say plainly** which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
+9. **After a documents-only push there is nothing to watch** (owner, 2026-12-02). The `changes` job (`scripts/ci-changes.sh <workflow file> (reference: the nearest earlier commit with a successful run of the workflow; scripts/ci-docs-only.sh <reference> <head>)`) skips every other job, the checks show `skipped` and the run is green; that does not prove the code, the last code run does. The jobs run when the push touches any code, when the before commit is unknown, and when no run of the before commit succeeded. Never skip with a commit-message marker. Full text: `docs/instructions/ci.md`, "Documents-only pushes skip the CI jobs".
+
+## Query CI through the GitHub MCP, never an unauthenticated curl
+
+Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watcher that polled `https://api.github.com/...` with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the machine). It got an error body, and one watcher version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited. The same limit broke a branch-protection lookup.
+
+- **MCP first.** To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use curl, WebFetch or the unauthenticated REST API for this.
+- **curl only when the MCP cannot answer**, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- **Background watchers.** A watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- **Workflow files.** In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- **Surprising results.** When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+
+## Git transport: HTTP/1.1 first
+
+When a local equivalent of a CI job downloads a large repository (`pod install`, `carthage`, `swift package resolve`), run it with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1`; `curl 92 HTTP/2 stream ... CANCEL` is a transport failure, not a pin failure. Before any git operation read `docs/instructions/git.md` in full. Full text: `docs/instructions/ci.md`, "Git transport: HTTP/1.1 first".

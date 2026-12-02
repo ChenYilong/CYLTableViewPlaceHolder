@@ -8,7 +8,7 @@
 // - done:           goes back
 //
 // `?badge=` puts a badge on the placeholder's icon (cyl-placeholder's badge-value): `dot` is a dot, any other text is
-// shown as CYLBadge shows it, for example `?scenario=NoMessage&badge=120` ("99+").
+// shown as CYLBadge shows it, for example `?scenario=NoMessages&badge=120` ("99+").
 const { t, effectiveLanguage, showFeedback } = require('../../utils/l10n')
 const { later } = require('../../utils/page')
 const { CYLPlaceholderScenarioCatalog: Catalog, CYLPlaceholderAction } = require('../../components/cyl-placeholder/cyl_placeholder')

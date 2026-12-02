@@ -20,6 +20,71 @@ for the code it ran on: rerun the affected jobs after a later change to that cod
 It changes nothing else: commits never carry a CI skip marker, GitHub CI still runs on every push, and merging still
 needs the owner's approval and a green `iOS` workflow.
 
+## While GitHub CI runs: run the local equivalent and fix failures
+
+Owner's rule, 2026-12-02. It applies **every time a CI result has to be awaited** (a pull request just pushed, a rerun, a
+watch for an hour). "CI results: local first, GitHub CI last" above says how to get a result; this rule says what to do in
+the meantime: do not idle on the GitHub result.
+
+1. **List the jobs** (`gh pr checks <number>`) and note which are pending and which already failed.
+2. **Run the local equivalent of each job while it runs.** The job's `run` block in `.github/workflows/*.yml` is the
+   definition: use the same script, not a lookalike. Examples: Docs navigation is `python3 scripts/update-docs-navigation.py --check`,
+   `check_doc_comments.py`, `ios-api-map.py --check`, `android-api-map.py --check` and `ios-android-parity.py --check`;
+   Localization files is `check_localizations.py`; pod lib lint is `scripts/pod-lint.sh lib`; Framework build is
+   `scripts/framework-build.sh`; iOS 15 is `scripts/ios15-build.sh`; Unit tests is `scripts/unit-tests.sh`; Accessibility
+   is `scripts/accessibility-tests.sh`; a Demo job is `scripts/ci-build-example.sh <example>`. Cheap checks first, then builds
+   and tests on this machine's own simulator.
+3. **Debug and fix** every local failure and every GitHub failure: read the job log, reproduce it locally, fix the cause,
+   rerun the local equivalent until it is green.
+4. **Push the fixes in one batch**: a push restarts every running job. Commits never carry a CI skip marker.
+5. **Watch CI for one hour and keep fixing** (owner's rule, 2026-12-02): after the push, poll `gh pr checks <number>` about every minute
+   for one hour (a background watcher script is fine; it must keep polling after a failure it has already reported, and
+   it must report a job that never starts). On every new failure: read the log, fix, rerun the local equivalent, and push
+   the next batch; the hour restarts only if the user asks. Do not report a job as passing unless GitHub shows it passed.
+6. **Record** per job the command, the result, the commit and the session; a local result counts only for the code it ran
+   on. Say plainly which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
+
+Skill: `.agents/skills/cyl-ci-wait/SKILL.md`.
+
+## Documents-only pushes skip the CI jobs
+
+Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/prompts/ci-documents-only.md` and `docs/instructions/ci-cd.md` on its `feat/harmony` branch, PR 32; CYLDeallocBlockExecutor does the same). A push or pull request that changes only documents does not run the CI jobs, never stays pending and leaves the pull request mergeable; a push that changes any code runs all of them.
+
+- **What a document is:** any Markdown file (README, `AGENTS.md`, `CLAUDE.md`, `instructions.md`, every `SKILL.md`), anything under `docs/`, `LICENSE`, the README images in the top-level `assets/` folder and the Obsidian `*.base` files (the last two are this repository's addition to the reference list). Workflows, scripts, sources, resources, build files and lock files are code. Add a path only if it is a pure document, in `scripts/ci-docs-only.sh` and here.
+- **`scripts/ci-docs-only.sh <reference> <head>`:** `git diff --no-renames --name-only`, so moving code into `docs/` or renaming it to `.md` still counts as code. An empty, all-zero or unknown reference, or no change at all, gives `docs_only=false`.
+- **`scripts/ci-changes.sh <workflow file>`** (copied from CollectionViewClassifyMenu, English only): `code=false` only when every file changed since the reference commit is a document and the reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on, and then the base's own run must be green), then up to 50 first-parent commits. `workflow_dispatch` always gives `code=true`. No such commit, or code changed since it: CI runs. A documents commit therefore never turns a red, cancelled or unfinished state green, and it does not run the full CI just because the commit before it never finished.
+- **The `changes` job:** the first job of every workflow that runs on pushes and pull requests (`ios.yml`, `android.yml`, `ios15-runtime.yml`), ubuntu, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`. The first step is `id: decide` and runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with `GH_TOKEN`, `BEFORE`, `HEAD_SHA` and `BASE_SHA` (`github.event.pull_request.base.sha`).
+- **Every other job:** `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job itself, never only on its steps (a job skipped by its job-level `if` needs no runner and reports success, so required checks pass).
+- **Matrix jobs** (`Demo ...`, `Animation ...`): a skipped matrix job is reported under its unexpanded name, which would leave the required checks with the expanded names waiting for ever. Deviation from the reference (which splits the matrix into one job per entry): they are not skipped as a whole; with `code=false` they run on `ubuntu-latest` (no macOS wait, a few seconds) and each step is skipped by its own `if`. Check names stay the same.
+- **Concurrency:** no workflow-level `concurrency` in these three workflows (`release.yml` keeps its own). A workflow-level group with `cancel-in-progress: true` cancelled the previous run on every push, so a documents push killed the code run that would have been its green reference, and every later documents push ran the full CI again. The macOS jobs carry a job-level group instead: `group: ${{ needs.changes.outputs.code == 'true' && format('<wf>-{0}-<job>', github.ref) || format('<wf>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix values) with `cancel-in-progress: false`; a skipped job gets a group of its own run.
+- **Never cancel** a documents-only run or the head's run by hand: a cancelled job fails its required check and blocks the merge. Cancel only superseded runs of code commits; re-run a run cancelled by mistake.
+- **No skip markers:** never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message. The `changes` job is the only way to skip.
+- **Waiting for CI after a documents-only push:** there is nothing to watch. The checks show `skipped` and the run is green. Do not wait an hour for it and do not report it as a CI result of the code: the last code run counts.
+- **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
+- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision.
+
+## Query CI through the GitHub MCP, never an unauthenticated curl
+
+Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watcher that polled `https://api.github.com/...` with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the machine). It got an error body, and one watcher version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited. The same limit broke a branch-protection lookup.
+
+- **MCP first.** To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use curl, WebFetch or the unauthenticated REST API for this.
+- **curl only when the MCP cannot answer**, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- **Background watchers.** A watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- **Workflow files.** In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- **Surprising results.** When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+
+## Git transport: HTTP/1.1 first (also in the `git` tag)
+
+Owner's rule, 2026-12-02. Git runs over HTTP/1.1 first, not HTTP/2, for every clone, fetch, pull and push of a large repository (CYLTabBarController is the known case), and for every tool that starts git: `pod install`, `carthage`, `swift package resolve`, `xcodebuild` package resolution, and `scripts/*.sh`.
+
+- **Why:** on 2026-12-02 `pod install` of `Examples/Example-Scenarios` failed repeatedly while it downloaded the CYLTabBarController repository over HTTP/2: `error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)` and `error: 4760 bytes of body are still expected`. The same command over HTTP/1.1 does not hit the cancelled stream. A failure with these messages is a transport failure, not a pin or code failure: retry over HTTP/1.1 before changing a pin.
+- **How:** prefer an environment variable or `-c` for one command, so no global setting changes:
+  - `git -c http.version=HTTP/1.1 fetch origin`
+  - `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1 pod install` (any tool that starts git inherits it)
+  - Changing the global setting (`git config --global http.version HTTP/1.1`) changes the machine for every project: do it only when the owner asks.
+- **Priority:** HTTP/1.1 outranks HTTP/2 for git in this repository. Use HTTP/2 again only for a command that is known to work and fast over it.
+- **Before any git operation, read the `git` tag file in full** ([git.md](git.md#git-transport-http11-first-owners-rule-2026-12-02), "Read this file in full before any git operation"), then run the command; this section is part of that file's rules.
+
 ## CI/CD
 
 The default runner environment for iOS on GitHub CI/CD is **macOS 26**

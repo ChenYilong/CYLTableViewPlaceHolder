@@ -12,56 +12,56 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.head_ref == 'feat/android-refresh-port-followup' && github.sha || github.ref }}
-  # The long-lived port branch gets one group per commit: a newer push neither cancels the running check nor replaces
-  # the pending one (GitHub keeps one pending run per group and cancels the older pending run, which shows no steps).
-  # Every other branch keeps one group per ref and cancels the superseded run.
-  cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
-
 jobs:
-  # Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/) skips
-  # their steps; the jobs still run and report success, so required checks pass. Pushes and manual runs always build.
+  # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
+  # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
+  # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
+  # job is the only way to skip. No workflow-level concurrency: a cancelled or pending run would leave no green reference and
+  # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
+  # run when skipped).
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: diff
-        name: Code changed?
+      - id: decide
+        name: Documents only?
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/)|\.md$|\.base$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"
 
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
 
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
   localization:
     name: Localization files
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/check_localizations.py
       # Every published package carries the license (instructions.md, "License in every published package").
       - run: python3 scripts/check_package_licenses.py
@@ -72,10 +72,12 @@ jobs:
   # (instructions.md, "Bilingual documentation"). Runs on every pull request, including documentation-only ones.
   docs-navigation:
     name: Docs navigation
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 scripts/update-docs-navigation.py --check
       # Public API documentation comments: one block comment, not stacked /// lines (instructions.md, "Code conventions").
       - run: python3 scripts/check_doc_comments.py
@@ -90,13 +92,16 @@ jobs:
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -104,30 +109,31 @@ jobs:
           key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLTableViewPlaceHolder.podspec') }}
           restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
-        if: needs.changes.outputs.code == 'true'
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
           pod --version || sudo gem install cocoapods
       - name: pod lib lint
-        if: needs.changes.outputs.code == 'true'
         run: scripts/pod-lint.sh lib
 
   # The framework target Carthage builds, then the static analyzer; a warning in the placeholder's sources fails the job.
   framework:
     name: Framework build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework', github.ref) || format('ios-skip-{0}-framework', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and analyze CYLTableViewPlaceHolderFramework
-        if: needs.changes.outputs.code == 'true'
         run: scripts/framework-build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: framework-logs
           path: |
@@ -141,42 +147,45 @@ jobs:
   ios15:
     name: iOS 15 deployment build
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-ios15', github.ref) || format('ios-skip-{0}-ios15', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # CocoaPods builds the CYLAnimatedItem pod with the selected Xcode (scripts/ios15-build.sh).
       - name: Tools
-        if: needs.changes.outputs.code == 'true'
         run: |
           xcodebuild -version
           pod --version || sudo gem install cocoapods
           ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Build at iOS 15.0
-        if: needs.changes.outputs.code == 'true'
         run: scripts/ios15-build.sh
 
   # Tests/run-tests.rb: placeholder, refresh, built-in GIF and the shared animation module on a simulator.
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: xcodeproj gem
-        if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       # Tests/run-tests.rb installs the CYLAnimatedItem pod.
       - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
         run: pod --version || sudo gem install cocoapods
       - name: Unit tests
-        if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: unit-tests-log
           path: build/unit-tests.log
@@ -186,19 +195,21 @@ jobs:
   accessibility:
     name: Accessibility
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-accessibility', github.ref) || format('ios-skip-{0}-accessibility', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: xcodeproj gem
-        if: needs.changes.outputs.code == 'true'
         run: ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Accessibility tests
-        if: needs.changes.outputs.code == 'true'
         run: scripts/accessibility-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: accessibility-log
           path: build/accessibility-tests.log
@@ -210,7 +221,13 @@ jobs:
   animation:
     name: Animation ${{ matrix.linkage }} ${{ matrix.pag }}
     needs: changes
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    # A matrix job cannot be skipped as a whole: GitHub reports a skipped matrix job under the unexpanded name, so the
+    # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
+    # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-animation-{1}-{2}', github.ref, matrix.linkage, matrix.pag) || format('ios-skip-{0}-animation-{1}-{2}', github.run_id, matrix.linkage, matrix.pag) }}
+      cancel-in-progress: false
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -220,7 +237,7 @@ jobs:
           - { linkage: dynamic, pag: PAG }
           - { linkage: static, pag: PAGEnterprise }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # CYLTabBarController is exactly the commit the Cartfile pins (the examples' Podfiles pin the same one).
       - name: Pinned CYLTabBarController commit
         id: cyltabbarcontroller
@@ -228,7 +245,7 @@ jobs:
         run: echo "sha=$(sed -nE 's/^github "ChenYilong\/CYLTabBarController" "([0-9a-f]{40})".*/\1/p' Cartfile)" >> "$GITHUB_OUTPUT"
       - name: Animation fixtures (CYLTabBarController)
         if: needs.changes.outputs.code == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ChenYilong/CYLTabBarController
           ref: ${{ steps.cyltabbarcontroller.outputs.sha }}
@@ -239,7 +256,7 @@ jobs:
           sparse-checkout-cone-mode: true
       - name: CocoaPods cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -256,7 +273,7 @@ jobs:
         env:
           CYL_FIXTURES_ROOT: ${{ github.workspace }}/.fixtures/CYLTabBarController
         run: scripts/animation-tests.sh "${{ matrix.linkage }}" "${{ matrix.pag }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -268,25 +285,56 @@ jobs:
   carthage:
     name: Carthage
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage', github.ref) || format('ios-skip-{0}-carthage', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Carthage
-        if: needs.changes.outputs.code == 'true'
         run: carthage version || brew install carthage
       - name: XCFramework
-        if: needs.changes.outputs.code == 'true'
         run: |
           scripts/pod-lint.sh xcframework
           unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist"
           unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.bundle"
 
+  # Swift Package Manager: the three test targets of Package.swift (bundle, placeholder, Objective-C categories, and the tab bar
+  # product in one graph). Not a required check of master (docs/Swift-Package-Support.md, plan step 3).
+  spm-package-tests:
+    name: SPM package tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-package-tests', github.ref) || format('ios-skip-{0}-spm-package-tests', github.run_id) }}
+      cancel-in-progress: false
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: SPM package tests
+        run: scripts/ci-spm-package-tests.sh
+      - name: SPM package test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spm-package-tests-log
+          path: build/spm-package-tests.log
+          if-no-files-found: ignore
+
   # Every demo, one job each; one failing demo does not stop the others.
   examples:
     name: Demo ${{ matrix.demo }}
     needs: changes
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    # A matrix job cannot be skipped as a whole: GitHub reports a skipped matrix job under the unexpanded name, so the
+    # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
+    # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-examples-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-examples-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -298,13 +346,13 @@ jobs:
           - Examples/Example-SwiftUI
           - Examples/Example-Scenarios
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: CocoaPods
         if: needs.changes.outputs.code == 'true'
         run: pod --version || sudo gem install cocoapods
       - name: CocoaPods cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cocoapods/repos
@@ -324,7 +372,7 @@ jobs:
           echo "name=example-screenshot-$slug" >> "$GITHUB_OUTPUT"
       - name: Upload screenshot
         if: always() && needs.changes.outputs.code == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.artifact.outputs.name }}
           path: |
@@ -357,8 +405,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: example-screenshot-*
           merge-multiple: true

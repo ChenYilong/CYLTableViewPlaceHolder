@@ -796,6 +796,8 @@ export struct CYLAnimatedItemView {
   @Prop cylInternalDividerColor: string = '';
   @Prop cylInternalDividerLength: number = CYL_ANIMATED_ITEM_DIVIDER_LENGTH;
   @Prop cylInternalDividerVertical: boolean = false;
+  /** [EN] 'dark' or 'light' draws this item that way whatever the color mode; '' follows it. [CN] 'dark' 或 'light' 使本条目无论颜色模式如何都按该样式绘制；'' 跟随颜色模式。 */
+  @Prop @Watch('cylTintDidChange') userInterfaceStyle: string = '';
   @StorageProp('cyl_colorMode') @Watch('cylTintDidChange') private cylExplicitColorMode: string = '';
   @StorageProp('colorMode') @Watch('cylTintDidChange') private cylSystemColorMode: number = ColorMode.LIGHT;
   private cylTintSource: CYLAnimatedItemSource | undefined = undefined;
@@ -932,7 +934,8 @@ export struct CYLAnimatedItemView {
   private cylIsDark(): boolean {
     CYLLiquidGlass.trackSystemColorMode();
     const live: number | undefined = AppStorage.get<number>('colorMode');
-    return CYLLiquidGlass.resolveDark(this.cylExplicitColorMode, live !== undefined ? live : this.cylSystemColorMode);
+    const explicit = this.userInterfaceStyle.length > 0 ? this.userInterfaceStyle : this.cylExplicitColorMode;
+    return CYLLiquidGlass.resolveDark(explicit, live !== undefined ? live : this.cylSystemColorMode);
   }
 
   /**
@@ -1771,15 +1774,18 @@ export struct CYLAnimatedItemView {
   cylTitle() {
     if (this.cylTitleText().length > 0) {
       if (this.cylBadgeIsOnTitle()) {
-        // [EN] No icon: the badge sits on the title's top trailing corner, through a zero-size anchor there. The title has no leading gap without an icon.
-        // [CN] 没有图标：角标通过位于标题右上角的零尺寸锚点显示在该角上。没有图标时标题没有前导间距。
+        // [EN] No icon: the badge sits on the title's top trailing corner, through a 1 vp anchor there (`anchorWidth` 1 keeps the centre 2 vp outside the
+        //      corner in both directions). Not zero-size: such an anchor was drawn at the title's leading corner although layout placed it right.
+        //      The title has no leading gap without an icon.
+        // [CN] 没有图标：角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（`anchorWidth` 为 1，两种方向下中心都在角点外 2 vp）。不能用零尺寸：
+        //      布局位置正确，但画面上它出现在标题的前部上角。没有图标时标题没有前导间距。
         Stack() {
           this.cylTitleLabel()
           Stack() {
-            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 0, mirrorsInRightToLeft: true })
+            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
           }
-          .width(0)
-          .height(0)
+          .width(1)
+          .height(1)
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())

@@ -13,24 +13,48 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: android-${{ github.head_ref == 'feat/android-refresh-port-followup' && github.sha || github.ref }}
-  # The long-lived port branch gets one group per commit: a newer push neither cancels the running check nor replaces
-  # the pending one (GitHub keeps one pending run per group and cancels the older pending run, which shows no steps).
-  # Every other branch keeps one group per ref and cancels the superseded run.
-  cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
-
 jobs:
+  # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
+  # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
+  # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
+  # job is the only way to skip. No workflow-level concurrency: a cancelled or pending run would leave no green reference and
+  # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
+  # run when skipped).
+  changes:
+    name: Changes (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh android.yml >> "$GITHUB_OUTPUT"
+
   unit-tests:
     name: Android unit tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
       run:
         working-directory: android
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -40,7 +64,7 @@ jobs:
       # Requests" (CI 2026-11-22, PR #31: every Robolectric test failed, the retry too), so the jars are cached between
       # runs; the key changes with the Robolectric version.
       - name: Cache the Robolectric Android jars
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('android/gradle/libs.versions.toml') }}
@@ -128,7 +152,7 @@ jobs:
         run: bash ./gradlew --no-daemon -p "$GITHUB_WORKSPACE/CrossPlatform/react-native-cylplaceholder/android" testDebugUnitTest
       - name: Test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-test-reports
           path: |

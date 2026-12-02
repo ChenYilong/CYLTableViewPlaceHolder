@@ -11,20 +11,47 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios15-${{ github.head_ref == 'feat/android-refresh-port-followup' && github.sha || github.ref }}
-  # The long-lived port branch gets one group per commit: a newer push neither cancels the running check nor replaces
-  # the pending one (GitHub keeps one pending run per group and cancels the older pending run, which shows no steps).
-  # Every other branch keeps one group per ref and cancels the superseded run.
-  cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
-
 jobs:
+  # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
+  # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
+  # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
+  # job is the only way to skip. No workflow-level concurrency: a cancelled or pending run would leave no green reference and
+  # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
+  # run when skipped).
+  changes:
+    name: Changes (iOS 15 runtime)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh ios15-runtime.yml >> "$GITHUB_OUTPUT"
+
   probe:
     name: iOS 15 runtime
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios15-{0}-probe', github.ref) || format('ios15-skip-{0}-probe', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Environment
         run: |
           uname -m
@@ -63,7 +90,7 @@ jobs:
           set -o pipefail
           mkdir -p build
           ruby Tests/run-tests.rb 2>&1 | tee build/ios15-unit-tests.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always()
         with:
