@@ -118,6 +118,13 @@
 
 ## 任务 / Tasks
 
+### 2026-12-02 SwiftPM support: assess, rubric, acceptance criteria and plan for Sonnet (TODO, doc written, 21/100 against the parity rubric)
+
+- **Prompt (verbatim):** "advisor评估spm目前支持情况。新增或更新spm相关文档重点阅读cyltabbarcontroller spm瘦身文档评估当前完成情况，需要本仓库支持的情况，制定评分标准以及验收标准给出进一步计划，给出建议由sonnet执行代码实现。"
+- **Result (2026-12-02):** read CYLTabBarController's `Swift-Package-Slimming.md` and `Swift-Package-On-Demand-Engines.md` (branch `feat/harmony-animated-item-engines`, through the GitHub API, no local outside files); advisor assessment written to `docs/Swift-Package-Support.md` (current state, five gaps, a 100-point rubric with 60 to pass, acceptance criteria, an 8-step plan for Sonnet, owner decisions D1 to D3 together with the `master` question). README, `docs/issue-progress.md` (#1625) and `docs/instructions/code.md` updated. Score 21 / 100 (the narrow "SPM example works" task stays 95 / 100 in its own entry).
+- **Baseline in progress:** a cold remote resolve of `feat/spm-core` (new scratch and cache folders) started; its sizes go into row 3 of the rubric when finished.
+- **TODO:** steps 1 to 8 of the plan; D1 to D3 and the `master` force push wait for the owner.
+
 ### 2026-12-02 Move screenshots to the image repository and rewrite history (TODO, branches done, master blocked, 85/100)
 
 - **Prompt (verbatim):** "把截图移到图片仓库、改写历史（强推）。修改agent 相关文件告知附件存储位置： 图片仓库地址为：https://github.com/ChenYilong/ChenYilong 在该仓库新建本仓库同名文件夹 ，在文件夹下新家 文件夹 docs在再docs下文件文件夹 assets 存放本仓库截图。举例说明 如果本仓库叫CYLTabBarController 那么附件存储地址应为 https://github.com/ChenYilong/ChenYilong/CYLTabBarController/docs/assets"

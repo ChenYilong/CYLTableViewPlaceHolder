@@ -207,6 +207,8 @@ The owner asked for Swift Package Manager support ("给 CYLTableViewPlaceHolder 
 
 How the core is split (SwiftPM cannot mix Objective-C and Swift in one target; the CocoaPods layout is untouched): a C target `CYLTableViewPlaceHolderObjC` (forwarding headers in `CYLTableViewPlaceHolder/Package/ObjC/include`, the constants and `+load` shims) under the Swift target `CYLTableViewPlaceHolder`. What a C target cannot see (block typedefs and protocols that mention Swift classes, `NS_SWIFT_NAME` extensions of Swift classes, the three C functions of `CYLPlaceholderLocalizationSupport.m`) is declared in `CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift` under `#if SWIFT_PACKAGE`, so the CocoaPods build is unaffected. Under SwiftPM the variadic Objective-C categories `-isInPhases:` and `-inStatus:` are not available (the Swift API `isIn(phases:)` / `isIn(statuses:)` is). Resources: the `.lproj` folders stay inside `CYLTableViewPlaceHolder.bundle`, which the Swift target copies whole (never list `.lproj` folders as loose SwiftPM resources, and keep them excluded from the C target); the code reads the bundle through `Bundle.module`. Keep the two declarations in sync with the headers they repeat.
 
+Assessment, scoring rubric, acceptance criteria and the plan: `docs/Swift-Package-Support.md` (2026-12-02).
+
 ### Not named CYLTabBarController (this project, and every other): by commit
 
 Depend on the **latest commit** of CYLTabBarController, written as a commit, never as a version, tag
