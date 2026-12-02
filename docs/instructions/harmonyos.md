@@ -234,3 +234,14 @@ on the x86_64 HarmonyOS emulator today. For every test that can only run on arm6
 
 Until one option has passed, report Rive and PAG playback as not verified on x86_64 (still images only), and say in
 every report and screenshot footer which part ran on x86_64 and which needs arm64.
+
+## Moved from AGENTS.md (2026-12-02, line limit)
+
+Verbatim: the sub-bullets of "Option 1", "Option 2" and the reporting rule that followed them.
+
+  - **Guard condition:** the architecture of the running system: the x86_64 libraries are used only when the device ABI list (`deviceInfo.abiList`) is x86_64 (no arm64-v8a).
+  - **Order of work:** first the x86_64 build must compile and must not crash or break any other feature; only then make Rive and PAG playback work correctly.
+  - **Debug guard:** until option 1 has passed its tests, it is also guarded by a debug build option (debug builds only), because today it only matters when running on the emulator.
+  - **Debug guard removed (2026-11-23):** option 1 passed (Rive and PAG 4.5.102 play on the x86_64 emulator, no crash) and the owner approved removing the guard; CYLTabBarController `269eff24` loads the kit in debug and release builds, still only when `cyl_hap_x86_64.py install` added it and the device is x86_64.
+- **Option 2: hand the test to a macOS session.** If option 1 fails, forward the arm64-only tests to an active `Mac…` session (Apple silicon is arm64) with the build, HAP, steps and expected result; with no macOS session, record them as a `TODO`.
+- Until one option has passed, report Rive and PAG playback as not verified on x86_64 (still images only), and say in every report and screenshot footer which part ran on x86_64 and which needs arm64.

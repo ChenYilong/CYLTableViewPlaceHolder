@@ -29,7 +29,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## Testing scenario (tag: `testing`)
 
 - **Read before any emulator or simulator run (mandatory, owner's rule, 2026-11-25):** Emulator run rules. In short: after a test and its screenshots are finished, immediately kill the app and the emulator process; start the emulator again only when it is needed. Never leave the app or the emulator process running after the task is done (do not kill an emulator another session is using; tell it "done").
-- **Screenshots are enforced:** every stitched image is made with `python3 scripts/screenshot_sheet.py`, originals are named `<platform>-...-<commit>-<yyyymmdd>`, and `python3 scripts/check_screenshots.py` must pass before every commit that adds an image. **Where screenshots live (owner's rule, 2026-12-02):** the image repository `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (browse `https://github.com/ChenYilong/ChenYilong/tree/master/CYLTableViewPlaceHolder/docs/assets`; embed `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`); never commit screenshots to this repository (full rule: `docs/instructions/testing.md`, "Screenshot storage").
+- **Screenshots are enforced:** every stitched image is made with `python3 scripts/screenshot_sheet.py`, originals are named `<platform>-...-<commit>-<yyyymmdd>`, and `python3 scripts/check_screenshots.py` must pass before every commit that adds an image. **Where screenshots live (owner's rule, 2026-12-02): the image repository, not this one; load and store them as the tag `assets` says**.
 - WeChat DevTools Skills (`https://developers.weixin.qq.com/miniprogram/dev/devtools/Skills.html`): run `wechatide` (WeChat DevTools 2.02.2607032 or later) to install the skill for the agent, authorize the client once, and use it to build, run and screenshot the mini program.
 - Screenshots (local and CI/CD): take them at key moments (a `TODO` can go, a pull request can merge, a result meets its expectation), crop to the key detail, and stitch them into a portrait sheet with an English header, captions and a footer.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -81,12 +81,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
   - **What x86_64 verifies:** Lottie, SVGA and GIF playback, still images, placeholders, `showsImageWhenAnimationEnds` with Lottie or SVGA, layout, dark mode, accessibility and localization; Rive and PAG playback need arm64 or the debug kit below.
 - `@ohos/rive` and `@tencent/libpag` ship native libraries for arm64-v8a only, so Rive and PAG playback cannot be tested on the x86_64 HarmonyOS emulator today.
 - **Option 1: x86_64 libraries in CYLTabBarController's CYLAnimatedItemView.** CYLTabBarController's HarmonyOS CYLAnimatedItem brings in x86_64 builds of the Rive and PAG libraries from their GitHub sources (licenses kept) and plays them on the x86_64 emulator.
-  - **Guard condition:** the architecture of the running system: the x86_64 libraries are used only when the device ABI list (`deviceInfo.abiList`) is x86_64 (no arm64-v8a).
-  - **Order of work:** first the x86_64 build must compile and must not crash or break any other feature; only then make Rive and PAG playback work correctly.
-  - **Debug guard:** until option 1 has passed its tests, it is also guarded by a debug build option (debug builds only), because today it only matters when running on the emulator.
-  - **Debug guard removed (2026-11-23):** option 1 passed (Rive and PAG 4.5.102 play on the x86_64 emulator, no crash) and the owner approved removing the guard; CYLTabBarController `269eff24` loads the kit in debug and release builds, still only when `cyl_hap_x86_64.py install` added it and the device is x86_64.
-- **Option 2: hand the test to a macOS session.** If option 1 fails, forward the arm64-only tests to an active `Mac…` session (Apple silicon is arm64) with the build, HAP, steps and expected result; with no macOS session, record them as a `TODO`.
-- Until one option has passed, report Rive and PAG playback as not verified on x86_64 (still images only), and say in every report and screenshot footer which part ran on x86_64 and which needs arm64.
+  - Option 1 details (guard condition, order of work, debug guard and its removal), option 2 and the rule for reporting Rive and PAG on x86_64: at reference of this tag.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Example demos (tag: `examples`)
@@ -178,6 +173,10 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - **Before running `learn-codebase`, read `docs/learn-codebase/README.md` in full (owner's rule, 2026-11-29)**; also before changing claude-mem deliverables or `CLAUDE_MEM_MEMORY_WATCH_ROOTS`, or committing the notes.
 
+## Attachments and images (tag: `assets`)
+
+- **Attachments and images (owner's rule, 2026-12-02):** when downloading or loading an attachment, especially an image, use the local path `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, not the GitHub URL; assume the repository `https://github.com/ChenYilong/ChenYilong` is already cloned next to this project. If the file is not there, run `git pull` in that clone and look again; only if it is still missing, load it from the network (`https://github.com/ChenYilong/ChenYilong/blob/master/CYLTableViewPlaceHolder/docs/assets/<file>` or the raw URL). To add one, commit and push it to that repository first, then embed the raw URL; never commit screenshots here. Full rule: at reference of this tag (not required; do not read by default).
+
 ## Tag reference
 
 | Tag | Heading | Reference (not required; do not read by default) |
@@ -196,4 +195,5 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `git` | Git and commits | [reference](docs/instructions/git.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
+| `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `memory` | Codebase memory | [reference](docs/learn-codebase/README.md) (required before `learn-codebase`) |

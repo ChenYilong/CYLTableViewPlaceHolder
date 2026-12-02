@@ -161,6 +161,8 @@ no tool and no check behind them). From now on a screenshot that breaks the rule
 
 ## Screenshot storage: the image repository
 
+The loading order (local clone first, then `git pull`, then the network) is the tag `assets`: [assets.md](assets.md).
+
 Owner's rule (2026-12-02), verbatim: "把截图移到图片仓库、改写历史（强推）。修改agent 相关文件告知附件存储位置： 图片仓库地址为：https://github.com/ChenYilong/ChenYilong 在该仓库新建本仓库同名文件夹 ，在文件夹下新家 文件夹 docs在再docs下文件文件夹 assets 存放本仓库截图。举例说明 如果本仓库叫CYLTabBarController 那么附件存储地址应为 https://github.com/ChenYilong/ChenYilong/CYLTabBarController/docs/assets"
 
 - **Location:** repository `ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (the repository's own name, then `docs/assets`). That address is not a working GitHub path; the working forms are `https://github.com/ChenYilong/ChenYilong/tree/master/CYLTableViewPlaceHolder/docs/assets` (browse) and `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>` (embed).

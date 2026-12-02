@@ -256,4 +256,4 @@ start the emulator again only when it is needed. Never leave the app or the emul
 Do not kill an emulator another session is using: tell that session it is free instead. Full text:
 `docs/instructions/testing.md`, "Emulator run rules".
 
-- **Screenshot storage (owner, 2026-12-02):** screenshots live in `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (embed with `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`), never in this repository; see `docs/instructions/testing.md`, "Screenshot storage".
+- **Screenshot storage (owner, 2026-12-02):** screenshots live in `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (embed with `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`), never in this repository; load attachments from `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, then `git pull` there, then the network (tag `assets`, `docs/instructions/assets.md`).

@@ -14,4 +14,8 @@ required third-party copyright and license notices.
 
 Rules are grouped by tag in `instructions.md` and `AGENTS.md`; full texts in `docs/instructions/<tag>.md`.
 
-- **Where screenshots live (owner's rule, 2026-12-02):** the image repository `https://github.com/ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets` (browse `https://github.com/ChenYilong/ChenYilong/tree/master/CYLTableViewPlaceHolder/docs/assets`; embed `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/<file>`); never commit screenshots to this repository (full rule: `docs/instructions/testing.md`, "Screenshot storage").
+- **Where screenshots live (owner's rule, 2026-12-02): the image repository, not this one; load and store them as the tag `assets` says**.
+
+## Tag: Attachments and images (`assets`)
+
+- **Attachments and images (owner's rule, 2026-12-02):** when downloading or loading an attachment, especially an image, use the local path `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, not the GitHub URL; assume the repository `https://github.com/ChenYilong/ChenYilong` is already cloned next to this project. If the file is not there, run `git pull` in that clone and look again; only if it is still missing, load it from the network (`https://github.com/ChenYilong/ChenYilong/blob/master/CYLTableViewPlaceHolder/docs/assets/<file>` or the raw URL). To add one, commit and push it to that repository first, then embed the raw URL; never commit screenshots here. Full text in `docs/instructions/assets.md`.
