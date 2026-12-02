@@ -12,6 +12,7 @@
 | [验收标准](#验收标准--acceptance-criteria) | [Acceptance criteria](#验收标准--acceptance-criteria) |
 | [给 Sonnet 的计划（按顺序，不需要维护者）](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) | [Plan for Sonnet (in order, no owner needed)](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) |
 | [步骤 7 结果：`from:` 不可用（2026-12-02 实测）](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) | [Step 7 result: `from:` does not work (measured 2026-12-02)](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) |
+| [依赖引用 git grep 结果（2026-12-03，主人要求每个项目都写）](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) | [Dependency reference grep (2026-12-03, owner rule: every project writes it)](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) |
 | [需要维护者的决定（推荐在前，与待定的 `master` 问题合并）](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) | [Decisions for the owner (recommendation first, merged with the pending `master` question)](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) |
 
 <!-- docs-navigation:end -->
