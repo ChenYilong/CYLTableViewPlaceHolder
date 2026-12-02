@@ -158,6 +158,7 @@
 - **Not changed:** the HarmonyOS and mini program `UPSTREAM_COMMIT` / `cyltabbar-harmony.commit` files. They record the commit their copied sources came from; changing the hash without running the sync scripts would be false. They still name `a707c1ff`.
 - **Acceptance:** 100 = every pin fetchable and GitHub CI green on the new head. Missing: CI on the new head not seen yet (-15); the copied platform sources still record the old commit.
 - **Note:** before this change #41 and #42 CI were already green (those runs predate the rewrite; old objects are still served until GitHub removes them. This repin is preventive).
+- **iOS pin moved to #42 (owner: "挑", 2026-12-02):** the iOS files of the #41 repin commit (rewritten id `e25d882a`: five `Examples/*/Podfile` files, three `Podfile.lock` files, `Examples/Example-Scenarios/instructions.md`) were cherry-picked onto #42 (`feat/repin-tabbar-a707c1ff`, new head `f626aef2`) without the files the Windows session already moved (Cartfile, Flutter pubspecs, HarmonyOS and mini program copies). #42 now names `09e923ae` everywhere. Not verified here: `pod install` on the new Podfiles (the lock files come from the #41 commit).
 
 ### TODO：Flutter 原生刷新视图的 `style` 参数（手绘指示器，Android 一半）/ TODO: Flutter native refresh view `style` creation parameter (drawn indicators, Android half)
 
