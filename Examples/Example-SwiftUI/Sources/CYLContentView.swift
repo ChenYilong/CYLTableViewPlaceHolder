@@ -76,11 +76,13 @@ struct CYLContentView: View {
     // The core placeholder (an icon and a text from the core bundle) in SwiftUI: proves the resource bundle and the localized
     // strings load when the library comes through Swift Package Manager.
     private struct CYLRepresentedPlaceholder: UIViewRepresentable {
-        func makeUIView(context: Context) -> CYLPlaceholderStackView {
+        func makeUIView(context _: Context) -> CYLPlaceholderStackView {
             CYLPlaceholderStackView(scenario: .networkUnavailable, actions: nil)
         }
 
-        func updateUIView(_ uiView: CYLPlaceholderStackView, context: Context) {}
+        func updateUIView(_: CYLPlaceholderStackView, context _: Context) {
+            // Nothing to update: the placeholder has no state of its own.
+        }
     }
 
     private struct CYLPlaceholderDemoView: View {

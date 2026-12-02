@@ -41,7 +41,9 @@ final class CYLSwiftPackageTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         host.view.layoutIfNeeded()
 
-        var images: [UIImageView] = [], labels: [UILabel] = [], animations: [UIView] = []
+        var images: [UIImageView] = []
+        var labels: [UILabel] = []
+        var animations: [UIView] = []
         func walk(_ view: UIView) {
             if let image = view as? UIImageView, let picture = image.image, picture.size.width > 8, image.bounds.width > 8, !image.isHidden { images.append(image) }
             // With an animation engine linked (the CYLTabBarController product) the icon is the animation view, and the base class hides the image.
