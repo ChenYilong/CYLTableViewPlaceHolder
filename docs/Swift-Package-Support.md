@@ -69,7 +69,7 @@
 | 步骤 / Step | 做什么 / What | 验证 / Verify | 约 / About |
 | --- | --- | --- | --- |
 | 1 | 冷基线：消费者包依赖 `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git` 的 `feat/spm-core`，新 `--scratch-path` 和 `--cache-path`，无 `Package.resolved`；`swift package resolve` 后对每个包 `du -sk`。记录 `master` 尚未改写。 | 表：每个包大小、总下载、用时 | 20 分（后台） / 20 min (background) |
-| 2 | 模拟 D1，不应用：在包的临时副本里把依赖改成镜像 `https://github.com/ChenYilong/CYLTabBarController-Swift.git` 的 `b091e8bd`，tools 6.1，`traits: []`；构建，跑“带与不带 tab bar 产品”两套测试，量体积。 | 构建通过、两套测试过、体积对比表 | 20 分 / 20 min |
+| 2 | 模拟 D1，不应用：在包的临时副本里把依赖改成镜像 `https://github.com/ChenYilong/CYLTabBarController-Swift.git` 的 `feat/harmony-animated-item-engines` 最新头（`e700ee14`），tools 6.1，`traits: []`；构建，跑“带与不带 tab bar 产品”两套测试，量体积。 | 构建通过、两套测试过、体积对比表 | 20 分 / 20 min |
 | 3 | 把回归守卫变常驻：给 `CYLTableViewPlaceHolderTests` 再加一个链接 `CYLTabBarController` 产品的 testTarget；写 `scripts/ci-spm-package-tests.sh`（无 `.xcodeproj` 的符号链接目录，独立 derived data）；在 `ios.yml` 加一个**非 required** 的任务。设为 required 是保护设置，归维护者。 | 脚本本机绿；`shellcheck` 过 | 1 小时 / 1 h |
 | 4 | SPM 下的运行时测试：refresh 开始与结束、HUD、状态视图、网络监测通知、每个场景的可见图标和真实文字。 | 新测试全过 | 1 小时 / 1 h |
 | 5 | API 面检查：对比 podspec 公开头与 `include/` 加 Swift 重声明；加一个触碰每个公开符号的 ObjC 测试；列出可接受差异（`NSObject` 可变参数分类、ObjC 看到两个模块、缺 Rive refresh）。 | 脚本无意外差异 | 1 小时 / 1 h |
@@ -81,7 +81,10 @@
 
 | 编号 / ID | 决定 / Decision |
 | --- | --- |
-| D1（推荐 / recommended） | 依赖改为镜像 URL 的 `b091e8bd`，tools 6.1，与 CYLSearchViewController 同时切换（移动 pin）。 / Move the dependency to the mirror URL at `b091e8bd`, tools 6.1, switching together with CYLSearchViewController (moves a pin). |
+| D1（推荐 / recommended） | 依赖改为镜像 URL 的 `feat/harmony-animated-item-engines` 最新提交（2026-12-02 是 `e700ee14`，它带重写后的 CYLDeallocBlockExecutor `1131f555`；`b091e8bd` 仍要求已消失的旧 revision，执行时再查最新头），tools 6.1，与 CYLSearchViewController 同时切换（移动 pin）。 / Move the dependency to the mirror URL at the newest commit of `feat/harmony-animated-item-engines` (`e700ee14` on 2026-12-02, which carries the rewritten CYLDeallocBlockExecutor `1131f555`; `b091e8bd` still requires the old revision, so re-check the newest head when executing), tools 6.1, switching together with CYLSearchViewController (moves a pin). |
+| D4（推荐，阻塞 CocoaPods / / blocks CocoaPods） | 把所有 Podfile、Podfile.lock 里 CYLDeallocBlockExecutor 的 `:commit 4276a6da` 换成它重写后的 id `1131f555e1d15917b25ce465eaaf35db1f4ed58b`（按 CYLTabBarController 会话的说法；同一提交去掉了截图）。实测：普通 `git clone` 已取不到 `4276a6da`，CocoaPods 的 `:commit` pin 会失败；master 上有 9 处（`Examples/Example-Scenarios`、`Example-SwiftUI`、`Example-objc-01/02` 的 Podfile 与锁文件、Flutter 和 React Native 示例的 Podfile）。 / Replace the CYLDeallocBlockExecutor `:commit 4276a6da` in every Podfile and Podfile.lock by its rewritten id `1131f555e1d15917b25ce465eaf35db1f4ed58b` (per the CYLTabBarController session; the same commit without the screenshots). Measured: a plain `git clone` no longer has `4276a6da`, so the CocoaPods `:commit` pin fails; master has 9 places (the Podfiles and lock files of `Examples/Example-Scenarios`, `Example-SwiftUI`, `Example-objc-01/02`, and the Flutter and React Native example Podfiles). |
 | D2 | 为本仓库建一个瘦源码镜像（新仓库，对外动作）。 / Create a thin source mirror for this repository (a new repository, an outward action). |
 | D3 | 若步骤 7 证实上述规则，给两个仓库加 SemVer tag（对外动作）。 / If step 7 confirms the rule, add SemVer tags to both repositories (an outward action). |
 | `master` | A（推荐）：临时开强推；B：回滚；C：不动。A 解决普通 clone、CocoaPods 和 PR 可合并，不解决 SPM 体积。 / A (recommended): allow force pushes briefly; B: roll back; C: leave it. A fixes plain clones, CocoaPods and mergeable pull requests, not SPM size. |
+
+**时间发现（2026-12-02）：** SwiftPM 的镜像缓存里 `4276a6da` 只在 `refs/pull/*`（15 个引用）下，没有分支或标签包含它，所以按 SwiftPM（mirror clone）解析 `09e923ae` 今天还能成功，但只在 GitHub 保留这些关闭 PR 的引用时成立；普通 clone（CocoaPods）已取不到它。 / **Timing finding (2026-12-02):** in the SwiftPM mirror cache `4276a6da` sits only under `refs/pull/*` (15 references), no branch or tag contains it, so a SwiftPM (mirror clone) resolve of `09e923ae` still works today, but only while GitHub keeps those closed-PR references; a plain clone (CocoaPods) no longer has it.
