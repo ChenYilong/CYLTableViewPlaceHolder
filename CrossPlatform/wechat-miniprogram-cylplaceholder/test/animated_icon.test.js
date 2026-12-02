@@ -133,7 +133,7 @@ test('repeat counts come from cyl-animated-item\'s animationcomplete event, not 
 test('an icon\'s title is drawn by cyl-animated-item with the placeholder\'s metrics (16px, 22px lines, 12px gap, centered wrap)', () => {
   const wxml = read('cyl-placeholder/index.wxml')
   const icon = wxml.match(/<view wx:if="\{\{item\.type === 'icon'\}\}"[\s\S]*?\n {8}<\/view>/)[0]
-  for (const attribute of ['title="{{item.title}}"', 'axis="vertical"', 'title-color="#333333"', 'title-font-size="{{16}}"',
+  for (const attribute of ['title="{{item.title}}"', 'axis="vertical"', "title-color=\"{{theme === 'dark' ? '#ffffff' : '#333333'}}\"", 'title-font-size="{{16}}"',
     'title-line-height="{{22}}"', 'title-spacing="{{12}}"', 'title-lines="{{0}}"']) assert.ok(icon.includes(attribute), attribute)
   assert.doesNotMatch(icon, /<text\b/, 'no second title next to the item')
 })

@@ -220,8 +220,8 @@ AppID in `project.private.config.json` (git-ignored), for example `{ "appid": "w
 ## License
 
 MIT, see `LICENSE`. The refresh arrows in `src/cyl-refresh/images` are the iOS core bundle's, copied unchanged by `scripts/check_resources.py`; `LICENSE.MJRefresh` is CYLRefresh's MJRefresh notice (MIT). The icons in `src/cyl-placeholder/images` are copied unchanged from `android/placeholder` (file names without the `cyl_placeholder_` prefix) and keep their licenses: the Material Design icons listed in `NOTICE.material-design-icons` are Apache 2.0 (`LICENSE.material-design-icons`); `LICENSE.placeholder-third-party` covers the images from KLTableViewAndCollectionViewPlaceholder (MIT). The Lottie
-files in `src/cyl-placeholder/animations` come unchanged from the iOS bundle; `NOTICE.animations` there names each
-file's source (lottie-ios, Apache 2.0, `LICENSE.lottie-ios`; react-useanimations, MIT, `LICENSE.useanimations`).
+files in `src/cyl-placeholder/animations` come from the iOS bundle; the line icons of iOS' `scenarioLineIcons` are recolored to iOS' middle gray by `scripts/recolor-line-icons.js` (a mini program cannot recolor a Lottie file at run time; `scripts/check_resources.py` expects exactly that recoloring), the other files are unchanged; `NOTICE.animations` there names each
+file's source (and the sha256 of the original) (lottie-ios, Apache 2.0, `LICENSE.lottie-ios`; react-useanimations, MIT, `LICENSE.useanimations`).
 `src/cyl-animated-item`, `src/cyl-animation-placeholder` (with `cyl_animated_item_placeholder.png`),
 `src/cyl-dealloc-block-executor`, `src/cyl-utils` and `src/cyl-badge` are CYLTabBarController's, MIT, copied unchanged with its license as `LICENSE.CYLTabBarController` in each folder.
 It also lists the PAG / Rive / GIF files of the iOS bundle, which this package does not ship.
