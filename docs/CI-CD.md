@@ -96,6 +96,7 @@
 | 1. 在一个拉取请求中提升 `CYLTableViewPlaceHolder.podspec` 的 `s.version` 并合并。 | 1. Bump `s.version` in `CYLTableViewPlaceHolder.podspec` in a pull request and merge it. |
 | 2. 推送与版本号相同的标签，例如 `git tag 1.2.0 && git push origin 1.2.0`。 | 2. Push a tag equal to the version, for example `git tag 1.2.0 && git push origin 1.2.0`. |
 | 3. 工作流检查标签与 podspec 一致，运行 `pod trunk push`，创建带自动生成说明的 GitHub release，并上传 `CYLTableViewPlaceHolder.xcframework.zip`。 | 3. The workflow checks the tag matches the podspec, runs `pod trunk push`, creates the GitHub release with generated notes, and uploads `CYLTableViewPlaceHolder.xcframework.zip`. |
+| 4. 给 SwiftPM 瘦身镜像打同名标签：有镜像推送权限的会话在 master 已推送后运行 `CYL_SPM_MIRROR_TAG=2.0.0 scripts/sync-spm-mirror.sh master`（需要对 `ChenYilong/CYLTableViewPlaceHolder-Swift` 有推送权限，所以不在工作流里做）。 | 4. Tag the SwiftPM source mirror with the same version: a session with push access to `ChenYilong/CYLTableViewPlaceHolder-Swift` runs `CYL_SPM_MIRROR_TAG=2.0.0 scripts/sync-spm-mirror.sh master` after master is pushed (the workflow cannot, it has no push access to the mirror). |
 | 必须设置仓库密钥 `COCOAPODS_TRUNK_TOKEN`（`pod trunk register` 之后 `~/.netrc` 中的令牌）。与 CYLTabBarController 不同，这里还没有需要更新的 Carthage 二进制 JSON 或 SPM 清单。 | The repository secret `COCOAPODS_TRUNK_TOKEN` must be set (the token from `~/.netrc` after `pod trunk register`). Unlike CYLTabBarController, there is no Carthage binary JSON or SPM manifest to update yet. |
 
 ## 已知限制 / Known limits
