@@ -42,20 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
 #      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
 #      "docs/assets/<file>" in a sheet file mean that folder.
-def assets_dir(root):
-    return os.environ.get("CYL_ASSETS_DIR") or os.path.join(os.path.dirname(root), "ChenYilong", "CYLTableViewPlaceHolder", "docs", "assets")
-
-
-def resolve(root, path):
-    prefix = "docs/assets/"
-    if path.startswith(prefix):
-        base, relative = os.path.realpath(assets_dir(root)), path[len(prefix):]
-    else:
-        base, relative = os.path.realpath(root), path
-    target = os.path.realpath(os.path.join(base, relative))
-    if os.path.commonpath([base, target]) != base:
-        raise SystemExit("error: %s leaves %s" % (path, base))
-    return target
+from cyl_assets import assets_dir, resolve  # noqa: E402
 
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
 COLOR = (208, 2, 27)
