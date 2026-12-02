@@ -130,6 +130,13 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 SPM missing points: repin CYLDeallocBlockExecutor to 1.4.0, then the next plan step (TODO, in progress)
+
+- **Prompt (verbatim):** 继续完成spm missing point。repin cyldealloc 然后下一步
+- **English:** Continue with the SPM missing points. Repin CYLDeallocBlockExecutor, then do the next step.
+- **Context:** `CYLDeallocBlockExecutor` 1.4.0 is tagged (`7c636dde08e6d54174a7b58423c1f6002ae5208d`, master, PR 39 merged 2026-12-02 05:24 UTC); `d8d1470a` (the current pin) is an ancestor of it (188 commits). The tab bar's `Package.swift` still names `revision: d8d1470a` with the TODO "after the tag, `from: 1.4.0`", and its `CYLUtils.podspec` needs `>= 1.4`.
+- **Plan:** (1) move every `:commit` pin, `scripts/pod-lint.sh`, README and the two `Podfile.lock` files to `7c636dde`; (2) `Package.resolved` stays at `d8d1470a` until the tab bar repins its `Package.swift` (SwiftPM resolves one revision for the whole graph and the tab bar's manifest decides it): ask the tab bar session; (3) then the next plan step of `docs/Swift-Package-Support.md`.
+
 ### 2026-12-02 CI queries go through the GitHub MCP first (TODO, in progress, 0/100)
 
 - **Prompt (verbatim):**

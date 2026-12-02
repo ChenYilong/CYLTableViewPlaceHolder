@@ -37,7 +37,7 @@ target 'CYLExample' do
       pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => tab_bar_commit
     end
   end
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
 
   use_react_native!(
     :path => config[:reactNativePath],

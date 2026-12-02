@@ -58,7 +58,7 @@ Dir.mktmpdir('cyl-placeholder-animation-tests-') do |dir|
       # which is not on the trunk): pinned the same way as in Tests/run-tests.rb.
       pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
       pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
-      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
+      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
       pod 'CYLTableViewPlaceHolder/LottieSwift', :path => #{root.dump}
       pod 'CYLTableViewPlaceHolder/GIF', :path => #{root.dump}
       pod 'CYLTableViewPlaceHolder/#{ENV.fetch('PAG_SUBSPEC', 'PAG')}', :path => #{root.dump}

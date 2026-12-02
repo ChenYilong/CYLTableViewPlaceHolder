@@ -14,7 +14,7 @@ target 'ExampleObjC01' do
   # CYLUtils, which needs CYLDeallocBlockExecutor ~> 1.4); none of the three is on the CocoaPods trunk, so each is pinned here.
   pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '7ddef91ae05c36255a6e804247c60432799a62f5'
   pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '7ddef91ae05c36255a6e804247c60432799a62f5'
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
   # CYLRefresh is the only refresh library; no other refresh pod (instructions.md, "One refresh library: CYLRefresh").
 end
 

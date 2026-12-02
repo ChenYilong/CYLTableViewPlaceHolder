@@ -120,7 +120,7 @@ target 'YourApp' do
   pod 'CYLAnimatedItem', :git => tab_bar, :commit => commit
   pod 'CYLBadge', :git => tab_bar, :commit => commit
   pod 'CYLUtils', :git => tab_bar, :commit => commit
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
   pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :branch => 'master'
   # [CN] 需要动画时选择子规格 / [EN] For animations, choose the subspecs:
   #   :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
