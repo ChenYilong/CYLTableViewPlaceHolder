@@ -12,19 +12,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.head_ref == 'feat/android-refresh-port-followup' && github.sha || github.ref }}
-  # The long-lived port branch gets one group per commit: a newer push neither cancels the running check nor replaces
-  # the pending one (GitHub keeps one pending run per group and cancels the older pending run, which shows no steps).
-  # Every other branch keeps one group per ref and cancels the superseded run.
-  cancel-in-progress: ${{ github.head_ref != 'feat/android-refresh-port-followup' }}
-
 jobs:
-  # A push that changed only documents (Markdown files, docs/, LICENSE, assets/, *.base) needs no CI run: every other job is skipped.
-  # The decision is scripts/ci-docs-only.sh on the commits of this push (`before` to the head), per push and not per pull request.
-  # `code` is `true`, so CI runs, when there is no known before commit (first push, force push, manual run) or when no run of
-  # this workflow for the before commit succeeded: a documents commit on top of a red or cancelled commit never turns the
-  # branch green. Never use a skip marker in a commit message; this job is the only way to skip (docs/instructions/ci.md).
+  # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
+  # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
+  # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
+  # job is the only way to skip. No workflow-level concurrency: a cancelled or pending run would leave no green reference and
+  # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
+  # run when skipped).
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -44,15 +38,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          # Last green commit as the base (scripts/ci-changes-decide.sh): a documents commit on top of a cancelled or
-          # unfinished head finds the nearest earlier commit with a successful run of this workflow.
-          GREEN="$RUNNER_TEMP/green-shas.txt"
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?status=success&per_page=100" \
-            --jq '.workflow_runs[].head_sha' > "$GREEN" || : > "$GREEN"
-          RESULT="$(bash scripts/ci-changes-decide.sh "$BEFORE" "$HEAD_SHA" "$GREEN")"
-          echo "$RESULT" >> "$GITHUB_OUTPUT"
-          echo "Run the CI jobs: $RESULT (before: ${BEFORE:-none}, head: $HEAD_SHA, green commits known: $(wc -l < "$GREEN" | tr -d ' '))"
+          bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"
 
   shellcheck:
     name: shellcheck
@@ -106,6 +94,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -132,6 +123,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework', github.ref) || format('ios-skip-{0}-framework', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -155,6 +149,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-ios15', github.ref) || format('ios-skip-{0}-ios15', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -173,6 +170,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -197,6 +197,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-accessibility', github.ref) || format('ios-skip-{0}-accessibility', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -222,6 +225,9 @@ jobs:
     # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
     # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
     runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-animation-{1}-{2}', github.ref, matrix.linkage, matrix.pag) || format('ios-skip-{0}-animation-{1}-{2}', github.run_id, matrix.linkage, matrix.pag) }}
+      cancel-in-progress: false
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -281,6 +287,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage', github.ref) || format('ios-skip-{0}-carthage', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -299,6 +308,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-package-tests', github.ref) || format('ios-skip-{0}-spm-package-tests', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -320,6 +332,9 @@ jobs:
     # required checks with the expanded names would wait for ever. With `code` false it runs on a free Linux runner and
     # its steps (each `if: needs.changes.outputs.code == 'true'`) are skipped.
     runs-on: ${{ needs.changes.outputs.code == 'true' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-examples-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-examples-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     timeout-minutes: 45
     strategy:
       fail-fast: false

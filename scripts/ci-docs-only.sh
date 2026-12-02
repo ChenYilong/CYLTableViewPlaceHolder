@@ -12,7 +12,8 @@ if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" 
   echo "docs_only=false"
   exit 0
 fi
-CHANGED="$(git diff --name-only "$BEFORE" "$HEAD_SHA")"
+# --no-renames: a rename lists both paths, so moving code into docs/ or renaming it to .md still counts as code.
+CHANGED="$(git diff --no-renames --name-only "$BEFORE" "$HEAD_SHA")"
 CODE="$(printf '%s\n' "$CHANGED" | grep -v -E '(\.md$|\.base$|^docs/|^assets/|^LICENSE$|^$)' || true)"
 if [ -z "$CODE" ] && [ -n "$CHANGED" ]; then
   echo "docs_only=true"
