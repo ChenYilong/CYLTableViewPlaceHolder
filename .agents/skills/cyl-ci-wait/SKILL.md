@@ -1,6 +1,6 @@
 ---
 name: cyl-ci-wait
-description: Use every time a GitHub CI result has to be awaited: while CI runs, run the equivalent of each job on this machine, debug and fix failures.
+description: Use every time a GitHub CI result has to be awaited: while CI runs, run the equivalent of each job on this machine, debug and fix failures; query CI through the GitHub MCP, never an unauthenticated curl.
 ---
 
 # While waiting for CI: run the local equivalent and fix failures
@@ -30,3 +30,13 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
 7. **Record** per job: the command, the result, the commit, the session. A local result counts only for the code it ran on.
 8. **Say plainly** which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
 9. **After a documents-only push there is nothing to watch** (owner, 2026-12-02). The `changes` job (`scripts/ci-docs-only.sh <before> <head>`) skips every other job, the checks show `skipped` and the run is green; that does not prove the code, the last code run does. The jobs run when the push touches any code, when the before commit is unknown, and when no run of the before commit succeeded. Never skip with a commit-message marker. Full text: `docs/instructions/ci.md`, "Documents-only pushes skip the CI jobs".
+
+## Query CI through the GitHub MCP, never an unauthenticated curl
+
+Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watcher that polled `https://api.github.com/...` with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the machine). It got an error body, and one watcher version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited. The same limit broke a branch-protection lookup.
+
+- **MCP first.** To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use curl, WebFetch or the unauthenticated REST API for this.
+- **curl only when the MCP cannot answer**, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- **Background watchers.** A watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- **Workflow files.** In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- **Surprising results.** When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
