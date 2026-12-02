@@ -86,6 +86,46 @@
 - 输出 / Output: `error: Dependencies could not be resolved because root depends on 'pkg' 99.0.0..<100.0.0. … package 'pkg' is required using a stable-version but 'pkg' depends on an unstable-version package 'cyltabbarcontroller'.`
 - 结论 / Conclusion: 只要本包依赖 CYLTabBarController 用 `revision:`，打 SemVer tag（D3）也不会让消费者用 `from:`；还需要上游先发布带版本号的 tag，本包改用 `from:` 依赖它。所以 D3 单独做没有用。消费者今天只能用 `revision:` 或分支。 / As long as this package depends on CYLTabBarController by `revision:`, SemVer tags on this repository (D3) do not let consumers use `from:`; upstream must first publish a version tag that this package depends on with `from:`. D3 alone is therefore useless today; consumers can only use `revision:` or a branch.
 
+## 依赖引用 git grep 结果（2026-12-03，主人要求每个项目都写） / Dependency reference grep (2026-12-03, owner rule: every project writes it)
+
+- 命令 / Command: `git grep -n -E "ChenYilong/(CYLTabBarController|CYLDeallocBlockExecutor|CollectionViewClassifyMenu|CYLSearchViewController)(-Swift)?\.git|:commit *=>|revision:" -- Package.swift CYLTableViewPlaceHolder.podspec Cartfile 'Examples/*/Podfile' Tests/run-tests.rb Tests/run-animation-tests.rb scripts/pod-lint.sh CrossPlatform/flutter_cylplaceholder/pubspec.yaml CrossPlatform/flutter_cylplaceholder/example/pubspec.yaml`（分支 `feat/spm-mirror`，行末截断到 170 字符 / branch `feat/spm-mirror`, lines cut at 170 characters）
+
+```text
+CrossPlatform/flutter_cylplaceholder/example/pubspec.yaml:17:      url: https://github.com/ChenYilong/CYLTabBarController.git
+CrossPlatform/flutter_cylplaceholder/pubspec.yaml:20:      url: https://github.com/ChenYilong/CYLTabBarController.git
+Examples/Example-Scenarios/Podfile:15:  pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c7194
+Examples/Example-Scenarios/Podfile:17:  pod 'CYLTabBarController', :subspecs => ['Core', 'CYLFlatDesignTabBar'], :git => 'https://github.com/ChenYilong/CYLTabBarControlle
+Examples/Example-Scenarios/Podfile:20:  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9
+Examples/Example-Scenarios/Podfile:21:  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9
+Examples/Example-Scenarios/Podfile:24:  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174
+Examples/Example-Scenarios/Podfile:31:  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'd0e3f724be1b
+Examples/Example-objc-01/Podfile:12:  pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463
+Examples/Example-objc-01/Podfile:15:  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f2
+Examples/Example-objc-01/Podfile:16:  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f2
+Examples/Example-objc-01/Podfile:17:  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7
+Examples/Example-objc-02/Podfile:12:  pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463
+Examples/Example-objc-02/Podfile:15:  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f2
+Examples/Example-objc-02/Podfile:16:  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f2
+Examples/Example-objc-02/Podfile:17:  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7
+Package.swift:14:            url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+Tests/run-animation-tests.rb:56:      pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-animation-tests.rb:59:      pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-animation-tests.rb:60:      pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-animation-tests.rb:61:      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7
+Tests/run-tests.rb:110:      pod 'CYLAnimatedItem/Engine', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-tests.rb:113:      pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-tests.rb:114:      pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
+Tests/run-tests.rb:115:      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f
+scripts/pod-lint.sh:34:    git clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$deps/dealloc"
+scripts/pod-lint.sh:36:      sed -E "s|:tag => s\.version\.to_s|:commit => '$dealloc_commit'|" > "$deps/CYLDeallocBlockExecutor.podspec"
+scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeallocBlockExecutor.podspec" || { echo "error: could not pin CYLDeallocBlockExecutor" >&2; ex
+```
+
+- 解读 / Reading:
+  - **核心 / Core:** `Package.swift` 只有一处 `from: "1.100.1"`（tab bar 镜像 `CYLTabBarController-Swift`，其中包含 Dealloc 镜像 `1.4.0`），没有 `revision:`；`CYLTableViewPlaceHolder.podspec` 没有匹配行，对 `CYLAnimatedItem`、`CYLBadge` 的依赖不带版本。 / `Package.swift` has one `from: "1.100.1"` (the tab bar mirror, which brings the Dealloc mirror `1.4.0`) and no `revision:`; the podspec has no match, its `CYLAnimatedItem` and `CYLBadge` dependencies carry no version.
+  - **仍是 commit 引用 / Still commit references:** 示例 Podfile、`Tests/run-*.rb`、`scripts/pod-lint.sh`（CocoaPods 的 `:git/:commit`）、Cartfile 和 Flutter `pubspec.yaml`。原因：CocoaPods trunk 还没有 `CYLUtils`、`CYLBadge`、`CYLAnimatedItem`（404），不带版本的 `pod` 会安装失败；Flutter、Harmony、小程序是 Windows 会话的拷贝。 / Example Podfiles, `Tests/run-*.rb`, `scripts/pod-lint.sh` (CocoaPods `:git/:commit`), Cartfile and the Flutter `pubspec.yaml`. Reason: CocoaPods trunk does not list `CYLUtils`, `CYLBadge`, `CYLAnimatedItem` yet (404), so an unversioned `pod` fails; Flutter, Harmony and the mini program are copies owned by the Windows session.
+  - **下一步 / Next:** trunk 出现这些包后，一轮把上面的 commit 引用改成不带版本，并通知 Windows 会话。 / When trunk lists these pods, one round turns the commit references above into unversioned ones and tells the Windows session.
+
 ## 需要维护者的决定（推荐在前，与待定的 `master` 问题合并） / Decisions for the owner (recommendation first, merged with the pending `master` question)
 
 | 编号 / ID | 决定 / Decision |
