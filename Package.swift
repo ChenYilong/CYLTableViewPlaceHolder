@@ -7,7 +7,7 @@ let package = Package(
     platforms: [.iOS(.v15)],
     products: [.library(name: "CYLTableViewPlaceHolder", targets: ["CYLTableViewPlaceHolder"])],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "09e923ae40b684ad41b21622d07c9f3ace01a705")
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "7ddef91ae05c36255a6e804247c60432799a62f5")
     ],
     targets: [
         // C half: the Objective-C declarations Swift imports (enums, block typedefs, constants), through forwarding headers.

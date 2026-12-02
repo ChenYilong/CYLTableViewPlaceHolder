@@ -28,7 +28,7 @@ case "$command" in
     # The pinned commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core -> CYLBadge -> CYLUtils -> CYLDeallocBlockExecutor ~> 1.4),
     # none on the trunk: lint them from the same checkout, and CYLDeallocBlockExecutor from the commit the Podfiles pin (its podspec
     # names a tag that does not exist, so a copy with a :commit source is used).
-    dealloc_commit=4276a6dab5a428ccc3a5f3f347eab991881fb97c
+    dealloc_commit=d8d1470a39b78c24d7ecfd068d1457730ecfa833
     deps=$(mktemp -d "${TMPDIR:-/tmp}/cyl-pod-lint.XXXXXX")
     trap 'rm -rf "$deps"' EXIT
     git clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$deps/dealloc"

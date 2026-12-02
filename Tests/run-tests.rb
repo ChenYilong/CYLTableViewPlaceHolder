@@ -112,7 +112,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
       # which is not on the trunk): pinned the same way.
       pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
       pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
-      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '4276a6dab5a428ccc3a5f3f347eab991881fb97c'
+      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
     end
     post_install do |installer|
       installer.pods_project.targets.each do |pod_target|

@@ -1,6 +1,6 @@
 # CYLTableViewPlaceHolder's core depends on CYLTabBarController's CYLAnimatedItem component (CYLPlaceholderView is a
 # CYLAnimatedItemView). Always CYLTabBarController's newest commit on any branch (instructions.md, "Depending on
 # CYLTabBarController"); scripts/resolve-cyltabbarcontroller-commit.sh --write Cartfile updates it.
-# Owner's pin (2026-12-01): the iOS and Flutter pins moved to 09e923ae (head of feat/harmony-animated-item-engines, after the history rewrite), not necessarily the newest commit. Do not run
+# Owner's pin (2026-12-02): the iOS pins moved to 7ddef91a (head of feat/harmony-animated-item-engines, which names CYLDeallocBlockExecutor d8d1470a), not necessarily the newest commit. Do not run
 # --write until the owner moves the pin.
-github "ChenYilong/CYLTabBarController" "09e923ae40b684ad41b21622d07c9f3ace01a705"
+github "ChenYilong/CYLTabBarController" "7ddef91ae05c36255a6e804247c60432799a62f5"

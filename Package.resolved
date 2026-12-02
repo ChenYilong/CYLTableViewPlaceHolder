@@ -5,7 +5,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git",
       "state" : {
-        "revision" : "4276a6dab5a428ccc3a5f3f347eab991881fb97c"
+        "revision" : "d8d1470a39b78c24d7ecfd068d1457730ecfa833"
       }
     },
     {
@@ -13,7 +13,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController.git",
       "state" : {
-        "revision" : "09e923ae40b684ad41b21622d07c9f3ace01a705"
+        "revision" : "7ddef91ae05c36255a6e804247c60432799a62f5"
       }
     },
     {
