@@ -1,13 +1,20 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.1
 import PackageDescription
 
-let tabBar = "CYLTabBarController"
+// The upstream tab bar package through the mirror repository (owner decision D1, 2026-12-02): one URL and one version for
+// CYLTableViewPlaceHolder, CollectionViewClassifyMenu and CYLSearchViewController (the tag 1.100.0 of the mirror is the commit
+// 65c6160c), `traits: []` so no animation engine is downloaded.
+let tabBar = "CYLTabBarController-Swift"
 let package = Package(
     name: "CYLTableViewPlaceHolder",
     platforms: [.iOS(.v15)],
     products: [.library(name: "CYLTableViewPlaceHolder", targets: ["CYLTableViewPlaceHolder"])],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "ee8ed37006111ae8be5422730c719463f0fa9f28")
+        .package(
+            url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+            from: "1.100.0",
+            traits: []
+        )
     ],
     targets: [
         // C half: the Objective-C declarations Swift imports (enums, block typedefs, constants), through forwarding headers.
@@ -97,5 +104,7 @@ let package = Package(
             dependencies: ["CYLTableViewPlaceHolder", .product(name: "CYLTabBarController", package: tabBar)],
             path: "Tests/CYLTableViewPlaceHolderConsumerTests"
         )
-    ]
+    ],
+    // The upstream package is built with tools 6.1 (for traits); this package keeps the Swift 5 language mode of its sources.
+    swiftLanguageModes: [.v5]
 )
