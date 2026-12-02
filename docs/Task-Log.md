@@ -129,6 +129,13 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 CI/CD tag rule: while waiting for CI, run the local equivalent and fix failures (TODO, in progress, 0/100)
+
+- **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：\n更新 或新增ci cd tag：每一次需要等待ci结果的时候\n等ci的同时，在本机运行与ci任务相同效果 等效的本机验证 调试修复ci失败。"
+- **English:** find this project's instructions files (the agent and Claude files at the root, `instructions.md`) and the skill files; first decide which tag the content below belongs to; if an agent or Claude file would exceed 200 lines, put the text into the fitting file under `docs/instructions/`; add a file when none exists so the write succeeds; write everything in English; and apply the rule once in this task. The rule: update or add to the CI/CD tag: every time a CI result has to be awaited, run on this machine, while CI runs, a local check that has the same effect as the CI job, then debug and fix the CI failures.
+- **Classification:** tag `ci` (CI/CD scenario), next to "CI results: local first, GitHub CI last" (2026-12-01), which says how to get a result; the new rule says what to do while GitHub CI runs.
+- **Acceptance:** 100 = the rule written in `docs/instructions/ci.md`, `AGENTS.md` (still at most 200 lines), `instructions.md`, `.github/copilot-instructions.md` and a skill, all in English, navigation check green; and applied once here: the local equivalents of the running jobs of PR #43 run, failures debugged and fixed, results recorded below. 60 = the rule written and checked, application started.
+
 ### 2026-12-02 SwiftPM support: assess, rubric, acceptance criteria and plan for Sonnet (TODO, doc written, 21/100 against the parity rubric)
 
 - **Prompt (verbatim):** "advisor评估spm目前支持情况。新增或更新spm相关文档重点阅读cyltabbarcontroller spm瘦身文档评估当前完成情况，需要本仓库支持的情况，制定评分标准以及验收标准给出进一步计划，给出建议由sonnet执行代码实现。"
