@@ -11,6 +11,7 @@
 | [评分标准（100 分，60 分及格；2026-12-02 定，之后不因结果改动）](#评分标准100-分60-分及格2026-12-02-定之后不因结果改动--scoring-rubric-100-points-60-to-pass-set-2026-12-02-not-changed-after-seeing-results) | [Scoring rubric (100 points, 60 to pass; set 2026-12-02, not changed after seeing results)](#评分标准100-分60-分及格2026-12-02-定之后不因结果改动--scoring-rubric-100-points-60-to-pass-set-2026-12-02-not-changed-after-seeing-results) |
 | [验收标准](#验收标准--acceptance-criteria) | [Acceptance criteria](#验收标准--acceptance-criteria) |
 | [给 Sonnet 的计划（按顺序，不需要维护者）](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) | [Plan for Sonnet (in order, no owner needed)](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) |
+| [步骤 7 结果：`from:` 不可用（2026-12-02 实测）](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) | [Step 7 result: `from:` does not work (measured 2026-12-02)](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) |
 | [需要维护者的决定（推荐在前，与待定的 `master` 问题合并）](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) | [Decisions for the owner (recommendation first, merged with the pending `master` question)](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) |
 
 <!-- docs-navigation:end -->
@@ -77,6 +78,12 @@
 | 7 | `from:` 检查：本地 `file://` 副本加 tag，用 `from:` 依赖，看是否报“stable-version … unstable-version”。 | 结论写进本文档 | 10 分 / 10 min |
 | 8 | 更新文档；本机跑 pod lib lint、Carthage、Framework、“Demo .”；读 #43 的 CI。 | 评分表更新，每个数字带命令和输出 | 1 小时 / 1 h |
 
+## 步骤 7 结果：`from:` 不可用（2026-12-02 实测） / Step 7 result: `from:` does not work (measured 2026-12-02)
+
+- 做法 / How: 本包 `feat/spm-core`（`e4a35a27`）的本地 `file://` 副本加 tag `99.0.0`（本地旧 `1.0.0` 标签指向没有 `Package.swift` 的提交，不能用）；消费者包依赖 `.package(url: "file:///tmp/xpr/from-check/pkg", from: "99.0.0")`；`swift package resolve --scratch-path … --cache-path …`。 / A local `file://` copy of this package (`feat/spm-core`, `e4a35a27`) with the tag `99.0.0` (the old local `1.0.0` tag points to a commit without `Package.swift`); a consumer package depends on it with `from: "99.0.0"`.
+- 输出 / Output: `error: Dependencies could not be resolved because root depends on 'pkg' 99.0.0..<100.0.0. … package 'pkg' is required using a stable-version but 'pkg' depends on an unstable-version package 'cyltabbarcontroller'.`
+- 结论 / Conclusion: 只要本包依赖 CYLTabBarController 用 `revision:`，打 SemVer tag（D3）也不会让消费者用 `from:`；还需要上游先发布带版本号的 tag，本包改用 `from:` 依赖它。所以 D3 单独做没有用。消费者今天只能用 `revision:` 或分支。 / As long as this package depends on CYLTabBarController by `revision:`, SemVer tags on this repository (D3) do not let consumers use `from:`; upstream must first publish a version tag that this package depends on with `from:`. D3 alone is therefore useless today; consumers can only use `revision:` or a branch.
+
 ## 需要维护者的决定（推荐在前，与待定的 `master` 问题合并） / Decisions for the owner (recommendation first, merged with the pending `master` question)
 
 | 编号 / ID | 决定 / Decision |
@@ -84,7 +91,7 @@
 | D1（推荐 / recommended） | 依赖改为镜像 URL 的 `feat/harmony-animated-item-engines` 最新提交（2026-12-02 是 `e700ee14`，它带重写后的 CYLDeallocBlockExecutor `1131f555`；`b091e8bd` 仍要求已消失的旧 revision，执行时再查最新头），tools 6.1，与 CYLSearchViewController 同时切换（移动 pin）。 / Move the dependency to the mirror URL at the newest commit of `feat/harmony-animated-item-engines` (`e700ee14` on 2026-12-02, which carries the rewritten CYLDeallocBlockExecutor `1131f555`; `b091e8bd` still requires the old revision, so re-check the newest head when executing), tools 6.1, switching together with CYLSearchViewController (moves a pin). |
 | D4（推荐，阻塞 CocoaPods / blocks CocoaPods） | 把所有 Podfile、Podfile.lock 里 CYLDeallocBlockExecutor 的 `:commit 4276a6da` 换成它重写后的 id `1131f555e1d15917b25ce465eaaf35db1f4ed58b`（按 CYLTabBarController 会话的说法；同一提交去掉了截图）。实测：普通 `git clone` 已取不到 `4276a6da`，CocoaPods 的 `:commit` pin 会失败；master 上有 9 处（`Examples/Example-Scenarios`、`Example-SwiftUI`、`Example-objc-01/02` 的 Podfile 与锁文件、Flutter 和 React Native 示例的 Podfile）。 / Replace the CYLDeallocBlockExecutor `:commit 4276a6da` in every Podfile and Podfile.lock by its rewritten id `1131f555e1d15917b25ce465eaaf35db1f4ed58b` (per the CYLTabBarController session; the same commit without the screenshots). Measured: a plain `git clone` no longer has `4276a6da`, so the CocoaPods `:commit` pin fails; master has 9 places (the Podfiles and lock files of `Examples/Example-Scenarios`, `Example-SwiftUI`, `Example-objc-01/02`, and the Flutter and React Native example Podfiles). |
 | D2 | 为本仓库建一个瘦源码镜像（新仓库，对外动作）。 / Create a thin source mirror for this repository (a new repository, an outward action). |
-| D3 | 若步骤 7 证实上述规则，给两个仓库加 SemVer tag（对外动作）。 / If step 7 confirms the rule, add SemVer tags to both repositories (an outward action). |
+| D3 | 步骤 7 已证实上述规则：只给两个仓库加 SemVer tag 不够，上游 CYLTabBarController 也要有版本 tag 且本包用 `from:` 依赖它（对外动作；先决定是否要做）。 / Step 7 confirmed the rule: SemVer tags on the two repositories are not enough, upstream CYLTabBarController also needs a version tag that this package depends on with `from:` (an outward action; decide first whether to do it). |
 | `master` | A（推荐）：临时开强推；B：回滚；C：不动。A 解决普通 clone、CocoaPods 和 PR 可合并，不解决 SPM 体积。 / A (recommended): allow force pushes briefly; B: roll back; C: leave it. A fixes plain clones, CocoaPods and mergeable pull requests, not SPM size. |
 
 **时间发现（2026-12-02）：** SwiftPM 的镜像缓存里 `4276a6da` 只在 `refs/pull/*`（15 个引用）下，没有分支或标签包含它，所以按 SwiftPM（mirror clone）解析 `09e923ae` 今天还能成功，但只在 GitHub 保留这些关闭 PR 的引用时成立；普通 clone（CocoaPods）已取不到它。 / **Timing finding (2026-12-02):** in the SwiftPM mirror cache `4276a6da` sits only under `refs/pull/*` (15 references), no branch or tag contains it, so a SwiftPM (mirror clone) resolve of `09e923ae` still works today, but only while GitHub keeps those closed-PR references; a plain clone (CocoaPods) no longer has it.
