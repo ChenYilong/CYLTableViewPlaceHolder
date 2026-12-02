@@ -132,6 +132,24 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 Documents-only pushes still run the full CI (bug, in progress)
+
+- **Prompt (verbatim):** 模仿cyldealloc里ci cd做法 仅仅更新文档 不需要全量ci流程检查。检查ci 流程 阅读agent ci cd tag，修复仅仅更新文档不更新代码也需要全量ci流程的问题bug
+- **English:** Imitate the CI/CD of CYLDeallocBlockExecutor: a documents-only update needs no full CI. Check the CI flow, read the agent `ci` tag, and fix the bug that a documents-only push (no code) still runs the full CI.
+- **Read first:** `docs/instructions/ci.md` in full (tag `ci`), CYLDeallocBlockExecutor's current `ci.yml` (`changes` job) and `Tests/ci-docs-only.sh` on its master: the mechanism here is the same as there.
+- **Cause (from the run list of PR 43):** the `changes` job returns `code=false` only when a completed run of the same workflow for the exact `before` commit succeeded. Here `ios.yml` has `cancel-in-progress: true` and the macOS jobs wait hours, so almost every earlier head's run is `cancelled` or still queued (runs 1152, 1153, 1154 of PR 43 were all cancelled by the next push). A documents-only push on top of such a head therefore never finds a green `before` run and always runs the full CI. CYLDeallocBlockExecutor avoids this with `cancel-in-progress: false`, so every run finishes.
+- **Fix (keeps the safety rule: a document commit never turns a red or unfinished state green):** the `changes` job looks for the nearest ancestor of the head (at most 200 commits, `before` first) that has a completed successful run of the same workflow, and runs no jobs only when everything changed since that commit is a document. Logic in `scripts/ci-changes-decide.sh` (testable with a list of green commits). The other bound of safety stays: no green ancestor, an unknown commit or any code change means `code=true`.
+- **Done (tested locally, not yet proven on GitHub):** the `changes` job of `ios.yml`, `android.yml`, `ios15-runtime.yml` calls the script; `actionlint` and `shellcheck` clean; scratch-clone tests: docs-only since the green commit gives `code=false` (also when `before` is an unfinished head), code since it `true`, docs on top of unverified code `true`, no green commit `true`, empty/unknown/zero before `true`. Proof on GitHub: after this push (which changes workflows, so it runs everything) push one documents-only commit and check the jobs show `skipped`; both run URLs go here.
+
+### 2026-12-02 Missing images on master after the history rewrite (TODO, in progress)
+
+- **Prompt (verbatim):** 阅读agent assets新规则修复master main分支图片丢失的问题
+- **English:** Read the new agent `assets` rules and fix the problem of images missing on the master / main branch.
+- **Rules read in full first:** `docs/instructions/assets.md` and "Screenshot storage: the image repository" in `docs/instructions/testing.md` (images live in `ChenYilong/ChenYilong`, folder `CYLTableViewPlaceHolder/docs/assets`, documents embed the raw URL; the local clone is `../ChenYilong`, checked in sync with its origin: 1429 files).
+- **Scan (2026-12-02, every image reference in `.md`, `.html`, `.base`, `.txt` files, resolved against the repository and the image clone):**
+  - `origin/master` (`cf55228e`): 238 references, 0 raw URLs whose file is missing in the image repository, **2 broken relative links**, both in `CrossPlatform/harmonyos-cylplaceholder/cylanimateditem/README.md`: `../../../docs/assets/harmonyos-x86-64-rive-tabs-on-cylanimateditem-rive.png` and `...-svga-tabs-on-pure-ts-decoder.png` (the folder `docs/assets` was emptied by the rewrite).
+  - `origin/feat/spm-core` (PR 43): 243 references, 0 broken relative links, 0 missing raw files (the two hits are the `<file>` placeholders in `assets.md` and `testing.md`); the same README already points to the raw URL of the image repository (`CYLTabBarController/docs/assets/...`, files present). So the missing images of master are fixed by merging PR 43; master itself is protected and is not edited directly.
+
 ### 2026-12-02 Rule: read the git tag file in full first; git over HTTP/1.1 (TODO, in progress)
 
 - **Prompt (verbatim):**
