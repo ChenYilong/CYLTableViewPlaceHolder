@@ -88,10 +88,10 @@ Component({
       //      app without Dark Mode keeps black icons. [CN] 系统主题，用于图标默认颜色；仅当 app.json 设置 "darkmode": true 时 wx 才提供，
       //      因此未适配深色模式的应用保持黑色图标。
       if (typeof wx !== 'undefined') {
-        const info = wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync && wx.getSystemInfoSync()
-        this.applyTheme(info && info.theme)
+        const info = wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync?.()
+        this.applyTheme(info?.theme)
         if (wx.onThemeChange) {
-          this.cylThemeListener = (result) => this.applyTheme(result && result.theme)
+          this.cylThemeListener = (result) => this.applyTheme(result?.theme)
           wx.onThemeChange(this.cylThemeListener)
         }
       }
