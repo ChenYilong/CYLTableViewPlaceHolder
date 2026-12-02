@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
 #      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
 #      "docs/assets/<file>" in a sheet file mean that folder.
-from cyl_assets import assets_dir, resolve  # noqa: E402
+from cyl_assets import asset_file, assets_dir, resolve  # noqa: E402
 
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
 COLOR = (208, 2, 27)
@@ -182,7 +182,7 @@ def make(spec_path):
     meta.add_text("cyl-screenshot-sheet", json.dumps({
         "header": spec["header"], "captions": captions, "footer": footer, "originals": originals,
     }, ensure_ascii=False))
-    out = resolve(ROOT, spec["out"])
+    out = asset_file(ROOT, spec["out"])
     if not out.lower().endswith(".png"):
         raise SystemExit("error: a sheet is a PNG (lossless)")
     os.makedirs(os.path.dirname(out), exist_ok=True)
