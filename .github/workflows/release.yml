@@ -65,3 +65,35 @@ jobs:
           carthage version || brew install carthage
           scripts/pod-lint.sh xcframework
           gh release upload "$TAG" build/CYLTableViewPlaceHolder.xcframework.zip --clobber
+
+  # The SwiftPM source mirror (https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift): the same tag, on the commit of this
+  # tag. A job of its own, so it does not wait for the CocoaPods trunk push (which fails until the tab bar pods are on trunk) and
+  # a failed trunk push does not stop it. Needs the repository secret SPM_MIRROR_TOKEN (a fine-grained token with contents:
+  # write on the mirror repository only). Safe to re-run: a tag that already names the mirror commit passes.
+  mirror:
+    name: SwiftPM mirror ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag matches the podspec version
+        run: scripts/pod-lint.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CYLTableViewPlaceHolder.podspec."; exit 1; }
+
+      - name: Sync and tag the mirror
+        env:
+          CYL_SPM_MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+          CYL_SPM_SOURCE_SHA: ${{ github.sha }}
+          CYL_SPM_MIRROR_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ -z "$CYL_SPM_MIRROR_TOKEN" ]]; then
+            echo "::error::The repository secret SPM_MIRROR_TOKEN is not set (contents: write on ChenYilong/CYLTableViewPlaceHolder-Swift)."
+            exit 1
+          fi
+          git config --global user.name "github-actions"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/sync-spm-mirror.sh master

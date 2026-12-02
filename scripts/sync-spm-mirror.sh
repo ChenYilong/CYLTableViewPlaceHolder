@@ -17,19 +17,30 @@ cd "$(dirname "$0")/.."
 SRC="$PWD"
 # HTTP/1.1 first (docs/instructions/git.md).
 GIT=(git -c http.version=HTTP/1.1)
+# Mirror commands: with CYL_SPM_MIRROR_TOKEN (a fine-grained token with contents: write on the mirror only, the release
+# workflow's secret SPM_MIRROR_TOKEN) the token goes into an Authorization header, never into a URL or the log.
+MGIT=("${GIT[@]}")
+if [ -n "${CYL_SPM_MIRROR_TOKEN:-}" ]; then
+    MGIT+=(-c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$CYL_SPM_MIRROR_TOKEN" | base64 | tr -d '\n')")
+fi
 
-"${GIT[@]}" fetch -q origin "$BRANCH"
-SHA="$(git rev-parse "origin/$BRANCH")"
+# CYL_SPM_SOURCE_SHA: sync exactly this commit (the release workflow passes the tagged commit); otherwise the tip of origin/<branch>.
+if [ -n "${CYL_SPM_SOURCE_SHA:-}" ]; then
+    SHA="$(git rev-parse --verify "$CYL_SPM_SOURCE_SHA^{commit}")"
+else
+    "${GIT[@]}" fetch -q origin "$BRANCH"
+    SHA="$(git rev-parse "origin/$BRANCH")"
+fi
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
 git archive "$SHA" Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE | tar -x -C "$WORK/archive"
 
-if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
-    "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
+if "${MGIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
+    "${MGIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
 else
-    "${GIT[@]}" clone -q "$MIRROR_URL" "$WORK/mirror" 2> /dev/null || git -C "$WORK/mirror" init -q
+    "${MGIT[@]}" clone -q "$MIRROR_URL" "$WORK/mirror" 2> /dev/null || git -C "$WORK/mirror" init -q
     git -C "$WORK/mirror" checkout -q -B "$BRANCH"
 fi
 # Replace everything but .git (no rsync needed).
@@ -43,15 +54,21 @@ if git diff --cached --quiet; then
 else
     git commit -q -m "Sync from ChenYilong/CYLTableViewPlaceHolder@$SHA ($BRANCH)"
     git remote get-url origin > /dev/null 2>&1 || git remote add origin "$MIRROR_URL"
-    "${GIT[@]}" push -q origin "HEAD:refs/heads/$BRANCH"
+    "${MGIT[@]}" push -q origin "HEAD:refs/heads/$BRANCH"
     echo "Mirror branch $BRANCH is now at $(git rev-parse --short HEAD) (source $SHA)."
 fi
 if [ -n "$TAG" ]; then
-    if "${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
-        echo "error: the mirror already has tag $TAG" >&2
+    if "${MGIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
+        # A rerun of the release workflow: the tag is fine when it already names this mirror commit, an error otherwise.
+        TAGGED="$("${MGIT[@]}" ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | awk 'END {print $1}')"
+        if [ "$TAGGED" = "$(git rev-parse HEAD)" ]; then
+            echo "Mirror tag $TAG is already at $(git rev-parse --short HEAD)."
+            exit 0
+        fi
+        echo "error: the mirror already has tag $TAG on another commit ($TAGGED)" >&2
         exit 1
     fi
     git tag "$TAG"
-    "${GIT[@]}" push -q origin "refs/tags/$TAG"
+    "${MGIT[@]}" push -q origin "refs/tags/$TAG"
     echo "Mirror tag $TAG is at $(git rev-parse --short HEAD)."
 fi
