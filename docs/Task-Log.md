@@ -129,6 +129,14 @@
 - **SPM plan step 7 done (2026-12-02):** `from:` fails with "stable-version … depends on an unstable-version package" while the package pins CYLTabBarController by revision; recorded in `docs/Swift-Package-Support.md`, D3 reworded.
 - **Acceptance:** 100 = the three branches merged, the head pushed, every required check green or its failure fixed and re-run within the hour, results recorded here. 60 = merged and pushed, failures listed with causes.
 
+### 2026-12-02 One pull request for all work, keep every CI workflow, watch and fix CI for one hour (TODO, in progress, 0/100)
+
+- **Prompt (verbatim):** "继续完成保留所有ci yaml流程的基础上完成所有pr合并为一个pr的任务 持续监控并修复ci一小时"
+- **English:** continue the task of merging all pull requests into one pull request while keeping every CI yaml workflow, and keep monitoring and fixing CI for one hour.
+- **Requirements:** #43 (`feat/spm-core`) already contains the branches of #40, #41 and #42; add the owner-approved pin move (CYLTabBarController `7ddef91a`, CYLDeallocBlockExecutor `d8d1470a`); keep every file and job of `.github/workflows` (checked against `master`: same four files, same job counts, only dependabot's version bumps differ); make #43 the single open pull request (base `master`, #40 to #42 closed as superseded, reversible); watch CI for one hour and fix every failure (rule: `docs/instructions/ci.md`, "While GitHub CI runs"). Merging into `master` stays the owner's decision.
+- **Acceptance:** 100 = one open pull request with base `master`, no workflow job lost, every CI job that GitHub ran is green or its failure fixed and the fix pushed, jobs that never ran are listed as such. 60 = the work merged into #43 and pushed, CI watch started.
+- **Found while watching:** "iOS 15 runtime" failed on GitHub because `pod install` could not fetch CYLDeallocBlockExecutor `4276a6da` (a plain clone no longer has it); the local runs passed only because this machine's CocoaPods cache still had it. Fix: the pin move above.
+
 ### 2026-12-02 CI/CD tag rule, second part: watch CI for one hour and keep fixing CI errors (TODO, in progress, 0/100)
 
 - **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：\n更新 或新增ci cd tag：每一次需要等待ci结果的时候\n等ci的同时，watch ci for 1hour keep fix ci error"
