@@ -102,6 +102,7 @@
 | [2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) | [2026-12-02 Free RAM, Windows section (TODO)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) |
 | [2026-12-02 全部换到 09e923ae (TODO, 70/100)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) | [2026-12-02 Move every platform to 09e923ae (TODO)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) |
 | [2026-12-02 副本跟随 7ddef91a (TODO, 75/100)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) | [2026-12-02 Copies follow 7ddef91a (TODO)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) |
+| [2026-12-02 副本跟随 ee8ed370 (TODO, 75/100)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) | [2026-12-02 Copies follow ee8ed370 (TODO)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3880,3 +3881,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **用户原话 / Prompt:** "认领处理归属你的任务" (the pasted macOS report says the HarmonyOS and mini program copies still record `09e923ae` while its `Cartfile` names `7ddef91a`; those copies belong to the Windows session).
 - **Result:** between `09e923ae` and `7ddef91a` the synced paths differ only in `harmonyos-cyltabbar/cylanimateditem/README.md` (and Flutter iOS Podfiles, not synced); the nine HarmonyOS modules, `cyltabbar-harmony.commit`, the mini program copy (41 files), `Cartfile` and both Flutter `pubspec.yaml` now name `7ddef91ae05c36255a6e804247c60432799a62f5`. Both sync scripts pass `--check`; mini program 103/103; Flutter 209 and 18. Not run: HarmonyOS host tests and emulator, Android, React Native, iOS (macOS session).
 - **缺分 / Missing points (TODO):** -10 HarmonyOS and Android builds not re-run at the new pin;
+
+## 2026-12-02 副本跟随 ee8ed370 (TODO, 75/100) / 2026-12-02 Copies follow ee8ed370 (TODO)
+
+- **日期 / Date:** 2026-12-02, Windows session, on #43 (`feat/spm-core`) after the macOS session moved the iOS side and `Cartfile` to `ee8ed37006111ae8be5422730c719463f0fa9f28` (head of CYLTabBarController `feat/harmony-animated-item-engines`; it depends on CYLDeallocBlockExecutor 1.4.0).
+- **用户原话 / Prompt:** none from the owner to this session; a macOS-session message relays the owner's "tab bar pin 移" and asks for the copy sync, which continues the owner's instruction "同意放 #43". The pin was checked here: the commit exists upstream and `Cartfile` on #43 names it.
+- **Result:** between `7ddef91a` and `ee8ed370` the synced paths differ in `harmonyos-cyltabbar/classifymenu.pin` and Flutter iOS Podfiles only; `cyltabbar-harmony.commit`, the nine HarmonyOS modules, the mini program copy (41 files) and both Flutter `pubspec.yaml` now name `ee8ed370`. Both sync scripts pass `--check`; mini program 106/106; Flutter 209 and 18. Not run: HarmonyOS and Android builds at the new pin.
+- **缺分 / Missing points (TODO):** -25 HarmonyOS host tests, emulator and Android builds not re-run at `ee8ed370` (CI does not run them).
