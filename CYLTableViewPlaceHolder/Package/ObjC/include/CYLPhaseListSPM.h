@@ -7,6 +7,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/*!
+ * [EN] The variadic phase and status checks of the refresh components, declared on NSObject for SwiftPM.
+ * [CN] 刷新组件的可变参数阶段与状态判断，SwiftPM 下声明在 NSObject 上。
+ */
 @interface NSObject (CYLPhaseListSPM)
 
 /*!
