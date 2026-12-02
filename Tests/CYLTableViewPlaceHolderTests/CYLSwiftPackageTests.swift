@@ -41,14 +41,17 @@ final class CYLSwiftPackageTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.5))
         host.view.layoutIfNeeded()
 
-        var images: [UIImageView] = [], labels: [UILabel] = []
+        var images: [UIImageView] = [], labels: [UILabel] = [], animations: [UIView] = []
         func walk(_ view: UIView) {
             if let image = view as? UIImageView, let picture = image.image, picture.size.width > 8, image.bounds.width > 8, !image.isHidden { images.append(image) }
+            // With an animation engine linked (the CYLTabBarController product) the icon is the animation view, and the base class hides the image.
+            if String(describing: type(of: view)).hasSuffix("AnimationView"), !view.isHidden, view.bounds.width > 8,
+               !(view.superview.map { String(describing: type(of: $0)).hasSuffix("AnimationView") } ?? false) { animations.append(view) }
             if let label = view as? UILabel, let text = label.text, !text.isEmpty { labels.append(label) }
             view.subviews.forEach(walk)
         }
         walk(placeholder)
-        XCTAssertFalse(images.isEmpty, "the placeholder shows no image")
+        XCTAssertFalse(images.isEmpty && animations.isEmpty, "the placeholder shows no image and no animation")
         XCTAssertFalse(labels.isEmpty, "the placeholder shows no text")
         let texts = labels.compactMap(\.text)
         XCTAssertFalse(texts.contains { $0.hasPrefix("CYLPlaceholder") }, "a key was shown instead of a text: \(texts)")

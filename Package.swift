@@ -82,7 +82,10 @@ let package = Package(
                 .copy("CYLRefresh/LICENSE.third-party"),
                 .copy("CYLRefresh/LICENSE.refresh-third-party.txt"),
                 .process("CYLRefresh/PrivacyInfo.xcprivacy"),
-            ]
+            ],
+            // Same as CYLTabBarController's own Package.swift: SwiftPM always builds the animation engine. Without the flag the
+            // placeholder's engine code is compiled out and, with an engine linked, it hid both its image and its animation.
+            swiftSettings: [.define("CYL_ANIMATION_ENGINE_AVAILABLE")]
         ),
         // Tests of the SwiftPM build: the bundle (.lproj inside it) and a placeholder that shows its image and text.
         // The variadic Objective-C categories, called from Objective-C.
