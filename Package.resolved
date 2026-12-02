@@ -1,5 +1,5 @@
 {
-  "originHash" : "521fa8f057ca9a1fde260276114676ff08eb862aa2d11893251f16f2d368f86b",
+  "originHash" : "286f61dfba69ef8307c8b52833cdc53f63922307f406107e315c79008e1e23e7",
   "pins" : [
     {
       "identity" : "cyldeallocblockexecutor",
@@ -15,7 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "65c6160c24d3fe58b4c4ba5645d1471832d9eaca"
+        "revision" : "65c6160c24d3fe58b4c4ba5645d1471832d9eaca",
+        "version" : "1.100.0"
       }
     }
   ],
