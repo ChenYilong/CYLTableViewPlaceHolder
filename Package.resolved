@@ -1,12 +1,12 @@
 {
-  "originHash" : "286f61dfba69ef8307c8b52833cdc53f63922307f406107e315c79008e1e23e7",
+  "originHash" : "61d30341ed06614066552e7fb9b6727653b370db79f1fe61aed6b2e59865b1f3",
   "pins" : [
     {
-      "identity" : "cyldeallocblockexecutor",
+      "identity" : "cyldeallocblockexecutor-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
       "state" : {
-        "revision" : "7c636dde08e6d54174a7b58423c1f6002ae5208d",
+        "revision" : "993449020c4bbdecbddb221f1db3e3126e2db43b",
         "version" : "1.4.0"
       }
     },
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "65c6160c24d3fe58b4c4ba5645d1471832d9eaca",
-        "version" : "1.100.0"
+        "revision" : "d5c62923042fad54ac5dde29041abd37562b25c7",
+        "version" : "1.100.1"
       }
     }
   ],
