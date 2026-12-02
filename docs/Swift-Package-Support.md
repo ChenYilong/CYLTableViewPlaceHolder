@@ -78,6 +78,8 @@
 | 7 | `from:` 检查：本地 `file://` 副本加 tag，用 `from:` 依赖，看是否报“stable-version … unstable-version”。 | 结论写进本文档 | 10 分 / 10 min |
 | 8 | 更新文档；本机跑 pod lib lint、Carthage、Framework、“Demo .”；读 #43 的 CI。 | 评分表更新，每个数字带命令和输出 | 1 小时 / 1 h |
 
+**Step 3 result (2026-12-02, `feat/spm-core`):** `CYLTableViewPlaceHolderConsumerTests` (a third test target that links the `CYLTabBarController` product and this package) and `scripts/ci-spm-package-tests.sh` (symbolic-link directory without the `.xcodeproj`, own derived data under `build/`) are in; the new job `SPM package tests` of `ios.yml` is not a required check. Local run on an own simulator (`CYL_SIMULATOR_NAME=ph-spm-test`): `Executed` lines show the three test targets, `CYLSwiftPackageTests`, `CYLPhaseListTests` and `CYLTabBarConsumerTests` passed, `** TEST SUCCEEDED **`. `Package.resolved` still pins CYLDeallocBlockExecutor `d8d1470a` while the CocoaPods pins moved to 1.4.0 (`7c636dde`): the tab bar's `Package.swift` decides the SwiftPM revision and was asked to repin.
+
 ## 步骤 7 结果：`from:` 不可用（2026-12-02 实测） / Step 7 result: `from:` does not work (measured 2026-12-02)
 
 - 做法 / How: 本包 `feat/spm-core`（`e4a35a27`）的本地 `file://` 副本加 tag `99.0.0`（本地旧 `1.0.0` 标签指向没有 `Package.swift` 的提交，不能用）；消费者包依赖 `.package(url: "file:///tmp/xpr/from-check/pkg", from: "99.0.0")`；`swift package resolve --scratch-path … --cache-path …`。 / A local `file://` copy of this package (`feat/spm-core`, `e4a35a27`) with the tag `99.0.0` (the old local `1.0.0` tag points to a commit without `Package.swift`); a consumer package depends on it with `from: "99.0.0"`.

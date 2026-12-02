@@ -292,6 +292,26 @@ jobs:
           unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist"
           unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.bundle"
 
+  # Swift Package Manager: the three test targets of Package.swift (bundle, placeholder, Objective-C categories, and the tab bar
+  # product in one graph). Not a required check of master (docs/Swift-Package-Support.md, plan step 3).
+  spm-package-tests:
+    name: SPM package tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: SPM package tests
+        run: scripts/ci-spm-package-tests.sh
+      - name: SPM package test log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spm-package-tests-log
+          path: build/spm-package-tests.log
+          if-no-files-found: ignore
+
   # Every demo, one job each; one failing demo does not stop the others.
   examples:
     name: Demo ${{ matrix.demo }}
