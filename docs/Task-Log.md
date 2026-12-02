@@ -100,6 +100,7 @@
 | [2026-12-01 鸿蒙角标位置对比与从右到左检查 (TODO, 90/100)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) | [2026-12-01 HarmonyOS badge anchor comparison and right to left check (TODO)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) |
 | [2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) | [2026-12-01 repin to CYLTabBarController a707c1ff (TODO)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) |
 | [2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) | [2026-12-02 Free RAM, Windows section (TODO)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) |
+| [2026-12-02 全部换到 09e923ae (TODO, 65/100)](#2026-12-02-全部换到-09e923ae-todo-65100--2026-12-02-move-every-platform-to-09e923ae-todo) | [2026-12-02 Move every platform to 09e923ae (TODO)](#2026-12-02-全部换到-09e923ae-todo-65100--2026-12-02-move-every-platform-to-09e923ae-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -3660,6 +3661,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 
 - **日期 / Date:** 2026-12-01, Windows session, branch `feat/repin-tabbar-a707c1ff` from `master` `129a759e` (merge of PR #31).
 - **用户原话 / Prompt (verbatim):** "换到 a707c1ff"
+- **Superseded (2026-12-02):** `a707c1ff` is on no branch after the CYLTabBarController history rewrite; the owner moved every platform to `09e923ae` (entry "全部换到 09e923ae" at the end of this log). The results below stay as they were measured at `a707c1ff`.
 - **English:** Repin to CYLTabBarController `a707c1ff` ("switch to a707c1ff"). The CYLTabBarController session had relayed the request first; nothing was changed until the owner typed this.
 - **分工 / Split:** Windows: `Cartfile` line (the macOS session did not object), Flutter, HarmonyOS, mini program, Android. macOS session: iOS Podfiles, lock files, `Examples/Example-Scenarios/instructions.md`, iOS checks, once its own user asks. Do not merge before they are in.
 - **验收 / Acceptance:** 100 = every pin names `a707c1ff`, copies equal upstream, local non-iOS checks pass, Android, Flutter and HarmonyOS seen on screen, iOS CI green. 70 = non-iOS checks pass and HarmonyOS seen on screen.
@@ -3673,6 +3675,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -3: `npm run sync-example` stops at the upstream `wechat-miniprogram-cyltabbar/LICENSE`, outside the authorized paths: the DevTools example libraries were not regenerated and the mini program was not run in DevTools.
   - -2: not run: shellcheck, HarmonyOS UI tests; `.gitignore` was not compared with CYLTabBarController's (an outside read not asked for).
 - ![HarmonyOS repin sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-repin-sheet-5ef33d38-20261201.png)
+
 ## 2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100) / 2026-12-02 Free RAM, Windows section (TODO)
 
 - **日期 / Date:** 2026-12-02, Windows session, branch `win/free-ram-windows` (from `master` `129a759e`, not pushed: three pull requests are open, so the owner is asked first).
@@ -3697,3 +3700,20 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -10: dimming not verified. The one monitor ("Generic PnP Monitor") offers neither WMI nor DDC/CI, so the script reports it and changes nothing; dim it with the monitor's buttons, or check the script on a laptop panel or a monitor with DDC/CI on.
   - -5: stopping Obsidian, Android Studio, Chrome and the Edge browser, and the Metro port listeners, was not exercised (none was running when the script ran).
   - TODO: the script gaps listed at the end of [Free-RAM.md](Free-RAM.md) (baidu, OneDrive, Copilot, jetbrains, llama-server, lock reset) are not part of this task and stay open.
+
+## 2026-12-02 全部换到 09e923ae (TODO, 65/100) / 2026-12-02 Move every platform to 09e923ae (TODO)
+
+- **日期 / Date:** 2026-12-02, Windows session, branch `feat/repin-tabbar-a707c1ff` (PR #42; the branch name still says `a707c1ff`). Committed locally, not pushed: the macOS session asked every session to stop pushing until its history rewrite is done.
+- **用户原话 / Prompt (verbatim):** "全部换到 09e923ae"
+- **English:** Move every platform to CYLTabBarController `09e923ae40b684ad41b21622d07c9f3ace01a705`. This answers the owner's choice between keeping `a707c1ff` and moving everything to `09e923ae`.
+- **背景 / Why:** after the CYLTabBarController history rewrite `a707c1ff` is on no branch; `09e923ae` is the head of `feat/harmony-animated-item-engines`. Checked read-only: `919d9d27` is an ancestor of `09e923ae`, and between `a707c1ff` and `919d9d27` the synced paths have no difference (the whole tree differs by about 620 deleted images, from the repository slimming), so what was verified at `a707c1ff` carries over; the real change is the 50 and more commits from `919d9d27` to `09e923ae`: 81 files in the synced paths (33 added, 45 modified, 3 deleted Flutter example images).
+- **分工 / Split:** Windows: HarmonyOS copies, `cyltabbar-harmony.commit`, mini program copies, Android, Flutter, React Native, local checks. `Cartfile` and both Flutter `pubspec.yaml` are the exact bytes the macOS session committed on PR #41 (`b94b44d0`), so the two branches meet without a conflict there. macOS: iOS Podfiles, lock files, `Examples/Example-Scenarios/instructions.md`; they still name `a707c1ff` on this branch (they are on PR #41 at `09e923ae`).
+- **验收 / Acceptance:** 100 = every pin names `09e923ae`, copies equal upstream, local non-iOS checks pass, Android, Flutter, React Native and HarmonyOS seen on screen, iOS CI green. 65 = non-iOS checks pass and HarmonyOS tabs seen on screen.
+- **结果 / Result:** `sync-harmonyos-cylanimateditem.sh --check`: nine modules match; `sync-cyl-animated-item.js --check`: 41 files match (new file `cyl_engine_methods.js`). Local non-iOS checks at this tree, all passed: Android unit placeholder 81 and merged-example 14, the three publish steps, React Native 34, Flutter 209 and 18, Flutter and React Native example debug APKs, mini program 103/103 (after `npm run sync-example`), HarmonyOS host 145 and 3 and the emulator HAP, the Python checks and the five docs navigation checks.
+- **鸿蒙模拟器 / HarmonyOS emulator (API 21, started and stopped by this session, app uninstalled):** tabs 1 to 5 and back to 1 switched with the app alive and no freeze. The bell icon frame on the "No notifications" page is [491,1107][827,1443], equal to `a707c1ff`. Not repeated: the badge position and the right to left checks (they need the temporary `Index.ets` and `EntryAbility.ets` builds); `09e923ae` has a HarmonyOS badge change ("harmony badge follows its anchor width"), so the old numbers are not evidence for it. No screenshot was added to `docs/assets`.
+- **读取仓库外文件 / Files read outside this repository:** CYLTabBarController at `09e923ae`, sparse checkout in `Carthage/Checkouts`: `CrossPlatform/harmonyos-cyltabbar/`, `CrossPlatform/wechat-miniprogram-cyltabbar/src/` and `test/cyl_animated_item.test.js`, `CrossPlatform/flutter_cyltabbar/`, `Example-Android/` (build), `CYLTabBarController.podspec`, and the commit list and name-status diff. Authorized by the advisor under the file-scope rule after the owner's instruction above; the upstream `wechat-miniprogram-cyltabbar/LICENSE` was not read.
+- **缺分 / Missing points (TODO):**
+  - -15: iOS Podfiles, lock files and iOS CI on this branch (macOS session; they exist on PR #41 at `09e923ae` and must be cherry-picked here).
+  - -8: HarmonyOS badge position and right to left (does "+99" and the pill under the leftmost tab persist at `09e923ae`?) not re-measured.
+  - -7: Android, Flutter and React Native were built and unit tested, not launched on screen (the launch image is unseen); the mini program was not run in DevTools (`sync-example` stops at the upstream LICENSE path).
+  - -5: PR #41's `UPSTREAM_COMMIT` test fails until it takes these copies (the owner's and the PR #41 session's call); the pull request title and description still name `a707c1ff`; the history rewrite will change every commit id.
