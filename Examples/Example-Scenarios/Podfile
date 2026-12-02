@@ -26,7 +26,9 @@ target 'ExampleScenarios' do
   # list"): examples only, never the core library. By commit, as CYLTabBarController: the tip of CollectionViewClassifyMenu's
   # feat/harmony (b05de049): its CYLTagButton uses the badge of CYLAnimatedItemView instead of declaring its own badgeValue; the
   # earlier pin (00b40e8d) declared one, and the CollectionViewClassifyMenu pod failed to compile in Demo Example-Scenarios.
-  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'b05de049626d404e9ede8946d63eb38ca604556c'
+  # 2026-12-02: ClassifyMenu rewrote its history; b05de049 is on no branch any more (pod install: "unable to read tree"), so the pin is its rewritten
+  # twin d0e3f724 (same author, time, subject and parents' subjects).
+  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'd0e3f724be1bc8fe4e5ea83d2ddf9d0cae61f98f'
 end
 
 post_install do |installer|
