@@ -71,7 +71,7 @@ jobs:
 
   # The SwiftPM source mirror (https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift): the same tag, on the commit of this
   # tag. A job of its own, so it does not wait for the CocoaPods trunk push (which fails until the tab bar pods are on trunk) and
-  # a failed trunk push does not stop it. Needs the repository secret SPM_MIRROR_TOKEN (a fine-grained token with contents:
+  # a failed trunk push does not stop it. Needs the repository secret SWIFT_MIRROR_TOKEN (the old name SPM_MIRROR_TOKEN still works as a fallback; a fine-grained token with contents:
   # write on the mirror repository only). Safe to re-run: a tag that already names the mirror commit passes.
   mirror:
     name: SwiftPM mirror ${{ github.ref_name }}
@@ -89,12 +89,12 @@ jobs:
 
       - name: Sync and tag the mirror
         env:
-          CYL_SPM_MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+          CYL_SPM_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN || secrets.SPM_MIRROR_TOKEN }}
           CYL_SPM_SOURCE_SHA: ${{ github.sha }}
           CYL_SPM_MIRROR_TAG: ${{ github.ref_name }}
         run: |
           if [[ -z "$CYL_SPM_MIRROR_TOKEN" ]]; then
-            echo "::error::The repository secret SPM_MIRROR_TOKEN is not set (contents: write on ChenYilong/CYLTableViewPlaceHolder-Swift)."
+            echo "::error::The repository secret SWIFT_MIRROR_TOKEN (or the old name SPM_MIRROR_TOKEN) is not set (contents: write on ChenYilong/CYLTableViewPlaceHolder-Swift)."
             exit 1
           fi
           git config --global user.name "github-actions"

@@ -105,6 +105,7 @@
 | [2026-12-02 副本跟随 ee8ed370 (TODO, 75/100)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) | [2026-12-02 Copies follow ee8ed370 (TODO)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) |
 | [2026-12-02 Android 依赖 CYLDeallocBlockExecutor 1.4.0 (TODO, 85/100)](#2026-12-02-android-依赖-cyldeallocblockexecutor-140-todo-85100--2026-12-02-android-depends-on-cyldeallocblockexecutor-140-todo) | [2026-12-02 Android depends on CYLDeallocBlockExecutor 1.4.0 (TODO)](#2026-12-02-android-依赖-cyldeallocblockexecutor-140-todo-85100--2026-12-02-android-depends-on-cyldeallocblockexecutor-140-todo) |
 | [2026-12-04 iOS 15 runtime: 大标题测试等待结束状态 (TODO, 55/100)](#2026-12-04-ios-15-runtime-大标题测试等待结束状态-todo-55100--2026-12-04-ios-15-runtime-large-title-test-waits-for-the-end-state-todo) | [2026-12-04 iOS 15 runtime: large title test waits for the end state (TODO)](#2026-12-04-ios-15-runtime-大标题测试等待结束状态-todo-55100--2026-12-04-ios-15-runtime-large-title-test-waits-for-the-end-state-todo) |
+| [2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (TODO, 70/100)](#2026-12-04-镜像密钥改名-swift_mirror_token-todo-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-todo) | [2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (TODO)](#2026-12-04-镜像密钥改名-swift_mirror_token-todo-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4016,3 +4017,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Cause (from the log, not reproduced):** one assertion failed, "back at the resting top": offset -173.0, expected -168.0 (+/- 0.5). The test ran 23.6 s on the CI runner and waited a fixed 0.8 s after `endRefreshing()`. The previous green run of the same job (`2ade3825`) ran the same test code; `bbbedb8a` changes only `Package.swift`, docs and CI, so it is timing, not a library change.
 - **Fix:** `Tests/CYLRefreshIssueBatch6Tests.swift`: poll up to 10 s until the header is idle and the offset is back at the resting top, then assert as before. No library code changed.
 - **缺分 / Missing points (TODO):** -45 not run: this is an iOS test and cannot run on Windows; it counts only after the iOS 15 runtime job passes on the pushed head (and a second run, because the first failure was intermittent).
+
+## 2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (TODO, 70/100) / 2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (TODO)
+
+- **日期 / Date:** 2026-12-04, Windows session, branch `fix/mirror-secret-name` from `feat/spm-mirror` (PR #46).
+- **用户原话 / Prompt:** "修改secret name. secret is SWIFT_MIRROR_TOKEN, but the workflow read SPM_MIRROR_TOKEN. It now reads new, with the old name as fallback" (the owner added the repository secret `SWIFT_MIRROR_TOKEN`; `gh secret list` shows it, set 2026-12-03).
+- **Done:** `.github/workflows/release.yml` job `mirror`: `CYL_SPM_MIRROR_TOKEN` is now `secrets.SWIFT_MIRROR_TOKEN || secrets.SPM_MIRROR_TOKEN`; the comment and the error message name both; `docs/CI-CD.md` (Chinese and English cells) names `SWIFT_MIRROR_TOKEN` first. Older Task-Log entries keep the old name (history).
+- **缺分 / Missing points (TODO):** -30 the mirror job has not run with the new name: it runs only on a version tag push, which this session did not make; whether the token has contents: write on `CYLTableViewPlaceHolder-Swift` is not checked (a secret cannot be read).
