@@ -51,6 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
+      # The documents-only decision (scripts/ci-changes.sh, scripts/ci-docs-only.sh) on a throwaway repository with real commits.
+      - run: bash scripts/test-ci-docs-only.sh
 
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
