@@ -1,15 +1,18 @@
 # Changelog / 更新日志
 
-## 2.0.0 (2026-12-03) / 2.0.0（2026-12-03）
+## 2.0.1 (2026-12-03) / 2.0.1（2026-12-03）
+
+The first release of this line. The mirror tag `2.0.0` of CYLTableViewPlaceHolder-Swift (tab bar `from: "1.100.1"`) was made before the main release and is superseded: use `from: "2.0.1"`.
+这条线的首个发布。镜像 CYLTableViewPlaceHolder-Swift 的标签 `2.0.0`（tab bar `from: "1.100.1"`）在主仓库发布之前创建，已被取代：请使用 `from: "2.0.1"`。
 
 ### Added / 新增
 
 - Swift Package Manager: `CYLTableViewPlaceHolder` is a SwiftPM library. It depends on CYLTabBarController through the
-  mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git` (`from: "1.100.0"`, `traits: []`, no animation engine
+  mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git` (`from: "1.100.2"`, `traits: []`, no animation engine
   is downloaded). For SwiftPM, use the thin source mirror `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git`
   (about 1 MB instead of about 1.1 GB; it is tagged with the same version).
   支持 Swift Package Manager：`CYLTableViewPlaceHolder` 是 SwiftPM 库，通过镜像仓库 CYLTabBarController-Swift 依赖
-  CYLTabBarController（`from: "1.100.0"`、`traits: []`，不下载动画引擎）。SwiftPM 请使用瘦身源码镜像
+  CYLTabBarController（`from: "1.100.2"`、`traits: []`，不下载动画引擎）。SwiftPM 请使用瘦身源码镜像
   CYLTableViewPlaceHolder-Swift（约 1 MB，而不是约 1.1 GB；使用相同的版本标签）。
 
 ### Fixed / 修复
