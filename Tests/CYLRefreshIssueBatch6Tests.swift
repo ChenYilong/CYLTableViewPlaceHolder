@@ -111,7 +111,14 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         spin(0.6)
         XCTAssertEqual(refreshes, 1)
         header.endRefreshing()
-        spin(0.8)
+        // [EN] A slow runner (the iOS 15 CI simulator) can take seconds to finish the bounce back, so wait for the end state
+        //      instead of a fixed time.
+        // [CN] 慢的 runner（CI 的 iOS 15 模拟器）回弹可能要几秒，所以等结束状态，不用固定时间。
+        let settleBy = Date().addingTimeInterval(10)
+        while Date() < settleBy,
+              !(header.state == .idle && abs(table.contentOffset.y + table.adjustedContentInset.top) <= 0.5) {
+            spin(0.1)
+        }
         XCTAssertEqual(header.state, .idle)
         XCTAssertEqual(table.contentInset.top, 0, accuracy: 0.5, "no inset of the header is left")
         XCTAssertEqual(table.contentOffset.y, -table.adjustedContentInset.top, accuracy: 0.5, "back at the resting top")
