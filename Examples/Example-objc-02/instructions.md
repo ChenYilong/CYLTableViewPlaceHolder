@@ -92,7 +92,7 @@ and the test passes (CI run 42982378759, `docs/issue-progress.md`, "#1430").
 ### Run
 
 ```sh
-cd Examples/Example-objc-02 && pod install && open Example-objc-02.xcworkspace
+cd Examples/Example-objc-02 && open Example-objc-02.xcodeproj  # SwiftPM resolves the local package ../.. on its own, no pod install
 ```
 
 Run the `ExampleObjC02` scheme. The collection screen opens by default; add the
