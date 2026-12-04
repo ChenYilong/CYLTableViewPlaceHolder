@@ -1,0 +1,29 @@
+diff --git a/android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/MainActivity.kt b/android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/MainActivity.kt
+index d09bd3d2..d6d42155 100644
+--- a/android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/MainActivity.kt
++++ b/android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/MainActivity.kt
+@@ -5,6 +5,7 @@ import android.content.res.Configuration
+ import android.os.Bundle
+ import android.view.View
+ import android.view.ViewGroup
++import android.view.ViewTreeObserver
+ import android.widget.ImageView
+ import androidx.appcompat.app.AppCompatActivity
+ import androidx.core.content.ContextCompat
+@@ -51,7 +52,15 @@ class MainActivity : AppCompatActivity() {
+         image.isClickable = true
+         val decor = window.decorView as ViewGroup
+         decor.addView(image, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+-        image.postDelayed({ decor.removeView(image) }, 1000L)
++        // The second starts when the image is about to be drawn: building the tab bar and the system's own start window
++        // take longer than that on a cold start, so a delay counted from onCreate ends before the image is seen.
++        image.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
++            override fun onPreDraw(): Boolean {
++                image.viewTreeObserver.removeOnPreDrawListener(this)
++                image.postDelayed({ decor.removeView(image) }, 1000L)
++                return true
++            }
++        })
+     }
+ }
+ 

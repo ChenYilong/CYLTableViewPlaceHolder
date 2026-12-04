@@ -1,0 +1,48 @@
+diff --git a/.github/workflows/android.yml b/.github/workflows/android.yml
+index 34ba6eee..e5f0555e 100644
+--- a/.github/workflows/android.yml
++++ b/.github/workflows/android.yml
+@@ -57,7 +57,7 @@ jobs:
+           git clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLTabBarController.git "$RUNNER_TEMP/CYLTabBarController"
+           git -C "$RUNNER_TEMP/CYLTabBarController" checkout --quiet "$SHA"
+       # CollectionViewClassifyMenu's Android module (the tag list of the example's menu screens), at the commit pinned in
+-      # android/classifymenu.commit (commit c0b183de of its feat/glass-backdrop branch, never a branch or a version). Only :merged-example uses it.
++      # android/classifymenu.commit (commit 590c4d8f of its fix/shared-contrast-ios branch, never a branch or a version). Only :merged-example uses it.
+       # Cloned before every Gradle call and passed with -PcylClassifyMenuDir; the clone is retried because the shared
+       # runner address is sometimes refused (the same care as the Gradle downloads below).
+       - name: CollectionViewClassifyMenu at its pinned commit
+diff --git a/android/classifymenu.commit b/android/classifymenu.commit
+index 738c5829..ececb627 100644
+--- a/android/classifymenu.commit
++++ b/android/classifymenu.commit
+@@ -1 +1 @@
+-c0b183de12c62c8b0b575b5a9ff0613f9a970468
++590c4d8fd4b5a38549e8468af378a38102ee4937
+diff --git a/android/settings.gradle.kts b/android/settings.gradle.kts
+index c0fee24c..1c028228 100644
+--- a/android/settings.gradle.kts
++++ b/android/settings.gradle.kts
+@@ -48,7 +48,7 @@ include(":merged-example")
+ project(":merged-example").projectDir = file("merged/example")
+ 
+ // CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit pinned in
+-// classifymenu.commit (commit c0b183de of its feat/glass-backdrop branch, never a branch or a version). Only :merged-example uses it; the core modules
++// classifymenu.commit (commit 590c4d8f of its fix/shared-contrast-ios branch, never a branch or a version). Only :merged-example uses it; the core modules
+ // :placeholder and :merged do not. Where it comes from, first match wins:
+ // 1. -PcylClassifyMenuDir=<a CollectionViewClassifyMenu checkout> (CI passes a clone of the pinned commit);
+ // 2. otherwise scripts/classifymenu-checkout.sh checks the pinned commit out into android/.classifymenu.
+diff --git a/scripts/classifymenu-checkout.sh b/scripts/classifymenu-checkout.sh
+index b359e8e7..3570990c 100644
+--- a/scripts/classifymenu-checkout.sh
++++ b/scripts/classifymenu-checkout.sh
+@@ -1,8 +1,8 @@
+ #!/usr/bin/env bash
+ # Usage: scripts/classifymenu-checkout.sh
+ #
+-# Checks out the CollectionViewClassifyMenu commit pinned in android/classifymenu.commit (commit c0b183de of its feat/glass-backdrop
+-# branch, which contains its PR #37; never a branch or a version) into android/.classifymenu/CollectionViewClassifyMenu (a sparse, blobless clone: only the Android
++# Checks out the CollectionViewClassifyMenu commit pinned in android/classifymenu.commit (commit 590c4d8f of its fix/shared-contrast-ios
++# branch: the callout dismissal fix, feat/glass-backdrop and its PR #37; never a branch or a version) into android/.classifymenu/CollectionViewClassifyMenu (a sparse, blobless clone: only the Android
+ # module android/merged/library) and prints that folder. android/settings.gradle.kts runs it when -PcylClassifyMenuDir is
+ # not given; only the example app (:merged-example) uses the module. CYL_CLASSIFYMENU_URL overrides the repository. The last
+ # line is the absolute path (with Git Bash on Windows the mixed form `C:/...`, which Java and Gradle accept).
