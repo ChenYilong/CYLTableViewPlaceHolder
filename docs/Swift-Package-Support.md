@@ -16,6 +16,7 @@
 | [功能保留对照：`Package.swift` 与所有 podspec（2026-12-04）](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) | [Feature retention: `Package.swift` against every podspec (2026-12-04)](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) |
 | [迁移任务的提示词（2026-12-04，英文）](#迁移任务的提示词2026-12-04英文--hand-off-prompts-for-the-cocoapods-to-swiftpm-move-2026-12-04-english) | [Hand-off prompts for the CocoaPods to SwiftPM move (2026-12-04, English)](#迁移任务的提示词2026-12-04英文--hand-off-prompts-for-the-cocoapods-to-swiftpm-move-2026-12-04-english) |
 | [需要维护者的决定（推荐在前，与待定的 `master` 问题合并）](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) | [Decisions for the owner (recommendation first, merged with the pending `master` question)](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) |
+| [体积实测（2026-12-04，Linux，分支 `feat/spm-mirror`）](#体积实测2026-12-04linux分支-featspm-mirror--size-measured-2026-12-04-linux-branch-featspm-mirror) | [Size measured (2026-12-04, Linux, branch `feat/spm-mirror`)](#体积实测2026-12-04linux分支-featspm-mirror--size-measured-2026-12-04-linux-branch-featspm-mirror) |
 
 <!-- docs-navigation:end -->
 
@@ -312,3 +313,9 @@ Report each result with its command and output; do not merge.
 | `master` | A（推荐）：临时开强推；B：回滚；C：不动。A 解决普通 clone、CocoaPods 和 PR 可合并，不解决 SPM 体积。 / A (recommended): allow force pushes briefly; B: roll back; C: leave it. A fixes plain clones, CocoaPods and mergeable pull requests, not SPM size. |
 
 **时间发现（2026-12-02）：** SwiftPM 的镜像缓存里 `4276a6da` 只在 `refs/pull/*`（15 个引用）下，没有分支或标签包含它，所以按 SwiftPM（mirror clone）解析 `09e923ae` 今天还能成功，但只在 GitHub 保留这些关闭 PR 的引用时成立；普通 clone（CocoaPods）已取不到它。 / **Timing finding (2026-12-02):** in the SwiftPM mirror cache `4276a6da` sits only under `refs/pull/*` (15 references), no branch or tag contains it, so a SwiftPM (mirror clone) resolve of `09e923ae` still works today, but only while GitHub keeps those closed-PR references; a plain clone (CocoaPods) no longer has it.
+
+## 体积实测（2026-12-04，Linux，分支 `feat/spm-mirror`） / Size measured (2026-12-04, Linux, branch `feat/spm-mirror`)
+
+| 中文 | English |
+| --- | --- |
+| 命令：`git count-objects -vH`、`git ls-tree -r -l HEAD`、`git ls-remote origin 'refs/heads/*' 'refs/pull/*' \| wc -l`。结果：浅度未限的 fetch 包 30.15 MiB；`HEAD` 跟踪文件合计约 56 MB；远端 51 个引用。最大的跟踪文件是 HarmonyOS 的 x86_64 调试引擎 `.so`（约 5 MB 一个，三个共约 14 MB），其次是 iOS 示例的启动图（约 3.3 MB、2.6 MB）。SwiftPM 消费者仍会克隆全部这些；只有 D2 的瘦源码镜像能去掉。`ci-screenshots` 分支（约 50 MB）和 HarmonyOS 调试 `.so` 是否迁出，仍是所有者的决定。未测：消费者冷缓存下载量（需要 swift）。 | Commands: `git count-objects -vH`, `git ls-tree -r -l HEAD`, `git ls-remote origin 'refs/heads/*' 'refs/pull/*' \| wc -l`. Result: the fetched pack is 30.15 MiB; the tracked files of `HEAD` total about 56 MB; the remote has 51 refs. The largest tracked files are the HarmonyOS x86_64 debug engine `.so` files (about 5 MB each, about 14 MB for three), then the iOS example's launch images (about 3.3 MB and 2.6 MB). A SwiftPM consumer still clones all of it; only the D2 thin source mirror removes it. Whether `ci-screenshots` (about 50 MB) and the HarmonyOS debug `.so` files move out stays the owner's decision. Not measured: a consumer's cold-cache download (needs swift). |

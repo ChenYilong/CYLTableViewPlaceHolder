@@ -189,7 +189,7 @@ Older decisions of 2026-11-26 (flat tab bar icon colours, Rive END black wipe, p
 
 | Bug or defect | Why it is not fixed | Fix plan and idea | Docs |
 | --- | --- | --- | --- |
-| **README promises a SwiftPM trait that does not exist** (blocks merging #46) | Written ahead of the trait work | Say "animations are not available through SwiftPM yet" until traits are forwarded | [README](../../../README.md) |
+| ~~**README promises a SwiftPM trait that does not exist**~~ DONE 2026-12-04 (Linux session): README row 79 now says SwiftPM has no animation trait yet; CocoaPods installs subspecs | Written ahead of the trait work | Say "animations are not available through SwiftPM yet" until traits are forwarded | [README](../../../README.md) |
 | **No animation engine through SwiftPM** (Lottie only if the app links `CYLTabBarController`; PAG, SVGA, GIF, Rive, PAGEnterprise none) | Upstream: animators register only through the tab bar product | Forward traits after `1.100.3`; full playback after `1.101.0` | [Swift-Package-Support](../../Swift-Package-Support.md) |
 | Rive refresh header excluded from SwiftPM; privacy bundle name differs; `-Werror` flags lost | Needs a Mac | Own target; check manifest clash; keep a CI check | same |
 | Only 14 of 63 headers forwarded; `NSBundle+CYLRefresh.h` has no counterpart | Name matching only | `@import` test, forward or accept | `scripts/spm-api-surface.py` |
