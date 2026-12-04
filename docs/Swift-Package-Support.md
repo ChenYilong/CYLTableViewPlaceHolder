@@ -177,11 +177,22 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 | --- | --: | --- |
 | A | 28 / 30 | 行 1 到 6、9 保留；行 7 隐私清单 2/3；行 8 框架链接 1/2（未验证）。 / Rows 1 to 6 and 9 kept; row 7 privacy 2/3; row 8 framework linking 1/2 (unverified). |
 | B | 2 / 25 | 行 12 到 17：只有“app 自己再链接 tab bar 产品时 Lottie 才播放”这一条间接路径。 / Rows 12 to 17: only the indirect path "Lottie plays when the app also links the tab bar product". |
-| C | 7 / 20 | 头数覆盖 14/63，按只读上限给 5/12；没有对比脚本 0/4；差异在上文第 5 步计划里列过但未验证 2/4。 / Header coverage 14/63, capped at 5/12 for reading only; no comparison script 0/4; the differences are listed in the plan but unverified 2/4. |
+| C | 13 / 20 | 2026-12-04 更新：`scripts/spm-api-surface.py` 已写并运行（命令与输出见下）：63 个头中 12 个转发、48 个有同名 Swift 声明、3 个缺失（两个总头按设计接受，`NSBundle+CYLRefresh.h` 未决）。按名字匹配只是启发式，ObjC 能否真的看到那 48 个未验证，覆盖按只读上限给 6/12；脚本 4/4；差异文档 3/4。 / Updated 2026-12-04: `scripts/spm-api-surface.py` is written and run (command and output below): of 63 headers 12 forwarded, 48 with a Swift declaration of the same name, 3 missing (two umbrella headers accepted by design, `NSBundle+CYLRefresh.h` open). Matching by name is a heuristic and whether Objective-C really sees the 48 is unverified, so coverage is capped at 6/12; script 4/4; differences documented 3/4. |
 | D | 1 / 5 | 行 11：无设置，CocoaPods 构建仍有。 / Row 11: no setting; the CocoaPods build still has them. |
 | E | 3 / 10 | 行 18 Flutter 0/5；行 19 React Native 3/5（不适用，原因已写在表里，未写进 RN 文档）。 / Row 18 Flutter 0/5; row 19 React Native 3/5 (not applicable, reason in the table but not yet in the RN documents). |
 | F | 4 / 10 | 包测试任务 `SPM package tests` 已在 `ios.yml`（4）；运行时测试 0；generic iOS 与 Release 0。 / The `SPM package tests` job is in `ios.yml` (4); runtime tests 0; generic iOS and Release 0. |
-| **合计 / Total** | **45 / 100** | 60 分及格。上文“约 21 / 100”是另一把尺（对 CYLTabBarController 瘦身文档对等），本节只衡量“podspec 的功能在 SPM 里还剩多少”，两者不可直接比较。 / 60 to pass. The "about 21 / 100" above is another yardstick (parity with the CYLTabBarController slimming document); this section measures only how much of the podspec's function remains under SPM, so the two cannot be compared directly. |
+| **合计 / Total** | **51 / 100** | 60 分及格。上文“约 21 / 100”是另一把尺（对 CYLTabBarController 瘦身文档对等），本节只衡量“podspec 的功能在 SPM 里还剩多少”，两者不可直接比较。 / 60 to pass. The "about 21 / 100" above is another yardstick (parity with the CYLTabBarController slimming document); this section measures only how much of the podspec's function remains under SPM, so the two cannot be compared directly. |
+
+### API 面脚本的运行结果（2026-12-04，Windows，只读） / API-surface script run (2026-12-04, Windows, read-only)
+
+- 命令 / Command: `python3 scripts/spm-api-surface.py`
+
+```text
+headers 63: forwarded 12, swift 48, MISSING 3
+MISSING (not accepted): CYLRefresh/NSBundle+CYLRefresh.h
+```
+
+- 退出码 1 的原因：`NSBundle+CYLRefresh.h` 没有转发头也没有同名 Swift 声明；要么补转发，要么在 `scripts/spm-api-surface-accepted.txt` 写明原因。这一步 Mac 会话要用 `@import` 的 ObjC 测试验证“swift”那 48 个。 / Exit code 1 because `NSBundle+CYLRefresh.h` has neither a forwarding header nor a Swift declaration of the same name: forward it or record the reason in `scripts/spm-api-surface-accepted.txt`. A Mac session must verify the 48 "swift" ones with an Objective-C test using `@import`.
 
 ### 下一步计划与建议（交给 Sonnet；iOS 构建与运行在 Mac 会话，Windows 会话只改文档与脚本） / Next steps and advice (for Sonnet; iOS builds and runs belong to the Mac session, the Windows session edits documents and scripts only)
 
