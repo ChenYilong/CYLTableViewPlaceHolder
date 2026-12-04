@@ -71,3 +71,7 @@ Full rule: `docs/instructions/examples.md`, "iOS examples and CI use SwiftPM, no
    advisor; if needed add a thin SwiftPM mirror repository and record it in `docs/Swift-Package-Support.md`; send the
    missing list to the CYLTabBarController session as one prompt.
 5. A Windows session writes these files statically; a `Mac…` session builds and runs the examples in one batch.
+
+## Target names (2026-12-04)
+
+Full rule: `docs/instructions/examples.md`, "Target names". Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package. Run `python3 scripts/check-target-names.py`.

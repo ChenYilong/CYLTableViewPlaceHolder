@@ -132,3 +132,18 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
   dependencies to the CYLTabBarController session as one prompt so that session handles them for every consumer.
 - **Windows sessions do not build iOS.** They write the files statically and a `Mac…` session builds, runs and fixes them in
   one batch.
+
+## Target names (2026-12-04, from CYLDeallocBlockExecutor)
+
+- Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Symptom: `error: Multiple commands produce '.../Intermediates.noindex/<name>.build/Debug-iphonesimulator/<name>.build/...'`
+  (SwiftFileList, `_lto.o`, `_dependency_info.dat`). Trigger: an app target with the same name as a target of a package it depends
+  on, often with the project name equal to the package name too; common after a CocoaPods to SwiftPM move, when a pod becomes a
+  package target.
+- Check: `xcodebuild -list -project <project>` for the targets of each example project; each dependency package's `Package.swift`
+  (indirect ones too) for its target and product names; `python3 scripts/check-target-names.py` does it for the root
+  `Package.swift` and every `project.pbxproj` that references it. Also grep the CI logs for "Multiple commands produce".
+- Fix: rename the app target to `<Name>-App` and keep PRODUCT_NAME, PRODUCT_MODULE_NAME, the bundle id and the scheme name; change
+  the target `name` and its comments in `project.pbxproj`, `BlueprintName` in every `.xcscheme`, and any `-target` or old target
+  name in CI, scripts and test targets. Build with fresh derived data and check that `<Name>-App.build` appears under
+  `Intermediates.noindex`; the final proof is CI on the older Xcode.
