@@ -79,7 +79,7 @@ final class CYLSwiftPackageRuntimeTests: XCTestCase {
         }
     }
 
-    /// Every scenario shows an icon (an image or an animation view) and real text, never a localization key.
+    /// Every scenario but TextOnly shows an icon (an image or an animation view); every one shows real text, never a localization key.
     @MainActor
     func testEveryScenarioShowsAnIconAndRealText() {
         for number in CYLPlaceholderScenarioCatalog.allScenarios {
@@ -98,7 +98,8 @@ final class CYLSwiftPackageRuntimeTests: XCTestCase {
             }
             walk(stack)
             let name = CYLPlaceholderScenarioCatalog.name(for: scenario)
-            XCTAssertGreaterThan(visualViews, 0, "\(name) shows no icon")
+            // TextOnly is text by design: no icon (CI run 47286892275 showed it).
+            if name != "TextOnly" { XCTAssertGreaterThan(visualViews, 0, "\(name) shows no icon") }
             XCTAssertFalse(texts.isEmpty, "\(name) shows no text")
             XCTAssertFalse(texts.contains { $0.hasPrefix("CYLPlaceholder") || $0.hasPrefix("CYLRefresh") }, "\(name) shows a key: \(texts)")
             stack.removeFromSuperview()
