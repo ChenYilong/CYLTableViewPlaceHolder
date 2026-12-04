@@ -263,6 +263,14 @@ Nothing is published; mirror tags stop at 1.100.2. From their local tree: trait 
 
 Decision: **move later**, as 1.101.0, the first release after 1.100.3; work starts when 1.100.3 is tagged (about 2 working days with one macOS CI cycle); the 1.101.0 tag waits for the owner of that repository; no existing tag moves; PAGEnterprise is not in 1.101.0. Requirements R1, R3, R4, R5, R6, R7 will be met (planned, not done); R5 stays 1 because the GIF animator is always linked with `CYLAnimatedItem`. R2 partly: the "124 KB" is the dependency repositories only (CYLDeallocBlockExecutor-Swift); the mirror itself adds a 2.6 MB repository and a 5.9 MB checkout (recorded earlier, not re-measured); an Xcode project whose own reference uses the default trait clones lottie-spm (trait union); they will add an Xcode case that reaches the mirror only through a `traits: []` package and report it.
 
+### Trait forwarding, tested by the CYLTabBarController session (2026-12-04, a peer message; Swift 6.4.2 / Xcode 27.2 against a local tagged copy, 1.100.3 not published)
+
+- **Forwarding line** (`swift package dump-package` accepted it): in this package `traits: [.trait(name: "SVGA"), .trait(name: "Lottie"), .default(enabledTraits: [])]`, and on the dependency `traits: [.trait(name: "SVGA", condition: .when(traits: ["SVGA"])), .trait(name: "Lottie", condition: .when(traits: ["Lottie"]))]`. SVGA on: only the SVGA packages (CLI and Xcode); nothing on: no engine, so `Lottie` must be forwarded explicitly. `PAG` and `Rive` follow the same pattern.
+- **Union:** two requesters with different sets resolve with the union (7 URL cases, CLI). **Limit:** use the URL; with a path dependency two requesters with different sets failed to resolve (CLI and Xcode).
+- **R2 in Xcode:** met: an app that reaches the tab bar only through a `traits: []` package does not clone lottie-spm.
+- **Names:** PAG, Rive, SVGA as in the podspec; `Lottie` is Lottie 4 (LottieObjectiveC unsupported); a `LottieSwift` alias trait is planned for 1.101.0; GIF needs no trait; `CYLAnimatedItem`-only playback is 1.101.0. **PAGEnterprise** is now "planned for 1.101.0, pending checks" (module name, no download when off, refusing PAG plus PAGEnterprise together): not checked, do not promise it in the README.
+- **Not applied here yet:** the root Package.swift changes only after the tag 1.100.3 exists (we need its sha) and a Mac session builds it. The Flutter plugin is a path dependency in the app graph (the limit above), so its trait union must be tested too.
+
 ### Prompt for a Mac session: iOS examples, CI, release (everything iOS)
 
 ```text
