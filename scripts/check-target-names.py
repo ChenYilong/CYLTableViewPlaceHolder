@@ -28,7 +28,11 @@ def project_targets(pbxproj):
 def uses_root_package(pbxproj):
     """True when the project has a local package reference that resolves to this repository's root."""
     text = pbxproj.read_text(encoding="utf-8", errors="replace")
-    for rel in re.findall(r"XCLocalSwiftPackageReference[^;]*?relativePath = ([^;]+);", text, re.S):
+    start = text.find("Begin XCLocalSwiftPackageReference section")
+    end = text.find("End XCLocalSwiftPackageReference section")
+    if start < 0 or end < start:
+        return False
+    for rel in re.findall(r"relativePath = ([^;]+);", text[start:end]):
         if (pbxproj.parent.parent / rel.strip('"')).resolve() == ROOT:
             return True
     return False

@@ -25,7 +25,7 @@ expect() { # expect <label> <expected> <before> <head>
   got="$(bash "$SCRIPT" "$before" "$head")"
   if [[ "$got" = "docs_only=$want" ]]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected docs_only=$want)"; fail=1; fi
 }
-commit() { git add -A; git commit -q -m "$1"; }
+commit() { local message="$1"; git add -A; git commit -q -m "$message"; }
 
 printf 'b\n' >> README.md; printf 'b\n' >> docs/a.md; printf 'b\n' > docs/sub/new.png; printf 'b\n' >> LICENSE
 printf 'b\n' > assets/readme.png; printf 'b\n' > Notes.base; printf 'b\n' > .agents/skills/x/SKILL.md; printf 'b\n' > AGENTS.md; commit docs
