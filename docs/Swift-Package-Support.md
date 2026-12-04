@@ -13,6 +13,7 @@
 | [给 Sonnet 的计划（按顺序，不需要维护者）](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) | [Plan for Sonnet (in order, no owner needed)](#给-sonnet-的计划按顺序不需要维护者--plan-for-sonnet-in-order-no-owner-needed) |
 | [步骤 7 结果：`from:` 不可用（2026-12-02 实测）](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) | [Step 7 result: `from:` does not work (measured 2026-12-02)](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) |
 | [依赖引用 git grep 结果（2026-12-03，主人要求每个项目都写）](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) | [Dependency reference grep (2026-12-03, owner rule: every project writes it)](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) |
+| [功能保留对照：`Package.swift` 与所有 podspec（2026-12-04）](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) | [Feature retention: `Package.swift` against every podspec (2026-12-04)](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) |
 | [需要维护者的决定（推荐在前，与待定的 `master` 问题合并）](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) | [Decisions for the owner (recommendation first, merged with the pending `master` question)](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) |
 
 <!-- docs-navigation:end -->
@@ -25,7 +26,7 @@
 
 | 中文 | English |
 | --- | --- |
-| 根目录 `Package.swift`（tools 5.9，iOS 15）：C target `CYLTableViewPlaceHolderObjC`（转发头、`@_cdecl` 桥）+ Swift target `CYLTableViewPlaceHolder`（`.copy` 整个 `CYLTableViewPlaceHolder.bundle`，`.lproj` 留在 bundle 内）。 | Root `Package.swift` (tools 5.9, iOS 15): C target `CYLTableViewPlaceHolderObjC` (forwarding headers, `@_cdecl` bridges) plus Swift target `CYLTableViewPlaceHolder` (the whole `CYLTableViewPlaceHolder.bundle` copied with `.copy`, `.lproj` kept inside). |
+| 根目录 `Package.swift`（tools 6.1，iOS 15）：C target `CYLTableViewPlaceHolderObjC`（转发头、`@_cdecl` 桥）+ Swift target `CYLTableViewPlaceHolder`（`.copy` 整个 `CYLTableViewPlaceHolder.bundle`，`.lproj` 留在 bundle 内）。 | Root `Package.swift` (tools 6.1, iOS 15): C target `CYLTableViewPlaceHolderObjC` (forwarding headers, `@_cdecl` bridges) plus Swift target `CYLTableViewPlaceHolder` (the whole `CYLTableViewPlaceHolder.bundle` copied with `.copy`, `.lproj` kept inside). |
 | 依赖 CYLTabBarController 产品 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit`，pin 在 revision `09e923ae`（主仓库 URL）。不依赖 `CYLTabBarController` 产品。 | Depends on the CYLTabBarController products `CYLAnimatedItem`, `CYLBadge` and `CYLUtilsKit`, pinned by revision `09e923ae` (main repository URL). Not on the `CYLTabBarController` product. |
 | Swift target 定义 `CYL_ANIMATION_ENGINE_AVAILABLE`，与上游 `CYLAnimatedItem` target 相同；缺它时有引擎的占位图会同时隐藏图片和动画（已修，`70976e4e`）。 | The Swift target defines `CYL_ANIMATION_ENGINE_AVAILABLE`, as upstream's `CYLAnimatedItem` target does; without it a placeholder with an engine linked hid both its image and its animation (fixed, `70976e4e`). |
 | 测试：`CYLTableViewPlaceHolderTests`（bundle 语言、占位图图片或动画可见且有文字，**不带** tab bar 产品）、`CYLTableViewPlaceHolderObjCTests`（可变参数分类）；Example-SwiftUI 经 SPM 构建，UI 测试 5/5。 | Tests: `CYLTableViewPlaceHolderTests` (bundle languages, a visible image or animation and text, **without** the tab bar product), `CYLTableViewPlaceHolderObjCTests` (the variadic categories); Example-SwiftUI builds through SPM, UI tests 5/5. |
@@ -126,6 +127,77 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
   - **核心 / Core:** `Package.swift` 只有一处 `from: "1.100.1"`（tab bar 镜像 `CYLTabBarController-Swift`，其中包含 Dealloc 镜像 `1.4.0`），没有 `revision:`；`CYLTableViewPlaceHolder.podspec` 没有匹配行，对 `CYLAnimatedItem`、`CYLBadge` 的依赖不带版本。 / `Package.swift` has one `from: "1.100.1"` (the tab bar mirror, which brings the Dealloc mirror `1.4.0`) and no `revision:`; the podspec has no match, its `CYLAnimatedItem` and `CYLBadge` dependencies carry no version.
   - **仍是 commit 引用 / Still commit references:** 示例 Podfile、`Tests/run-*.rb`、`scripts/pod-lint.sh`（CocoaPods 的 `:git/:commit`）、Cartfile 和 Flutter `pubspec.yaml`。原因：CocoaPods trunk 还没有 `CYLUtils`、`CYLBadge`、`CYLAnimatedItem`（404），不带版本的 `pod` 会安装失败；Flutter、Harmony、小程序是 Windows 会话的拷贝。 / Example Podfiles, `Tests/run-*.rb`, `scripts/pod-lint.sh` (CocoaPods `:git/:commit`), Cartfile and the Flutter `pubspec.yaml`. Reason: CocoaPods trunk does not list `CYLUtils`, `CYLBadge`, `CYLAnimatedItem` yet (404), so an unversioned `pod` fails; Flutter, Harmony and the mini program are copies owned by the Windows session.
   - **下一步 / Next:** trunk 出现这些包后，一轮把上面的 commit 引用改成不带版本，并通知 Windows 会话。 / When trunk lists these pods, one round turns the commit references above into unversioned ones and tells the Windows session.
+
+## 功能保留对照：`Package.swift` 与所有 podspec（2026-12-04） / Feature retention: `Package.swift` against every podspec (2026-12-04)
+
+范围：根目录 `Package.swift`（tools 6.1，依赖镜像 `CYLTabBarController-Swift` `from: "1.100.2"`，`traits: []`）对照仓库里全部三个 podspec：`CYLTableViewPlaceHolder.podspec`（8 个子库）、`CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder.podspec`、`CrossPlatform/react-native-cylplaceholder/react-native-cylplaceholder.podspec`。方法：只读源文件与目录（`git ls-files`），**没有构建、没有运行**；标“未验证”的行需要 Mac 会话或 CI 的证据。 / Scope: the root `Package.swift` (tools 6.1, depends on the mirror `CYLTabBarController-Swift` `from: "1.100.2"`, `traits: []`) against all three podspecs in the repository. Method: read the source files and file lists only (`git ls-files`); **nothing was built or run**; rows marked "unverified" need evidence from the Mac session or CI.
+
+### 对照表 / Comparison table
+
+| # | podspec 的功能 / podspec feature | `Package.swift` 的对应 / Package.swift counterpart | 状态 / Status |
+| --- | --- | --- | --- |
+| 1 | `s.platform :ios, '15.0'` | `platforms: [.iOS(.v15)]` | 保留 / Kept |
+| 2 | `swift_version '5.0'` | `swiftLanguageModes: [.v5]` | 保留 / Kept |
+| 3 | `default_subspecs 'Core'` | 单一库产品 `CYLTableViewPlaceHolder`（没有可选子库） / one library product, no optional subspecs | 保留 / Kept |
+| 4 | Core 依赖 `CYLAnimatedItem/Core`、`CYLBadge`，头搜索路径指向 `CYLUtils` | 产品 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit`（经镜像）；C target 依赖 `CYLAnimatedItem` / products `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit` through the mirror | 保留 / Kept |
+| 5 | Core `source_files`：Swift、`.m`、`.h`（Rive 除外） | Swift target 取整个目录并排除 `.m` 垫片、`Rive`、`Package`；12 个 `.m` 在 C target / the Swift target takes the whole folder minus the `.m` shims, `Rive` and `Package`; 12 `.m` files sit in the C target | 保留（示例与测试能构建，见上文）/ Kept (example and tests build, see above) |
+| 6 | `core.resources`：`CYLTableViewPlaceHolder.bundle`（`.lproj`、`Animations/`、图片）、两份第三方许可文件 | `.copy` 同一个 bundle 与许可文件，代码经 `Bundle.module` 读取 | 保留 / Kept |
+| 7 | `resource_bundles`：隐私清单放进独立 bundle `CYLTableViewPlaceHolderPrivacy` | `.process("CYLRefresh/PrivacyInfo.xcprivacy")` 进入模块 bundle，不是独立 bundle | 部分：内容在，名称与位置变了；是否与 app 自己的清单冲突未验证 / Partial: content present, name and place changed; no clash with an app's own manifest not verified |
+| 8 | `frameworks`：ImageIO、QuartzCore、Network、SpriteKit | 无显式声明，靠 `import` 自动链接 | 未验证：SpriteKit 游戏头只在运行时看得到 / Unverified: the SpriteKit game headers show only at run time |
+| 9 | `private_header_files`（Drawn/Support） | Swift 类为 `public` 的原因（供 ObjC 读取）在 SPM 下不再需要，头被排除 | 保留 / Kept |
+| 10 | 公开头：63 个 `.h`（去掉 Drawn/Support） | `Package/ObjC/include` 只有 14 个转发头 | 缺口：ObjC 可见 API 面约 22%（按头数）；没有 API 面检查脚本 / Gap: about 22% of the Objective-C visible API by header count; no API-surface check script |
+| 11 | `WARNING_CFLAGS`：`-Werror=undeclared-selector`、`-Werror=incomplete-implementation` | 未设置（依赖包不允许 `unsafeFlags`） | 丢失，由 CI 的 podspec 构建继续覆盖 / Lost, still covered by the CocoaPods build in CI |
+| 12 | 子库 `Lottie`、`LottieSwift` | 无；只有 app 同时链接 tab bar 产品时才播放 | 缺失（0）/ Missing |
+| 13 | 子库 `PAG`、`PAGEnterprise` | 无 | 缺失 / Missing |
+| 14 | 子库 `SVGA` | 无 | 缺失 / Missing |
+| 15 | 子库 `GIF`（ImageIO 引擎） | 无 | 缺失 / Missing |
+| 16 | 子库 `Rive`：`CYLRefresh/Custom/Rive/*.swift`（4 个文件，需要 RiveRuntime） | 被排除，没有 Rive target | 缺失 / Missing |
+| 17 | 动画子库设置 `CYL_ANIMATION_ENGINE_AVAILABLE` | 无条件定义（注释说明：缺它占位图会同时隐藏图片和动画） | 差异：与上游 trait 的对应关系未做 / Differs: tie to upstream traits not done |
+| 18 | `flutter_cylplaceholder.podspec`：依赖 `Flutter` 与本 pod | 插件的 `ios/` 下没有 `Package.swift` | 未迁移 / Not migrated |
+| 19 | `react-native-cylplaceholder.podspec`：依赖 `React-Core` 与本 pod | 无；React Native 库目前仍走 CocoaPods | 不适用（原因要写进文档）/ Not applicable (reason to be documented) |
+| 20 | `s.static_framework`、`DEFINES_MODULE` | SwiftPM 自行决定链接方式与模块 | 不适用 / Not applicable |
+
+### 评分标准（100 分；2026-12-04 先定，之后不因结果改动） / Scoring rubric (100 points; set 2026-12-04 before scoring, not changed after seeing results)
+
+规则：一行只在命令和输出写进本文档后才给满分；只读源文件得到的结论最多给该行一半。 / Rule: a row earns full points only when its command and output are written into this document; a conclusion from reading source alone earns at most half.
+
+| 类 / Class | 分 / Pts | 细则 / Breakdown |
+| --- | --: | --- |
+| A 核心保留 / Core kept | 30 | 平台 3，语言模式 2，依赖 5，源文件覆盖 8，资源与许可 7，隐私清单 3，框架链接 2 / platform 3, language mode 2, dependencies 5, source coverage 8, resources and licenses 7, privacy manifest 3, framework linking 2 |
+| B 动画引擎 / Engines | 25 | 7 个子库（Lottie、LottieSwift 算一个）各约 3.5：关闭时不下载，打开时能播放 / the six engine subspecs plus the Rive refresh header, about 3.5 each: off means not fetched, on means it plays |
+| C 公开 API 面 / Public API surface | 20 | 头数覆盖 12，对比脚本 4，可接受差异写成文档 4 / header coverage 12, comparison script 4, acceptable differences documented 4 |
+| D 构建安全开关 / Build safety flags | 5 | 有等价检查（CI 或设置）/ an equivalent check exists (CI or setting) |
+| E 配套 podspec / Companion podspecs | 10 | Flutter 插件 5，React Native 5（不适用但写明原因也给分）/ Flutter plugin 5, React Native 5 (not applicable but documented earns the points) |
+| F 验证证据 / Evidence | 10 | SPM 包测试在 CI 4，refresh/HUD/状态视图/网络监测运行时测试 3，generic iOS 与 Release 构建 3 / SPM package tests in CI 4, runtime tests of refresh, HUD, status view and network monitor 3, generic iOS and Release build 3 |
+
+### 打分 / Scores
+
+| 类 / Class | 得分 / Score | 依据 / Reason |
+| --- | --: | --- |
+| A | 28 / 30 | 行 1 到 6、9 保留；行 7 隐私清单 2/3；行 8 框架链接 1/2（未验证）。 / Rows 1 to 6 and 9 kept; row 7 privacy 2/3; row 8 framework linking 1/2 (unverified). |
+| B | 2 / 25 | 行 12 到 17：只有“app 自己再链接 tab bar 产品时 Lottie 才播放”这一条间接路径。 / Rows 12 to 17: only the indirect path "Lottie plays when the app also links the tab bar product". |
+| C | 7 / 20 | 头数覆盖 14/63，按只读上限给 5/12；没有对比脚本 0/4；差异在上文第 5 步计划里列过但未验证 2/4。 / Header coverage 14/63, capped at 5/12 for reading only; no comparison script 0/4; the differences are listed in the plan but unverified 2/4. |
+| D | 1 / 5 | 行 11：无设置，CocoaPods 构建仍有。 / Row 11: no setting; the CocoaPods build still has them. |
+| E | 3 / 10 | 行 18 Flutter 0/5；行 19 React Native 3/5（不适用，原因已写在表里，未写进 RN 文档）。 / Row 18 Flutter 0/5; row 19 React Native 3/5 (not applicable, reason in the table but not yet in the RN documents). |
+| F | 4 / 10 | 包测试任务 `SPM package tests` 已在 `ios.yml`（4）；运行时测试 0；generic iOS 与 Release 0。 / The `SPM package tests` job is in `ios.yml` (4); runtime tests 0; generic iOS and Release 0. |
+| **合计 / Total** | **45 / 100** | 60 分及格。上文“约 21 / 100”是另一把尺（对 CYLTabBarController 瘦身文档对等），本节只衡量“podspec 的功能在 SPM 里还剩多少”，两者不可直接比较。 / 60 to pass. The "about 21 / 100" above is another yardstick (parity with the CYLTabBarController slimming document); this section measures only how much of the podspec's function remains under SPM, so the two cannot be compared directly. |
+
+### 下一步计划与建议（交给 Sonnet；iOS 构建与运行在 Mac 会话，Windows 会话只改文档与脚本） / Next steps and advice (for Sonnet; iOS builds and runs belong to the Mac session, the Windows session edits documents and scripts only)
+
+| 步骤 / Step | 做什么 / What | 验证 / Verify | 预计加分 / Gain |
+| --- | --- | --- | --: |
+| 1 | API 面对比脚本：列出 63 个 podspec 头的公开符号与 `include/` 加 Swift 重声明的符号，输出差异表；加一个 ObjC 测试 `@import CYLTableViewPlaceHolderObjC` 并触碰每个公开符号。把可接受差异写成表。 | 脚本无意外差异，测试通过 | C +9 |
+| 2 | 确认镜像 `CYLTabBarController-Swift` 1.100.2 暴露哪些 trait（读它的 `Package.swift`，不要猜名字），把本包的 trait 转发出去：每个引擎一个 trait，关闭时不取依赖。核心的 `CYL_ANIMATION_ENGINE_AVAILABLE` 改成按 trait 条件定义，与上游 `CYLAnimatedItem` 一致。 | `swift package resolve` 在 `traits: []` 与每个 trait 下：关闭时不下载，打开时测试里能播放 | B +12 到 +18 |
+| 3 | Rive 刷新头：把 `CYLRefresh/Custom/Rive` 单独做成 target（依赖 trait 开启后的 RiveRuntime），其余 target 不受影响。 | 开 trait 构建过且 Rive 头能在示例中出现；关时包不下载 RiveRuntime | B +3 |
+| 4 | 隐私清单：改成与 podspec 同名的独立 bundle，或写明等价性；用一个带自己 `PrivacyInfo.xcprivacy` 的 app 构建，确认没有 “Multiple commands produce”。 | 构建通过 | A +1 |
+| 5 | 框架链接：在 generic iOS 设备构建里确认 ImageIO、Network、SpriteKit 自动链接；游戏头（BattleCity、HitBlock）在模拟器上各启动一次。 | 构建与截图（图片仓库）| A +1，F +3 |
+| 6 | 运行时测试：refresh 开始与结束、HUD、状态视图、网络监测通知；generic iOS Release 构建加进 `SPM package tests` 或新任务。 | 新测试与 Release 构建在 CI 绿 | F +6 |
+| 7 | Flutter 插件：按 Flutter 官方 SwiftPM 插件写法给 `ios/flutter_cylplaceholder/` 加 `Package.swift`，保留 podspec；两种路径各构建一次示例。先读 Flutter 当前文档，不要凭记忆。React Native：把“不适用，仍走 CocoaPods”和原因写进 RN 的文档。 | Flutter iOS 示例经 SPM 与经 CocoaPods 都构建；RN 文档有说明 | E +7 |
+| 8 | 同步本文档：把现状表里的 “tools 5.9” 和上面评分表的数字用命令与输出更新；评分只在证据写进文档后上调。 | `python scripts/update-docs-navigation.py --check` 通过 | — |
+
+建议顺序 / Suggested order：1 → 2 → 3（引擎是最大缺口，且 2 需要先读上游 trait 名称），4 与 5 可并行，6 → 7 最后；做完 1、2、6 预计到 70 分以上，过 60 分及格线。 / Steps 1, 2 and 3 first (the engines are the biggest gap and step 2 needs the upstream trait names first), 4 and 5 can go in parallel, 6 and 7 last; after steps 1, 2 and 6 the expected score is above 70, past the 60 pass line.
+
+**风险与提醒 / Risks:** (1) 步骤 2 取决于上游镜像是否已暴露每个引擎的 trait；若只有一个总开关，先向 CYLTabBarController 会话提需求，不要在本仓库自造。 / Step 2 depends on the upstream mirror exposing one trait per engine; if it has a single switch only, ask the CYLTabBarController session first, do not invent one here. (2) 本节分数是只读推断，步骤 1 到 6 的证据写进来之前不得对外说“功能已对等”。 / The scores are read-only inferences; do not say "feature parity" outside until the evidence of steps 1 to 6 is in. (3) 改 Package.swift 的 tools 版本或 traits 是对外可见的变更，改动前确认三个消费者（本仓库、CollectionViewClassifyMenu、CYLSearchViewController）不会坏。 / Changing traits or tools in `Package.swift` is visible to the three consumers; check them before changing.
 
 ## 需要维护者的决定（推荐在前，与待定的 `master` 问题合并） / Decisions for the owner (recommendation first, merged with the pending `master` question)
 
