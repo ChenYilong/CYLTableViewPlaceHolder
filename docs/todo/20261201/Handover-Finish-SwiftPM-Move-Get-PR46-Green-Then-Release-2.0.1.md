@@ -58,14 +58,14 @@ No branch is "open" except #46. All remote branches that exist on 2026-12-04:
 | <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/ci-screenshots> | CI artifact branch | Written by CI, not for development. **389 files, about 50 MB in its tree.** SwiftPM clones every branch, so consumers download it: see section 6 |
 | <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/claude/serene-darwin-h01oa6> | 100% (0 ahead) | Delete after owner approval |
 | <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/dependabot/github_actions/actions-a5cde2f575> (#40 closed) | 100% (0 ahead) | Delete; check the action versions once |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/android-refresh-port> (#36 closed) | 100% (0 ahead) | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/harmony-example-taglist> (#39 merged) | 100% | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/harmony-missing-resource-bar> (#37 merged) | 100% | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/red-bar-debug-guard> (#38 merged) | 100% | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/repin-tabbar-a707c1ff> (#42 closed, superseded) | 100% (0 ahead) | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/spm-core> (#43 merged) | 100% | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/fix/ios-swift-todos-placeholder> (#35 merged) | 100% | Delete |
-| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/win/mp-icon-color> (#41 closed, superseded) | 100% (0 ahead) | Delete |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/android-refresh-port> (#36 closed) | 100% (38 patch-unique commits after the rewrite, superseded: Task-Log 2026-11-28 `merge -s ours`) | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/harmony-example-taglist> (#39 merged) | 100% | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/harmony-missing-resource-bar> (#37 merged) | 100% | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/red-bar-debug-guard> (#38 merged) | 100% | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/repin-tabbar-a707c1ff> (#42 closed, superseded) | 100% (0 ahead) | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/feat/spm-core> (#43 merged) | 100% | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/fix/ios-swift-todos-placeholder> (#35 merged) | 100% | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
+| <https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/win/mp-icon-color> (#41 closed, superseded) | 100% (0 ahead) | Delete (approved 2026-12-04, pending: the session's proxy refused it) |
 
 ## 5. TODO list
 
