@@ -290,3 +290,18 @@ shellcheck scripts/*.sh
 - 2026-11-25 iOS examples: sectioned index lists use CollectionViewClassifyMenu's tag list (DONE, see the entry at the end of this file; was TODO, then BLOCKED)
 - 2026-11-25 Android example: menu lists become CollectionViewClassifyMenu tag lists (TODO)
 - TODO (done in this entry): one open pull request, #31 (2026-11-28)
+
+## 10. Uncommitted local work saved to the repository (TODO)
+
+Added 2026-12-04. [PR #47](https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/47) (branch `chore/handoff-local-leftovers`, into `feat/spm-mirror`) archives it under `docs/leftovers/20261201/`. Nothing there is applied to the code or built. **Do not merge it as is**: decide each item, then close the pull request. This changes section 1: #46 is no longer the only open pull request.
+
+| TODO | Item | What is known | Recommendation |
+| --- | --- | --- | --- |
+| [ ] | `stash0-android-launch-image-timer-experiment.patch` | experiment of 2026-11-30, noted as not working | drop |
+| [ ] | `stash1-old-classifymenu-pin.patch` | old ClassifyMenu pin `590c4d8f` | drop after checking the current pin |
+| [ ] | `tab-tint-android-classifymenu.commit` | `c0b183de`; master has `fd5b804a` | drop |
+| [ ] | `react-native-example-package-lock.json` | untracked lock file of an old worktree, public npm registry only | decide whether the React Native example tracks a lock file |
+
+- **Already on `master`, nothing to do:** the 14 Android launch-image files uncommitted in `C:\w\ph-hm` are byte-identical to `master`.
+- **Left out on purpose:** build logs and `C:\w\tab-tint\scr\` emulator screenshots (screenshots go to the image repository).
+- **[ ] TODO, not saved:** the local branches of the old PC (section 8) hold commits made before the history rewrite. They were **not pushed**, because pushing them would bring the removed screenshots back into this repository. If one is needed, export it as patches on that PC, never push the branch.
