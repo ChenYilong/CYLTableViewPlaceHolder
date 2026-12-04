@@ -108,7 +108,13 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         table.contentOffset.y = -restingTop - 90
         table.layoutIfNeeded()
         header.state = .refreshing
-        spin(0.6)
+        // [EN] Wait for the refresh callback instead of a fixed 0.6 s: on the loaded iOS 15 runner of run 47286892281 it had not
+        //      run yet (0 refreshes) when the fixed wait ended. The assertion stays: exactly one refresh.
+        // [CN] 等刷新回调，而不是固定 0.6 秒：在 run 47286892281 的高负载 iOS 15 runner 上，固定等待结束时回调还没执行（0 次）。
+        //      断言不变：恰好刷新一次。
+        let refreshBy = Date().addingTimeInterval(10)
+        while Date() < refreshBy, refreshes == 0 { spin(0.1) }
+        spin(0.3)
         XCTAssertEqual(refreshes, 1)
         header.endRefreshing()
         // [EN] A slow runner (the iOS 15 CI simulator) can take seconds to finish the bounce back, so wait for the end state
