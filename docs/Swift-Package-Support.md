@@ -248,6 +248,17 @@ list. Do not change CYLTableViewPlaceHolder's files; the owner decides when its 
 
 Nothing is published; mirror tags stop at 1.100.2. From their local tree: trait `SVGA` (SVGAPlayer-Lite from 1.0.8, upstream has its own Package.swift, no new repository) and trait `PAG` (libpag/pag-ios from 4.5.106, about 365 MB clone), both off by default; `PAGEnterprise` still being checked; Rive trait is `Rive`; GIF has no trait; naming traits replaces the default, so list `Lottie` too. `CYL_ANIMATION_ENGINE_AVAILABLE` is 1 in every trait combination (the manifest defines it unconditionally). **Important:** with the product `CYLAnimatedItem` alone no engine animator is compiled in 1.100.2 (Lottie, Rive, PAG, SVGA and GIF register only through the product `CYLTabBarController`); they are moving the animators into `CYLAnimatedItem`, later than 1.100.3. So step 2 of the plan (forwarding traits) cannot give a playing engine through `CYLAnimatedItem` before that tag; wait for their final tag and product list.
 
+### Answers of the CYLTabBarController session to the ten items (2026-12-04, a peer message; nothing published yet)
+
+- **Tags:** the mirror stops at 1.100.2 (remote head `736b014a`); planned 1.100.3 carries the traits `Lottie` (default on), `Rive`, `PAG`, `SVGA` (off); products unchanged (`CYLTabBarController`, `CYLAnimatedItem`, `CYLUtilsKit`, `CYLBadge`); no existing tag moves. Animators into `CYLAnimatedItem`: not started, proposed 1.100.4, no date, needs the owner. Interim: the product `CYLTabBarController` (it brings the UI code).
+- **PAGEnterprise:** not supported under SwiftPM in 1.100.3 (say so in the README). `libpag/pag-enterprise-ios` ships a Package.swift with a binaryTarget, so a later trait is possible; not tried.
+- **Consumer line:** `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.3", traits: ["Lottie", "SVGA"])`; none: `traits: []`. SwiftPM enables the union of the traits all dependents ask for (their reading of SwiftPM; not verified in a three-level graph). Naming traits replaces the default only for that requester.
+- **Cold clone sizes (dependencies only, the mirror itself not included):** `traits: []` 124 KB; SVGA 10.5 MB; PAG 373 MB repositories plus 196 MB artifacts; default Lottie 93 MB plus 208 MB; Rive 27 MB plus 505 MB. An Xcode project with the traits off did not clone pag-ios, SVGAPlayer-Lite or ZipArchive (it did clone lottie-spm). No thin PAG repository yet.
+- **GIF:** plays through the product `CYLTabBarController`, not `CYLAnimatedItem` (the view class is in `CYLAnimatedItemViews`, the animator is registered only by `CYLTabBarController`); verified with `traits: []` through `CYLTabBarController`: GIF registered, view created, 6 simulator tests pass (not a visual "frames advance" test).
+- **Rive refresh header:** this package needs its own `rive-ios` dependency (from 6.29.0, product `RiveRuntime`) conditional on its own `Rive` trait, and forwards `Rive` to the mirror: one package, one version.
+- **Dealloc:** `CYLDeallocBlockExecutor-Swift`, `from: "1.4.0"`. The CVCM and CYLSearchViewController sessions get the tag from them.
+- **Effect on the plan:** step 2 (forward traits) waits for the tag 1.100.3; a playing engine through `CYLAnimatedItem` waits for 1.100.4. Until then the placeholder must either link the product `CYLTabBarController` (UI code included) for engines or show static images.
+
 ### Prompt for a Mac session: iOS examples, CI, release (everything iOS)
 
 ```text
