@@ -21,8 +21,9 @@ git add -A; git commit -q -m base
 BASE="$(git rev-parse HEAD)"
 fail=0
 expect() { # expect <label> <expected> <before> <head>
-  got="$(bash "$SCRIPT" "$3" "$4")"
-  if [ "$got" = "docs_only=$2" ]; then echo "ok   $1 -> $got"; else echo "FAIL $1 -> $got (expected docs_only=$2)"; fail=1; fi
+  local label="$1" want="$2" before="$3" head="$4"
+  got="$(bash "$SCRIPT" "$before" "$head")"
+  if [[ "$got" = "docs_only=$want" ]]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected docs_only=$want)"; fail=1; fi
 }
 commit() { git add -A; git commit -q -m "$1"; }
 
@@ -58,9 +59,9 @@ expect "a script renamed into docs/" false "$RN_BASE" "$(git rev-parse HEAD)"
 mkdir -p scripts; cp "$(dirname "$SCRIPT")/ci-changes.sh" "$(dirname "$SCRIPT")/ci-docs-only.sh" scripts/
 commit tools; TB="$(git rev-parse HEAD)"
 decide() { # decide <label> <expected code> <env assignments...> (HEAD_SHA, BEFORE, BASE_SHA, GREEN_SHAS, GITHUB_EVENT_NAME)
-  label="$1"; want="$2"; shift 2
+  local label="$1" want="$2"; shift 2
   got="$(env "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
-  if [ "$got" = "code=$want" ]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected code=$want)"; fail=1; fi
+  if [[ "$got" = "code=$want" ]]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected code=$want)"; fail=1; fi
 }
 git checkout -q -b flow "$TB"
 printf 'p\n' >> docs/a.md; commit d1; D1="$(git rev-parse HEAD)"

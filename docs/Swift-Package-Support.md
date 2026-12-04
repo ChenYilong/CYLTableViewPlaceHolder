@@ -259,6 +259,10 @@ Nothing is published; mirror tags stop at 1.100.2. From their local tree: trait 
 - **Dealloc:** `CYLDeallocBlockExecutor-Swift`, `from: "1.4.0"`. The CVCM and CYLSearchViewController sessions get the tag from them.
 - **Effect on the plan:** step 2 (forward traits) waits for the tag 1.100.3; a playing engine through `CYLAnimatedItem` waits for 1.100.4. Until then the placeholder must either link the product `CYLTabBarController` (UI code included) for engines or show static images.
 
+### Decision of the CYLTabBarController session on moving the animators (2026-12-04, a peer message)
+
+Decision: **move later**, as 1.101.0, the first release after 1.100.3; work starts when 1.100.3 is tagged (about 2 working days with one macOS CI cycle); the 1.101.0 tag waits for the owner of that repository; no existing tag moves; PAGEnterprise is not in 1.101.0. Requirements R1, R3, R4, R5, R6, R7 will be met (planned, not done); R5 stays 1 because the GIF animator is always linked with `CYLAnimatedItem`. R2 partly: the "124 KB" is the dependency repositories only (CYLDeallocBlockExecutor-Swift); the mirror itself adds a 2.6 MB repository and a 5.9 MB checkout (recorded earlier, not re-measured); an Xcode project whose own reference uses the default trait clones lottie-spm (trait union); they will add an Xcode case that reaches the mirror only through a `traits: []` package and report it.
+
 ### Prompt for a Mac session: iOS examples, CI, release (everything iOS)
 
 ```text
