@@ -244,6 +244,10 @@ so a consumer downloads no engine it does not use. Reply to the Windows/CYLTable
 list. Do not change CYLTableViewPlaceHolder's files; the owner decides when its Package.swift moves to the new tag.
 ```
 
+### Interim answer of the CYLTabBarController session (2026-12-04, a peer message, not yet published)
+
+Nothing is published; mirror tags stop at 1.100.2. From their local tree: trait `SVGA` (SVGAPlayer-Lite from 1.0.8, upstream has its own Package.swift, no new repository) and trait `PAG` (libpag/pag-ios from 4.5.106, about 365 MB clone), both off by default; `PAGEnterprise` still being checked; Rive trait is `Rive`; GIF has no trait; naming traits replaces the default, so list `Lottie` too. `CYL_ANIMATION_ENGINE_AVAILABLE` is 1 in every trait combination (the manifest defines it unconditionally). **Important:** with the product `CYLAnimatedItem` alone no engine animator is compiled in 1.100.2 (Lottie, Rive, PAG, SVGA and GIF register only through the product `CYLTabBarController`); they are moving the animators into `CYLAnimatedItem`, later than 1.100.3. So step 2 of the plan (forwarding traits) cannot give a playing engine through `CYLAnimatedItem` before that tag; wait for their final tag and product list.
+
 ### Prompt for a Mac session: iOS examples, CI, release (everything iOS)
 
 ```text
