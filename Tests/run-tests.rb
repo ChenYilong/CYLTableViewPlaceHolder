@@ -47,7 +47,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
    'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderStackView.swift',
    'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderBridge.swift',
    # The Flutter-free core of the Flutter iOS refresh view (its plugin file imports nothing without Flutter).
-   'CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLRefreshDrivenHost.swift',
+   'CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Sources/flutter_cylplaceholder/CYLRefreshDrivenHost.swift',
    # The React Native refresh container: an Objective-C view with no React import (its event block type is spelled out), so
    # it is compiled here and Tests/CYLRefreshContainerViewTests.swift reaches it through the bridging header.
    'CrossPlatform/react-native-cylplaceholder/ios/CYLRefreshContainerView.m',

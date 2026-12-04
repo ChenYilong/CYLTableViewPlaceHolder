@@ -15,7 +15,7 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
    | Localization files | `python3 scripts/check_localizations.py` |
    | shellcheck | `shellcheck` on the changed `.sh` files |
-   | pod lib lint | `scripts/pod-lint.sh lib` |
+   | pod lib lint (being replaced by SwiftPM checks, owner 2026-12-04) | `scripts/pod-lint.sh lib` until the SwiftPM equivalent exists |
    | Framework build and analyze | `scripts/framework-build.sh` |
    | iOS 15 deployment build | `scripts/ios15-build.sh` |
    | Unit tests | `scripts/unit-tests.sh` |
@@ -44,3 +44,16 @@ Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watc
 ## Git transport: HTTP/1.1 first
 
 When a local equivalent of a CI job downloads a large repository (`pod install`, `carthage`, `swift package resolve`), run it with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1`; `curl 92 HTTP/2 stream ... CANCEL` is a transport failure, not a pin failure. Before any git operation read `docs/instructions/git.md` in full. Full text: `docs/instructions/ci.md`, "Git transport: HTTP/1.1 first".
+
+## On every commit: cancel the runs it made useless (2026-12-04)
+
+Full rule: `docs/instructions/ci.md`, "Cancel runs a commit made useless".
+
+1. After each commit or push, list the unfinished runs of every open pull request (`gh run list --status queued`,
+   `--status in_progress`, `--status pending`), starting with the pull request of the commit.
+2. A run is useless when a later head of the same branch already has a run covering the same code, when the commit changed
+   documents only and the earlier run covered the code, or when the pull request is closed.
+3. Tell the owner, with a ready line: `! gh run cancel <id>; gh run cancel <id>`. You may run the cancel yourself for the
+   superseded runs of the pull request you just pushed; never cancel the only run of the newest head, a run of the base
+   branch, a release run, or a run to hide a failure.
+4. Report the ids cancelled and the commits they belonged to.

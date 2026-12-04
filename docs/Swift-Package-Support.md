@@ -14,6 +14,7 @@
 | [步骤 7 结果：`from:` 不可用（2026-12-02 实测）](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) | [Step 7 result: `from:` does not work (measured 2026-12-02)](#步骤-7-结果from-不可用2026-12-02-实测--step-7-result-from-does-not-work-measured-2026-12-02) |
 | [依赖引用 git grep 结果（2026-12-03，主人要求每个项目都写）](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) | [Dependency reference grep (2026-12-03, owner rule: every project writes it)](#依赖引用-git-grep-结果2026-12-03主人要求每个项目都写--dependency-reference-grep-2026-12-03-owner-rule-every-project-writes-it) |
 | [功能保留对照：`Package.swift` 与所有 podspec（2026-12-04）](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) | [Feature retention: `Package.swift` against every podspec (2026-12-04)](#功能保留对照packageswift-与所有-podspec2026-12-04--feature-retention-packageswift-against-every-podspec-2026-12-04) |
+| [迁移任务的提示词（2026-12-04，英文）](#迁移任务的提示词2026-12-04英文--hand-off-prompts-for-the-cocoapods-to-swiftpm-move-2026-12-04-english) | [Hand-off prompts for the CocoaPods to SwiftPM move (2026-12-04, English)](#迁移任务的提示词2026-12-04英文--hand-off-prompts-for-the-cocoapods-to-swiftpm-move-2026-12-04-english) |
 | [需要维护者的决定（推荐在前，与待定的 `master` 问题合并）](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) | [Decisions for the owner (recommendation first, merged with the pending `master` question)](#需要维护者的决定推荐在前与待定的-master-问题合并--decisions-for-the-owner-recommendation-first-merged-with-the-pending-master-question) |
 
 <!-- docs-navigation:end -->
@@ -198,6 +199,69 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 建议顺序 / Suggested order：1 → 2 → 3（引擎是最大缺口，且 2 需要先读上游 trait 名称），4 与 5 可并行，6 → 7 最后；做完 1、2、6 预计到 70 分以上，过 60 分及格线。 / Steps 1, 2 and 3 first (the engines are the biggest gap and step 2 needs the upstream trait names first), 4 and 5 can go in parallel, 6 and 7 last; after steps 1, 2 and 6 the expected score is above 70, past the 60 pass line.
 
 **风险与提醒 / Risks:** (1) 步骤 2 取决于上游镜像是否已暴露每个引擎的 trait；若只有一个总开关，先向 CYLTabBarController 会话提需求，不要在本仓库自造。 / Step 2 depends on the upstream mirror exposing one trait per engine; if it has a single switch only, ask the CYLTabBarController session first, do not invent one here. (2) 本节分数是只读推断，步骤 1 到 6 的证据写进来之前不得对外说“功能已对等”。 / The scores are read-only inferences; do not say "feature parity" outside until the evidence of steps 1 to 6 is in. (3) 改 Package.swift 的 tools 版本或 traits 是对外可见的变更，改动前确认三个消费者（本仓库、CollectionViewClassifyMenu、CYLSearchViewController）不会坏。 / Changing traits or tools in `Package.swift` is visible to the three consumers; check them before changing.
+
+## 迁移任务的提示词（2026-12-04，英文） / Hand-off prompts for the CocoaPods to SwiftPM move (2026-12-04, English)
+
+Owner's rule: [instructions](instructions/examples.md), "iOS examples and CI use SwiftPM, not CocoaPods". Done on Windows (static, unbuilt): the rules and skills, the README install section, the Flutter plugin's Swift Package Manager layout (`CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift`, sources moved, podspec and `Tests/run-tests.rb` paths follow). Left for a `Mac…` session (iOS builds, Podfiles, locks, Tests, workflows' macOS jobs, release): the second prompt.
+
+### Prompt for the CYLTabBarController session: the SwiftPM dependencies this repository needs
+
+```text
+Context: CYLTableViewPlaceHolder is moving its iOS examples and CI from CocoaPods to Swift Package Manager (owner's decision,
+2026-12-04). It depends on the mirror CYLTabBarController-Swift (tag 1.100.2: products CYLTabBarController, CYLAnimatedItem,
+CYLUtilsKit, CYLBadge; traits Lottie (default) and Rive; dependencies lottie-spm, rive-ios, CYLDeallocBlockExecutor-Swift).
+Its podspec has these animation subspecs that have NO SwiftPM counterpart yet, so the demos would stop animating:
+
+1. SVGA: podspec subspec `SVGA` -> `CYLAnimatedItem/SVGA` -> pod `SVGAPlayerLite`. The mirror has no SVGA trait and no
+   SVGAPlayer dependency; find a SwiftPM-capable SVGA player (check the upstream repository for a Package.swift first; read it,
+   do not guess). If none exists, create a thin repository that adds a Package.swift for it (name it after the upstream, with
+   the "-Swift" suffix as the other mirrors do), and add an `SVGA` trait to CYLTabBarController-Swift.
+2. PAG and PAGEnterprise: podspec subspecs `PAG`, `PAGEnterprise` -> `CYLAnimatedItem/PAG`, `/PAGEnterprise` -> Tencent
+   libpag (a binary pod, `libpag.xcframework`). Check whether libpag publishes a Package.swift or a binary target; if not, a
+   thin SwiftPM repository with a `.binaryTarget`. Add `PAG` and `PAGEnterprise` traits (they ship the same framework: the two
+   traits must not be enabled together, say so in the trait description).
+3. GIF: podspec subspec `GIF` -> `CYLAnimatedItem/GIF` (ImageIO, no third-party library). In the mirror, the GIF view already
+   sits in `CYLAnimatedItemViews`; confirm there is nothing to add, and say which product plays a GIF.
+4. Rive: the mirror has the `Rive` trait; this repository's Rive refresh header (`CYLRefresh/Custom/Rive/*.swift`, 4 files)
+   needs RiveRuntime. Confirm the exact trait name and the product to depend on.
+5. Lottie: confirm that with the default trait `Lottie` the product `CYLAnimatedItem` plays Lottie files, and what
+   `CYL_ANIMATION_ENGINE_AVAILABLE` equals in each trait combination (this repository must define the same value per trait).
+
+Deliver: (a) for each engine, the trait name or the new repository URL, the tag, and the product names; (b) a mirror tag that
+carries them; (c) the list of traits CYLTableViewPlaceHolder must forward in its Package.swift, one per engine, off by default
+so a consumer downloads no engine it does not use. Reply to the Windows/CYLTableViewPlaceHolder session with the tag and the
+list. Do not change CYLTableViewPlaceHolder's files; the owner decides when its Package.swift moves to the new tag.
+```
+
+### Prompt for a Mac session: iOS examples, CI, release (everything iOS)
+
+```text
+Owner's rule (2026-12-04), full text docs/instructions/examples.md "iOS examples and CI use SwiftPM, not CocoaPods" and
+docs/instructions/ci.md "Cancel runs a commit made useless". Work in an APFS worktree on your own simulator; write all changes
+first, then build and test in one batch.
+
+1. Examples: Examples/Example-objc-01, Example-objc-02, Example-Scenarios and Example-SwiftUI use the root Package.swift (a local
+   package reference) instead of Pods; delete their Podfile, Podfile.lock, Pods references, .xcworkspace made by pod install;
+   keep each example's UI tests green and take the example screenshots again. Example-Scenarios also uses CollectionViewClassifyMenu
+   and CYLTabBarController through SwiftPM (mirror tags), not by commit.
+2. CI (.github/workflows/ios.yml, ios15-runtime.yml): remove `pod install`, `pod update`, `pod lib lint`, the CocoaPods caches and
+   `gem install cocoapods`. Replace `pod lib lint` with SwiftPM checks of the same effect: swift build / xcodebuild for the
+   simulator and generic iOS, Debug and Release, with each engine trait off and on once the mirror has them, plus the package
+   tests (scripts/ci-spm-package-tests.sh). scripts/pod-lint.sh, Tests/run-tests.rb, Tests/run-animation-tests.rb and
+   scripts/ios15-build.sh, framework-build.sh, ci-build-example.sh move to SwiftPM; the podspec files stay (trunk consumers)
+   but are no longer a CI gate. Update docs/CI-CD.md and the skill table in .agents/skills/cyl-ci-wait/SKILL.md.
+3. Release script (.github/workflows/release.yml and the mirror job, scripts/sync-spm-mirror.sh): after the iOS move works, do
+   the same for Flutter: the plugin's Package.swift (CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/, written
+   on Windows, unbuilt) uses `branch: "master"` for the native package until the first tag that carries the root Package.swift;
+   the release must switch it to `from:` of that tag, run `flutter config --enable-swift-package-manager` and build the example
+   on Flutter >= 3.44, then run `flutter pub publish --dry-run`. Check with `flutter build ios --no-codesign` that BOTH paths
+   build (SwiftPM and `flutter config --no-enable-swift-package-manager`, CocoaPods) and that `swift package dump-package` shows
+   iOS 15 for the plugin. React Native stays as it is (no SwiftPM path yet).
+4. Any dependency without a SwiftPM version (SVGA, PAG): wait for the CYLTabBarController session's answer (prompt above); do not
+   make the demo silently stop animating; tell the owner which demos are paused.
+5. On every commit list the open pull requests' unfinished runs and report or cancel the useless ones (ci.md rule).
+Report each result with its command and output; do not merge.
+```
 
 ## 需要维护者的决定（推荐在前，与待定的 `master` 问题合并） / Decisions for the owner (recommendation first, merged with the pending `master` question)
 

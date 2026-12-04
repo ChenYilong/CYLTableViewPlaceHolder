@@ -154,3 +154,18 @@ documentation skip the macOS builds and need no screenshot.
   when reporting CI results. If none can be produced, first fix the CI to
   produce it; if that still fails, state the concrete reason. See "CI example
   screenshots" in `instructions.md`.
+
+## Cancel runs a commit made useless (owner's rule, 2026-12-04)
+
+- **On every commit and push**, list the runs of every open pull request that are not finished
+  (`gh run list --status queued`, `--status in_progress`, `--status pending`, or `actions_list` in the GitHub MCP). A run is
+  useless when a later commit on the same pull request branch already has a run that covers the same code (a push restarts
+  the checks; the runs of earlier heads of the same branch cannot change the merge result), when the commit only changes
+  documents and the earlier run covered the code, or when the pull request is closed. Look first at the same pull request as
+  the commit.
+- **Tell the owner and give the command**, as one line they can run: `! gh run cancel <id>; gh run cancel <id>` (ids from the
+  list). The assistant may run the cancel itself for runs of the pull request it just pushed (owner's permission, 2026-12-04);
+  it never cancels a run of another pull request's newest head, a run of the base branch, or a release run.
+- **Say what was cancelled and why**, with the run ids and the commits they belonged to. Never cancel the only run of the
+  newest head, and never cancel a run to hide a failure.
+- **Scarce macOS runners** make this matter: queued iOS runs of old heads can wait for hours and delay the newest one.

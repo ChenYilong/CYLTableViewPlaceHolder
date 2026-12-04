@@ -58,7 +58,7 @@
 | 2 | 低耦合 | 自定义占位视图的可自行实现，通过协议传递，耦合性极低。 |
 | 3 | 简单，无学习成本 | 一行代码完成，仅需使用 `cyl_reloadData` 代替 `reloadData` 即可。自动检测是否需要 `addSubview` 和 `removeFromSuperview`，省去学习繁琐的 add 和 remove 的调用时机。 |
 | 4 | 使用方法简单 | 基于 `dataSource` 管理占位视图；内置的 `CYLRefresh` 提供下拉、上拉和横向刷新功能。 |
-| 5 | 支持 CocoaPods | 容易集成 |
+| 5 | 支持 Swift Package Manager | 容易集成 |
 
 | No. | Feature | Explanation |
 | --- | --- | --- |
@@ -66,7 +66,7 @@
 | 2 | Low coupling | You implement a custom placeholder view yourself and pass it through a protocol, so coupling is very low. |
 | 3 | Simple, no learning cost | One line: just use `cyl_reloadData` instead of `reloadData`. It detects automatically whether `addSubview` and `removeFromSuperview` are needed, so you do not have to learn when to call add and remove. |
 | 4 | Easy to use | Placeholder views are managed from the `dataSource`; the built-in `CYLRefresh` provides pull-down, pull-up and horizontal refresh. |
-| 5 | CocoaPods support | Easy to integrate. |
+| 5 | Swift Package Manager support | Easy to integrate. |
 
 ## 功能 / Features
 
@@ -76,7 +76,7 @@
 | **场景化占位**：`CYLPlaceholderStackView` 用 `CYLPlaceholderScenario` 一行创建“图标 + 标题 + 按钮”的组合（重试、联系客服、去设置等），共 36 个场景，含 8 个权限缺失场景。 | **Scenario placeholders**: `CYLPlaceholderStackView` builds an "icon + title + button" combination from a `CYLPlaceholderScenario` in one line (retry, contact support, open Settings and so on), 36 scenarios in all, 8 of them missing permissions. |
 | **HUD 与状态红条**：`CYLPlaceholderHUD`（SVProgressHUD 风格的加载框）和 `CYLPlaceholderStatusView`（顶部“网络不可用”红条）。 | **HUD and status bar**: `CYLPlaceholderHUD` (an SVProgressHUD-style loading box) and `CYLPlaceholderStatusView` (the red "network unavailable" bar at the top). |
 | **CYLRefresh**：下拉刷新、上拉加载、横向（trailer）刷新，样式与 MJRefresh 对应，另有 GIF 帧图片与 GIF、Lottie、PAG、Rive 图标动画刷新头 / 尾。 | **CYLRefresh**: pull-down refresh, pull-up loading and horizontal (trailer) refresh, with the styles of MJRefresh, plus refresh headers and footers with GIF frame images and GIF, Lottie, PAG and Rive icon animations. |
-| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片，需要哪种动画就引入对应的 CocoaPods 子规格。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default, and you add the CocoaPods subspec of each animation you need. |
+| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片，需要哪种动画就打开对应的 Swift Package trait（SwiftPM 下的动画支持见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)）。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default, and you turn on the Swift Package trait of each animation you need (animation support under SwiftPM: [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)). |
 
 ## 集成后的效果 / The result
 
@@ -99,32 +99,20 @@ iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://
 
 | 中文 | English |
 | --- | --- |
-| **CocoaPods**：trunk 上的最新发布版 1.1.0 只需下面第一行；开发版本还需按 commit 引入下面列出的几个 pod。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **CocoaPods**: for the latest release on trunk, 1.1.0, the first line below is enough; the development version also needs the pods listed below, by commit. The refresh component `CYLRefresh` is included; no other refresh library is needed. |
-| 要播放动画，在 `subspecs` 中加入需要的子规格（`LottieSwift`、`PAG`、`Rive`、`SVGA`、`GIF`；`Core` 为默认）。开发版本的核心依赖 `CYLAnimatedItem`、`CYLBadge`、`CYLUtils` 和 `CYLDeallocBlockExecutor` 1.4，这些版本尚未发布到 CocoaPods trunk，必须按 commit 引入（前三个的 commit 见仓库的 `Cartfile`）。完整的子规格表见 [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version)。 | To play animations, add the subspecs you need to `subspecs` (`LottieSwift`, `PAG`, `Rive`, `SVGA`, `GIF`; `Core` is the default). The development version's core depends on `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` and `CYLDeallocBlockExecutor` 1.4; these are not on the CocoaPods trunk yet, so they must be taken by commit (the commit of the first three is in the repository's `Cartfile`). The full subspec table is in [Placeholder-Usage.md](docs/Placeholder-Usage.md#自动占位视图开发版本--automatic-placeholder-view-development-version). |
-| 开发版本可用本地路径或 Git 分支集成。**Carthage**：`github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`，以 `carthage update --use-xcframeworks --platform iOS` 构建；注意 Carthage 的限制见 Placeholder-Usage.md。**Swift Package Manager**：根目录有 `Package.swift`（分支 `feat/spm-core`，PR #43，尚未合并），支持情况、评分与计划见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)。 | A development version can be integrated with a local path or a Git branch. **Carthage**: `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`, built with `carthage update --use-xcframeworks --platform iOS`; for the Carthage limits see Placeholder-Usage.md. **Swift Package Manager**: the root has a `Package.swift` (branch `feat/spm-core`, PR #43, not merged yet); status, score and plan in [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md). |
-| 安装细节与常见问题（`pod update --no-repo-update`、`ld: library not found for -lPods`）见 [Placeholder-Usage.md](docs/Placeholder-Usage.md#第一步使用-cocoapods-导入--step-1-install-with-cocoapods)。 | Installation details and common problems (`pod update --no-repo-update`, `ld: library not found for -lPods`) are in [Placeholder-Usage.md](docs/Placeholder-Usage.md#第一步使用-cocoapods-导入--step-1-install-with-cocoapods). |
+| **Swift Package Manager**：在 Xcode 选 File > Add Package Dependencies，填入 `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`，产品选 `CYLTableViewPlaceHolder`（iOS 15+）；或写进 `Package.swift`（见下）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **Swift Package Manager**: in Xcode choose File > Add Package Dependencies, enter `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git` and pick the product `CYLTableViewPlaceHolder` (iOS 15+); or write it into `Package.swift` (below). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
+| 核心依赖的 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit` 与 `CYLDeallocBlockExecutor` 经镜像包 `CYLTabBarController-Swift` 自动解析，不需要手写 commit。动画引擎（Lottie、PAG、Rive、SVGA、GIF）在 SwiftPM 下的覆盖情况、评分和计划见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)。 | The core's `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit` and `CYLDeallocBlockExecutor` resolve through the mirror package `CYLTabBarController-Swift`; no commit has to be written by hand. Coverage of the animation engines (Lottie, PAG, Rive, SVGA, GIF) under SwiftPM, the score and the plan are in [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md). |
+| **Flutter**：插件 `CrossPlatform/flutter_cylplaceholder` 带 Flutter 的 Swift Package Manager 目录（`ios/flutter_cylplaceholder/Package.swift`）；**React Native** 保持不变（React Native 还没有 SwiftPM 路径）。 | **Flutter**: the plugin `CrossPlatform/flutter_cylplaceholder` carries Flutter's Swift Package Manager layout (`ios/flutter_cylplaceholder/Package.swift`); **React Native** stays as it is (React Native has no SwiftPM path yet). |
 
-```ruby
-# [CN] 最新发布版 / [EN] Latest release
-pod 'CYLTableViewPlaceHolder', '~> 1.1.0'
-```
-
-```ruby
-# [CN] 开发版本（iOS 15+）：用下面几行替换上面的发布版 / [EN] Development version (iOS 15+): use these lines instead
-platform :ios, '15.0'
-use_frameworks!
-
-target 'YourApp' do
-  tab_bar = 'https://github.com/ChenYilong/CYLTabBarController.git'
-  commit = 'b3ac9633eef2d2ba1bdf5b3816863afc3ba3bf0f' # [CN] 见 Cartfile / [EN] see the Cartfile
-  pod 'CYLAnimatedItem', :git => tab_bar, :commit => commit
-  pod 'CYLBadge', :git => tab_bar, :commit => commit
-  pod 'CYLUtils', :git => tab_bar, :commit => commit
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
-  pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :branch => 'master'
-  # [CN] 需要动画时选择子规格 / [EN] For animations, choose the subspecs:
-  #   :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
-end
+```swift
+// [CN] Package.swift 里的依赖（iOS 15+）/ [EN] The dependency in Package.swift (iOS 15+)
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master")
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder")
+    ])
+]
 ```
 
 ## 快速开始（Swift） / Quick start (Swift)
@@ -397,7 +385,7 @@ Page({
 | --- | --- |
 | 本库使用 MIT 许可证，见 [LICENSE](LICENSE)。 | The library is licensed under the MIT license, see [LICENSE](LICENSE). |
 | CYLRefresh 依据 [MJRefresh](https://github.com/CoderMJLee/MJRefresh) 3.7.9 改造，适用其 MIT 许可证，版权声明保留在 [`LICENSE.third-party`](CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party)；手绘风格的刷新头 / 尾（`CYLRefresh/Custom/Drawn/`）部分源自 [SmartRefreshControl](https://github.com/scwang90/SmartRefreshControl)（MIT），声明见 [`LICENSE.refresh-third-party.txt`](CYLTableViewPlaceHolder/CYLRefresh/LICENSE.refresh-third-party.txt)。 | CYLRefresh is adapted from [MJRefresh](https://github.com/CoderMJLee/MJRefresh) 3.7.9 and the MIT license applies, with its copyright notice kept in [`LICENSE.third-party`](CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party); the hand-drawn refresh headers and footers (`CYLRefresh/Custom/Drawn/`) are in part derived from [SmartRefreshControl](https://github.com/scwang90/SmartRefreshControl) (MIT), with the notice in [`LICENSE.refresh-third-party.txt`](CYLTableViewPlaceHolder/CYLRefresh/LICENSE.refresh-third-party.txt). |
-| 内置动画文件均下载自开源仓库且未修改：Lottie 来自 [airbnb/lottie-ios](https://github.com/airbnb/lottie-ios)（Apache-2.0），PAG 来自 [Tencent/libpag](https://github.com/Tencent/libpag)（Apache-2.0），Rive 来自 [rive-app/rive-ios](https://github.com/rive-app/rive-ios)（MIT），线条图标来自 [useAnimations/react-useanimations](https://github.com/useAnimations/react-useanimations)（MIT）；逐个文件的来源、提交和 SHA-256 记录在 `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/Animations/NOTICE.animations`。播放 Lottie、PAG、Rive、SVGA 分别需要 lottie-ios、libpag、RiveRuntime、SVGAPlayerLite（由对应的 CocoaPods 子规格引入）。 | The bundled animation files are all downloaded unmodified from open-source repositories: Lottie from [airbnb/lottie-ios](https://github.com/airbnb/lottie-ios) (Apache-2.0), PAG from [Tencent/libpag](https://github.com/Tencent/libpag) (Apache-2.0), Rive from [rive-app/rive-ios](https://github.com/rive-app/rive-ios) (MIT), and the line icons from [useAnimations/react-useanimations](https://github.com/useAnimations/react-useanimations) (MIT); each file's source, commit and SHA-256 are recorded in `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/Animations/NOTICE.animations`. Playing Lottie, PAG, Rive and SVGA needs lottie-ios, libpag, RiveRuntime and SVGAPlayerLite respectively (added by the matching CocoaPods subspec). |
+| 内置动画文件均下载自开源仓库且未修改：Lottie 来自 [airbnb/lottie-ios](https://github.com/airbnb/lottie-ios)（Apache-2.0），PAG 来自 [Tencent/libpag](https://github.com/Tencent/libpag)（Apache-2.0），Rive 来自 [rive-app/rive-ios](https://github.com/rive-app/rive-ios)（MIT），线条图标来自 [useAnimations/react-useanimations](https://github.com/useAnimations/react-useanimations)（MIT）；逐个文件的来源、提交和 SHA-256 记录在 `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/Animations/NOTICE.animations`。播放 Lottie、PAG、Rive、SVGA 分别需要 lottie-ios、libpag、RiveRuntime、SVGAPlayerLite（由对应的 Swift Package trait 引入）。 | The bundled animation files are all downloaded unmodified from open-source repositories: Lottie from [airbnb/lottie-ios](https://github.com/airbnb/lottie-ios) (Apache-2.0), PAG from [Tencent/libpag](https://github.com/Tencent/libpag) (Apache-2.0), Rive from [rive-app/rive-ios](https://github.com/rive-app/rive-ios) (MIT), and the line icons from [useAnimations/react-useanimations](https://github.com/useAnimations/react-useanimations) (MIT); each file's source, commit and SHA-256 are recorded in `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/Animations/NOTICE.animations`. Playing Lottie, PAG, Rive and SVGA needs lottie-ios, libpag, RiveRuntime and SVGAPlayerLite respectively (added by the matching Swift Package trait). |
 | 图标与文字组件继承 [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) 的 `CYLAnimatedItemView`（MIT）；占位图标来自 Google Material Design；占位视图的第三方声明（[KLTableViewAndCollectionViewPlaceholder](https://github.com/klaus01/KLTableViewAndCollectionViewPlaceholder)，MIT）见 [`LICENSE.placeholder-third-party`](CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party)；状态红条移植自 CYLChatKit。 | The icon and text component subclasses `CYLAnimatedItemView` of [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) (MIT); the placeholder icons come from Google Material Design; the third-party notice of the placeholder view ([KLTableViewAndCollectionViewPlaceholder](https://github.com/klaus01/KLTableViewAndCollectionViewPlaceholder), MIT) is in [`LICENSE.placeholder-third-party`](CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party); the status bar is ported from CYLChatKit. |
 | （更多 iOS 开发干货，欢迎关注 [微博@iOS程序犭袁](http://weibo.com/luohanchenyilong/)） | (For more iOS development tips, follow [Weibo @iOS程序犭袁](http://weibo.com/luohanchenyilong/).) |
 
