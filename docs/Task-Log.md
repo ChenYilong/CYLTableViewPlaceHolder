@@ -4068,3 +4068,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Result:** not deleted. The GitHub API refused every delete ("Write access to this GitHub API path is not permitted through this proxy") and `git push origin --delete win/mp-icon-color` ended with "unexpected disconnect"; the branch is still on the remote.
 - **Command for the owner's machine:** `git push origin --delete claude/serene-darwin-h01oa6 dependabot/github_actions/actions-a5cde2f575 feat/android-refresh-port feat/harmony-example-taglist feat/harmony-missing-resource-bar feat/red-bar-debug-guard feat/repin-tabbar-a707c1ff feat/spm-core fix/ios-swift-todos-placeholder win/mp-icon-color`
 - **Rubric:** 100 = all ten gone from `git ls-remote --heads origin`; 60 = the decision and the command are recorded (done). Status: TODO.
+
+### TODO: static SwiftPM batch, tested later in one go by a Mac session (2026-12-04, branch `feat/spm-mirror`, PR #46)
+
+- **User prompt, verbatim:** 静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证
+- **Requirements:** write the remaining SwiftPM code statically (examples off CocoaPods, runtime and API tests, CI jobs), mark all of it unverified, wait for no CI and no other session; the owner verifies by hand. Test-readiness standard: [Swift-Package-Support](../Swift-Package-Support.md), "Test-readiness standard (2026-12-04)".
+- **Out of the batch (gated by things that do not exist):** SVGA / PAG trait forwarding (tab bar `1.100.3`), engine playback through `CYLAnimatedItem` alone (`1.101.0`), Flutter `from:` (tag 2.0.1), tools-version bump (owner). `Example-Scenarios` stays on CocoaPods: it links PAG, Rive, SVGA and GIF, which SwiftPM cannot provide yet.
+- **Rubric:** 100 = Gate A and Gate B green; 60 = Gate A green and the Mac prompt complete. Status: TODO.
