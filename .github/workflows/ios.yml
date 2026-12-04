@@ -349,11 +349,12 @@ jobs:
           - Examples/Example-Scenarios
     steps:
       - uses: actions/checkout@v7
+      # Only the root demo and Example-Scenarios still have a Podfile (PAG, Rive, SVGA and GIF have no SwiftPM path yet); the other demos use SwiftPM.
       - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && (matrix.demo == '.' || matrix.demo == 'Examples/Example-Scenarios')
         run: pod --version || sudo gem install cocoapods
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && (matrix.demo == '.' || matrix.demo == 'Examples/Example-Scenarios')
         uses: actions/cache@v6
         with:
           path: |
