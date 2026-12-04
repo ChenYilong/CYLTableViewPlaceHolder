@@ -44,7 +44,7 @@ def is_checked(rel):
 def classify(header, forwarded, swift):
     if header.name in forwarded:
         return "forwarded"
-    return "swift" if header.stem.split("+")[0] in swift else "MISSING"
+    return "swift" if header.stem in swift or header.stem.split("+")[0] in swift else "MISSING"
 
 
 def main() -> int:
