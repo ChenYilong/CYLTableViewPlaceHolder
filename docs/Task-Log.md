@@ -113,6 +113,7 @@
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
 | [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
 | [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
+| [2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) |
 
 <!-- docs-navigation:end -->
 
@@ -4134,3 +4135,13 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Local (Xcode 27.2, iOS 27.2, `4de45deb`):** `scripts/ci-build-example.sh Examples/Example-objc-02` passed twice, 0 failures. Not reproduced.
 - **TODO:** both tests drag while a refresh is running; make them wait on states instead of timing without loosening an assertion, after reproducing on an Xcode 26 runner. Rubric: 100 = root cause fixed and two green CI runs; 60 = failure recorded with job ids and a local result.
 
+## 2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)
+
+- **提示词（原文）：** “cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求”
+- **Prompt (English):** "Upgrade cyltabbar: move the tag to 1.100.5 and merge. Keep testing to find where cyltabbar has to cooperate. 1.100.6 is expected today; after testing give me a prompt so I can have it support your needs in 1.100.6."
+- **同一任务中更早的粘贴 / Earlier paste in the same task:** `React-Core-prebuilt/react/timing/primitives.h:31:7: error: redefinition of 'HighResDuration'`
+- **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
+- **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
+- **结果（2026-12-06）：** #51 的 23 项检查通过后合并到 `master`（`24c28cad`）。本机 Xcode 27.2，只构建、未运行应用：根 SwiftPM 构建与测试通过；Flutter iOS CocoaPods（36.4MB）与 SwiftPM（38.6MB，仍需未提交的临时改动）通过；React Native 0.76.9 静态 framework、Release、arm64 模拟器通过。请求已发给 `macOS/CYLTabBarController` 会话（三项，均不阻塞 1.100.6）。`Example-Scenarios` 首次因 `pod install` 克隆 `CollectionViewClassifyMenu` 报 `could not read Username` 失败，重跑通过，原因未查明。
+- **Result:** merged into `master` (`24c28cad`) after the 23 checks of #51 passed. Local, Xcode 27.2, built only, apps not run: root Swift package build and tests pass; Flutter iOS with CocoaPods (36.4MB) and SwiftPM (38.6MB, still needs uncommitted temporary edits) pass; React Native 0.76.9, static frameworks, Release, arm64 simulator passes. The requests were sent to the `macOS/CYLTabBarController` session (three, none blocking 1.100.6). `Example-Scenarios` first failed because `pod install` could not clone `CollectionViewClassifyMenu` (`could not read Username`); the rerun passed; cause not found.
+- **未验证 / Not verified:** Android（本机 / local）、HarmonyOS、小程序 / mini program；`HighResDuration` 未复现 / not reproduced.
