@@ -111,6 +111,7 @@
 | [2026-12-04 同名 target 排查 (Multiple commands produce) (TODO, 70/100)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) | [2026-12-04 Same-name target check (TODO)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) |
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
+| [2026-12-05 Flutter iOS 示例两种方式构建 (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4116,3 +4117,12 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Status: TODO, 80/100.** -10 Lottie, LottieSwift, Rive, SVGA, GIF and the podspec are checked nowhere in CI (needs animation traits from an unreleased CYLTabBarController; NEEDS OWNER / upstream); -10 `release.yml` has no SwiftPM build or test before the mirror tag (not changed yet).
 - **User prompt (2026-12-05), verbatim:** https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/46 merge it. Merge only: no tag, release, mirror sync or branch deletion. Method: a local `--no-ff` merge commit pushed to `master`, because a hook blocks the server-side merge tool.
 - **DONE (2026-12-05):** merge commit `7abb9279` (parents `2a768bfb`, `e62c1113`); PR #46 shows merged. `master` run 47493172456 (iOS) succeeded as documents-only: its code jobs were skipped. The code evidence is the full run on `5638f68e`, where every check passed; only three files under `docs/` differ between `5638f68e` and `7abb9279`. Not done: tag, release, mirror sync, branch deletion. Score **100/100** for the merge.
+
+## 2026-12-05 Flutter iOS 示例两种方式构建 (TODO) / 2026-12-05 Build the Flutter iOS example both ways (TODO)
+
+- **Branch / session:** `test/flutter-ios-both-modes` from `master` `81aabdee`, macOS session.
+- **User prompts, verbatim:** "do you have same issue as cylsearchbar has or not?" (with the CYLSearchViewController note about the Flutter path bug fixed in CYLTabBarController `06ad6e1f`); "build flutter".
+- **Task:** build `CrossPlatform/flutter_cylplaceholder/example` for iOS with CocoaPods (committed setup) and with SwiftPM (project-level setting only, no global Flutter setting).
+- **Finding before the build:** the plugin of this repository has no such path, but the example pins `flutter_cyltabbar` at `ee8ed370`, whose `Package.swift` depends on `path: "../../../.."`.
+- **Rubric:** 100 = both builds succeed and the results, errors and download size are recorded; 60 = the CocoaPods build result and the SwiftPM failure cause are recorded with log lines. Status: TODO.
+
