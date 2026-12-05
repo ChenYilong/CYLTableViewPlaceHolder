@@ -112,6 +112,7 @@
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
 | [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
+| [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4126,4 +4127,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Finding before the build:** the plugin of this repository has no such path, but the example pins `flutter_cyltabbar` at `ee8ed370`, whose `Package.swift` depends on `path: "../../../.."`.
 - **Rubric:** 100 = both builds succeed and the results, errors and download size are recorded; 60 = the CocoaPods build result and the SwiftPM failure cause are recorded with log lines.
 - **Result (2026-12-06):** CocoaPods built; SwiftPM fails as committed and builds only with uncommitted edits (details: `docs/Swift-Package-Support.md`, the Flutter section). Score **90/100**; -10 SwiftPM does not build from the committed files and nothing was run (TODO, needs the upstream fix).
+
+## 2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100) / 2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)
+
+- **CI (run 47498247978, Xcode 26 runner):** first attempt failed `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` (job 145606249449); the one rerun passed that test and failed `CYLCollectionAnimationUITests.testDraggingDuringHeaderRefreshKeepsFirstItemPosition` (job 145671986825). #49 changes only `release.yml` outside `docs/`.
+- **Local (Xcode 27.2, iOS 27.2, `4de45deb`):** `scripts/ci-build-example.sh Examples/Example-objc-02` passed twice, 0 failures. Not reproduced.
+- **TODO:** both tests drag while a refresh is running; make them wait on states instead of timing without loosening an assertion, after reproducing on an Xcode 26 runner. Rubric: 100 = root cause fixed and two green CI runs; 60 = failure recorded with job ids and a local result.
 
