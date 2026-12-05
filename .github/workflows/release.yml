@@ -69,12 +69,40 @@ jobs:
           scripts/pod-lint.sh xcframework
           gh release upload "$TAG" build/CYLTableViewPlaceHolder.xcframework.zip --clobber
 
+  # SwiftPM gate before the mirror is tagged (2026-12-05): the same two steps as the jobs `SPM build` and `SPM package tests`
+  # of ios.yml. A tag whose package does not build or pass its tests never reaches the mirror.
+  spm-check:
+    name: SwiftPM check ${{ github.ref_name }}
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Versions
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+      - name: Debug and Release, simulator and generic iOS
+        run: scripts/ci-spm-build.sh
+      - name: SPM package tests
+        run: scripts/ci-spm-package-tests.sh
+      - name: SPM logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spm-check-logs
+          path: |
+            build/spm-build-*.log
+            build/spm-package-tests.log
+          if-no-files-found: ignore
+
   # The SwiftPM source mirror (https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift): the same tag, on the commit of this
   # tag. A job of its own, so it does not wait for the CocoaPods trunk push (which fails until the tab bar pods are on trunk) and
   # a failed trunk push does not stop it. Needs the repository secret SWIFT_MIRROR_TOKEN (the old name SPM_MIRROR_TOKEN still works as a fallback; a fine-grained token with contents:
   # write on the mirror repository only). Safe to re-run: a tag that already names the mirror commit passes.
   mirror:
     name: SwiftPM mirror ${{ github.ref_name }}
+    needs: spm-check
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
