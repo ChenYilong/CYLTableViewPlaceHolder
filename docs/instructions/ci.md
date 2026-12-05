@@ -30,7 +30,7 @@ the meantime: do not idle on the GitHub result.
 2. **Run the local equivalent of each job while it runs.** The job's `run` block in `.github/workflows/*.yml` is the
    definition: use the same script, not a lookalike. Examples: Docs navigation is `python3 scripts/update-docs-navigation.py --check`,
    `check_doc_comments.py`, `ios-api-map.py --check`, `android-api-map.py --check` and `ios-android-parity.py --check`;
-   Localization files is `check_localizations.py`; pod lib lint is `scripts/pod-lint.sh lib`; Framework build is
+   Localization files is `check_localizations.py`; SPM build is `scripts/ci-spm-build.sh`; Framework build is
    `scripts/framework-build.sh`; iOS 15 is `scripts/ios15-build.sh`; Unit tests is `scripts/unit-tests.sh`; Accessibility
    is `scripts/accessibility-tests.sh`; a Demo job is `scripts/ci-build-example.sh <example>`. Cheap checks first, then builds
    and tests on this machine's own simulator.
@@ -61,7 +61,7 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **No skip markers:** never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message. The `changes` job is the only way to skip.
 - **Waiting for CI after a documents-only push:** there is nothing to watch. The checks show `skipped` and the run is green. Do not wait an hour for it and do not report it as a CI result of the code: the last code run counts.
 - **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
-- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision.
+- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision. **Since 2026-12-05** the job `pod lib lint` is replaced by `SPM build`, but `master` still requires the check `pod lib lint` (read with `gh api` that day): a pull request with this change cannot merge until the owner replaces it with `SPM build` in branch protection.
 
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
