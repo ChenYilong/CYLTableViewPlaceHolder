@@ -4129,4 +4129,5 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Prompt (English):** "Check the release script and fix it: tagging must tag both ends automatically, so a case like this does not happen again; remember that a tag means both, including the Swift mirror: (quoted from the search session) cyltabbar has the tag 1.100.5 but its SwiftPM mirror does not yet."
 - **Rule from the owner:** every release tag goes on the main repository AND the `-Swift` mirror.
 - **Rubric:** 100 = one command tags both ends, CI fails when a pair is incomplete, tested against local repositories (no test tag pushed to GitHub), proven on a real release. 60 = script and CI check merged.
+- **Result (2026-12-06):** `scripts/release-tag.sh` and the `tags` job in `release.yml`. Local bare-repository test, 11 cases passed; shellcheck and actionlint 0; no tag pushed to GitHub. Score **60 pending merge**: not yet used by a real release (TODO).
 

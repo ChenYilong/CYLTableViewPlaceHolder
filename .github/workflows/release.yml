@@ -128,3 +128,19 @@ jobs:
           git config --global user.name "github-actions"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           scripts/sync-spm-mirror.sh master
+
+  # Owner's rule (2026-12-06): every release tag is on this repository AND on the SwiftPM mirror. Fails the run when the
+  # pair is incomplete, also when spm-check or mirror failed or was cancelled. scripts/release-tag.sh tags both at once.
+  tags:
+    name: Tags on both repositories ${{ github.ref_name }}
+    needs: mirror
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: The mirror carries the same tag, made from the same commit
+        env:
+          TAG: ${{ github.ref_name }}
+        run: scripts/release-tag.sh --check "$TAG"
+
