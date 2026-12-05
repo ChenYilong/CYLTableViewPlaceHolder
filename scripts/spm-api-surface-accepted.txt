@@ -1,0 +1,3 @@
+# Headers the SwiftPM build does not forward on purpose (scripts/spm-api-surface.py)
+CYLRefresh.h # umbrella header: SwiftPM consumers use the module import, not the umbrella
+CYLTableViewPlaceHolder.h # umbrella header: same

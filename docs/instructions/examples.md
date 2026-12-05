@@ -108,3 +108,42 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
 - **If DevTools still answers `APPID_ERROR`:** follow the error guide of the `wechatide` skill (retry once with the same
   parameters), then stop and tell the owner; open the project from a long path, not an 8.3 short path, with a
   configuration file that has no byte order mark.
+
+## iOS examples and CI use SwiftPM, not CocoaPods (owner's rule, 2026-12-04)
+
+- **The iOS examples resolve this library and its dependencies through Swift Package Manager.** An Xcode example adds the
+  repository's root `Package.swift` (a local package reference for the examples in this repository) and the packages it
+  needs; no example keeps a `Podfile` or a `Podfile.lock`, and no example workspace is created by `pod install`. Reason:
+  CocoaPods dependencies are pinned by commit (`:git` plus `:commit`), which needs version management by hand; SwiftPM
+  resolves by version through the mirror repositories.
+- **CI uses SwiftPM too.** The iOS jobs build and test through `xcodebuild` or `swift` with package resolution; no job runs
+  `pod install`, `pod update`, `pod lib lint` or caches `~/.cocoapods`. The podspec checks are replaced by SwiftPM checks
+  of the same effect: every product builds for the simulator and for generic iOS in Debug and Release, with the engines' traits
+  off and on, and the package tests run. Until a SwiftPM check exists for a thing a CocoaPods job covered, the job stays and the
+  gap is written in `docs/Swift-Package-Support.md`.
+- **README and example instructions show SwiftPM only.** Remove the CocoaPods snippets and subspec tables from README.md and
+  the example `instructions.md` files; show the package URL, the product names and the traits instead. Do not remove the
+  podspec files themselves (other consumers, trunk) without the owner's decision.
+- **Flutter: try Flutter's Swift Package Manager support** for the plugin (`ios/<plugin>/Package.swift`, keep the podspec until
+  both paths build). **React Native stays as it is**: it has no SwiftPM path yet; say so in its documents.
+- **A dependency has no SwiftPM version** (for example SVGAPlayerLite or libpag): the demo for it is not allowed to silently
+  stop animating. Ask the advisor; if needed create a repository that adds a `Package.swift` for it (a thin mirror, as
+  `CYLTabBarController-Swift` does), record it in `docs/Swift-Package-Support.md`, and send the list of missing iOS
+  dependencies to the CYLTabBarController session as one prompt so that session handles them for every consumer.
+- **Windows sessions do not build iOS.** They write the files statically and a `Mac…` session builds, runs and fixes them in
+  one batch.
+
+## Target names (2026-12-04, from CYLDeallocBlockExecutor)
+
+- Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Symptom: `error: Multiple commands produce '.../Intermediates.noindex/<name>.build/Debug-iphonesimulator/<name>.build/...'`
+  (SwiftFileList, `_lto.o`, `_dependency_info.dat`). Trigger: an app target with the same name as a target of a package it depends
+  on, often with the project name equal to the package name too; common after a CocoaPods to SwiftPM move, when a pod becomes a
+  package target.
+- Check: `xcodebuild -list -project <project>` for the targets of each example project; each dependency package's `Package.swift`
+  (indirect ones too) for its target and product names; `python3 scripts/check-target-names.py` does it for the root
+  `Package.swift` and every `project.pbxproj` that references it. Also grep the CI logs for "Multiple commands produce".
+- Fix: rename the app target to `<Name>-App` and keep PRODUCT_NAME, PRODUCT_MODULE_NAME, the bundle id and the scheme name; change
+  the target `name` and its comments in `project.pbxproj`, `BlueprintName` in every `.xcscheme`, and any `-target` or old target
+  name in CI, scripts and test targets. Build with fresh derived data and check that `<Name>-App.build` appears under
+  `Intermediates.noindex`; the final proof is CI on the older Xcode.

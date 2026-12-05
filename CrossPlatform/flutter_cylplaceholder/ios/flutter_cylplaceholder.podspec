@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
   s.license          = { :type => 'MIT', :file => '../LICENSE' }
   s.author           = { 'ChenYilong' => 'luohanchenyilong@163.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'Classes/**/*.swift'
+  s.source_files     = 'flutter_cylplaceholder/Sources/flutter_cylplaceholder/**/*.swift'
   s.dependency 'Flutter'
   s.dependency 'CYLTableViewPlaceHolder'
   s.platform         = :ios, '15.0'

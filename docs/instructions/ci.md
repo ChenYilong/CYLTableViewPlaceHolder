@@ -30,7 +30,7 @@ the meantime: do not idle on the GitHub result.
 2. **Run the local equivalent of each job while it runs.** The job's `run` block in `.github/workflows/*.yml` is the
    definition: use the same script, not a lookalike. Examples: Docs navigation is `python3 scripts/update-docs-navigation.py --check`,
    `check_doc_comments.py`, `ios-api-map.py --check`, `android-api-map.py --check` and `ios-android-parity.py --check`;
-   Localization files is `check_localizations.py`; pod lib lint is `scripts/pod-lint.sh lib`; Framework build is
+   Localization files is `check_localizations.py`; SPM build is `scripts/ci-spm-build.sh`; Framework build is
    `scripts/framework-build.sh`; iOS 15 is `scripts/ios15-build.sh`; Unit tests is `scripts/unit-tests.sh`; Accessibility
    is `scripts/accessibility-tests.sh`; a Demo job is `scripts/ci-build-example.sh <example>`. Cheap checks first, then builds
    and tests on this machine's own simulator.
@@ -52,7 +52,7 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 
 - **What a document is:** any Markdown file (README, `AGENTS.md`, `CLAUDE.md`, `instructions.md`, every `SKILL.md`), anything under `docs/`, `LICENSE`, the README images in the top-level `assets/` folder and the Obsidian `*.base` files (the last two are this repository's addition to the reference list). Workflows, scripts, sources, resources, build files and lock files are code. Add a path only if it is a pure document, in `scripts/ci-docs-only.sh` and here.
 - **`scripts/ci-docs-only.sh <reference> <head>`:** `git diff --no-renames --name-only`, so moving code into `docs/` or renaming it to `.md` still counts as code. An empty, all-zero or unknown reference, or no change at all, gives `docs_only=false`.
-- **`scripts/ci-changes.sh <workflow file>`** (copied from CollectionViewClassifyMenu, English only): `code=false` only when every file changed since the reference commit is a document and the reference has a completed successful run of the same workflow. The reference is the nearest commit before the head whose run of this workflow succeeded: `before`, then the pull request's base (compared from the merge base when the base moved on, and then the base's own run must be green), then up to 50 first-parent commits. `workflow_dispatch` always gives `code=true`. No such commit, or code changed since it: CI runs. A documents commit therefore never turns a red, cancelled or unfinished state green, and it does not run the full CI just because the commit before it never finished.
+- **`scripts/ci-changes.sh <workflow file>`** (copied from CollectionViewClassifyMenu, English only): `code=false` only when every file changed since the reference commit is a document and the reference has a completed successful run of the same workflow. `code=false` needs a commit of the head's history with a successful run of this workflow from which the head differs in documents only, or not at all (the same files): `before`, then the pull request's base (compared from the merge base when the base moved on, and then the base's own run must be green), then up to 50 commits through every parent, and every green one is tried, not only the nearest (a merge's own run may not be green while the pull request head behind its second parent is; found in CYLSearchViewController run 1044, 2026-12-03). `scripts/test-ci-docs-only.sh` tests both scripts and runs in the `shellcheck` job. `workflow_dispatch` always gives `code=true`. No such commit, or code changed since it: CI runs. A documents commit therefore never turns a red, cancelled or unfinished state green, and it does not run the full CI just because the commit before it never finished.
 - **The `changes` job:** the first job of every workflow that runs on pushes and pull requests (`ios.yml`, `android.yml`, `ios15-runtime.yml`), ubuntu, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`. The first step is `id: decide` and runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with `GH_TOKEN`, `BEFORE`, `HEAD_SHA` and `BASE_SHA` (`github.event.pull_request.base.sha`).
 - **Every other job:** `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job itself, never only on its steps (a job skipped by its job-level `if` needs no runner and reports success, so required checks pass).
 - **Matrix jobs** (`Demo ...`, `Animation ...`): a skipped matrix job is reported under its unexpanded name, which would leave the required checks with the expanded names waiting for ever. Deviation from the reference (which splits the matrix into one job per entry): they are not skipped as a whole; with `code=false` they run on `ubuntu-latest` (no macOS wait, a few seconds) and each step is skipped by its own `if`. Check names stay the same.
@@ -61,7 +61,7 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **No skip markers:** never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message. The `changes` job is the only way to skip.
 - **Waiting for CI after a documents-only push:** there is nothing to watch. The checks show `skipped` and the run is green. Do not wait an hour for it and do not report it as a CI result of the code: the last code run counts.
 - **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
-- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision.
+- **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision. **Since 2026-12-05** the job `pod lib lint` is replaced by `SPM build`, and since the same day `master` requires `SPM build` instead of `pod lib lint` (19 required checks, `strict` false; changed with `gh api -X PATCH repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks` on the owner's order). To undo: the same call with the two names swapped.
 
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
@@ -154,3 +154,18 @@ documentation skip the macOS builds and need no screenshot.
   when reporting CI results. If none can be produced, first fix the CI to
   produce it; if that still fails, state the concrete reason. See "CI example
   screenshots" in `instructions.md`.
+
+## Cancel runs a commit made useless (owner's rule, 2026-12-04)
+
+- **On every commit and push**, list the runs of every open pull request that are not finished
+  (`gh run list --status queued`, `--status in_progress`, `--status pending`, or `actions_list` in the GitHub MCP). A run is
+  useless when a later commit on the same pull request branch already has a run that covers the same code (a push restarts
+  the checks; the runs of earlier heads of the same branch cannot change the merge result), when the commit only changes
+  documents and the earlier run covered the code, or when the pull request is closed. Look first at the same pull request as
+  the commit.
+- **Tell the owner and give the command**, as one line they can run: `! gh run cancel <id>; gh run cancel <id>` (ids from the
+  list). The assistant may run the cancel itself for runs of the pull request it just pushed (owner's permission, 2026-12-04);
+  it never cancels a run of another pull request's newest head, a run of the base branch, or a release run.
+- **Say what was cancelled and why**, with the run ids and the commits they belonged to. Never cancel the only run of the
+  newest head, and never cancel a run to hide a failure.
+- **Scarce macOS runners** make this matter: queued iOS runs of old heads can wait for hours and delay the newest one.

@@ -12,9 +12,9 @@
 		4151BC202FDAC1BA02AF49D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 214355532E76A70357F33B71 /* Assets.xcassets */; };
 		5317816FFEB57F636C6A9051 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 391CF29BE933C42DED335A9A /* Foundation.framework */; };
 		928A49A5CC7AA9DB1471D002 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 391CF29BE933C42DED335A9A /* Foundation.framework */; };
-		988E864BFC921D34FA0EA275 /* Pods_ExampleObjC01.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 39EF8CB42E345884E50ECC4F /* Pods_ExampleObjC01.framework */; };
 		9BC9BE21E994E1BF4AA19030 /* CYLIssue1575UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98831B918DB39E2E3B7BF218 /* CYLIssue1575UITests.swift */; };
 		9C2695A8D772F068DD23CF0B /* CYLAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D03DA1F7D59F19409DD1FE5 /* CYLAppDelegate.swift */; };
+		AD05B5562A14375165F75900 /* CYLTableViewPlaceHolder in Frameworks */ = {isa = PBXBuildFile; productRef = 34D67DC58047817AD0D5B6CC /* CYLTableViewPlaceHolder */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -31,13 +31,10 @@
 		214355532E76A70357F33B71 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2D03DA1F7D59F19409DD1FE5 /* CYLAppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLAppDelegate.swift; sourceTree = "<group>"; };
 		391CF29BE933C42DED335A9A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
-		39EF8CB42E345884E50ECC4F /* Pods_ExampleObjC01.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ExampleObjC01.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		671779B7B679D8E45BD0CA7C /* CYLSceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSceneDelegate.swift; sourceTree = "<group>"; };
 		98831B918DB39E2E3B7BF218 /* CYLIssue1575UITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLIssue1575UITests.swift; sourceTree = "<group>"; };
-		9FBF1B6CD12494E4753FC66B /* Pods-ExampleObjC01.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExampleObjC01.release.xcconfig"; path = "Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01.release.xcconfig"; sourceTree = "<group>"; };
 		AEDF690AC1BFC9FA97A69BEB /* ExampleObjC01.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExampleObjC01.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B3881E516A80AE9782000073 /* CYLViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLViewController.swift; sourceTree = "<group>"; };
-		B5E3AD97FEBAB3C15D9E08B5 /* Pods-ExampleObjC01.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ExampleObjC01.debug.xcconfig"; path = "Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01.debug.xcconfig"; sourceTree = "<group>"; };
 		DAD86237E8EE02F065DAAA84 /* ExampleObjC01UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExampleObjC01UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -47,7 +44,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				928A49A5CC7AA9DB1471D002 /* Foundation.framework in Frameworks */,
-				988E864BFC921D34FA0EA275 /* Pods_ExampleObjC01.framework in Frameworks */,
+				AD05B5562A14375165F75900 /* CYLTableViewPlaceHolder in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,7 +66,6 @@
 				76B82F613F8AD8A30CB1B080 /* Frameworks */,
 				3634163A4312DB8CA3CBB73E /* Sources */,
 				0D5B08889ED45556B13B98AF /* UITests */,
-				7540CADE9974C5F8E1184022 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -94,21 +90,10 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
-		7540CADE9974C5F8E1184022 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				9FBF1B6CD12494E4753FC66B /* Pods-ExampleObjC01.release.xcconfig */,
-				B5E3AD97FEBAB3C15D9E08B5 /* Pods-ExampleObjC01.debug.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		76B82F613F8AD8A30CB1B080 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				950411467EADE034DE321DAF /* iOS */,
-				39EF8CB42E345884E50ECC4F /* Pods_ExampleObjC01.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -155,18 +140,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 406A9EBC0DA7FE2CFB83C1B8 /* Build configuration list for PBXNativeTarget "ExampleObjC01" */;
 			buildPhases = (
-				FA15E81FBF8B9048D809FBC4 /* [CP] Check Pods Manifest.lock */,
 				E76F8CE52196729316F69350 /* Sources */,
 				CFB1DE6319AD56774FBB7241 /* Frameworks */,
 				FE148A5BAF949FBA084AF9FF /* Resources */,
-				B19BB8122F4242E16A960B26 /* [CP] Copy Pods Resources */,
-				3367C7DEA3FF81E9E14491B9 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = ExampleObjC01;
+			packageProductDependencies = (
+				34D67DC58047817AD0D5B6CC /* CYLTableViewPlaceHolder */,
+			);
 			productName = ExampleObjC01;
 			productReference = AEDF690AC1BFC9FA97A69BEB /* ExampleObjC01.app */;
 			productType = "com.apple.product-type.application";
@@ -190,6 +175,9 @@
 			);
 			mainGroup = 007305460D79D2B08996DFAE;
 			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				B18D44BF95453177B98910CA /* XCLocalSwiftPackageReference ".." */,
+			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = A26375E7213E1BF835C03ED1 /* Products */;
 			projectDirPath = "";
@@ -218,81 +206,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		3367C7DEA3FF81E9E14491B9 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		B19BB8122F4242E16A960B26 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01-resources.sh",
-				"${PODS_ROOT}/CYLAnimatedItem/CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
-				"${PODS_ROOT}/CYLBadge/CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party",
-				"${PODS_ROOT}/../../../CYLTableViewPlaceHolder/CYLRefresh/LICENSE.refresh-third-party.txt",
-				"${PODS_CONFIGURATION_BUILD_DIR}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolderPrivacy.bundle",
-				"${PODS_ROOT}/CYLUtils/CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolder.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.placeholder-third-party",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.third-party",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.refresh-third-party.txt",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolderPrivacy.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ExampleObjC01/Pods-ExampleObjC01-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		FA15E81FBF8B9048D809FBC4 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ExampleObjC01-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		E695BB86E082F9CDA96B62D7 /* Sources */ = {
@@ -457,7 +370,6 @@
 		};
 		378E3DAE0C3B280A0AC3EDF5 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B5E3AD97FEBAB3C15D9E08B5 /* Pods-ExampleObjC01.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -490,7 +402,6 @@
 		};
 		C9F5DE1CCC5FFC9C6B1B4014 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 9FBF1B6CD12494E4753FC66B /* Pods-ExampleObjC01.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -539,6 +450,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B18D44BF95453177B98910CA /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		34D67DC58047817AD0D5B6CC /* CYLTableViewPlaceHolder */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CYLTableViewPlaceHolder;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CD2A931E58BEDDBD606F8F57 /* Project object */;
 }

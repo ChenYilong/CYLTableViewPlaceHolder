@@ -39,7 +39,7 @@ xcodebuild test -workspace Examples/Example-objc-01/Example-objc-01.xcworkspace 
 ### Run
 
 ```sh
-cd Examples/Example-objc-01 && pod install && open Example-objc-01.xcworkspace
+cd Examples/Example-objc-01 && open Example-objc-01.xcodeproj  # SwiftPM resolves the local package ../.. on its own, no pod install
 ```
 
 Run the `ExampleObjC01` scheme. To match the report, use an iPhone 14 Pro

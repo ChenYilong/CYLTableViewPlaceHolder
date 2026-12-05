@@ -51,6 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
+      # The documents-only decision (scripts/ci-changes.sh, scripts/ci-docs-only.sh) on a throwaway repository with real commits.
+      - run: bash scripts/test-ci-docs-only.sh
 
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
@@ -87,35 +89,35 @@ jobs:
       - run: python3 scripts/android-api-map.py --check
       - run: python3 scripts/ios-android-parity.py --check
 
-  # Full `pod lib lint` of every subspec (Core, Lottie, LottieSwift, PAG, PAGEnterprise, Rive, SVGA, GIF), with
-  # CYLTabBarController (CYLAnimatedItem) from the commit the Cartfile pins.
-  lint:
-    name: pod lib lint
+  # SwiftPM replacement of `pod lib lint` (owner, 2026-12-04 and 2026-12-05): the root package builds for the simulator and
+  # for generic iOS, Debug and Release. The package tests are the `SPM package tests` job. NOT covered, because SwiftPM has
+  # no product for them yet: the subspecs Lottie, LottieSwift, PAG, PAGEnterprise, Rive, SVGA, GIF, and the podspec file
+  # itself (docs/Swift-Package-Support.md).
+  spm-build:
+    name: SPM build
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-build', github.ref) || format('ios-skip-{0}-spm-build', github.run_id) }}
       cancel-in-progress: false
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - name: CocoaPods cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLTableViewPlaceHolder.podspec') }}
-          restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
         run: |
           sw_vers
           xcodebuild -version
-          xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
-        run: scripts/pod-lint.sh lib
+          swift --version
+      - name: Debug and Release, simulator and generic iOS
+        run: scripts/ci-spm-build.sh
+      - name: SPM build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: spm-build-logs
+          path: build/spm-build-*.log
+          if-no-files-found: ignore
 
   # The framework target Carthage builds, then the static analyzer; a warning in the placeholder's sources fails the job.
   framework:
@@ -347,11 +349,12 @@ jobs:
           - Examples/Example-Scenarios
     steps:
       - uses: actions/checkout@v7
+      # Only the root demo and Example-Scenarios still have a Podfile (PAG, Rive, SVGA and GIF have no SwiftPM path yet); the other demos use SwiftPM.
       - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && (matrix.demo == '.' || matrix.demo == 'Examples/Example-Scenarios')
         run: pod --version || sudo gem install cocoapods
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && (matrix.demo == '.' || matrix.demo == 'Examples/Example-Scenarios')
         uses: actions/cache@v6
         with:
           path: |

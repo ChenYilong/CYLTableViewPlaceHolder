@@ -57,3 +57,21 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, a flat switch, 
 5. The gradient moves as slow waves in the colors of the current appearance, low on the page, drawn in the same shared place by the
    platform's animation system (no frame timer), restarted after a return from the background, and replaced by the still
    gradient with Reduce Motion (also when it changes while running). See the full rule for the on-screen checks.
+
+## iOS examples use SwiftPM, not CocoaPods (2026-12-04)
+
+Full rule: `docs/instructions/examples.md`, "iOS examples and CI use SwiftPM, not CocoaPods".
+
+1. An iOS example adds the repository's root `Package.swift` (local package) and the packages it needs; it has no `Podfile`,
+   no `Podfile.lock`, and CI never runs `pod install`, `pod update` or `pod lib lint`.
+2. README and the example `instructions.md` show SwiftPM only (package URL, products, traits).
+3. Flutter: try the plugin's SwiftPM support (`ios/<plugin>/Package.swift`), keep the podspec until both paths build. React
+   Native stays as it is (no SwiftPM path yet); say so in its documents.
+4. A dependency with no SwiftPM version (SVGAPlayerLite, libpag, ...): do not let the demo silently stop animating. Ask the
+   advisor; if needed add a thin SwiftPM mirror repository and record it in `docs/Swift-Package-Support.md`; send the
+   missing list to the CYLTabBarController session as one prompt.
+5. A Windows session writes these files statically; a `Mac…` session builds and runs the examples in one batch.
+
+## Target names (2026-12-04)
+
+Full rule: `docs/instructions/examples.md`, "Target names". Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package. Run `python3 scripts/check-target-names.py`.
