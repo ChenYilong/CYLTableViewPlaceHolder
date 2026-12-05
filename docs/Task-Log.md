@@ -111,6 +111,7 @@
 | [2026-12-04 同名 target 排查 (Multiple commands produce) (TODO, 70/100)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) | [2026-12-04 Same-name target check (TODO)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) |
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
+| [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4116,3 +4117,12 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Status: TODO, 80/100.** -10 Lottie, LottieSwift, Rive, SVGA, GIF and the podspec are checked nowhere in CI (needs animation traits from an unreleased CYLTabBarController; NEEDS OWNER / upstream); -10 `release.yml` has no SwiftPM build or test before the mirror tag (not changed yet).
 - **User prompt (2026-12-05), verbatim:** https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/46 merge it. Merge only: no tag, release, mirror sync or branch deletion. Method: a local `--no-ff` merge commit pushed to `master`, because a hook blocks the server-side merge tool.
 - **DONE (2026-12-05):** merge commit `7abb9279` (parents `2a768bfb`, `e62c1113`); PR #46 shows merged. `master` run 47493172456 (iOS) succeeded as documents-only: its code jobs were skipped. The code evidence is the full run on `5638f68e`, where every check passed; only three files under `docs/` differ between `5638f68e` and `7abb9279`. Not done: tag, release, mirror sync, branch deletion. Score **100/100** for the merge.
+
+## 2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)
+
+- **提示词（原文）：** “cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求”
+- **Prompt (English):** "Upgrade cyltabbar: move the tag to 1.100.5 and merge. Keep testing to find where cyltabbar has to cooperate. 1.100.6 is expected today; after testing give me a prompt so I can have it support your needs in 1.100.6."
+- **同一任务中更早的粘贴 / Earlier paste in the same task:** `React-Core-prebuilt/react/timing/primitives.h:31:7: error: redefinition of 'HighResDuration'`
+- **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
+- **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
+
