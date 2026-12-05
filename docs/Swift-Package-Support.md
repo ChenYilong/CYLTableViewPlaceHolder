@@ -375,6 +375,13 @@ Report each result with its command and output; do not merge.
 | 未做（需要维护者）：Xcode 26 本机构建、体积与 “Lottie could not be mapped” 诊断（本机只有 Xcode 27.2）；iOS 15 运行时（macOS 27 不支持），large-title 测试只能看 CI。 | Not done (needs the owner): Xcode 26 builds, size and the "Lottie could not be mapped" diagnosis on this Mac (only Xcode 27.2 is installed); the iOS 15 runtime (not supported on macOS 27), so the large-title test can only be seen on CI. |
 | CI：`pod lib lint` 任务由 `SPM build` 取代（`scripts/ci-spm-build.sh`：Debug、Release × 模拟器、generic iOS，本地 4/4 通过）。**TODO，CI 不再检查：** 子 spec Lottie、LottieSwift、PAG、PAGEnterprise、Rive、SVGA、GIF（SwiftPM 尚无产品）与 podspec 文件本身。其他仍使用 CocoaPods 的任务（iOS 15 构建、单元测试、动画、根与 Scenarios 示例）保留。`master` 的必需检查若仍含 `pod lib lint`，需要维护者改成 `SPM build`。 | CI: the `pod lib lint` job is replaced by `SPM build` (`scripts/ci-spm-build.sh`: Debug and Release × simulator and generic iOS, 4 of 4 passed locally). **TODO, no longer checked by CI:** the subspecs Lottie, LottieSwift, PAG, PAGEnterprise, Rive, SVGA, GIF (no SwiftPM product yet) and the podspec file itself. The other jobs that still use CocoaPods (iOS 15 build, unit tests, animation, the root and Scenarios demos) stay. If `master` still requires the check `pod lib lint`, the owner has to change it to `SPM build`. |
 
+### CI 结果与变基后的复测（2026-12-05） / CI results and the retest after the rebase (2026-12-05)
+
+| 中文 | English |
+| --- | --- |
+| CI 头 `307c3c7c`：`iOS 15 runtime`（run 47420430195）通过，即 large-title 修复在 iOS 15 上通过一次；run 47420430171 中已完成的任务全部成功（含 `pod lib lint`、SPM 包测试、iOS 15 构建、动画 PAG），其余因新推送被取消。 | CI on `307c3c7c`: `iOS 15 runtime` (run 47420430195) passed, so the large-title fix passed once on iOS 15; every job of run 47420430171 that finished succeeded (including `pod lib lint`, the SPM package tests, the iOS 15 build and the PAG animation jobs), the rest were cancelled by the newer push. |
+| 变基到 `595ef88d`（角标清除修复）后在本机复测：`scripts/accessibility-tests.sh` 两次、包测试、4 个 SwiftPM 构建、单元测试。 | Retested locally after the rebase onto `595ef88d` (the badge-clearing fix): `scripts/accessibility-tests.sh` twice, the package tests, the 4 SwiftPM builds and the unit tests. |
+
 ### CYLTabBarController 会话对十个问题的答复（2026-12-05，另一会话转述） / The CYLTabBarController session's answers to ten items (2026-12-05, a peer message)
 
 | 中文 | English |
