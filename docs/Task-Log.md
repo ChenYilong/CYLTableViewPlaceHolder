@@ -111,6 +111,8 @@
 | [2026-12-04 同名 target 排查 (Multiple commands produce) (TODO, 70/100)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) | [2026-12-04 Same-name target check (TODO)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) |
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
+| [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
+| [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4116,3 +4118,19 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Status: TODO, 80/100.** -10 Lottie, LottieSwift, Rive, SVGA, GIF and the podspec are checked nowhere in CI (needs animation traits from an unreleased CYLTabBarController; NEEDS OWNER / upstream); -10 `release.yml` has no SwiftPM build or test before the mirror tag (not changed yet).
 - **User prompt (2026-12-05), verbatim:** https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/46 merge it. Merge only: no tag, release, mirror sync or branch deletion. Method: a local `--no-ff` merge commit pushed to `master`, because a hook blocks the server-side merge tool.
 - **DONE (2026-12-05):** merge commit `7abb9279` (parents `2a768bfb`, `e62c1113`); PR #46 shows merged. `master` run 47493172456 (iOS) succeeded as documents-only: its code jobs were skipped. The code evidence is the full run on `5638f68e`, where every check passed; only three files under `docs/` differ between `5638f68e` and `7abb9279`. Not done: tag, release, mirror sync, branch deletion. Score **100/100** for the merge.
+
+## 2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100) / 2026-12-05 Build the Flutter iOS example both ways (TODO)
+
+- **Branch / session:** `test/flutter-ios-both-modes` from `master` `81aabdee`, macOS session.
+- **User prompts, verbatim:** "do you have same issue as cylsearchbar has or not?" (with the CYLSearchViewController note about the Flutter path bug fixed in CYLTabBarController `06ad6e1f`); "build flutter".
+- **Task:** build `CrossPlatform/flutter_cylplaceholder/example` for iOS with CocoaPods (committed setup) and with SwiftPM (project-level setting only, no global Flutter setting).
+- **Finding before the build:** the plugin of this repository has no such path, but the example pins `flutter_cyltabbar` at `ee8ed370`, whose `Package.swift` depends on `path: "../../../.."`.
+- **Rubric:** 100 = both builds succeed and the results, errors and download size are recorded; 60 = the CocoaPods build result and the SwiftPM failure cause are recorded with log lines.
+- **Result (2026-12-06):** CocoaPods built; SwiftPM fails as committed and builds only with uncommitted edits (details: `docs/Swift-Package-Support.md`, the Flutter section). Score **90/100**; -10 SwiftPM does not build from the committed files and nothing was run (TODO, needs the upstream fix).
+
+## 2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100) / 2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)
+
+- **CI (run 47498247978, Xcode 26 runner):** first attempt failed `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` (job 145606249449); the one rerun passed that test and failed `CYLCollectionAnimationUITests.testDraggingDuringHeaderRefreshKeepsFirstItemPosition` (job 145671986825). #49 changes only `release.yml` outside `docs/`.
+- **Local (Xcode 27.2, iOS 27.2, `4de45deb`):** `scripts/ci-build-example.sh Examples/Example-objc-02` passed twice, 0 failures. Not reproduced.
+- **TODO:** both tests drag while a refresh is running; make them wait on states instead of timing without loosening an assertion, after reproducing on an Xcode 26 runner. Rubric: 100 = root cause fixed and two green CI runs; 60 = failure recorded with job ids and a local result.
+
