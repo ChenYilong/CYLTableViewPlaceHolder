@@ -111,6 +111,7 @@
 | [2026-12-04 同名 target 排查 (Multiple commands produce) (TODO, 70/100)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) | [2026-12-04 Same-name target check (TODO)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) |
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (DONE, 100/100)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) | [2026-12-05 Accessibility CI badge-removal failure (DONE)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) |
+| [2026-12-06 发布时两端同时打 tag (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) | [2026-12-06 Release tags on both repositories together (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4121,3 +4122,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **User prompt (2026-12-05), verbatim:** https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/46 merge it. Merge only: no tag, release, mirror sync or branch deletion. Method: a local `--no-ff` merge commit pushed to `master`, because a hook blocks the server-side merge tool.
 - **DONE (2026-12-05):** merge commit `7abb9279` (parents `2a768bfb`, `e62c1113`); PR #46 shows merged. `master` run 47493172456 (iOS) succeeded as documents-only: its code jobs were skipped. The code evidence is the full run on `5638f68e`, where every check passed; only three files under `docs/` differ between `5638f68e` and `7abb9279`. Not done: tag, release, mirror sync, branch deletion. Score **100/100** for the merge.
 - **User prompt (2026-12-05), verbatim:** fix todo (English: fix the TODOs.) Read as the open items reported by this session: the SwiftPM gate missing in `release.yml`, the TODO statuses that today's CI resolved, and one check of the animation-subspec gap. Rubric: 100 = gate added and proven by a release run, stale statuses closed, gap checked; 60 = gate written and linted, statuses closed with run ids. Result (2026-12-05): done as far as it can be without a release, **90/100**; -10 `spm-check` has never run (TODO: watch it on the first release tag; never push a test tag).
+
+## 2026-12-06 发布时两端同时打 tag (TODO) / 2026-12-06 Release tags on both repositories together (TODO)
+
+- **提示词（原文）：** “检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打 包含镜像 swift库：Hi, macOS/CYLSearchViewController: 任务记录已提交 (1edfa7e)。cyltabbar 已经有tag 1.100.5 tag ，但cyl tab bar 的 SwiftPM 镜像还没有 1.100.5 tag，”
+- **Prompt (English):** "Check the release script and fix it: tagging must tag both ends automatically, so a case like this does not happen again; remember that a tag means both, including the Swift mirror: (quoted from the search session) cyltabbar has the tag 1.100.5 but its SwiftPM mirror does not yet."
+- **Rule from the owner:** every release tag goes on the main repository AND the `-Swift` mirror.
+- **Rubric:** 100 = one command tags both ends, CI fails when a pair is incomplete, tested against local repositories (no test tag pushed to GitHub), proven on a real release. 60 = script and CI check merged.
+
