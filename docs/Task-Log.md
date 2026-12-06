@@ -114,6 +114,7 @@
 | [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
 | [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
 | [2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) |
+| [2026-12-06 处理 #49、#50 的评审意见 (DONE, 90/100)](#2026-12-06-处理-4950-的评审意见-done-90100--2026-12-06-answer-the-review-comments-on-49-and-50-done) | [2026-12-06 Answer the review comments on #49 and #50 (DONE)](#2026-12-06-处理-4950-的评审意见-done-90100--2026-12-06-answer-the-review-comments-on-49-and-50-done) |
 
 <!-- docs-navigation:end -->
 
@@ -4127,7 +4128,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Task:** build `CrossPlatform/flutter_cylplaceholder/example` for iOS with CocoaPods (committed setup) and with SwiftPM (project-level setting only, no global Flutter setting).
 - **Finding before the build:** the plugin of this repository has no such path, but the example pins `flutter_cyltabbar` at `ee8ed370`, whose `Package.swift` depends on `path: "../../../.."`.
 - **Rubric:** 100 = both builds succeed and the results, errors and download size are recorded; 60 = the CocoaPods build result and the SwiftPM failure cause are recorded with log lines.
-- **Result (2026-12-06):** CocoaPods built; SwiftPM fails as committed and builds only with uncommitted edits (details: `docs/Swift-Package-Support.md`, the Flutter section). Score **90/100**; -10 SwiftPM does not build from the committed files and nothing was run (TODO, needs the upstream fix).
+- **Result (2026-12-06):** CocoaPods built; SwiftPM fails as committed and builds only with uncommitted edits (details: `docs/Swift-Package-Support.md`, the Flutter section). Score **90/100**; -10 SwiftPM does not build from the committed files and nothing was run (TODO: the upstream path fix arrived with the 1.100.5 pin, #51; what is left is local: commit the workspace and the Podfile migration, then run it).
 
 ## 2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100) / 2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)
 
@@ -4147,3 +4148,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **未验证 / Not verified:** Android（本机 / local）、HarmonyOS、小程序 / mini program；`HighResDuration` 未复现 / not reproduced.
 - **TODO：** HarmonyOS 与小程序的 CYLTabBarController 副本（`cyltabbar-harmony.commit`、各 `UPSTREAM_COMMIT`）仍在 `ee8ed370`，需重新导入并验证。
 - **TODO:** the HarmonyOS and mini program copies of CYLTabBarController (`cyltabbar-harmony.commit`, the `UPSTREAM_COMMIT` files) are still at `ee8ed370`; they need a re-import and verification.
+
+## 2026-12-06 处理 #49、#50 的评审意见 (DONE, 90/100) / 2026-12-06 Answer the review comments on #49 and #50 (DONE)
+
+- **提示词（原文）：** “按照GitHub open状态 pr中的review意见。完成代码改造并回复”
+- **Prompt (English):** "Following the review comments on the open GitHub pull requests, make the code changes and reply."
+- **范围 / Scope:** #50: disk usage is not download size; the upstream repin is done (#51). #49 (`scripts/release-tag.sh`): validate the committed files, not the working tree; let a rerun finish a release whose mirror tag exists after `master` advanced. #52 had no review comments.
+- **结果 / Result:** #50 的两处在本提交；#49 的两处在其分支，回复在各评审线程。 / The two #50 changes are in this commit; the two #49 changes are on its branch; replies are on the review threads. Score **90/100**; -10 未经真实发版 / no real release has run the script.
+
