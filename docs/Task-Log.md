@@ -4151,3 +4151,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **修改 / Fix:** the script reads the tag before writing. Same source commit: exit 0, nothing written. Other or unreadable source: error, nothing written.
 - **验证 / Verified:** `shellcheck`; local bare repositories: new tag, rerun, recovery after `master` moved, tag from another source, a second new tag. Not run against GitHub.
 - **未处理 / Not covered:** a hand-pushed NEW tag on a commit older than the mirror `master` still syncs that older content to `master`.
+
+## 2026-12-06 审查意见：补打 tag 的两个缺口 (DONE) / 2026-12-06 Review follow-up: two gaps of the release tag recovery (DONE)
+
+- **Review:** advisor review of PR #49 (a medium and a low finding). Windows session, again in Mac-owned release scripts.
+- **Done:** (1) `scripts/sync-spm-mirror.sh`: a new tag on a commit that is not ahead of the source the mirror branch was last synced from pushes only the tag, on a commit of its own, and leaves the branch alone. (2) `scripts/release-tag.sh`: when this repository has the tag and the mirror does not, a rerun tags the mirror from the commit this repository's tag names (it must be on `origin/master`), also after `master` moved.
+- **Verified:** `shellcheck` on `scripts/*.sh`; a scratch harness with local bare repositories (a `pre-receive` hook rejects the main tag push; build, package-test and podspec checks stubbed): new release, rerun, main push rejected then `master` moved then rerun, main has the tag and the mirror does not, hand-pushed older tag (mirror `master` unchanged, tag records the old source and content), `--check` on each pair, tag from another source. The first run of the harness found a silent exit on an empty mirror, fixed. Not run against GitHub, not run with the real SwiftPM build.

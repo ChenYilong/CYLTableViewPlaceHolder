@@ -8,7 +8,8 @@
 # the committed files (git archive), as the mirror publishes them, so an untracked or ignored file cannot make them pass.
 # Safe to run again after a failure: a tag that already names the right commit is kept; a tag on another commit stops the
 # script. Nothing is ever forced. When the mirror has the tag and this repository does not, the rerun tags the commit the
-# mirror's tag was made from, also after master has moved on (that commit must be on origin/master).
+# mirror's tag was made from, also after master has moved on (that commit must be on origin/master); when this repository has
+# the tag and the mirror does not, it tags the mirror from the commit this repository's tag names, on the same condition.
 # The tag push then starts .github/workflows/release.yml, which finds the mirror tag in place and checks the pair.
 set -euo pipefail
 
@@ -69,6 +70,11 @@ if [[ -n "$MIRROR_TAG" ]]; then
   SHA=$(mirror_source) || { echo "error: cannot read the mirror's tag $TAG" >&2; exit 1; }
   { [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$SHA" "$MASTER" 2>/dev/null; } ||
     { echo "error: the mirror already has tag $TAG, made from '$SHA', which is not on origin/master" >&2; exit 1; }
+elif [[ -n "$MAIN_TAG" ]]; then
+  # This repository has the tag and the mirror does not (its job failed): the tagged commit is the release, wherever master is now.
+  SHA=$MAIN_TAG
+  git merge-base --is-ancestor "$SHA" "$MASTER" 2>/dev/null ||
+    { echo "error: this repository already has tag $TAG on $SHA, which is not on origin/master" >&2; exit 1; }
 else
   SHA=$(git rev-parse HEAD)
   [[ "$SHA" == "$MASTER" ]] || { echo "error: HEAD is not origin/master" >&2; exit 1; }
