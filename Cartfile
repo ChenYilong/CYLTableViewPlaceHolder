@@ -5,5 +5,5 @@
 # Owner's pin (2026-12-02, later): "tab bar pin 移": the iOS pins moved again to ee8ed370 (head of feat/harmony-animated-item-engines, PR 824), which requires CYLDeallocBlockExecutor `from: 1.4.0` (resolved 7c636dde).
 # Owner's pin (2026-12-06): "cyltabbar 升版本 tag换 1.100.5": the iOS pins moved to 6009bbe4, the commit of the tag 1.100.5. Do not run
 # --write until the owner moves the pin.
-# Owner's pin (2026-12-06, later): "升级repin cyltabbar": the pins moved to 538de076, the commit of the tag 1.100.6 (same library code as 1.100.5).
+# Owner's pin (2026-12-06, later): "升级repin cyltabbar": the pins moved to 538de076, the commit of the tag 1.100.6 (same iOS sources as 1.100.5: the upstream compare 6009bbe4...538de076 lists only podspecs, docs and scripts; the vendored HarmonyOS and mini program copies move from ee8ed370).
 github "ChenYilong/CYLTabBarController" "538de0766e05e833ce191d275f4091f963858d63"
