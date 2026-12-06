@@ -112,6 +112,7 @@
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
 | [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
+| [2026-12-06 CYLTabBarController 固定到 1.100.6（全部平台） (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11006全部平台-todo--2026-12-06-pin-cyltabbarcontroller-to-11006-every-platform-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.6, every platform (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11006全部平台-todo--2026-12-06-pin-cyltabbarcontroller-to-11006-every-platform-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4126,3 +4127,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
 - **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
 
+
+## 2026-12-06 CYLTabBarController 固定到 1.100.6（全部平台） (TODO) / 2026-12-06 Pin CYLTabBarController to 1.100.6, every platform (TODO)
+
+- **提示词（原文）：** “升级repin cyltabbar 以下版本继续完成你的todo”（附 `macOS/CYLTabBarController` 的 1.100.6 发布说明：主仓库 `538de076`，镜像 `f72ee86`）。追加：“静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证”
+- **Prompt (English):** "Upgrade and re-pin cyltabbar to the version below and keep working through your TODOs." Added: "Write the code statically; test once when the test conditions are met. Hand testing to a suitable session in one go. Do not wait for CI or other sessions. Code first, tests and CI last. Have the advisor set the standard for 'ready to test', and have Sonnet do the coding and testing. Also write the code of those platforms statically, all marked unverified; I verify by hand."
+- **Task:** move every pin (Cartfile, example Podfile, Flutter pubspecs, Swift package) and re-import the HarmonyOS and mini program copies at `538de07`. Open a pull request. No merge (not asked).
+- **Ready to test (set by the advisor):** the older commits remain only in history and log lines; `Package.resolved` shows `1.100.6` / `f72ee86`; HarmonyOS and mini program trees re-imported with markers at `538de076`; documentation navigation, shellcheck and actionlint pass; everything committed, pushed, pull request open.
+- **Rubric:** 100 = merged with CI green and every platform verified. 60 = ready-to-test met, the local iOS batch recorded, the hand-over prompt for the other platforms delivered.
