@@ -4,8 +4,11 @@
 #
 # A release tag always goes on BOTH repositories (owner's rule, 2026-12-06): ChenYilong/CYLTableViewPlaceHolder and the
 # SwiftPM mirror ChenYilong/CYLTableViewPlaceHolder-Swift. The mirror is tagged first, so this repository never has a tag
-# that SwiftPM users cannot resolve. Run it on a clean checkout of origin/master. Safe to run again after a failure: a
-# tag that already names the right commit is kept; a tag on another commit stops the script. Nothing is ever forced.
+# that SwiftPM users cannot resolve. Start a release on a clean checkout of origin/master. The checks run on a copy of
+# the committed files (git archive), as the mirror publishes them, so an untracked or ignored file cannot make them pass.
+# Safe to run again after a failure: a tag that already names the right commit is kept; a tag on another commit stops the
+# script. Nothing is ever forced. When the mirror has the tag and this repository does not, the rerun tags the commit the
+# mirror's tag was made from, also after master has moved on (that commit must be on origin/master).
 # The tag push then starts .github/workflows/release.yml, which finds the mirror tag in place and checks the pair.
 set -euo pipefail
 
@@ -54,25 +57,39 @@ if [[ "$MODE" == check ]]; then
   exit
 fi
 
-scripts/pod-lint.sh check-tag "$TAG" || { echo "error: $TAG does not match s.version in the podspec" >&2; exit 1; }
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "error: the checkout has uncommitted changes" >&2; exit 1; }
 "${GIT[@]}" fetch -q origin master
-SHA=$(git rev-parse HEAD)
-[[ "$SHA" == "$(git rev-parse FETCH_HEAD)" ]] || { echo "error: HEAD is not origin/master" >&2; exit 1; }
+MASTER=$(git rev-parse FETCH_HEAD)
 
 # Look at both ends before writing anything.
 MAIN_TAG=$(remote_tag origin)
+MIRROR_TAG=$(remote_tag "$MIRROR_URL")
+if [[ -n "$MIRROR_TAG" ]]; then
+  # The mirror's tag records the commit it was made from: that commit is the release, wherever master is now.
+  SHA=$(mirror_source) || { echo "error: cannot read the mirror's tag $TAG" >&2; exit 1; }
+  { [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$SHA" "$MASTER" 2>/dev/null; } ||
+    { echo "error: the mirror already has tag $TAG, made from '$SHA', which is not on origin/master" >&2; exit 1; }
+else
+  SHA=$(git rev-parse HEAD)
+  [[ "$SHA" == "$MASTER" ]] || { echo "error: HEAD is not origin/master" >&2; exit 1; }
+fi
 [[ -z "$MAIN_TAG" || "$MAIN_TAG" == "$SHA" ]] || { echo "error: this repository already has tag $TAG on $MAIN_TAG" >&2; exit 1; }
 LOCAL_TAG=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}" || true)
 [[ -z "$LOCAL_TAG" || "$LOCAL_TAG" == "$SHA" ]] || { echo "error: the local tag $TAG is on $LOCAL_TAG" >&2; exit 1; }
-MIRROR_TAG=$(remote_tag "$MIRROR_URL")
-if [[ -n "$MIRROR_TAG" ]]; then
-  SOURCE=$(mirror_source) || { echo "error: cannot read the mirror's tag $TAG" >&2; exit 1; }
-  [[ "$SOURCE" == "$SHA" ]] || { echo "error: the mirror already has tag $TAG, made from '$SOURCE', not from $SHA" >&2; exit 1; }
-fi
 
-scripts/ci-spm-build.sh
-scripts/ci-spm-package-tests.sh
+# Check what will be published: the committed files at SHA, never the working tree. The logs are copied back to build/.
+VALIDATE=$(mktemp -d "${TMPDIR:-/tmp}/cyl-release-check.XXXXXX")
+cleanup() {
+  mkdir -p build
+  cp "$VALIDATE"/build/*.log build/ 2>/dev/null || true
+  rm -rf "$VALIDATE"
+}
+trap cleanup EXIT
+git archive "$SHA" Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE CYLTableViewPlaceHolder.podspec scripts |
+  tar -x -C "$VALIDATE"
+"$VALIDATE/scripts/pod-lint.sh" check-tag "$TAG" || { echo "error: $TAG does not match s.version in the podspec of $SHA" >&2; exit 1; }
+"$VALIDATE/scripts/ci-spm-build.sh"
+"$VALIDATE/scripts/ci-spm-package-tests.sh"
 
 if [[ -z "$MIRROR_TAG" ]]; then
   CYL_SPM_MIRROR_URL="$MIRROR_URL" CYL_SPM_SOURCE_SHA="$SHA" CYL_SPM_MIRROR_TAG="$TAG" scripts/sync-spm-mirror.sh master
