@@ -76,7 +76,7 @@
 | **场景化占位**：`CYLPlaceholderStackView` 用 `CYLPlaceholderScenario` 一行创建“图标 + 标题 + 按钮”的组合（重试、联系客服、去设置等），共 36 个场景，含 8 个权限缺失场景。 | **Scenario placeholders**: `CYLPlaceholderStackView` builds an "icon + title + button" combination from a `CYLPlaceholderScenario` in one line (retry, contact support, open Settings and so on), 36 scenarios in all, 8 of them missing permissions. |
 | **HUD 与状态红条**：`CYLPlaceholderHUD`（SVProgressHUD 风格的加载框）和 `CYLPlaceholderStatusView`（顶部“网络不可用”红条）。 | **HUD and status bar**: `CYLPlaceholderHUD` (an SVProgressHUD-style loading box) and `CYLPlaceholderStatusView` (the red "network unavailable" bar at the top). |
 | **CYLRefresh**：下拉刷新、上拉加载、横向（trailer）刷新，样式与 MJRefresh 对应，另有 GIF 帧图片与 GIF、Lottie、PAG、Rive 图标动画刷新头 / 尾。 | **CYLRefresh**: pull-down refresh, pull-up loading and horizontal (trailer) refresh, with the styles of MJRefresh, plus refresh headers and footers with GIF frame images and GIF, Lottie, PAG and Rive icon animations. |
-| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片；CocoaPods 下安装对应子库即可，SwiftPM 目前没有动画 trait，暂不提供动画（见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)）。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default; with CocoaPods you install the matching subspec, and SwiftPM has no animation trait yet, so no animation through it for now (status: [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)). |
+| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片；CocoaPods 下安装对应子库即可；SwiftPM 下在依赖里打开对应的 trait（`Lottie`、`Rive`、`PAG`、`SVGA`，默认全部关闭）。**trait 转发已写入 `Package.swift`，尚未在 Xcode 构建验证，也尚无包含它的发布版本**（状态见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)）。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default; with CocoaPods you install the matching subspec, and with SwiftPM you turn on the matching trait in the dependency (`Lottie`, `Rive`, `PAG`, `SVGA`, all off by default). **The trait forwarding is written in `Package.swift`, not yet built in Xcode, and no release carries it yet** (status: [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)). |
 
 ## 集成后的效果 / The result
 
@@ -107,6 +107,9 @@ iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://
 // [CN] Package.swift 里的依赖（iOS 15+）/ [EN] The dependency in Package.swift (iOS 15+)
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master")
+    // [CN] 需要动画时打开 trait / [EN] To play an animation turn a trait on (Lottie, Rive, PAG, SVGA; default none). Not in the thin mirror's
+    // 2.0.0: available from the first tag cut after this change.
+    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master", traits: ["Lottie"])
 ],
 targets: [
     .target(name: "YourApp", dependencies: [

@@ -22,6 +22,7 @@
 | [Gate A 结果与“Static, not built”（2026-12-04，Linux，Swift 6.2.4）](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) | [Gate A result and "Static, not built" (2026-12-04, Linux, Swift 6.2.4)](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) |
 | [Mac 一次性验证结果与 CI 替换（2026-12-05）](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) | [Mac batch results and CI replacement (2026-12-05)](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) |
 | [Flutter iOS 示例两种方式构建（2026-12-05 至 06）](#flutter-ios-示例两种方式构建2026-12-05-至-06--flutter-ios-example-built-both-ways-2026-12-05-to-06) | [Flutter iOS example built both ways (2026-12-05 to 06)](#flutter-ios-示例两种方式构建2026-12-05-至-06--flutter-ios-example-built-both-ways-2026-12-05-to-06) |
+| [Handoff: static items to verify by hand (2026-12-06, written on Windows, UNVERIFIED)](#handoff-static-items-to-verify-by-hand-2026-12-06-written-on-windows-unverified--交接待手动验证的静态改动) | [交接：待手动验证的静态改动](#handoff-static-items-to-verify-by-hand-2026-12-06-written-on-windows-unverified--交接待手动验证的静态改动) |
 
 <!-- docs-navigation:end -->
 
@@ -410,3 +411,21 @@ Report each result with its command and output; do not merge.
 | **已完成（2026-12-06，#51）：** 示例固定版本已改到 `6009bbe4`（tag 1.100.5，含上游路径修复）。同日用它做 SwiftPM 构建：成功，`Runner.app` 38.6 MB，不需要版本覆盖；仍需上面的其他临时改动。以上各行保留为当时 `ee8ed370` 的记录。 | **Done (2026-12-06, #51):** the example is repinned to `6009bbe4` (tag 1.100.5, which has the upstream path fix). A SwiftPM build with it the same day succeeded, `Runner.app` 38.6 MB, with no version override; the other temporary edits above are still needed. The rows above stay as the record for `ee8ed370`. |
 | **TODO：** 提交 workspace 与 Podfile 迁移后再默认开启 SwiftPM；插件改用瘦镜像的版本号（`from:`），避免检出完整仓库（`SourcePackages` 中磁盘占用 1176636 KB，下载量未单独测量）。 | **TODO:** commit the workspace and the Podfile migration before turning SwiftPM on by default; make the plugin depend on a version of the thin mirror (`from:`) so it no longer checks out the full repository (1176636 KB on disk in `SourcePackages`; bytes downloaded not measured). |
 
+## Handoff: static items to verify by hand (2026-12-06, written on Windows, UNVERIFIED) / 交接：待手动验证的静态改动
+
+Branch `win/static-spm-unverified`. None of it was built, resolved or run. Paste-ready for one Mac session; run in this order, stop at the first red, and revert only the row that failed.
+
+| Step | Command (repository root) | Pass signal | If it fails |
+| --- | --- | --- | --- |
+| 0. Toolchain | `swift --version` | Swift 6.2.4 or later, 6.3 preferred (tools 6.1 is needed for traits; on 6.1.x `traits: []` still downloads Lottie and Rive, so steps 2 and 4 can go red for that reason alone) | use a newer Xcode, do not revert |
+| 1. Manifest | `swift package dump-package > dump.json && grep -i -A2 '"traits"' dump.json` | exits 0; the traits `Lottie`, `Rive`, `PAG`, `SVGA` and a `default` that enables none appear (`swift package show-traits` may also work; it was not confirmed) | revert `Package.swift` and `README.md` (rows 1, 2) |
+| 2. Engines off | `rm -rf .build && swift package resolve && git diff --stat Package.resolved` | resolves; `.build/checkouts` holds no `lottie-spm`, `rive-ios`, `pag-ios`, `SVGAPlayer-Lite`; if `Package.resolved` changed (for example the `originHash`), commit the regenerated file (it is Mac-owned) | the dependency `traits:` list is wrong: compare with the 1.100.5 manifest |
+| 2b. Examples' resolved files | for each migrated example: `xcodebuild -resolvePackageDependencies` against the local package, then `git status` | no `Package.resolved` changed; if one did (the manifest change can alter its `originHash`), commit it | the examples pin a different package state: regenerate and commit |
+| 3. Engine on, through a URL | `git clone <this repository> /tmp/ph && git -C /tmp/ph checkout win/static-spm-unverified`; a scratch consumer whose `Package.swift` has `.package(url: "file:///tmp/ph", branch: "win/static-spm-unverified", traits: ["Lottie"])` and a target using the product `CYLTableViewPlaceHolder`; `swift package resolve` there | `.build/checkouts/lottie-spm` appears (a URL dependency, so no path-dependency limit and no download of the 1.1 GB history of the main repository beyond this clone) | the traits do not union through the forwarding: the dependency `traits:` list is wrong |
+| 4. Build | `scripts/ci-spm-build.sh` and `scripts/ci-spm-package-tests.sh` | both exit 0 | `Package.swift` regression: revert row 1 |
+| 5. CocoaPods regression (the example's current default) | in `CrossPlatform/flutter_cylplaceholder/example`: `flutter build ios --no-codesign`, then `git status` | builds; `git status` is clean. If `pod install` rewrote the tracked `Runner.xcworkspace` (it adds the Pods project), commit that version, or drop row 4 | row 4 breaks the default path: revert the two `Runner.xcworkspace` files |
+| 6. Flutter plugin on SwiftPM | same directory: `flutter config --enable-swift-package-manager`, `flutter build ios --no-codesign` | builds; the log resolves `CYLTableViewPlaceHolder-Swift` 2.0.0 | revert the plugin `Package.swift` (row 3); a missing symbol means 2.0.0 is too old for the plugin sources: wait for a new mirror tag |
+| 7. Workspace | same build, with SwiftPM on, no temporary workspace added | no `Xcode workspace not found` | revert the two `Runner.xcworkspace` files (row 4) |
+| 8. Row 5 | let Flutter migrate the example (`flutter build ios` with the flag on, follow its message), commit the result | the Podfile and `Pods` references are gone, the build passes | leave the example on CocoaPods |
+
+**Not verified by this handoff:** anything on Android, HarmonyOS, the mini program or React Native (untouched); the Xcode 26 and 27 matrix; CI. No release carries the traits yet: step 3 has to wait for the next mirror tag.

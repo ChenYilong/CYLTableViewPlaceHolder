@@ -3,17 +3,32 @@ import PackageDescription
 
 // The upstream tab bar package through the mirror repository (owner decision D1, 2026-12-02): one URL and one version for
 // CYLTableViewPlaceHolder, CollectionViewClassifyMenu and CYLSearchViewController (the tag 1.100.6 of the mirror, whose Package.swift names the
-// CYLDeallocBlockExecutor-Swift mirror, is the commit f72ee86), `traits: []` so no animation engine is downloaded.
+// CYLDeallocBlockExecutor-Swift mirror, is the commit f72ee86), every engine trait off unless the consumer turns it on, so no animation engine is downloaded by default.
 let tabBar = "CYLTabBarController-Swift"
 let package = Package(
     name: "CYLTableViewPlaceHolder",
     platforms: [.iOS(.v15)],
     products: [.library(name: "CYLTableViewPlaceHolder", targets: ["CYLTableViewPlaceHolder"])],
+    // Package traits (tools 6.1), forwarded to the tab bar package under the same names (its 1.100.6 manifest declares exactly
+    // Lottie, Rive, PAG, SVGA). All off by default: a consumer that turns none on downloads no engine, as before. A consumer
+    // writes `.package(url: <mirror>, from: "...", traits: ["Lottie"])`.
+    traits: [
+        .default(enabledTraits: []),
+        .trait(name: "Lottie", description: "The Lottie player of the tab bar package (package lottie-spm)."),
+        .trait(name: "Rive", description: "The Rive player of the tab bar package (package rive-ios)."),
+        .trait(name: "PAG", description: "The PAG player of the tab bar package (package pag-ios, a 63 MB binary)."),
+        .trait(name: "SVGA", description: "The SVGA player of the tab bar package (package SVGAPlayer-Lite).")
+    ],
     dependencies: [
         .package(
             url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
             from: "1.100.6",
-            traits: []
+            traits: [
+                .trait(name: "Lottie", condition: .when(traits: ["Lottie"])),
+                .trait(name: "Rive", condition: .when(traits: ["Rive"])),
+                .trait(name: "PAG", condition: .when(traits: ["PAG"])),
+                .trait(name: "SVGA", condition: .when(traits: ["SVGA"]))
+            ]
         )
     ],
     targets: [
