@@ -107,6 +107,9 @@ iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://
 // [CN] Package.swift 里的依赖（iOS 15+）/ [EN] The dependency in Package.swift (iOS 15+)
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master")
+    // [CN] 需要动画时打开 trait / [EN] To play an animation turn a trait on (Lottie, Rive, PAG, SVGA; default none). Not in the thin mirror's
+    // 2.0.0: available from the first tag cut after this change.
+    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master", traits: ["Lottie"])
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
