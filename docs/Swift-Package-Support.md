@@ -21,6 +21,7 @@
 | [测试条件标准（2026-12-04）](#测试条件标准2026-12-04--test-readiness-standard-2026-12-04) | [Test-readiness standard (2026-12-04)](#测试条件标准2026-12-04--test-readiness-standard-2026-12-04) |
 | [Gate A 结果与“Static, not built”（2026-12-04，Linux，Swift 6.2.4）](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) | [Gate A result and "Static, not built" (2026-12-04, Linux, Swift 6.2.4)](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) |
 | [Mac 一次性验证结果与 CI 替换（2026-12-05）](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) | [Mac batch results and CI replacement (2026-12-05)](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) |
+| [Handoff: static items to verify by hand (2026-12-06, written on Windows, UNVERIFIED)](#handoff-static-items-to-verify-by-hand-2026-12-06-written-on-windows-unverified--交接待手动验证的静态改动) | [交接：待手动验证的静态改动](#handoff-static-items-to-verify-by-hand-2026-12-06-written-on-windows-unverified--交接待手动验证的静态改动) |
 
 <!-- docs-navigation:end -->
 
@@ -392,3 +393,19 @@ Report each result with its command and output; do not merge.
 | Xcode 26.6 的 “Lottie could not be mapped”：他们未复现；转述的 CI 现象是首次冷解析失败、第二次成功，根因未知。`traits: []` 关引擎的最低工具链：他们的 README 写 Swift 6.3。 | The Xcode 26.6 "Lottie could not be mapped" error: not reproduced by them; a relayed CI observation says the first cold resolve fails and the second succeeds, root cause unknown. Minimum toolchain for engine-off `traits: []`: their README says Swift 6.3. |
 
 ![iOS 27.2 SwiftPM launch screens, 307c3c7c, 2026-12-05](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-spm-gate-b-launch-307c3c7c-20261205-sheet.png)
+
+## Handoff: static items to verify by hand (2026-12-06, written on Windows, UNVERIFIED) / 交接：待手动验证的静态改动
+
+Branch `win/static-spm-unverified`. None of it was built, resolved or run. Paste-ready for one Mac session; run in this order, stop at the first red, and revert only the row that failed.
+
+| Step | Command (repository root) | Pass signal | If it fails |
+| --- | --- | --- | --- |
+| 1. Manifest | `swift package dump-package > /dev/null && swift package show-traits` | exits 0; traits `Lottie`, `Rive`, `PAG`, `SVGA` listed, `default` enables none | revert `Package.swift` and `README.md` (row 1, 2) |
+| 2. Engines off | `rm -rf .build && swift package resolve` | resolves; `.build/checkouts` holds no `lottie-spm`, `rive-ios`, `pag-ios`, `SVGAPlayer-Lite` | the dependency `traits:` list is wrong: compare with the 1.100.6 manifest |
+| 3. Engine on | a scratch consumer with `.package(path: "<repo>", traits: ["Lottie"])`, then `swift package resolve` | `.build/checkouts/lottie-spm` appears | consumers cannot enable the trait through a path dependency (known limit); test through the mirror after a release instead |
+| 4. Build | `scripts/ci-spm-build.sh` and `scripts/ci-spm-package-tests.sh` | both exit 0 | `Package.swift` regression: revert row 1 |
+| 5. Flutter plugin | in `CrossPlatform/flutter_cylplaceholder/example`: `flutter config --enable-swift-package-manager`, `flutter build ios --no-codesign` | builds; the log resolves `CYLTableViewPlaceHolder-Swift` 2.0.0 | revert the plugin `Package.swift` (row 3); a missing symbol means 2.0.0 is too old for the plugin sources: wait for a new mirror tag |
+| 6. Workspace | same build, with SwiftPM on, no temporary workspace added | no `Xcode workspace not found` | revert the two `Runner.xcworkspace` files (row 4) |
+| 7. Row 5 | let Flutter migrate the example (`flutter build ios` with the flag on, follow its message), commit the result | the Podfile and `Pods` references are gone, the build passes | leave the example on CocoaPods |
+
+**Not verified by this handoff:** anything on Android, HarmonyOS, the mini program or React Native (untouched); the Xcode 26 and 27 matrix; CI. No release carries the traits yet: step 3 has to wait for the next mirror tag.

@@ -14,17 +14,17 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // The native library through SwiftPM (the root Package.swift of this repository, `traits: []` inside it: no animation
-        // engine). `branch` is for development only: before a release the release script (scripts/release-flutter.sh when it
-        // exists, see docs/Swift-Package-Support.md) replaces it with `from:` of the first tag that carries the root Package.swift.
-        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master")
+        // The native library through SwiftPM, from the thin source mirror (docs/Swift-Package-Support.md), not the whole repository.
+        // Its tag 2.0.0 is the only one; it has no engine traits (they come with a later tag), so no animation engine here.
+        // Written on Windows, never built.
+        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0")
     ],
     targets: [
         .target(
             name: "flutter_cylplaceholder",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
-                .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder")
+                .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder-Swift")
             ]
         )
     ]

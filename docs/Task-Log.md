@@ -112,6 +112,7 @@
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (TODO, 35/100)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) | [2026-12-05 Accessibility CI badge-removal failure (TODO)](#2026-12-05-accessibility-ci-badge-removal-failure-todo-35100--2026-12-05-accessibility-ci-badge-removal-failure-todo) |
 | [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
+| [2026-12-06 静态写出 trait 转发等四项，全部未验证 (TODO)](#2026-12-06-静态写出-trait-转发等四项全部未验证-todo--2026-12-06-four-items-written-statically-all-unverified-todo) | [2026-12-06 Four items written statically, all UNVERIFIED (TODO)](#2026-12-06-静态写出-trait-转发等四项全部未验证-todo--2026-12-06-four-items-written-statically-all-unverified-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4126,3 +4127,23 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
 - **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
 
+
+## 2026-12-06 静态写出 trait 转发等四项，全部未验证 (TODO) / 2026-12-06 Four items written statically, all UNVERIFIED (TODO)
+
+- **日期 / Date:** 2026-12-06, Windows session, branch `win/static-spm-unverified` (draft PR, opened because the owner asked for a delivery to a testing session; not stacked on #52).
+- **Owner's order:** write the code statically first, test and CI once at the end, do not wait for CI or another session, the owner verifies by hand. The scope was not named in the order ("these platforms"); it was taken from the hand-over rows "Windows writes, Mac builds".
+- **Test-readiness standard (advisor, written before the code).** A row is ready to hand over only when all five hold: **A** scope frozen in a table (below); **B** preconditions checked by reading, not building (the pinned tag exists, every forwarded trait is declared in the upstream manifest at that ref; otherwise the row is "blocked", not "written"); **C** code complete with no stub bodies, plus the toolchain-free checks (XML/plist parse, bracket balance, `scripts/check-target-names.py`, `scripts/spm-api-surface.py`); **D** marked UNVERIFIED in the table and in the commit message, not in source comments; **E** a handoff block per testing session with exact commands, the pass signal and what to revert (`docs/Swift-Package-Support.md`, "Handoff"). Gate B of the 2026-12-04 standard stays the Mac batch.
+- **Scope (frozen):**
+
+| # | Item | Files | B (read) | State | Tested by |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Forward traits `Lottie`, `Rive`, `PAG`, `SVGA` | `Package.swift` | tab bar mirror 1.100.6 manifest declares exactly these four (read via `gh api`) | written, UNVERIFIED | Mac |
+| 2 | README says "turn on the trait" | `README.md` | now true of the manifest, but no release carries it | written, UNVERIFIED | read only |
+| 3 | Flutter plugin depends on the thin mirror (`from: "2.0.0"`) instead of `branch: "master"` of this repository | `CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift` | mirror tag 2.0.0 exists (`ls-remote`); the product reference uses the package identity `CYLTableViewPlaceHolder-Swift`; 2.0.0 lacks 5 lines of `CYLPlaceholderView.swift` that master has | written, UNVERIFIED | Mac |
+| 4 | Flutter example workspace (the Mac build failed with `Xcode workspace not found`) | `.../example/ios/Runner.xcworkspace/` (force-added: `.gitignore` has `*.xcworkspace`) | n/a | written, UNVERIFIED | Mac |
+| 5 | Flutter example fully on SwiftPM (Podfile `pod` lines, Pods build phases in `Runner.xcodeproj`, `enable-swift-package-manager: true`) | none | a hand edit of a `.pbxproj` without Xcode would risk a broken project | **blocked, not written** | Mac: let Flutter's own migration do it |
+| 6 | Harmony, mini program and Flutter pubspec pins to 1.100.6 | none | already in PR #52 | not repeated | n/a |
+
+- **Not covered by any row:** the Rive refresh header (`CYLRefresh/Custom/Rive`) needs its own target on RiveRuntime (Swift-Package-Support, plan step 3); trait `Rive` here only forwards the engine. The core's `CYL_ANIMATION_ENGINE_AVAILABLE` is still defined unconditionally (invariant in Swift-Package-Support). A release carrying row 1 does not exist, so no consumer can use the traits yet.
+- **Conflict note:** PR #52 changes the `from:` line of `Package.swift` that sits next to the lines changed in row 1; whoever merges second resolves one hunk.
+- **Checks run on Windows (no Swift toolchain):** XML and plist parse of the workspace files, bracket balance of both manifests, `scripts/check-target-names.py` (0 clashes), `scripts/spm-api-surface.py` (exit 0, forwarded 12, swift 49, missing 2), `git diff --check`. Nothing was built, resolved or run, and no CI was waited for.
