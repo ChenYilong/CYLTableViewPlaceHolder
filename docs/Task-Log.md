@@ -113,6 +113,8 @@
 | [2026-12-05 Accessibility CI badge-removal failure (DONE, 100/100)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) | [2026-12-05 Accessibility CI badge-removal failure (DONE)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) |
 | [2026-12-06 发布时两端同时打 tag (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) | [2026-12-06 Release tags on both repositories together (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) |
 | [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
+| [2026-12-06 补打 tag 时镜像 master 被退回旧内容 (DONE)](#2026-12-06-补打-tag-时镜像-master-被退回旧内容-done--2026-12-06-a-recovery-run-put-the-mirror-master-back-done) | [2026-12-06 A recovery run put the mirror master back (DONE)](#2026-12-06-补打-tag-时镜像-master-被退回旧内容-done--2026-12-06-a-recovery-run-put-the-mirror-master-back-done) |
+| [2026-12-06 审查意见：补打 tag 的两个缺口 (DONE)](#2026-12-06-审查意见补打-tag-的两个缺口-done--2026-12-06-review-follow-up-two-gaps-of-the-release-tag-recovery-done) | [2026-12-06 Review follow-up: two gaps of the release tag recovery (DONE)](#2026-12-06-审查意见补打-tag-的两个缺口-done--2026-12-06-review-follow-up-two-gaps-of-the-release-tag-recovery-done) |
 
 <!-- docs-navigation:end -->
 
