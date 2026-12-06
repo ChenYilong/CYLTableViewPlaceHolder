@@ -2,8 +2,8 @@
 import PackageDescription
 
 // The upstream tab bar package through the mirror repository (owner decision D1, 2026-12-02): one URL and one version for
-// CYLTableViewPlaceHolder, CollectionViewClassifyMenu and CYLSearchViewController (the tag 1.100.5 of the mirror, whose Package.swift names the
-// CYLDeallocBlockExecutor-Swift mirror, is the commit 4c9670b), `traits: []` so no animation engine is downloaded.
+// CYLTableViewPlaceHolder, CollectionViewClassifyMenu and CYLSearchViewController (the tag 1.100.6 of the mirror, whose Package.swift names the
+// CYLDeallocBlockExecutor-Swift mirror, is the commit f72ee86), `traits: []` so no animation engine is downloaded.
 let tabBar = "CYLTabBarController-Swift"
 let package = Package(
     name: "CYLTableViewPlaceHolder",
@@ -12,7 +12,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
-            from: "1.100.5",
+            from: "1.100.6",
             traits: []
         )
     ],

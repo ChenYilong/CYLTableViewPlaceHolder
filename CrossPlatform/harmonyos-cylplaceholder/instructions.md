@@ -85,3 +85,8 @@ every placeholder icon is a `CYLAnimatedItemView`, the core ships only the GIF e
   `animationBuilder: CYLPlaceholderAnimatedItemBuilder`, which plays any file through the registered animators.
   `CYLPlaceholderAnimatedItem` (attach / detach) stays for pages that drive playback through a placeholder model. Since CYLTabBarController 0ce518a8 (B21) the item applies `spacing`
   (8 vp on the detail page, checked on the emulator) and has `titleLines` (1 by default, 0 = no limit).
+
+## 2026-12-06 CYLTabBarController 1.100.6（未验证 / unverified）
+
+- 副本已按 `538de076` 重新导入，尚未在设备、模拟器或开发者工具中运行。
+- The copies were re-imported at `538de076` and have not been run on a device, a simulator or in the developer tools.
