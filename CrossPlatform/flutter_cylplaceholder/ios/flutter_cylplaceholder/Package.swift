@@ -16,7 +16,6 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // The native library through SwiftPM, from the thin source mirror (docs/Swift-Package-Support.md), not the whole repository.
         // Its tag 2.0.0 is the only one; it has no engine traits (they come with a later tag), so no animation engine here.
-        // Written on Windows, never built.
         .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0")
     ],
     targets: [

@@ -4137,9 +4137,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 
 | # | Item | Files | B (read) | State | Tested by |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Forward traits `Lottie`, `Rive`, `PAG`, `SVGA` | `Package.swift` | tab bar mirror 1.100.6 manifest declares exactly these four (read via `gh api`) | written, UNVERIFIED | Mac |
+| 1 | Forward traits `Lottie`, `Rive`, `PAG`, `SVGA` | `Package.swift` | the tab bar mirror manifests at 1.100.5 (this package's floor and pin) and 1.100.6 both declare exactly these four (read via `gh api`) | written, UNVERIFIED | Mac |
 | 2 | README says "turn on the trait" | `README.md` | now true of the manifest, but no release carries it | written, UNVERIFIED | read only |
-| 3 | Flutter plugin depends on the thin mirror (`from: "2.0.0"`) instead of `branch: "master"` of this repository | `CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift` | mirror tag 2.0.0 exists (`ls-remote`); the product reference uses the package identity `CYLTableViewPlaceHolder-Swift`; 2.0.0 lacks 5 lines of `CYLPlaceholderView.swift` that master has | written, UNVERIFIED | Mac |
+| 3 | Flutter plugin depends on the thin mirror (`from: "2.0.0"`) instead of `branch: "master"` of this repository | `CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift` | mirror tag 2.0.0 exists (`ls-remote`); the product reference uses the package identity `CYLTableViewPlaceHolder-Swift`; 2.0.0 lacks 5 lines of `CYLPlaceholderView.swift` that master has (a nil badge is not cleared); the plugin sources use no badge API, grep empty, so the row stays written | written, UNVERIFIED | Mac |
 | 4 | Flutter example workspace (the Mac build failed with `Xcode workspace not found`) | `.../example/ios/Runner.xcworkspace/` (force-added: `.gitignore` has `*.xcworkspace`) | n/a | written, UNVERIFIED | Mac |
 | 5 | Flutter example fully on SwiftPM (Podfile `pod` lines, Pods build phases in `Runner.xcodeproj`, `enable-swift-package-manager: true`) | none | a hand edit of a `.pbxproj` without Xcode would risk a broken project | **blocked, not written** | Mac: let Flutter's own migration do it |
 | 6 | Harmony, mini program and Flutter pubspec pins to 1.100.6 | none | already in PR #52 | not repeated | n/a |

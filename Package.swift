@@ -11,7 +11,7 @@ let package = Package(
     products: [.library(name: "CYLTableViewPlaceHolder", targets: ["CYLTableViewPlaceHolder"])],
     // Package traits (tools 6.1), forwarded to the tab bar package under the same names (its 1.100.6 manifest declares exactly
     // Lottie, Rive, PAG, SVGA). All off by default: a consumer that turns none on downloads no engine, as before. A consumer
-    // writes `.package(url: <mirror>, from: "...", traits: ["Lottie"])`. Written on Windows, never built (docs/Swift-Package-Support.md).
+    // writes `.package(url: <mirror>, from: "...", traits: ["Lottie"])`.
     traits: [
         .default(enabledTraits: []),
         .trait(name: "Lottie", description: "The Lottie player of the tab bar package (package lottie-spm)."),
