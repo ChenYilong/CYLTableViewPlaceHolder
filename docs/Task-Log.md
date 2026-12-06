@@ -3952,6 +3952,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -3: `npm run sync-example` stops at the upstream `wechat-miniprogram-cyltabbar/LICENSE`, outside the authorized paths: the DevTools example libraries were not regenerated and the mini program was not run in DevTools.
   - -2: not run: shellcheck, HarmonyOS UI tests; `.gitignore` was not compared with CYLTabBarController's (an outside read not asked for).
 - ![HarmonyOS repin sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-repin-sheet-5ef33d38-20261201.png)
+- **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
+- **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
 ## 2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100) / 2026-12-02 Free RAM, Windows section (TODO)
 
@@ -3994,6 +3996,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -3: HarmonyOS right to left "+99" and the pill under the leftmost tab not re-checked at `09e923ae`.
   - -7: Android, Flutter and React Native were built and unit tested, not launched on screen (the launch image is unseen); the mini program was not run in DevTools (`sync-example` stops at the upstream LICENSE path).
   - -5: PR #41's `UPSTREAM_COMMIT` test fails until it takes these copies (the owner's and the PR #41 session's call); the pull request title and description still name `a707c1ff`; the history rewrite will change every commit id.
+- **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
+- **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
 ## 2026-12-02 副本跟随 7ddef91a (TODO, 75/100) / 2026-12-02 Copies follow 7ddef91a (TODO)
 
@@ -4001,6 +4005,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **用户原话 / Prompt:** "认领处理归属你的任务" (the pasted macOS report says the HarmonyOS and mini program copies still record `09e923ae` while its `Cartfile` names `7ddef91a`; those copies belong to the Windows session).
 - **Result:** between `09e923ae` and `7ddef91a` the synced paths differ only in `harmonyos-cyltabbar/cylanimateditem/README.md` (and Flutter iOS Podfiles, not synced); the nine HarmonyOS modules, `cyltabbar-harmony.commit`, the mini program copy (41 files), `Cartfile` and both Flutter `pubspec.yaml` now name `7ddef91ae05c36255a6e804247c60432799a62f5`. Both sync scripts pass `--check`; mini program 103/103; Flutter 209 and 18. Not run: HarmonyOS host tests and emulator, Android, React Native, iOS (macOS session).
 - **缺分 / Missing points (TODO):** -10 HarmonyOS and Android builds not re-run at the new pin;
+- **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
+- **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
 ## 2026-12-02 副本跟随 ee8ed370 (TODO, 75/100) / 2026-12-02 Copies follow ee8ed370 (TODO)
 
@@ -4008,6 +4014,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **用户原话 / Prompt:** none from the owner to this session; a macOS-session message relays the owner's "tab bar pin 移" and asks for the copy sync, which continues the owner's instruction "同意放 #43". The pin was checked here: the commit exists upstream and `Cartfile` on #43 names it.
 - **Result:** between `7ddef91a` and `ee8ed370` the synced paths differ in `harmonyos-cyltabbar/classifymenu.pin` and Flutter iOS Podfiles only; `cyltabbar-harmony.commit`, the nine HarmonyOS modules, the mini program copy (41 files) and both Flutter `pubspec.yaml` now name `ee8ed370`. Both sync scripts pass `--check`; mini program 106/106; Flutter 209 and 18. Not run: HarmonyOS and Android builds at the new pin.
 - **缺分 / Missing points (TODO):** -25 HarmonyOS host tests, emulator and Android builds not re-run at `ee8ed370` (CI does not run them).
+- **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
+- **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
 ## 2026-12-02 Android 依赖 CYLDeallocBlockExecutor 1.4.0 (TODO, 85/100) / 2026-12-02 Android depends on CYLDeallocBlockExecutor 1.4.0 (TODO)
 
@@ -4135,3 +4143,5 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Task:** move every pin (Cartfile, example Podfile, Flutter pubspecs, Swift package) and re-import the HarmonyOS and mini program copies at `538de07`. Open a pull request. No merge (not asked).
 - **Ready to test (set by the advisor):** the older commits remain only in history and log lines; `Package.resolved` shows `1.100.6` / `f72ee86`; HarmonyOS and mini program trees re-imported with markers at `538de076`; documentation navigation, shellcheck and actionlint pass; everything committed, pushed, pull request open.
 - **Rubric:** 100 = merged with CI green and every platform verified. 60 = ready-to-test met, the local iOS batch recorded, the hand-over prompt for the other platforms delivered.
+- **静态改动（2026-12-06，未验证）：** 固定版本全部移到 `538de076`（Swift 包：`1.100.6` / `f72ee86`，由 `swift package resolve` 生成）；HarmonyOS 9 个模块与小程序 41 个文件由仓库脚本重新导入，`--check` 一致。上游删除了 `AnimationEvents`、`BadgeEvents` 导出，本仓库没有引用。`classifymenu` 的鸿蒙副本未动，与新引擎是否兼容**未验证**。Android、React Native 经 `Cartfile` 取版本，**未验证**。
+- **Static changes (2026-12-06, unverified):** every pin moved to `538de076` (Swift package: `1.100.6` / `f72ee86`, written by `swift package resolve`); the 9 HarmonyOS modules and 41 mini program files were re-imported by the repository's scripts and `--check` matches. Upstream removed the `AnimationEvents` and `BadgeEvents` exports; nothing here uses them. The HarmonyOS `classifymenu` copy is unchanged; its fit with the new engine is **unverified**. Android and React Native take the version from the `Cartfile`: **unverified**.
