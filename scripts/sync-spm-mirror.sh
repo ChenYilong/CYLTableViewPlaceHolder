@@ -7,7 +7,8 @@
 #      Ported from CollectionViewClassifyMenu's and CYLTabBarController's scripts/sync-spm-mirror.sh (2026-12-03, owner's order). Never forces a push; the
 #      branch must already be on origin, so the mirror never holds a commit the source does not. Everything in the mirror is
 #      replaced by the archive, and its README.md is written from scripts/spm-mirror-README.md. With CYL_SPM_MIRROR_TAG=<x.y.z>
-#      the mirror commit is also tagged (a tag must not exist yet).
+#      the mirror commit is also tagged. When the mirror already has that tag, nothing is written: exit 0 if it was made from
+#      the same source commit (a rerun, also after the mirror's branch has moved on), an error otherwise.
 set -euo pipefail
 
 BRANCH="${1:-$(git rev-parse --abbrev-ref HEAD)}"
@@ -35,6 +36,22 @@ fi
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
+
+# Look at the tag before writing the branch: syncing an already tagged, older commit would put the branch back.
+if [ -n "$TAG" ]; then
+    TAGS="$("${MGIT[@]}" ls-remote "$MIRROR_URL" "refs/tags/$TAG")" || { echo "error: cannot read the mirror's tags" >&2; exit 1; }
+    if [ -n "$TAGS" ]; then
+        "${MGIT[@]}" clone -q --depth 1 --branch "$TAG" "$MIRROR_URL" "$WORK/tagged" 2> /dev/null ||
+            { echo "error: cannot read the mirror's tag $TAG" >&2; exit 1; }
+        TAGGED="$(git -C "$WORK/tagged" log -1 --format=%s | sed -nE 's/^Sync from .*@([0-9a-f]{40}) .*/\1/p')"
+        if [ "$TAGGED" = "$SHA" ]; then
+            echo "Mirror tag $TAG was already made from $SHA; nothing written."
+            exit 0
+        fi
+        echo "error: the mirror already has tag $TAG, made from '$TAGGED', not from $SHA" >&2
+        exit 1
+    fi
+fi
 git archive "$SHA" Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE | tar -x -C "$WORK/archive"
 
 if "${MGIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
@@ -58,16 +75,6 @@ else
     echo "Mirror branch $BRANCH is now at $(git rev-parse --short HEAD) (source $SHA)."
 fi
 if [ -n "$TAG" ]; then
-    if "${MGIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
-        # A rerun of the release workflow: the tag is fine when it already names this mirror commit, an error otherwise.
-        TAGGED="$("${MGIT[@]}" ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | awk 'END {print $1}')"
-        if [ "$TAGGED" = "$(git rev-parse HEAD)" ]; then
-            echo "Mirror tag $TAG is already at $(git rev-parse --short HEAD)."
-            exit 0
-        fi
-        echo "error: the mirror already has tag $TAG on another commit ($TAGGED)" >&2
-        exit 1
-    fi
     git tag "$TAG"
     "${MGIT[@]}" push -q origin "refs/tags/$TAG"
     echo "Mirror tag $TAG is at $(git rev-parse --short HEAD)."

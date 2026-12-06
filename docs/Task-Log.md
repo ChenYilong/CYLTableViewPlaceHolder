@@ -4143,3 +4143,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 
 - **评审修改（2026-12-06，`f02e0e7f`）：** `scripts/release-tag.sh` 现在对提交内容（`git archive`）做版本检查、构建和测试；镜像已有标签而本仓库没有时，`master` 前进后重跑会给镜像来源提交打标签。本机空仓库 14 个用例通过，`shellcheck` 通过；未经真实发版。
 - **Review changes (2026-12-06, `f02e0e7f`):** `scripts/release-tag.sh` now runs the version check, build and tests on the committed files (`git archive`); when the mirror has the tag and this repository does not, a rerun after `master` advanced tags the mirror's source commit. 14 cases pass against local bare repositories and `shellcheck` passes; no real release has used it.
+
+## 2026-12-06 补打 tag 时镜像 master 被退回旧内容 (DONE) / 2026-12-06 A recovery run put the mirror master back (DONE)
+
+- **背景 / Context:** PR #49, follow-up to review comment 4814244488. Windows session changed `scripts/sync-spm-mirror.sh` (release / SPM scripts are normally the Mac session's).
+- **问题 / Defect:** with the mirror tag present and the mirror `master` already newer, the release workflow's `mirror` job pushed the older content onto `master` and then failed on the tag. Reproduced with local bare repositories: `master` went from v2 back to v1.
+- **修改 / Fix:** the script reads the tag before writing. Same source commit: exit 0, nothing written. Other or unreadable source: error, nothing written.
+- **验证 / Verified:** `shellcheck`; local bare repositories: new tag, rerun, recovery after `master` moved, tag from another source, a second new tag. Not run against GitHub.
+- **未处理 / Not covered:** a hand-pushed NEW tag on a commit older than the mirror `master` still syncs that older content to `master`.
