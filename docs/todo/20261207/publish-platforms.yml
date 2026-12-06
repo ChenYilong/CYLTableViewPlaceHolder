@@ -1,0 +1,96 @@
+# Publishes the non-iOS packages. Move this file to .github/workflows/publish-platforms.yml (agent sessions cannot push workflow
+# files: their HTTPS token has no `workflow` scope). Keep the file name: npm trusted publishers and pub.dev name it, and it is the
+# same name as in CYLDeallocBlockExecutor. Setup, secrets and blockers: docs/Publishing-Platforms.md. UNVERIFIED: never run.
+# Registry versions can never be replaced, so every upload job runs in the environment `release` (required reviewer: the owner)
+# and scripts/publish-platforms.sh first asks the registry whether the version exists. Each package keeps its own version.
+name: Publish platforms
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Package to publish
+        required: true
+        default: mini-program
+        type: choice
+        options: [ mini-program, react-native, android, flutter, all ]
+
+permissions:
+  contents: read
+
+jobs:
+  npm-mini-program:
+    name: npm (Mini Program)
+    if: github.event_name == 'push' || inputs.platform == 'mini-program' || inputs.platform == 'all'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing (OIDC), once configured
+    steps:
+      - uses: actions/checkout@v7
+      # No registry-url: it would set NODE_AUTH_TOKEN and defeat the OIDC login. Node 24 brings npm 11.5.1 or later.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bash scripts/publish-platforms.sh mini-program --publish
+
+  npm-react-native:
+    name: npm (React Native)
+    if: github.event_name == 'push' || inputs.platform == 'react-native' || inputs.platform == 'all'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bash scripts/publish-platforms.sh react-native --publish
+
+  android:
+    name: Maven Central (Android)
+    if: github.event_name == 'push' || inputs.platform == 'android' || inputs.platform == 'all'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash scripts/publish-platforms.sh android --publish
+
+  pub-dev:
+    name: pub.dev (Flutter)
+    if: github.event_name == 'push' || inputs.platform == 'flutter' || inputs.platform == 'all'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write   # pub.dev automated publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+      - run: bash scripts/publish-platforms.sh flutter --publish
