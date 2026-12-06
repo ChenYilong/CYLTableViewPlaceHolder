@@ -18,7 +18,7 @@ dependencies:
   flutter_cyltabbar:
     git:
       url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: ee8ed37006111ae8be5422730c719463f0fa9f28
+      ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
       path: CrossPlatform/flutter_cyltabbar
 
 dev_dependencies:

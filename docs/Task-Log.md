@@ -112,6 +112,7 @@
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (DONE, 100/100)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) | [2026-12-05 Accessibility CI badge-removal failure (DONE)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) |
 | [2026-12-06 发布时两端同时打 tag (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) | [2026-12-06 Release tags on both repositories together (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) |
+| [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4131,3 +4132,14 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Rubric:** 100 = one command tags both ends, CI fails when a pair is incomplete, tested against local repositories (no test tag pushed to GitHub), proven on a real release. 60 = script and CI check merged.
 - **Result (2026-12-06):** `scripts/release-tag.sh` and the `tags` job in `release.yml`. Local bare-repository test, 11 cases passed; shellcheck and actionlint 0; no tag pushed to GitHub. Score **60 pending merge**: not yet used by a real release (TODO).
 
+
+## 2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)
+
+- **提示词（原文）：** “cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求”
+- **Prompt (English):** "Upgrade cyltabbar: move the tag to 1.100.5 and merge. Keep testing to find where cyltabbar has to cooperate. 1.100.6 is expected today; after testing give me a prompt so I can have it support your needs in 1.100.6."
+- **同一任务中更早的粘贴 / Earlier paste in the same task:** `React-Core-prebuilt/react/timing/primitives.h:31:7: error: redefinition of 'HighResDuration'`
+- **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
+- **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
+
+- **评审修改（2026-12-06，`f02e0e7f`）：** `scripts/release-tag.sh` 现在对提交内容（`git archive`）做版本检查、构建和测试；镜像已有标签而本仓库没有时，`master` 前进后重跑会给镜像来源提交打标签。本机空仓库 14 个用例通过，`shellcheck` 通过；未经真实发版。
+- **Review changes (2026-12-06, `f02e0e7f`):** `scripts/release-tag.sh` now runs the version check, build and tests on the committed files (`git archive`); when the mirror has the tag and this repository does not, a rerun after `master` advanced tags the mirror's source commit. 14 cases pass against local bare repositories and `shellcheck` passes; no real release has used it.
