@@ -225,3 +225,8 @@ file's source (lottie-ios, Apache 2.0, `LICENSE.lottie-ios`; react-useanimations
 `src/cyl-animated-item`, `src/cyl-animation-placeholder` (with `cyl_animated_item_placeholder.png`),
 `src/cyl-dealloc-block-executor`, `src/cyl-utils` and `src/cyl-badge` are CYLTabBarController's, MIT, copied unchanged with its license as `LICENSE.CYLTabBarController` in each folder.
 It also lists the PAG / Rive / GIF files of the iOS bundle, which this package does not ship.
+
+## 2026-12-06 CYLTabBarController 1.100.6（未验证 / unverified）
+
+- 副本已按 `538de076` 重新导入，尚未在设备、模拟器或开发者工具中运行。
+- The copies were re-imported at `538de076` and have not been run on a device, a simulator or in the developer tools.
