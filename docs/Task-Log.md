@@ -112,7 +112,10 @@
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (DONE, 100/100)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) | [2026-12-05 Accessibility CI badge-removal failure (DONE)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) |
 | [2026-12-06 发布时两端同时打 tag (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) | [2026-12-06 Release tags on both repositories together (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) |
-| [2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)](#2026-12-06-cyltabbarcontroller-固定到-11005-todo--2026-12-06-pin-cyltabbarcontroller-to-11005-todo) |
+| [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
+| [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
+| [2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) |
+| [2026-12-06 处理 #49、#50 的评审意见 (DONE, 90/100)](#2026-12-06-处理-4950-的评审意见-done-90100--2026-12-06-answer-the-review-comments-on-49-and-50-done) | [2026-12-06 Answer the review comments on #49 and #50 (DONE)](#2026-12-06-处理-4950-的评审意见-done-90100--2026-12-06-answer-the-review-comments-on-49-and-50-done) |
 | [2026-12-06 补打 tag 时镜像 master 被退回旧内容 (DONE)](#2026-12-06-补打-tag-时镜像-master-被退回旧内容-done--2026-12-06-a-recovery-run-put-the-mirror-master-back-done) | [2026-12-06 A recovery run put the mirror master back (DONE)](#2026-12-06-补打-tag-时镜像-master-被退回旧内容-done--2026-12-06-a-recovery-run-put-the-mirror-master-back-done) |
 | [2026-12-06 审查意见：补打 tag 的两个缺口 (DONE)](#2026-12-06-审查意见补打-tag-的两个缺口-done--2026-12-06-review-follow-up-two-gaps-of-the-release-tag-recovery-done) | [2026-12-06 Review follow-up: two gaps of the release tag recovery (DONE)](#2026-12-06-审查意见补打-tag-的两个缺口-done--2026-12-06-review-follow-up-two-gaps-of-the-release-tag-recovery-done) |
 
@@ -4135,13 +4138,40 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Result (2026-12-06):** `scripts/release-tag.sh` and the `tags` job in `release.yml`. Local bare-repository test, 11 cases passed; shellcheck and actionlint 0; no tag pushed to GitHub. Score **60 pending merge**: not yet used by a real release (TODO).
 
 
-## 2026-12-06 CYLTabBarController 固定到 1.100.5 (TODO) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (TODO)
+## 2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100) / 2026-12-05 Build the Flutter iOS example both ways (TODO)
+
+- **Branch / session:** `test/flutter-ios-both-modes` from `master` `81aabdee`, macOS session.
+- **User prompts, verbatim:** "do you have same issue as cylsearchbar has or not?" (with the CYLSearchViewController note about the Flutter path bug fixed in CYLTabBarController `06ad6e1f`); "build flutter".
+- **Task:** build `CrossPlatform/flutter_cylplaceholder/example` for iOS with CocoaPods (committed setup) and with SwiftPM (project-level setting only, no global Flutter setting).
+- **Finding before the build:** the plugin of this repository has no such path, but the example pins `flutter_cyltabbar` at `ee8ed370`, whose `Package.swift` depends on `path: "../../../.."`.
+- **Rubric:** 100 = both builds succeed and the results, errors and download size are recorded; 60 = the CocoaPods build result and the SwiftPM failure cause are recorded with log lines.
+- **Result (2026-12-06):** CocoaPods built; SwiftPM fails as committed and builds only with uncommitted edits (details: `docs/Swift-Package-Support.md`, the Flutter section). Score **90/100**; -10 SwiftPM does not build from the committed files and nothing was run (TODO: the upstream path fix arrived with the 1.100.5 pin, #51; what is left is local: commit the workspace and the Podfile migration, then run it).
+
+## 2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100) / 2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)
+
+- **CI (run 47498247978, Xcode 26 runner):** first attempt failed `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` (job 145606249449); the one rerun passed that test and failed `CYLCollectionAnimationUITests.testDraggingDuringHeaderRefreshKeepsFirstItemPosition` (job 145671986825). #49 changes only `release.yml` outside `docs/`.
+- **Local (Xcode 27.2, iOS 27.2, `4de45deb`):** `scripts/ci-build-example.sh Examples/Example-objc-02` passed twice, 0 failures. Not reproduced.
+- **TODO:** both tests drag while a refresh is running; make them wait on states instead of timing without loosening an assertion, after reproducing on an Xcode 26 runner. Rubric: 100 = root cause fixed and two green CI runs; 60 = failure recorded with job ids and a local result.
+
+## 2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)
 
 - **提示词（原文）：** “cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求”
 - **Prompt (English):** "Upgrade cyltabbar: move the tag to 1.100.5 and merge. Keep testing to find where cyltabbar has to cooperate. 1.100.6 is expected today; after testing give me a prompt so I can have it support your needs in 1.100.6."
 - **同一任务中更早的粘贴 / Earlier paste in the same task:** `React-Core-prebuilt/react/timing/primitives.h:31:7: error: redefinition of 'HighResDuration'`
 - **Task:** pin the tag's commit `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` (SwiftPM: mirror `from: "1.100.5"`), open a pull request, merge it when its required checks pass, test the React Native, Flutter SwiftPM and root builds, and write the prompt for the tab bar session with upstream-only items.
 - **Rubric:** 100 = merged with required checks green, the three test groups run and recorded, prompt delivered. 60 = pins moved and the React Native and Flutter SwiftPM results recorded with the prompt.
+- **结果（2026-12-06）：** #51 的 23 项检查通过后合并到 `master`（`24c28cad`）。本机 Xcode 27.2，只构建、未运行应用：根 SwiftPM 构建与测试通过；Flutter iOS CocoaPods（36.4MB）与 SwiftPM（38.6MB，仍需未提交的临时改动）通过；React Native 0.76.9 静态 framework、Release、arm64 模拟器通过。请求已发给 `macOS/CYLTabBarController` 会话（三项，均不阻塞 1.100.6）。`Example-Scenarios` 首次因 `pod install` 克隆 `CollectionViewClassifyMenu` 报 `could not read Username` 失败，重跑通过，原因未查明。
+- **Result:** merged into `master` (`24c28cad`) after the 23 checks of #51 passed. Local, Xcode 27.2, built only, apps not run: root Swift package build and tests pass; Flutter iOS with CocoaPods (36.4MB) and SwiftPM (38.6MB, still needs uncommitted temporary edits) pass; React Native 0.76.9, static frameworks, Release, arm64 simulator passes. The requests were sent to the `macOS/CYLTabBarController` session (three, none blocking 1.100.6). `Example-Scenarios` first failed because `pod install` could not clone `CollectionViewClassifyMenu` (`could not read Username`); the rerun passed; cause not found.
+- **未验证 / Not verified:** Android（本机 / local）、HarmonyOS、小程序 / mini program；`HighResDuration` 未复现 / not reproduced.
+- **TODO：** HarmonyOS 与小程序的 CYLTabBarController 副本（`cyltabbar-harmony.commit`、各 `UPSTREAM_COMMIT`）仍在 `ee8ed370`，需重新导入并验证。
+- **TODO:** the HarmonyOS and mini program copies of CYLTabBarController (`cyltabbar-harmony.commit`, the `UPSTREAM_COMMIT` files) are still at `ee8ed370`; they need a re-import and verification.
+
+## 2026-12-06 处理 #49、#50 的评审意见 (DONE, 90/100) / 2026-12-06 Answer the review comments on #49 and #50 (DONE)
+
+- **提示词（原文）：** “按照GitHub open状态 pr中的review意见。完成代码改造并回复”
+- **Prompt (English):** "Following the review comments on the open GitHub pull requests, make the code changes and reply."
+- **范围 / Scope:** #50: disk usage is not download size; the upstream repin is done (#51). #49 (`scripts/release-tag.sh`): validate the committed files, not the working tree; let a rerun finish a release whose mirror tag exists after `master` advanced. #52 had no review comments.
+- **结果 / Result:** #50 的两处在本提交；#49 的两处在其分支，回复在各评审线程。 / The two #50 changes are in this commit; the two #49 changes are on its branch; replies are on the review threads. Score **90/100**; -10 未经真实发版 / no real release has run the script.
 
 - **评审修改（2026-12-06，`f02e0e7f`）：** `scripts/release-tag.sh` 现在对提交内容（`git archive`）做版本检查、构建和测试；镜像已有标签而本仓库没有时，`master` 前进后重跑会给镜像来源提交打标签。本机空仓库 14 个用例通过，`shellcheck` 通过；未经真实发版。
 - **Review changes (2026-12-06, `f02e0e7f`):** `scripts/release-tag.sh` now runs the version check, build and tests on the committed files (`git archive`); when the mirror has the tag and this repository does not, a rerun after `master` advanced tags the mirror's source commit. 14 cases pass against local bare repositories and `shellcheck` passes; no real release has used it.

@@ -21,6 +21,7 @@
 | [测试条件标准（2026-12-04）](#测试条件标准2026-12-04--test-readiness-standard-2026-12-04) | [Test-readiness standard (2026-12-04)](#测试条件标准2026-12-04--test-readiness-standard-2026-12-04) |
 | [Gate A 结果与“Static, not built”（2026-12-04，Linux，Swift 6.2.4）](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) | [Gate A result and "Static, not built" (2026-12-04, Linux, Swift 6.2.4)](#gate-a-结果与static-not-built2026-12-04linuxswift-624--gate-a-result-and-static-not-built-2026-12-04-linux-swift-624) |
 | [Mac 一次性验证结果与 CI 替换（2026-12-05）](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) | [Mac batch results and CI replacement (2026-12-05)](#mac-一次性验证结果与-ci-替换2026-12-05--mac-batch-results-and-ci-replacement-2026-12-05) |
+| [Flutter iOS 示例两种方式构建（2026-12-05 至 06）](#flutter-ios-示例两种方式构建2026-12-05-至-06--flutter-ios-example-built-both-ways-2026-12-05-to-06) | [Flutter iOS example built both ways (2026-12-05 to 06)](#flutter-ios-示例两种方式构建2026-12-05-至-06--flutter-ios-example-built-both-ways-2026-12-05-to-06) |
 
 <!-- docs-navigation:end -->
 
@@ -392,3 +393,20 @@ Report each result with its command and output; do not merge.
 | Xcode 26.6 的 “Lottie could not be mapped”：他们未复现；转述的 CI 现象是首次冷解析失败、第二次成功，根因未知。`traits: []` 关引擎的最低工具链：他们的 README 写 Swift 6.3。 | The Xcode 26.6 "Lottie could not be mapped" error: not reproduced by them; a relayed CI observation says the first cold resolve fails and the second succeeds, root cause unknown. Minimum toolchain for engine-off `traits: []`: their README says Swift 6.3. |
 
 ![iOS 27.2 SwiftPM launch screens, 307c3c7c, 2026-12-05](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-spm-gate-b-launch-307c3c7c-20261205-sheet.png)
+
+## Flutter iOS 示例两种方式构建（2026-12-05 至 06） / Flutter iOS example built both ways (2026-12-05 to 06)
+
+`master` `81aabdee`, Flutter 3.47.9, Xcode 27.2, `flutter build ios --no-codesign`（未签名真机构建 / unsigned device build）。只构建，未运行 / Built only, never run.
+
+| 中文 | English |
+| --- | --- |
+| **CocoaPods（仓库现状）：** 成功，`Runner.app` 36.4 MB。 | **CocoaPods (as committed):** succeeded, `Runner.app` 36.4 MB. |
+| **SwiftPM，固定的 `flutter_cyltabbar@ee8ed370`：** 失败。其 `Package.swift` 依赖 `path: "../../../.."`，经 Flutter 符号链接落到示例的 `ios/Flutter`：`the package manifest at '.../example/ios/Flutter/Package.swift' cannot be accessed`。本仓库插件没有这个问题，示例有。 | **SwiftPM with the pinned `flutter_cyltabbar@ee8ed370`:** failed. Its `Package.swift` depends on `path: "../../../.."`, which lands in the example's `ios/Flutter` through Flutter's symlink: `the package manifest at '.../example/ios/Flutter/Package.swift' cannot be accessed`. This repository's plugin does not have the path; the example does. |
+| **SwiftPM + 本地覆盖到 `06ad6e1f`：** 依赖解析通过，随后失败 `Exception: Xcode workspace not found`：`example/ios/Runner.xcworkspace` 未提交。 | **SwiftPM with a local override to `06ad6e1f`:** packages resolved, then `Exception: Xcode workspace not found`: `example/ios/Runner.xcworkspace` is not committed. |
+| **再加一个临时 workspace：** 成功，`Runner.app` 37.5 MB。 | **With a temporary workspace added:** succeeded, `Runner.app` 37.5 MB. |
+| **临时改动（未提交）：** pubspec `enable-swift-package-manager: true`、`dependency_overrides`、删除 Podfile 中的 `pod` 行、workspace。Flutter 仍提示示例有 CocoaPods 集成需手动迁移。 | **Temporary edits (not committed):** pubspec `enable-swift-package-manager: true`, `dependency_overrides`, the `pod` lines removed from the Podfile, the workspace. Flutter still reports CocoaPods integration to migrate by hand. |
+| **磁盘占用（`du -sk build/ios/SourcePackages`，不是下载字节数）：** 共 1551772 KB；其中完整仓库 `CYLTableViewPlaceHolder`（`branch: master`）1176636 KB，`lottie-spm` 93360 KB，artifacts 207584 KB。 | **Disk usage (`du -sk build/ios/SourcePackages`, not bytes downloaded):** 1551772 KB in total; the full `CYLTableViewPlaceHolder` repository (`branch: master`) 1176636 KB, `lottie-spm` 93360 KB, artifacts 207584 KB. |
+| **解析结果：** CYLTabBarController-Swift 1.100.2、CYLDeallocBlockExecutor-Swift 1.4.1、lottie-spm 4.6.1；应用链接了 `Lottie.framework`，没有 RiveRuntime。动画是否可用未验证。 | **Resolved:** CYLTabBarController-Swift 1.100.2, CYLDeallocBlockExecutor-Swift 1.4.1, lottie-spm 4.6.1; the app links `Lottie.framework`, no RiveRuntime. Whether any animation plays is unverified. |
+| **已完成（2026-12-06，#51）：** 示例固定版本已改到 `6009bbe4`（tag 1.100.5，含上游路径修复）。同日用它做 SwiftPM 构建：成功，`Runner.app` 38.6 MB，不需要版本覆盖；仍需上面的其他临时改动。以上各行保留为当时 `ee8ed370` 的记录。 | **Done (2026-12-06, #51):** the example is repinned to `6009bbe4` (tag 1.100.5, which has the upstream path fix). A SwiftPM build with it the same day succeeded, `Runner.app` 38.6 MB, with no version override; the other temporary edits above are still needed. The rows above stay as the record for `ee8ed370`. |
+| **TODO：** 提交 workspace 与 Podfile 迁移后再默认开启 SwiftPM；插件改用瘦镜像的版本号（`from:`），避免检出完整仓库（`SourcePackages` 中磁盘占用 1176636 KB，下载量未单独测量）。 | **TODO:** commit the workspace and the Podfile migration before turning SwiftPM on by default; make the plugin depend on a version of the thin mirror (`from:`) so it no longer checks out the full repository (1176636 KB on disk in `SourcePackages`; bytes downloaded not measured). |
+
