@@ -139,6 +139,13 @@
 
 ## 任务 / Tasks
 
+### 2026-12-07 Publishing document for the platforms (done)
+
+- **Prompt (verbatim):** 写一份文档模仿 cyldealloc项目的以下文档，改造为我们项目的发布文档，注意里面的key ，用在GitHub上的部分要保持一致性。https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/feat/platform-publish/docs/Publishing-Platforms.md
+- **English:** Write a document modeled on the following document of the CYLDeallocBlockExecutor project, turned into our project's publishing document; mind the keys in it: the parts used on GitHub must stay consistent.
+- **Done:** `docs/Publishing-Platforms.md` (bilingual). Kept the sibling's GitHub names: `SWIFT_MIRROR_TOKEN`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`, environment `release`, workflow file name `publish-platforms.yml`, and our own `CYL_TRUNK_PUSH`, `COCOAPODS_TRUNK_TOKEN`. Package names and versions come from this repository's files; registry names were checked on 2026-12-07.
+- **Findings written into the document:** CYLTabBarController's `animateditem`/`badge` are not on Maven Central; the Flutter package has a git dependency (pub.dev refuses it) and `publish_to: none`; the Android Gradle files have no signing and no Central upload; `publish-platforms.yml` and `scripts/publish-platforms.sh` do not exist here; the mirror has only the tag `2.0.0` while master is `2.0.1`.
+
 ### 2026-12-02 Merge all open pull requests into PR #43's branch and watch CI for one hour (TODO, in progress, 0/100)
 
 - **Prompt (verbatim):** "合并merge所有open pr到当前pr所在分支。\nwatch ci for 1hour and fix ci error"
