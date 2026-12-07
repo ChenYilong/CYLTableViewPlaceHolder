@@ -4283,3 +4283,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Not covered by any row:** the Rive refresh header (`CYLRefresh/Custom/Rive`) needs its own target on RiveRuntime (Swift-Package-Support, plan step 3); trait `Rive` here only forwards the engine. The core's `CYL_ANIMATION_ENGINE_AVAILABLE` is still defined unconditionally (invariant in Swift-Package-Support). A release carrying row 1 does not exist, so no consumer can use the traits yet.
 - **Conflict note:** PR #52 changes the `from:` line of `Package.swift` that sits next to the lines changed in row 1; whoever merges second resolves one hunk.
 - **Checks run on Windows (no Swift toolchain):** XML and plist parse of the workspace files, bracket balance of both manifests, `scripts/check-target-names.py` (0 clashes), `scripts/spm-api-surface.py` (exit 0, forwarded 12, swift 49, missing 2), `git diff --check`. Nothing was built, resolved or run, and no CI was waited for.
+
+## 2026-12-08 合并 #57 并发布 Android (DONE) / 2026-12-08 Merge #57 and publish Android (DONE)
+
+- **Prompt (verbatim):** "合并 #57 并发布 Android", then "发布android". **English:** "Merge #57 and publish Android", then "Publish Android".
+- **Context:** CYLSearchViewController's Android release needs `io.github.chenyilong:cyltableviewplaceholder` and `-refresh` 0.1.0 on Maven Central. Late entry: written after the work, not before it.
+- **Done:** #57 merged at green head `c50513dc` as `56347ee6` (25/25 checks). `publish-platforms.yml` dispatched with `platform=android` (run 47885442251); the owner approved `release`; the job uploaded deployment `b1c57f11-809d-4039-af89-e84a34ddb9dc` (USER_MANAGED, VALIDATED); the owner pressed Publish on the Central Portal.
+- **Verified:** POM and AAR of both artifacts answer 200 on repo1.maven.org (2026-12-08 10:14 NZDT). The POMs pin CYLTabBarController 1.101.0. The CYLSearchViewController session was told.
+- **Score 100/100.**
