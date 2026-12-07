@@ -20,8 +20,7 @@ CYLPlaceholderItem(
 | `animationSpeed`, `animationLoops` | Upstream's names, applied live. |
 | `animationRestartToken`, `controller.restart()` | Restart; there is no separate `restartAnimation()`. |
 
-The package depends on `flutter_cyltabbar` by git and commit (the commit the repository's `Cartfile` pins; run
-`scripts/resolve-cyltabbarcontroller-commit.sh --write Cartfile CrossPlatform/flutter_cylplaceholder/pubspec.yaml`). The apps
+Install: `flutter pub add flutter_cylplaceholder`. The package depends on `flutter_cyltabbar` from pub.dev (`^1.101.0`). The apps
 add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
 
 ## Native Android half (channel contract)

@@ -89,7 +89,12 @@ publish_android() {
 
 # --- Flutter (pub.dev) ----------------------------------------------------------------------------------------------------
 publish_flutter() {
-  echo "== pub.dev flutter_cylplaceholder"
+  local version
+  version="$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)"
+  echo "== pub.dev flutter_cylplaceholder@$version"
+  if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/flutter_cylplaceholder/versions/$version")" = "200" ]; then
+    echo "already published: flutter_cylplaceholder@$version"; return 0
+  fi
   grep -q '^ *git:' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
     && blocked "pubspec.yaml takes flutter_cyltabbar by git; pub.dev refuses git dependencies (publish flutter_cyltabbar first)"
   grep -q '^publish_to: *none' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
