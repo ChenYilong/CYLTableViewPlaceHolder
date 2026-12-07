@@ -1,6 +1,6 @@
 name: flutter_cylplaceholder
 description: "CYLTableViewPlaceHolder for Flutter: a placeholder item (animation plus title) over CYLTabBarController's CYLAnimationView"
-version: 2.0.1
+version: 2.0.2
 homepage: https://github.com/ChenYilong/CYLTableViewPlaceHolder
 license: MIT
 environment:

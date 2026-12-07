@@ -14,7 +14,8 @@ buildscript {
     }
 }
 
-allprojects {
+// [EN] rootProject.allprojects, not allprojects: the app project resolves the runtime classpath, and a plugin's own allprojects reaches only the plugin. [CN] 用 rootProject.allprojects 而不是 allprojects：运行时依赖由 app 工程解析，插件自己的 allprojects 只覆盖插件本身。
+rootProject.allprojects {
     repositories {
         google()
         mavenCentral()
