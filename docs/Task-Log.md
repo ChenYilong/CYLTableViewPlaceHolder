@@ -139,11 +139,12 @@
 
 ## 任务 / Tasks
 
-### 2026-12-07 pub.dev from release.yml on the next version tag (TODO, in progress)
+### 2026-12-07 pub.dev from release.yml on the next version tag (done)
 
 - **Prompt (verbatim):** 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci cd  操作前，必须全文阅读ci cd  对应的tag文件。再进行ci cd操作。 set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish  components to pub.dev.  I have Open https://pub.dev/packages/cyl_Xxx/admin and find Automated publishing. 2. Turn on GitHub Actions: repository ChenYilong/xxxx, tag pattern {{version}}. Leave "require environment" off.
 - **English:** Write in English into the instruction files (tag `ci`; overflow into `docs/instructions/`) and the skills, and run it once: read the CI/CD tag file in full before any CI/CD operation. `PUB_DEV_ENABLED=true` is set (confirmed with `gh variable list`); on the next version tag, `release.yml` publishes the Flutter package to pub.dev. The owner turned on automated publishing at https://pub.dev/packages/flutter_cylplaceholder/admin: GitHub Actions, repository `ChenYilong/CYLTableViewPlaceHolder`, tag pattern `{{version}}`, "require environment" off.
 - **Classification:** tag `ci` (`docs/instructions/ci.md`, section "pub.dev"); summaries in `instructions.md`, `AGENTS.md`, `.github/copilot-instructions.md`; skill `cyl-ci-wait`.
+- **Done:** `docs/instructions/ci.md` read in full (218 lines) before the CI/CD change. `gh variable list`: `PUB_DEV_ENABLED true`. `release.yml` job `pub-dev` (gated by the variable, setup-dart OIDC, version = tag check, `scripts/publish-platforms.sh flutter --publish`), modeled on CollectionViewClassifyMenu; `publish-platforms.yml` lost its pub.dev job; Flutter version 2.0.1 = `s.version`. actionlint and shellcheck clean; dry run 0 warnings. Rules: `ci.md` steps 3 to 6 of the pub.dev section, summaries in `instructions.md` (136), `AGENTS.md` (200), copilot (29), skill `cyl-ci-wait`. Commits `d8eda2da`, `dbd6ede7`. Nothing was published; the next version tag (2.0.1, the owner's decision) publishes.
 
 ### 2026-12-07 CI/CD release rules in the instruction files, and run them once (done)
 
