@@ -218,3 +218,18 @@ documentation skip the macOS builds and need no screenshot.
 - **Say what was cancelled and why**, with the run ids and the commits they belonged to. Never cancel the only run of the
   newest head, and never cancel a run to hide a failure.
 - **Scarce macOS runners** make this matter: queued iOS runs of old heads can wait for hours and delay the newest one.
+
+## Run the Docs navigation steps locally before every push (2026-12-08)
+
+Found on PR #59 (run 47944327661, `Docs navigation` failed: `docs/Task-Log.md` out of date). Two gaps let it through:
+
+- **Documents-only pushes skip the only check of documents.** `Docs navigation` has `if: needs.changes.outputs.code == 'true'`, so PR #58 (documents only, a new `Task-Log.md` heading) skipped it and merged stale navigation into `master` (`89361dc3`). The next code pull request inherits the failure.
+- **The session's local CI ran only the changed platform** (the Flutter Android build and the pub.dev dry run), not the cheap checks.
+
+Rule: before every push, documents-only pushes included, run every `run:` step of the `Docs navigation` job in `.github/workflows/ios.yml` and push only when all exit 0:
+
+```sh
+sed -n '/name: Docs navigation/,/^  [a-z]/p' .github/workflows/ios.yml | grep -E '^\s+- run:' | sed 's/.*- run: //' | while read -r c; do bash -c "$c" >/dev/null 2>&1; echo "rc=$? $c"; done
+```
+
+After adding or renaming a heading in `docs/`, run `python3 scripts/update-docs-navigation.py` (without `--check`) first. TODO (owner's decision): run the `Docs navigation` job on documents-only pushes too (it is a cheap ubuntu job), which would change "Documents-only pushes skip the CI jobs" above.
