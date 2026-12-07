@@ -81,25 +81,26 @@ publish_react_native() {
 
 # --- Android (Maven Central) ----------------------------------------------------------------------------------------------
 publish_android() {
-  local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar podspec
+  local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar
   version="$(sed -nE 's/.*cylPlaceholderVersion"\)\.orNull \?: "([^"]+)".*/\1/p' android/placeholder/build.gradle.kts)"
   echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh $version"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyltableviewplaceholder-refresh/$version/cyltableviewplaceholder-refresh-$version.pom")" = "200" ]]; then
     echo "already published: cyltableviewplaceholder-refresh $version"; return 0
   fi
-  # The POM names CYLTabBarController's modules at the tab bar build's version: CYL_TABBAR_VERSION, else the podspec of the
-  # Cartfile's checkout. Both must be on Central first, or users could not resolve the package.
-  if [[ -z "${CYL_TABBAR_VERSION:-}" ]]; then
-    [[ -n "${CYL_TABBAR_DIR:-}" ]] || [[ -d Carthage/Checkouts/CYLTabBarController/.git ]] || bash scripts/cyltabbarcontroller-checkout.sh > /dev/null
-    podspec="${CYL_TABBAR_DIR:-Carthage/Checkouts/CYLTabBarController}/CYLTabBarController.podspec"
-    [[ "${CYL_TABBAR_DIR:-}" == */Example-Android ]] && podspec="$CYL_TABBAR_DIR/../CYLTabBarController.podspec"
-    CYL_TABBAR_VERSION="$(sed -nE "s/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']([^\"']+)[\"'].*/\1/p" "$podspec" | head -1)"
-  fi
+  # The release pin: android/cyltabbarcontroller.version names the CYLTabBarController release the published POM depends
+  # on (its modules must be on Maven Central); the build uses that tag's Example-Android, so the POM tells the truth.
+  # CYL_TABBAR_VERSION overrides it. The Cartfile commit pin (examples, CI) is separate.
+  CYL_TABBAR_VERSION="${CYL_TABBAR_VERSION:-$(tr -d '[:space:]' < android/cyltabbarcontroller.version)}"
   tabbar="$CYL_TABBAR_VERSION"
   for artifact in cyltabbarcontroller-animateditem cyltabbarcontroller-badge; do
     [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/$tabbar/$artifact-$tabbar.pom")" = "200" ]] \
       || blocked "the dependency io.github.chenyilong:$artifact:$tabbar (CYLTabBarController) is not on Maven Central"
   done
+  local dir="${CYL_TABBAR_RELEASE_DIR:-$WORK/CYLTabBarController-$tabbar}"
+  if [[ ! -f "$dir/Example-Android/settings.gradle.kts" ]]; then
+    git -c http.version=HTTP/1.1 clone -q --depth 1 --branch "$tabbar" https://github.com/ChenYilong/CYLTabBarController.git "$dir"
+  fi
+  export ORG_GRADLE_PROJECT_cylTabBarDir="$dir/Example-Android"
   if ! $PUBLISH; then
     bash scripts/publish-android.sh staging --skip-tests --tabbar-version "$tabbar"
     echo "dry run: nothing uploaded"; return 0
