@@ -5,7 +5,7 @@
 | 中文 | English |
 | --- | --- |
 | 模仿 CYLDeallocBlockExecutor 的 `docs/Publishing-Platforms.md`（分支 `feat/platform-publish`），改成本仓库的包、密钥和步骤。GitHub 上的名字（密钥、环境、变量、工作流）与兄弟仓库保持一致：同名同义，不另起名字。 | Modeled on `docs/Publishing-Platforms.md` of CYLDeallocBlockExecutor (branch `feat/platform-publish`), rewritten for this repository's packages, secrets and steps. The names on GitHub (secrets, environment, variables, workflows) match the sibling repository: same name, same meaning, no new names. |
-| **状态（2026-12-07）：iOS 由标签自动发布；其余平台还没有上传到任何注册中心，也没有自动化脚本和工作流。** 发布、注册名字和创建密钥由 owner 做；注册中心里的版本不能替换。 | **Status (2026-12-07): iOS is published by the tag; no other platform has been uploaded to any registry, and there is no script or workflow for them yet.** Publishing, registering names and creating secrets are the owner's; a registry version can never be replaced. |
+| **状态（2026-12-07，第二轮）：iOS 由标签自动发布；其余平台还没有上传到任何注册中心。** 已有 `scripts/publish-platforms.sh` 与工作流 `.github/workflows/publish-platforms.yml`（2026-12-07 加到 master），环境 `release` 已创建（必需审批人：ChenYilong）。现在**只有小程序包可以发布**；React Native、Android、Flutter、HarmonyOS 都在等 CYLTabBarController 的包（见"卡点"）。发布、注册名字和创建密钥由 owner 做；注册中心里的版本不能替换。 | **Status (2026-12-07, second round): iOS is published by the tag; no other platform has been uploaded to any registry yet.** `scripts/publish-platforms.sh` and the workflow `.github/workflows/publish-platforms.yml` (added to master on 2026-12-07) exist, and the environment `release` is created (required reviewer: ChenYilong). **Only the Mini Program package can be published now**; React Native, Android, Flutter and HarmonyOS wait for CYLTabBarController's packages (see "Blockers"). Publishing, registering names and creating secrets are the owner's; a registry version can never be replaced. |
 
 ## 发布到哪里 / What is published where
 
@@ -15,8 +15,8 @@
 | iOS（GitHub release、Carthage） | GitHub release | `CYLTableViewPlaceHolder.xcframework.zip` | 自动：`release.yml` / automatic: `release.yml` |
 | iOS（CocoaPods） | trunk | `CYLTableViewPlaceHolder` | **不可用：** trunk 自 2026-12-02 起只读；`release.yml` 的 trunk 步骤默认跳过，仅当仓库变量 `CYL_TRUNK_PUSH` 为 `1` 才运行 / **not possible:** trunk has been read-only since 2026-12-02; the trunk step of `release.yml` is skipped unless the repository variable `CYL_TRUNK_PUSH` is `1` |
 | Android | Maven Central（Central Portal） | `io.github.chenyilong:cyltableviewplaceholder` 和 / and `io.github.chenyilong:cyltableviewplaceholder-refresh`，版本默认 / default version `0.1.0`（`-PcylPlaceholderVersion`） | 未接线 / not wired |
-| React Native | npm | `react-native-cylplaceholder`（`0.0.1`） | 未接线 / not wired |
-| 微信小程序 / Mini Program | npm | `cyl-placeholder-miniprogram`（`0.2.0`） | 未接线 / not wired |
+| React Native | npm | `react-native-cylplaceholder`（`0.0.1`） | 卡住：`react-native-cyltabbar` 不在 npm；iOS podspec 的源是标签 `rn-0.0.1`，该标签不存在 / blocked: `react-native-cyltabbar` is not on npm; the iOS podspec takes its source from the tag `rn-0.0.1`, which does not exist |
+| 微信小程序 / Mini Program | npm | `cyl-placeholder-miniprogram`（`0.2.0`） | **可以发布**：不依赖其他 npm 包（CYLAnimatedItem 等已内置在 `src/`） / **ready**: no npm dependency (CYLAnimatedItem and the others are vendored under `src/`) |
 | Flutter | pub.dev | `flutter_cylplaceholder`（`0.0.1`，现为 `publish_to: none`） / now `publish_to: none` | 未接线 / not wired |
 | HarmonyOS | OpenHarmony 三方库中心（ohpm） | `cylplaceholder`（`0.1.0`） | 手工 / by hand |
 
@@ -44,15 +44,15 @@
 
 | 名字 / Name | 类型 / Kind | 内容 / What | 用于 / Needed for | 状态 / State |
 | --- | --- | --- | --- | --- |
-| `SWIFT_MIRROR_TOKEN` | 密钥 / secret | 细粒度令牌，只对 `ChenYilong/CYLTableViewPlaceHolder-Swift` 有 contents: write / fine-grained token, contents: write on `ChenYilong/CYLTableViewPlaceHolder-Swift` only | iOS 镜像 / iOS mirror | `release.yml` 读取它，旧名 `SPM_MIRROR_TOKEN` 作后备 / read by `release.yml`, the old name `SPM_MIRROR_TOKEN` is the fallback |
+| `SWIFT_MIRROR_TOKEN` | 密钥 / secret | 细粒度令牌，只对 `ChenYilong/CYLTableViewPlaceHolder-Swift` 有 contents: write / fine-grained token, contents: write on `ChenYilong/CYLTableViewPlaceHolder-Swift` only | iOS 镜像 / iOS mirror | 已存在（2026-12-03）；`release.yml` 读取它，旧名 `SPM_MIRROR_TOKEN` 作后备 / exists (2026-12-03); read by `release.yml`, the old name `SPM_MIRROR_TOKEN` is the fallback |
 | `CYL_TRUNK_PUSH` | 变量 / variable | `1` 才运行 trunk 步骤 / `1` runs the trunk step | CocoaPods | 不设置（trunk 只读） / leave unset (trunk is read-only) |
 | `COCOAPODS_TRUNK_TOKEN` | 密钥 / secret | trunk 令牌 / trunk token | CocoaPods | 现在用不上 / unused now |
-| `MAVEN_CENTRAL_USERNAME` | 密钥 / secret | Central Portal 用户令牌的用户名一半 / username half of the Portal user token | Android | 待创建，可与兄弟仓库用同一个值 / to create, the value can be the sibling's |
-| `MAVEN_CENTRAL_PASSWORD` | 密钥 / secret | 用户令牌的密码一半 / password half | Android | 同上 / same |
-| `SIGNING_KEY` | 密钥 / secret | 带 ASCII 保护的私有 PGP 密钥（`gpg --armor --export-secret-keys <id>`） / armored private PGP key | Android | 同上 / same |
-| `SIGNING_PASSWORD` | 密钥 / secret | 密钥口令 / the key's passphrase | Android | 同上 / same |
-| `NPM_TOKEN` | 密钥 / secret | npm 细粒度令牌，读写，绕过 2FA / granular token, read and write, bypassing 2FA | npm，直到配置好 trusted publisher / until a trusted publisher exists | 待创建 / to create |
-| 环境 / environment `release` | 环境 / environment | 必需审批人：你自己 / required reviewer: yourself | 所有不可逆上传 / every irreversible upload | 待创建（首次运行时 GitHub 会创建） / to create (GitHub creates it on the first run) |
+| `MAVEN_CENTRAL_USERNAME` | 密钥 / secret | Central Portal 用户令牌的用户名一半 / username half of the Portal user token | Android | 已存在（2026-12-06） / exists (2026-12-06) |
+| `MAVEN_CENTRAL_PASSWORD` | 密钥 / secret | 用户令牌的密码一半 / password half | Android | 已存在（2026-12-06） / exists (2026-12-06) |
+| `SIGNING_KEY` | 密钥 / secret | 带 ASCII 保护的私有 PGP 密钥（`gpg --armor --export-secret-keys <id>`） / armored private PGP key | Android | 已存在（2026-12-06） / exists (2026-12-06) |
+| `SIGNING_PASSWORD` | 密钥 / secret | 密钥口令 / the key's passphrase | Android | 已存在（2026-12-06） / exists (2026-12-06) |
+| `NPM_TOKEN` | 密钥 / secret | npm 细粒度令牌，读写，绕过 2FA / granular token, read and write, bypassing 2FA | npm，直到配置好 trusted publisher / until a trusted publisher exists | 已存在（2026-12-06） / exists (2026-12-06) |
+| 环境 / environment `release` | 环境 / environment | 必需审批人：你自己 / required reviewer: yourself | 所有不可逆上传 / every irreversible upload | 已创建（2026-12-07），必需审批人 ChenYilong / created (2026-12-07), required reviewer ChenYilong |
 
 | 中文 | English |
 | --- | --- |
@@ -85,6 +85,14 @@
 | --- | --- |
 | 已核实（2026-12-07）：注册中心里的名字空闲（上面的 404）；Maven Central 上没有 CYLTabBarController 的 `animateditem` 与 `badge`；各 `package.json`、`pubspec.yaml`、`oh-package.json5` 的名字和版本；`release.yml` 里的密钥名、变量名和任务（`spm-check`、`mirror`、`tags`）；镜像仓库现有标签只有 `2.0.0`。 | Checked (2026-12-07): the names are free on the registries (the 404s above); CYLTabBarController's `animateditem` and `badge` are not on Maven Central; the names and versions in each `package.json`, `pubspec.yaml` and `oh-package.json5`; the secret names, variable names and jobs in `release.yml` (`spm-check`, `mirror`, `tags`); the mirror has only the tag `2.0.0`. |
 | **未核实：** 签名（本机没有 `gpg`）、上传到 Central Portal、npm 与 pub.dev 的首次发布、pub.dev 无前缀标签模式、HarmonyOS 的全部步骤、`file:` 依赖能否发布、两个 Gradle 模块在 Central 上的 POM 校验。尚未运行过任何发布工作流。 | **Unchecked:** signing (no `gpg` on this machine), the upload to the Central Portal, the first npm and pub.dev publishes, pub.dev's prefix-less tag pattern, every HarmonyOS step, whether `file:` dependencies can be published, the POM validation of the two Gradle modules on Central. No publishing workflow has run yet. |
+
+## 运行 / Run it
+
+| 中文 | English |
+| --- | --- |
+| `bash scripts/publish-platforms.sh <mini-program\|react-native\|android\|flutter\|all>` 是演练，不上传；加 `--publish` 才上传。每个包的版本取自它自己的清单文件；注册中心已有该版本时直接跳过，所以可以重跑。依赖还没发布的包会以 `blocked:` 停下并说出缺的依赖（在 GitHub Actions 中是警告、不算失败）。`harmonyos` 只打印手工步骤。 | `bash scripts/publish-platforms.sh <mini-program\|react-native\|android\|flutter\|all>` is a dry run that uploads nothing; `--publish` uploads. Each package's version comes from its own manifest; a version the registry already has is skipped, so a re-run is safe. A package whose dependency is not published stops with `blocked:` and names it (a warning, not a failure, in GitHub Actions). `harmonyos` only prints the manual steps. |
+| 工作流 `.github/workflows/publish-platforms.yml`（2026-12-07 由 owner 的 gh 账号直接加到 master）。触发：推送 `x.y.z` 标签，或 Actions > Publish platforms > Run workflow 选择平台（默认 `mini-program`）。上传任务都在环境 `release` 中运行，需要审批。 | Workflow `.github/workflows/publish-platforms.yml` (added straight to master on 2026-12-07 with the owner's gh account). Triggers: an `x.y.z` tag push, or Actions > Publish platforms > Run workflow with a platform (default `mini-program`). Every upload job runs in the environment `release` and waits for approval. |
+| 本地演练结果（2026-12-07，macOS，Node 22）：小程序 `npm pack --dry-run` 191 个文件、251 kB，内置副本与 CYLTabBarController `538de076` 一致，`npm test` 106/106 通过（先 `npm run sync-example` 生成示例组件）；React Native、Android、Flutter 以 `blocked:` 停下；`shellcheck` 与 `actionlint` 通过。**工作流从未运行过。** | Local dry run (2026-12-07, macOS, Node 22): Mini Program `npm pack --dry-run` 191 files, 251 kB, the vendored copies match CYLTabBarController `538de076`, `npm test` 106/106 passed (after `npm run sync-example` generated the example components); React Native, Android and Flutter stop with `blocked:`; `shellcheck` and `actionlint` pass. **The workflow has never run.** |
 
 ## 决定 / Decisions
 
