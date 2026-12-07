@@ -144,6 +144,7 @@
 - **Prompt (verbatim):** 根据发布文档，发布npm maven graddle 等等平台，并提供反馈给出需要我额外配置的GitHub secrets
 - **English:** Following the publishing document, publish npm, Maven, Gradle and the other platforms, and report which GitHub secrets I still have to configure.
 - **Found:** the repository already has the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN` (2026-12-06) and `SWIFT_MIRROR_TOKEN` (2026-12-03); the environment `release` does not exist. No CYLTabBarController package is on npm, pub.dev or Maven Central, so React Native, Android, Flutter and HarmonyOS are blocked; the Mini Program package is self-contained and ready. This Mac has no npm login, so nothing can be published from here; the secrets are used only by a workflow.
+- **Owner, 2026-12-07:** "gh login has the workflow scope so do /settings/environments Create the release environment Add the workflow file on master": environment `release` created (required reviewer ChenYilong), the workflow added to master as `d91e67c4` (Contents API, admin bypass of the required checks), the parked copy under `docs/todo/` removed.
 - **Done:** `scripts/publish-platforms.sh` (dry run by default, registry check, upstream gates), the workflow `docs/todo/20261207/publish-platforms.yml` (agent sessions cannot push workflow files), document updated. Nothing was published.
 
 ### 2026-12-07 Publishing document for the platforms (done)
