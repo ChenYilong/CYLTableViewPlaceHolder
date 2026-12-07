@@ -139,6 +139,19 @@
 
 ## 任务 / Tasks
 
+### 2026-12-07 SonarCloud issues of PR #55 (done)
+
+- **Prompt (verbatim):** 修复静态分析https://sonarcloud.io/project/issues?id=ChenYilong_CYLTableViewPlaceHolder&pullRequest=55&s=IMPACT_RANK&sinceLeakPeriod=true&issueStatuses=OPEN%2CCONFIRMED
+- **English:** Fix the static analysis issues SonarCloud reports on PR #55 (new code, open and confirmed).
+- **Found:** 12 issues, all in `scripts/publish-platforms.sh`: 10 × `shell:S7688` (`[[` instead of `[`), 2 × `shell:S7679` (positional parameters in `json_field`).
+- **Done:** every test uses `[[ ]]`; `json_field` assigns `$1` and `$2` to locals. Same fix on #55 (`docs/publishing-platforms`) and #56 (`docs/ci-release-rules`, which has the newer `publish_flutter`). shellcheck clean; dry run of every platform unchanged. Both watchers restarted with the new heads.
+
+### 2026-12-07 Release 2.0.1 after #55 and #56 (TODO, in progress)
+
+- **Prompt (verbatim):** 继续下一步：#55 和 #56 合并、CI 全绿后，告诉我"打 2.0.1"，我就运行 scripts/release-tag.sh 2.0.1。
+- **English:** Go on with the next step: once #55 and #56 are merged and CI is all green, run `scripts/release-tag.sh 2.0.1` (the owner's go-ahead for the tag).
+- **Plan:** `ci.md` and `git.md` read in full first. Unattended chain `/tmp/xpr/release-201.sh` (log `/tmp/xpr/release-201.log`): wait for #55 to be merged (its own watcher), move #56's base to master, wait for its checks, merge it with `--match-head-commit eab30628`, wait until every check run on the master merge commit is green (stop if master moves), check podspec and Flutter pubspec are 2.0.1, run `scripts/release-tag.sh 2.0.1` on a fresh clone (mirror first, then this repository), `--check`, watch `release.yml` (iOS release, mirror, pub.dev).
+
 ### 2026-12-07 pub.dev from release.yml on the next version tag (done)
 
 - **Prompt (verbatim):** 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci cd  操作前，必须全文阅读ci cd  对应的tag文件。再进行ci cd操作。 set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish  components to pub.dev.  I have Open https://pub.dev/packages/cyl_Xxx/admin and find Automated publishing. 2. Turn on GitHub Actions: repository ChenYilong/xxxx, tag pattern {{version}}. Leave "require environment" off.

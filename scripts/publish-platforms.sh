@@ -21,15 +21,18 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 usage() { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-[ -n "$PLATFORM" ] || usage
+[[ -n "$PLATFORM" ]] || usage
 case "$MODE" in dry-run|--publish) ;; *) usage ;; esac
-PUBLISH=false; [ "$MODE" = "--publish" ] && PUBLISH=true
+PUBLISH=false; [[ "$MODE" = "--publish" ]] && PUBLISH=true
 
-json_field() { node -e 'const p=require(require("path").resolve(process.argv[1])); console.log(p[process.argv[2]] ?? "")' "$1" "$2"; }
+json_field() {
+  local file="$1" key="$2"
+  node -e 'const p=require(require("path").resolve(process.argv[1])); console.log(p[process.argv[2]] ?? "")' "$file" "$key"
+}
 # In GitHub Actions a blocked package is a warning (exit 0), so a release tag does not turn red for a package that waits for
 # its upstream; locally it is exit 3.
 blocked() {
-  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::not published: $*"; exit 0; fi
+  if [[ -n "${GITHUB_ACTIONS:-}" ]]; then echo "::warning::not published: $*"; exit 0; fi
   echo "blocked: $*" >&2; exit 3
 }
 
@@ -41,11 +44,11 @@ publish_npm_dir() { # package directory (its package.json "files" decides the co
   if npm view "$name@$version" version > /dev/null 2>&1; then echo "already published: $name@$version"; return 0; fi
   (cd "$dir" && npm pack --dry-run 2>&1 | grep -E "name:|version:|total files:|package size:")
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
-  if [ -n "${NPM_TOKEN:-}" ]; then
+  if [[ -n "${NPM_TOKEN:-}" ]]; then
     # The first publish (no trusted publisher can exist before the package does). Temporary npmrc, never in the repository.
     printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$WORK/npmrc"
     (cd "$dir" && npm publish --userconfig "$WORK/npmrc" --access public)
-  elif [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+  elif [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
     # npm trusted publishing (GitHub OIDC): id-token: write, npm 11.5.1 or later, no registry-url in setup-node.
     (cd "$dir" && npm publish --access public)
   else
@@ -58,7 +61,7 @@ publish_mini_program() {
   # Self-contained: CYLAnimatedItem, CYLBadge, CYLUtils and CYLDeallocBlockExecutor are vendored under src/ (checked against
   # the pinned CYLTabBarController commit by the check below), and package.json has no dependencies.
   # A clean checkout (the runner) has no CYLTabBarController copy yet: fetch the Cartfile's commit first.
-  if [ -z "${CYL_TABBAR_DIR:-}" ] && [ ! -d Carthage/Checkouts/CYLTabBarController/.git ]; then
+  if [[ -z "${CYL_TABBAR_DIR:-}" ]] && [[ ! -d Carthage/Checkouts/CYLTabBarController/.git ]]; then
     bash scripts/cyltabbarcontroller-checkout.sh > /dev/null
   fi
   (cd CrossPlatform/wechat-miniprogram-cylplaceholder && node scripts/sync-cyl-animated-item.js --check)
@@ -81,7 +84,7 @@ publish_android() {
   local base="https://repo1.maven.org/maven2/io/github/chenyilong"
   echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh"
   for artifact in cyltabbarcontroller-animateditem cyltabbarcontroller-badge; do
-    [ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/maven-metadata.xml")" = "200" ] \
+    [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/maven-metadata.xml")" = "200" ]] \
       || blocked "the dependency io.github.chenyilong:$artifact (CYLTabBarController) is not on Maven Central"
   done
   blocked "the Central upload is not wired yet: android/placeholder and android/merged/library have maven-publish only (no signing, no staging repository); follow CYLDeallocBlockExecutor's scripts/publish-platforms.sh"
@@ -92,7 +95,7 @@ publish_flutter() {
   local version
   version="$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)"
   echo "== pub.dev flutter_cylplaceholder@$version"
-  if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/flutter_cylplaceholder/versions/$version")" = "200" ]; then
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/flutter_cylplaceholder/versions/$version")" = "200" ]]; then
     echo "already published: flutter_cylplaceholder@$version"; return 0
   fi
   grep -q '^ *git:' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
@@ -101,7 +104,7 @@ publish_flutter() {
     && blocked "pubspec.yaml says publish_to: none"
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run)
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
-  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev needs the GitHub OIDC token (release.yml, job pub-dev); the first version by hand: dart pub publish" >&2; exit 1; }
+  [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev needs the GitHub OIDC token (release.yml, job pub-dev); the first version by hand: dart pub publish" >&2; exit 1; }
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --force)
 }
 
@@ -122,6 +125,6 @@ case "$PLATFORM" in
   harmonyos)     harmonyos ;;
   all)           failed=""
                  for p in mini-program react-native android flutter; do bash "$0" "$p" "$MODE" || failed="$failed $p"; done
-                 [ -z "$failed" ] || { echo "NOT PUBLISHED:$failed" >&2; exit 1; } ;;
+                 [[ -z "$failed" ]] || { echo "NOT PUBLISHED:$failed" >&2; exit 1; } ;;
   *) usage ;;
 esac
