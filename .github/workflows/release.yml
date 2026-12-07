@@ -152,6 +152,9 @@ jobs:
   # was published by hand. A version already on pub.dev is skipped, so a re-run is safe.
   pub-dev:
     name: pub.dev ${{ github.ref_name }}
+    # After the SwiftPM gate and the mirror (mirror needs spm-check): a failed release never reaches pub.dev, which keeps
+    # every version for ever (CollectionViewClassifyMenu: flutter-package needs spm-mirror).
+    needs: mirror
     if: vars.PUB_DEV_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
