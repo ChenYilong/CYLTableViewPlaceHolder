@@ -139,6 +139,12 @@
 
 ## 任务 / Tasks
 
+### 2026-12-07 CI/CD release rules in the instruction files, and run them once (TODO, in progress)
+
+- **Prompt (verbatim):** 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行操作。新增以下内容：gh login has the workflow scope so do /settings/environments Create the release environment  Add the workflow file on master； do it on this machine  : • pub.dev:   pub.dev only accepts automated publishing for an existing package. please do steps like cyltabbar does. just adjust name to our component：The first version has to be published by hand: cd CrossPlatform/flutter_cyltabbar && dart pub publish. Then turn on automated publishing for this repository on pub.dev. always give local ci before GitHub ci like this Item	State Local CI	16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started GitHub CI on 3f6ae278d	Still running; it is the gate for the merge
+- **English:** Find the instruction files (root `AGENTS.md`, `CLAUDE.md`, `instructions.md`; overflow beyond 200 lines goes to `docs/instructions/`) and the skills; classify the new content first, write it in English, and run it once in this task. Content: read the CI/CD tag file in full before any CI/CD operation; `gh` has the workflow scope, so create the `release` environment and add workflow files on master from this machine; pub.dev accepts automated publishing only for an existing package, so publish the first version of our package by hand (`cd CrossPlatform/flutter_cylplaceholder && dart pub publish`, as CYLTabBarController did for `flutter_cyltabbar`) and then turn on automated publishing; always report local CI before GitHub CI in an Item / State table.
+- **Classification:** tag `ci` (`docs/instructions/ci.md`); summaries in `instructions.md`, `AGENTS.md`, `.github/copilot-instructions.md`; skill `cyl-ci-wait`.
+
 ### 2026-12-07 Publish npm, Maven, Gradle and the other platforms (in progress)
 
 - **Prompt (verbatim):** 根据发布文档，发布npm maven graddle 等等平台，并提供反馈给出需要我额外配置的GitHub secrets
