@@ -2,6 +2,7 @@
 # is the same name as in CYLDeallocBlockExecutor. Setup, secrets and blockers: docs/Publishing-Platforms.md.
 # Registry versions can never be replaced, so every upload job runs in the environment `release` (required reviewer: the owner)
 # and scripts/publish-platforms.sh first asks the registry whether the version exists. Each package keeps its own version.
+# pub.dev (Flutter) is not here: release.yml publishes it from the version tag (job pub-dev, PUB_DEV_ENABLED).
 name: Publish platforms
 
 on:
@@ -14,7 +15,7 @@ on:
         required: true
         default: mini-program
         type: choice
-        options: [ mini-program, react-native, android, flutter, all ]
+        options: [ mini-program, react-native, android, all ]
 
 permissions:
   contents: read
@@ -77,19 +78,3 @@ jobs:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: bash scripts/publish-platforms.sh android --publish
-
-  pub-dev:
-    name: pub.dev (Flutter)
-    if: github.event_name == 'push' || inputs.platform == 'flutter' || inputs.platform == 'all'
-    runs-on: ubuntu-latest
-    environment: release
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      id-token: write   # pub.dev automated publishing (OIDC)
-    steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
-        with:
-          channel: stable
-      - run: bash scripts/publish-platforms.sh flutter --publish

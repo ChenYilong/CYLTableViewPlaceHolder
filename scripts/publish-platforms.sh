@@ -101,8 +101,8 @@ publish_flutter() {
     && blocked "pubspec.yaml says publish_to: none"
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run)
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
-  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev needs the GitHub OIDC token; the first version by hand: dart pub publish" >&2; exit 1; }
-  (cd CrossPlatform/flutter_cylplaceholder && dart pub publish --force)
+  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev needs the GitHub OIDC token (release.yml, job pub-dev); the first version by hand: dart pub publish" >&2; exit 1; }
+  (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --force)
 }
 
 harmonyos() {

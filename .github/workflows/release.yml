@@ -1,6 +1,7 @@
 # Release (CD), modeled on CYLTabBarController's .github/workflows/release.yml. Pushing a tag equal to s.version
 # (e.g. 1.2.0) publishes the podspec to CocoaPods trunk, creates the GitHub release and attaches the Carthage
-# XCFramework. Needs the repository secret COCOAPODS_TRUNK_TOKEN. See docs/CI-CD.md.
+# XCFramework. Needs the repository secret COCOAPODS_TRUNK_TOKEN. See docs/CI-CD.md. With PUB_DEV_ENABLED=true the job pub-dev
+# publishes flutter_cylplaceholder (version = tag) to pub.dev.
 name: Release
 
 on:
@@ -144,3 +145,31 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: scripts/release-tag.sh --check "$TAG"
 
+  # pub.dev (owner, 2026-12-07; modeled on CollectionViewClassifyMenu's release.yml): flutter_cylplaceholder is published from
+  # the tag when the repository variable PUB_DEV_ENABLED is `true`. pub.dev automated publishing is set to repository
+  # ChenYilong/CYLTableViewPlaceHolder, tag pattern {{version}}, no required environment; so the package version must equal
+  # the tag (CrossPlatform/flutter_cylplaceholder/pubspec.yaml, bumped together with s.version). The first version (0.0.1)
+  # was published by hand. A version already on pub.dev is skipped, so a re-run is safe.
+  pub-dev:
+    name: pub.dev ${{ github.ref_name }}
+    if: vars.PUB_DEV_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write   # pub.dev automated publishing (GitHub OIDC)
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      # setup-dart writes the pub.dev credentials from the OIDC token; it must come before Flutter.
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+      - name: Package version matches the tag
+        run: |
+          version=$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)
+          [ "$version" = "$TAG" ] || { echo "::error::flutter_cylplaceholder is $version, the tag is $TAG: pub.dev's tag pattern {{version}} needs them equal. Bump pubspec.yaml with s.version in a pull request first."; exit 1; }
+      - name: Publish to pub.dev
+        run: bash scripts/publish-platforms.sh flutter --publish
