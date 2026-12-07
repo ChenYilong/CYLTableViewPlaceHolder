@@ -81,13 +81,31 @@ publish_react_native() {
 
 # --- Android (Maven Central) ----------------------------------------------------------------------------------------------
 publish_android() {
-  local base="https://repo1.maven.org/maven2/io/github/chenyilong"
-  echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh"
+  local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar
+  version="$(sed -nE 's/.*cylPlaceholderVersion"\)\.orNull \?: "([^"]+)".*/\1/p' android/placeholder/build.gradle.kts)"
+  echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh $version"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyltableviewplaceholder-refresh/$version/cyltableviewplaceholder-refresh-$version.pom")" = "200" ]]; then
+    echo "already published: cyltableviewplaceholder-refresh $version"; return 0
+  fi
+  # The release pin: android/cyltabbarcontroller.version names the CYLTabBarController release the published POM depends
+  # on (its modules must be on Maven Central); the build uses that tag's Example-Android, so the POM tells the truth.
+  # CYL_TABBAR_VERSION overrides it. The Cartfile commit pin (examples, CI) is separate.
+  CYL_TABBAR_VERSION="${CYL_TABBAR_VERSION:-$(tr -d '[:space:]' < android/cyltabbarcontroller.version)}"
+  tabbar="$CYL_TABBAR_VERSION"
   for artifact in cyltabbarcontroller-animateditem cyltabbarcontroller-badge; do
-    [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/maven-metadata.xml")" = "200" ]] \
-      || blocked "the dependency io.github.chenyilong:$artifact (CYLTabBarController) is not on Maven Central"
+    [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/$tabbar/$artifact-$tabbar.pom")" = "200" ]] \
+      || blocked "the dependency io.github.chenyilong:$artifact:$tabbar (CYLTabBarController) is not on Maven Central"
   done
-  blocked "the Central upload is not wired yet: android/placeholder and android/merged/library have maven-publish only (no signing, no staging repository); follow CYLDeallocBlockExecutor's scripts/publish-platforms.sh"
+  local dir="${CYL_TABBAR_RELEASE_DIR:-$WORK/CYLTabBarController-$tabbar}"
+  if [[ ! -f "$dir/Example-Android/settings.gradle.kts" ]]; then
+    git -c http.version=HTTP/1.1 clone -q --depth 1 --branch "$tabbar" https://github.com/ChenYilong/CYLTabBarController.git "$dir"
+  fi
+  export ORG_GRADLE_PROJECT_cylTabBarDir="$dir/Example-Android"
+  if ! $PUBLISH; then
+    bash scripts/publish-android.sh staging --skip-tests --tabbar-version "$tabbar"
+    echo "dry run: nothing uploaded"; return 0
+  fi
+  bash scripts/publish-android.sh central --skip-tests --tabbar-version "$tabbar"
 }
 
 # --- Flutter (pub.dev) ----------------------------------------------------------------------------------------------------
