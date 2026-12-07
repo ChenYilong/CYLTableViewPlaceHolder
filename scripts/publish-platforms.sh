@@ -57,6 +57,10 @@ publish_npm_dir() { # package directory (its package.json "files" decides the co
 publish_mini_program() {
   # Self-contained: CYLAnimatedItem, CYLBadge, CYLUtils and CYLDeallocBlockExecutor are vendored under src/ (checked against
   # the pinned CYLTabBarController commit by the check below), and package.json has no dependencies.
+  # A clean checkout (the runner) has no CYLTabBarController copy yet: fetch the Cartfile's commit first.
+  if [ -z "${CYL_TABBAR_DIR:-}" ] && [ ! -d Carthage/Checkouts/CYLTabBarController/.git ]; then
+    bash scripts/cyltabbarcontroller-checkout.sh > /dev/null
+  fi
   (cd CrossPlatform/wechat-miniprogram-cylplaceholder && node scripts/sync-cyl-animated-item.js --check)
   publish_npm_dir CrossPlatform/wechat-miniprogram-cylplaceholder
 }
