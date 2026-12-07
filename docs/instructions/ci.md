@@ -31,13 +31,16 @@ this way for `flutter_cyltabbar` (1.101.0, 2026-12-07); this repository does the
    pub.dev version), then `cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run` with no warning.
 2. **The first version by hand** on this Mac (pub credentials in `~/Library/Application Support/dart/pub-credentials.json`):
    `cd CrossPlatform/flutter_cylplaceholder && dart pub publish`.
-3. **Then turn on automated publishing** on pub.dev: package page, Admin, "Automated publishing", enable GitHub Actions,
-   repository `ChenYilong/CYLTableViewPlaceHolder`, a tag pattern, environment `release`. Only the owner's browser
-   login can do this step; give the owner the link `https://pub.dev/packages/flutter_cylplaceholder/admin`.
-   pub.dev accepts only a tag push whose tag matches the pattern (not `workflow_dispatch`), and the Flutter version is
-   not the iOS version, so the pattern needs a prefix (for example `flutter-v{{version}}`) and `publish-platforms.yml`
-   must trigger on the same tag; until then the `pub-dev` job cannot publish.
-4. Later versions go through `publish-platforms.yml` (job `pub-dev`), never by hand.
+3. **Then turn on automated publishing** on pub.dev. Done by the owner on 2026-12-07 at
+   https://pub.dev/packages/flutter_cylplaceholder/admin, "Automated publishing": GitHub Actions on, repository
+   `ChenYilong/CYLTableViewPlaceHolder`, tag pattern `{{version}}`, "require environment" **off**.
+4. **Switch it on in CI:** the repository variable `PUB_DEV_ENABLED=true` (set 2026-12-07; check with
+   `gh variable list -R ChenYilong/CYLTableViewPlaceHolder`). From then on, `release.yml` (job `pub-dev`) publishes
+   `flutter_cylplaceholder` on every version tag; `publish-platforms.yml` no longer has a pub.dev job (no double publish).
+5. **Version = tag.** The pattern `{{version}}` matches the bare release tag (`2.0.1`), so the version in
+   `CrossPlatform/flutter_cylplaceholder/pubspec.yaml` is bumped together with `s.version` (2.0.1 since 2026-12-07,
+   `CHANGELOG.md` entry too). The job stops with an error when they differ, and skips a version already on pub.dev.
+6. Never publish later versions by hand. pub.dev accepts only a tag push (not `workflow_dispatch`).
 
 ## Report local CI before GitHub CI (owner's rule, 2026-12-07)
 

@@ -45,7 +45,7 @@ GitHub workflows and CI screenshots. Full text: [docs/instructions/ci.md](docs/i
 - [CI example screenshots](docs/instructions/ci.md#ci-example-screenshots): Every CI run that builds code must provide a screenshot of each example app running.
 - [Read this file in full before any CI/CD operation](docs/instructions/ci.md#read-this-file-in-full-before-any-cicd-operation-owners-rule-2026-12-07) (owner's rule, 2026-12-07): read `docs/instructions/ci.md` from first to last line before any CI/CD operation.
 - [Release setup is done on this machine](docs/instructions/ci.md#release-setup-is-done-on-this-machine-owners-rule-2026-12-07) (owner's rule, 2026-12-07): `gh` has the `workflow` scope; create the `release` environment and add workflow files on master here.
-- [pub.dev: first version by hand, then automated publishing](docs/instructions/ci.md#pubdev-first-version-by-hand-then-automated-publishing-owners-rule-2026-12-07) (owner's rule, 2026-12-07): `cd CrossPlatform/flutter_cylplaceholder && dart pub publish`, then enable automated publishing on pub.dev.
+- [pub.dev: first version by hand, then automated publishing](docs/instructions/ci.md#pubdev-first-version-by-hand-then-automated-publishing-owners-rule-2026-12-07) (owner's rule, 2026-12-07): `0.0.1` by hand; automated publishing on (tag pattern `{{version}}`, no environment), `PUB_DEV_ENABLED=true`, so `release.yml` publishes on every version tag; pubspec version = tag.
 - [Report local CI before GitHub CI](docs/instructions/ci.md#report-local-ci-before-github-ci-owners-rule-2026-12-07) (owner's rule, 2026-12-07): an Item / State table, Local CI row first, then GitHub CI on <commit>.
 
 ## Tag: Windows scenario (`windows`)

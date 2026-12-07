@@ -7,7 +7,7 @@ description: Use every time a GitHub CI result has to be awaited: while CI runs,
 
 Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While GitHub CI runs: run the local equivalent and fix failures".
 
-0. **Read `docs/instructions/ci.md` in full first** (owner, 2026-12-07): before any CI/CD operation, every line, not a summary.
+0. **Read `docs/instructions/ci.md` in full first** (owner, 2026-12-07): before any CI/CD operation, every line, not a summary; then do the operation. Release tags also publish to pub.dev (`release.yml`, job `pub-dev`, when `PUB_DEV_ENABLED` is `true`): check that the Flutter pubspec version equals the tag first.
 1. **List the jobs** of the pull request: `gh pr checks <number>`. Note which are pending and which already failed.
 2. **Map each job to its local equivalent.** Use the job's `run` block in `.github/workflows/*.yml`; the same script, not a lookalike. Common mappings:
 
