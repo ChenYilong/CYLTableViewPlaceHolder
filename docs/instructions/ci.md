@@ -4,6 +4,52 @@ Full text of the `ci` rules (GitHub workflows and CI screenshots), moved verbati
 rule: instruction files by tag, at most 200 lines each). Summaries: [instructions.md](../../instructions.md) and
 [AGENTS.md](../../AGENTS.md), heading "Tag: CI/CD scenario". English only.
 
+## Read this file in full before any CI/CD operation (owner's rule, 2026-12-07)
+
+Before any CI/CD operation (a workflow edit, a run, a rerun or cancel, a merge gated on CI, a release tag, a registry
+publish, an environment or secret change), read this file from the first line to the last, then act. Do not skim it and
+do not act from a summary line in `instructions.md` or `AGENTS.md`. For git commands, `git.md` is read in full too.
+
+## Release setup is done on this machine (owner's rule, 2026-12-07)
+
+`gh` on this Mac is logged in with the `workflow` scope (`gh auth status` lists `workflow`). So the session does the
+release setup itself, on this machine, instead of parking it for the owner:
+
+- **Environment:** create or update `release` on `/settings/environments` through the API
+  (`gh api -X PUT repos/ChenYilong/CYLTableViewPlaceHolder/environments/release`, reviewer ChenYilong). Done 2026-12-07.
+- **Workflow files:** add or change `.github/workflows/*.yml` on `master` with the `gh` login (a pull request, or the
+  Contents API when the owner orders it). Do not leave a copy under `docs/todo/` for the owner to move. Done 2026-12-07:
+  `publish-platforms.yml`, commit `d91e67c4`.
+- If `gh` is unreachable inside the sandbox (TLS error), rerun the same `gh` command outside it; do not switch credentials.
+
+## pub.dev: first version by hand, then automated publishing (owner's rule, 2026-12-07)
+
+pub.dev accepts automated publishing (GitHub OIDC) only for a package that already exists. CYLTabBarController did it
+this way for `flutter_cyltabbar` (1.101.0, 2026-12-07); this repository does the same for `flutter_cylplaceholder`:
+
+1. Make the package publishable: no `publish_to: none`, no `git:` or `path:` dependency (`flutter_cyltabbar` by its
+   pub.dev version), then `cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run` with no warning.
+2. **The first version by hand** on this Mac (pub credentials in `~/Library/Application Support/dart/pub-credentials.json`):
+   `cd CrossPlatform/flutter_cylplaceholder && dart pub publish`.
+3. **Then turn on automated publishing** on pub.dev: package page, Admin, "Automated publishing", enable GitHub Actions,
+   repository `ChenYilong/CYLTableViewPlaceHolder`, a tag pattern, environment `release`. Only the owner's browser
+   login can do this step; give the owner the link `https://pub.dev/packages/flutter_cylplaceholder/admin`.
+   pub.dev accepts only a tag push whose tag matches the pattern (not `workflow_dispatch`), and the Flutter version is
+   not the iOS version, so the pattern needs a prefix (for example `flutter-v{{version}}`) and `publish-platforms.yml`
+   must trigger on the same tag; until then the `pub-dev` job cannot publish.
+4. Later versions go through `publish-platforms.yml` (job `pub-dev`), never by hand.
+
+## Report local CI before GitHub CI (owner's rule, 2026-12-07)
+
+Every CI report starts with a two-row table, local first, GitHub second; each cell gives counts and names, not "OK":
+
+| Item | State |
+| --- | --- |
+| Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
+| GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
+
+The GitHub row names the commit it ran on. A job with no local equivalent is named in the Local CI cell.
+
 ## CI results: local first, GitHub CI last
 
 Owner's rule, 2026-12-01 ("github ci为最差选择": GitHub CI is the worst choice). When a task needs a CI result, get it
