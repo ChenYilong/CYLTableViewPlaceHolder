@@ -32,3 +32,6 @@ migrate_working_dir/
 /build/
 /coverage/
 pubspec_overrides.yaml
+
+# Checked-in Xcode workspace of the example (the root .gitignore ignores *.xcworkspace; pub.dev warns about it).
+!/example/ios/Runner.xcworkspace

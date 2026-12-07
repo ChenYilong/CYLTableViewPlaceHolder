@@ -1,10 +1,8 @@
 name: flutter_cylplaceholder
 description: "CYLTableViewPlaceHolder for Flutter: a placeholder item (animation plus title) over CYLTabBarController's CYLAnimationView"
-version: 0.0.1
+version: 2.0.1
 homepage: https://github.com/ChenYilong/CYLTableViewPlaceHolder
 license: MIT
-publish_to: none
-
 environment:
   sdk: ^3.13.7
   flutter: '>=3.41.0'
@@ -15,11 +13,7 @@ dependencies:
   # [EN] CYLTabBarController is not on pub.dev: its Flutter package is taken by commit, the one the Cartfile pins
   #      (scripts/resolve-cyltabbarcontroller-commit.sh --write rewrites `ref`).
   # [CN] CYLTabBarController 不在 pub.dev 上：其 Flutter 包按 Cartfile 固定的 commit 获取（脚本会重写 `ref`）。
-  flutter_cyltabbar:
-    git:
-      url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: 538de0766e05e833ce191d275f4091f963858d63
-      path: CrossPlatform/flutter_cyltabbar
+  flutter_cyltabbar: ^1.101.0
 
 dev_dependencies:
   flutter_test:

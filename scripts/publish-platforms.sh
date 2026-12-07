@@ -92,15 +92,20 @@ publish_android() {
 
 # --- Flutter (pub.dev) ----------------------------------------------------------------------------------------------------
 publish_flutter() {
-  echo "== pub.dev flutter_cylplaceholder"
+  local version
+  version="$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)"
+  echo "== pub.dev flutter_cylplaceholder@$version"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/flutter_cylplaceholder/versions/$version")" = "200" ]]; then
+    echo "already published: flutter_cylplaceholder@$version"; return 0
+  fi
   grep -q '^ *git:' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
     && blocked "pubspec.yaml takes flutter_cyltabbar by git; pub.dev refuses git dependencies (publish flutter_cyltabbar first)"
   grep -q '^publish_to: *none' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
     && blocked "pubspec.yaml says publish_to: none"
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run)
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
-  [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev needs the GitHub OIDC token; the first version by hand: dart pub publish" >&2; exit 1; }
-  (cd CrossPlatform/flutter_cylplaceholder && dart pub publish --force)
+  [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev needs the GitHub OIDC token (release.yml, job pub-dev); the first version by hand: dart pub publish" >&2; exit 1; }
+  (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --force)
 }
 
 harmonyos() {
