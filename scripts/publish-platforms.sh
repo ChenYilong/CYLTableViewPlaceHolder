@@ -81,13 +81,30 @@ publish_react_native() {
 
 # --- Android (Maven Central) ----------------------------------------------------------------------------------------------
 publish_android() {
-  local base="https://repo1.maven.org/maven2/io/github/chenyilong"
-  echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh"
+  local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar podspec
+  version="$(sed -nE 's/.*cylPlaceholderVersion"\)\.orNull \?: "([^"]+)".*/\1/p' android/placeholder/build.gradle.kts)"
+  echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh $version"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyltableviewplaceholder-refresh/$version/cyltableviewplaceholder-refresh-$version.pom")" = "200" ]]; then
+    echo "already published: cyltableviewplaceholder-refresh $version"; return 0
+  fi
+  # The POM names CYLTabBarController's modules at the tab bar build's version: CYL_TABBAR_VERSION, else the podspec of the
+  # Cartfile's checkout. Both must be on Central first, or users could not resolve the package.
+  if [[ -z "${CYL_TABBAR_VERSION:-}" ]]; then
+    [[ -n "${CYL_TABBAR_DIR:-}" ]] || [[ -d Carthage/Checkouts/CYLTabBarController/.git ]] || bash scripts/cyltabbarcontroller-checkout.sh > /dev/null
+    podspec="${CYL_TABBAR_DIR:-Carthage/Checkouts/CYLTabBarController}/CYLTabBarController.podspec"
+    [[ "${CYL_TABBAR_DIR:-}" == */Example-Android ]] && podspec="$CYL_TABBAR_DIR/../CYLTabBarController.podspec"
+    CYL_TABBAR_VERSION="$(sed -nE "s/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']([^\"']+)[\"'].*/\1/p" "$podspec" | head -1)"
+  fi
+  tabbar="$CYL_TABBAR_VERSION"
   for artifact in cyltabbarcontroller-animateditem cyltabbarcontroller-badge; do
-    [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/maven-metadata.xml")" = "200" ]] \
-      || blocked "the dependency io.github.chenyilong:$artifact (CYLTabBarController) is not on Maven Central"
+    [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/$tabbar/$artifact-$tabbar.pom")" = "200" ]] \
+      || blocked "the dependency io.github.chenyilong:$artifact:$tabbar (CYLTabBarController) is not on Maven Central"
   done
-  blocked "the Central upload is not wired yet: android/placeholder and android/merged/library have maven-publish only (no signing, no staging repository); follow CYLDeallocBlockExecutor's scripts/publish-platforms.sh"
+  if ! $PUBLISH; then
+    bash scripts/publish-android.sh staging --skip-tests --tabbar-version "$tabbar"
+    echo "dry run: nothing uploaded"; return 0
+  fi
+  bash scripts/publish-android.sh central --skip-tests --tabbar-version "$tabbar"
 }
 
 # --- Flutter (pub.dev) ----------------------------------------------------------------------------------------------------

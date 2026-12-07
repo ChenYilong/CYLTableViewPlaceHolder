@@ -139,6 +139,12 @@
 
 ## 任务 / Tasks
 
+### 2026-12-07 Android Maven Central publishing wired (done; upload waits for upstream)
+
+- **Origin:** the owner's order of 2026-12-07 in "Publish npm, Maven, Gradle and the other platforms" below (verbatim there: 根据发布文档，发布npm maven graddle 等等平台, "publish npm, Maven, Gradle and the other platforms"); Android was the part left "not wired" (`docs/Publishing-Platforms.md`). Asked for by CYLSearchViewController's session (its Android release needs `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` 0.1.0 on Maven Central). Decided by the session under that order (owner can stop it).
+- **Plan:** port CYLTabBarController's `scripts/publish-android.sh` (staging repository, in-memory signing from `SIGNING_KEY`, javadoc jar, Central Portal upload, `USER_MANAGED` so the owner clicks Publish) for `:placeholder` and `:merged`, version 0.1.0; `publish_android` keeps the registry check and the upstream gate (the tab bar's `cyltabbarcontroller-animateditem` and `-badge` at the version the POM names must be on Central). No upload until CYLTabBarController 1.101.0 is on Central, the pin moves and the owner approves `release`.
+- **Done:** `scripts/publish-android.sh` (local, staging, central; ported, English only; the Gradle wrapper runs through bash because `android/gradlew` has no executable bit); both modules: `signing` plugin, javadoc jar (`docs/Android-Port.md`), `staging` repository, signing from `SIGNING_KEY` or gpg, none without a key. `publish_android`: registry check, upstream gate on the tab bar version the POM names, then `publish-android.sh central`. Local: shellcheck clean; staging bundle 50 files (aar, POM, sources, javadoc, checksums for both; unsigned locally); the `-refresh` POM names `cyltableviewplaceholder:0.1.0`; `publish-platforms.sh android` stops with `blocked:` on `cyltabbarcontroller-animateditem:1.100.0`.
+
 ### 2026-12-07 SonarCloud issues of PR #55 (done)
 
 - **Prompt (verbatim):** 修复静态分析https://sonarcloud.io/project/issues?id=ChenYilong_CYLTableViewPlaceHolder&pullRequest=55&s=IMPACT_RANK&sinceLeakPeriod=true&issueStatuses=OPEN%2CCONFIRMED
