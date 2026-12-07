@@ -12,11 +12,7 @@ dependencies:
   flutter_cylplaceholder:
     path: ../
   # Plugin of the animation engine (the iOS / Android registration of CYLAnimationView), taken like the package does.
-  flutter_cyltabbar:
-    git:
-      url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: 538de0766e05e833ce191d275f4091f963858d63
-      path: CrossPlatform/flutter_cyltabbar
+  flutter_cyltabbar: ^1.101.0
 
 dev_dependencies:
   flutter_test:
