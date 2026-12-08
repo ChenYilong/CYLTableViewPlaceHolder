@@ -1,4 +1,4 @@
 # Copied by scripts/sync-harmonyos-cylanimateditem.sh. Do not edit this folder: re-run the script instead.
 repository=https://github.com/ChenYilong/CYLTabBarController
-commit=538de0766e05e833ce191d275f4091f963858d63
+commit=b10d47028f4a5e19f3ba60a362534cfe3fa86a4b
 path=CrossPlatform/harmonyos-cyltabbar/cyltabbar

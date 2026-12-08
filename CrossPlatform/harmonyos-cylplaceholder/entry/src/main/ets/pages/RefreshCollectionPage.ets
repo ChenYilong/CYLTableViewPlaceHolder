@@ -20,7 +20,7 @@ import {
   CYLRefreshNormalTrailerModel,
   CYLRefreshScrollViewModel,
   CYLRefreshState
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { LengthMetrics } from '@kit.ArkUI';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';

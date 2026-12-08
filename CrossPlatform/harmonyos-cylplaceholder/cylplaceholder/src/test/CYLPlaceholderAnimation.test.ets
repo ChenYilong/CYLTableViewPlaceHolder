@@ -26,9 +26,9 @@ import {
   CYLPlaceholderPlayableContentView,
   CYLPlaceholderRegisterAnimatedItemType
 } from '../main/ets/CYLPlaceholderAnimation';
-import { CYLAnimatedItemEngines, CYLAnimatedItemPlayer, cylAnimatedItemTypeOf } from 'cylanimateditem';
+import { CYLAnimatedItemEngines, CYLAnimatedItemPlayer, cylAnimatedItemTypeOf } from 'cyl-animated-item';
 import { CYLAnimatedItemEnginePlaceholderAnimator, CYLAnimatedItemEngineContentView } from '../main/ets/CYLAnimatedItemEnginePlaceholderAnimator';
-import { CYLAnimatedItemGIF } from 'cylanimateditem';
+import { CYLAnimatedItemGIF } from 'cyl-animated-item';
 import {
   CYLPlaceholderDefaultIconColor,
   CYLPlaceholderViewModel,

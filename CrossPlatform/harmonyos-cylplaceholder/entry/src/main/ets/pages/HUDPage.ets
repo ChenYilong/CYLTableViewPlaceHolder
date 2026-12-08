@@ -14,7 +14,7 @@ import {
   CYLPlaceholderScenarioCatalog,
   CYLPlaceholderSharedHUD,
   CYLPlaceholderStackViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { InsetTable, TableRow, TableSection, NavTitle } from '../common/Ui';

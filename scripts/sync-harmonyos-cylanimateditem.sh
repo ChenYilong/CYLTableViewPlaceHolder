@@ -2,7 +2,7 @@
 # Usage: scripts/sync-harmonyos-cylanimateditem.sh [--check]
 #
 # [EN] Copies CYLTabBarController's HarmonyOS CYLAnimatedItem module (CrossPlatform/harmonyos-cyltabbar/cylanimateditem,
-#      ohpm package `cylanimateditem`, component `CYLAnimatedItemView` with its GIF and SVGA engines) and its engine
+#      ohpm package `cyl-animated-item`, formerly `cylanimateditem`, component `CYLAnimatedItemView` with its GIF and SVGA engines) and its engine
 #      modules cylanimateditem_lottie, cylanimateditem_pag cylanimateditem_rive, cylanimateditemrive (Rive engine implementation), cyldeallocblockexecutor and the tab bar itself (cyltabbar) at the commit the Cartfile pins (or cyltabbar-harmony.commit) into
 #      CrossPlatform/harmonyos-cylplaceholder/<module>, and writes that commit into each UPSTREAM_COMMIT.
 #      The module is not published to ohpm yet, so this repository takes it by commit, as CYLTabBarController's

@@ -1,7 +1,7 @@
 // Local (host) unit tests of the example's engine set: every animation file the example bundles has a type that
 // CYLTabBarController's engine registry knows (cylanimateditem: GIF, SVGA; the modules: Lottie, PAG, Rive).
 import { describe, expect, it } from '@ohos/hypium';
-import { cylAnimatedItemTypeOf } from 'cylanimateditem';
+import { cylAnimatedItemTypeOf } from 'cyl-animated-item';
 
 export default function exampleEnginesTest() {
   describe('ExampleEngines', () => {

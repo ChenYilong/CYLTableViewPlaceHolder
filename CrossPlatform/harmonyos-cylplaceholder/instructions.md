@@ -1,6 +1,6 @@
 # Folder instructions
 
-This folder contains the HarmonyOS (ArkTS) port: the ohpm package `cylplaceholder` and the example `entry`. It inherits
+This folder contains the HarmonyOS (ArkTS) port: the ohpm package `cyl-table-view-place-holder` (module folder `cylplaceholder`; renamed from `cylplaceholder` on 2026-12-09) and the example `entry`. It inherits
 the repository root `instructions.md` (see "HarmonyOS") and `AGENTS.md`.
 
 ## Tag: HarmonyOS scenario (`harmonyos`)

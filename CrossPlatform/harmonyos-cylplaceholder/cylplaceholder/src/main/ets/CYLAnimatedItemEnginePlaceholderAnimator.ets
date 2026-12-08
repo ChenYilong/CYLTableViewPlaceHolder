@@ -10,7 +10,7 @@
 import {
   CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews, CYLAnimatedItemEngines, CYLAnimatedItemPlayer,
   CYLAnimatedItemSource
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 import {
   CYLPlaceholderAnimationColors, CYLPlaceholderAnimationContentView, CYLPlaceholderAnimationExtensionOfURL,
   CYLPlaceholderAnimationOptionsOfURL, CYLPlaceholderItemAnimationBasePlayer, CYLPlaceholderItemAnimationPlayer,

@@ -9,11 +9,11 @@
 //      counts, end, colors);
 //   3. the scene headers' view (CYLRefreshSVGASceneView: SVGA on every ABI, Rive where Rive runs).
 // A type left out shows the static image (or CYLAnimatedItemView's placeholder).
-import { CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cylanimateditem';
-import { CYLAnimatedItemLottie } from 'cylanimateditem_lottie';
-import { CYLAnimatedItemPAG } from 'cylanimateditem_pag';
-import { CYLAnimatedItemRive, cylRiveIsSupported } from 'cylanimateditemrive';
-import { CYLAnimatedItemEnginePlaceholderAnimator, CYLRefreshRiveRegisterViewBuilder } from 'cylplaceholder';
+import { CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
+import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
+import { CYLAnimatedItemPAG } from 'cyl-animated-item-pag';
+import { CYLAnimatedItemRive, cylRiveIsSupported } from 'cyl-animated-item-rive-engine';
+import { CYLAnimatedItemEnginePlaceholderAnimator, CYLRefreshRiveRegisterViewBuilder } from 'cyl-table-view-place-holder';
 import { cylRefreshSceneViewBuilder, cylRefreshSetRiveRuns } from './CYLRefreshSVGASceneView';
 
 /**

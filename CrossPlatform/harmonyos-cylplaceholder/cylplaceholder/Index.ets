@@ -206,7 +206,7 @@ export {
   CYLAnimatedItemEngines,
   CYLAnimatedItemController,
   cylAnimatedItemTypeOf
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 
 // CYLRefresh drawn styles: CYLRefresh styles's headers and footers drawn on a Canvas, with their support classes.
 export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnSupport';

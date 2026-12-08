@@ -7,7 +7,7 @@
 //
 // CYLRefreshComponentView draws that builder for a Rive header and for a drawn footer hosting one. Without a builder
 // the header stays empty and debug builds log once which package to add (CYLAnimatedItemEngines.warnMissingEngine).
-import { CYLAnimatedItemEngines } from 'cylanimateditem';
+import { CYLAnimatedItemEngines } from 'cyl-animated-item';
 import { CYLRefreshComponentModel, CYLRefreshScrollViewModel } from '../CYLRefreshComponent';
 import { cylRefreshDrawnStyle } from './CYLRefreshDrawnView';
 import { CYLRefreshRiveHeaderModel, CYLRefreshRiveStyle } from './CYLRefreshRiveHeader';

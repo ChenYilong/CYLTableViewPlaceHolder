@@ -130,8 +130,8 @@ harmonyos() {
   cat << 'T'
 HarmonyOS (ohpm) is published by hand from a machine with DevEco Studio (docs/Publishing-Platforms.md).
   Blocked first: CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/oh-package.json5 depends on file:../cylanimateditem
-  and file:../cylbadge; publish those packages (CYLTabBarController) and name them by version.
-  Then: build the HAR of `cylplaceholder`, set its version, ohpm publish <har> (needs ohpm config key_path and publish_id).
+  and file:../cylbadge (ohpm cyl-animated-item, cyl-badge); publish those packages (CYLTabBarController) and name them by version.
+  Then: build the HAR of the module `cylplaceholder` (ohpm cyl-table-view-place-holder), set its version, ohpm publish <har> (needs ohpm config key_path and publish_id).
 T
 }
 

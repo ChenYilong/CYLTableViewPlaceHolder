@@ -5,7 +5,7 @@
 // over the example's gradient with waves.
 // Every pushed page lives on one NavPathStack (common/Routes.ets). Choosing a language rebuilds the whole interface
 // and goes back to the first tab, as the iOS example's cyl_setRootViewControllerProvider does.
-import { CYLPlaceholderSharedHUD } from 'cylplaceholder';
+import { CYLPlaceholderSharedHUD } from 'cyl-table-view-place-holder';
 import { EXAMPLE_GENERATION_KEY, applyStoredLanguage, effectiveLanguage, t } from '../common/L10n';
 import { Route, RouteParam, pathStack, push } from '../common/Routes';
 import { UiColor } from '../common/Ui';
@@ -36,7 +36,7 @@ import { RefreshWebPage } from './RefreshWebPage';
 import { RefreshI18nPage } from './RefreshI18nPage';
 import { RefreshStylesPage } from './RefreshStylesPage';
 import { RefreshEasyPage } from './RefreshEasyPage';
-import { CYLPlusButton, CYLTabBarController, CYLTabBarItemAttributes } from 'cyltabbar';
+import { CYLPlusButton, CYLTabBarController, CYLTabBarItemAttributes } from 'cyl-tab-bar-controller';
 
 /** One tab: identifier, title key and the icons (rawfile/example/tab, from the mini program). */
 class Tab {

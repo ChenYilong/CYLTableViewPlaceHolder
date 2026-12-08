@@ -27,7 +27,7 @@ import {
   CYLRefreshState
 ,
   CYLRefreshImage
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { imagesOfBundledGIF } from '../common/RefreshFrames';
 import { RouteParam } from '../common/Routes';

@@ -5,8 +5,8 @@
 //      the app runs; nothing forces an appearance.
 // [CN] 示例外观的唯一设置处：液态玻璃或扁平样式（标签列表与 TabBar 一起切换），以及标签页背后的双色渐变与两道波浪。颜色使用资源，
 //      浅色模式为浅底、深色模式为深底，随系统外观即时切换，从不强制某一种外观。
-import { CYLTagBackgroundStyle } from '@cyl/classifymenu';
-import { CYLTabBarStyleType } from 'cyltabbar';
+import { CYLTagBackgroundStyle } from 'cyl-collection-view-classify-menu';
+import { CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 
 /** The AppStorage key of the switch. Kept in memory only, so every launch starts in Liquid Glass. */
 export const EXAMPLE_FLAT_KEY: string = 'cylExampleFlat';

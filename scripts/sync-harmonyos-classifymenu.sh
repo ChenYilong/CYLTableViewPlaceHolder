@@ -2,7 +2,7 @@
 # Usage: scripts/sync-harmonyos-classifymenu.sh [--check]
 #
 # [EN] Copies CollectionViewClassifyMenu's HarmonyOS tag list module (harmony/classifymenu, ohpm package
-#      `@cyl/classifymenu`: CYLTagListView / CYLTagListState, with the long-press action API and titleMaxLines) at the
+#      `cyl-collection-view-classify-menu`, formerly `@cyl/classifymenu`: CYLTagListView / CYLTagListState, with the long-press action API and titleMaxLines) at the
 #      commit CrossPlatform/harmonyos-cylplaceholder/classifymenu.commit holds into
 #      CrossPlatform/harmonyos-cylplaceholder/classifymenu, and writes that commit into its UPSTREAM_COMMIT. The example
 #      uses the tag list for its sectioned lists (docs/instructions/examples.md). The module needs the engine commit in

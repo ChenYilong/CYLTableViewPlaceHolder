@@ -7,7 +7,7 @@ import {
   CYLPlaceholderListController,
   CYLPlaceholderScenario,
   CYLPlaceholderStackViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';
 import { BarButton, NavTitle } from '../common/Ui';

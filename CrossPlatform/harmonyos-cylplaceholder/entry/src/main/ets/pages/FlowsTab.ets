@@ -10,7 +10,7 @@ import {
   CYLColor, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagLongPressActions, CYLTagListState,
   CYLTagListView, CYLTagTap, CYLTagTitleMaxLines
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { LargeTitle, TableRow, TableSection } from '../common/Ui';
