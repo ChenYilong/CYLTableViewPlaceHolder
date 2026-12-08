@@ -1,5 +1,5 @@
 name: flutter_cylplaceholder_example
-description: "Demonstrates flutter_cylplaceholder: CYLRefresh and CYLPlaceholderView."
+description: "Demonstrates cyl_table_view_place_holder: CYLRefresh and CYLPlaceholderView."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_cylplaceholder:
+  cyl_table_view_place_holder:
     path: ../
   # Plugin of the animation engine (the iOS / Android registration of CYLAnimationView), taken like the package does.
   flutter_cyltabbar: ^1.101.0

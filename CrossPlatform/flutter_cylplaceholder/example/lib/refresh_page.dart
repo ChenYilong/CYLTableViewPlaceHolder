@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/flutter_cylplaceholder.dart';
 
 /// Pull to refresh, load more and no more data: 10 rows, a refresh returns to 10 rows after 2 seconds, a load adds 5,
 /// and the footer shows "no more data" at 20 (the counts of `CYLEasyRefreshDemoViewController`).

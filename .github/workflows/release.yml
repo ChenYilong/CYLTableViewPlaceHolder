@@ -1,7 +1,7 @@
 # Release (CD), modeled on CYLTabBarController's .github/workflows/release.yml. Pushing a tag equal to s.version
 # (e.g. 1.2.0) publishes the podspec to CocoaPods trunk, creates the GitHub release and attaches the Carthage
 # XCFramework. Needs the repository secret COCOAPODS_TRUNK_TOKEN. See docs/CI-CD.md. With PUB_DEV_ENABLED=true the job pub-dev
-# publishes flutter_cylplaceholder (version = tag) to pub.dev.
+# publishes cyl_table_view_place_holder (version = tag) to pub.dev.
 name: Release
 
 on:
@@ -145,7 +145,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: scripts/release-tag.sh --check "$TAG"
 
-  # pub.dev (owner, 2026-12-07; modeled on CollectionViewClassifyMenu's release.yml): flutter_cylplaceholder is published from
+  # pub.dev (owner, 2026-12-07; modeled on CollectionViewClassifyMenu's release.yml): cyl_table_view_place_holder is published from
   # the tag when the repository variable PUB_DEV_ENABLED is `true`. pub.dev automated publishing is set to repository
   # ChenYilong/CYLTableViewPlaceHolder, tag pattern {{version}}, no required environment; so the package version must equal
   # the tag (CrossPlatform/flutter_cylplaceholder/pubspec.yaml, bumped together with s.version). The first version (0.0.1)
@@ -173,6 +173,6 @@ jobs:
       - name: Package version matches the tag
         run: |
           version=$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)
-          [ "$version" = "$TAG" ] || { echo "::error::flutter_cylplaceholder is $version, the tag is $TAG: pub.dev's tag pattern {{version}} needs them equal. Bump pubspec.yaml with s.version in a pull request first."; exit 1; }
+          [ "$version" = "$TAG" ] || { echo "::error::cyl_table_view_place_holder is $version, the tag is $TAG: pub.dev's tag pattern {{version}} needs them equal. Bump pubspec.yaml with s.version in a pull request first."; exit 1; }
       - name: Publish to pub.dev
         run: bash scripts/publish-platforms.sh flutter --publish

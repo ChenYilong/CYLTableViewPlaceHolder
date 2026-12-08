@@ -1,4 +1,4 @@
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/flutter_cylplaceholder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';

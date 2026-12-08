@@ -2,7 +2,7 @@
 //  CYLRefreshDrivenHostTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The Flutter-free core of the Flutter iOS refresh view (CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Sources/flutter_cylplaceholder/
+//  [EN] The Flutter-free core of the Flutter iOS refresh view (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/
 //       CYLRefreshDrivenHost.swift): creation parameters, the channel contract of Android's CYLRefreshPlatformView (drive,
 //       release, finishRefresh, noMoreData), and the events it sends back.
 //  [CN] Flutter iOS 刷新视图中不依赖 Flutter 的部分：创建参数、与 Android CYLRefreshPlatformView 相同的通道约定

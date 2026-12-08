@@ -272,8 +272,8 @@ class CYLPlaceholderView extends StatelessWidget {
       // As on iOS, every style's image is a template tinted by the icon color, except `empty`, which keeps its colors.
       picture = image ??
           (style == CYLPlaceholderStyle.empty
-              ? Image.asset(style.assetName, package: 'flutter_cylplaceholder', width: imageSize, height: imageSize, fit: BoxFit.contain)
-              : ImageIcon(AssetImage(style.assetName, package: 'flutter_cylplaceholder'),
+              ? Image.asset(style.assetName, package: 'cyl_table_view_place_holder', width: imageSize, height: imageSize, fit: BoxFit.contain)
+              : ImageIcon(AssetImage(style.assetName, package: 'cyl_table_view_place_holder'),
                   size: imageSize, color: iconColor ?? theme.colorScheme.outline));
     }
     Widget content = Column(

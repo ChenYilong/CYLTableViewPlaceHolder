@@ -94,7 +94,7 @@ mixin CYLRefreshClassicStyle on CYLRefreshComponent {
       final arrow = pullIconBuilder?.call(context, this) ??
           RotatedBox(
               quarterTurns: isHeader ? 0 : 2,
-              child: ImageIcon(const AssetImage('assets/images/CYLRefreshArrow.png', package: 'flutter_cylplaceholder'),
+              child: ImageIcon(const AssetImage('assets/images/CYLRefreshArrow.png', package: 'cyl_table_view_place_holder'),
                   size: iconSize, color: color));
       icon = AnimatedRotation(turns: armed ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: arrow);
     }

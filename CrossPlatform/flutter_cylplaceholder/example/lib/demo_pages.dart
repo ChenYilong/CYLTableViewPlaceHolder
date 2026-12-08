@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/flutter_cylplaceholder.dart';
 
 /// The pages of flutter_easy_refresh's example app (`example/lib/page`, dcdbb81), written with the CYLRefresh API and the
 /// data of the iOS demo `CYLEasyRefreshDemoViewController`: 2 seconds per request, rows named "Test data N".

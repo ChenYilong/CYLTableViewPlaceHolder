@@ -211,7 +211,7 @@ MISSING (not accepted): CYLRefresh/NSBundle+CYLRefresh.h
 | 4 | 隐私清单：改成与 podspec 同名的独立 bundle，或写明等价性；用一个带自己 `PrivacyInfo.xcprivacy` 的 app 构建，确认没有 “Multiple commands produce”。 | 构建通过 | A +1 |
 | 5 | 框架链接：在 generic iOS 设备构建里确认 ImageIO、Network、SpriteKit 自动链接；游戏头（BattleCity、HitBlock）在模拟器上各启动一次。 | 构建与截图（图片仓库）| A +1，F +3 |
 | 6 | 运行时测试：refresh 开始与结束、HUD、状态视图、网络监测通知；generic iOS Release 构建加进 `SPM package tests` 或新任务。 | 新测试与 Release 构建在 CI 绿 | F +6 |
-| 7 | Flutter 插件：按 Flutter 官方 SwiftPM 插件写法给 `ios/flutter_cylplaceholder/` 加 `Package.swift`，保留 podspec；两种路径各构建一次示例。先读 Flutter 当前文档，不要凭记忆。React Native：把“不适用，仍走 CocoaPods”和原因写进 RN 的文档。 | Flutter iOS 示例经 SPM 与经 CocoaPods 都构建；RN 文档有说明 | E +7 |
+| 7 | Flutter 插件：按 Flutter 官方 SwiftPM 插件写法给 `ios/cyl_table_view_place_holder/` 加 `Package.swift`，保留 podspec；两种路径各构建一次示例。先读 Flutter 当前文档，不要凭记忆。React Native：把“不适用，仍走 CocoaPods”和原因写进 RN 的文档。 | Flutter iOS 示例经 SPM 与经 CocoaPods 都构建；RN 文档有说明 | E +7 |
 | 8 | 同步本文档：把现状表里的 “tools 5.9” 和上面评分表的数字用命令与输出更新；评分只在证据写进文档后上调。 | `python scripts/update-docs-navigation.py --check` 通过 | — |
 
 建议顺序 / Suggested order：1 → 2 → 3（引擎是最大缺口，且 2 需要先读上游 trait 名称），4 与 5 可并行，6 → 7 最后；做完 1、2、6 预计到 70 分以上，过 60 分及格线。 / Steps 1, 2 and 3 first (the engines are the biggest gap and step 2 needs the upstream trait names first), 4 and 5 can go in parallel, 6 and 7 last; after steps 1, 2 and 6 the expected score is above 70, past the 60 pass line.
@@ -220,7 +220,7 @@ MISSING (not accepted): CYLRefresh/NSBundle+CYLRefresh.h
 
 ## 迁移任务的提示词（2026-12-04，英文） / Hand-off prompts for the CocoaPods to SwiftPM move (2026-12-04, English)
 
-Owner's rule: [instructions](instructions/examples.md), "iOS examples and CI use SwiftPM, not CocoaPods". Done on Windows (static, unbuilt): the rules and skills, the README install section, the Flutter plugin's Swift Package Manager layout (`CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift`, sources moved, podspec and `Tests/run-tests.rb` paths follow). Left for a `Mac…` session (iOS builds, Podfiles, locks, Tests, workflows' macOS jobs, release): the second prompt.
+Owner's rule: [instructions](instructions/examples.md), "iOS examples and CI use SwiftPM, not CocoaPods". Done on Windows (static, unbuilt): the rules and skills, the README install section, the Flutter plugin's Swift Package Manager layout (`CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Package.swift`, sources moved, podspec and `Tests/run-tests.rb` paths follow). Left for a `Mac…` session (iOS builds, Podfiles, locks, Tests, workflows' macOS jobs, release): the second prompt.
 
 ### Prompt for the CYLTabBarController session: the SwiftPM dependencies this repository needs
 
@@ -296,7 +296,7 @@ first, then build and test in one batch.
    scripts/ios15-build.sh, framework-build.sh, ci-build-example.sh move to SwiftPM; the podspec files stay (trunk consumers)
    but are no longer a CI gate. Update docs/CI-CD.md and the skill table in .agents/skills/cyl-ci-wait/SKILL.md.
 3. Release script (.github/workflows/release.yml and the mirror job, scripts/sync-spm-mirror.sh): after the iOS move works, do
-   the same for Flutter: the plugin's Package.swift (CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/, written
+   the same for Flutter: the plugin's Package.swift (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/, written
    on Windows, unbuilt) uses `branch: "master"` for the native package until the first tag that carries the root Package.swift;
    the release must switch it to `from:` of that tag, run `flutter config --enable-swift-package-manager` and build the example
    on Flutter >= 3.44, then run `flutter pub publish --dry-run`. Check with `flutter build ios --no-codesign` that BOTH paths

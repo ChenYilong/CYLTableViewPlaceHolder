@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/flutter_cylplaceholder.dart';
 
 /// paging_page.dart of the upstream demo: a server of 45 items, 10 per page, 2 seconds per request; refresh on start.
 class PagingPage extends StatefulWidget {

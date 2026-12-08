@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/flutter_cylplaceholder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _NoOtherRefresh implements CYLRefreshHost {
