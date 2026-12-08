@@ -232,7 +232,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         waitUntil { scrollView.cylHeader?.phase == .secondaryOpen }
         container.secondaryOpen = false
         container.secondaryOpen = true
-        spin(1.0)
+        waitUntil { scrollView.cylHeader?.isSecondaryOpen == true && scrollView.cylHeader?.phase == .secondaryOpen }
+        spin(0.5)
         XCTAssertEqual(events().opened, 0)
         XCTAssertEqual(events().closed, 0)
         XCTAssertEqual(scrollView.cylHeader?.isSecondaryOpen, true, "the floor ends open, as JavaScript asked last")
@@ -244,8 +245,11 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         let events = floorEvents(of: container)
         container.footerSecondaryOpen = true
         container.footerSecondaryOpen = false
-        spin(1.0)
         let footer = scrollView.cylFooter as? CYLRefreshBackFooter
+        // [EN] Poll, as the header's test does: on a busy runner the close completion came later than a fixed 1 s spin (CI 2026-12-09, 34.8 s test).
+        // [CN] 与头部的测试一样轮询：繁忙的机器上关闭动画的完成晚于固定 1 秒的 spin（CI 2026-12-09，该测试耗时 34.8 秒）。
+        waitUntil { footer?.isSecondaryOpen == false && footer?.phase == .idle }
+        spin(0.5)
         XCTAssertNotNil(footer, "the default footer is a back footer, which has the floor")
         XCTAssertEqual(events().opened, 0)
         XCTAssertEqual(events().closed, 0)
@@ -261,7 +265,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         waitUntil { footer?.phase == .secondaryOpen }
         container.footerSecondaryOpen = false
         container.footerSecondaryOpen = true
-        spin(1.0)
+        waitUntil { footer?.isSecondaryOpen == true && footer?.phase == .secondaryOpen }
+        spin(0.5)
         XCTAssertEqual(events().opened, 0)
         XCTAssertEqual(events().closed, 0)
         XCTAssertEqual(footer?.isSecondaryOpen, true, "the floor ends open, as JavaScript asked last")
