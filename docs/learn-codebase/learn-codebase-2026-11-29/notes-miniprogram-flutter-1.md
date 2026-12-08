@@ -3,7 +3,7 @@
 > **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
 
 ## Flutter: barrel, item, native bridge (Dart + Android + iOS)
-- F lib/flutter_cylplaceholder.dart: barrel; re-exports flutter_cyltabbar CYLAnimationView/Controller/animationURLWithOptions. Header doc says "there is no animation engine or native code here" (lines 4-5).
+- F lib/cyl_table_view_place_holder.dart: barrel; re-exports flutter_cyltabbar CYLAnimationView/Controller/animationURLWithOptions. Header doc says "there is no animation engine or native code here" (lines 4-5).
 - cyl_placeholder_item.dart: CYLPlaceholderItem = CYLAnimationView + title Text, one Semantics node.
 - native_backend.dart: CYLPlaceholderNative (viewType flutter_cylplaceholder/CYLPlaceholderView, hudChannel flutter_cylplaceholder/hud; override flag; enabled = Android/iOS && no FLUTTER_TEST env; platformView -> UiKitView/AndroidView, StandardMessageCodec). CYLNativePlaceholderView: creationParams = item map + animationLoops, animationSpeed, tappable. Per-view channel viewType/<id>: 'update'{name,value} out, 'onTap' in.
 - native_stack.dart: CYLNativePlaceholderStack viewType .../CYLPlaceholderStackView; creationParams components[toConfiguration(actionName 'component-i')], backgroundAction 'background'; 'onAction' back; 'update' restartAnimation only.
@@ -19,7 +19,7 @@
 D1. iOS ignores foregroundColor/backgroundColor: Dart sends them (F lib/src/refresh/native_refresh.dart:205-206, doc 16-17 "on both"), Android applies (CYLRefreshPlatformView.kt:106-107,166-167), iOS Params (CYLRefreshDrivenHost.swift:36-80) parses no color key and only rive* entries are passed to CYLRefreshStyleFactory (:71,:109-116). No color use anywhere in the file.
 D2. CYLNativePlaceholderView does not push changes of params (title/file/etc.) or onTap null<->non-null after creation: didUpdateWidget only diffs animationLoops/speed/restartToken (native_backend.dart:115-123); 'tappable' fixed in creationParams (:96). Check whether callers key the widget. Updates before onPlatformViewCreated are also dropped (:118).
 D3. CYLNativePlaceholderStack: only restart token is pushed; changed components not (native_stack.dart:68-73). Check callers for key.
-D4. (minor) F lib/flutter_cylplaceholder.dart:4-5 "there is no animation engine or native code here" stale: package has Kotlin/Swift plugin halves.
+D4. (minor) F lib/cyl_table_view_place_holder.dart:4-5 "there is no animation engine or native code here" stale: package has Kotlin/Swift plugin halves.
 D5. (minor) FlutterCylplaceholderPlugin.swift:6-7 and :10-11 class doc omits the registered refresh view (:28).
 
 ## Cross-platform differences (running list)
@@ -135,7 +135,7 @@ All 97 listed files; counts computed from the line ranges actually returned to m
 | CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLRefreshPlatformView.swift | 68 | 68 |
 | CrossPlatform/flutter_cylplaceholder/ios/Classes/FlutterCylplaceholderPlugin.swift | 62 | 62 |
 | CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder.podspec | 31 | 31 |
-| CrossPlatform/flutter_cylplaceholder/lib/flutter_cylplaceholder.dart | 23 | 23 |
+| CrossPlatform/flutter_cylplaceholder/lib/cyl_table_view_place_holder.dart | 23 | 23 |
 | CrossPlatform/flutter_cylplaceholder/lib/src/cyl_placeholder_item.dart | 106 | 106 |
 | CrossPlatform/flutter_cylplaceholder/lib/src/hud/cyl_placeholder_hud.dart | 448 | 448 |
 | CrossPlatform/flutter_cylplaceholder/lib/src/placeholder/cyl_placeholder_stack.dart | 293 | 293 |

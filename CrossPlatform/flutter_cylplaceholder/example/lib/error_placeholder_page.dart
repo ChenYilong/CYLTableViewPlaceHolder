@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 
 /// A failed load shows a [CYLPlaceholderView]; tapping it (retry) refreshes again, and the second request succeeds.
 class ErrorPlaceholderPage extends StatefulWidget {

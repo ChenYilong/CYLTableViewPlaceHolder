@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 
 import 'demo_pages.dart';
 

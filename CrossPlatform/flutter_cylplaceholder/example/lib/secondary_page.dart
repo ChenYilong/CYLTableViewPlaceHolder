@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 
 /// The second floor: pull the header far down and release to open it, tap the button or scroll back to close it.
 class SecondaryPage extends StatefulWidget {

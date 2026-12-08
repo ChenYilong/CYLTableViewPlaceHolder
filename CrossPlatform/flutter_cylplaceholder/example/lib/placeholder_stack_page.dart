@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 
 /// The placeholder stack and the HUD, with the playback controls every animation page has: "Play all" restarts the
 /// animations from the start, a speed slider and a loop switch apply live.

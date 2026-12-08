@@ -1,5 +1,5 @@
 #
-# The iOS half of flutter_cylplaceholder: platform views of the native CYLPlaceholderView and CYLPlaceholderStackView and the
+# The iOS half of cyl_table_view_place_holder: platform views of the native CYLPlaceholderView and CYLPlaceholderStackView and the
 # method channel of the native CYLPlaceholderHUD. Everything they show is CYLTableViewPlaceHolder's own component, reached
 # through its CYLPlaceholderBridge / CYLPlaceholderHUDBridge; there is no second implementation here.
 #
@@ -10,7 +10,7 @@
 #      Cartfile 固定的 CYLTabBarController 提交（:git + :commit），动画引擎为 CYLTableViewPlaceHolder 的动画子库（如 LottieSwift）。
 #
 Pod::Spec.new do |s|
-  s.name             = 'flutter_cylplaceholder'
+  s.name             = 'cyl_table_view_place_holder'
   s.version          = '0.0.1'
   s.summary          = 'CYLTableViewPlaceHolder for Flutter: the native placeholder view, stack and HUD of iOS'
   s.description      = 'Hosts the native CYLPlaceholderView and CYLPlaceholderStackView as Flutter platform views and drives the native CYLPlaceholderHUD over a method channel.'
@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
   s.license          = { :type => 'MIT', :file => '../LICENSE' }
   s.author           = { 'ChenYilong' => 'luohanchenyilong@163.com' }
   s.source           = { :path => '.' }
-  s.source_files     = 'flutter_cylplaceholder/Sources/flutter_cylplaceholder/**/*.swift'
+  s.source_files     = 'cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/**/*.swift'
   s.dependency 'Flutter'
   s.dependency 'CYLTableViewPlaceHolder'
   s.platform         = :ios, '15.0'

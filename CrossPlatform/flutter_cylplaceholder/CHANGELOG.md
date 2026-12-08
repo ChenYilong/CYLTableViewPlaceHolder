@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.3
+
+- Renamed on pub.dev from `flutter_cylplaceholder` to `cyl_table_view_place_holder` (the iOS pod name in snake_case, the naming rule of all ChenYilong packages). Migrate: replace the dependency `flutter_cylplaceholder` with `cyl_table_view_place_holder` and the imports `package:flutter_cylplaceholder/` with `package:cyl_table_view_place_holder/`. No code changed; channel and platform view names are unchanged. `flutter_cylplaceholder` 2.0.2 is its last version.
+
 ## 2.0.2
 
 - Android: the JitPack repository (CYLDeallocBlockExecutor, needed by `cyltableviewplaceholder` 0.1.0 through CYLTabBarController 1.101.0) is added to every project of the app (`rootProject.allprojects`), not only to the plugin, so `flutter build apk` resolves the app's runtime classpath.
