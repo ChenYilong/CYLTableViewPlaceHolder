@@ -56,6 +56,14 @@ public final class CYLPlaceholderLocalization: NSObject {
             lock.unlock()
             let post = {
                 NotificationCenter.default.post(name: CYLPlaceholderLocalization.languageDidChangeNotification, object: nil)
+                // [EN] The refresh texts follow this language while `CYLRefreshConfig.default.languageCode` is nil: drop their
+                //      cached bundles and tell the refresh controls to read their texts again.
+                // [CN] `CYLRefreshConfig.default.languageCode` 为 nil 时刷新文案跟随这里的语言：清除其语言包缓存并通知刷新控件重新读取文案。
+                let refresh = CYLRefreshConfig.default
+                if refresh.languageCode == nil {
+                    Bundle.cylResetLanguageResourceCache()
+                    NotificationCenter.default.post(name: .CYLRefreshDidChangeLanguage, object: refresh)
+                }
             }
             if Thread.isMainThread {
                 post()
@@ -110,8 +118,11 @@ public final class CYLPlaceholderLocalization: NSObject {
         }
         let lower = identifier.lowercased()
         if lower.hasPrefix("zh") {
-            let traditional = lower.contains("hant") || lower.hasSuffix("-tw") || lower.hasSuffix("-hk") ||
-                lower.hasSuffix("-mo")
+            // [EN] An explicit script wins over the region: "zh-Hans-HK" is Simplified Chinese written in Hong Kong.
+            // [CN] 明确的书写系统优先于地区："zh-Hans-HK" 是在香港使用的简体中文。
+            let parts = lower.components(separatedBy: CharacterSet(charactersIn: "-_"))
+            if parts.contains("hans") { return "zh-Hans" }
+            let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk") || parts.contains("mo")
             return traditional ? "zh-Hant" : "zh-Hans"
         }
         let base = lower.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? lower

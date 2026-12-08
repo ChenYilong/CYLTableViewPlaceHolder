@@ -122,6 +122,19 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         ]
     }
 
+    // [EN] restartAnimation() overrides the base class without super, so it raises animationRestartToken itself (TODO sweep 2026-12-09,
+    //      Task-Log 2026-11-27 "All-platform API score review", step 3). [CN] restartAnimation() 重写父类且不调用 super，因此自己增加 animationRestartToken。
+    func testRestartAnimationRaisesTheRestartTokenOncePerCall() throws {
+        let view = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemTitle: "Hi"]))
+        let before = view.animationRestartToken
+        view.restartAnimation()
+        XCTAssertEqual(view.animationRestartToken, before + 1)
+        XCTAssertTrue(CYLPlaceholderBridge.updatePlaceholderView(view, name: "restartAnimation", value: 1))
+        XCTAssertEqual(view.animationRestartToken, before + 2, "the bridge's restart goes through the same override")
+        view.stopAnimation()
+        XCTAssertEqual(view.animationRestartToken, before + 2, "stopping is not a restart")
+    }
+
     func testAConfigurationMakesAStackWhoseComponentsCarryLoopsAndSpeed() throws {
         let stack = try XCTUnwrap(CYLPlaceholderBridge.stackView(configuration: ["components": components()]) { _ in })
         XCTAssertEqual(stack.componentViews.count, 3)

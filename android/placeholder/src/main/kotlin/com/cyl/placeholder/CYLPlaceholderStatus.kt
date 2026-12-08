@@ -41,6 +41,9 @@ object CYLPlaceholderLocalization {
             language?.let { return it }
             val locale = Locale.getDefault()
             val tag = when {
+                // [EN] An explicit script wins over the region: zh-Hans-HK is Simplified Chinese written in Hong Kong.
+                // [CN] 明确的书写系统优先于地区：zh-Hans-HK 是在香港使用的简体中文。
+                locale.language == "zh" && locale.script == "Hans" -> "zh-Hans"
                 locale.language == "zh" && (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) -> "zh-Hant"
                 locale.language == "zh" -> "zh-Hans"
                 else -> locale.language

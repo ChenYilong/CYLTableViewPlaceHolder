@@ -111,6 +111,8 @@ test('language tags resolve to the supported languages', () => {
   assert.strictEqual(L.resolveLanguage('zh_CN'), 'zh-Hans')
   assert.strictEqual(L.resolveLanguage('zh_TW'), 'zh-Hant')
   assert.strictEqual(L.resolveLanguage('zh-Hant-HK'), 'zh-Hant')
+  assert.strictEqual(L.resolveLanguage('zh-Hans-HK'), 'zh-Hans')
+  assert.strictEqual(L.resolveLanguage('zh_Hans_MO'), 'zh-Hans')
   assert.strictEqual(L.resolveLanguage('en-US'), 'en')
   assert.strictEqual(L.resolveLanguage('fr'), 'en')
   L.setLanguage('ja')

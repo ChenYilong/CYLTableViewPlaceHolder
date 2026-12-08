@@ -2451,6 +2451,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
      * [CN] 与 `playPlaceholderAnimation()` 相同：引擎的播放器都从进度 0 开始播放。
      */
     open override func restartAnimation() {
+        // [EN] The base class's restartAnimation() raises animationRestartToken; this override does not call super (the placeholder
+        //      has its own playback policy), so it raises the token itself and hosts still see the restart.
+        // [CN] 父类的 restartAnimation() 会增加 animationRestartToken；这里不调用 super（占位图有自己的播放策略），所以自己增加，宿主仍能看到重新播放。
+        noteAnimationRestart()
         playPlaceholderAnimation()
     }
 

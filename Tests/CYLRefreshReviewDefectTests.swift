@@ -122,4 +122,29 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
             XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), text, language)
         }
     }
+
+    // [EN] One language switch for the core: with no refresh `languageCode`, the refresh texts follow
+    //      `CYLPlaceholderLocalization.language`, and a change tells the refresh controls (TODO sweep 2026-12-09, issue-progress
+    //      "localization lookup macros"). A refresh `languageCode` still wins.
+    // [CN] 核心只有一个语言开关：刷新没有设置 `languageCode` 时，刷新文案跟随 `CYLPlaceholderLocalization.language`，切换时通知刷新控件；
+    //      设置了刷新 `languageCode` 时仍以它为准。
+    func testRefreshTextsFollowThePlaceholderLanguageUntilTheirOwnIsSet() {
+        let config = CYLRefreshConfig.default
+        let previousRefresh = config.languageCode
+        let previousCore = CYLPlaceholderLocalization.language
+        defer {
+            CYLPlaceholderLocalization.language = previousCore
+            config.languageCode = previousRefresh
+        }
+        config.languageCode = nil
+        let notified = expectation(forNotification: .CYLRefreshDidChangeLanguage, object: config)
+        CYLPlaceholderLocalization.language = "zh-Hant"
+        wait(for: [notified], timeout: 1)
+        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新")
+        CYLPlaceholderLocalization.language = "zh-Hans"
+        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "松开立即刷新")
+        config.languageCode = "zh-Hant"
+        CYLPlaceholderLocalization.language = "zh-Hans"
+        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新", "the refresh's own language wins")
+    }
 }
