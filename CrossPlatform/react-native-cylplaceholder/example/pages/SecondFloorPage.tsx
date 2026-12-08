@@ -1,6 +1,6 @@
 import React, {useCallback, useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import {CYLRefreshContainer, isCYLRefreshContainerAvailable} from 'react-native-cylplaceholder';
+import {CYLRefreshContainer, isCYLRefreshContainerAvailable} from 'cyl-table-view-place-holder-react-native';
 
 const TRIGGER = 120;
 

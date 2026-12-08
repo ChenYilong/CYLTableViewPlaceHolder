@@ -5,7 +5,7 @@
 /// animation engine or native code here.
 library;
 
-export 'package:flutter_cyltabbar/flutter_cyltabbar.dart' show CYLAnimationView, CYLAnimationController, animationURLWithOptions;
+export 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart' show CYLAnimationView, CYLAnimationController, animationURLWithOptions;
 export 'src/cyl_placeholder_item.dart';
 export 'src/hud/cyl_placeholder_hud.dart';
 export 'src/placeholder/cyl_placeholder_stack.dart';

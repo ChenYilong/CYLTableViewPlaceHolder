@@ -30,7 +30,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "CYLTableViewPlaceHolderAndroid"
 // The placeholder core. Its icon + title view, CYLPlaceholderView, subclasses CYLTabBarController's CYLAnimatedItemView
-// (module :cylanimateditem, Maven `io.github.chenyilong:cyltabbarcontroller-animateditem`), whose animation engine
+// (module :cylanimateditem, Maven `io.github.chenyilong:cyl-animated-item`), whose animation engine
 // reaches Lottie, libpag and rive-android by reflection: the core depends on no animation library, and animated icons
 // show only in an app that adds one (docs/Animated-Item.md of CYLTabBarController). The former animator modules
 // placeholder-lottie, placeholder-pag and placeholder-rive are gone.
@@ -52,7 +52,7 @@ project(":merged-example").projectDir = file("merged/example")
 // :placeholder and :merged do not. Where it comes from, first match wins:
 // 1. -PcylClassifyMenuDir=<a CollectionViewClassifyMenu checkout> (CI passes a clone of the pinned commit);
 // 2. otherwise scripts/classifymenu-checkout.sh checks the pinned commit out into android/.classifymenu.
-// Its own dependency, io.github.chenyilong:cyltabbarcontroller-animateditem, resolves through the CYLTabBarController
+// Its own dependency, io.github.chenyilong:cyl-animated-item, resolves through the CYLTabBarController
 // composite below.
 val cylClassifyMenuDir: String = providers.gradleProperty("cylClassifyMenuDir").orNull ?: run {
     val repository = rootDir.parentFile
@@ -78,9 +78,9 @@ project(":classifymenu").projectDir = file(cylClassifyMenuDir).resolve("android/
 // on Maven Central yet and its repository has no Gradle build at the root, so a JitPack commit reference cannot build
 // it. It brings two modules:
 // - `io.github.chenyilong:cyltabbar` (the tab bar of the example app);
-// - `io.github.chenyilong:cyltabbarcontroller-animateditem` (CYLAnimatedItemView and the animation engine), which the
+// - `io.github.chenyilong:cyl-animated-item` (CYLAnimatedItemView and the animation engine), which the
 //   core module :placeholder depends on, so every build needs the checkout;
-// - `io.github.chenyilong:cyltabbarcontroller-badge` (`:cylbadge`), which draws the placeholder's badge.
+// - `io.github.chenyilong:cyl-badge` (`:cylbadge`), which draws the placeholder's badge.
 // Where it comes from, first match wins:
 // 1. -PcylTabBarDir=<…/CYLTabBarController/Example-Android> (CI passes a clone of the newest commit);
 // 2. ../Carthage/Checkouts/CYLTabBarController, the commit the repository's Cartfile pins (the same checkout iOS uses);
@@ -108,14 +108,14 @@ val cylTabBarDir: String = providers.gradleProperty("cylTabBarDir").orNull ?: ru
 if (!file(cylTabBarDir).resolve("settings.gradle.kts").exists()) {
     throw GradleException(
         "CYLTabBarController's Example-Android was not found at '$cylTabBarDir'. The placeholder core depends on its " +
-            "module :cylanimateditem (io.github.chenyilong:cyltabbarcontroller-animateditem). Pass " +
+            "module :cylanimateditem (io.github.chenyilong:cyl-animated-item). Pass " +
             "-PcylTabBarDir=<clone>/Example-Android, or run scripts/cyltabbarcontroller-checkout.sh in the repository root.",
     )
 }
 includeBuild(cylTabBarDir) {
     dependencySubstitution {
         substitute(module("io.github.chenyilong:cyltabbar")).using(project(":cyltabbar"))
-        substitute(module("io.github.chenyilong:cyltabbarcontroller-animateditem")).using(project(":cylanimateditem"))
-        substitute(module("io.github.chenyilong:cyltabbarcontroller-badge")).using(project(":cylbadge"))
+        substitute(module("io.github.chenyilong:cyl-animated-item")).using(project(":cylanimateditem"))
+        substitute(module("io.github.chenyilong:cyl-badge")).using(project(":cylbadge"))
     }
 }

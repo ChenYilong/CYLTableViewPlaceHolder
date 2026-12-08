@@ -1,4 +1,4 @@
-// The JavaScript API of cyl-placeholder: require('cyl-placeholder-miniprogram') (src/index.js, package.json "main") or
+// The JavaScript API of cyl-placeholder: require('cyl-table-view-place-holder-miniprogram') (src/index.js, package.json "main") or
 // this file's path in a copy of src/.
 //
 // Each require is a plain statement naming a file: WeChat DevTools keeps only the files its static analysis reaches

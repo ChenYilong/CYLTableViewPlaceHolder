@@ -27,7 +27,7 @@ export interface CYLPlaceholderViewProps {
   animationPlaying?: boolean;
   /**
    * Draws `animationFile`. This package does not import CYLTabBarController's `CYLAnimationView` itself (an optional peer
-   * dependency); pass `renderCYLAnimation` from `react-native-cylplaceholder/item`, or your own. Without it the style's icon
+   * dependency); pass `renderCYLAnimation` from `cyl-table-view-place-holder-react-native/item`, or your own. Without it the style's icon
    * shows.
    */
   renderAnimation?: (animation: {

@@ -1,7 +1,7 @@
 {
   "appid": "touristappid",
-  "projectname": "cyl-placeholder-miniprogram-example",
-  "description": "The example of cyl-placeholder-miniprogram (CYLTableViewPlaceHolder for WeChat Mini Program)",
+  "projectname": "cyl-table-view-place-holder-miniprogram-example",
+  "description": "The example of cyl-table-view-place-holder-miniprogram (CYLTableViewPlaceHolder for WeChat Mini Program)",
   "compileType": "miniprogram",
   "miniprogramRoot": "example/miniprogram/",
   "libVersion": "latest",

@@ -1,6 +1,6 @@
 'use strict'
 // The package as a library, as WeChat DevTools' Build npm uses it: the built miniprogram_npm folder is src/ (the
-// "miniprogram" field), and require('cyl-placeholder-miniprogram') loads its index.js.
+// "miniprogram" field), and require('cyl-table-view-place-holder-miniprogram') loads its index.js.
 const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('fs')

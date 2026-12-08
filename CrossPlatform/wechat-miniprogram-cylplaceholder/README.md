@@ -1,4 +1,4 @@
-# cyl-placeholder-miniprogram
+# cyl-table-view-place-holder-miniprogram
 
 CYLTableViewPlaceHolder for WeChat Mini Program: the `cyl-placeholder` custom component with the 35 scenarios of
 `CYLPlaceholderScenarioCatalog` (load failed, empty, permission, progress and success states), translated from the
@@ -8,20 +8,20 @@ Chinese, Traditional Chinese, Japanese, Korean, Russian and Ukrainian.
 ## Install with npm
 
 ```bash
-npm install cyl-placeholder-miniprogram
+npm install cyl-table-view-place-holder-miniprogram
 ```
 
 Then run WeChat DevTools' 工具 → 构建 npm (Tools → Build npm). The components land in
-`miniprogram_npm/cyl-placeholder-miniprogram`:
+`miniprogram_npm/cyl-table-view-place-holder-miniprogram`:
 
 ```json
 {
   "usingComponents": {
-    "cyl-placeholder": "cyl-placeholder-miniprogram/cyl-placeholder/index",
-    "cyl-placeholder-hud": "cyl-placeholder-miniprogram/cyl-placeholder-hud/index",
-    "cyl-placeholder-status": "cyl-placeholder-miniprogram/cyl-placeholder-status/index",
-    "cyl-refresh": "cyl-placeholder-miniprogram/cyl-refresh/index",
-    "cyl-refresh-trailer": "cyl-placeholder-miniprogram/cyl-refresh/trailer/index"
+    "cyl-placeholder": "cyl-table-view-place-holder-miniprogram/cyl-placeholder/index",
+    "cyl-placeholder-hud": "cyl-table-view-place-holder-miniprogram/cyl-placeholder-hud/index",
+    "cyl-placeholder-status": "cyl-table-view-place-holder-miniprogram/cyl-placeholder-status/index",
+    "cyl-refresh": "cyl-table-view-place-holder-miniprogram/cyl-refresh/index",
+    "cyl-refresh-trailer": "cyl-table-view-place-holder-miniprogram/cyl-refresh/trailer/index"
   }
 }
 ```
@@ -29,7 +29,7 @@ Then run WeChat DevTools' 工具 → 构建 npm (Tools → Build npm). The compo
 Every refresh component lives in `cyl-refresh/` (the trailer in `cyl-refresh/trailer/`).
 
 ```js
-const { CYLPlaceholderAction, CYLRefresh } = require('cyl-placeholder-miniprogram')
+const { CYLPlaceholderAction, CYLRefresh } = require('cyl-table-view-place-holder-miniprogram')
 ```
 
 Verified with `npm pack` → `npm install <tarball>` → 构建 npm in WeChat DevTools 2.02.2609250 (base library 3.17.6):
@@ -55,9 +55,9 @@ Page({
 })
 ```
 
-Installed from npm (`npm i cyl-placeholder-miniprogram`, then DevTools > Tools > Build npm), the components are
-`cyl-placeholder-miniprogram/cyl-placeholder/index` (and `…/cyl-placeholder-hud/index`, `…/cyl-placeholder-status/index`,
-`…/cyl-refresh/index`) and the same API is `require('cyl-placeholder-miniprogram')`.
+Installed from npm (`npm i cyl-table-view-place-holder-miniprogram`, then DevTools > Tools > Build npm), the components are
+`cyl-table-view-place-holder-miniprogram/cyl-placeholder/index` (and `…/cyl-placeholder-hud/index`, `…/cyl-placeholder-status/index`,
+`…/cyl-refresh/index`) and the same API is `require('cyl-table-view-place-holder-miniprogram')`.
 
 | Property | Type | Default | Meaning |
 | --- | --- | --- | --- |

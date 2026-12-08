@@ -4,14 +4,14 @@
 #   local    ~/.m2 (Maven Local), to try the artifacts in another project. Default.
 #   staging  android/build/staging-deploy and a Maven Central bundle (zip), checked; nothing is uploaded.
 #   central  staging, then uploads the bundle to Maven Central (the Central Portal) and waits for its validation.
-# Artifacts: io.github.chenyilong:cyltableviewplaceholder and io.github.chenyilong:cyltableviewplaceholder-refresh (aar),
-# with sources, javadoc and the POM. Version 0.1.0 (each package keeps its own version, docs/Publishing-Platforms.md).
-# The POM depends on CYLTabBarController's cyltabbarcontroller-animateditem and -badge at the version of the tab bar build
+# Artifacts: io.github.chenyilong:cyl-table-view-place-holder and io.github.chenyilong:cyl-table-view-place-holder-refresh (aar),
+# with sources, javadoc and the POM. Version 0.1.1 (each package keeps its own version, docs/Publishing-Platforms.md).
+# The POM depends on CYLTabBarController's cyl-animated-item and -badge at the version of the tab bar build
 # (its podspec) or -PcylAnimatedItemVersion (--tabbar-version); scripts/publish-platforms.sh checks they are on Central.
 #
 # Usage:
 #   scripts/publish-android.sh [local|staging|central] [options]
-#     --version X          version to publish (default 0.1.0, the modules' own)
+#     --version X          version to publish (default 0.1.1, the modules' own)
 #     --tabbar-version X   the CYLTabBarController version the POM names (default: the tab bar checkout's podspec)
 #     --skip-tests         do not run the unit tests first
 #     --automatic          central: publish right after validation (default: "Publish" on central.sonatype.com by hand)
@@ -25,7 +25,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PROJECT="$ROOT/android"
 STAGING="$PROJECT/build/staging-deploy"
-BUNDLE="$PROJECT/build/cyltableviewplaceholder-central-bundle.zip"
+BUNDLE="$PROJECT/build/cyl-table-view-place-holder-central-bundle.zip"
 CENTRAL_API="https://central.sonatype.com/api/v1/publisher"
 
 TARGET=local
@@ -58,7 +58,7 @@ done
 if [[ -f "$PROJECT/gradlew" ]]; then GRADLE=(bash "$PROJECT/gradlew"); else GRADLE=("$(command -v gradle)") || die "gradle not found (install Gradle 8.9+ or add a wrapper)"; fi
 export LC_ALL=${LC_ALL:-C.UTF-8}
 GRADLE_ARGS=(-p "$PROJECT" --console=plain)
-VERSION=${VERSION:-0.1.0}
+VERSION=${VERSION:-0.1.1}
 GRADLE_ARGS+=("-PcylPlaceholderVersion=$VERSION")
 [[ -n "$TABBAR_VERSION" ]] && GRADLE_ARGS+=("-PcylAnimatedItemVersion=$TABBAR_VERSION")
 MODULES=(:placeholder :merged)
@@ -96,7 +96,7 @@ case "$TARGET" in
     local)
         step "Maven Local (~/.m2)"
         gradle_tasks publishToMavenLocal
-        echo "Use it with: repositories { mavenLocal() }  dependencies { implementation(\"io.github.chenyilong:cyltableviewplaceholder-refresh:$VERSION\") }"
+        echo "Use it with: repositories { mavenLocal() }  dependencies { implementation(\"io.github.chenyilong:cyl-table-view-place-holder-refresh:$VERSION\") }"
         exit 0 ;;
     *) ;;
 esac
@@ -108,7 +108,7 @@ gradle_tasks publishAllPublicationsToStagingRepository
 
 step "Checking the bundle"
 problems=0
-for artifact in cyltableviewplaceholder cyltableviewplaceholder-refresh; do
+for artifact in cyl-table-view-place-holder cyl-table-view-place-holder-refresh; do
     folder="$STAGING/$GROUP_PATH/$artifact/$VERSION"
     main=aar
     for file in "$artifact-$VERSION.$main" "$artifact-$VERSION.pom" "$artifact-$VERSION-sources.jar" "$artifact-$VERSION-javadoc.jar"; do
@@ -144,7 +144,7 @@ PY
 step "Uploading to Maven Central ($PUBLISHING_TYPE)"
 TOKEN=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 | tr -d '\n')
 DEPLOYMENT=$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $TOKEN" \
-    -F "bundle=@$BUNDLE" "$CENTRAL_API/upload?name=cyltableviewplaceholder-$VERSION&publishingType=$PUBLISHING_TYPE") || die "upload failed: $DEPLOYMENT"
+    -F "bundle=@$BUNDLE" "$CENTRAL_API/upload?name=cyl-table-view-place-holder-$VERSION&publishingType=$PUBLISHING_TYPE") || die "upload failed: $DEPLOYMENT"
 echo "deployment: $DEPLOYMENT"
 for attempt in $(seq 1 60); do
     sleep 10
@@ -153,7 +153,7 @@ for attempt in $(seq 1 60); do
     echo "[$attempt] $STATE"
     case "$STATE" in
         VALIDATED) echo "Validated: publish it on https://central.sonatype.com/publishing/deployments"; exit 0 ;;
-        PUBLISHING|PUBLISHED) echo "Published: https://central.sonatype.com/artifact/io.github.chenyilong/cyltableviewplaceholder/$VERSION"; exit 0 ;;
+        PUBLISHING|PUBLISHED) echo "Published: https://central.sonatype.com/artifact/io.github.chenyilong/cyl-table-view-place-holder/$VERSION"; exit 0 ;;
         FAILED) printf '%s\n' "$STATUS" >&2; die "Maven Central rejected the deployment" ;;
         *) ;;
     esac

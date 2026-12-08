@@ -64,8 +64,8 @@ test('the copied files are unchanged from that commit (when the CYLTabBarControl
 
 test('paths become absolute for cyl-animated-item, which draws files from its own folder', () => {
   assert.strictEqual(cylResolvePath('./images/', 'components/cyl-placeholder/index'), '/components/cyl-placeholder/images/')
-  assert.strictEqual(cylResolvePath('../cyl-placeholder/images/refresh_activity.gif', 'miniprogram_npm/cyl-placeholder-miniprogram/cyl-placeholder-hud/index'),
-    '/miniprogram_npm/cyl-placeholder-miniprogram/cyl-placeholder/images/refresh_activity.gif')
+  assert.strictEqual(cylResolvePath('../cyl-placeholder/images/refresh_activity.gif', 'miniprogram_npm/cyl-table-view-place-holder-miniprogram/cyl-placeholder-hud/index'),
+    '/miniprogram_npm/cyl-table-view-place-holder-miniprogram/cyl-placeholder/images/refresh_activity.gif')
   assert.strictEqual(cylResolvePath('images/a.png', 'components/cyl-placeholder/index'), '/components/cyl-placeholder/images/a.png')
   for (const kept of ['/assets/a.png', 'https://example.com/a.png', 'wxfile://tmp/a.png', 'data:image/png;base64,AA', '']) {
     assert.strictEqual(cylResolvePath(kept, 'components/cyl-placeholder/index'), kept)

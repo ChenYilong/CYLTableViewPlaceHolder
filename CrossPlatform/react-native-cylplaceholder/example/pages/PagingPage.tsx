@@ -5,7 +5,7 @@ import {
   CYLPlaceholderView,
   CYLRefreshContainer,
   CYLRefreshPaging,
-} from 'react-native-cylplaceholder';
+} from 'cyl-table-view-place-holder-react-native';
 
 const PAGE = 10;
 const TOTAL_PAGES = 3;

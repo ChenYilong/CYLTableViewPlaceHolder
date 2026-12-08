@@ -67,7 +67,7 @@ kotlin {
 //      宿主（CYLSearchViewController 的 android/merged）得到相同的坐标。版本默认 0.1.0，可用 -PcylPlaceholderVersion 指定。
 //      用 ./gradlew publishToMavenLocal 检查。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.0"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
 
 android {
     publishing {
@@ -90,7 +90,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltableviewplaceholder-refresh"
+                artifactId = "cyl-table-view-place-holder-refresh"
                 from(components["release"])
                 artifact(javadocJar)
                 pom {

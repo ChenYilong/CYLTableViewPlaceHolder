@@ -51,7 +51,7 @@ void main() {
       expect(find.byType(Icon), findsNothing);
     });
 
-    testWidgets('an animation file is played by flutter_cyltabbar CYLAnimationView (no engine of its own)', (tester) async {
+    testWidgets('an animation file is played by cyl_tab_bar_controller CYLAnimationView (no engine of its own)', (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
       await tester.pumpWidget(const MaterialApp(
         home: CYLPlaceholderView(animationFile: 'error.riv', animationOptions: {'artboard': 'a'}, animationSize: Size(50, 40)),

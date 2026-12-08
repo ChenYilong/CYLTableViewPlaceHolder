@@ -10,7 +10,7 @@
   "dependencies": {
     "react": "18.3.1",
     "react-native": "0.76.9",
-    "react-native-cylplaceholder": "file:.."
+    "cyl-table-view-place-holder-react-native": "file:.."
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

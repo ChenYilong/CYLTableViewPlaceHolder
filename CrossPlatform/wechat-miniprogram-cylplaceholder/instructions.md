@@ -1,6 +1,6 @@
 # Folder instructions
 
-This folder contains the WeChat Mini Program port, published to npm as `cyl-placeholder-miniprogram` (the
+This folder contains the WeChat Mini Program port, published to npm as `cyl-table-view-place-holder-miniprogram` (the
 `miniprogram` folder is `src/`), with its example and tests. It inherits the repository root `instructions.md` and
 `AGENTS.md`.
 

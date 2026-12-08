@@ -63,10 +63,10 @@ dependencies {
     //      version its Gradle build publishes), so the published POM names a versioned dependency.
     // [CN] 版本取自所构建的 CYLTabBarController 副本（其 podspec 的 s.version，即其 Gradle 构建发布的版本），使发布的 POM
     //      中的依赖带有版本。
-    api("io.github.chenyilong:cyltabbarcontroller-animateditem" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
+    api("io.github.chenyilong:cyl-animated-item" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
     // [EN] CYLBadge draws the placeholder's badge (`badgeLabel` is its view, so `api`); same checkout and version.
     // [CN] 占位页角标由 CYLBadge 绘制（`badgeLabel` 即其视图，因此用 `api`）；同一个副本、同一版本。
-    api("io.github.chenyilong:cyltabbarcontroller-badge" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
+    api("io.github.chenyilong:cyl-badge" + (cylAnimatedItemVersion?.let { ":$it" } ?: ""))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     // Only for the RecyclerView extensions (cyl_placeholderViewBlock, cyl_reloadData): an app that uses them has
@@ -92,7 +92,7 @@ kotlin {
 //      宿主（CYLSearchViewController 的 android/merged）得到相同的坐标。版本默认 0.1.0，可用 -PcylPlaceholderVersion 指定。
 //      用 ./gradlew publishToMavenLocal 检查。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.0"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
 
 android {
     publishing {
@@ -115,7 +115,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltableviewplaceholder"
+                artifactId = "cyl-table-view-place-holder"
                 from(components["release"])
                 artifact(javadocJar)
                 pom {

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {BackHandler, Pressable, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import {isCYLRefreshContainerAvailable} from 'react-native-cylplaceholder';
+import {isCYLRefreshContainerAvailable} from 'cyl-table-view-place-holder-react-native';
 import ErrorPlaceholderPage from './pages/ErrorPlaceholderPage';
 import HUDPage from './pages/HUDPage';
 import PagingPage from './pages/PagingPage';

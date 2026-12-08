@@ -136,7 +136,7 @@ jobs:
       - name: Build the example
         run: bash ./gradlew --no-daemon -PcylTabBarDir="$RUNNER_TEMP/CYLTabBarController/Example-Android" -PcylClassifyMenuDir="$RUNNER_TEMP/CollectionViewClassifyMenu" :merged-example:assembleDebug
       # The React Native library (CrossPlatform/react-native-cylplaceholder/android) depends on this repository's
-      # :merged (io.github.chenyilong:cyltableviewplaceholder-refresh), which depends on :placeholder and
+      # :merged (io.github.chenyilong:cyl-table-view-place-holder-refresh), which depends on :placeholder and
       # CYLTabBarController's :cylanimateditem (with its :cylbadge and :cylutils); all of them are published to the local Maven repository first
       # (docs/Refresh-Library-Parity.md, hand-off item 9). Its own build uses another Android Gradle plugin version,
       # so it is a separate Gradle build (-p), not part of this composite.

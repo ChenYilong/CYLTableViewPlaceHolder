@@ -5,7 +5,7 @@ import {
   CYLPlaceholderStack,
   CYLPlaceholderStyle,
   isCYLPlaceholderStackAvailable,
-} from 'react-native-cylplaceholder';
+} from 'cyl-table-view-place-holder-react-native';
 
 /**
  * [EN] Placeholder stack page (Flutter's `placeholder_stack_page.dart`): the native `CYLPlaceholderStackView` from a component

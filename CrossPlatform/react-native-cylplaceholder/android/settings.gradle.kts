@@ -5,4 +5,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "react-native-cylplaceholder"
+rootProject.name = "cyl-table-view-place-holder-react-native"

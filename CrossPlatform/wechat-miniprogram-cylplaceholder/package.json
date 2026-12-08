@@ -1,6 +1,6 @@
 {
-  "name": "cyl-placeholder-miniprogram",
-  "version": "0.2.0",
+  "name": "cyl-table-view-place-holder-miniprogram",
+  "version": "0.2.1",
   "description": "CYLTableViewPlaceHolder for WeChat Mini Program: cyl-placeholder (the 35 scenarios of CYLPlaceholderScenarioCatalog), cyl-placeholder-hud, cyl-placeholder-status, cyl-refresh (MJRefresh-compatible pull-to-refresh: normal, animation, Cupertino, listener and DIY headers and footers, trigger modes, second floor, finish phase) and cyl-refresh-trailer, localized in 7 languages; icons and animations drawn by CYLTabBarController's cyl-animated-item (engines through abstract nodes, no animation library dependency)",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",
