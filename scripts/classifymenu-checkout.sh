@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Usage: scripts/classifymenu-checkout.sh
 #
-# Checks out the CollectionViewClassifyMenu commit pinned in android/classifymenu.commit (commit 6e5f7af0 of its feat/tabbar-1.101.1-new-names
-# branch: the tab bar 1.101.1 package names, cyl-animated-item; never a branch or a version) into android/.classifymenu/CollectionViewClassifyMenu (a sparse, blobless clone: only the Android
+# Checks out the CollectionViewClassifyMenu commit pinned in android/classifymenu.commit (commit c8e913ff, its master merge of PR #73;
+# the tab bar 1.101.1 package names, cyl-animated-item; never a branch or a version) into android/.classifymenu/CollectionViewClassifyMenu (a sparse, blobless clone: only the Android
 # module android/merged/library) and prints that folder. android/settings.gradle.kts runs it when -PcylClassifyMenuDir is
 # not given; only the example app (:merged-example) uses the module. CYL_CLASSIFYMENU_URL overrides the repository. The last
 # line is the absolute path (with Git Bash on Windows the mixed form `C:/...`, which Java and Gradle accept).
