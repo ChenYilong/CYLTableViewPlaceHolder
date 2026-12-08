@@ -161,7 +161,7 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 | 15 | 子库 `GIF`（ImageIO 引擎） | 无 | 缺失 / Missing |
 | 16 | 子库 `Rive`：`CYLRefresh/Custom/Rive/*.swift`（4 个文件，需要 RiveRuntime） | 被排除，没有 Rive target | 缺失 / Missing |
 | 17 | 动画子库设置 `CYL_ANIMATION_ENGINE_AVAILABLE` | 无条件定义（注释说明：缺它占位图会同时隐藏图片和动画） | 差异：与上游 trait 的对应关系未做 / Differs: tie to upstream traits not done |
-| 18 | `flutter_cylplaceholder.podspec`：依赖 `Flutter` 与本 pod | 插件的 `ios/` 下没有 `Package.swift` | 未迁移 / Not migrated |
+| 18 | `cyl_table_view_place_holder.podspec`（原名 `flutter_cylplaceholder.podspec`）：依赖 `Flutter` 与本 pod | 插件的 `ios/` 下没有 `Package.swift` | 未迁移 / Not migrated |
 | 19 | `react-native-cylplaceholder.podspec`：依赖 `React-Core` 与本 pod | 无；React Native 库目前仍走 CocoaPods | 不适用（原因要写进文档）/ Not applicable (reason to be documented) |
 | 20 | `s.static_framework`、`DEFINES_MODULE` | SwiftPM 自行决定链接方式与模块 | 不适用 / Not applicable |
 
