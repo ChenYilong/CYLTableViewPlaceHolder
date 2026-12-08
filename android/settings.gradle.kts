@@ -48,7 +48,7 @@ include(":merged-example")
 project(":merged-example").projectDir = file("merged/example")
 
 // CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit pinned in
-// classifymenu.commit (commit fd5b804a of its fix/shared-contrast-ios branch, never a branch or a version). Only :merged-example uses it; the core modules
+// classifymenu.commit (commit 6e5f7af0 of its feat/tabbar-1.101.1-new-names branch, never a branch or a version). Only :merged-example uses it; the core modules
 // :placeholder and :merged do not. Where it comes from, first match wins:
 // 1. -PcylClassifyMenuDir=<a CollectionViewClassifyMenu checkout> (CI passes a clone of the pinned commit);
 // 2. otherwise scripts/classifymenu-checkout.sh checks the pinned commit out into android/.classifymenu.
@@ -77,7 +77,7 @@ project(":classifymenu").projectDir = file(cylClassifyMenuDir).resolve("android/
 // CYLTabBarController for Android, built from source (a Gradle composite build) at a commit, since its modules are not
 // on Maven Central yet and its repository has no Gradle build at the root, so a JitPack commit reference cannot build
 // it. It brings two modules:
-// - `io.github.chenyilong:cyltabbar` (the tab bar of the example app);
+// - `io.github.chenyilong:cyl-tab-bar-controller` (the tab bar of the example app);
 // - `io.github.chenyilong:cyl-animated-item` (CYLAnimatedItemView and the animation engine), which the
 //   core module :placeholder depends on, so every build needs the checkout;
 // - `io.github.chenyilong:cyl-badge` (`:cylbadge`), which draws the placeholder's badge.
@@ -114,7 +114,7 @@ if (!file(cylTabBarDir).resolve("settings.gradle.kts").exists()) {
 }
 includeBuild(cylTabBarDir) {
     dependencySubstitution {
-        substitute(module("io.github.chenyilong:cyltabbar")).using(project(":cyltabbar"))
+        substitute(module("io.github.chenyilong:cyl-tab-bar-controller")).using(project(":cyltabbar"))
         substitute(module("io.github.chenyilong:cyl-animated-item")).using(project(":cylanimateditem"))
         substitute(module("io.github.chenyilong:cyl-badge")).using(project(":cylbadge"))
     }
