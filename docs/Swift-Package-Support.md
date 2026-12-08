@@ -138,7 +138,7 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 
 ## 功能保留对照：`Package.swift` 与所有 podspec（2026-12-04） / Feature retention: `Package.swift` against every podspec (2026-12-04)
 
-范围：根目录 `Package.swift`（tools 6.1，依赖镜像 `CYLTabBarController-Swift` `from: "1.100.2"`，`traits: []`）对照仓库里全部三个 podspec：`CYLTableViewPlaceHolder.podspec`（8 个子库）、`CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder.podspec`、`CrossPlatform/react-native-cylplaceholder/react-native-cylplaceholder.podspec`。方法：只读源文件与目录（`git ls-files`），**没有构建、没有运行**；标“未验证”的行需要 Mac 会话或 CI 的证据。 / Scope: the root `Package.swift` (tools 6.1, depends on the mirror `CYLTabBarController-Swift` `from: "1.100.2"`, `traits: []`) against all three podspecs in the repository. Method: read the source files and file lists only (`git ls-files`); **nothing was built or run**; rows marked "unverified" need evidence from the Mac session or CI.
+范围：根目录 `Package.swift`（tools 6.1，依赖镜像 `CYLTabBarController-Swift` `from: "1.100.2"`，`traits: []`）对照仓库里全部三个 podspec：`CYLTableViewPlaceHolder.podspec`（8 个子库）、`CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder.podspec`、`CrossPlatform/react-native-cylplaceholder/react-native-cylplaceholder.podspec`。方法：只读源文件与目录（`git ls-files`），**没有构建、没有运行**；标“未验证”的行需要 Mac 会话或 CI 的证据。 / Scope: the root `Package.swift` (tools 6.1, depends on the mirror `CYLTabBarController-Swift` `from: "1.100.2"`, `traits: []`) against all three podspecs in the repository. Method: read the source files and file lists only (`git ls-files`); **nothing was built or run**; rows marked "unverified" need evidence from the Mac session or CI.
 
 ### 对照表 / Comparison table
 
@@ -220,7 +220,7 @@ MISSING (not accepted): CYLRefresh/NSBundle+CYLRefresh.h
 
 ## 迁移任务的提示词（2026-12-04，英文） / Hand-off prompts for the CocoaPods to SwiftPM move (2026-12-04, English)
 
-Owner's rule: [instructions](instructions/examples.md), "iOS examples and CI use SwiftPM, not CocoaPods". Done on Windows (static, unbuilt): the rules and skills, the README install section, the Flutter plugin's Swift Package Manager layout (`CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder/Package.swift`, sources moved, podspec and `Tests/run-tests.rb` paths follow). Left for a `Mac…` session (iOS builds, Podfiles, locks, Tests, workflows' macOS jobs, release): the second prompt.
+Owner's rule: [instructions](instructions/examples.md), "iOS examples and CI use SwiftPM, not CocoaPods". Done on Windows (static, unbuilt): the rules and skills, the README install section, the Flutter plugin's Swift Package Manager layout (`CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Package.swift`, sources moved, podspec and `Tests/run-tests.rb` paths follow). Left for a `Mac…` session (iOS builds, Podfiles, locks, Tests, workflows' macOS jobs, release): the second prompt.
 
 ### Prompt for the CYLTabBarController session: the SwiftPM dependencies this repository needs
 

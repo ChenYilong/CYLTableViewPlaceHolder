@@ -25,18 +25,18 @@ release setup itself, on this machine, instead of parking it for the owner:
 ## pub.dev: first version by hand, then automated publishing (owner's rule, 2026-12-07)
 
 pub.dev accepts automated publishing (GitHub OIDC) only for a package that already exists. CYLTabBarController did it
-this way for `flutter_cyltabbar` (1.101.0, 2026-12-07); this repository does the same for `flutter_cylplaceholder`:
+this way for `flutter_cyltabbar` (1.101.0, 2026-12-07); this repository does the same for `flutter_cylplaceholder` and, since 2.0.3 (renamed, 2026-12-08), for `cyl_table_view_place_holder`, which starts again at step 2:
 
 1. Make the package publishable: no `publish_to: none`, no `git:` or `path:` dependency (`flutter_cyltabbar` by its
    pub.dev version), then `cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run` with no warning.
 2. **The first version by hand** on this Mac (pub credentials in `~/Library/Application Support/dart/pub-credentials.json`):
-   `cd CrossPlatform/flutter_cylplaceholder && dart pub publish`.
+   `cd CrossPlatform/flutter_cylplaceholder && dart pub publish` (the folder keeps its name; the package is `cyl_table_view_place_holder`).
 3. **Then turn on automated publishing** on pub.dev. Done by the owner on 2026-12-07 at
-   https://pub.dev/packages/flutter_cylplaceholder/admin, "Automated publishing": GitHub Actions on, repository
+   https://pub.dev/packages/flutter_cylplaceholder/admin (for `cyl_table_view_place_holder`: https://pub.dev/packages/cyl_table_view_place_holder/admin, same settings), "Automated publishing": GitHub Actions on, repository
    `ChenYilong/CYLTableViewPlaceHolder`, tag pattern `{{version}}`, "require environment" **off**.
 4. **Switch it on in CI:** the repository variable `PUB_DEV_ENABLED=true` (set 2026-12-07; check with
    `gh variable list -R ChenYilong/CYLTableViewPlaceHolder`). From then on, `release.yml` (job `pub-dev`) publishes
-   `flutter_cylplaceholder` on every version tag; `publish-platforms.yml` no longer has a pub.dev job (no double publish).
+   the package (`cyl_table_view_place_holder` since 2.0.3) on every version tag; `publish-platforms.yml` no longer has a pub.dev job (no double publish).
 5. **Version = tag.** The pattern `{{version}}` matches the bare release tag (`2.0.1`), so the version in
    `CrossPlatform/flutter_cylplaceholder/pubspec.yaml` is bumped together with `s.version` (2.0.1 since 2026-12-07,
    `CHANGELOG.md` entry too). The job stops with an error when they differ, and skips a version already on pub.dev.

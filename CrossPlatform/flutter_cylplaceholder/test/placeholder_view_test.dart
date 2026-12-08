@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cylplaceholder/flutter_cylplaceholder.dart';
+import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
         home: CYLPlaceholderView(style: CYLPlaceholderStyle.wifiOff, title: 'No connection', message: 'Check your network', iconColor: Colors.red),
       ));
       final icon = tester.widget<ImageIcon>(find.byType(ImageIcon));
-      expect(icon.image, const AssetImage('assets/images/wifi_off.png', package: 'flutter_cylplaceholder'));
+      expect(icon.image, const AssetImage('assets/images/wifi_off.png', package: 'cyl_table_view_place_holder'));
       expect(icon.color, Colors.red);
       expect(find.text('No connection'), findsOneWidget);
       expect(find.text('Check your network'), findsOneWidget);
@@ -28,7 +28,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: CYLPlaceholderView(iconColor: Colors.red)));
       expect(find.byType(ImageIcon), findsNothing);
       final picture = tester.widget<Image>(find.byType(Image));
-      expect(picture.image, const AssetImage('assets/images/empty.png', package: 'flutter_cylplaceholder'));
+      expect(picture.image, const AssetImage('assets/images/empty.png', package: 'cyl_table_view_place_holder'));
       expect(picture.color, isNull);
     });
 
