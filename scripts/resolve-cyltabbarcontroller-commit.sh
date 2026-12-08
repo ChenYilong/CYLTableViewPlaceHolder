@@ -51,7 +51,7 @@ for podfile in "${WRITE[@]+"${WRITE[@]}"}"; do
     continue
   fi
   if [[ "$(basename "$podfile")" == pubspec.yaml ]]; then
-    # A Flutter pubspec pins the package as `ref: <sha>` under `flutter_cyltabbar: git:`.
+    # A Flutter pubspec pins the package as `ref: <sha>` under `cyl_tab_bar_controller: git:`.
     grep -Eq '^ +ref: [0-9a-f]{40}' "$podfile" ||
       { echo "error: $podfile has no ref: <sha> line" >&2; exit 1; }
     sed -E -i.bak "s|^( +ref: )[0-9a-f]{40}$|\1$SHA|" "$podfile"

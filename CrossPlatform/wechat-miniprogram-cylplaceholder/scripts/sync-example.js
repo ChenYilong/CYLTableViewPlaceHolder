@@ -31,7 +31,7 @@ for (const name of ['cyl-placeholder', 'cyl-placeholder-hud', 'cyl-placeholder-s
   console.log('synced', path.relative(pkg, to))
 }
 
-// The example's Lottie player: cyl-lottie-miniprogram from a CYLTabBarController checkout (CYL_TABBAR_DIR, else the
+// The example's Lottie player: cyl-animated-item-lottie-miniprogram from a CYLTabBarController checkout (CYL_TABBAR_DIR, else the
 // Cartfile checkout at the pinned commit that `bash scripts/cyltabbarcontroller-checkout.sh` creates in
 // Carthage/Checkouts, else the folder next to this repository). The pinned checkout comes first so the example runs the
 // commit the repository takes ("Depending on CYLTabBarController"), not whatever a neighbouring working tree holds.
@@ -40,15 +40,15 @@ const tabBar = process.env.CYL_TABBAR_DIR || [path.resolve(pkg, '../../Carthage/
 const REFRESH_ENGINES_LIBS = 'example/miniprogram/refresh-engines/libs'
 // The example's tab bar (cyl-tab-bar, as the iOS example uses CYLTabBarController) and Lottie player.
 const libraries = [
-  { name: 'cyl-lottie-miniprogram', from: 'CrossPlatform/lottie-miniprogram', dist: 'miniprogram_dist', check: 'cyl-lottie/index.js' },
+  { name: 'cyl-animated-item-lottie-miniprogram', from: 'CrossPlatform/lottie-miniprogram', dist: 'miniprogram_dist', check: 'cyl-lottie/index.js' },
   // The SVGA player (cyl-svga) the example passes as cyl-svga-view, as the Lottie one as cyl-lottie-view.
-  { name: 'cyl-svga-miniprogram', from: 'CrossPlatform/svga-miniprogram', dist: 'miniprogram_dist', check: 'cyl-svga/index.js' },
-  { name: 'cyl-tabbar-miniprogram', from: 'CrossPlatform/wechat-miniprogram-cyltabbar', dist: 'src', check: 'cyl-tab-bar/index.js' },
+  { name: 'cyl-animated-item-svga-miniprogram', from: 'CrossPlatform/svga-miniprogram', dist: 'miniprogram_dist', check: 'cyl-svga/index.js' },
+  { name: 'cyl-tab-bar-controller-miniprogram', from: 'CrossPlatform/wechat-miniprogram-cyltabbar', dist: 'src', check: 'cyl-tab-bar/index.js' },
   // The PAG and Rive players (cyl-pag, cyl-rive) with their WebAssembly, about 1.7 MB together: they go into the
   // refresh-engines/ subpackage (2 MB main package limit), next to the page that passes them to cyl-refresh as
   // cyl-pag-view / cyl-rive-view with their wasm paths.
-  { name: 'cyl-pag-miniprogram', from: 'CrossPlatform/pag-miniprogram', dist: 'miniprogram_dist', check: 'cyl-pag/index.js', into: REFRESH_ENGINES_LIBS },
-  { name: 'cyl-rive-miniprogram', from: 'CrossPlatform/rive-miniprogram', dist: 'miniprogram_dist', check: 'cyl-rive/index.js', into: REFRESH_ENGINES_LIBS },
+  { name: 'cyl-animated-item-pag-miniprogram', from: 'CrossPlatform/pag-miniprogram', dist: 'miniprogram_dist', check: 'cyl-pag/index.js', into: REFRESH_ENGINES_LIBS },
+  { name: 'cyl-animated-item-rive-miniprogram', from: 'CrossPlatform/rive-miniprogram', dist: 'miniprogram_dist', check: 'cyl-rive/index.js', into: REFRESH_ENGINES_LIBS },
 ]
 for (const library of libraries) {
   const root = path.join(tabBar, library.from)
@@ -57,7 +57,7 @@ for (const library of libraries) {
     fs.rmSync(to, { recursive: true, force: true })
     copyDir(path.join(root, library.dist), to)
     fs.copyFileSync(path.join(root, 'LICENSE'), path.join(to, 'LICENSE'))
-    // A package NOTICE (cyl-svga-miniprogram: fflate's license) goes with it.
+    // A package NOTICE (cyl-animated-item-svga-miniprogram: fflate's license) goes with it.
     if (fs.existsSync(path.join(root, 'NOTICE'))) fs.copyFileSync(path.join(root, 'NOTICE'), path.join(to, 'NOTICE'))
     console.log('synced', path.relative(pkg, to), 'from', root)
   } else if (!fs.existsSync(path.join(to, library.check))) {

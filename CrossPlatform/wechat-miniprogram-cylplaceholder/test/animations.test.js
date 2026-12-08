@@ -25,7 +25,7 @@ test('the animation detail page lives in the subpackage and passes both engines'
   assert.ok(app.subPackages.some((s) => s.root === 'refresh-engines/' && s.pages.includes('animation-detail/animation-detail')))
   const page = fs.readFileSync(path.join(MP, 'refresh-engines/animation-detail/animation-detail.wxml'), 'utf8')
   assert.match(page, /generic:cyl-pag-view="cyl-pag" generic:cyl-rive-view="cyl-rive"/)
-  assert.match(page, /pag-wasm-path="\/refresh-engines\/libs\/cyl-pag-miniprogram\/libpag\/libpag\.wasm\.br"/)
+  assert.match(page, /pag-wasm-path="\/refresh-engines\/libs\/cyl-animated-item-pag-miniprogram\/libpag\/libpag\.wasm\.br"/)
   const list = fs.readFileSync(path.join(MP, 'pages/animations/animations.js'), 'utf8')
   assert.match(list, /\/refresh-engines\/animation-detail\/animation-detail\?section=/)
 })

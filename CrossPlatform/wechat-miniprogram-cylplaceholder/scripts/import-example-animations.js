@@ -124,7 +124,7 @@ if (fs.existsSync(SVGA)) {
     copiedBytes += fs.statSync(path.join(OUT, n + '.bin')).size
     files.push({ name: n, engine: 'svga', bytes: fs.statSync(path.join(SCENES, n)).size, path: '/assets/animations/' + n + '.bin', example: true })
   })
-  if (files.length) sections.push({ title: 'SVGA · cyl-svga-miniprogram', files })
+  if (files.length) sections.push({ title: 'SVGA · cyl-animated-item-svga-miniprogram', files })
 } else {
   console.error('SVGA samples not found at ' + SVGA + '; set CYL_TABBAR_DIR to a CYLTabBarController checkout.')
   process.exitCode = 1
@@ -142,7 +142,7 @@ for (const line of notice.split(/\r?\n/)) {
   if (match && current && (copied.has(current) || shipped.has(current))) licenses.add(match[1])
 }
 // LICENSE.libpag (Apache-2.0, 116 KB) already ships, the same text, with the PAG files in the refresh-engines/
-// subpackage (libs/cyl-pag-miniprogram/libpag/LICENSE.txt), so the main package (2 MB limit) does not repeat it.
+// subpackage (libs/cyl-animated-item-pag-miniprogram/libpag/LICENSE.txt), so the main package (2 MB limit) does not repeat it.
 const IN_SUBPACKAGE = new Set(['LICENSE.libpag'])
 for (const license of licenses) {
   if (fs.existsSync(path.join(CORE, license)) && !IN_SUBPACKAGE.has(license)) copy(CORE, license, true)

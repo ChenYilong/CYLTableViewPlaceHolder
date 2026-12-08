@@ -129,13 +129,13 @@ which package to install. The component is copied unchanged into `src/cyl-animat
 
 The package depends on no animation library. A page passes the engines it installs through the abstract nodes:
 `animation` for Lottie (for example `cyl-lottie` from
-[cyl-lottie-miniprogram](https://github.com/ChenYilong/CYLTabBarController/tree/master/CrossPlatform/lottie-miniprogram)),
-`cyl-pag-view`, `cyl-rive-view` and `cyl-svga-view` for PAG, Rive and SVGA files (cyl-pag-miniprogram,
-cyl-rive-miniprogram, cyl-svga-miniprogram). GIF needs no engine. A file whose engine is not passed keeps the static
+[cyl-animated-item-lottie-miniprogram](https://github.com/ChenYilong/CYLTabBarController/tree/master/CrossPlatform/lottie-miniprogram)),
+`cyl-pag-view`, `cyl-rive-view` and `cyl-svga-view` for PAG, Rive and SVGA files (cyl-animated-item-pag-miniprogram,
+cyl-animated-item-rive-miniprogram, cyl-animated-item-svga-miniprogram). GIF needs no engine. A file whose engine is not passed keeps the static
 icon.
 
 ```json
-{ "usingComponents": { "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index" } }
+{ "usingComponents": { "cyl-lottie": "cyl-animated-item-lottie-miniprogram/cyl-lottie/index" } }
 ```
 
 ```html

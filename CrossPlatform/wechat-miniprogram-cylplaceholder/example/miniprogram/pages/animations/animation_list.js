@@ -555,7 +555,7 @@ module.exports = {
       ]
     },
     {
-      "title": "SVGA · cyl-svga-miniprogram",
+      "title": "SVGA · cyl-animated-item-svga-miniprogram",
       "files": [
         {
           "name": "tab_activity.svga",

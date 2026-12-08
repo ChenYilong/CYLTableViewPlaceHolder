@@ -71,8 +71,8 @@ publish_mini_program() {
 publish_react_native() {
   local dir=CrossPlatform/react-native-cylplaceholder version
   version="$(json_field "$dir/package.json" version)"
-  npm view react-native-cyltabbar version > /dev/null 2>&1 \
-    || blocked "the peer dependency react-native-cyltabbar (CYLTabBarController) is not on npm"
+  npm view cyl-tab-bar-controller-react-native version > /dev/null 2>&1 \
+    || blocked "the peer dependency cyl-tab-bar-controller-react-native (CYLTabBarController) is not on npm"
   # The iOS half's podspec takes its source from the tag rn-<version> of this repository.
   git ls-remote --exit-code --tags origin "refs/tags/rn-$version" > /dev/null 2>&1 \
     || blocked "the tag rn-$version (source of react-native-cylplaceholder.podspec) does not exist on origin"
@@ -117,7 +117,7 @@ publish_flutter() {
     echo "already published: cyl_table_view_place_holder@$version"; return 0
   fi
   grep -q '^ *git:' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
-    && blocked "pubspec.yaml takes flutter_cyltabbar by git; pub.dev refuses git dependencies (publish flutter_cyltabbar first)"
+    && blocked "pubspec.yaml takes cyl_tab_bar_controller by git; pub.dev refuses git dependencies (publish cyl_tab_bar_controller first)"
   grep -q '^publish_to: *none' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
     && blocked "pubspec.yaml says publish_to: none"
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run)

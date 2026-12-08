@@ -2,7 +2,7 @@
   "navigationBarTitleText": "",
   "usingComponents": {
     "cyl-animated-item": "/components/cyl-animated-item/index",
-    "cyl-pag": "../libs/cyl-pag-miniprogram/cyl-pag/index",
-    "cyl-rive": "../libs/cyl-rive-miniprogram/cyl-rive/index"
+    "cyl-pag": "../libs/cyl-animated-item-pag-miniprogram/cyl-pag/index",
+    "cyl-rive": "../libs/cyl-animated-item-rive-miniprogram/cyl-rive/index"
   }
 }

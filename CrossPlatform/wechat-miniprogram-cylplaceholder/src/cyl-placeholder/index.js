@@ -51,7 +51,7 @@ Component({
     /**
      * true plays the main icon's animation file (CYLPlaceholderScenarioCatalog.lottieFileNameForScenario, or a
      * component's `animation`) instead of the static icon, once its engine is ready. Needs an engine through the
-     * abstract nodes: generic:animation="cyl-lottie" (cyl-lottie-miniprogram) for Lottie, generic:cyl-pag-view,
+     * abstract nodes: generic:animation="cyl-lottie" (cyl-animated-item-lottie-miniprogram) for Lottie, generic:cyl-pag-view,
      * generic:cyl-rive-view, generic:cyl-svga-view for PAG / Rive / SVGA files; GIF needs none. Without one, or when the
      * file fails, the static icon stays.
      */
