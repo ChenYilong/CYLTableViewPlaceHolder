@@ -18,7 +18,7 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'flutter_cylplaceholder',
+        title: 'cyl_table_view_place_holder',
         theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
         home: const HomePage(),
       );
