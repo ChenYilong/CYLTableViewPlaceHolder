@@ -4353,3 +4353,19 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **English:** write two rules, in English, into the instruction files (AGENTS.md is at its 200-line limit, so the full text goes to `docs/instructions/examples.md`) and the `cyl-examples` skill: (1) before any example operation, read the example tag file in full; (2) examples and the core's sub-components depend on the slim SwiftPM mirrors (`<Library>-Swift`, see CYLTabBarController issue #826), not on the full library repositories. Apply both once in this task, including a fix of the sync script that spent more than ten minutes fetching CYLTabBarController.
 - **Classification:** tag `examples` (rule 1, rule 2 for examples) and tag `code` / dependencies (rule 2 for the core).
 - **Mirrors found (2026-12-09):** `CYLTabBarController-Swift` (1.101.2), `CYLDeallocBlockExecutor-Swift` (1.5.2), `CollectionViewClassifyMenu-Swift` (1.0.5), `CYLSearchViewController-Swift`, `CYLTableViewPlaceHolder-Swift`. Each holds `Package.swift`, the iOS sources, LICENSE and README only.
+- **Written (2026-12-09):** full rules in `docs/instructions/examples.md` ("Read this file in full before any example work", "Examples depend on the -Swift mirrors") and `docs/instructions/code.md` ("Depend on the -Swift mirrors", first under "Depending on CYLTabBarController", ahead of the older CocoaPods text). Summaries in `instructions.md` (tag `examples`) and the `cyl-examples` skill ("Before you start"). AGENTS.md was edited in place and is still 200 lines: the `examples` row of the tag table now says "required before any example work" instead of "not required", and one bullet carries both rules.
+- **Applied once in this task:** `docs/instructions/examples.md` was read in full before any example work. `scripts/cyltabbarcontroller-checkout.sh` now:
+  1. uses a local clone that has the pin first (`CYL_TABBARCONTROLLER_LOCAL`, else `../CYLTabBarController`);
+  2. otherwise fetches only the pinned commit (depth 1, `--filter=blob:none`) instead of cloning the whole history;
+  3. leaves out `docs/` and `assets/`.
+
+  `--full` is passed only by `scripts/cyltabbarcontroller-xcframework.sh` and `scripts/pod-lint.sh`. Measured on 2026-12-09:
+  - Old script: more than 10 minutes, with 7 parallel fetches of the repository from several sessions on this Mac at about 27 KB/s.
+  - Local path: 5.4 s.
+  - Mini program `check-animated-item` on the new checkout: 41 files match `ca4caa27`.
+  - Android `:merged-example:compileDebugKotlin` on the new checkout (it reads `Example-Android` and the iOS example asset folders): passes.
+- **Still to do (TODO):**
+  - **`Examples/Example-Scenarios`:** it still uses CocoaPods with full-repository `:git` lines (CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils, CYLDeallocBlockExecutor, CollectionViewClassifyMenu). It moves to SwiftPM package references on `CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift` and `CollectionViewClassifyMenu-Swift` (traits for the PAG, Rive and SVGA engines), and its `Demo` job moves with it. This is a follow-up branch, about half a day including a simulator run.
+  - **Flutter example iOS `Podfile`:** try Flutter's SwiftPM path (`docs/instructions/examples.md`).
+  - **React Native example:** stays on CocoaPods (no SwiftPM path); only its `:git` URLs could move to the mirrors once the mirrors carry podspecs (they do not).
+  - **CI:** `android.yml` still clones the whole CYLTabBarController history. It can use the same depth-1 fetch.
