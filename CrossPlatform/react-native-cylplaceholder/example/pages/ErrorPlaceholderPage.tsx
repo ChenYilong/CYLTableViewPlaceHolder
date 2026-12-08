@@ -4,7 +4,7 @@ import {
   CYLPlaceholderStyle,
   CYLPlaceholderView,
   CYLRefreshContainer,
-} from 'react-native-cylplaceholder';
+} from 'cyl-table-view-place-holder-react-native';
 
 /**
  * [EN] Error placeholder page (Flutter's `error_placeholder_page.dart`): the first load fails and shows `CYLPlaceholderView`

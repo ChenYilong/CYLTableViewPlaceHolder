@@ -1,4 +1,4 @@
-// The custom tab bar (app.json "tabBar": {"custom": true}): cyl-tab-bar from cyl-tabbar-miniprogram, as the iOS
+// The custom tab bar (app.json "tabBar": {"custom": true}): cyl-tab-bar from cyl-tab-bar-controller-miniprogram, as the iOS
 // example uses CYLTabBarController. `select` switches tabs; the plus button opens the Publish page.
 const { tabBarConfiguration, TAB_PAGES } = require('../utils/tabs')
 

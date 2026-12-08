@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {CYLPlaceholderHUD, isCYLPlaceholderHUDAvailable} from 'react-native-cylplaceholder';
+import {CYLPlaceholderHUD, isCYLPlaceholderHUDAvailable} from 'cyl-table-view-place-holder-react-native';
 
 /**
  * [EN] HUD page: the native `CYLPlaceholderHUD` drawn over the activity, driven with the Flutter package's method names.

@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-import { CYLAnimationView, type CYLAnimationViewProps } from 'react-native-cyltabbar';
+import { CYLAnimationView, type CYLAnimationViewProps } from 'cyl-tab-bar-controller-react-native';
 
-export { CYLAnimationView, animationURLWithOptions } from 'react-native-cyltabbar';
-export type { CYLAnimationViewProps, CYLAnimationOptions, CYLAnimationViewHandle } from 'react-native-cyltabbar';
+export { CYLAnimationView, animationURLWithOptions } from 'cyl-tab-bar-controller-react-native';
+export type { CYLAnimationViewProps, CYLAnimationOptions, CYLAnimationViewHandle } from 'cyl-tab-bar-controller-react-native';
 
 /**
  * The props of `CYLPlaceholderItem`: the props of upstream's `CYLAnimationView` (`file`, `options`, `playing`, `selected`,
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
 });
 
 /**
- * A `renderAnimation` for `CYLPlaceholderView` (`react-native-cylplaceholder`): draws the animation file with upstream's
+ * A `renderAnimation` for `CYLPlaceholderView` (`cyl-table-view-place-holder-react-native`): draws the animation file with upstream's
  * `CYLAnimationView`.
  */
 export function renderCYLAnimation(animation: {

@@ -71,8 +71,8 @@ publish_mini_program() {
 publish_react_native() {
   local dir=CrossPlatform/react-native-cylplaceholder version
   version="$(json_field "$dir/package.json" version)"
-  npm view react-native-cyltabbar version > /dev/null 2>&1 \
-    || blocked "the peer dependency react-native-cyltabbar (CYLTabBarController) is not on npm"
+  npm view cyl-tab-bar-controller-react-native version > /dev/null 2>&1 \
+    || blocked "the peer dependency cyl-tab-bar-controller-react-native (CYLTabBarController) is not on npm"
   # The iOS half's podspec takes its source from the tag rn-<version> of this repository.
   git ls-remote --exit-code --tags origin "refs/tags/rn-$version" > /dev/null 2>&1 \
     || blocked "the tag rn-$version (source of react-native-cylplaceholder.podspec) does not exist on origin"
@@ -83,16 +83,16 @@ publish_react_native() {
 publish_android() {
   local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar
   version="$(sed -nE 's/.*cylPlaceholderVersion"\)\.orNull \?: "([^"]+)".*/\1/p' android/placeholder/build.gradle.kts)"
-  echo "== Maven Central io.github.chenyilong:cyltableviewplaceholder, cyltableviewplaceholder-refresh $version"
-  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyltableviewplaceholder-refresh/$version/cyltableviewplaceholder-refresh-$version.pom")" = "200" ]]; then
-    echo "already published: cyltableviewplaceholder-refresh $version"; return 0
+  echo "== Maven Central io.github.chenyilong:cyl-table-view-place-holder, cyl-table-view-place-holder-refresh $version"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyl-table-view-place-holder-refresh/$version/cyl-table-view-place-holder-refresh-$version.pom")" = "200" ]]; then
+    echo "already published: cyl-table-view-place-holder-refresh $version"; return 0
   fi
   # The release pin: android/cyltabbarcontroller.version names the CYLTabBarController release the published POM depends
   # on (its modules must be on Maven Central); the build uses that tag's Example-Android, so the POM tells the truth.
   # CYL_TABBAR_VERSION overrides it. The Cartfile commit pin (examples, CI) is separate.
   CYL_TABBAR_VERSION="${CYL_TABBAR_VERSION:-$(tr -d '[:space:]' < android/cyltabbarcontroller.version)}"
   tabbar="$CYL_TABBAR_VERSION"
-  for artifact in cyltabbarcontroller-animateditem cyltabbarcontroller-badge; do
+  for artifact in cyl-animated-item cyl-badge; do
     [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/$artifact/$tabbar/$artifact-$tabbar.pom")" = "200" ]] \
       || blocked "the dependency io.github.chenyilong:$artifact:$tabbar (CYLTabBarController) is not on Maven Central"
   done
@@ -117,7 +117,7 @@ publish_flutter() {
     echo "already published: cyl_table_view_place_holder@$version"; return 0
   fi
   grep -q '^ *git:' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
-    && blocked "pubspec.yaml takes flutter_cyltabbar by git; pub.dev refuses git dependencies (publish flutter_cyltabbar first)"
+    && blocked "pubspec.yaml takes cyl_tab_bar_controller by git; pub.dev refuses git dependencies (publish cyl_tab_bar_controller first)"
   grep -q '^publish_to: *none' CrossPlatform/flutter_cylplaceholder/pubspec.yaml \
     && blocked "pubspec.yaml says publish_to: none"
   (cd CrossPlatform/flutter_cylplaceholder && flutter pub publish --dry-run)

@@ -68,7 +68,7 @@ tasks.withType<Test>().configureEach {
 //      不带 rive-android 的原生库。版本与另外两个模块一致（默认 0.1.0，可用 -PcylPlaceholderVersion 指定）。
 //      用 ./gradlew publishToMavenLocal 检查。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.0"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
 
 android {
     publishing {
@@ -82,7 +82,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltableviewplaceholder-refresh-rive"
+                artifactId = "cyl-table-view-place-holder-refresh-rive"
                 from(components["release"])
                 pom {
                     name.set("CYLRefresh Rive")

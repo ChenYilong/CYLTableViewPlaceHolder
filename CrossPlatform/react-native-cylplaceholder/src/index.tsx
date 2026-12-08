@@ -1,6 +1,6 @@
 /**
  * The refresh API (`CYLRefresh`, the headers and footers, `CYLRefreshPaging`) and, later, the placeholder view. It does not
- * import `react-native-cyltabbar`: the animated `CYLPlaceholderItem` is the entry point `react-native-cylplaceholder/item`.
+ * import `cyl-tab-bar-controller-react-native`: the animated `CYLPlaceholderItem` is the entry point `cyl-table-view-place-holder-react-native/item`.
  */
 export * from './refresh/index.ts';
 export * from './refresh/reactIndex.ts';

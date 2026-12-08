@@ -46,7 +46,7 @@ dependencies {
     // [EN] The optional Rive refresh header (module :merged-rive, with rive-android): the Styles page's Rive chip is classic with one log line without it.
     //      Publish it first: android/ `./gradlew :merged-rive:publishToMavenLocal`.
     // [CN] 可选的 Rive 刷新头部（模块 :merged-rive，带 rive-android）：没有它时，样式页的 Rive 标签是经典样式并记录一行日志。先发布：android/ `./gradlew :merged-rive:publishToMavenLocal`。
-    implementation("io.github.chenyilong:cyltableviewplaceholder-refresh-rive:${findProperty("cylPlaceholderVersion") ?: "0.1.0"}")
+    implementation("io.github.chenyilong:cyl-table-view-place-holder-refresh-rive:${findProperty("cylPlaceholderVersion") ?: "0.1.1"}")
 }
 
 kotlin {

@@ -1,6 +1,6 @@
 import React, {useCallback, useState} from 'react';
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import {CYLRefreshContainer, isCYLRefreshContainerAvailable, type CYLRefreshRiveOptions} from 'react-native-cylplaceholder';
+import {CYLRefreshContainer, isCYLRefreshContainerAvailable, type CYLRefreshRiveOptions} from 'cyl-table-view-place-holder-react-native';
 
 const PAGE = 10;
 const LAST_PAGE = 3;

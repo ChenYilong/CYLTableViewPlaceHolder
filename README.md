@@ -317,14 +317,14 @@ collection.reloadData();
 
 | 中文 | English |
 | --- | --- |
-| 微信小程序版：`cyl-placeholder` 组件（35 个场景、七种语言）、`cyl-placeholder-hud`、`cyl-placeholder-status` 和 `cyl-refresh`，包名 `cyl-placeholder-miniprogram`（见包内 README；本仓库未验证它已发布到 npm）。安装后在微信开发者工具运行“工具 → 构建 npm”。详见 [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md)。 | The WeChat Mini Program version: the `cyl-placeholder` component (35 scenarios, seven languages), `cyl-placeholder-hud`, `cyl-placeholder-status` and `cyl-refresh`, package name `cyl-placeholder-miniprogram` (see the package's README; that it is published to npm was not verified here). After installing, run "Tools → Build npm" in WeChat DevTools. See [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md). |
+| 微信小程序版：`cyl-placeholder` 组件（35 个场景、七种语言）、`cyl-placeholder-hud`、`cyl-placeholder-status` 和 `cyl-refresh`，包名 `cyl-table-view-place-holder-miniprogram`（0.2.1 起，原名 `cyl-placeholder-miniprogram`；见包内 README）。安装后在微信开发者工具运行“工具 → 构建 npm”。详见 [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md)。 | The WeChat Mini Program version: the `cyl-placeholder` component (35 scenarios, seven languages), `cyl-placeholder-hud`, `cyl-placeholder-status` and `cyl-refresh`, package name `cyl-table-view-place-holder-miniprogram` (since 0.2.1, formerly `cyl-placeholder-miniprogram`; see the package's README). After installing, run "Tools → Build npm" in WeChat DevTools. See [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md). |
 
 ```bash
-npm install cyl-placeholder-miniprogram
+npm install cyl-table-view-place-holder-miniprogram
 ```
 
 ```json
-{ "usingComponents": { "cyl-placeholder": "cyl-placeholder-miniprogram/cyl-placeholder/index" } }
+{ "usingComponents": { "cyl-placeholder": "cyl-table-view-place-holder-miniprogram/cyl-placeholder/index" } }
 ```
 
 ```html
@@ -334,7 +334,7 @@ npm install cyl-placeholder-miniprogram
 ```js
 // [CN] 初始化（CrossPlatform/wechat-miniprogram-cylplaceholder/README.md）
 // [EN] Initialization (CrossPlatform/wechat-miniprogram-cylplaceholder/README.md)
-const { CYLPlaceholderAction } = require('cyl-placeholder-miniprogram')
+const { CYLPlaceholderAction } = require('cyl-table-view-place-holder-miniprogram')
 
 Page({
   onPlaceholderAction(e) {

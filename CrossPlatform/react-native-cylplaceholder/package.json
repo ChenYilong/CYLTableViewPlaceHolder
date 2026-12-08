@@ -1,5 +1,5 @@
 {
-  "name": "react-native-cylplaceholder",
+  "name": "cyl-table-view-place-holder-react-native",
   "version": "0.0.1",
   "description": "CYLTableViewPlaceHolder for React Native: a placeholder item (animation plus title) over CYLTabBarController's CYLAnimationView",
   "main": "./src/index.tsx",
@@ -17,7 +17,7 @@
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-cyltabbar": "*"
+    "cyl-tab-bar-controller-react-native": "*"
   },
   "type": "module",
   "scripts": {
@@ -25,7 +25,7 @@
     "typecheck": "tsc"
   },
   "peerDependenciesMeta": {
-    "react-native-cyltabbar": {
+    "cyl-tab-bar-controller-react-native": {
       "optional": true
     }
   },

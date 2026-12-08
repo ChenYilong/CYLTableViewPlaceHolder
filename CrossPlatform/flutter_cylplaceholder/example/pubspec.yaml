@@ -12,7 +12,7 @@ dependencies:
   cyl_table_view_place_holder:
     path: ../
   # Plugin of the animation engine (the iOS / Android registration of CYLAnimationView), taken like the package does.
-  flutter_cyltabbar: ^1.101.0
+  cyl_tab_bar_controller: ^1.101.1
 
 dev_dependencies:
   flutter_test:

@@ -17,11 +17,13 @@ package" in the root `instructions.md` and the `cyl-package-licenses` skill.
 
 ### CYLTabBarController by commit
 
-`:placeholder` depends on CYLTabBarController's `cyltabbarcontroller-animateditem` (module `:cylanimateditem`), which is
-not on Maven Central yet, so `settings.gradle.kts` builds it from source at a commit (a composite build): from
+`:placeholder` depends on CYLTabBarController's `cyl-animated-item` (module `:cylanimateditem`; named
+`cyltabbarcontroller-animateditem` before 1.101.1). In this repository `settings.gradle.kts` builds it from source at a
+commit (a composite build): from
 `-PcylTabBarDir`, else `../Carthage/Checkouts/CYLTabBarController`, else `../../CYLTabBarController`; with none of them it
 runs `scripts/cyltabbarcontroller-checkout.sh`, which checks out the commit the repository's `Cartfile` pins. CI passes
-`-PcylTabBarDir` with the newest commit across all branches. Switch to the Maven coordinate once it is published.
+`-PcylTabBarDir` with the newest commit across all branches. The published POM names `cyl-animated-item` at the release
+pin `cyltabbarcontroller.version`.
 
 ### Icon and title vs. the stack view
 

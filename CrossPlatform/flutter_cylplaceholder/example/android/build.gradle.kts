@@ -2,7 +2,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // [EN] The native placeholder (io.github.chenyilong:cyltableviewplaceholder) and CYLTabBarController's animated item
+        // [EN] The native placeholder (io.github.chenyilong:cyl-table-view-place-holder) and CYLTabBarController's animated item
         //      are published to the local Maven repository first: scripts/publish-android-native-to-maven-local.sh.
         // [CN] 原生占位图与 CYLTabBarController 的动画条目先发布到本地 Maven 仓库：scripts/publish-android-native-to-maven-local.sh。
         mavenLocal()

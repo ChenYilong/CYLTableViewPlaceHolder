@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4
+
+- Depends on `cyl_tab_bar_controller: ^1.101.1` (the renamed `flutter_cyltabbar`) instead of `flutter_cyltabbar`. No code changed; imports `package:flutter_cyltabbar/` became `package:cyl_tab_bar_controller/`.
+- Android: the native halves are now `io.github.chenyilong:cyl-table-view-place-holder` and `cyl-table-view-place-holder-refresh` 0.1.1 (renamed from `cyltableviewplaceholder(-refresh)` 0.1.0), which depend on the tab bar's `cyl-animated-item` and `cyl-badge` 1.101.1.
+
 ## 2.0.3
 
 - Renamed on pub.dev from `flutter_cylplaceholder` to `cyl_table_view_place_holder` (the iOS pod name in snake_case, the naming rule of all ChenYilong packages). Migrate: replace the dependency `flutter_cylplaceholder` with `cyl_table_view_place_holder` and the imports `package:flutter_cylplaceholder/` with `package:cyl_table_view_place_holder/`. No code changed; channel and platform view names are unchanged. `flutter_cylplaceholder` 2.0.2 is its last version.

@@ -2,8 +2,8 @@
 # Usage: scripts/publish-android-native-to-maven-local.sh
 #
 # [EN] Publishes the Android native components the Flutter example (and any app that builds the plugins from source) needs to
-#      the local Maven repository: this repository's :placeholder (io.github.chenyilong:cyltableviewplaceholder), :merged (the refresh library, io.github.chenyilong:cyltableviewplaceholder-refresh) and
-#      CYLTabBarController's :cylanimateditem (io.github.chenyilong:cyltabbarcontroller-animateditem) at the commit the
+#      the local Maven repository: this repository's :placeholder (io.github.chenyilong:cyl-table-view-place-holder), :merged (the refresh library, io.github.chenyilong:cyl-table-view-place-holder-refresh) and
+#      CYLTabBarController's :cylanimateditem (io.github.chenyilong:cyl-animated-item) at the commit the
 #      Cartfile pins. Run it once, and again when either changes. A Flutter app built by cyl_table_view_place_holder's example
 #      then resolves both from mavenLocal() with no composite build (the two builds use different Android Gradle plugin
 #      versions, which Gradle does not allow in one composite).

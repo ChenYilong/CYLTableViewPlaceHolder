@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 import 'native_backend.dart';
 

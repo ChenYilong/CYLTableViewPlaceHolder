@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 import 'component.dart';
 import 'native_refresh.dart';

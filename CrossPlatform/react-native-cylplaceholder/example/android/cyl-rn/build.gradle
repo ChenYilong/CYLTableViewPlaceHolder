@@ -25,6 +25,6 @@ android {
 }
 
 dependencies {
-    api "io.github.chenyilong:cyltableviewplaceholder-refresh:${findProperty("cylPlaceholderVersion") ?: "0.1.0"}"
+    api "io.github.chenyilong:cyl-table-view-place-holder-refresh:${findProperty("cylPlaceholderVersion") ?: "0.1.1"}"
     compileOnly "com.facebook.react:react-android"
 }

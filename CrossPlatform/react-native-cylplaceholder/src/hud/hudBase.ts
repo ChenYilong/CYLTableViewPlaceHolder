@@ -14,7 +14,7 @@ export type CYLPlaceholderHUDComponent = Omit<CYLPlaceholderComponent, 'action'>
 /**
  * The platform-independent half of `CYLPlaceholderHUD`: the method names and arguments of the Flutter package's
  * `CYLPlaceholderHUD`, forwarded to a backend (the native HUD). It keeps no state of its own; the native HUD is the HUD. The
- * exported `CYLPlaceholderHUD` (from `react-native-cylplaceholder`) is this class with the React Native backend.
+ * exported `CYLPlaceholderHUD` (from `cyl-table-view-place-holder-react-native`) is this class with the React Native backend.
  */
 export class CYLPlaceholderHUDBase {
   private readonly backend: CYLPlaceholderHUDBackend;

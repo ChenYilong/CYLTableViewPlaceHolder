@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 /// A placeholder item: an animation (or the still image the engine falls back to) above a title, the Flutter form of
 /// the icon-and-title placeholder.

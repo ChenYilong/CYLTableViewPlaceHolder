@@ -1,6 +1,6 @@
 # cyl_table_view_place_holder
 
-CYLTableViewPlaceHolder for Flutter, as a thin layer over CYLTabBarController's `flutter_cyltabbar`: `CYLPlaceholderItem` is
+CYLTableViewPlaceHolder for Flutter, as a thin layer over CYLTabBarController's `cyl_tab_bar_controller`: `CYLPlaceholderItem` is
 upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView` and `CYLAnimationController`.
 It has no native code and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of
 this project's native `CYLPlaceholderView`.
@@ -27,7 +27,7 @@ add the animation libraries they need (iOS subspec, Android dependency), as upst
 
 On Android (outside `flutter test`, `CYLPlaceholderNative.enabled`) the widgets below host the native components of this
 repository through platform views and method channels; the Dart widgets stay the fallback elsewhere. The Android plugin is in
-`android/` and needs `io.github.chenyilong:cyltableviewplaceholder` and `...-refresh` in the local Maven repository
+`android/` and needs `io.github.chenyilong:cyl-table-view-place-holder` and `...-refresh` (renamed from `cyltableviewplaceholder` in 0.1.1) in the local Maven repository
 (`scripts/publish-android-native-to-maven-local.sh`, then `:merged:publishToMavenLocal`). Contract tests:
 `test/native_backend_test.dart` (mock channels; the native side is covered by the Robolectric tests of `android/`).
 

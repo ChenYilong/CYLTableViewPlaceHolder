@@ -47,7 +47,7 @@ dependencies {
     implementation(libs.svgaplayer)
     // The Rive refresh styles of the CYLRefresh section.
     implementation(project(":merged-rive"))
-    implementation("io.github.chenyilong:cyltabbar")
+    implementation("io.github.chenyilong:cyl-tab-bar-controller")
     // CollectionViewClassifyMenu's tag list, the example's menu and index screens (only the example, never the core).
     implementation(project(":classifymenu"))
     implementation(libs.androidx.appcompat)
