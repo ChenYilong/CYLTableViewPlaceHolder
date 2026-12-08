@@ -4369,3 +4369,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - **Flutter example iOS `Podfile`:** try Flutter's SwiftPM path (`docs/instructions/examples.md`).
   - **React Native example:** stays on CocoaPods (no SwiftPM path); only its `:git` URLs could move to the mirrors once the mirrors carry podspecs (they do not).
   - **CI:** `android.yml` still clones the whole CYLTabBarController history. It can use the same depth-1 fetch.
+- **Also applied (2026-12-09): the iOS test runner.**
+  - **Problem:** `Tests/run-tests.rb` wrote a Podfile with `:git` lines, so `pod install` cloned all of CYLTabBarController and CYLDeallocBlockExecutor. Locally it failed 3 times with "early EOF".
+  - **Fix:** the CYLTabBarController pods now come from `:path` (the checkout script's folder). CYLDeallocBlockExecutor is unpacked from a local clone at its pinned commit (`CYL_DEALLOC_LOCAL`, else `../CYLDeallocBlockExecutor`), with `:git` only when no local clone has it. The SwiftPM mirrors carry no podspecs, so a local folder is the closest equivalent for CocoaPods.
+  - **Result:** a full local run took 310 s, with 424 tests and 1 failure.
+  - **The 1 failure is not from this change:** `CYLRefreshDrivenHostTests.testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull` (material draws 0 pixels at a pull of 300) also fails when run alone on master's code (macOS 27, Xcode 27.2, iOS 17.5 simulator). It is recorded as TODO.

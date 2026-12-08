@@ -1,4 +1,5 @@
 #!/usr/bin/env ruby
+require 'fileutils'
 require 'tmpdir'
 require 'xcodeproj'
 
@@ -99,20 +100,38 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
   scheme.add_test_target(target)
   scheme.save_as(project.path, 'PlaceholderTests', true)
   # CYLPlaceholderView is a subclass of CYLAnimatedItemView: the CYLAnimatedItem pod (CYLTabBarController repository, not
-  # on the trunk yet) at the commit the Cartfile pins, with its engine and no animator, so CYL_ANIMATION_ENGINE_AVAILABLE
+  # on the trunk) at the commit the Cartfile pins, with its engine and no animator, so CYL_ANIMATION_ENGINE_AVAILABLE
   # is 1 and the tests register their own animators. CocoaPods builds it with the same Xcode as the tests (one Xcode for the pod and the tests).
-  tabbar_sha = File.read(File.join(root, 'Cartfile'))[/^github "ChenYilong\/CYLTabBarController" "([0-9a-f]{40})"/, 1] || abort('Cartfile pins no CYLTabBarController commit')
+  # The pods come from local folders (`:path`), never from a `:git` clone of the whole repository (owner's rule 2026-12-09,
+  # docs/instructions/code.md "Depend on the -Swift mirrors"): pod install cloned all of CYLTabBarController and failed
+  # three times with "early EOF" on a slow shared network. scripts/cyltabbarcontroller-checkout.sh gives the pinned commit
+  # from a local clone, else by a depth-1 fetch of that commit only; the SwiftPM mirror has no podspecs, so it cannot serve here.
+  tabbar_dir = `bash "#{File.join(root, 'scripts/cyltabbarcontroller-checkout.sh')}"`.lines.last.to_s.strip
+  abort 'scripts/cyltabbarcontroller-checkout.sh failed' unless $?.success? && File.exist?(File.join(tabbar_dir, 'CYLUtils.podspec'))
+  # CYLDeallocBlockExecutor (CYLUtils needs ~> 1.4, not on the trunk): its pinned commit, unpacked from a local clone that has
+  # it (CYL_DEALLOC_LOCAL, else ../CYLDeallocBlockExecutor next to this repository); without one, the `:git` pod.
+  dealloc_sha = '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+  dealloc_local = [ENV['CYL_DEALLOC_LOCAL'], File.join(root, '..', 'CYLDeallocBlockExecutor')].compact.find do |path|
+    system('git', '-C', path, 'cat-file', '-e', "#{dealloc_sha}^{commit}", out: File::NULL, err: File::NULL)
+  end
+  dealloc_pod = "pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '#{dealloc_sha}'"
+  if dealloc_local
+    dealloc_dir = File.join(dir, 'CYLDeallocBlockExecutor')
+    FileUtils.mkdir_p(dealloc_dir)
+    if system("git -C '#{dealloc_local}' archive #{dealloc_sha} | tar -x -C '#{dealloc_dir}'")
+      dealloc_pod = "pod 'CYLDeallocBlockExecutor', :path => '#{dealloc_dir}'"
+    end
+  end
   File.write(File.join(dir, 'Podfile'), <<~PODFILE)
     platform :ios, '#{deployment}'
     project 'Tests.xcodeproj'
     use_frameworks!
     target 'PlaceholderTests' do
-      pod 'CYLAnimatedItem/Engine', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
-      # The commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core depends on them; CYLUtils needs CYLDeallocBlockExecutor ~> 1.4,
-      # which is not on the trunk): pinned the same way.
-      pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
-      pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '#{tabbar_sha}'
-      pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+      pod 'CYLAnimatedItem/Engine', :path => '#{tabbar_dir}'
+      # The commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core depends on them): the same folder.
+      pod 'CYLBadge', :path => '#{tabbar_dir}'
+      pod 'CYLUtils', :path => '#{tabbar_dir}'
+      #{dealloc_pod}
     end
     post_install do |installer|
       installer.pods_project.targets.each do |pod_target|
