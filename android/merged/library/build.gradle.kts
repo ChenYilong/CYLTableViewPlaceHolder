@@ -48,6 +48,11 @@ dependencies {
     // Only for cyl_totalDataCount: an app that uses it has RecyclerView itself.
     compileOnly(libs.androidx.recyclerview)
     testImplementation(libs.androidx.recyclerview)
+    // [EN] Test-only: Material brings the CoordinatorLayout, ConstraintLayout and ViewPager that the restored issue tests
+    //      (CYLRefreshKotlinIssuesTest) put around the refresh layout. Not part of the published library.
+    // [CN] 仅测试使用：Material 带来恢复的 issue 测试（CYLRefreshKotlinIssuesTest）放在刷新布局外的
+    //      CoordinatorLayout、ConstraintLayout 和 ViewPager。不属于发布的库。
+    testImplementation(libs.material)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
