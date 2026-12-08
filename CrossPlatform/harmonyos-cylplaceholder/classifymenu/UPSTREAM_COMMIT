@@ -1,4 +1,4 @@
 # Copied by scripts/sync-harmonyos-classifymenu.sh. Do not edit this folder: re-run the script instead.
 repository=https://github.com/ChenYilong/CollectionViewClassifyMenu
-commit=707451d75f790a56652470a36cc4d33e2db96ecb
+commit=c8e913ff57d8039f0d9ef1aac4b5f38bb0609f8d
 path=harmony/classifymenu
