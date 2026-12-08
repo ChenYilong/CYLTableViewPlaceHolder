@@ -111,7 +111,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
   # CYLDeallocBlockExecutor (CYLUtils needs ~> 1.4, not on the trunk): its pinned commit, unpacked from a local clone that has
   # it (CYL_DEALLOC_LOCAL, else ../CYLDeallocBlockExecutor next to this repository); without one, the `:git` pod.
   dealloc_sha = '7c636dde08e6d54174a7b58423c1f6002ae5208d'
-  dealloc_local = [ENV['CYL_DEALLOC_LOCAL'], File.join(root, '..', 'CYLDeallocBlockExecutor')].compact.find do |path|
+  dealloc_local = [ENV.fetch('CYL_DEALLOC_LOCAL', nil), File.join(root, '..', 'CYLDeallocBlockExecutor')].compact.find do |path|
     system('git', '-C', path, 'cat-file', '-e', "#{dealloc_sha}^{commit}", out: File::NULL, err: File::NULL)
   end
   dealloc_pod = "pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '#{dealloc_sha}'"
