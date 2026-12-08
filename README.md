@@ -296,8 +296,8 @@ layout.cyl_footer = CYLRefreshAutoNormalFooter(context)
 // [EN] The app module's oh-package.json5 (CrossPlatform/harmonyos-cylplaceholder/entry)
 {
   "dependencies": {
-    "cylplaceholder": "file:../cylplaceholder",
-    "cylanimateditem": "file:../cylanimateditem"
+    "cyl-table-view-place-holder": "file:../cylplaceholder",
+    "cyl-animated-item": "file:../cylanimateditem"
   }
 }
 ```
@@ -305,7 +305,7 @@ layout.cyl_footer = CYLRefreshAutoNormalFooter(context)
 ```typescript
 // [CN] 初始化（entry/src/main/ets/pages/CollectionFlowPage.ets）：列表为空时显示场景占位
 // [EN] Initialization (entry/src/main/ets/pages/CollectionFlowPage.ets): a scenario placeholder while the list is empty
-import { CYLPlaceholderListController, CYLPlaceholderScenario, CYLPlaceholderStackViewModel } from 'cylplaceholder';
+import { CYLPlaceholderListController, CYLPlaceholderScenario, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
 
 const collection = new CYLPlaceholderListController(() => this.colors.length);
 collection.cyl_placeholderViewBlock((c: CYLPlaceholderListController) =>
