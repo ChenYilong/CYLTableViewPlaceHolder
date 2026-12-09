@@ -48,7 +48,7 @@ include(":merged-example")
 project(":merged-example").projectDir = file("merged/example")
 
 // CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit pinned in
-// classifymenu.commit (commit 6e5f7af0 of its feat/tabbar-1.101.1-new-names branch, never a branch or a version). Only :merged-example uses it; the core modules
+// classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it; the core modules
 // :placeholder and :merged do not. Where it comes from, first match wins:
 // 1. -PcylClassifyMenuDir=<a CollectionViewClassifyMenu checkout> (CI passes a clone of the pinned commit);
 // 2. otherwise scripts/classifymenu-checkout.sh checks the pinned commit out into android/.classifymenu.

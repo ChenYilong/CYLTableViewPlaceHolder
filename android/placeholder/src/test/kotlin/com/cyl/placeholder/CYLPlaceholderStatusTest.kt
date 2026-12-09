@@ -45,6 +45,22 @@ class CYLPlaceholderStatusTest {
         assertFalse(CYLPlaceholderScenarioCatalog.localizedTitleForAction(activity, CYLPlaceholderAction.Retry) == "Retry")
     }
 
+    // [EN] The system locale maps to a supported language; an explicit script wins over the region (TODO sweep 2026-12-09).
+    // [CN] 系统语言映射到受支持的语言；明确的书写系统优先于地区。
+    @Test
+    fun theSystemChineseScriptWinsOverTheRegion() {
+        val saved = java.util.Locale.getDefault()
+        try {
+            val expected = mapOf("zh-Hans-HK" to "zh-Hans", "zh-Hant-CN" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-TW" to "zh-Hant", "zh-CN" to "zh-Hans")
+            for ((tag, language) in expected) {
+                java.util.Locale.setDefault(java.util.Locale.forLanguageTag(tag))
+                assertEquals(tag, language, CYLPlaceholderLocalization.effectiveLanguage)
+            }
+        } finally {
+            java.util.Locale.setDefault(saved)
+        }
+    }
+
     @Test
     fun theBannerSaysTheNetworkIsUnavailableAndHearsTaps() {
         var taps = 0

@@ -87,10 +87,12 @@ extension Bundle {
 
     /**
      * [EN] The refresh text of `key`: looked up in the library's `CYLRefresh.strings` in the language of
-     *      `CYLRefreshConfig.default.languageCode` (else the preferred language, else English), then in the app's
+     *      `CYLRefreshConfig.default.languageCode` (else `CYLPlaceholderLocalization.language`, else the preferred language,
+     *      else English), then in the app's
      *      table `i18nFilename` of `i18nBundle` (or the main bundle), which wins when it has the key; `value` is returned
      *      when neither has it.
-     * [CN] `key` 对应的刷新文案：先在库的 `CYLRefresh.strings` 中按 `CYLRefreshConfig.default.languageCode`（否则首选语言，
+     * [CN] `key` 对应的刷新文案：先在库的 `CYLRefresh.strings` 中按 `CYLRefreshConfig.default.languageCode`（否则
+     *      `CYLPlaceholderLocalization.language`，否则首选语言，
      *      再否则英文）查找，再在应用 `i18nBundle`（或 main bundle）的 `i18nFilename` 表中查找，后者有该键时优先；都没有时返回
      *      `value`。
      */
@@ -101,8 +103,10 @@ extension Bundle {
 
         // 如果没有缓存, 则走初始化逻辑
         if CYLRefreshBundleCache.defaultI18nBundle == nil {
-            // [EN] The configured language, else the preferred one. [CN] 配置的语言，否则为首选语言。
-            let language = config.languageCode ?? NSLocale.preferredLanguages.first
+            // [EN] The configured language, else the core's `CYLPlaceholderLocalization.language` (one language switch for the
+            //      placeholder and the refresh texts), else the preferred one.
+            // [CN] 配置的语言，否则为核心的 `CYLPlaceholderLocalization.language`（占位图与刷新文案共用一个语言开关），否则为首选语言。
+            let language = config.languageCode ?? CYLPlaceholderLocalization.language ?? NSLocale.preferredLanguages.first
             // 首先优先使用公共配置中的 i18nBundle, 如果为空则使用 mainBundle
             let bundle = config.i18nBundle ?? Bundle.main
             // 按语言选取语言包; 检查语言包, 如果没有查找到, 则默认使用 mainBundle

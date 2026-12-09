@@ -27,8 +27,9 @@ import re
 import sys
 
 ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent)
-# Carthage/ holds third-party checkouts (CYLTabBarController), checked by their own repositories.
-SKIP = {'.git', 'Pods', 'build', 'DerivedData', 'node_modules', 'Carthage'}
+# Carthage/ and android/.classifymenu/ hold third-party checkouts (CYLTabBarController, CollectionViewClassifyMenu; both
+# git-ignored, made by local builds), checked by their own repositories. A local run failed on the second (2026-12-09).
+SKIP = {'.git', 'Pods', 'build', 'DerivedData', 'node_modules', 'Carthage', '.classifymenu'}
 ENTRY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
 FORMAT = re.compile(r'%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSp]')
 MACRO = re.compile(r'^\s*#define\s+\w+L10n\w+\s+@"([^"]+)"', re.M)

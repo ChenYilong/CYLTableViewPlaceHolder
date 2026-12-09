@@ -26,6 +26,8 @@ function resolveLanguage(tag) {
   if (!tag) return 'en'
   const t = String(tag).replace(/_/g, '-').toLowerCase()
   if (t.startsWith('zh')) {
+    // An explicit script wins over the region: "zh-Hans-HK" is Simplified Chinese written in Hong Kong.
+    if (/-hans\b/.test(t)) return 'zh-Hans'
     if (t.includes('hant') || /-(tw|hk|mo)\b/.test(t)) return 'zh-Hant'
     return 'zh-Hans'
   }
