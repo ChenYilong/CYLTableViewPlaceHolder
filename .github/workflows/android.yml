@@ -81,7 +81,7 @@ jobs:
           git clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLTabBarController.git "$RUNNER_TEMP/CYLTabBarController"
           git -C "$RUNNER_TEMP/CYLTabBarController" checkout --quiet "$SHA"
       # CollectionViewClassifyMenu's Android module (the tag list of the example's menu screens), at the commit pinned in
-      # android/classifymenu.commit (commit 6e5f7af0 of its feat/tabbar-1.101.1-new-names branch, never a branch or a version). Only :merged-example uses it.
+      # android/classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it.
       # Cloned before every Gradle call and passed with -PcylClassifyMenuDir; the clone is retried because the shared
       # runner address is sometimes refused (the same care as the Gradle downloads below).
       - name: CollectionViewClassifyMenu at its pinned commit
