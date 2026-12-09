@@ -198,6 +198,26 @@ spans several lines must reach them as one comment.
 
 ## Depending on CYLTabBarController
 
+### Depend on the -Swift mirrors (owner's rule, 2026-12-09)
+
+This rule comes first. Where the CocoaPods text below disagrees with it, this rule wins. Owner's words: "你应当在编写example过程中，以及core依赖的子组件中，依赖镜像而非直接使用库本身" (examples and the core's sub-components depend on the mirror, not on the library itself). Background: CYLTabBarController issue #826 ([comment](https://github.com/ChenYilong/CYLTabBarController/issues/826#issuecomment-7513145974)). A SwiftPM resolve of the full repository downloaded 703 MB; the mirror needs about 2.8 MB.
+
+- **The mirrors.** Each of the owner's libraries has a slim SwiftPM mirror named `<Library>-Swift`. It holds only `Package.swift`, the iOS sources, LICENSE and README. Every release tags the mirror and the main repository with the same version. Find them with the owner's search, [contributed-by:@me visibility:public -Swift](https://github.com/repos?q=contributed-by%3A%40me++visibility%3Apublic+-Swift). On 2026-12-09 they were:
+  - `CYLTabBarController-Swift` (1.101.2)
+  - `CYLDeallocBlockExecutor-Swift` (1.5.2)
+  - `CollectionViewClassifyMenu-Swift` (1.0.5)
+  - `CYLSearchViewController-Swift`
+  - `CYLTableViewPlaceHolder-Swift` (this repository's own mirror)
+- **iOS (core and examples):** depend through SwiftPM on the mirror's URL, by version: `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: ...)` in `Package.swift`, and the same URL in an example's Xcode package references. Never use a CocoaPods `:git` line, a Carthage build, a full clone or copied sources for iOS code.
+- **When a library has no mirror yet:** ask the advisor, then send the request to that library's session as one prompt. Do not fall back to the full repository without saying so in the Task-Log.
+- **Non-iOS sources are not in a mirror.** These are the Android example library, the mini program and HarmonyOS copies, and the example animations. Take them from the package registries (Maven Central, npm, ohpm, pub.dev) where a published version exists. Otherwise use `scripts/cyltabbarcontroller-checkout.sh`, which:
+  1. uses a local clone that has the pinned commit before the network (`CYL_TABBARCONTROLLER_LOCAL`, else the sibling `../CYLTabBarController`);
+  2. otherwise fetches only the pinned commit (depth 1, file contents fetched lazily);
+  3. leaves out `docs/` and `assets/`.
+
+  `--full` is only for the two scripts that need the Xcode project (`scripts/cyltabbarcontroller-xcframework.sh`, `scripts/pod-lint.sh`).
+- **Why the script works this way:** on 2026-12-09 the old script cloned the whole history before the checkout and ran for more than ten minutes while other sessions fetched the same repository. The local path took 5 s. A test that only needs iOS code never runs this script: SwiftPM resolves the mirror.
+
 This project always integrates CYLTabBarController through CocoaPods: never Swift Package Manager,
 Carthage, copied or vendored sources. Which form the `pod` line takes depends on the project's name.
 

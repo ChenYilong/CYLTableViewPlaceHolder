@@ -5,6 +5,19 @@ heading "Tag: Example demos". English only. The same rule lives in CollectionVie
 (`docs/instructions/examples.md`, "Sectioned lists in demos use the tag list") and its contract for the long press is in
 `docs/tag-long-press-action.md` there.
 
+## Read this file in full before any example work (owner's rule, 2026-12-09)
+
+- Owner's words: "执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作" (before any example operation, read the example's tag file in full, then do the example work).
+- **Before you write, change, build, run, capture or review an example** (an app under `Examples/`, an example under `CrossPlatform/*/example`, the Android or HarmonyOS example, the mini program example, or a demo row), read this file from the first line to the last. Then start the work.
+- Read the whole file, not a search hit, a summary in `AGENTS.md` or `instructions.md`, or the `cyl-examples` skill. Read it again in each new session and after a context compaction, because those drop what you read before. The same applies to a subagent that does example work: its prompt names this file and says it must be read in full first.
+- This overrides the old note in the `AGENTS.md` tag table that called this file "not required; do not read by default".
+
+## Examples depend on the -Swift mirrors (owner's rule, 2026-12-09)
+
+- An example that needs one of the owner's libraries (CYLTabBarController, CYLDeallocBlockExecutor, CollectionViewClassifyMenu, CYLSearchViewController) depends on its slim SwiftPM mirror `<Library>-Swift`, by version, through an Xcode package reference or `Package.swift`. It never uses the full repository, a CocoaPods `:git` line or copied sources.
+- Non-iOS examples take the published package (Maven Central, npm, ohpm, pub.dev). Where they still need files from the repository at a pinned commit, they go through `scripts/cyltabbarcontroller-checkout.sh`, which uses a local clone first and otherwise fetches only that commit.
+- Full rule, the list of mirrors and the reason (CYLTabBarController issue #826): [code.md, "Depend on the -Swift mirrors"](code.md#depend-on-the--swift-mirrors-owners-rule-2026-12-09).
+
 ## Sectioned lists in demos use the tag list (owner's rule, 2026-11-25)
 
 - When an example (demo) screen needs a list with section groups, such as a table view with sections, a list with
