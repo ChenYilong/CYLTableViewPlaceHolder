@@ -14,9 +14,9 @@
 | [Batch hand-off W5: resource missing in the red status bar (written, not run)](#batch-hand-off-w5-resource-missing-in-the-red-status-bar-written-not-run) | [Batch hand-off W5: resource missing in the red status bar (written, not run)](#batch-hand-off-w5-resource-missing-in-the-red-status-bar-written-not-run) |
 | [2026-11-25 owner decision: no physical devices (DONE)](#2026-11-25-owner-decision-no-physical-devices-done) | [2026-11-25 owner decision: no physical devices (DONE)](#2026-11-25-owner-decision-no-physical-devices-done) |
 | [2026-11-25 owner decision: RN new architecture out of scope (DONE)](#2026-11-25-owner-decision-rn-new-architecture-out-of-scope-done) | [2026-11-25 owner decision: RN new architecture out of scope (DONE)](#2026-11-25-owner-decision-rn-new-architecture-out-of-scope-done) |
-| [2026-11-25 owner decision: Rive black band option B (TODO)](#2026-11-25-owner-decision-rive-black-band-option-b-todo) | [2026-11-25 owner decision: Rive black band option B (TODO)](#2026-11-25-owner-decision-rive-black-band-option-b-todo) |
+| [2026-11-25 owner decision: Rive black band option B (DONE)](#2026-11-25-owner-decision-rive-black-band-option-b-done) | [2026-11-25 owner decision: Rive black band option B (DONE)](#2026-11-25-owner-decision-rive-black-band-option-b-done) |
 | [2026-11-25 advisor recommendations on three open items (owner delegated, revisable)](#2026-11-25-advisor-recommendations-on-three-open-items-owner-delegated-revisable) | [2026-11-25 advisor recommendations on three open items (owner delegated, revisable)](#2026-11-25-advisor-recommendations-on-three-open-items-owner-delegated-revisable) |
-| [2026-11-25 owner rule for the Rive END animation black wipe (TODO)](#2026-11-25-owner-rule-for-the-rive-end-animation-black-wipe-todo) | [2026-11-25 owner rule for the Rive END animation black wipe (TODO)](#2026-11-25-owner-rule-for-the-rive-end-animation-black-wipe-todo) |
+| [2026-11-25 owner rule for the Rive END animation black wipe (DONE)](#2026-11-25-owner-rule-for-the-rive-end-animation-black-wipe-done) | [2026-11-25 owner rule for the Rive END animation black wipe (DONE)](#2026-11-25-owner-rule-for-the-rive-end-animation-black-wipe-done) |
 | [2026-11-25 Rive END black wipe: survey result and advisor judgement (accept, delegated, revisable)](#2026-11-25-rive-end-black-wipe-survey-result-and-advisor-judgement-accept-delegated-revisable) | [2026-11-25 Rive END black wipe: survey result and advisor judgement (accept, delegated, revisable)](#2026-11-25-rive-end-black-wipe-survey-result-and-advisor-judgement-accept-delegated-revisable) |
 | [2026-11-25 CI error in run 45491722942 (Android unit tests) (DONE: fixed upstream, re-run pending)](#2026-11-25-ci-error-in-run-45491722942-android-unit-tests-done-fixed-upstream-re-run-pending) | [2026-11-25 CI error in run 45491722942 (Android unit tests) (DONE: fixed upstream, re-run pending)](#2026-11-25-ci-error-in-run-45491722942-android-unit-tests-done-fixed-upstream-re-run-pending) |
 | [2026-11-25 REVISION: the 'accept' of the Rive END black rests on a premise Android contradicts (open)](#2026-11-25-revision-the-accept-of-the-rive-end-black-rests-on-a-premise-android-contradicts-open) | [2026-11-25 REVISION: the 'accept' of the Rive END black rests on a premise Android contradicts (open)](#2026-11-25-revision-the-accept-of-the-rive-end-black-rests-on-a-premise-android-contradicts-open) |
@@ -28,90 +28,90 @@
 | [2026-11-26 Engine pin b0887513 (the engine owner's one SHA): repin, status bar workaround check (DONE)](#2026-11-26-engine-pin-b0887513-the-engine-owners-one-sha-repin-status-bar-workaround-check-done) | [2026-11-26 Engine pin b0887513 (the engine owner's one SHA): repin, status bar workaround check (DONE)](#2026-11-26-engine-pin-b0887513-the-engine-owners-one-sha-repin-status-bar-workaround-check-done) |
 | [2026-11-26 Flaky test CYLRefreshDrivenStylesTests footer full load: root cause and deterministic fix (DONE)](#2026-11-26-flaky-test-cylrefreshdrivenstylestests-footer-full-load-root-cause-and-deterministic-fix-done) | [2026-11-26 Flaky test CYLRefreshDrivenStylesTests footer full load: root cause and deterministic fix (DONE)](#2026-11-26-flaky-test-cylrefreshdrivenstylestests-footer-full-load-root-cause-and-deterministic-fix-done) |
 | [2026-11-26 CI failures: Docs navigation, iOS 15 runtime, Unit tests (DONE)](#2026-11-26-ci-failures-docs-navigation-ios-15-runtime-unit-tests-done) | [2026-11-26 CI failures: Docs navigation, iOS 15 runtime, Unit tests (DONE)](#2026-11-26-ci-failures-docs-navigation-ios-15-runtime-unit-tests-done) |
-| [2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (TODO)](#2026-11-26-ci-failures-unit-tests-and-the-three-animation-jobs-of-run-45566803410-todo) | [2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (TODO)](#2026-11-26-ci-failures-unit-tests-and-the-three-animation-jobs-of-run-45566803410-todo) |
-| [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (TODO)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-todo) | [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (TODO)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-todo) |
+| [2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (SUPERSEDED)](#2026-11-26-ci-failures-unit-tests-and-the-three-animation-jobs-of-run-45566803410-superseded) | [2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (SUPERSEDED)](#2026-11-26-ci-failures-unit-tests-and-the-three-animation-jobs-of-run-45566803410-superseded) |
+| [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (DONE)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-done) | [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (DONE)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-done) |
 | [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (DONE)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-done) | [2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (DONE)](#2026-11-26-hand-over-document-ios-chapter-ios-table-cells-whole-project-score-done) |
 | [2026-11-25 Android example: menu lists become CollectionViewClassifyMenu tag lists (TODO)](#2026-11-25-android-example-menu-lists-become-collectionviewclassifymenu-tag-lists-todo) | [2026-11-25 Android example: menu lists become CollectionViewClassifyMenu tag lists (TODO)](#2026-11-25-android-example-menu-lists-become-collectionviewclassifymenu-tag-lists-todo) |
-| [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (TODO)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-todo) | [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (TODO)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-todo) |
+| [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (DONE)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-done) | [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (DONE)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-done) |
 | [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (DONE), and priority 4 (DONE)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-done-and-priority-4-done) | [2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (DONE), and priority 4 (DONE)](#2026-11-27-hand-over-ios-priority-1-merge-pr-35-into-the-integration-branch-done-and-priority-4-done) |
 | [2026-11-27 Android example tab bar: icon tint and a dark bar in dark mode (TODO)](#2026-11-27-android-example-tab-bar-icon-tint-and-a-dark-bar-in-dark-mode-todo) | [2026-11-27 Android example tab bar: icon tint and a dark bar in dark mode (TODO)](#2026-11-27-android-example-tab-bar-icon-tint-and-a-dark-bar-in-dark-mode-todo) |
 | [2026-11-27 Mini program: cyl-animated-item copy synced to the Cartfile pin b0887513 (TODO)](#2026-11-27-mini-program-cyl-animated-item-copy-synced-to-the-cartfile-pin-b0887513-todo) | [2026-11-27 Mini program: cyl-animated-item copy synced to the Cartfile pin b0887513 (TODO)](#2026-11-27-mini-program-cyl-animated-item-copy-synced-to-the-cartfile-pin-b0887513-todo) |
 | [2026-11-27 Hand-over iOS TODOs 8 and 9 (section 5.6.3) (DONE](#2026-11-27-hand-over-ios-todos-8-and-9-section-563-done--not-needed) | [not needed)](#2026-11-27-hand-over-ios-todos-8-and-9-section-563-done--not-needed) |
-| [2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (TODO)](#2026-11-27-react-native-ios-second-floor-flags-same-race-as-refreshing-todo) | [2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (TODO)](#2026-11-27-react-native-ios-second-floor-flags-same-race-as-refreshing-todo) |
+| [2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (DONE)](#2026-11-27-react-native-ios-second-floor-flags-same-race-as-refreshing-done) | [2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (DONE)](#2026-11-27-react-native-ios-second-floor-flags-same-race-as-refreshing-done) |
 | [2026-11-27 Android core does not compile on CYLTabBarController dd691795 (refreshColors clash) (TODO)](#2026-11-27-android-core-does-not-compile-on-cyltabbarcontroller-dd691795-refreshcolors-clash-todo) | [2026-11-27 Android core does not compile on CYLTabBarController dd691795 (refreshColors clash) (TODO)](#2026-11-27-android-core-does-not-compile-on-cyltabbarcontroller-dd691795-refreshcolors-clash-todo) |
 | [2026-11-27 React Native iOS: second-floor flags (DONE)](#2026-11-27-react-native-ios-second-floor-flags-done) | [2026-11-27 React Native iOS: second-floor flags (DONE)](#2026-11-27-react-native-ios-second-floor-flags-done) |
-| [2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (TODO)](#2026-11-27-ci-check-android-red-from-a-new-engine-commit-a-flaky-pinned-header-test-todo) | [2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (TODO)](#2026-11-27-ci-check-android-red-from-a-new-engine-commit-a-flaky-pinned-header-test-todo) |
+| [2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (DONE)](#2026-11-27-ci-check-android-red-from-a-new-engine-commit-a-flaky-pinned-header-test-done) | [2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (DONE)](#2026-11-27-ci-check-android-red-from-a-new-engine-commit-a-flaky-pinned-header-test-done) |
 | [2026-11-27 All-platform API score review by the advisor, then implement to 100 (TODO)](#2026-11-27-all-platform-api-score-review-by-the-advisor-then-implement-to-100-todo) | [2026-11-27 All-platform API score review by the advisor, then implement to 100 (TODO)](#2026-11-27-all-platform-api-score-review-by-the-advisor-then-implement-to-100-todo) |
-| [2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (TODO: fixes pushed, CI re-run pending)](#2026-11-28-ci-errors-of-every-open-pull-request-and-repin-cyltabbarcontroller-todo-fixes-pushed-ci-re-run-pending) | [2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (TODO: fixes pushed, CI re-run pending)](#2026-11-28-ci-errors-of-every-open-pull-request-and-repin-cyltabbarcontroller-todo-fixes-pushed-ci-re-run-pending) |
-| [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (TODO)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-todo) | [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (TODO)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-todo) |
+| [2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (SUPERSEDED: fixes pushed, CI re-run pending)](#2026-11-28-ci-errors-of-every-open-pull-request-and-repin-cyltabbarcontroller-superseded-fixes-pushed-ci-re-run-pending) | [2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (SUPERSEDED: fixes pushed, CI re-run pending)](#2026-11-28-ci-errors-of-every-open-pull-request-and-repin-cyltabbarcontroller-superseded-fixes-pushed-ci-re-run-pending) |
+| [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (SUPERSEDED)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-superseded) | [2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (SUPERSEDED)](#2026-11-28-watch-ci-for-one-hour-keep-fixing-fix-the-ci-of-cyltabbarcontroller-and-collectionviewclassifymenu-superseded) |
 | [TODO (done in this entry): one open pull request, #31 (2026-11-28)](#todo-done-in-this-entry-one-open-pull-request-31-2026-11-28) | [TODO (done in this entry): one open pull request, #31 (2026-11-28)](#todo-done-in-this-entry-one-open-pull-request-31-2026-11-28) |
 | [2026-11-29 学习代码库 (已完成)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) | [2026-11-29 Learn the codebase (DONE)](#2026-11-29-学习代码库-已完成--2026-11-29-learn-the-codebase-done) |
 | [2026-11-29 提交代码阅读笔记 (已完成)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) | [2026-11-29 Commit the learn-codebase notes (DONE)](#2026-11-29-提交代码阅读笔记-已完成--2026-11-29-commit-the-learn-codebase-notes-done) |
 | [2026-11-29 claude-mem 记忆指南与 memory 标签 (已完成)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) | [2026-11-29 claude-mem memory guide and the memory tag (DONE)](#2026-11-29-claude-mem-记忆指南与-memory-标签-已完成--2026-11-29-claude-mem-memory-guide-and-the-memory-tag-done) |
 | [2026-11-29 提交 learn-codebase 文件夹剩余文件 (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) | [2026-11-29 Commit the rest of the learn-codebase folder (DONE)](#2026-11-29-提交-learn-codebase-文件夹剩余文件-done--2026-11-29-commit-the-rest-of-the-learn-codebase-folder-done) |
 | [2026-11-29 macOS 配置代码库记忆 (已完成)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) | [2026-11-29 Set up the codebase memory on macOS (DONE)](#2026-11-29-macos-配置代码库记忆-已完成--2026-11-29-set-up-the-codebase-memory-on-macos-done) |
-| [2026-11-29 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour and fix errors (TODO)](#2026-11-29-监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-and-fix-errors-todo) |
+| [2026-11-29 监看 CI 一小时并修复错误 (DONE)](#2026-11-29-监看-ci-一小时并修复错误-done--2026-11-29-watch-ci-for-one-hour-and-fix-errors-done) | [2026-11-29 Watch CI for one hour and fix errors (DONE)](#2026-11-29-监看-ci-一小时并修复错误-done--2026-11-29-watch-ci-for-one-hour-and-fix-errors-done) |
 | [2026-11-29 读取近期文档中的 TODO 并继续修复 (DONE)](#2026-11-29-读取近期文档中的-todo-并继续修复-done--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-done) | [2026-11-29 Collect the TODOs of recently updated docs and fix them (DONE)](#2026-11-29-读取近期文档中的-todo-并继续修复-done--2026-11-29-collect-the-todos-of-recently-updated-docs-and-fix-them-done) |
 | [2026-11-29 macOS 修复 iOS 缺陷 TODO (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) | [2026-11-29 Fix the iOS defect TODOs on macOS (TODO)](#2026-11-29-macos-修复-ios-缺陷-todo-todo--2026-11-29-fix-the-ios-defect-todos-on-macos-todo) |
-| [2026-11-29 修正回复问候语规则 (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) | [2026-11-29 Fix the reply-greeting rule (TODO)](#2026-11-29-修正回复问候语规则-todo--2026-11-29-fix-the-reply-greeting-rule-todo) |
+| [2026-11-29 修正回复问候语规则 (DONE)](#2026-11-29-修正回复问候语规则-done--2026-11-29-fix-the-reply-greeting-rule-done) | [2026-11-29 Fix the reply-greeting rule (DONE)](#2026-11-29-修正回复问候语规则-done--2026-11-29-fix-the-reply-greeting-rule-done) |
 | [2026-11-29 代理文件读取范围限制在本仓库 (已完成)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) | [2026-11-29 Limit agent file reading to this repository (DONE)](#2026-11-29-代理文件读取范围限制在本仓库-已完成--2026-11-29-limit-agent-file-reading-to-this-repository-done) |
-| [2026-11-29 用 hook 强制读取范围 (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) | [2026-11-29 Enforce the reading scope with a hook (TODO)](#2026-11-29-用-hook-强制读取范围-todo--2026-11-29-enforce-the-reading-scope-with-a-hook-todo) |
-| [2026-11-29 第二次监看 CI 一小时并修复错误 (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) | [2026-11-29 Watch CI for one hour again and fix errors (TODO)](#2026-11-29-第二次监看-ci-一小时并修复错误-todo--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-todo) |
-| [2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) | [2026-11-29 macOS: watch CI for one hour and fix errors (TODO)](#2026-11-29-macos-监看-ci-一小时并修复错误-todo--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-todo) |
-| [2026-11-29 读取 CI 诊断结果并继续修复 (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) | [2026-11-29 Read the CI diagnostics and keep fixing (TODO)](#2026-11-29-读取-ci-诊断结果并继续修复-todo--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-todo) |
+| [2026-11-29 用 hook 强制读取范围 (SUPERSEDED)](#2026-11-29-用-hook-强制读取范围-superseded--2026-11-29-enforce-the-reading-scope-with-a-hook-superseded) | [2026-11-29 Enforce the reading scope with a hook (SUPERSEDED)](#2026-11-29-用-hook-强制读取范围-superseded--2026-11-29-enforce-the-reading-scope-with-a-hook-superseded) |
+| [2026-11-29 第二次监看 CI 一小时并修复错误 (DONE)](#2026-11-29-第二次监看-ci-一小时并修复错误-done--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-done) | [2026-11-29 Watch CI for one hour again and fix errors (DONE)](#2026-11-29-第二次监看-ci-一小时并修复错误-done--2026-11-29-watch-ci-for-one-hour-again-and-fix-errors-done) |
+| [2026-11-29 macOS 监看 CI 一小时并修复错误 (DONE)](#2026-11-29-macos-监看-ci-一小时并修复错误-done--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-done) | [2026-11-29 macOS: watch CI for one hour and fix errors (DONE)](#2026-11-29-macos-监看-ci-一小时并修复错误-done--2026-11-29-macos-watch-ci-for-one-hour-and-fix-errors-done) |
+| [2026-11-29 读取 CI 诊断结果并继续修复 (DONE)](#2026-11-29-读取-ci-诊断结果并继续修复-done--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-done) | [2026-11-29 Read the CI diagnostics and keep fixing (DONE)](#2026-11-29-读取-ci-诊断结果并继续修复-done--2026-11-29-read-the-ci-diagnostics-and-keep-fixing-done) |
 | [2026-11-29 macOS 验证 CI 修复并处理交接项 (已完成)](#2026-11-29-macos-验证-ci-修复并处理交接项-已完成--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-done) | [2026-11-29 macOS: verify the CI fix and take the handed-over items (DONE)](#2026-11-29-macos-验证-ci-修复并处理交接项-已完成--2026-11-29-macos-verify-the-ci-fix-and-take-the-handed-over-items-done) |
-| [2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) | [2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (TODO)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-todo--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-todo) |
-| [2026-11-29 修复 CI 错误 (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) | [2026-11-29 Fix the CI errors (TODO)](#2026-11-29-修复-ci-错误-todo--2026-11-29-fix-the-ci-errors-todo) |
-| [2026-11-29 Android 和鸿蒙占位页角标改用 cylbadge (TODO)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-todo--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-todo) | [2026-11-29 Draw the Android and HarmonyOS placeholder badges with cylbadge (TODO)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-todo--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-todo) |
-| [2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) | [2026-11-30 Bring back the CI checks of PR #31 and fix the failures (TODO)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-todo--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-todo) |
-| [2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) | [2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (TODO)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-todo--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-todo) |
-| [2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) | [2026-11-30 Investigate the Accessibility failure on f9bf1bdf (TODO)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-todo--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-todo) |
-| [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-todo) |
-| [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-todo--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-todo) |
-| [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分todo--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-todo) |
+| [2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (DONE)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-done--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-done) | [2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (DONE)](#2026-11-29-repin-cyltabbarcontroller角标只用-cylbadge-实现-done--2026-11-29-repin-cyltabbarcontroller-and-draw-badges-only-with-cylbadge-done) |
+| [2026-11-29 修复 CI 错误 (DONE)](#2026-11-29-修复-ci-错误-done--2026-11-29-fix-the-ci-errors-done) | [2026-11-29 Fix the CI errors (DONE)](#2026-11-29-修复-ci-错误-done--2026-11-29-fix-the-ci-errors-done) |
+| [2026-11-29 Android 和鸿蒙占位页角标改用 cylbadge (DONE)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-done--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-done) | [2026-11-29 Draw the Android and HarmonyOS placeholder badges with cylbadge (DONE)](#2026-11-29-android-和鸿蒙占位页角标改用-cylbadge-done--2026-11-29-draw-the-android-and-harmonyos-placeholder-badges-with-cylbadge-done) |
+| [2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (DONE)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-done--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-done) | [2026-11-30 Bring back the CI checks of PR #31 and fix the failures (DONE)](#2026-11-30-恢复-pr-31-的-ci-检查并修复失败-done--2026-11-30-bring-back-the-ci-checks-of-pr-31-and-fix-the-failures-done) |
+| [2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (DONE)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-done--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-done) | [2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (DONE)](#2026-11-30-整合本地未提交改动完成鸿蒙角标迁移-done--2026-11-30-fold-in-the-uncommitted-local-changes-and-finish-the-harmonyos-badge-migration-done) |
+| [2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (SUPERSEDED)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-superseded--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-superseded) | [2026-11-30 Investigate the Accessibility failure on f9bf1bdf (SUPERSEDED)](#2026-11-30-排查-f9bf1bdf-的-accessibility-失败-superseded--2026-11-30-investigate-the-accessibility-failure-on-f9bf1bdf-superseded) |
+| [2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (DONE)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-done--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-done) | [2026-11-30 Watch the CI of PR #31 for one hour and fix errors (DONE)](#2026-11-30-盯-pr-31-的-ci-一小时并修复错误-done--2026-11-30-watch-the-ci-of-pr-31-for-one-hour-and-fix-errors-done) |
+| [2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (DONE)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-done--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-done) | [2026-11-30 Watch the CI of PR #31 for another hour and fix errors (DONE)](#2026-11-30-再盯-pr-31-的-ci-一小时并修复错误-done--2026-11-30-watch-the-ci-of-pr-31-for-another-hour-and-fix-errors-done) |
+| [2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(DONE)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分done--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-done) | [2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (DONE)](#2026-11-30-补齐-pr-31-合并评分的缺分项windows-部分done--2026-11-30-close-the-windows-share-of-the-pr-31-merge-readiness-gaps-done) |
 | [2026-11-30 新增 `resources` 规则并统一各平台核心资源图 (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) | [2026-11-30 Add the `resources` rule and make every port's core images match iOS (TODO)](#2026-11-30-新增-resources-规则并统一各平台核心资源图-todo--2026-11-30-add-the-resources-rule-and-make-every-ports-core-images-match-ios-todo) |
 | [2026-11-30 把不合规的鸿蒙截图补成合规拼图](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) | [2026-11-30 Turn the non-conforming HarmonyOS screenshots into sheets](#2026-11-30-把不合规的鸿蒙截图补成合规拼图--2026-11-30-turn-the-non-conforming-harmonyos-screenshots-into-sheets) |
 | [2026-11-30 统一各端示例启动页 (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) | [2026-11-30 Give every example the same launch screen (TODO)](#2026-11-30-统一各端示例启动页-todo--2026-11-30-give-every-example-the-same-launch-screen-todo) |
 | [2026-11-30 macOS 释放内存脚本与文档 (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) | [2026-11-30 macOS free-RAM script and documentation (DONE)](#2026-11-30-macos-释放内存脚本与文档-done--2026-11-30-macos-free-ram-script-and-documentation-done) |
 | [2026-11-30 仙人掌占位图深色模式不可见 (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) | [2026-11-30 cactus placeholder invisible in dark mode (DONE)](#2026-11-30-仙人掌占位图深色模式不可见-done--2026-11-30-cactus-placeholder-invisible-in-dark-mode-done) |
-| [2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-todo--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-todo) |
-| [2026-11-30 占位图图标默认黑白与 repin 范围 (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) | [2026-11-30 black or white default placeholder icon, and the repin scope (TODO)](#2026-11-30-占位图图标默认黑白与-repin-范围-todo--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-todo) |
+| [2026-11-30 合并评分缺失项与 TabBar 上方截断 (SUPERSEDED)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-superseded--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-superseded) | [2026-11-30 merge-readiness gaps and the band cut off above the tab bar (SUPERSEDED)](#2026-11-30-合并评分缺失项与-tabbar-上方截断-superseded--2026-11-30-merge-readiness-gaps-and-the-band-cut-off-above-the-tab-bar-superseded) |
+| [2026-11-30 占位图图标默认黑白与 repin 范围 (DONE)](#2026-11-30-占位图图标默认黑白与-repin-范围-done--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-done) | [2026-11-30 black or white default placeholder icon, and the repin scope (DONE)](#2026-11-30-占位图图标默认黑白与-repin-范围-done--2026-11-30-black-or-white-default-placeholder-icon-and-the-repin-scope-done) |
 | [2026-11-30 线条图标跟随 defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) | [2026-11-30 built-in line icons follow defaultIconColor (TODO)](#2026-11-30-线条图标跟随-defaulticoncolor-todo--2026-11-30-built-in-line-icons-follow-defaulticoncolor-todo) |
 | [2026-11-30 Android 角标裁剪与深色示例页 (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) | [2026-11-30 clipped Android badges and the dark example page (TODO)](#2026-11-30-android-角标裁剪与深色示例页-todo--2026-11-30-clipped-android-badges-and-the-dark-example-page-todo) |
-| [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) | [2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-todo--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-todo) |
+| [2026-11-30 固定到只带修复的 CYLTabBarController 提交 (SUPERSEDED)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-superseded--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-superseded) | [2026-11-30 repin to the fix-only CYLTabBarController commit (SUPERSEDED)](#2026-11-30-固定到只带修复的-cyltabbarcontroller-提交-superseded--2026-11-30-repin-to-the-fix-only-cyltabbarcontroller-commit-superseded) |
 | [2026-11-30 示例优先液态玻璃，背景渐变取自 iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) | [2026-11-30 examples prefer Liquid Glass, gradient from iTerm2 (DONE, 80/100)](#2026-11-30-示例优先液态玻璃背景渐变取自-iterm2-done-80100--2026-11-30-examples-prefer-liquid-glass-gradient-from-iterm2-done-80100) |
 | [2026-11-30 repin b3ac9633 的 iOS 复测 (DONE)](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) | [2026-11-30 iOS check of the repin to b3ac9633](#2026-11-30-repin-b3ac9633-的-ios-复测-done--2026-11-30-ios-check-of-the-repin-to-b3ac9633) |
-| [2026-11-30 渐变背景波浪动效 (TODO, CI on the new head not seen, 85/100)](#2026-11-30-渐变背景波浪动效-todo-ci-on-the-new-head-not-seen-85100--2026-11-30-moving-wave-gradient-background-done-90100) | [2026-11-30 moving wave gradient background (DONE, 90/100)](#2026-11-30-渐变背景波浪动效-todo-ci-on-the-new-head-not-seen-85100--2026-11-30-moving-wave-gradient-background-done-90100) |
-| [2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) | [2026-11-30 background follows light and dark mode (TODO)](#2026-11-30-背景随白天与暗黑模式切换-done-90100--2026-11-30-background-follows-light-and-dark-mode-todo) |
+| [2026-11-30 渐变背景波浪动效 (TODO, 90/100)](#2026-11-30-渐变背景波浪动效-todo-90100--2026-11-30-moving-wave-gradient-background-todo-90100) | [2026-11-30 moving wave gradient background (TODO, 90/100)](#2026-11-30-渐变背景波浪动效-todo-90100--2026-11-30-moving-wave-gradient-background-todo-90100) |
+| [2026-11-30 背景随白天与暗黑模式切换 (TODO, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-todo-90100--2026-11-30-background-follows-light-and-dark-mode-todo-90100) | [2026-11-30 background follows light and dark mode (TODO, 90/100)](#2026-11-30-背景随白天与暗黑模式切换-todo-90100--2026-11-30-background-follows-light-and-dark-mode-todo-90100) |
 | [2026-11-30 非 iOS 示例移植液态玻璃与渐变背景 (TODO, 76/100)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) | [2026-11-30 port Liquid Glass and the gradient to the non-iOS examples (TODO)](#2026-11-30-非-ios-示例移植液态玻璃与渐变背景-todo-76100--2026-11-30-port-liquid-glass-and-the-gradient-to-the-non-ios-examples-todo) |
-| [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) | [2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-todo--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-todo) |
+| [2026-11-30 减弱动态效果下的成功图标与合并缺分项 (DONE)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-done--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-done) | [2026-11-30 Success icon under Reduce Motion, and the merge points (DONE)](#2026-11-30-减弱动态效果下的成功图标与合并缺分项-done--2026-11-30-success-icon-under-reduce-motion-and-the-merge-points-done) |
 | [2026-11-30 合并缺口：小程序角标从右到左镜像与 G5 固定版本分叉 (TODO, 40/100)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) | [2026-11-30 merge gaps: mini program badge right to left, and the split pins of gate G5 (TODO)](#2026-11-30-合并缺口小程序角标从右到左镜像与-g5-固定版本分叉-todo-40100--2026-11-30-merge-gaps-mini-program-badge-right-to-left-and-the-split-pins-of-gate-g5-todo) |
-| [2026-11-30 仓库外文件读取权限规则 (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) | [2026-11-30 rule for reading files outside the repository (TODO)](#2026-11-30-仓库外文件读取权限规则-todo--2026-11-30-rule-for-reading-files-outside-the-repository-todo) |
+| [2026-11-30 仓库外文件读取权限规则 (DONE)](#2026-11-30-仓库外文件读取权限规则-done--2026-11-30-rule-for-reading-files-outside-the-repository-done) | [2026-11-30 rule for reading files outside the repository (DONE)](#2026-11-30-仓库外文件读取权限规则-done--2026-11-30-rule-for-reading-files-outside-the-repository-done) |
 | [2026-11-30 非 iOS 默认图标颜色与线条图标跟随应用颜色 (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) | [2026-11-30 Default icon color and line icon color on the non-iOS ports (TODO)](#2026-11-30-非-ios-默认图标颜色与线条图标跟随应用颜色-todo--2026-11-30-default-icon-color-and-line-icon-color-on-the-non-ios-ports-todo) |
-| [2026-11-30 Flutter 固定版本换到 9cb6a1b3 (TODO, 70/100)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) | [2026-11-30 repin Flutter to 9cb6a1b3 (TODO)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-todo-70100--2026-11-30-repin-flutter-to-9cb6a1b3-todo) |
+| [2026-11-30 Flutter 固定版本换到 9cb6a1b3 (SUPERSEDED, 70/100)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-superseded-70100--2026-11-30-repin-flutter-to-9cb6a1b3-superseded) | [2026-11-30 repin Flutter to 9cb6a1b3 (SUPERSEDED)](#2026-11-30-flutter-固定版本换到-9cb6a1b3-superseded-70100--2026-11-30-repin-flutter-to-9cb6a1b3-superseded) |
 | [2026-11-30 向我提问前先由 advisor 审核 (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) | [2026-11-30 the advisor reviews questions before they reach the owner (TODO)](#2026-11-30-向我提问前先由-advisor-审核-todo--2026-11-30-the-advisor-reviews-questions-before-they-reach-the-owner-todo) |
-| [2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) | [2026-11-30 authorize Bash hook operations by default (TODO)](#2026-11-30-默认授权-bash-的-hook-操作-todo-70100--2026-11-30-authorize-bash-hook-operations-by-default-todo) |
+| [2026-11-30 默认授权 Bash 的 hook 操作 (DONE, 70/100)](#2026-11-30-默认授权-bash-的-hook-操作-done-70100--2026-11-30-authorize-bash-hook-operations-by-default-done) | [2026-11-30 authorize Bash hook operations by default (DONE)](#2026-11-30-默认授权-bash-的-hook-操作-done-70100--2026-11-30-authorize-bash-hook-operations-by-default-done) |
 | [2026-12-01 读取命令输出时仍弹 PreToolUse:Read 确认](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) | [PreToolUse:Read still asked when reading command output (DONE, 90/100)](#2026-12-01-读取命令输出时仍弹-pretooluseread-确认--pretooluseread-still-asked-when-reading-command-output-done-90100) |
-| [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-todo-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-todo) |
-| [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-todo) |
+| [2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (SUPERSEDED, 80/100)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-superseded-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-superseded) | [2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (SUPERSEDED)](#2026-12-01-小程序固定版本换到-9cb6a1b3-与-windows-钩子检查-superseded-80100--2026-12-01-repin-the-mini-program-to-9cb6a1b3-and-check-the-hooks-on-windows-superseded) |
+| [2026-12-01 继续修复 PR #31 合并到 master 的缺失项](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-superseded) | [2026-12-01 Keep fixing the missing points to merge PR #31 into master (SUPERSEDED)](#2026-12-01-继续修复-pr-31-合并到-master-的缺失项--2026-12-01-keep-fixing-the-missing-points-to-merge-pr-31-into-master-superseded) |
 | [2026-12-01 需要 CI 结果时优先本机构建，GitHub CI 为最后选择](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) | [2026-12-01 For CI results, build locally first; GitHub CI is the last choice (DONE, 95/100)](#2026-12-01-需要-ci-结果时优先本机构建github-ci-为最后选择--2026-12-01-for-ci-results-build-locally-first-github-ci-is-the-last-choice-done-95100) |
-| [2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) | [2026-12-01 Android badge captures and the right-to-left fix (TODO)](#2026-12-01-android-角标截图与从右到左修复-todo-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-todo) |
+| [2026-12-01 Android 角标截图与从右到左修复 (DONE, 90/100)](#2026-12-01-android-角标截图与从右到左修复-done-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-done) | [2026-12-01 Android badge captures and the right-to-left fix (DONE)](#2026-12-01-android-角标截图与从右到左修复-done-90100--2026-12-01-android-badge-captures-and-the-right-to-left-fix-done) |
 | [2026-12-01 小程序 AppID 规则与开发者工具验证 (TODO, 85/100)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo-85100--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo-85100) | [2026-12-01 Mini program AppID rule and DevTools verification (TODO, 85/100)](#2026-12-01-小程序-appid-规则与开发者工具验证-todo-85100--2026-12-01-mini-program-appid-rule-and-devtools-verification-todo-85100) |
 | [2026-12-01 鸿蒙角标位置对比与从右到左检查 (TODO, 90/100)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) | [2026-12-01 HarmonyOS badge anchor comparison and right to left check (TODO)](#2026-12-01-鸿蒙角标位置对比与从右到左检查-todo-90100--2026-12-01-harmonyos-badge-anchor-comparison-and-right-to-left-check-todo) |
-| [2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) | [2026-12-01 repin to CYLTabBarController a707c1ff (TODO)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-todo-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-todo) |
+| [2026-12-01 换到 CYLTabBarController a707c1ff (SUPERSEDED, 70/100)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-superseded-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-superseded) | [2026-12-01 repin to CYLTabBarController a707c1ff (SUPERSEDED)](#2026-12-01-换到-cyltabbarcontroller-a707c1ff-superseded-70100--2026-12-01-repin-to-cyltabbarcontroller-a707c1ff-superseded) |
 | [2026-12-02 释放 RAM, Windows 章节 (TODO, 85/100)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) | [2026-12-02 Free RAM, Windows section (TODO)](#2026-12-02-释放-ram-windows-章节-todo-85100--2026-12-02-free-ram-windows-section-todo) |
-| [2026-12-02 全部换到 09e923ae (TODO, 70/100)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) | [2026-12-02 Move every platform to 09e923ae (TODO)](#2026-12-02-全部换到-09e923ae-todo-70100--2026-12-02-move-every-platform-to-09e923ae-todo) |
-| [2026-12-02 副本跟随 7ddef91a (TODO, 75/100)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) | [2026-12-02 Copies follow 7ddef91a (TODO)](#2026-12-02-副本跟随-7ddef91a-todo-75100--2026-12-02-copies-follow-7ddef91a-todo) |
-| [2026-12-02 副本跟随 ee8ed370 (TODO, 75/100)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) | [2026-12-02 Copies follow ee8ed370 (TODO)](#2026-12-02-副本跟随-ee8ed370-todo-75100--2026-12-02-copies-follow-ee8ed370-todo) |
+| [2026-12-02 全部换到 09e923ae (SUPERSEDED, 70/100)](#2026-12-02-全部换到-09e923ae-superseded-70100--2026-12-02-move-every-platform-to-09e923ae-superseded) | [2026-12-02 Move every platform to 09e923ae (SUPERSEDED)](#2026-12-02-全部换到-09e923ae-superseded-70100--2026-12-02-move-every-platform-to-09e923ae-superseded) |
+| [2026-12-02 副本跟随 7ddef91a (SUPERSEDED, 75/100)](#2026-12-02-副本跟随-7ddef91a-superseded-75100--2026-12-02-copies-follow-7ddef91a-superseded) | [2026-12-02 Copies follow 7ddef91a (SUPERSEDED)](#2026-12-02-副本跟随-7ddef91a-superseded-75100--2026-12-02-copies-follow-7ddef91a-superseded) |
+| [2026-12-02 副本跟随 ee8ed370 (SUPERSEDED, 75/100)](#2026-12-02-副本跟随-ee8ed370-superseded-75100--2026-12-02-copies-follow-ee8ed370-superseded) | [2026-12-02 Copies follow ee8ed370 (SUPERSEDED)](#2026-12-02-副本跟随-ee8ed370-superseded-75100--2026-12-02-copies-follow-ee8ed370-superseded) |
 | [2026-12-02 Android 依赖 CYLDeallocBlockExecutor 1.4.0 (TODO, 85/100)](#2026-12-02-android-依赖-cyldeallocblockexecutor-140-todo-85100--2026-12-02-android-depends-on-cyldeallocblockexecutor-140-todo) | [2026-12-02 Android depends on CYLDeallocBlockExecutor 1.4.0 (TODO)](#2026-12-02-android-依赖-cyldeallocblockexecutor-140-todo-85100--2026-12-02-android-depends-on-cyldeallocblockexecutor-140-todo) |
 | [2026-12-04 iOS 15 runtime: 大标题测试等待结束状态 (DONE, 100/100)](#2026-12-04-ios-15-runtime-大标题测试等待结束状态-done-100100--2026-12-04-ios-15-runtime-large-title-test-waits-for-the-end-state-done) | [2026-12-04 iOS 15 runtime: large title test waits for the end state (DONE)](#2026-12-04-ios-15-runtime-大标题测试等待结束状态-done-100100--2026-12-04-ios-15-runtime-large-title-test-waits-for-the-end-state-done) |
-| [2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (TODO, 70/100)](#2026-12-04-镜像密钥改名-swift_mirror_token-todo-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-todo) | [2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (TODO)](#2026-12-04-镜像密钥改名-swift_mirror_token-todo-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-todo) |
-| [2026-12-04 文档提交的 CI 判断走所有父提交 (TODO, 90/100)](#2026-12-04-文档提交的-ci-判断走所有父提交-todo-90100--2026-12-04-documents-only-ci-decision-walks-every-parent-todo) | [2026-12-04 Documents-only CI decision walks every parent (TODO)](#2026-12-04-文档提交的-ci-判断走所有父提交-todo-90100--2026-12-04-documents-only-ci-decision-walks-every-parent-todo) |
+| [2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (DONE, 70/100)](#2026-12-04-镜像密钥改名-swift_mirror_token-done-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-done) | [2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (DONE)](#2026-12-04-镜像密钥改名-swift_mirror_token-done-70100--2026-12-04-mirror-secret-renamed-to-swift_mirror_token-done) |
+| [2026-12-04 文档提交的 CI 判断走所有父提交 (DONE, 90/100)](#2026-12-04-文档提交的-ci-判断走所有父提交-done-90100--2026-12-04-documents-only-ci-decision-walks-every-parent-done) | [2026-12-04 Documents-only CI decision walks every parent (DONE)](#2026-12-04-文档提交的-ci-判断走所有父提交-done-90100--2026-12-04-documents-only-ci-decision-walks-every-parent-done) |
 | [2026-12-04 iOS 示例与 CI 改用 SPM 的规则、Flutter SPM 目录与交接提示词 (TODO, 40/100)](#2026-12-04-ios-示例与-ci-改用-spm-的规则flutter-spm-目录与交接提示词-todo-40100--2026-12-04-swiftpm-rules-for-ios-examples-and-ci-flutter-swiftpm-layout-hand-off-prompts-todo) | [2026-12-04 SwiftPM rules for iOS examples and CI, Flutter SwiftPM layout, hand-off prompts (TODO)](#2026-12-04-ios-示例与-ci-改用-spm-的规则flutter-spm-目录与交接提示词-todo-40100--2026-12-04-swiftpm-rules-for-ios-examples-and-ci-flutter-swiftpm-layout-hand-off-prompts-todo) |
 | [2026-12-04 同名 target 排查 (Multiple commands produce) (TODO, 70/100)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) | [2026-12-04 Same-name target check (TODO)](#2026-12-04-同名-target-排查-multiple-commands-produce-todo-70100--2026-12-04-same-name-target-check-todo) |
 | [2026-12-04 离职交接文档 (DONE, 90/100)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) | [2026-12-04 Hand-over document for the next developer (DONE)](#2026-12-04-离职交接文档-done-90100--2026-12-04-hand-over-document-for-the-next-developer-done) |
 | [2026-12-05 Accessibility CI badge-removal failure (DONE, 100/100)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) | [2026-12-05 Accessibility CI badge-removal failure (DONE)](#2026-12-05-accessibility-ci-badge-removal-failure-done-100100--2026-12-05-accessibility-ci-badge-removal-failure-done) |
-| [2026-12-06 发布时两端同时打 tag (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) | [2026-12-06 Release tags on both repositories together (TODO)](#2026-12-06-发布时两端同时打-tag-todo--2026-12-06-release-tags-on-both-repositories-together-todo) |
+| [2026-12-06 发布时两端同时打 tag (DONE)](#2026-12-06-发布时两端同时打-tag-done--2026-12-06-release-tags-on-both-repositories-together-done) | [2026-12-06 Release tags on both repositories together (DONE)](#2026-12-06-发布时两端同时打-tag-done--2026-12-06-release-tags-on-both-repositories-together-done) |
 | [2026-12-05 Flutter iOS 示例两种方式构建 (TODO, 90/100)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) | [2026-12-05 Build the Flutter iOS example both ways (TODO)](#2026-12-05-flutter-ios-示例两种方式构建-todo-90100--2026-12-05-build-the-flutter-ios-example-both-ways-todo) |
 | [2026-12-06 `Demo Examples/Example-objc-02` 在 #49 上不稳定 (TODO, 60/100)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) | [2026-12-06 `Demo Examples/Example-objc-02` is flaky on #49 (TODO)](#2026-12-06-demo-examplesexample-objc-02-在-49-上不稳定-todo-60100--2026-12-06-demo-examplesexample-objc-02-is-flaky-on-49-todo) |
 | [2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) | [2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)](#2026-12-06-cyltabbarcontroller-固定到-11005-done-100100--2026-12-06-pin-cyltabbarcontroller-to-11005-done-100100) |
@@ -127,6 +127,8 @@
 | [2026-12-08 改包名 flutter_cylplaceholder → cyl_table_view_place_holder (TODO)](#2026-12-08-改包名-flutter_cylplaceholder--cyl_table_view_place_holder-todo--2026-12-08-rename-flutter_cylplaceholder-to-cyl_table_view_place_holder-todo) | [2026-12-08 Rename flutter_cylplaceholder to cyl_table_view_place_holder (TODO)](#2026-12-08-改包名-flutter_cylplaceholder--cyl_table_view_place_holder-todo--2026-12-08-rename-flutter_cylplaceholder-to-cyl_table_view_place_holder-todo) |
 | [2026-12-08 Maven、npm 改名，Flutter 依赖 cyl_tab_bar_controller (TODO)](#2026-12-08-mavennpm-改名flutter-依赖-cyl_tab_bar_controller-todo--2026-12-08-maven-and-npm-renames-flutter-depends-on-cyl_tab_bar_controller-todo) | [2026-12-08 Maven and npm renames, Flutter depends on cyl_tab_bar_controller (TODO)](#2026-12-08-mavennpm-改名flutter-依赖-cyl_tab_bar_controller-todo--2026-12-08-maven-and-npm-renames-flutter-depends-on-cyl_tab_bar_controller-todo) |
 | [2026-12-08 依赖改名后的 CYLTabBarController 1.101.1 (TODO)](#2026-12-08-依赖改名后的-cyltabbarcontroller-11011-todo--2026-12-08-depend-on-the-renamed-cyltabbarcontroller-11011-packages-todo) | [2026-12-08 Depend on the renamed CYLTabBarController 1.101.1 packages (TODO)](#2026-12-08-依赖改名后的-cyltabbarcontroller-11011-todo--2026-12-08-depend-on-the-renamed-cyltabbarcontroller-11011-packages-todo) |
+| [2026-12-09 遍历 docs 的 TODO 并继续完成 (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) | [2026-12-09 Sweep every TODO in docs/ and keep finishing them (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) |
+| [2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) | [2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -2551,7 +2553,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **English:** The React Native new architecture is out of scope.
 - **Effect:** confirms the 2026-11-24 decision relayed by chenyilong-d4. Both halves of it (no devices, no new architecture) are now first-hand. No score changed yet: the scoreboard has no itemised new-architecture deduction, so the RN judgement score (72) is re-judged by the Windows session against the old-architecture example.
 
-## 2026-11-25 owner decision: Rive black band option B (TODO)
+## 2026-11-25 owner decision: Rive black band option B (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `riveDrawnTable` on iOS, Android, Flutter, React Native and HarmonyOS; `Tests/CYLRefreshRiveDrawnTableTests.swift`; flush layout `fd815ce1`.
 
 - **Prompt (verbatim):** "黑带：	•	B： 把 header 裁到实际画出的高度，需要每个文件一张表。"
 - **English:** Black band: option B, clip the header to the height actually drawn; it needs one table per file.
@@ -2571,7 +2575,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 
 - **Progress (2026-11-25, Mac, flush layout, DONE in code, advisor recommendation):** `ba0c4d8a`: with a drawn table the Rive view moves down by the undrawn part of the header (pure helper `CYLRefreshRiveDrawnTable.slack`, 3 tests), so the art touches Row 1 and the slack is above it; no table: unchanged; finish hold unchanged. `Tests/run-tests.rb` 369 tests, 0 failures. Capture on ADAFD92B (Flutter example, Rive chip, Bow, temporary Dart patch, reverted): held pulls 80, 130, 170 flush with 0 near-black rows; no jump at fraction 1; full pull released: the refreshing hold and the END animation played (the file's own black wipe, up to 600 pure-black px rows over 0.35 s, not covered by the table); retract after finish: art vanishes in one frame, empty slot collapses, 0 black; retract of a mid pull: one frame with a 6.3 pt black strip (not fixed). Sheet `docs/assets/flutter-ios27.2-iphone18pro-chip-rive-flush-held-pulls-end-and-retract-ba0c4d8a-20261125-sheet.png`; section "Rive drawn-height table" in `docs/Refresh-Library-Parity.md` updated.
 
-## 2026-11-25 owner rule for the Rive END animation black wipe (TODO)
+## 2026-11-25 owner rule for the Rive END animation black wipe (DONE)
+
+- **Sweep 2026-12-09 (DONE):** survey at the next entries; final judgement "accept" (only Bow ends on black, the file's own drawing); the owner can still overrule with `也裁`.
 
 - **Prompt (verbatim):** "结束动画的黑擦除怎么处理. advisor需要纵观所有类似场景 看一下是所有rive动效都有这个问题还是只有某一个文件有这个问题。如果都有这个问题，我们就处理，也裁，如果仅仅是某一个有问题就接受。"
 - **English:** How to handle the END animation's black wipe? The advisor must look across all similar cases: does every Rive animation have this problem, or only one file? If all have it, handle it (clip the end phase too); if only one file has it, accept it.
@@ -2966,7 +2972,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
   6. **TODO (known, not fixed, product side):** `CYLRefreshContainerView._refreshAskedByJS` (and `_loadAskedByJS`) is a one-shot flag: if JavaScript sets `refreshing` true and false again within the 0.25 s animation, the block that still runs afterwards reports onRefresh / onLoadMore to JavaScript. Rare, and only the React Native wrapper; a fix would clear the flag per request token. Score 90 until then. **DONE (2026-11-27, Mac):** fixed without a token: the refreshing block reports only when the control is in `CYLRefreshPhaseRefreshing` and JavaScript did not ask for the refresh (`CYLRefreshShouldReport`); the flag is no longer used up by the block. Failing-first tests `testRefreshingTrueThenFalseBeforeTheBlockRunsDoesNotCallOnRefresh` and `testLoadingMoreTrueThenFalseBeforeTheBlockRunsDoesNotCallOnLoadMore` (red 2 / 17, then green 17 / 17). See the entry "2026-11-27 Hand-over iOS priority 1".
   7. Not verified locally: a real iOS 15 runtime (none installed, none installed by me; CI has none either). Simulator ADAFD92B shut down (only that UDID).
 
-## 2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (TODO)
+## 2026-11-26 CI failures: Unit tests and the three Animation jobs of run 45566803410 (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** old head; every later master CI is green (master `3c915361`).
 
 - **Context:** branch `feat/android-refresh-port-followup` (no new branch or PR), base `12b941b0`. Run 45566803410 (workflow "iOS", head `62bad2cc`, an old head, macos-26): jobs 139043649921 "Unit tests" (step "Unit tests"), 139043649975 "Animation dynamic PAG", 139043649980 "Animation static PAG", 139043650023 "Animation static PAGEnterprise" (step "Animation tests").
 - **Prompt (verbatim):** "fix ci errors", with the four jobs https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/45566803410/job/139043649921, https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/45566803410/job/139043649975, https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/45566803410/job/139043649980 and https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/45566803410/job/139043650023.
@@ -2984,7 +2992,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Bearing on the accepted judgement:** the revisit trigger of the Bow END accept (Android Bow, hide off) is answered: the bars are drawn in the hold on Android as well; the accept stands (one file, the file's own drawing); the shipped early hide removes them on Android at the cost of the last 500 ms of the animation. The owner can still choose a shorter hold (`finishTimeout` 1.0 s gave 0 on iOS; not run on Android here).
 - **DONE.**
 
-## 2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (TODO)
+## 2026-11-26 Hand-over document: iOS chapter, iOS table cells, whole-project score (DONE)
+
+- **Sweep 2026-12-09 (DONE):** its DONE twin follows (hand-over document in `docs/todo/20261104/`).
 
 - **Context:** branch `feat/android-refresh-port-followup` (no new branch or PR), base `b56c6c4a`. The Windows session created `docs/todo/20261104/Handover-Merge-Open-PRs-Publish-Packages-Close-Port-Gaps.md` (one file per week folder). The Mac session appends to it. Documents only.
 - **Prompt (verbatim):** "你本次主要添加的是iOS端章节， 需要更新的文档地址在这里：我现在要离职，我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹，如果没有就新建。在todo 文件夹下新建一个文件夹，文件名规则为 ： 年月第几周 ，举例说明：20261104 表示2026年11月的第四周。首先你要查到我们现在在本月的哪一周，然后再新建文件夹。如果该文件夹已经存在则无须新建文件夹。文件夹新建好后创建文档，注意这个文件夹下只能有一个文件，你如果发现已经有文件，你要进入文件追加内容，而非再新建文件。文档名为本次交接任务的重点todo项的提炼内容总结，需要标题告诉下一个同事，你接下来重点做什么。文档内容要写入目前项目所有todo。并要求advisor对目前项目进度打分，以及距离发布标准，百分制打分，能得多少分以及miss point在哪里。事无巨细，todo 重大缺陷，还没做决定的一些问题都要记录下。给出表格，第一列 本项目所有处于open 状态的分支地址，第二列以及每个分支的进度百分比评估，第三列todo项。 再给出表格，本项目中所有bug 列表，以及为什么没有修，以及修复计划，修复思路，以及相关文档地址。立即推送到本分支。由于仅仅是文档，修复，没有代码风险。文档好后，把基于分支的，我能直接访问的GitHub https开头的链接发给我，我转发给同事，以完成交接工作。"
@@ -3010,7 +3020,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Progress (2026-11-27, Windows, hand-over pickup, `3d320a13`):** the previous developer's uncommitted conversion (hand-over `docs/todo/20261104/...`, item 3) was found in this checkout, brought up to the current examples rule and committed. Changes against that work: section cards are the library's (`sectionBackgroundStyle` Liquid Glass, the example draws only the page gradient); `HEADER_MAX_LINES` 2; the icon colour is a static template colour through `menuStyleForItemAtIndexPath` + `setIconColor` (`ICON_COLOR`, iOS `CYLTagEntry.tint`), the glyph draws in one colour as a template; a unit test caught `reloadMenuData()` asking for item styles before the list was assigned (fixed). **Converted:** Scenarios (with language, configurations, Examples/Example, objc-01/02 sections), Flows, Animations, Refresh examples, main example Styles and Choose message. **Kept as tables (kept: library demo):** HUD (the HUD is under test), Refresh styles (its test rows sit under the refresh control being shown), Refresh i18n (same as iOS `RefreshI18NExample`). **Verified:** `:merged-example:testDebugUnitTest` 10 tests, 0 failures (`TagMenuMappingTest` 6), `assembleDebug` green, against CYLTabBarController `973c255a` (the CI resolver's newest commit); emulator `CYL_Second_API_37` (x86_64): sections, tail control collapsed and expanded, long-press callout with arrow, tap opens the screen, every converted tab, dark mode; sheet [android-api37-cyl-second-emulator-taglist-menus-3d320a13-20261127-sheet.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-api37-cyl-second-emulator-taglist-menus-3d320a13-20261127-sheet.png); `check_screenshots.py` passes. App and emulator stopped after the run.
 - **Left (TODO):** a real 3-line title (no example title reaches 3 lines; needs a fixture or a large font scale capture); the long-press callout stays after a tab switch or blank tap (ClassifyMenu Android defect, reported to its owner); the scenario rows that had accessibility ids (`scenario-N`, `languageButton`, ...) now have the library's default identifiers (no UI test used them; `menuIdentifierForItemAtIndexPath` can restore them); the pin `c0b183de` is a feature-branch commit (move to a released one, hand-over item 2); the tab bar stays light in dark mode (example configuration, not this change).
 
-## 2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (TODO)
+## 2026-11-27 Hand-over iOS priority 1: merge PR #35 into the integration branch (DONE)
+
+- **Sweep 2026-12-09 (DONE):** merge `751c4c54`; the leftover Objective-C selector comments are fixed on PR #64 (`44525eb2`).
 
 - **Context:** Mac session "mac/CYLTableViewPlaceHolder", branch `feat/android-refresh-port-followup` (PR #31, no new branch: 6 PRs are open), base `a3988a14`. Hand-over document `docs/todo/20261104/Handover-Merge-Open-PRs-Publish-Packages-Close-Port-Gaps.md`, sections 1 (iOS priority 1) and 5.6.2. PR #35 (`fix/ios-swift-todos-placeholder`, head `b7dec930`, merge base `581aeebb`) has 46 commits not on #31. A trial merge (aborted) gave conflicts in 10 files: `CYLRefreshDrawnFooter.swift`, `CYLRefreshDrawnHeader.swift`, `CYLPlaceholderScenario.swift`, `CYLPlaceholderView.swift` (9 hunks), `UIViewController+CYLPlaceholderStatus.swift`, the three Example-Scenarios list controllers, `Task-Log.md`, `iOS-API-Map.md`. Engine pins stayed on `b0887513`. The Windows session `winsCYLTableViewPlaceHolder` was told before the merge (it owns the Android, mini program and HarmonyOS commits `4aba938c`, `83eec946`, `ac9f3e94` that come in with it).
 - **Prompt (verbatim):** "拉取远端最新代码，找到本项目最近的一条commit所在分支，切换到最近提交所在分支。阅读分支下，docs 文件夹下的包含 handover 文字的文件夹，遍历文件夹中的所有文件以及子文件夹下的所有文件。阅读交接文档完成交接任务。开始编写代码。"
@@ -3065,7 +3077,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Run 45566803410 (entry "2026-11-26 CI failures: Unit tests and the three Animation jobs", still TODO there):** local evidence at the current head: unit suite 405 / 0 (the `DrivenLayout` / `DrivenStyles` tests included) and the static and dynamic PAG Animation jobs 13 / 0 each. The CI re-run is still queued, so that entry stays open until CI confirms (score 80 by its own acceptance: fixes are local-verified, PAGEnterprise not run).
 - **Flutter iOS host compiled (2026-11-27, Mac):** `flutter build ios --simulator --debug --no-codesign` in `CrossPlatform/flutter_cylplaceholder/example` (Flutter 3.47.9, Xcode 27.2): `✓ Built build/ios/iphonesimulator/Runner.app`, so `CYLRefreshDrivenHost.swift` compiles after the rename. The first try failed in `pod install`: CYLTabBarController at `b0887513` (`CYLTabBarController/Core` 1.100.0) needs `CYLDeallocBlockExecutor ~> 1.4`, which is not on CocoaPods trunk, and the Flutter example Podfile did not pin it. **Fixed:** the Flutter example Podfile pins `CYLDeallocBlockExecutor` at `4276a6da` (the commit of `Examples/Example-Scenarios/Podfile`). The pbxproj lines `pod install` adds (`[CP] Embed Pods Frameworks`) are generated and not committed. This also confirms the TODO 8 finding: only Podfiles that take the whole `CYLTabBarController` pod need the pin.
 
-## 2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (TODO)
+## 2026-11-27 React Native iOS: second-floor flags, same race as `refreshing`? (DONE)
+
+- **Sweep 2026-12-09 (DONE):** its DONE twin follows (4 tests).
 
 - **Context:** Mac session, branch `feat/android-refresh-port-followup` (PR #31). Follow-up of the RN `refreshing` fix (`95b3da6a`): `CYLRefreshContainerView.m` keeps four one-shot flags (`_openAskedByJS`, `_closeAskedByJS`, `_footerOpenAskedByJS`, `_footerCloseAskedByJS`) that the floor events use up.
 - **Prompt (verbatim):** "floor" (answer to the offer: write a failing-first test for the second-floor flag race, then fix it if the test confirms it).
@@ -3089,7 +3103,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Tests:** four new (header and footer, true→false and false→true); container class 21 / 21; full suite 409 tests, 0 failures (ADAFD92B, iOS 27.2, Xcode 27.2); simulator shut down.
 - **Score:** 95 / 100: on the simulator only through unit tests (no React Native app run of the floor); a style change (`headerStyle`) while a floor animation runs keeps counts that belong to the replaced header (not checked, rare).
 
-## 2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (TODO)
+## 2026-11-27 CI check: Android red from a new engine commit, a flaky pinned-header test (DONE)
+
+- **Sweep 2026-12-09 (DONE):** items 2 and 3 fixed (next entry); item 1 was runner capacity.
 
 - **Context:** Mac session, branch `feat/android-refresh-port-followup` (PR #31), head `f89346c6`. **Prompt (verbatim):** "ci" (answer to the offer: check the queued runs).
 - **Findings:** (1) full "iOS" workflow queued on every head since `057dec87` (7 queued runs, none in progress: no macOS runner). (2) Android run 45891758081 red: the resolver now picks CYLTabBarController `d5f1b436` (`feat/harmony-animated-item-engines`), whose Android `CYLAnimatedItemView` adds `refreshColors`; `CYLPlaceholderView.kt:666` "hides member of supertype ... needs an 'override' modifier". Android core: handed to the Windows session (message sent). (3) "iOS 15 runtime" run 45885595433 (head `b50423c7`) red once, green on the next three heads: `CYLRefreshPinnedSectionHeaderTests.testHeaderKeepsTheCollectionBackgroundViewInPlaceWhenRefreshingStartsAndEnds` line 161, offset -64 instead of -54 after a fixed 0.5 s sampling window: the start animation had not finished on the loaded runner (a test that came with PR #35).
@@ -3122,7 +3138,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Step 2 DONE (FIXME / HACK):** `CYLRefreshVectorPathsParser.swift` FIXME: the loop it sits in is never reached through `CYLRefreshVectorPathElement` (one command per scanner; the moveto argument sequence reads every pair), and a later relative `m` already gets the last point as its origin (`relativeTo: lastCurve.p`), as the SVG grammar asks; the tag is replaced by that explanation. `CYLRefreshTaurusHeader.swift` HACK: upstream Taurus logic that mirrors the loading time in the reverse half so the wind keeps its direction; intended, the tag is replaced by a description. Comments only. Compile check: `CYL_TEST_ACTION=build-for-testing ruby Tests/run-tests.rb` → `** TEST BUILD SUCCEEDED **`.
 - **Step 3 BLOCKED upstream (`restartAnimation()` and super):** at `b0887513` the engine's `animationRestartToken` is `public private(set)` and only `CYLAnimatedItemView.restartAnimation()` raises it; that method plays a GIF directly and seeks progress 0, which would bypass `CYLPlaceholderView`'s playback policy (Reduce Motion, visibility, repeat count), so the override keeps not calling super and the token never grows for a placeholder. Nothing in this repository reads the token. Requested from `mac/CYLTabBarController` (2026-11-27): a subclass hook that raises the token only (for example `noteAnimationRestart()`). **TODO:** call it from `CYLPlaceholderView.restartAnimation()` once the pin includes it. Score 80 (cause known, fix upstream).
 
-## 2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (TODO: fixes pushed, CI re-run pending)
+## 2026-11-28 CI errors of every open pull request, and repin CYLTabBarController (SUPERSEDED: fixes pushed, CI re-run pending)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** the PRs were folded into #31, merged as `cf55228e`; the tab bar pin is now `ca4caa27` (1.101.1).
 
 - **Context:** Linux cloud session (no macOS, no Xcode), working branch `claude/serene-darwin-h01oa6`, created from `origin/feat/android-refresh-port-followup` (`f5b36ec7`, the branch with the newest human commit; `ci-screenshots` only holds bot screenshot commits). Open pull requests: #31 (`feat/android-refresh-port-followup`, base `master`), #36 (`feat/android-refresh-port`, base `master`), #37 (`feat/harmony-missing-resource-bar`), #38 (`feat/red-bar-debug-guard`), #39 (`feat/harmony-example-taglist`), the last three based on `feat/android-refresh-port-followup`.
 - **Prompt (verbatim):** "拉取最新commit所在分支 阅读agent文件 修复ci错误 所有处于open的pr的ci错误。repin cyltabbar"
@@ -3143,7 +3161,9 @@ Date 2026-11-25, branch `worktree-resmissing` (from `origin/feat/android-refresh
 - **Owner's decision (asked, 2026-11-28):** keep `8f0302d6` and adapt this repository's core (not pin back to `b0887513`, not leave red). **Done:** `68c8b952` adds the CYLUtilsKit framework headers to the podspec's and the generated test project's header search paths; `56f51a1f` renames the Android placeholder's label badge `badgeValue` -> `placeholderBadgeValue` (the inherited engine `badgeValue` now draws the engine's own item badge; API maps and parity table regenerated; the iOS name stays `badgeValue`).
 - **TODO (blocked upstream, cannot be fixed here):** Android stays red until CYLTabBarController's `:cyltabbar` module compiles (internal visibility in `:cylbadge`) and CollectionViewClassifyMenu's Android `CYLTagButton` drops its `badgeValue`; then `android/classifymenu.commit` (`c0b183de`) moves to that commit. The Android rename above is not compiled (no Android SDK here). The iOS header fix is a guess from the log until the macOS run answers; the Carthage / Xcode-framework side (`CYLBadge` / `CYLUtilsKit` xcframeworks) was not run at all. Whether to move the placeholder badge onto the engine's badge API (one badge system) is an open design question for the owner.
 
-## 2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (TODO)
+## 2026-11-28 Watch CI for one hour, keep fixing; fix the CI of CYLTabBarController and CollectionViewClassifyMenu (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** time-boxed; the ClassifyMenu pin is now `6e5f7af0`.
 
 - **Context:** Linux cloud session, branch `claude/serene-darwin-h01oa6` (based on `feat/android-refresh-port-followup`, PR #31). Follows the entry "CI errors of every open pull request, and repin CYLTabBarController" above. The two repositories were attached for this task (the owner linked their failed jobs).
 - **Prompt (verbatim):** "watch ci for 1hour keep fix ci error
@@ -3218,7 +3238,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Acceptance:** 100 = pulled, watch root appended with the other entries kept, worker restarted, health check passes, the import of the notes is verified in the log and by a memory search, and the remaining learn-codebase scope is checked against the current head; 60 = pulled and the watch root appended.
 - **DONE (2026-11-29):** on macOS with claude-mem 17.0.2 and Bun 1.3.14, the script of the guide's section 4.1 ran first on a copy of the settings (only the watch-root key changed, the existing entry kept), then on the real file (1 entry to 2). The worker was restarted (new process ID, health check 200); the log has an import line for each of the 15 Markdown files, and a memory search with `project=CYLTableViewPlaceHolder` returns them (10 results at limit 10). `learn-codebase` was not run again: no source file outside `docs/` changed since `1ab14227` except 5 added lines in `AGENTS.md`. The notes remain unverified; no build or test was run; the six defects of the entry "Learn the codebase" are still open. This also covers the macOS case the guide's entry listed as not tested (the watch-root script and the import; not a clone on a new computer). Score 100/100.
 
-## 2026-11-29 监看 CI 一小时并修复错误 (TODO) / 2026-11-29 Watch CI for one hour and fix errors (TODO)
+## 2026-11-29 监看 CI 一小时并修复错误 (DONE) / 2026-11-29 Watch CI for one hour and fix errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** time-boxed; fixes `212d0440`, `adf55708`; master green.
 
 - **Context:** Windows session, branch `feat/android-refresh-port-followup` (PR #31), head `c6650f31` when started (2026-11-28T21:26:07.580Z). Other commits were pushed to the branch while this session was idle (`fec5ce1a`, `c6650f31`, dependency pins), so each fix is preceded by a fetch to avoid duplicating that work. Earlier completed runs fail in the iOS workflow (for example run 46157746918). Worked from a separate worktree; the uncommitted files of the main checkout are not touched.
 - **Prompt (verbatim):** "watch ci for 1hour and keep fix ci error"
@@ -3246,7 +3268,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Acceptance:** 100 = each of the four has a test that fails before the fix and passes after it, the core test runner passes on an iOS simulator, user-visible changes are in the CHANGELOG, pushed, and the iOS workflow of the pushed head is green; 60 = the four fixes are pushed with tests that pass.
 - **Progress (2026-11-29, not closed until the iOS workflow is green):** `Tests/CYLRefreshReviewDefectTests.swift` (5 tests: one per defect and one control) ran before the fixes with 13 failures in the 4 defect tests, the control passing. Fixes: (1) the trigger rate defaults to 1 and is no longer reset after `prepare`; (2) a drag past the trigger point beyond the held footer ends the hold, and the next drag offset arms the footer; (3) a HUD that is fading out is rebuilt instead of updated in place; (6) Chinese is Traditional only with a Hant script, or TW, HK or MO without a Hans script. After the fixes the 5 tests pass and the core runner passes (415 tests, 0 failures), Xcode 27.2, iOS 27.2 simulator. The footer test needed a second drag offset: giving the inset back moves the offset within the first one. Not checked: on a device or by eye (the Delivery and Fly headers now trigger after a shorter pull), the animation and accessibility runners. Defects 4 and 5 belong to the Windows session. The core placeholder localization has a related case this task does not change: its suffix test would likely send `zh-Hans-HK` to Traditional when that identifier does not match a supported language exactly (read, not tested).
 
-## 2026-11-29 修正回复问候语规则 (TODO) / 2026-11-29 Fix the reply-greeting rule (TODO)
+## 2026-11-29 修正回复问候语规则 (DONE) / 2026-11-29 Fix the reply-greeting rule (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `AGENTS.md` lines 169-170.
 
 - **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31). The rule says `<folder>` is "the session's working folder", which an agent read as the folder it was started in.
 - **Prompt (verbatim, pasted; the name of the owner's local launch folder is replaced by `<launch-folder>` because the repository is public):** "Fixing an ambiguity in the agent documentation; the bug is described as follows: The agent documentation requires that every response begin with a greeting, but this is only partially correct... ⏺ Hi, macOS/<launch-folder>: The macOS part is correct, but the second half is incorrect. '<launch-folder>' refers to the path where the agent process was launched. I always use the 'cd' command to navigate to the directory containing the actual Git project when the agent starts up; I would expect you to use the name of the Git project folder instead. For example: ⏺ Hi, macOS/CYLTabBarController: In this case, 'CYLTabBarController' should be replaced with the name of this project's Git folder."
@@ -3263,7 +3287,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Acceptance:** 100 = the rule is in `AGENTS.md` with all four points (default scope, authorization, prohibition, scope named by the greeting's project), the file stays under 200 lines, pushed; 60 = the rule is pushed.
 - **DONE (2026-11-29):** the rule is a bullet under "Behavioral guidelines" in `AGENTS.md` (199 lines; the two wrapped lines of the first bullet were joined to make room, with the same text). It also covers searches. "Linked worktrees included" follows the greeting rule, which names a worktree after its project. Other rules still point outside the repository and now need authorization, for example the `.gitignore` comparison with a local CYLTabBarController copy (not read for this commit) and the inherited vault instructions. Score 100/100.
 
-## 2026-11-29 用 hook 强制读取范围 (TODO) / 2026-11-29 Enforce the reading scope with a hook (TODO)
+## 2026-11-29 用 hook 强制读取范围 (SUPERSEDED) / 2026-11-29 Enforce the reading scope with a hook (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** rule replaced on 2026-11-30 ("rule for reading files outside the repository"); hook checked live on 2026-12-01.
 
 - **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31). Follows "Limit agent file reading to this repository", whose rule was text only. The hook to change is the vault's, outside this repository; the request names it, which is taken as permission to read and edit the vault's hook files for this task.
 - **Prompt (verbatim):** "fix 添加用来强制限制读取的 hook 或权限设置。笔记库现有的 hook 还可能自动把上级 instructions.md 送进对话。 根据 .git/NO_AUTO_SYNC; 来进行判断， 如果有 该文件，就禁止 自动把上级 instructions.md 送进对话"
@@ -3278,7 +3304,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Still open:** live check (needs one real permission prompt answered by the owner; not done). Limits: the hook cannot tell who created a file inside the session scratchpad; shell paths built at run time are not all seen; a worktree recorded with a relative path (`worktree.useRelativePaths`) is not recognized, so reading it asks; the vault-root fallback limits listed under "Retest" remain. Reported by another session and not rerun here: at the vault root, the prompt-submit hook still injects the vault-root and `sessions/` instruction files.
 - **Retest 2 (2026-11-29, TODO), prompt (verbatim): "retest the hooks":** another session changed both hooks after the result above: `file_scope.py` SHA-256 `355f29f9`, `instructions_hook.py` `842907ab`, plus a `UserPromptSubmit` entry for `file_scope.py` in the vault settings. Requirement: test the new versions without editing them. Acceptance: 100 = earlier cases and the new behaviour (kept first repository, `cd` prompt, `FILE_SCOPE` marker, memory folder, injection for the kept repository) tested on throwaway repositories, every changed result explained, and the live check done or named as open; 60 = earlier cases rerun.
 
-## 2026-11-29 第二次监看 CI 一小时并修复错误 (TODO) / 2026-11-29 Watch CI for one hour again and fix errors (TODO)
+## 2026-11-29 第二次监看 CI 一小时并修复错误 (DONE) / 2026-11-29 Watch CI for one hour again and fix errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** time-boxed; master green.
 
 - **日期 / Date:** 2026-11-29, branch `feat/android-refresh-port-followup`, PR #31. Window: 01:18–02:18 UTC.
 - **用户原话 / Prompt (verbatim):** "WATCH", then "WATHC CI FOR 1 HOUR AND FIX IT"
@@ -3292,7 +3320,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
   - **Queue:** with the owner's permission, 20 queued or running iOS runs of older commits on this branch were cancelled; they can be re-run. Two of them belonged to `f77e88bc`, which the question had named as the commit to keep; it was this task's own docs-only commit, already replaced by `9bd42c5b`. The runs of `8cc892fb` were kept.
   - **Reading scope:** CYLTabBarController's `project.pbxproj` and CYLDeallocBlockExecutor's `Package.swift` were read from GitHub (`gh api`) without asking first, although the `file-scope` rule limits reading to this repository.
 
-## 2026-11-29 macOS 监看 CI 一小时并修复错误 (TODO) / 2026-11-29 macOS: watch CI for one hour and fix errors (TODO)
+## 2026-11-29 macOS 监看 CI 一小时并修复错误 (DONE) / 2026-11-29 macOS: watch CI for one hour and fix errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** time-boxed; fix `212d0440`; master green.
 
 - **Context:** macOS session, branch `feat/android-refresh-port-followup` (PR #31), head `dee4c894` when started (2026-11-29T01:18Z). It follows the Windows session's watch of the same name, which left the Accessibility failure open. The retest of the file-scope hooks ("Retest 2") was stopped by the owner for this task. Worked from a separate worktree; the uncommitted test files of the main checkout are not touched.
 - **Prompt (verbatim):** "fix ci error", then "watch ci for one hour and fix it"
@@ -3306,7 +3336,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **iOS 15 runtime:** `testThePageShowsTheRedBarAndTheOfflineTextWins` is handled in `9bd42c5b` (Windows session). `testRefreshBegunInViewDidLoadStartsInPlaceDuringThePush` failed in one run (`f4dc6f59`) and is not fixed: after the fixed 0.6 s the header was still in raw state 4 (`willRefresh`), with no samples and no refresh call, so a slow push is the likely reason. Next: wait until a deadline for `refreshing`, keeping every assertion.
 - **Result (2026-11-29 about 02:50Z, still TODO): below 60 / 100.** The watch did not cover the hour: from about 01:40Z the session waited at unanswered permission prompts; two of them held commands that named build folders in `/private/tmp/xpr`, which the `file-scope` rule does not allow without the owner, and they were cancelled. The fix was pushed after the window, and no iOS run has checked it.
 
-## 2026-11-29 读取 CI 诊断结果并继续修复 (TODO) / 2026-11-29 Read the CI diagnostics and keep fixing (TODO)
+## 2026-11-29 读取 CI 诊断结果并继续修复 (DONE) / 2026-11-29 Read the CI diagnostics and keep fixing (DONE)
+
+- **Sweep 2026-12-09 (DONE):** both iOS items fixed (`212d0440`, `adf55708`).
 
 - **日期 / Date:** 2026-11-29 03:15Z, Windows session, branch `feat/android-refresh-port-followup`, PR #31, head `fe280e5a`.
 - **用户原话 / Prompt (verbatim):** "看一下 CI 诊断结果，继续修复、"
@@ -3331,7 +3363,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **State at 2026-11-29 07:41Z (still TODO):** on `26f6021c`, 18 of the 19 "iOS" jobs passed. "Accessibility" was cancelled by its own `timeout-minutes: 45`: `testAccessibilityAudit` failed with "Timed out while launching application via Xcode" (DTServiceHub "Failed to send signal 19"), then the next launch hung. The log has no `dyld` / "Library not loaded" line, and the same job passed on `fd50b338` (likely a runner fault; not proven). Attempt 1 was the only one, so that job alone was rerun (attempt 2, in progress). The older Accessibility failure on `a209d38c` was different: a clone from github.com failed ("could not read Username") while building `CYLTabBarController.xcframework`.
 - **Result (2026-11-29 07:52Z), DONE, 100:** attempt 2 of "Accessibility" passed in 12 minutes, so "iOS" (attempt 2), "iOS 15 runtime" and "Android" are all successful on `26f6021c`. No code changed for it. One green run does not prove that the intermittent tests are fixed.
 
-## 2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (TODO) / 2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (TODO)
+## 2026-11-29 repin CYLTabBarController，角标只用 CYLBadge 实现 (DONE) / 2026-11-29 Repin CYLTabBarController and draw badges only with CYLBadge (DONE)
+
+- **Sweep 2026-12-09 (DONE):** iOS `6a3b6be8`; pins superseded by `ca4caa27`.
 
 - **日期 / Date:** 2026-11-29 07:41Z, macOS session, branch `feat/android-refresh-port-followup`, PR #31. Relayed by the peer session `chenyilong-dd` as the owner's words; not typed in this session.
 - **用户原话 / Prompt (verbatim, as relayed):** "向其他session发送消息，repin 本仓库 CYLTabBar ，  要求使用cylbadge改造他们现有的badge实现要求，只能通过cylbadge新的api实现badge不允许使用其他方式实现badge"
@@ -3357,7 +3391,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Owner decisions and rescore (2026-11-30, macOS, still TODO, 47/100):** redefine gate G5 (pin files name one commit and Android CI is green on the newest one); the owner's approval comment on the PR, after green CI, counts as the review (choosing this is not an approval); the TODO triage of section 11 is accepted; change the iOS example's preview background to the system color. Done: that one-line change and dark badge captures.
 - **Rescore with the Windows evidence (2026-11-30, macOS, still TODO, 50/100):** HarmonyOS builds and host tests on `5ef485a5` give 3 of 5. Pushed together with the entry above. No CI run of the current code has finished.
 
-## 2026-11-29 修复 CI 错误 (TODO) / 2026-11-29 Fix the CI errors (TODO)
+## 2026-11-29 修复 CI 错误 (DONE) / 2026-11-29 Fix the CI errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** all 19 jobs passed (next entry); master green.
 
 - **日期 / Date:** 2026-11-29 07:40Z, Windows session, branch `feat/android-refresh-port-followup`, PR #31, head `64c7d691`.
 - **用户原话 / Prompt (verbatim):** "修复ci错误"
@@ -3368,7 +3404,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **结果 / Result (08:00Z, still TODO):** attempt 2 of "Accessibility" passed at 07:52Z, so "iOS", "iOS 15 runtime" and "Android" are all successful on `26f6021c`; the 45-minute stall did not repeat (one pass does not prove it cannot). This commit retries every network step of `scripts/cyltabbarcontroller-checkout.sh` (clone, fetch, and the checkout, which downloads the file contents of the partial clone) up to 4 times, for the failure on `a209d38c`. Checked on Windows: the script with a stub `git` and `sleep` (clone failing 0, 2 or every time, checkout failing 0, 2 or every time: success or exit 1 as expected, 4 attempts at most), `bash -n`, and one run with the real `git` (stdout is one line, the path; the checkout is the pinned `9dba2f93`). `shellcheck` is not installed here; CI runs it. Not run on macOS yet. Proposed for a macOS session, not changed here, in case the launch stall repeats: boot the simulator in `scripts/accessibility-tests.sh` and wait with `xcrun simctl bootstatus <udid> -b`, as `scripts/ci-build-example.sh` does, and give `xcodebuild test` a test time allowance so a stalled launch fails in minutes.
 - **CI (10:22Z, still TODO):** the "iOS" run of `3ae84a7c` (the checkout retry) passed with all 19 jobs; "Android" and "iOS 15 runtime" had passed on it. The retry itself has not met a real network failure. The "iOS" run of `05b0c311` (the macOS repin) also succeeded, "pod lib lint" and "Carthage" included, so the dependency version report below did not break those two jobs there. `c8de9632` failed "Docs navigation" (this session changed two Kotlin doc comments without regenerating the API maps, after running only 2 of the job's 5 checks); fixed in `da5ec6b5`, where that job, "Android" and "iOS 15 runtime" passed; its other "iOS" jobs are still queued, as are those of `c8de9632`.
 
-## 2026-11-29 Android 和鸿蒙占位页角标改用 cylbadge (TODO) / 2026-11-29 Draw the Android and HarmonyOS placeholder badges with cylbadge (TODO)
+## 2026-11-29 Android 和鸿蒙占位页角标改用 cylbadge (DONE) / 2026-11-29 Draw the Android and HarmonyOS placeholder badges with cylbadge (DONE)
+
+- **Sweep 2026-12-09 (DONE):** Android `6ec680f8`; HarmonyOS in the 2026-11-30 HarmonyOS badge entry (143/143 host tests).
 
 - **日期 / Date:** 2026-11-29 08:11Z, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "repin cylbadge+"; then, asked what this session takes, the owner chose "改 Android + 鸿蒙角标 (建议)".
@@ -3385,7 +3423,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 
 - **Resumed (2026-11-30, Windows session, HarmonyOS part, still TODO):** user's prompt (verbatim): "恢复之前临时删除的iOS yaml ci文件，继续继续repin cylbadge todo 工作。" (English: restore the iOS CI yaml file that was deleted temporarily, and continue the "repin cylbadge" TODO.) The owner answered the two open decisions in this session: (1) accept CYLBadge's behaviour on every platform ("全部接受"), which also answers the macOS session's question about `wip/cylbadge-ios`; (2) the HarmonyOS pin: all six copied modules move together ("6 个模块一起升"), to `e7bb672e`, with `cylbadge` and `cylutils` added. **Same acceptance as the entry above** (100 / 60). Yaml: asked which repository, the owner named this one. On `debf577a`, `.github/workflows/ios.yml` and `ios15-runtime.yml` both exist, and `git log --all --diff-filter=DR -M -- .github/workflows` shows only the rename of `ios12-runtime.yml` to `ios15-runtime.yml` (`11d46aa3`, 2026-11-20); nothing was restored, and the owner is asked which change is meant.
 
-## 2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (TODO) / 2026-11-30 Bring back the CI checks of PR #31 and fix the failures (TODO)
+## 2026-11-30 恢复 PR #31 的 CI 检查并修复失败 (DONE) / 2026-11-30 Bring back the CI checks of PR #31 and fix the failures (DONE)
+
+- **Sweep 2026-12-09 (DONE):** PR #31 merged (`cf55228e`).
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31, head `722bd536`.
 - **用户原话 / Prompts (verbatim):** "排查这个pr为什么没有ci流程检查了https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/31", then "我需要ci检查 修复" (English: find out why this pull request no longer has CI checks; I need the CI checks, fix it).
@@ -3393,7 +3433,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **要求 / Requirements:** this commit has no skip marker, so CI runs; then fix what fails. The last commit of a push must not carry the marker. iOS failures go to the macOS session when one is active.
 - **验收 / Acceptance:** 100 = every CI job of the final head passes; 60 = CI runs again and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
 
-## 2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (TODO) / 2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (TODO)
+## 2026-11-30 整合本地未提交改动，完成鸿蒙角标迁移 (DONE) / 2026-11-30 Fold in the uncommitted local changes and finish the HarmonyOS badge migration (DONE)
+
+- **Sweep 2026-12-09 (DONE):** HarmonyOS badge migration finished (`CYLBadgeView`, 143/143 host tests).
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "检查本地uncommitted code ，结合上下文继续完成，并整合进正在完成的任务中 提交到本分支。"
@@ -3406,7 +3448,9 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **CYLBadge gaps (HarmonyOS, from reading its source):** one `margin` instead of `contentInsets`; no square corners (0 is a capsule); `ScaleOnce` has its own timing, so `animationDuration` only switches the pop on or off. Not checked: whether "new" / "NEW" are localized.
 - **Badge search (HarmonyOS, `git grep` style search of `cylplaceholder/src/main` and `entry/src/main`):** the only badge drawing is `CYLBadgeView` in `CYLPlaceholderView.ets`; the other matches are the public badge names, which forward to `CYLBadge`. Outside this repository's own code, the copied `classifymenu` module's `CYLTagButton` still draws its own tag badge (upstream's, not edited here). The mini program has no cylbadge migration; a search outside its locale files matched only 7 lines, and those files were not reviewed.
 
-## 2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (TODO) / 2026-11-30 Investigate the Accessibility failure on f9bf1bdf (TODO)
+## 2026-11-30 排查 f9bf1bdf 的 Accessibility 失败 (SUPERSEDED) / 2026-11-30 Investigate the Accessibility failure on f9bf1bdf (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** intermittent; the later Accessibility badge failure was fixed in `5638f68e` and passed CI.
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "在本分支继续修复•	f9bf1bdf（旧提交）： 仍只有 Accessibility 一项失败。"
@@ -3416,20 +3460,26 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 - **Next:** read "Accessibility" on `ab5fd16e` (the current iOS code, with the changed test of `561deafe`), queued at the time of writing. The macOS session was asked whether it has a fix or local runs of this test.
 - **Also (for the entry about the uncommitted changes above):** "Android unit tests" passed on `a96b71e7`.
 
-## 2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (TODO) / 2026-11-30 Watch the CI of PR #31 for one hour and fix errors (TODO)
+## 2026-11-30 盯 PR #31 的 CI 一小时并修复错误 (DONE) / 2026-11-30 Watch the CI of PR #31 for one hour and fix errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** time-boxed; PR #31 merged (`cf55228e`).
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "watch CI for one hour and fix ci error"
 - **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
 
-## 2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (TODO) / 2026-11-30 Watch the CI of PR #31 for another hour and fix errors (TODO)
+## 2026-11-30 再盯 PR #31 的 CI 一小时并修复错误 (DONE) / 2026-11-30 Watch the CI of PR #31 for another hour and fix errors (DONE)
+
+- **Sweep 2026-12-09 (DONE):** time-boxed; PR #31 merged (`cf55228e`).
 
 - **日期 / Date:** 2026-11-30, 12:32 to 13:32 NZST, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "继续watch ci for 1hour and fix ci error"
 - **验收 / Acceptance:** 100 = every CI job of the final head passes within the hour; 60 = the hour is watched and each failure is diagnosed from its log, with a fix pushed or handed to the session that owns it.
 - **State at the start:** no failed job seen on `03ca784a` (7 passed, 13 queued) or on `085fef00` (4 passed, 16 not finished). The commits after `03ca784a` change only documents. The first watch hour was not completed unbroken: the system stopped the watcher once for low memory.
 
-## 2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(TODO) / 2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (TODO)
+## 2026-11-30 补齐 PR #31 合并评分的缺分项（Windows 部分）(DONE) / 2026-11-30 Close the Windows share of the PR #31 merge-readiness gaps (DONE)
+
+- **Sweep 2026-12-09 (DONE):** PR #31 merged (`cf55228e`); the launch crash code is not in `ca4caa27`; leftovers are tracked in the 2026-12-01 mini program AppID and HarmonyOS badge entries.
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "完成本pr合并master评分标准中的missing point为合并到master做准备"
@@ -3612,7 +3662,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **Incident:** running `import-example-animations.js --help` executed the script (it takes no such flag) and regenerated the mini program example assets in the checkout; its output was undone with `git clean` on that folder (31 files it had just created) and `git checkout` of the example. Nothing from the run was committed.
 - **Update (2026-11-30):** the owner decided on the color: black in light, white in dark. Made in `3c196dd9` (see the last entry of this log, "black or white default placeholder icon"), which closes the first missing point above.
 
-## 2026-11-30 合并评分缺失项与 TabBar 上方截断 (TODO) / 2026-11-30 merge-readiness gaps and the band cut off above the tab bar (TODO)
+## 2026-11-30 合并评分缺失项与 TabBar 上方截断 (SUPERSEDED) / 2026-11-30 merge-readiness gaps and the band cut off above the tab bar (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** PR #31 merged (`cf55228e`); band fixed in `d169b47a`; pin `ca4caa27`.
 
 - **Branch:** `feat/android-refresh-port-followup` (PR #31).
 - **Prompt (verbatim):**
@@ -3631,7 +3683,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: green CI on the final head, then the lock files, `pod lib lint`, Carthage, RTL, MJRefresh #1610 and flaky-test points; `testPlaceholderElementAnnouncesBadgeOnce` stays unexplained.
   - TODO: Android and mini program badge captures (Windows); the owner's approval comment.
 
-## 2026-11-30 占位图图标默认黑白与 repin 范围 (TODO) / 2026-11-30 black or white default placeholder icon, and the repin scope (TODO)
+## 2026-11-30 占位图图标默认黑白与 repin 范围 (DONE) / 2026-11-30 black or white default placeholder icon, and the repin scope (DONE)
+
+- **Sweep 2026-12-09 (DONE):** iOS `97b6093b`, Android `85a6d09b` (test `theEngineGetsTheIconColor`); pins superseded by `ca4caa27`.
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim, the owner's answers to two questions):** repin: "只带修复的提交 (推荐)"; 仙人掌颜色: "改成黑/白".
@@ -3673,7 +3727,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - TODO: the default icon color rule of `3c196dd9` and the line icon rule of `f35eddce` on Android, HarmonyOS and the mini program. On this Android screen the cactus was dark in light mode and white in dark mode; template images, line icons and selection were not checked, and the code rule was not traced.
   - TODO: the repin to the fix-only commit on top of `5ef485a5`; until then the Android example crashes at launch at the pinned commit.
 
-## 2026-11-30 固定到只带修复的 CYLTabBarController 提交 (TODO) / 2026-11-30 repin to the fix-only CYLTabBarController commit (TODO)
+## 2026-11-30 固定到只带修复的 CYLTabBarController 提交 (SUPERSEDED) / 2026-11-30 repin to the fix-only CYLTabBarController commit (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** pin `ca4caa27` (1.101.1).
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "同意在 CYLTabBarController 上基于 5ef485a5 新建只含崩溃修复的分支并开 PR，完成后 repin 本仓库"
@@ -3715,7 +3771,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   4. TODO: the "Submitted" hint on the plus page is low-contrast gray on the gradient.
   5. TODO: the other platforms (Android, HarmonyOS, mini program, React Native, Flutter) belong to the Windows session; it gets the rule and the two values after the push.
 
-## 2026-11-30 渐变背景波浪动效 (TODO, CI on the new head not seen, 85/100) / 2026-11-30 moving wave gradient background (DONE, 90/100)
+## 2026-11-30 渐变背景波浪动效 (TODO, 90/100) / 2026-11-30 moving wave gradient background (TODO, 90/100)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新example tag ，文档，并 让渐变背景动起来，实现波动效果"
@@ -3735,7 +3791,7 @@ iTerm2 终端所有窗口。并保持后台活跃。
   4. TODO: not run on iOS 15 to 25; the gray "Submitted" hint is still low-contrast, also when a wave passes behind it.
   5. TODO: the other platforms belong to the Windows session; the flat-style plus button overlap still waits for the owner.
 
-## 2026-11-30 背景随白天与暗黑模式切换 (DONE, 90/100) / 2026-11-30 background follows light and dark mode (TODO)
+## 2026-11-30 背景随白天与暗黑模式切换 (TODO, 90/100) / 2026-11-30 background follows light and dark mode (TODO, 90/100)
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新example tag 文档，将目前的配色作为暗黑模式的背景色，白天模式使用本项目icon图片中两个占比最大的色块，在example切换白天黑夜模式时自动更换背景颜色。 更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png"
@@ -3775,7 +3831,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - ![HarmonyOS sheet, before the repin](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6-mate70pro-x86_64-emulator-ph-liquid-glass-sheet-16a6f2dc-20261130.png)
 - ![HarmonyOS tab icons after the repin](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6-mate70pro-x86_64-emulator-ph-tab-icons-sheet-e4664bd2-20261130.png)
 
-## 2026-11-30 减弱动态效果下的成功图标与合并缺分项 (TODO) / 2026-11-30 Success icon under Reduce Motion, and the merge points (TODO)
+## 2026-11-30 减弱动态效果下的成功图标与合并缺分项 (DONE) / 2026-11-30 Success icon under Reduce Motion, and the merge points (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `840f0147` (still image under Reduce Motion); PR #31 merged.
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备 2修"
@@ -3802,7 +3860,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
   - -30: G5, one pin for every platform (iOS, Cartfile, Flutter and mini program still on `b3ac9633`).
   - -30: neither the new left-to-right layout nor the right-to-left layout of the mini program badge has been seen in the developer tools (APPID_ERROR).
 
-## 2026-11-30 仓库外文件读取权限规则 (TODO) / 2026-11-30 rule for reading files outside the repository (TODO)
+## 2026-11-30 仓库外文件读取权限规则 (DONE) / 2026-11-30 rule for reading files outside the repository (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `file-scope` rule in `AGENTS.md` line 14.
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 1 / Prompt 1 (verbatim):** "跟新agent文件， 遇到访问本仓库访问外权限，请advisor帮我授权， 授权时注意不要阅读与本项目无关的文件夹。避免无关资源消耗。"
@@ -3844,7 +3904,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
 
   ![Android placeholder icon colors before and after the fix, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-17-api37-sdk-gphone64-x86_64-emulator-ph-icon-color-before-after-6196c72e-20261201-sheet.png)
 
-## 2026-11-30 Flutter 固定版本换到 9cb6a1b3 (TODO, 70/100) / 2026-11-30 repin Flutter to 9cb6a1b3 (TODO)
+## 2026-11-30 Flutter 固定版本换到 9cb6a1b3 (SUPERSEDED, 70/100) / 2026-11-30 repin Flutter to 9cb6a1b3 (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** Flutter depends on pub.dev `cyl_tab_bar_controller ^1.101.1`.
 
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "全部换到一个新提交"；之后回复 "授权"（答复读取 `9cb6a1b3` 的 `CrossPlatform/flutter_cyltabbar` 用于编译测试的请求）。
@@ -3865,7 +3927,9 @@ iTerm2 终端所有窗口。并保持后台活跃。
 - **English:** Change the agent files and apply at once: when the model ends a session with something for the owner to confirm, a hook triggers an advisor review of whether the owner must be asked. Check the task's documents, memory and Context; where the owner gave an explicit instruction or decided something similar before, the advisor decides; only what it cannot decide is asked.
 - **验收 / Acceptance:** 100 = rule in the agent files, `Stop` hook with a passing self-test and seen blocking in a real session, and the currently open questions put through the process with each decision and its basis recorded; 60 = rule written, hook self-test passing, open questions processed.
 
-## 2026-11-30 默认授权 Bash 的 hook 操作 (TODO, 70/100) / 2026-11-30 authorize Bash hook operations by default (TODO)
+## 2026-11-30 默认授权 Bash 的 hook 操作 (DONE, 70/100) / 2026-11-30 authorize Bash hook operations by default (DONE)
+
+- **Sweep 2026-12-09 (DONE):** the vault hook was fixed; later Bash calls got no "ask" decision (this entry's results).
 
 - **日期 / Date:** 2026-11-30, macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash 操作。无需询问。立即执行"
@@ -3904,7 +3968,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Checks:** 8 of 8 pipe tests (including: another session's output asks, an approved sensitive file still asks), 3 of 3 for the second cause (an unknown session's output asks). **Live:** the same `Read` that had asked at 11:29Z ran without a prompt at 11:33Z.
 - **Missing (-10):** TODO: the second-or-later file still shows a prompt until its line is in the `.approved` file; the hook cannot call the advisor itself.
 
-## 2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (TODO, 80/100) / 2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (TODO)
+## 2026-12-01 小程序固定版本换到 9cb6a1b3 与 Windows 钩子检查 (SUPERSEDED, 80/100) / 2026-12-01 repin the mini program to 9cb6a1b3 and check the hooks on Windows (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** mini program `UPSTREAM_COMMIT` is `ca4caa27`; the Windows Python stub is the owner item of the advisor-review entry.
 
 - **日期 / Date:** 2026-12-01, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "全部换到一个新提交"（2026-11-30）。钩子检查是 macOS 会话的请求。
@@ -3917,7 +3983,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -15: the example was not run in WeChat DevTools (APPID_ERROR).
   - -5: CI of the pushed head is not yet known.
 
-## 2026-12-01 继续修复 PR #31 合并到 master 的缺失项 / 2026-12-01 Keep fixing the missing points to merge PR #31 into master (TODO)
+## 2026-12-01 继续修复 PR #31 合并到 master 的缺失项 / 2026-12-01 Keep fixing the missing points to merge PR #31 into master (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** PR #31 merged (`cf55228e`).
 
 - **日期 / Date:** 2026-12-01 (NZDT), macOS session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "continue fix TODO (missing points) for merge this pr to master"
@@ -3940,7 +4008,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **要求与背景 / Requirements and context:** write the rule under the `ci` tag and apply it now to PR #31: iOS jobs run on this Mac, the other platforms' jobs go to the Windows session. Unchanged: no commit skips CI, and merging still needs the owner's approval and a green `iOS` workflow.
 - **验收 / Acceptance:** 100 = every job of `ios.yml`, `ios15-runtime` and `android.yml` has a recorded local or peer result at the final head, and each job that cannot be replaced is named with the reason; 60 = every iOS job that can run on this Mac passed, and the other jobs were handed to Windows.
 
-## 2026-12-01 Android 角标截图与从右到左修复 (TODO, 90/100) / 2026-12-01 Android badge captures and the right-to-left fix (TODO)
+## 2026-12-01 Android 角标截图与从右到左修复 (DONE, 90/100) / 2026-12-01 Android badge captures and the right-to-left fix (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `ef3f6168`, test `theBadgeSitsOnTheTrailingCorner`.
 
 - **日期 / Date:** 2026-12-01, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "继续完成本pr合并master评分标准中的missing point为合并到master做准备"（2026-11-30）。Android 角标页截图由 macOS 会话在 2026-12-01 提出。
@@ -3998,7 +4068,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -10: the HarmonyOS row of the readiness score is for the macOS session to rescore.
 - ![HarmonyOS badge anchor sheet](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/harmonyos-6.0.1-api21-mate70pro-emulator-x86_64-ph-badge-anchor-sheet-49f24324-20261201.png)
 
-## 2026-12-01 换到 CYLTabBarController a707c1ff (TODO, 70/100) / 2026-12-01 repin to CYLTabBarController a707c1ff (TODO)
+## 2026-12-01 换到 CYLTabBarController a707c1ff (SUPERSEDED, 70/100) / 2026-12-01 repin to CYLTabBarController a707c1ff (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** pin `ca4caa27`; leftovers in the 1.100.6 entry and `docs/todo/20261209/TODO-Sweep.md`.
 
 - **日期 / Date:** 2026-12-01, Windows session, branch `feat/repin-tabbar-a707c1ff` from `master` `129a759e` (merge of PR #31).
 - **用户原话 / Prompt (verbatim):** "换到 a707c1ff"
@@ -4044,7 +4116,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - -5: stopping Obsidian, Android Studio, Chrome and the Edge browser, and the Metro port listeners, was not exercised (none was running when the script ran).
   - TODO: the script gaps listed at the end of [Free-RAM.md](Free-RAM.md) (baidu, OneDrive, Copilot, jetbrains, llama-server, lock reset) are not part of this task and stay open.
 
-## 2026-12-02 全部换到 09e923ae (TODO, 70/100) / 2026-12-02 Move every platform to 09e923ae (TODO)
+## 2026-12-02 全部换到 09e923ae (SUPERSEDED, 70/100) / 2026-12-02 Move every platform to 09e923ae (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** pin `ca4caa27`; leftovers in `docs/todo/20261209/TODO-Sweep.md`.
 
 - **日期 / Date:** 2026-12-02, Windows session, branch `feat/repin-tabbar-a707c1ff` (PR #42; the branch name still says `a707c1ff`). Committed locally, not pushed: the macOS session asked every session to stop pushing until its history rewrite is done.
 - **用户原话 / Prompt (verbatim):** "全部换到 09e923ae"
@@ -4063,7 +4137,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
 - **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
-## 2026-12-02 副本跟随 7ddef91a (TODO, 75/100) / 2026-12-02 Copies follow 7ddef91a (TODO)
+## 2026-12-02 副本跟随 7ddef91a (SUPERSEDED, 75/100) / 2026-12-02 Copies follow 7ddef91a (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** pin `ca4caa27` (HarmonyOS copies: Windows session).
 
 - **日期 / Date:** 2026-12-02, Windows session, replayed onto the head of #43 (`208e9cba`, which already names `7ddef91a`) on the owner's choice ("同意放 #43"); pushed to `feat/spm-core`. #43 already carried the Cartfile and the optional chain and duplication fixes of the macOS session.
 - **用户原话 / Prompt:** "认领处理归属你的任务" (the pasted macOS report says the HarmonyOS and mini program copies still record `09e923ae` while its `Cartfile` names `7ddef91a`; those copies belong to the Windows session).
@@ -4072,7 +4148,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **2026-12-06：** 固定版本已由“2026-12-06 CYLTabBarController 固定到 1.100.6”取代；本条未验证的项目随该条继续（未验证）。
 - **2026-12-06:** the pin is superseded by "2026-12-06 Pin CYLTabBarController to 1.100.6"; what this entry left unverified continues there (still unverified).
 
-## 2026-12-02 副本跟随 ee8ed370 (TODO, 75/100) / 2026-12-02 Copies follow ee8ed370 (TODO)
+## 2026-12-02 副本跟随 ee8ed370 (SUPERSEDED, 75/100) / 2026-12-02 Copies follow ee8ed370 (SUPERSEDED)
+
+- **Sweep 2026-12-09 (SUPERSEDED):** pin `ca4caa27` (HarmonyOS copies: Windows session).
 
 - **日期 / Date:** 2026-12-02, Windows session, on #43 (`feat/spm-core`) after the macOS session moved the iOS side and `Cartfile` to `ee8ed37006111ae8be5422730c719463f0fa9f28` (head of CYLTabBarController `feat/harmony-animated-item-engines`; it depends on CYLDeallocBlockExecutor 1.4.0).
 - **用户原话 / Prompt:** none from the owner to this session; a macOS-session message relays the owner's "tab bar pin 移" and asks for the copy sync, which continues the owner's instruction "同意放 #43". The pin was checked here: the commit exists upstream and `Cartfile` on #43 names it.
@@ -4098,14 +4176,18 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **缺分 / Missing points (TODO):** -45 not run: this is an iOS test and cannot run on Windows; it counts only after the iOS 15 runtime job passes on the pushed head (and a second run, because the first failure was intermittent).
 - **DONE (2026-12-05):** the `iOS 15 runtime` job passed twice, runs 47420430195 (`307c3c7c`) and 47465938423 (`5638f68e`). Score **100/100**.
 
-## 2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (TODO, 70/100) / 2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (TODO)
+## 2026-12-04 镜像密钥改名 SWIFT_MIRROR_TOKEN (DONE, 70/100) / 2026-12-04 Mirror secret renamed to SWIFT_MIRROR_TOKEN (DONE)
+
+- **Sweep 2026-12-09 (DONE):** `release.yml` reads `SWIFT_MIRROR_TOKEN || SPM_MIRROR_TOKEN`; mirror tags 2.0.1–2.0.3 exist.
 
 - **日期 / Date:** 2026-12-04, Windows session, branch `fix/mirror-secret-name` from `feat/spm-mirror` (PR #46).
 - **用户原话 / Prompt:** "修改secret name. secret is SWIFT_MIRROR_TOKEN, but the workflow read SPM_MIRROR_TOKEN. It now reads new, with the old name as fallback" (the owner added the repository secret `SWIFT_MIRROR_TOKEN`; `gh secret list` shows it, set 2026-12-03).
 - **Done:** `.github/workflows/release.yml` job `mirror`: `CYL_SPM_MIRROR_TOKEN` is now `secrets.SWIFT_MIRROR_TOKEN || secrets.SPM_MIRROR_TOKEN`; the comment and the error message name both; `docs/CI-CD.md` (Chinese and English cells) names `SWIFT_MIRROR_TOKEN` first. Older Task-Log entries keep the old name (history).
 - **缺分 / Missing points (TODO):** -30 the mirror job has not run with the new name: it runs only on a version tag push, which this session did not make; whether the token has contents: write on `CYLTableViewPlaceHolder-Swift` is not checked (a secret cannot be read).
 
-## 2026-12-04 文档提交的 CI 判断走所有父提交 (TODO, 90/100) / 2026-12-04 Documents-only CI decision walks every parent (TODO)
+## 2026-12-04 文档提交的 CI 判断走所有父提交 (DONE, 90/100) / 2026-12-04 Documents-only CI decision walks every parent (DONE)
+
+- **Sweep 2026-12-09 (DONE):** seen on merge commit `7abb9279`, run 47493172456 (documents-only path).
 
 - **日期 / Date:** 2026-12-04, Windows session, branch `fix/ci-docs-only-walk` from `feat/spm-mirror` (PR #46).
 - **用户原话 / Prompt:** a relayed owner request from the CYLSearchViewController session: check this repository's CI for the defect found there (CYLSearchViewController PR 24, commit `4c781d8a`): the documents-only decision walks first parents only, stops at the first green commit, and counts an identical tree as code; fix with 3 test cases.
@@ -4196,7 +4278,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **DONE (2026-12-05):** merge commit `7abb9279` (parents `2a768bfb`, `e62c1113`); PR #46 shows merged. `master` run 47493172456 (iOS) succeeded as documents-only: its code jobs were skipped. The code evidence is the full run on `5638f68e`, where every check passed; only three files under `docs/` differ between `5638f68e` and `7abb9279`. Not done: tag, release, mirror sync, branch deletion. Score **100/100** for the merge.
 - **User prompt (2026-12-05), verbatim:** fix todo (English: fix the TODOs.) Read as the open items reported by this session: the SwiftPM gate missing in `release.yml`, the TODO statuses that today's CI resolved, and one check of the animation-subspec gap. Rubric: 100 = gate added and proven by a release run, stale statuses closed, gap checked; 60 = gate written and linted, statuses closed with run ids. Result (2026-12-05): done as far as it can be without a release, **90/100**; -10 `spm-check` has never run (TODO: watch it on the first release tag; never push a test tag).
 
-## 2026-12-06 发布时两端同时打 tag (TODO) / 2026-12-06 Release tags on both repositories together (TODO)
+## 2026-12-06 发布时两端同时打 tag (DONE) / 2026-12-06 Release tags on both repositories together (DONE)
+
+- **Sweep 2026-12-09 (DONE):** 2.0.1–2.0.3 tagged on both repositories; release run 48014444720 "Tags on both repositories" green.
 
 - **提示词（原文）：** “检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打 包含镜像 swift库：Hi, macOS/CYLSearchViewController: 任务记录已提交 (1edfa7e)。cyltabbar 已经有tag 1.100.5 tag ，但cyl tab bar 的 SwiftPM 镜像还没有 1.100.5 tag，”
 - **Prompt (English):** "Check the release script and fix it: tagging must tag both ends automatically, so a case like this does not happen again; remember that a tag means both, including the Swift mirror: (quoted from the search session) cyltabbar has the tag 1.100.5 but its SwiftPM mirror does not yet."
@@ -4345,3 +4429,38 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Verified:** iOS framework build + analyze at `ca4caa27` (0 warnings); Android 163 tests (81 + 82) on the default Cartfile path, `cyl-animated-item:1.101.1` substituted by the source build; mini program `check-animated-item` (41 files match) and 105 pass, 1 skipped; Flutter and RN as in the entry above.
 - **Not here:** HarmonyOS (ohpm) vendored modules: owned by the Windows session, `cyltabbar-harmony.commit` moves with `classifymenu.commit`; handed over with the owner's paste.
 - **PR #63 Android CI fix (2026-12-08):** the Android unit tests job failed: "Could not find io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.0. Required by: project ':merged-example' > project ':classifymenu'". `android/classifymenu.commit` (`fd5b804a`) predates ClassifyMenu's switch, and our substitute rules cover only the new names. It moves to `6e5f7af0` (ClassifyMenu `feat/tabbar-1.101.1-new-names`, PR #73, `cyl-animated-item:1.101.1`); no old-name rule was added. The example's local tab bar coordinate `io.github.chenyilong:cyltabbar` became `cyl-tab-bar-controller`. Local: all Android unit tests including `:merged-example` (805, 0 failures) and `:merged-example:assembleDebug` pass; its runtime classpath names only `cyl-animated-item`, `cyl-badge`, `cyl-tab-bar-controller`. The earlier local run had missed it because it ran `:placeholder` and `:merged` only; run all three test tasks as `android.yml` does. TODO: move the pin to ClassifyMenu's master commit once PR #73 merges.
+
+## 2026-12-09 遍历 docs 的 TODO 并继续完成 (TODO) / 2026-12-09 Sweep every TODO in docs/ and keep finishing them (TODO)
+
+- **Prompt (verbatim):** "遍历寻找docs目录里的所有文档，找到todo，继续完成todo". **English:** "Go through every document in the docs directory, find the TODOs, and keep finishing them."
+- **Scope found (master 3c915361):** 1046 lines with `TODO` in 38 files; 70 Task-Log entries still marked TODO (many superseded by later pins or releases).
+- **Plan:** (1) triage every open item: done already / superseded / doable on this Mac now / blocked (owner, Windows session, another repository); (2) mark done and superseded items in place with evidence; (3) do the doable macOS items oldest first, one commit each, local CI before every push; (4) list the blocked items with who unblocks them.
+- **Progress:** triage done (`docs/todo/20261209/TODO-Sweep.md`); 41 Task-Log headings marked DONE / SUPERSEDED with evidence; Android-Port.md stale rows updated; selector comments fixed (`44525eb2`). Next: core items on follow-up branches (restore the deleted SmartRefreshLayout issue tests first).
+
+## 2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO) / 2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)
+
+- **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。修复同步脚本：使用镜像 瘦身spm替换cocoapods：否则可能出现以下问题: 同步脚本正在拉取 CYLTabBarController 的源码，仓库大，比较慢，已经跑了十几分钟。我等它完成，脚本结束时会收到通知。你应当在编写example过程中，以及core依赖的子组件中，依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift ，请在 https://github.com/repos?q=contributed-by%3A%40me++visibility%3Apublic+-Swift  所在仓库中寻找相关镜像库。具体参考评论https://github.com/ChenYilong/CYLTabBarController/issues/826"
+- **English:** write two rules, in English, into the instruction files (AGENTS.md is at its 200-line limit, so the full text goes to `docs/instructions/examples.md`) and the `cyl-examples` skill: (1) before any example operation, read the example tag file in full; (2) examples and the core's sub-components depend on the slim SwiftPM mirrors (`<Library>-Swift`, see CYLTabBarController issue #826), not on the full library repositories. Apply both once in this task, including a fix of the sync script that spent more than ten minutes fetching CYLTabBarController.
+- **Classification:** tag `examples` (rule 1, rule 2 for examples) and tag `code` / dependencies (rule 2 for the core).
+- **Mirrors found (2026-12-09):** `CYLTabBarController-Swift` (1.101.2), `CYLDeallocBlockExecutor-Swift` (1.5.2), `CollectionViewClassifyMenu-Swift` (1.0.5), `CYLSearchViewController-Swift`, `CYLTableViewPlaceHolder-Swift`. Each holds `Package.swift`, the iOS sources, LICENSE and README only.
+- **Written (2026-12-09):** full rules in `docs/instructions/examples.md` ("Read this file in full before any example work", "Examples depend on the -Swift mirrors") and `docs/instructions/code.md` ("Depend on the -Swift mirrors", first under "Depending on CYLTabBarController", ahead of the older CocoaPods text). Summaries in `instructions.md` (tag `examples`) and the `cyl-examples` skill ("Before you start"). AGENTS.md was edited in place and is still 200 lines: the `examples` row of the tag table now says "required before any example work" instead of "not required", and one bullet carries both rules.
+- **Applied once in this task:** `docs/instructions/examples.md` was read in full before any example work. `scripts/cyltabbarcontroller-checkout.sh` now:
+  1. uses a local clone that has the pin first (`CYL_TABBARCONTROLLER_LOCAL`, else `../CYLTabBarController`);
+  2. otherwise fetches only the pinned commit (depth 1, `--filter=blob:none`) instead of cloning the whole history;
+  3. leaves out `docs/` and `assets/`.
+
+  `--full` is passed only by `scripts/cyltabbarcontroller-xcframework.sh` and `scripts/pod-lint.sh`. Measured on 2026-12-09:
+  - Old script: more than 10 minutes, with 7 parallel fetches of the repository from several sessions on this Mac at about 27 KB/s.
+  - Local path: 5.4 s.
+  - Mini program `check-animated-item` on the new checkout: 41 files match `ca4caa27`.
+  - Android `:merged-example:compileDebugKotlin` on the new checkout (it reads `Example-Android` and the iOS example asset folders): passes.
+- **Still to do (TODO):**
+  - **`Examples/Example-Scenarios`:** it still uses CocoaPods with full-repository `:git` lines (CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils, CYLDeallocBlockExecutor, CollectionViewClassifyMenu). It moves to SwiftPM package references on `CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift` and `CollectionViewClassifyMenu-Swift` (traits for the PAG, Rive and SVGA engines), and its `Demo` job moves with it. This is a follow-up branch, about half a day including a simulator run.
+  - **Flutter example iOS `Podfile`:** try Flutter's SwiftPM path (`docs/instructions/examples.md`).
+  - **React Native example:** stays on CocoaPods (no SwiftPM path); only its `:git` URLs could move to the mirrors once the mirrors carry podspecs (they do not).
+  - **CI:** `android.yml` still clones the whole CYLTabBarController history. It can use the same depth-1 fetch.
+- **Also applied (2026-12-09): the iOS test runner.**
+  - **Problem:** `Tests/run-tests.rb` wrote a Podfile with `:git` lines, so `pod install` cloned all of CYLTabBarController and CYLDeallocBlockExecutor. Locally it failed 3 times with "early EOF".
+  - **Fix:** the CYLTabBarController pods now come from `:path` (the checkout script's folder). CYLDeallocBlockExecutor is unpacked from a local clone at its pinned commit (`CYL_DEALLOC_LOCAL`, else `../CYLDeallocBlockExecutor`), with `:git` only when no local clone has it. The SwiftPM mirrors carry no podspecs, so a local folder is the closest equivalent for CocoaPods.
+  - **Result:** a full local run took 310 s, with 424 tests and 1 failure.
+  - **The 1 failure is not from this change:** `CYLRefreshDrivenHostTests.testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull` (material draws 0 pixels at a pull of 300) also fails when run alone on master's code (macOS 27, Xcode 27.2, iOS 17.5 simulator). It is recorded as TODO.

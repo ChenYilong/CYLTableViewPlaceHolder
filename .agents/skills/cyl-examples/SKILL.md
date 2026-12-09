@@ -1,12 +1,21 @@
 ---
 name: cyl-examples
-description: Build example (demo) screens in the CYL projects. A demo that needs a sectioned list uses CollectionViewClassifyMenu's tag list (titles and icons, a tail fold control (the last tag, icon only), tap = cell tap, long press = subtitle callout, titleMaxLines) and re-tests contact-list reordering.
+description: Build example (demo) screens in the CYL projects. Read docs/instructions/examples.md in full first; depend on the <Library>-Swift mirrors. A demo that needs a sectioned list uses CollectionViewClassifyMenu's tag list (titles and icons, a tail fold control (the last tag, icon only), tap = cell tap, long press = subtitle callout, titleMaxLines) and re-tests contact-list reordering.
 ---
 
 # Example (demo) screens
 
 Full rules: `docs/instructions/examples.md` (tag `examples`), "Sectioned lists in demos use the tag list". The long-press
 contract: `docs/tag-long-press-action.md` in CollectionViewClassifyMenu.
+
+## Before you start (owner's rule, 2026-12-09)
+
+1. Read `docs/instructions/examples.md` in full, from the first line to the last, before any example work. Do this in
+   every new session and after a context compaction. This skill is a summary and does not replace that file.
+2. Depend on the slim SwiftPM mirrors `<Library>-Swift` (for example `CYLTabBarController-Swift`), by version, never on
+   the full library repository (CYLTabBarController issue #826). Files that only the full repository has (Android,
+   mini program, HarmonyOS, animations) come through `scripts/cyltabbarcontroller-checkout.sh`, which uses a local
+   clone first. Rule: `docs/instructions/code.md`, "Depend on the -Swift mirrors".
 
 ## When to use
 

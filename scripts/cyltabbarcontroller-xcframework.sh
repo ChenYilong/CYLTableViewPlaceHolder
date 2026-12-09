@@ -24,7 +24,7 @@ if [[ -f "$OUTPUT/Info.plist" && ( -f "$STAMP" || ( "$SLICES" == simulator && -f
   echo "$OUTPUT ($SHA, up to date)"
   exit 0
 fi
-CHECKOUT=$(scripts/cyltabbarcontroller-checkout.sh)
+CHECKOUT=$(scripts/cyltabbarcontroller-checkout.sh --full)
 # CYLTabBarController uses iOS 26 SDK APIs (e.g. UITabBarController.MinimizeBehavior), so it needs Xcode 26 or newer.
 # Build the dependency with the newest Xcode, whichever Xcode this repository's own build selects.
 # Its Objective-C interface is what this repository imports, and a dynamic framework links across Xcode versions.

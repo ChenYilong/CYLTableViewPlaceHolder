@@ -24,7 +24,7 @@ case "$command" in
   lib)
     # Core depends on the CYLAnimatedItem pod (CYLTabBarController repository, not on the trunk yet), linted from the
     # commit the Cartfile pins.
-    tabbar=$(scripts/cyltabbarcontroller-checkout.sh)
+    tabbar=$(scripts/cyltabbarcontroller-checkout.sh --full)
     # The pinned commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core -> CYLBadge -> CYLUtils -> CYLDeallocBlockExecutor ~> 1.4),
     # none on the trunk: lint them from the same checkout, and CYLDeallocBlockExecutor from the commit the Podfiles pin (its podspec
     # names a tag that does not exist, so a copy with a :commit source is used).
