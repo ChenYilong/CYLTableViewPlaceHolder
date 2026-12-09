@@ -81,7 +81,11 @@ Dir.mktmpdir('cyl-placeholder-accessibility-') do |dir|
   scheme.save_as(project.path, 'AccessibilityTests', true)
 
   destination = ENV.fetch('DESTINATION', 'platform=iOS Simulator,name=iPhone 15,OS=17.5')
+  # A failed test runs again, up to 3 runs in all: on a loaded runner XCUITest could not stop the host app between two
+  # tests ("Failed to terminate org.cyl.placeholder.accessibility.host:0" in setUp's launch, CI run 48152162861,
+  # 2026-12-09) while every test passed on this Mac. A real defect fails all 3 runs.
   success = system('xcodebuild', 'test', '-project', project.path.to_s, '-scheme', 'AccessibilityTests',
-                   '-destination', destination, '-derivedDataPath', File.join(dir, 'DerivedData'))
+                   '-destination', destination, '-derivedDataPath', File.join(dir, 'DerivedData'),
+                   '-retry-tests-on-failure', '-test-iterations', '3')
   exit(success ? 0 : 1)
 end
