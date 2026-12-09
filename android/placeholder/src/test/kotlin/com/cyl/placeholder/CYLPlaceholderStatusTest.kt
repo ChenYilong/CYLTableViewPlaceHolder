@@ -45,7 +45,7 @@ class CYLPlaceholderStatusTest {
         assertFalse(CYLPlaceholderScenarioCatalog.localizedTitleForAction(activity, CYLPlaceholderAction.Retry) == "Retry")
     }
 
-    // [EN] The system locale maps to a supported language; an explicit script wins over the region (TODO sweep 2026-12-09).
+    // [EN] The system locale maps to a supported language; an explicit script wins over the region (docs sweep 2026-12-09).
     // [CN] 系统语言映射到受支持的语言；明确的书写系统优先于地区。
     @Test
     fun theSystemChineseScriptWinsOverTheRegion() {
