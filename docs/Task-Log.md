@@ -128,6 +128,7 @@
 | [2026-12-08 Maven、npm 改名，Flutter 依赖 cyl_tab_bar_controller (TODO)](#2026-12-08-mavennpm-改名flutter-依赖-cyl_tab_bar_controller-todo--2026-12-08-maven-and-npm-renames-flutter-depends-on-cyl_tab_bar_controller-todo) | [2026-12-08 Maven and npm renames, Flutter depends on cyl_tab_bar_controller (TODO)](#2026-12-08-mavennpm-改名flutter-依赖-cyl_tab_bar_controller-todo--2026-12-08-maven-and-npm-renames-flutter-depends-on-cyl_tab_bar_controller-todo) |
 | [2026-12-08 依赖改名后的 CYLTabBarController 1.101.1 (TODO)](#2026-12-08-依赖改名后的-cyltabbarcontroller-11011-todo--2026-12-08-depend-on-the-renamed-cyltabbarcontroller-11011-packages-todo) | [2026-12-08 Depend on the renamed CYLTabBarController 1.101.1 packages (TODO)](#2026-12-08-依赖改名后的-cyltabbarcontroller-11011-todo--2026-12-08-depend-on-the-renamed-cyltabbarcontroller-11011-packages-todo) |
 | [2026-12-09 遍历 docs 的 TODO 并继续完成 (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) | [2026-12-09 Sweep every TODO in docs/ and keep finishing them (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) |
+| [2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) | [2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4435,3 +4436,31 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Scope found (master 3c915361):** 1046 lines with `TODO` in 38 files; 70 Task-Log entries still marked TODO (many superseded by later pins or releases).
 - **Plan:** (1) triage every open item: done already / superseded / doable on this Mac now / blocked (owner, Windows session, another repository); (2) mark done and superseded items in place with evidence; (3) do the doable macOS items oldest first, one commit each, local CI before every push; (4) list the blocked items with who unblocks them.
 - **Progress:** triage done (`docs/todo/20261209/TODO-Sweep.md`); 41 Task-Log headings marked DONE / SUPERSEDED with evidence; Android-Port.md stale rows updated; selector comments fixed (`44525eb2`). Next: core items on follow-up branches (restore the deleted SmartRefreshLayout issue tests first).
+
+## 2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO) / 2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)
+
+- **Prompt (verbatim):** "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。修复同步脚本：使用镜像 瘦身spm替换cocoapods：否则可能出现以下问题: 同步脚本正在拉取 CYLTabBarController 的源码，仓库大，比较慢，已经跑了十几分钟。我等它完成，脚本结束时会收到通知。你应当在编写example过程中，以及core依赖的子组件中，依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift ，请在 https://github.com/repos?q=contributed-by%3A%40me++visibility%3Apublic+-Swift  所在仓库中寻找相关镜像库。具体参考评论https://github.com/ChenYilong/CYLTabBarController/issues/826"
+- **English:** write two rules, in English, into the instruction files (AGENTS.md is at its 200-line limit, so the full text goes to `docs/instructions/examples.md`) and the `cyl-examples` skill: (1) before any example operation, read the example tag file in full; (2) examples and the core's sub-components depend on the slim SwiftPM mirrors (`<Library>-Swift`, see CYLTabBarController issue #826), not on the full library repositories. Apply both once in this task, including a fix of the sync script that spent more than ten minutes fetching CYLTabBarController.
+- **Classification:** tag `examples` (rule 1, rule 2 for examples) and tag `code` / dependencies (rule 2 for the core).
+- **Mirrors found (2026-12-09):** `CYLTabBarController-Swift` (1.101.2), `CYLDeallocBlockExecutor-Swift` (1.5.2), `CollectionViewClassifyMenu-Swift` (1.0.5), `CYLSearchViewController-Swift`, `CYLTableViewPlaceHolder-Swift`. Each holds `Package.swift`, the iOS sources, LICENSE and README only.
+- **Written (2026-12-09):** full rules in `docs/instructions/examples.md` ("Read this file in full before any example work", "Examples depend on the -Swift mirrors") and `docs/instructions/code.md` ("Depend on the -Swift mirrors", first under "Depending on CYLTabBarController", ahead of the older CocoaPods text). Summaries in `instructions.md` (tag `examples`) and the `cyl-examples` skill ("Before you start"). AGENTS.md was edited in place and is still 200 lines: the `examples` row of the tag table now says "required before any example work" instead of "not required", and one bullet carries both rules.
+- **Applied once in this task:** `docs/instructions/examples.md` was read in full before any example work. `scripts/cyltabbarcontroller-checkout.sh` now:
+  1. uses a local clone that has the pin first (`CYL_TABBARCONTROLLER_LOCAL`, else `../CYLTabBarController`);
+  2. otherwise fetches only the pinned commit (depth 1, `--filter=blob:none`) instead of cloning the whole history;
+  3. leaves out `docs/` and `assets/`.
+
+  `--full` is passed only by `scripts/cyltabbarcontroller-xcframework.sh` and `scripts/pod-lint.sh`. Measured on 2026-12-09:
+  - Old script: more than 10 minutes, with 7 parallel fetches of the repository from several sessions on this Mac at about 27 KB/s.
+  - Local path: 5.4 s.
+  - Mini program `check-animated-item` on the new checkout: 41 files match `ca4caa27`.
+  - Android `:merged-example:compileDebugKotlin` on the new checkout (it reads `Example-Android` and the iOS example asset folders): passes.
+- **Still to do (TODO):**
+  - **`Examples/Example-Scenarios`:** it still uses CocoaPods with full-repository `:git` lines (CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils, CYLDeallocBlockExecutor, CollectionViewClassifyMenu). It moves to SwiftPM package references on `CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift` and `CollectionViewClassifyMenu-Swift` (traits for the PAG, Rive and SVGA engines), and its `Demo` job moves with it. This is a follow-up branch, about half a day including a simulator run.
+  - **Flutter example iOS `Podfile`:** try Flutter's SwiftPM path (`docs/instructions/examples.md`).
+  - **React Native example:** stays on CocoaPods (no SwiftPM path); only its `:git` URLs could move to the mirrors once the mirrors carry podspecs (they do not).
+  - **CI:** `android.yml` still clones the whole CYLTabBarController history. It can use the same depth-1 fetch.
+- **Also applied (2026-12-09): the iOS test runner.**
+  - **Problem:** `Tests/run-tests.rb` wrote a Podfile with `:git` lines, so `pod install` cloned all of CYLTabBarController and CYLDeallocBlockExecutor. Locally it failed 3 times with "early EOF".
+  - **Fix:** the CYLTabBarController pods now come from `:path` (the checkout script's folder). CYLDeallocBlockExecutor is unpacked from a local clone at its pinned commit (`CYL_DEALLOC_LOCAL`, else `../CYLDeallocBlockExecutor`), with `:git` only when no local clone has it. The SwiftPM mirrors carry no podspecs, so a local folder is the closest equivalent for CocoaPods.
+  - **Result:** a full local run took 310 s, with 424 tests and 1 failure.
+  - **The 1 failure is not from this change:** `CYLRefreshDrivenHostTests.testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull` (material draws 0 pixels at a pull of 300) also fails when run alone on master's code (macOS 27, Xcode 27.2, iOS 17.5 simulator). It is recorded as TODO.
