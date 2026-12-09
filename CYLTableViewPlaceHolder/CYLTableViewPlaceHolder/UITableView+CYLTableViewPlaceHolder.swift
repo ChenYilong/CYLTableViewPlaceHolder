@@ -8,10 +8,10 @@
 
 // [EN] The legacy delegate API (`cylReloadData` with `CYLTableViewPlaceHolderDelegate`), in Swift since 2026-11-19 with
 //      the same selectors: `cylReloadData`, and the internal `placeHolderView` (read through key-value coding by
-//      `-[UIScrollView cylPlaceholderView]`) and `cylRemoveLegacyPlaceholder` (called by the automatic placeholder). The
+//      `-[UIScrollView cyl_placeholderView]`) and `cylRemoveLegacyPlaceholder` (called by the automatic placeholder). The
 //      keyboard tracker and the controller it calls are in `UIScrollView+CYLPlaceholder.swift`.
 // [CN] 旧的委托接口（`cylReloadData` 与 `CYLTableViewPlaceHolderDelegate`），自 2026-11-19 起用 Swift 编写，选择器不变：`cylReloadData`，
-//      以及内部的 `placeHolderView`（`-[UIScrollView cylPlaceholderView]` 通过键值编码读取）与 `cylRemoveLegacyPlaceholder`（自动占位图调用）。
+//      以及内部的 `placeHolderView`（`-[UIScrollView cyl_placeholderView]` 通过键值编码读取）与 `cylRemoveLegacyPlaceholder`（自动占位图调用）。
 //      其调用的键盘跟踪与控制器在 `UIScrollView+CYLPlaceholder.swift` 中。
 
 import UIKit
