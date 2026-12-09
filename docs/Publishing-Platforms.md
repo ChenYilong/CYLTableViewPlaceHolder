@@ -18,7 +18,7 @@
 | React Native | npm | `cyl-table-view-place-holder-react-native`（原名 / formerly `react-native-cylplaceholder`，`0.0.1`） | 卡住：iOS podspec 的源标签不存在（peer 依赖已改为 `cyl-tab-bar-controller-react-native`）；iOS podspec 的源是标签 `rn-0.0.1`，该标签不存在 / blocked (the peer dependency is now `cyl-tab-bar-controller-react-native`): the iOS podspec takes its source from the tag `rn-0.0.1`, which does not exist |
 | 微信小程序 / Mini Program | npm | `cyl-table-view-place-holder-miniprogram`（`0.2.1`；原名 / formerly `cyl-placeholder-miniprogram`） | **可以发布**：不依赖其他 npm 包（CYLAnimatedItem 等已内置在 `src/`） / **ready**: no npm dependency (CYLAnimatedItem and the others are vendored under `src/`) |
 | Flutter | pub.dev | `cyl_table_view_place_holder`（2.0.3 起，原名 `flutter_cylplaceholder`，最后版本 2.0.2 / since 2.0.3, formerly `flutter_cylplaceholder`, last version 2.0.2）；`flutter_cylplaceholder`（`0.0.1` 2026-12-07 手工首发；之后版本 = 发布标签，现为 `2.0.1`） / `0.0.1` by hand on 2026-12-07; later the version equals the release tag, now `2.0.1` | `release.yml` 的 `pub-dev`（`PUB_DEV_ENABLED=true`，模式 `{{version}}`，不要求环境） / `release.yml` job `pub-dev` (`PUB_DEV_ENABLED=true`, pattern `{{version}}`, no environment) |
-| HarmonyOS | OpenHarmony 三方库中心（ohpm） | `cylplaceholder`（`0.1.0`） | 手工 / by hand |
+| HarmonyOS | OpenHarmony 三方库中心（ohpm） | `cyl-table-view-place-holder`（旧名 `cylplaceholder` 到 `0.1.0`，2026-12-09 改名，新名首发待所有者 / old name `cylplaceholder` up to `0.1.0`, renamed 2026-12-09, first publish of the new name is the owner's） | 手工 / by hand |
 
 | 中文 | English |
 | --- | --- |

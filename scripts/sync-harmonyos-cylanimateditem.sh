@@ -2,7 +2,7 @@
 # Usage: scripts/sync-harmonyos-cylanimateditem.sh [--check]
 #
 # [EN] Copies CYLTabBarController's HarmonyOS CYLAnimatedItem module (CrossPlatform/harmonyos-cyltabbar/cylanimateditem,
-#      ohpm package `cylanimateditem`, component `CYLAnimatedItemView` with its GIF and SVGA engines) and its engine
+#      ohpm package `cyl-animated-item`, formerly `cylanimateditem`, component `CYLAnimatedItemView` with its GIF and SVGA engines) and its engine
 #      modules cylanimateditem_lottie, cylanimateditem_pag cylanimateditem_rive, cylanimateditemrive (Rive engine implementation), cyldeallocblockexecutor and the tab bar itself (cyltabbar) at the commit the Cartfile pins (or cyltabbar-harmony.commit) into
 #      CrossPlatform/harmonyos-cylplaceholder/<module>, and writes that commit into each UPSTREAM_COMMIT.
 #      The module is not published to ohpm yet, so this repository takes it by commit, as CYLTabBarController's
@@ -17,7 +17,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MODULES=(cyltabbar cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cyldeallocblockexecutor cylbadge cylutils)
-CHECKOUT=$(bash scripts/cyltabbarcontroller-checkout.sh | tail -n 1)
 # [EN] The HarmonyOS copy may be pinned to its own commit, newer than the Cartfile's: the tag list vendored from
 #      CollectionViewClassifyMenu (scripts/sync-harmonyos-classifymenu.sh) needs the engine commit it was built against.
 #      CrossPlatform/harmonyos-cylplaceholder/cyltabbar-harmony.commit holds that commit; without the file the Cartfile's
@@ -27,12 +26,41 @@ PIN_FILE=CrossPlatform/harmonyos-cylplaceholder/cyltabbar-harmony.commit
 if [[ -f "$PIN_FILE" ]]; then
   SHA=$(grep -E '^[0-9a-f]{40}$' "$PIN_FILE" | head -n 1)
   [[ -n "$SHA" ]] || { echo "error: $PIN_FILE holds no 40-character commit" >&2; exit 1; }
-  git -C "$CHECKOUT" cat-file -e "$SHA^{commit}" 2>/dev/null || git -C "$CHECKOUT" fetch --quiet origin "$SHA" >&2
 else
-  SHA=$(git -C "$CHECKOUT" rev-parse HEAD)
+  SHA=$(sed -nE 's/^github "ChenYilong\/CYLTabBarController" "([0-9a-f]{40})".*/\1/p' Cartfile)
+  [[ -n "$SHA" ]] || { echo "error: Cartfile pins no CYLTabBarController commit" >&2; exit 1; }
 fi
+# [EN] Only CrossPlatform/harmonyos-cyltabbar of that one commit is downloaded (CYLTabBarController issue 826: download only
+#      what is used): a shallow, blob-less fetch of the commit, then a sparse checkout of that folder, which fetches only its
+#      files (1.101.2: 488 files, about 18 MB, of a 5382-file, 102 MB tree). It used to check out every file of the Cartfile's
+#      commit (scripts/cyltabbarcontroller-checkout.sh) to archive one folder of another commit. The slim SwiftPM mirror
+#      CYLTabBarController-Swift cannot serve this: it holds only the iOS sources. CYL_TABBARCONTROLLER_URL overrides the
+#      repository (a local clone path works).
+# [CN] 只下载该提交的 CrossPlatform/harmonyos-cyltabbar（CYLTabBarController issue 826：只下载用到的部分）：浅拉取、不带文件内容，再稀疏检出这一个
+#      目录，只拉取它的文件。以前要检出 Cartfile 提交的全部文件。瘦身的 SwiftPM 镜像 CYLTabBarController-Swift 只有 iOS 源码，不能用于这里。
+URL="${CYL_TABBARCONTROLLER_URL:-https://github.com/ChenYilong/CYLTabBarController.git}"
 STAGE=$(mktemp -d)
-trap 'rm -rf "$STAGE"' EXIT
+trap 'rm -rf "${STAGE:?}"' EXIT
+CHECKOUT="$STAGE/CYLTabBarController"
+retry() {
+  local attempt
+  for attempt in 1 2 3 4; do
+    "$@" >&2 && return 0
+    [[ "$attempt" -lt 4 ]] || break
+    echo "git failed (attempt $attempt), retrying" >&2
+    sleep $((attempt * 15))
+  done
+  echo "error: could not get CYLTabBarController $SHA from $URL" >&2
+  return 1
+}
+git init --quiet "$CHECKOUT"
+git -C "$CHECKOUT" config core.longpaths true
+git -C "$CHECKOUT" config core.autocrlf false
+git -C "$CHECKOUT" config core.symlinks false
+git -C "$CHECKOUT" remote add origin "$URL"
+git -C "$CHECKOUT" sparse-checkout set CrossPlatform/harmonyos-cyltabbar
+retry git -C "$CHECKOUT" -c http.version=HTTP/1.1 fetch --quiet --depth 1 --filter=blob:none origin "$SHA"
+retry git -C "$CHECKOUT" -c http.version=HTTP/1.1 checkout --quiet --detach "$SHA"
 # [EN] Build outputs of a local DevEco / hvigor build are git-ignored and not part of the copy; a Windows checkout
 #      has CRLF line endings.
 # [CN] 本地 DevEco / hvigor 构建产物已被 git 忽略，不属于复制内容。
@@ -45,8 +73,11 @@ for MODULE in "${MODULES[@]}"; do
     echo "error: CYLTabBarController $SHA has no $UPSTREAM_PATH" >&2
     exit 1
   }
-  # [EN] Only the committed files (no build outputs of a local checkout). [CN] 只取提交中的文件。
-  git -C "$CHECKOUT" archive "$SHA" "$UPSTREAM_PATH" | tar -x -C "$STAGE"
+  # [EN] Only the committed files: the fresh sparse checkout above (no build outputs, line endings as committed). Copied from
+  #      its work tree, not with `git archive`, which in this blob-less clone fetched the folder's objects again.
+  # [CN] 只取提交中的文件：上面新建的稀疏检出（无构建产物，换行符与提交一致）。从工作区复制，不用 git archive（它在这个无内容克隆里会重新拉取对象）。
+  mkdir -p "$STAGE/$(dirname "$UPSTREAM_PATH")"
+  cp -R "$CHECKOUT/$UPSTREAM_PATH" "$STAGE/$UPSTREAM_PATH"
   cat > "$STAGE/$UPSTREAM_PATH/UPSTREAM_COMMIT" <<EOF
 # Copied by scripts/sync-harmonyos-cylanimateditem.sh. Do not edit this folder: re-run the script instead.
 repository=https://github.com/ChenYilong/CYLTabBarController

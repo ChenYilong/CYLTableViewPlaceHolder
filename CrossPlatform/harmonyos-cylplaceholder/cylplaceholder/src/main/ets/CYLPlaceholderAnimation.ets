@@ -14,7 +14,7 @@
 // the result through CYLAnimatedItemView, which plays the animation only for a registered type.
 import { fileIo } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
-import { CYLAnimatedItemEngines, cylAnimatedItemTypeOf } from 'cylanimateditem';
+import { CYLAnimatedItemEngines, cylAnimatedItemTypeOf } from 'cyl-animated-item';
 
 /** Lookup order of animators: higher first; equal priorities keep their registration order. */
 export type CYLPlaceholderItemAnimatorPriority = number;

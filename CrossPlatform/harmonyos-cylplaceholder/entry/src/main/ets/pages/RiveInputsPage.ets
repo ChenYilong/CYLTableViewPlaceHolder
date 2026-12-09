@@ -22,7 +22,7 @@ import {
   CYLPlaceholderComponent,
   CYLPlaceholderStyle,
   CYLPlaceholderViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { effectiveLanguage, t } from '../common/L10n';
 import { playbackText } from '../common/Playback';
 import { RouteParam } from '../common/Routes';

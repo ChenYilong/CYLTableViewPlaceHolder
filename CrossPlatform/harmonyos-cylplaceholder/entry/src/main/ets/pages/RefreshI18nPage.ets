@@ -11,7 +11,7 @@ import {
   CYLRefreshI18nBundle,
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { ExampleStringTable } from '../common/ExampleStrings';
 import { effectiveLanguage, t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';

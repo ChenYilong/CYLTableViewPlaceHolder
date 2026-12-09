@@ -12,7 +12,7 @@ import {
   CYLRefreshHeaderModel,
   CYLRefreshIconViewModel,
   CYLRefreshScrollViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { effectiveLanguage, t } from '../common/L10n';
 import { PlaybackControls } from '../common/Playback';
 import { RouteParam } from '../common/Routes';

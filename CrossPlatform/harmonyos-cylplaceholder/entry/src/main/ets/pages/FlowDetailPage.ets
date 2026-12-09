@@ -19,7 +19,7 @@ import {
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel,
   CYLRefreshState
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';
 import { UiColor, NavTitle } from '../common/Ui';

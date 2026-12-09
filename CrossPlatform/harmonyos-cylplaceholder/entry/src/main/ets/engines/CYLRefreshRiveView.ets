@@ -13,8 +13,8 @@ import {
   CYLRefreshRiveStyle,
   CYLRefreshScrollViewModel,
   cylRefreshRiveHeader
-} from 'cylplaceholder';
-import { cylEnsureRiveInitialized, cylRiveRendererType } from 'cylanimateditemrive';
+} from 'cyl-table-view-place-holder';
+import { cylEnsureRiveInitialized, cylRiveRendererType } from 'cyl-animated-item-rive-engine';
 
 /** A RiveAnimationView as the header's driver (iOS RiveViewModel). */
 class CYLRefreshRiveViewDriver implements CYLRefreshRiveDriver {

@@ -10,7 +10,7 @@ import {
   CYLPlaceholderScenarioCatalog,
   CYLPlaceholderStackView,
   CYLPlaceholderStackViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { showFeedback, t } from '../common/L10n';
 import { readRawText } from '../common/RawFile';
 import { Route, RouteParam, push } from '../common/Routes';

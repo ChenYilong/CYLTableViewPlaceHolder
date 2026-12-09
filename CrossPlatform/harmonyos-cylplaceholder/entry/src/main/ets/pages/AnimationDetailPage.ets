@@ -9,7 +9,7 @@
 // progress 0, the speed slider and the loop switch apply live. Spinners loop by default, one-shot demos play once
 // and rest on their last frame.
 import { CYLAnimatedItemAxis, CYLAnimatedItemController, CYLAnimatedItemView, CYLPlaceholderAnimatedItemBuilder,
-  CYLPlaceholderComponent, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cylplaceholder';
+  CYLPlaceholderComponent, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import { effectiveLanguage, t } from '../common/L10n';
 import { PlaybackControls, loopsByDefault } from '../common/Playback';
 import { RouteParam } from '../common/Routes';

@@ -15,7 +15,7 @@ import {
   CYLRefreshHeaderModel,
   CYLRefreshScrollViewModel,
   CYLRefreshState
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { LargeTitle, UiColor, TAB_LIST_END_INSET } from '../common/Ui';

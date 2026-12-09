@@ -1,7 +1,7 @@
 // CYLSupportViewController: the page "Contact support" opens, a stack of the support animation (fallback icon: help,
 // 120 x 120) titled "Contact support" and the example's hint text.
 import { CYLPlaceholderComponent, CYLPlaceholderStackView, CYLPlaceholderStackViewModel,
-  CYLPlaceholderStyle } from 'cylplaceholder';
+  CYLPlaceholderStyle } from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 
 import { NavTitle } from '../common/Ui';

@@ -3,7 +3,7 @@
 // right bar item "Sources" shows NOTICE.animations (source, commit, license, SHA-256 of each file).
 // The core bundle's list is the iOS one (CYLPlaceholderView.bundledAnimationFileNames()); a core file the library's
 // rawfile does not ship (the refresh icons) is played from rawfile/example/core-animations.
-import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cylplaceholder';
+import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { rawFileList, rawFileSize } from '../common/RawFile';
 import { Route, RouteParam, push } from '../common/Routes';

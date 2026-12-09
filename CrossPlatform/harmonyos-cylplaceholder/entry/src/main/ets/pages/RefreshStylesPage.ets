@@ -36,7 +36,7 @@ import {
   CYLRefreshTaurusFooterModel,
   CYLRefreshTaurusHeaderModel,
   CYLRefreshWaveSwipeHeaderModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';
 import { SectionHeader, UiColor, PAGE_LIST_END_INSET } from '../common/Ui';

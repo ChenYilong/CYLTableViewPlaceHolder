@@ -17,7 +17,7 @@ import {
   CYLRefreshScrollMode,
   CYLRefreshScrollViewModel,
   CYLRefreshTriggerMode
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { easyRowKey } from '../common/EasyRowKey';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';

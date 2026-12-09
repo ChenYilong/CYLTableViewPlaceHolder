@@ -16,7 +16,7 @@ import {
   CYLRefreshIconSize,
   CYLRefreshNormalHeaderModel,
   CYLRefreshState
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { readRawText } from '../common/RawFile';
 
 /** Where an animation file lives: the library's rawfile, else the example's copy of the core bundle. */

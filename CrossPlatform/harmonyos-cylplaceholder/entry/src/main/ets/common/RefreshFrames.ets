@@ -3,7 +3,7 @@
 // pull and play the frames while refreshing. ImageKit decodes asynchronously, so the frames are loaded once when the
 // Refresh tab appears; until then (or when decoding fails) a page gets the whole GIF, which plays by itself.
 import { image } from '@kit.ImageKit';
-import { CYLRefreshImage } from 'cylplaceholder';
+import { CYLRefreshImage } from 'cyl-table-view-place-holder';
 
 const FOLDER: string = 'example/core-animations/';
 const frames: Map<string, image.PixelMap[]> = new Map();

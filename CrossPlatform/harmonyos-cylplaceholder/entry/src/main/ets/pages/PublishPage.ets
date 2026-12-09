@@ -1,7 +1,7 @@
 // CYLPublishViewController (the plus button's page, presented modally with a Close button on iOS): the Uploading
 // scenario, then Success after 1.5 s; Done closes it. Here a NavDestination whose back button is the Close button.
 import { CYLPlaceholderAction, CYLPlaceholderActionHandler, CYLPlaceholderActions, CYLPlaceholderScenario,
-  CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from 'cylplaceholder';
+  CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { pop } from '../common/Routes';
 

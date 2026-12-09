@@ -15,7 +15,7 @@ import {
   CYLRefreshFooterView,
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { RouteParam } from '../common/Routes';
 import { UiColor, PAGE_LIST_END_INSET, NavTitle } from '../common/Ui';

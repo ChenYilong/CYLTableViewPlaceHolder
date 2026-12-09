@@ -13,8 +13,8 @@ import {
   CYLRefreshRiveStyle,
   CYLRefreshScrollViewModel,
   cylRefreshRiveHeader
-} from 'cylplaceholder';
-import { CYLSVGAMovie, cylDrawSVGAFrame, cylLoadSVGAMovie } from 'cylanimateditem';
+} from 'cyl-table-view-place-holder';
+import { CYLSVGAMovie, cylDrawSVGAFrame, cylLoadSVGAMovie } from 'cyl-animated-item';
 import { CYLRefreshRiveView } from './CYLRefreshRiveView';
 
 /** Whether a style plays an SVGA file. */

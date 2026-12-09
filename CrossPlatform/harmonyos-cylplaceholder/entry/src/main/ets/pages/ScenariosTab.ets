@@ -10,7 +10,7 @@ import {
   CYLPlaceholderScenario,
   CYLPlaceholderScenarioCatalog,
   CYLPlaceholderScenarioCategory
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { LANGUAGES, ExampleLanguage, chosenLanguage, effectiveLanguage, setLanguage, t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { isFlat, setFlat } from '../common/ExampleStyle';

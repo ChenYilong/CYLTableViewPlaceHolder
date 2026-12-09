@@ -12,7 +12,7 @@ import {
   CYLRefreshContainer,
   CYLRefreshScrollViewModel,
   CYLRefreshState
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { RouteParam, pop } from '../common/Routes';
 import { imagesOfBundledGIF } from '../common/RefreshFrames';

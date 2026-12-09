@@ -1,6 +1,6 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
-import { CYLPlaceholderAnimationSetDefaultContext } from 'cylplaceholder';
-import { cyl_updateColorMode } from 'cyltabbar';
+import { CYLPlaceholderAnimationSetDefaultContext } from 'cyl-table-view-place-holder';
+import { cyl_updateColorMode } from 'cyl-tab-bar-controller';
 import { ExampleRegisterAnimationEngines } from '../engines/ExampleAnimationEngines';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';

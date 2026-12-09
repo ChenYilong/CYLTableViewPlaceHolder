@@ -8,7 +8,7 @@ import {
   CYLRefreshFooterView,
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { preloadRefreshFrames } from '../common/RefreshFrames';

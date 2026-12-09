@@ -19,7 +19,7 @@ import {
   CYLPlaceholderStackView,
   CYLPlaceholderStackViewModel,
   CYLPlaceholderViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import { effectiveLanguage, showFeedback, t } from '../common/L10n';
 import { PlaybackControls, repeatCountForLoop } from '../common/Playback';
 import { Route, RouteParam, pop, push } from '../common/Routes';

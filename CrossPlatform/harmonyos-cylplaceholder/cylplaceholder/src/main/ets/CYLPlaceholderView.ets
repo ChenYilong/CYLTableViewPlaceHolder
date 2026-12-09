@@ -14,8 +14,8 @@
 // the app registered (CYLPlaceholderItemAnimatorRegistry), drawn by the core's animationBuilder, and the type must be
 // registered with CYLAnimatedItemEngines (registering an animator in the shared registry does it).
 import { drawing, common2D } from '@kit.ArkGraphics2D';
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemView } from 'cylanimateditem';
-import { CYLBadge, CYLBadgeAnimationType, CYLBadgeView, cylBadgeAccessibilityText } from 'cylbadge';
+import { CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemView } from 'cyl-animated-item';
+import { CYLBadge, CYLBadgeAnimationType, CYLBadgeView, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLPlaceholderLocalization } from './CYLPlaceholderLocalization';
 import { CYLPlaceholderBadgeWord, CYLPlaceholderBadgeWords } from './locales/CYLPlaceholderBadgeWords';
 import {

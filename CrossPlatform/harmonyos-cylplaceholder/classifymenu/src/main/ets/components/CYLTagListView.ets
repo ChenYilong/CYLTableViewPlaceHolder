@@ -18,8 +18,8 @@ import {
 import { CYLMenuFoldControl, CYLMenuFoldControlPosition } from '../core/CYLMenuFoldControl';
 import { CYLMenuLocalizedString, CYLMenuResources } from '../core/CYLMenuResources';
 import { CYLTagListAccessibilityIdentifier } from '../tagviews/CYLTagListAccessibility';
-import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
-import { CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cylanimateditem';
+import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
+import { CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cyl-animated-item';
 import {
   CYLLayoutDirection, CYLMenuStyle, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagContentAlignment,
   CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement
@@ -263,6 +263,7 @@ export struct CYLTagListView {
   @State private borderColorValue: string = CYLColor.CLEAR;
   @State private cornerRadiusValue: number = 0;
   @State private scrollEnabled: boolean = true;
+  @State private bottomInset: number = 0;
   @State private playToken: number = 0;
   @State private loops: boolean = false;
   @State private pressedKey: string = '';
@@ -395,6 +396,7 @@ export struct CYLTagListView {
     this.borderColorValue = m.containerBorderColor ?? CYLColor.CLEAR;
     this.cornerRadiusValue = m.containerCornerRadius;
     this.scrollEnabled = m.isScrollEnabled;
+    this.bottomInset = m.appliedBottomOverlayInset;
     this.playToken = m.playToken;
     this.loops = m.animationLoops;
     this.longPressDuration = m.longPressDuration;
@@ -510,13 +512,18 @@ export struct CYLTagListView {
     const animation = m.animationURLForItem(p);
     const resting = m.animationRestingProgressForItem(p);
     const renamable = deletable && m.isRenamable(p);
+    const badge = m.badgeValueForItem(p);
+    const badgeAttributes = m.badgeAttributesForItem(p);
+    const badgeLabel = m.badgeAccessibilityLabelForItem(p);
     const inputs = [m.viewGeneration, title, imageKey(image), imageKey(selectedImage), animation ?? '', selected,
-      enabled, deletable, renamable, m.fontScale, resting].join('|');
+      enabled, deletable, renamable, m.fontScale, resting, badge ?? '\u0000', JSON.stringify(badgeAttributes ?? null),
+      badgeLabel ?? ''].join('|');
     if (this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
       cell.configure(title, image, selectedImage, animation, style, selected, enabled);
+      cell.configureBadge(badge, badgeAttributes, badgeLabel);
       cell.isDeletable = deletable;
       cell.isRenamable = renamable;
       cell.accessibilityHint = m.accessibilityHintForItem(p);
@@ -872,6 +879,8 @@ export struct CYLTagListView {
         .width(r.iconWidth > 0 ? r.iconWidth : undefined)
         .height(r.iconHeight > 0 ? r.iconHeight : undefined)
         .fillColor(r.resolvedIconColor(this.pressedKey === r.key))
+        .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(r.image,
+          r.resolvedIconColor(this.pressedKey === r.key))))
         .objectFit(ImageFit.Contain)
         .rotate({ angle: r.iconRotation })
         .animation({ duration: 250 })
@@ -1243,6 +1252,7 @@ export struct CYLTagListView {
                 .height(h.clearSide)
                 .objectFit(ImageFit.Contain)
                 .fillColor(h.clearColor)
+                .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(h.clearImage, h.clearColor)))
                 .flexShrink(0)
                 .responseRegion({ x: -Math.max(0, (44 - h.clearSide) / 2), y: -Math.max(0, (44 - h.clearSide) / 2),
                   width: Math.max(44, h.clearSide), height: Math.max(44, h.clearSide) })
@@ -1266,6 +1276,7 @@ export struct CYLTagListView {
                 .width(24)
                 .height(24)
                 .fillColor(h.moreColor)
+                .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(h.moreImage, h.moreColor)))
                 .flexShrink(0)
                 .id(`CYLTagListMore-${h.section}`)
                 .accessibilityText(h.moreLabel)
@@ -1314,7 +1325,7 @@ export struct CYLTagListView {
         }
       }
       .width('100%')
-      .height(this.contentHeight)
+      .height(this.contentHeight + this.bottomInset) // room to scroll the last row above the host's overlay
     }
     .width('100%')
     // Clipped to its bounds: scrolled tags (positioned children) drew over the status bar and the page title.

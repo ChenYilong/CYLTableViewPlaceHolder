@@ -10,7 +10,7 @@
 // A file whose engine nobody registered shows the static image, else CYLAnimatedItemView's placeholder, and debug
 // builds log once which package to add. Kept out of CYLPlaceholderView so the core files load without engines
 // (host-run unit tests).
-import { CYLAnimatedItemGIF } from 'cylanimateditem';
+import { CYLAnimatedItemGIF } from 'cyl-animated-item';
 import { CYLPlaceholderItemAnimatorRegistering, CYLPlaceholderItemAnimatorRegistry } from './CYLPlaceholderAnimation';
 import { CYLAnimatedItemEnginePlaceholderAnimator } from './CYLAnimatedItemEnginePlaceholderAnimator';
 
