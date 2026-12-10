@@ -1,6 +1,6 @@
 ---
 name: cyl-ci-wait
-description: Use every time a GitHub CI result has to be awaited: while CI runs, run the equivalent of each job on this machine, debug and fix failures; query CI through the GitHub MCP, never an unauthenticated curl.
+description: Use before every push that starts CI and every time a GitHub CI result has to be awaited: read docs/instructions/ci.md in full, dry-run the local equivalent of each job on this machine until it is all green, post the result on the pull request, and when GitHub CI fails find out why local CI missed it; query CI through the GitHub MCP, never an unauthenticated curl.
 ---
 
 # While waiting for CI: run the local equivalent and fix failures
@@ -69,3 +69,14 @@ Every CI report starts with this table, local first:
 | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
 
 Counts and job names in each cell; the GitHub row names its commit.
+
+## Before every push: local dry-run CI, posted on the pull request (owner, 2026-12-10)
+
+Full rule: `docs/instructions/ci.md`, "Local dry-run CI before GitHub CI reports, posted on the pull request".
+
+1. Read `docs/instructions/ci.md` in full, first line to last.
+2. Pick the local set: the local equivalent of every job the push starts (table above). Documents-only push: the `Docs navigation` steps. Code push: every job.
+3. Start it with the push. Fix and rerun until all green before GitHub CI finishes; push the fixes in one batch.
+4. A local failure that also fails on `master` is listed by name as a local-only mismatch, never counted as green.
+5. Post the Item / State table on the pull request: `gh pr comment <number> --body-file <file>`. Include the head commit, the toolchain (macOS, Xcode, simulator, JDK), per job the command and counts, the jobs not run locally and why, and the resolved dependency commits. A new comment per new head. Public: no home paths, no AppID, no credentials.
+6. GitHub CI failed: compare same steps, same inputs (dependency commits, pins), same environment. Steps or inputs differ: make the workflow and the local run call one script under `scripts/` (own branch and pull request for the YAML, behaviour kept). Only the environment differs: record it. Write the analysis in the task's Task-Log entry.

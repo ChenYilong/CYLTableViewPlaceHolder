@@ -233,3 +233,20 @@ sed -n '/name: Docs navigation/,/^  [a-z]/p' .github/workflows/ios.yml | grep -E
 ```
 
 After adding or renaming a heading in `docs/`, run `python3 scripts/update-docs-navigation.py` (without `--check`) first. TODO (owner's decision): run the `Docs navigation` job on documents-only pushes too (it is a cheap ubuntu job), which would change "Documents-only pushes skip the CI jobs" above.
+
+## Local dry-run CI before GitHub CI reports, posted on the pull request (owner's rule, 2026-12-10)
+
+Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。" It extends "Read this file in full before any CI/CD operation" (2026-12-07) and "While GitHub CI runs: run the local equivalent and fix failures" (2026-12-02).
+
+1. **Read this file in full first.** Before any CI operation (a push that starts CI, a rerun, a workflow edit, a merge gated on CI), read `docs/instructions/ci.md` from the first line to the last, then act.
+2. **The local set.** The local dry run covers the local equivalent of every job the push starts on GitHub, from the job's `run` block (the table in skill `cyl-ci-wait`). A documents-only push starts only `Changes` on GitHub, so its local set is the `Docs navigation` steps (section "Run the Docs navigation steps locally before every push"). A code push starts every job, so its local set is every job.
+3. **Timing.** Start the local dry run with the push, not after GitHub reports. Fix every local failure and rerun until the local set is all green before GitHub CI finishes. Push the fixes in one batch (a push restarts every job).
+4. **Not green is never green.** A local failure that also fails on `master`'s code (for example a test that fails only on this Mac) is listed by name as a local-only mismatch, with its analysis (step 6). It is never counted as passing.
+5. **Post the dry-run result on the pull request** as a comment (`gh pr comment <number> --body-file <file>`), the same Item / State table as every CI report ("Report local CI before GitHub CI"): the head commit it ran on, the toolchain (macOS, Xcode, simulator, JDK), per job the command and the counts, the jobs not run locally and why, and the resolved dependency commits (for example the CYLTabBarController commit). Post a new comment for each new head. The comment is public: no home paths, no AppID, no credentials.
+6. **When GitHub CI fails, find out why local CI did not catch it.** Compare in this order:
+   - **Same steps?** Is the local command the job's `run` block, or a hand copy that drifted?
+   - **Same inputs?** The same dependency commits (a resolver run at another time picks another commit), the same pins and caches.
+   - **Same environment?** Runner OS, Xcode, simulator runtime, JDK, network.
+
+   If the steps or the inputs differ, change the workflow YAML or the script so both run one thing: move the job's commands into a script under `scripts/` that the workflow calls and the local run calls the same way. If only the environment differs (timing on a slow runner, a runtime this Mac does not have), record it here or in the Task-Log; no YAML change. Record the analysis in the Task-Log entry of the task.
+7. **Workflow edits.** A change to `.github/workflows/*.yml` goes on its own branch and pull request, keeps the job's behaviour (the same resolver, the same retries), and is announced to any session that edited the same file that day.
