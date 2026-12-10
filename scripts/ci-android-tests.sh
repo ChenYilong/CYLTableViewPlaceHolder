@@ -1,0 +1,127 @@
+#!/bin/bash
+# Usage: scripts/ci-android-tests.sh <step>...
+#
+# The steps of the "Android unit tests" job of .github/workflows/android.yml, in one place, so the workflow and a local run
+# do the same thing (docs/instructions/ci.md, "Local dry-run CI before GitHub CI reports, posted on the pull request",
+# owner's rule 2026-12-10). The workflow calls one step per workflow step; a local run calls `all`.
+#
+# Steps, in order:
+#   clone-tabbar        CYLTabBarController at its newest commit on any branch (scripts/resolve-cyltabbarcontroller-commit.sh;
+#                       "Depending on CYLTabBarController"), the whole commit (its publish step needs scripts/ and
+#                       CrossPlatform/harmonyos-cyltabbar/classifymenu.pin)
+#   clone-classifymenu  CollectionViewClassifyMenu at the commit in android/classifymenu.commit, retried
+#   unit-tests          :placeholder, :merged, :merged-example tests and :merged-rive compile, retried on download errors
+#   build-example       :merged-example:assembleDebug
+#   publish             this repository's modules and the tab bar's :cylutils, :cylbadge, :cylanimateditem to Maven local
+#   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
+#   all                 every step above, in order (local runs)
+#
+# Environment:
+#   RUNNER_TEMP           where the clones and logs go; on CI the runner's, locally a fresh short folder under TMPDIR
+#   CYL_MAVEN_REPO_LOCAL  a private Maven local repository for publish and rn-tests; empty on CI (~/.m2), locally
+#                         $RUNNER_TEMP/m2 by default, so stale ~/.m2 artifacts cannot hide a missing version
+#   JAVA_HOME             JDK 17 like CI (setup-java 17); a JDK 25 fails Kotlin and Robolectric with false errors
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [[ -z "${RUNNER_TEMP:-}" ]]; then
+  RUNNER_TEMP=$(mktemp -d "${TMPDIR:-/tmp}/cylandroid.XXXXXX")
+  : "${CYL_MAVEN_REPO_LOCAL:=$RUNNER_TEMP/m2}"
+  echo "Local run: RUNNER_TEMP=$RUNNER_TEMP"
+fi
+TABBAR="$RUNNER_TEMP/CYLTabBarController"
+MENU="$RUNNER_TEMP/CollectionViewClassifyMenu"
+GRADLE_DIRS=(-PcylTabBarDir="$TABBAR/Example-Android" -PcylClassifyMenuDir="$MENU")
+MAVEN_LOCAL=()
+[[ -n "${CYL_MAVEN_REPO_LOCAL:-}" ]] && MAVEN_LOCAL=(-Dmaven.repo.local="$CYL_MAVEN_REPO_LOCAL")
+# On a cold cache Robolectric fetches from Google's Maven Central mirror instead of repo1.maven.org, which rate-limits
+# GitHub runners (robolectric.dependency.repo.url is read by every JVM that Gradle starts).
+ROBOLECTRIC_REPO="-Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2"
+
+clone_tabbar() {
+  local line sha
+  line=$(bash "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh" | tail -1)
+  sha=${line%% *}
+  echo "CYLTabBarController $line"
+  rm -rf "$TABBAR"
+  git -c core.longpaths=true clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLTabBarController.git "$TABBAR"
+  git -C "$TABBAR" -c core.longpaths=true checkout --quiet "$sha"
+}
+
+clone_classifymenu() {
+  local sha wait
+  sha=$(tr -d '[:space:]' < "$ROOT/android/classifymenu.commit")
+  echo "CollectionViewClassifyMenu $sha"
+  fetch_pinned() {
+    rm -rf "$MENU"
+    git -c core.longpaths=true clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CollectionViewClassifyMenu.git "$MENU" &&
+      git -C "$MENU" sparse-checkout set android/merged/library &&
+      { git -C "$MENU" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$MENU" fetch --quiet origin "$sha"; } &&
+      git -C "$MENU" checkout --quiet "$sha"
+  }
+  for wait in 0 30 90; do
+    sleep "$wait"
+    if fetch_pinned; then return 0; fi
+    echo "Could not fetch CollectionViewClassifyMenu; retrying."
+  done
+  return 1
+}
+
+# Up to two retries (three attempts), only when Gradle could not download a plugin or dependency (the runner's network,
+# seen on CI 2026-11-22 and 2026-11-24); test failures fail at once.
+unit_tests() {
+  local wait
+  run_tests() {
+    (cd "$ROOT/android" && JAVA_TOOL_OPTIONS="$ROBOLECTRIC_REPO" bash ./gradlew --no-daemon --continue "$@" "${GRADLE_DIRS[@]}" \
+      :placeholder:testDebugUnitTest \
+      :merged:testDebugUnitTest \
+      :merged-example:testDebugUnitTest \
+      :merged-rive:compileDebugKotlin) 2>&1 | tee "$RUNNER_TEMP/gradle-tests.log"
+  }
+  if run_tests; then return 0; fi
+  for wait in 60 180; do
+    if ! grep -qE "was not found in any of the following sources|Could not resolve|Could not GET|Could not download|MavenArtifactFetcher" "$RUNNER_TEMP/gradle-tests.log"; then
+      return 1
+    fi
+    echo "Gradle could not download a plugin or dependency; retrying with --refresh-dependencies after ${wait} s."
+    sleep "$wait"
+    if run_tests --refresh-dependencies; then return 0; fi
+  done
+  return 1
+}
+
+build_example() {
+  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${GRADLE_DIRS[@]}" :merged-example:assembleDebug)
+}
+
+# The React Native library depends on :merged (io.github.chenyilong:cyl-table-view-place-holder-refresh), which depends on
+# :placeholder and the tab bar's :cylanimateditem (with :cylbadge and :cylutils); all of them go to Maven local first.
+publish() {
+  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${MAVEN_LOCAL[@]}" "${GRADLE_DIRS[@]}" \
+    :placeholder:publishToMavenLocal :merged:publishToMavenLocal)
+  bash "$ROOT/android/gradlew" --no-daemon "${MAVEN_LOCAL[@]}" -p "$TABBAR/Example-Android" \
+    :cylutils:publishToMavenLocal :cylbadge:publishToMavenLocal :cylanimateditem:publishToMavenLocal
+}
+
+rn_tests() {
+  JAVA_TOOL_OPTIONS="$ROBOLECTRIC_REPO" bash "$ROOT/android/gradlew" --no-daemon "${MAVEN_LOCAL[@]}" \
+    -p "$ROOT/CrossPlatform/react-native-cylplaceholder/android" testDebugUnitTest
+}
+
+run_step() {
+  case "$1" in
+    clone-tabbar) clone_tabbar ;;
+    clone-classifymenu) clone_classifymenu ;;
+    unit-tests) unit_tests ;;
+    build-example) build_example ;;
+    publish) publish ;;
+    rn-tests) rn_tests ;;
+    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests; do
+           echo "=== $s"; run_step "$s"; echo "=== $s passed"
+         done ;;
+    *) echo "unknown step: $1 (see the header of $0)" >&2; return 2 ;;
+  esac
+}
+
+[[ $# -gt 0 ]] || { sed -n '2,24p' "$0" >&2; exit 2; }
+for step in "$@"; do run_step "$step"; done
