@@ -42,14 +42,31 @@ final class CYLExampleSwiftUIUITests: XCTestCase {
         app.launch()
         let open = app.buttons["Open footer lifecycle"]
         XCTAssertTrue(open.waitForExistence(timeout: 10))
+        let destination = app.staticTexts["Footer lifecycle"]
         for _ in 0..<5 {
-            open.tap()
+            XCTAssertTrue(push(open, until: destination))
             let back = app.navigationBars.buttons.element(boundBy: 0)
             XCTAssertTrue(back.waitForExistence(timeout: 5))
-            XCTAssertTrue(app.staticTexts["Footer lifecycle"].waitForExistence(timeout: 5))
+            XCTAssertTrue(destination.waitForExistence(timeout: 5))
             back.tap()
             XCTAssertTrue(open.waitForExistence(timeout: 5))
         }
+    }
+
+    /// Taps `link` once it is hittable, and once more only when no push started: `destination` is missing and `link` is
+    /// still on screen. On a slow runner the first tap after launch can land before SwiftUI's navigation link takes taps,
+    /// and the navigation bar stays on the first screen (run 48388687370, 2026-12-09).
+    @MainActor
+    private func push(_ link: XCUIElement, until destination: XCUIElement) -> Bool {
+        let hittable = NSPredicate(format: "hittable == true")
+        for _ in 0..<2 {
+            let ready = XCTNSPredicateExpectation(predicate: hittable, object: link)
+            guard XCTWaiter().wait(for: [ready], timeout: 5) == .completed else { return destination.exists }
+            link.tap()
+            if destination.waitForExistence(timeout: 5) { return true }
+            if !link.exists { return false }
+        }
+        return false
     }
 
     /// The core placeholder shows its text (and its icon) when the library comes through Swift Package Manager. With
