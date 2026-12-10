@@ -131,6 +131,7 @@
 | [2026-12-09 鸿蒙同步脚本只下载用到的目录 (DONE, 90/100)](#2026-12-09-鸿蒙同步脚本只下载用到的目录-done-90100--2026-12-09-harmonyos-sync-script-downloads-only-the-folder-it-copies-done-90100) | [2026-12-09 HarmonyOS sync script downloads only the folder it copies (DONE, 90/100)](#2026-12-09-鸿蒙同步脚本只下载用到的目录-done-90100--2026-12-09-harmonyos-sync-script-downloads-only-the-folder-it-copies-done-90100) |
 | [2026-12-09 遍历 docs 的 TODO 并继续完成 (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) | [2026-12-09 Sweep every TODO in docs/ and keep finishing them (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) |
 | [2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) | [2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) |
+| [2026-12-10 修复 Example-SwiftUI 页脚导航 UI 测试偶发失败 (TODO)](#2026-12-10-修复-example-swiftui-页脚导航-ui-测试偶发失败-todo--2026-12-10-fix-the-flaky-example-swiftui-footer-navigation-ui-test-todo) | [2026-12-10 Fix the flaky Example-SwiftUI footer navigation UI test (TODO)](#2026-12-10-修复-example-swiftui-页脚导航-ui-测试偶发失败-todo--2026-12-10-fix-the-flaky-example-swiftui-footer-navigation-ui-test-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -4483,3 +4484,11 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - **Fix:** the CYLTabBarController pods now come from `:path` (the checkout script's folder). CYLDeallocBlockExecutor is unpacked from a local clone at its pinned commit (`CYL_DEALLOC_LOCAL`, else `../CYLDeallocBlockExecutor`), with `:git` only when no local clone has it. The SwiftPM mirrors carry no podspecs, so a local folder is the closest equivalent for CocoaPods.
   - **Result:** a full local run took 310 s, with 424 tests and 1 failure.
   - **The 1 failure is not from this change:** `CYLRefreshDrivenHostTests.testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull` (material draws 0 pixels at a pull of 300) also fails when run alone on master's code (macOS 27, Xcode 27.2, iOS 17.5 simulator). It is recorded as TODO.
+
+## 2026-12-10 修复 Example-SwiftUI 页脚导航 UI 测试偶发失败 (TODO) / 2026-12-10 Fix the flaky Example-SwiftUI footer navigation UI test (TODO)
+
+- **Prompt (verbatim):** "修复 ci error https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/48388687370/job/148606587944#step:5:1"
+- **English:** fix the CI error in job "Demo Examples/Example-SwiftUI" of run 48388687370 (PR #68, commit acae630a).
+- **Context:** `testRepresentedFooterSurvivesRepeatedNavigationTeardown` failed at `CYLExampleSwiftUIUITests.swift:48`. On the first of its five loops, the tap on "Open footer lifecycle" came 0.26 s after the link first existed, the navigation bar stayed "Refresh demo" and no push started. The same code passed in the 11 earlier iOS runs (master, #67), and #68 changes three comments only. The local run on acae630a passed (iOS 17.5 simulator).
+- **Why the test, not the core or the example:** the core and the example never received the tap (no push, no footer). The test taps before SwiftUI's navigation link is ready on a slow runner. So the fix is in the UI test (`docs/instructions/code.md`, fix in the core first: there is no core defect here).
+- **Plan:** wait until the link is hittable before each tap; if the destination does not appear and the link is still on screen, tap once more. Keep the five loops and every assertion. Verify with `-test-iterations 10` before and after.
