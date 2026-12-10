@@ -14,10 +14,13 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | CI job | Local equivalent |
    | --- | --- |
    | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
-   | Localization files | `python3 scripts/check_localizations.py` |
-   | shellcheck | `shellcheck` on the changed `.sh` files |
+   | Localization files | `python3 scripts/check_localizations.py`, `python3 scripts/check_package_licenses.py`, `python3 scripts/check_resources.py` |
+   | shellcheck | `shellcheck scripts/*.sh`, then `bash scripts/test-ci-docs-only.sh` |
    | SPM build (replaced pod lib lint, 2026-12-05) | `scripts/ci-spm-build.sh` |
    | Framework build and analyze | `scripts/framework-build.sh` |
+   | Animation (3 matrix jobs) | `CYL_FIXTURES_ROOT=<root of a CYLTabBarController checkout at the Cartfile pin; a sparse checkout of Example-SwiftUI-Rive/AnimatedApp/RiveAssets is enough> scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` (the workflow's "Animation fixtures" step first; without it the job stops with "Missing animation fixture") |
+   | Carthage | `scripts/pod-lint.sh xcframework`, then the two `unzip -l ... \| grep -q` checks of the job |
+   | SPM package tests | `scripts/ci-spm-package-tests.sh` |
    | iOS 15 deployment build | `scripts/ios15-build.sh` |
    | Unit tests | `scripts/unit-tests.sh` |
    | Accessibility | `scripts/accessibility-tests.sh` |
@@ -75,7 +78,7 @@ Counts and job names in each cell; the GitHub row names its commit.
 Full rule: `docs/instructions/ci.md`, "Local dry-run CI before GitHub CI reports, posted on the pull request".
 
 1. Read `docs/instructions/ci.md` in full, first line to last.
-2. Pick the local set from `gh pr checks <number>` right after the push: the local equivalent of every job GitHub runs for the head (table above). A documents-only push still runs every job when no green reference run exists. A job may be left out only when this Mac has no equivalent (forward it or wait) or when it runs only code identical to a commit where it passed on GitHub (cite the run).
+2. Pick the local set from `gh pr checks <number>` right after the push: the local equivalent of every job GitHub runs for the head (table above). A documents-only push still runs every job when no green reference run exists. The Docs navigation steps and the three Localization files scripts are always in the set: GitHub skips both jobs on a documents-only push. A job may be left out only when this Mac has no equivalent (forward it or wait) or when it runs only code identical to a commit where it passed on GitHub (cite the run).
 3. Start it together with the push. Fix and rerun until all green before GitHub CI finishes; push the fixes in one batch.
 4. A local failure that also fails on `master` is listed by name as a local-only mismatch, never counted as green; fix it first (own branch if needed). Only the owner can exempt a named test.
 5. Post the Item / State table on the pull request: `gh pr comment <number> --body-file <file>`. Include the head commit, the toolchain (macOS, Xcode, simulator, JDK), per job the command and counts, the jobs not run locally and why, and the resolved dependency commits. A new comment per new head. Public: no home paths, no AppID, no credentials.
