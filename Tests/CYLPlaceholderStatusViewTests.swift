@@ -193,10 +193,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
     //      (a697ce6: the placeholder was not in the empty table yet; the test took 10.8 s).
     // [CN] 运行主队列直到条件成立，最多 10 秒：CI 机器繁忙时固定 0.1 秒太短（a697ce6：占位视图尚未加入空列表，测试用时 10.8 秒）。
     private func spinMainQueue(until condition: () -> Bool) {
-        let deadline = Date(timeIntervalSinceNow: 10)
-        repeat {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        } while !condition() && deadline.timeIntervalSinceNow > 0
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        cylWait(timeout: 10, until: condition)
     }
 
     func testTheBarAndThePlaceholderAreIndependentAndChosenByOneParameter() {

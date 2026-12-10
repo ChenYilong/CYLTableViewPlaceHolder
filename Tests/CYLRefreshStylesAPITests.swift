@@ -284,10 +284,7 @@ final class CYLRefreshStylesAPITests: XCTestCase {
      * [EN] Runs the main run loop until `condition` holds or 15 s pass. [CN] 运行主 run loop，直到 `condition` 成立或经过 15 秒。
      */
     private func waitUntil(_ condition: () -> Bool) {
-        let deadline = Date(timeIntervalSinceNow: 15)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
+        cylWait(timeout: 15, until: condition)
     }
 
     func testSecondFloorOpensAndCloses() {
@@ -598,16 +595,10 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         //      endRefreshing ran, so the regular header's block never ran (714d4fc: refreshes == 0, the test took 24 s).
         // [CN] 轮询而非固定等待（0.6 秒、1.5 秒）：在慢速 runner 上 endRefreshing 执行时刷新尚未回调，常规刷新头的 block 从未执行
         //      （714d4fc：refreshes == 0，测试耗时 24 秒）。
-        var deadline = Date(timeIntervalSinceNow: 15)
-        while refreshes == 0 && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
+        cylWait { refreshes > 0 }
         XCTAssertTrue(start.isRefreshing)
         scrollView.cylHeader?.endRefreshing()
-        deadline = Date(timeIntervalSinceNow: 15)
-        while scrollView.cylHeader !== regular && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
+        cylWait { scrollView.cylHeader === regular }
         XCTAssertTrue(scrollView.cylHeader === regular, "the regular header is back")
         XCTAssertEqual(refreshes, 1)
         window.isHidden = true

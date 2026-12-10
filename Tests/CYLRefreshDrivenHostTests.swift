@@ -32,11 +32,7 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     //      report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: timeout)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-        return condition()
+        return cylWait(timeout: timeout, until: condition)
     }
 
     private func host(_ params: [String: Any]?) -> CYLRefreshDrivenHost {

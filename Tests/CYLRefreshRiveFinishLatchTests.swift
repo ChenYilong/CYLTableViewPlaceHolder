@@ -70,11 +70,7 @@ final class CYLRefreshRiveFinishLatchTests: XCTestCase {
 
     @discardableResult
     private func spin(until condition: () -> Bool, timeout: TimeInterval) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: timeout)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-        return condition()
+        return cylWait(timeout: timeout, until: condition)
     }
 
     private func pullAndRelease(_ layout: CYLRefreshDrivenLayout, _ header: LatchedFinishingHeader) {
