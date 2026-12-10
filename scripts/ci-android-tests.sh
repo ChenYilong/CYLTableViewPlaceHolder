@@ -20,8 +20,12 @@
 #   RUNNER_TEMP           where the clones and logs go; on CI the runner's, locally a fresh short folder under TMPDIR
 #   CYL_MAVEN_REPO_LOCAL  a private Maven local repository for publish and rn-tests; empty on CI (~/.m2), locally
 #                         $RUNNER_TEMP/m2 by default, so stale ~/.m2 artifacts cannot hide a missing version
+#   CYL_TABBAR_COMMIT     a CYLTabBarController commit to use instead of the resolver's newest one; unset on CI. Set it to the
+#                         commit a failed GitHub run printed ("CYLTabBarController <sha> ...") to repeat that run locally
 #   JAVA_HOME             JDK 17 like CI (setup-java 17); a JDK 25 fails Kotlin and Robolectric with false errors
 #
+# A single step run locally (not `all`) needs RUNNER_TEMP set to the folder of an earlier clone-tabbar and
+# clone-classifymenu, as on CI.
 # A local run leaves its folder (TMPDIR/cylandroid.*: clones, logs, the private Maven repository) behind for the test
 # reports; delete it when done. MAVEN_LOCAL is expanded as ${MAVEN_LOCAL[@]+...} because macOS's /bin/bash 3.2 treats an
 # empty array as unbound under set -u (running publish or rn-tests alone with RUNNER_TEMP set).
@@ -45,11 +49,16 @@ ROBOLECTRIC_REPO="-Drobolectric.dependency.repo.url=https://maven-central.storag
 
 clone_tabbar() {
   local line sha
-  line=$(bash "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh" | tail -1)
+  if [[ -n "${CYL_TABBAR_COMMIT:-}" ]]; then
+    line="$CYL_TABBAR_COMMIT (CYL_TABBAR_COMMIT, not the resolver)"
+  else
+    line=$(bash "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh" | tail -1)
+  fi
   sha=${line%% *}
   echo "CYLTabBarController $line"
   rm -rf "$TABBAR"
   git -c core.longpaths=true clone --quiet --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLTabBarController.git "$TABBAR"
+  git -C "$TABBAR" cat-file -e "$sha^{commit}" 2>/dev/null || git -C "$TABBAR" fetch --quiet origin "$sha"
   git -C "$TABBAR" -c core.longpaths=true checkout --quiet "$sha"
 }
 
