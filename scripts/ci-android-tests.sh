@@ -21,8 +21,13 @@
 #   CYL_MAVEN_REPO_LOCAL  a private Maven local repository for publish and rn-tests; empty on CI (~/.m2), locally
 #                         $RUNNER_TEMP/m2 by default, so stale ~/.m2 artifacts cannot hide a missing version
 #   JAVA_HOME             JDK 17 like CI (setup-java 17); a JDK 25 fails Kotlin and Robolectric with false errors
+#
+# A local run leaves its folder (TMPDIR/cylandroid.*: clones, logs, the private Maven repository) behind for the test
+# reports; delete it when done. MAVEN_LOCAL is expanded as ${MAVEN_LOCAL[@]+...} because macOS's /bin/bash 3.2 treats an
+# empty array as unbound under set -u (running publish or rn-tests alone with RUNNER_TEMP set).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+[[ $# -gt 0 ]] || { sed -n '2,/^set -euo/p' "$0" | sed '$d' >&2; exit 2; }
 
 if [[ -z "${RUNNER_TEMP:-}" ]]; then
   RUNNER_TEMP=$(mktemp -d "${TMPDIR:-/tmp}/cylandroid.XXXXXX")
@@ -97,14 +102,14 @@ build_example() {
 # The React Native library depends on :merged (io.github.chenyilong:cyl-table-view-place-holder-refresh), which depends on
 # :placeholder and the tab bar's :cylanimateditem (with :cylbadge and :cylutils); all of them go to Maven local first.
 publish() {
-  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${MAVEN_LOCAL[@]}" "${GRADLE_DIRS[@]}" \
+  (cd "$ROOT/android" && bash ./gradlew --no-daemon ${MAVEN_LOCAL[@]+"${MAVEN_LOCAL[@]}"} "${GRADLE_DIRS[@]}" \
     :placeholder:publishToMavenLocal :merged:publishToMavenLocal)
-  bash "$ROOT/android/gradlew" --no-daemon "${MAVEN_LOCAL[@]}" -p "$TABBAR/Example-Android" \
+  bash "$ROOT/android/gradlew" --no-daemon ${MAVEN_LOCAL[@]+"${MAVEN_LOCAL[@]}"} -p "$TABBAR/Example-Android" \
     :cylutils:publishToMavenLocal :cylbadge:publishToMavenLocal :cylanimateditem:publishToMavenLocal
 }
 
 rn_tests() {
-  JAVA_TOOL_OPTIONS="$ROBOLECTRIC_REPO" bash "$ROOT/android/gradlew" --no-daemon "${MAVEN_LOCAL[@]}" \
+  JAVA_TOOL_OPTIONS="$ROBOLECTRIC_REPO" bash "$ROOT/android/gradlew" --no-daemon ${MAVEN_LOCAL[@]+"${MAVEN_LOCAL[@]}"} \
     -p "$ROOT/CrossPlatform/react-native-cylplaceholder/android" testDebugUnitTest
 }
 
@@ -123,5 +128,4 @@ run_step() {
   esac
 }
 
-[[ $# -gt 0 ]] || { sed -n '2,24p' "$0" >&2; exit 2; }
 for step in "$@"; do run_step "$step"; done
