@@ -323,7 +323,19 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             drive(host, pull)
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
-            XCTAssertGreaterThan(drawnPixels(host.container), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            // [EN] Counted over the layout: the host does not clip a front header (CYLRefreshDrivenHost.updateSlot,
+            //      "the container does not clip"), and the circle drops below the 80-point container at a deep pull. From the
+            //      header's formula (circle 40 points, centre y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))) its top is at about 5, 35,
+            //      60 and 81 points for these pulls, so at 300 it is wholly below the container. Counting the container at
+            //      300 gave 0 on the iOS 17.5 simulator (macOS 27, Xcode 27.2) and passed on GitHub's runner.
+            // [CN] 在布局范围内统计：宿主不裁剪前置刷新头（CYLRefreshDrivenHost.updateSlot，“容器不裁剪”），深度下拉时圆圈
+            //      落到 80 点高的容器之下。按刷新头的公式（圆 40 点，圆心 y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))），这些下拉量
+            //      对应的圆顶约在 5、35、60、81 点，所以 300 时整个圆在容器之下。在 iOS 17.5 模拟器（macOS 27、Xcode 27.2）上
+            //      只统计容器时 300 得到 0，而 GitHub 的运行器通过。
+            XCTAssertGreaterThan(drawnPixels(host.layout), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            // [EN] Up to 200 the circle is still inside the container, as before. [CN] 200 以内圆仍在容器内，与之前相同。
+            if pull <= 200 { XCTAssertGreaterThan(drawnPixels(host.container), 0, "material draws inside the slot at a pull of \(pull)") }
+            XCTAssertGreaterThanOrEqual(host.layout.frame.minY, 0, "never above the clip at a pull of \(pull)")
         }
         host.container.removeFromSuperview()
     }

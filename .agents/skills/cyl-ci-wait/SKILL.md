@@ -22,7 +22,7 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | Unit tests | `scripts/unit-tests.sh` |
    | Accessibility | `scripts/accessibility-tests.sh` |
    | Demo jobs | `scripts/ci-build-example.sh <example>` |
-   | Android unit tests | the Gradle command in the job |
+   | Android unit tests | `bash scripts/ci-android-tests.sh all` (JDK 17; the workflow calls the same script step by step; `CYL_TABBAR_COMMIT=<sha>` repeats a GitHub run's tab bar commit) |
 
 3. **Run them while CI runs**, cheap checks first, then the builds and tests on this machine's own simulator (never shut down all simulators). Do not idle on the GitHub result.
 4. **Debug and fix** every local failure and every GitHub failure: read the job log (`gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<id>/logs`), reproduce it locally, fix the cause, rerun the local equivalent until it is green.
