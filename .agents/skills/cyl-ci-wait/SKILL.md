@@ -75,9 +75,9 @@ Counts and job names in each cell; the GitHub row names its commit.
 Full rule: `docs/instructions/ci.md`, "Local dry-run CI before GitHub CI reports, posted on the pull request".
 
 1. Read `docs/instructions/ci.md` in full, first line to last.
-2. Pick the local set: the local equivalent of every job the push starts (table above). Documents-only push: the `Docs navigation` steps. Code push: every job.
-3. Start it with the push. Fix and rerun until all green before GitHub CI finishes; push the fixes in one batch.
-4. A local failure that also fails on `master` is listed by name as a local-only mismatch, never counted as green.
+2. Pick the local set from `gh pr checks <number>` right after the push: the local equivalent of every job GitHub runs for the head (table above). A documents-only push still runs every job when no green reference run exists. A job may be left out only when this Mac has no equivalent (forward it or wait) or when it runs only code identical to a commit where it passed on GitHub (cite the run).
+3. Start it together with the push. Fix and rerun until all green before GitHub CI finishes; push the fixes in one batch.
+4. A local failure that also fails on `master` is listed by name as a local-only mismatch, never counted as green; fix it first (own branch if needed). Only the owner can exempt a named test.
 5. Post the Item / State table on the pull request: `gh pr comment <number> --body-file <file>`. Include the head commit, the toolchain (macOS, Xcode, simulator, JDK), per job the command and counts, the jobs not run locally and why, and the resolved dependency commits. A new comment per new head. Public: no home paths, no AppID, no credentials.
 6. GitHub CI failed: compare same steps, same inputs (dependency commits, pins), same environment. Steps or inputs differ: make the workflow and the local run call one script under `scripts/` (own branch and pull request for the YAML, behaviour kept). Only the environment differs: record it. Write the analysis in the task's Task-Log entry.
 
@@ -86,7 +86,8 @@ Full rule: `docs/instructions/ci.md`, "Local dry-run CI before GitHub CI reports
 Full rule: `docs/instructions/ci.md`, "After a green local dry run: the advisor reviews the pull request, then fix and reply".
 
 1. Read `docs/instructions/ci.md` in full.
-2. Local dry run all green and posted? Then call the advisor to review the pull request's diff. No advisor: write the review yourself, as a separate pass over the diff only.
-3. Post the review on the pull request: a review with inline comments (`event: COMMENT`; an author cannot approve their own pull request) or one comment with numbered findings. Name the reviewer.
+2. Local dry run all green and posted? Print the full diff (not truncated), then call the advisor to review it. No advisor: write the review yourself, as a separate pass over the diff only.
+3. Post the review on the pull request: a review with inline comments (`event: COMMENT`; an author cannot approve their own pull request; inline comments attach only to diff lines) or one comment with numbered findings. Name the reviewer.
 4. Fix each accepted finding, rerun the affected local jobs until green, push in one batch.
-5. Reply to every finding: "Fixed in <commit>: …" or "Not changed: <reason>".
+5. After the fix push and a green local run, one more advisor review of the fix diff; anything still open goes to the owner (no third round).
+6. Reply to every finding: "Fixed in <commit>: …" or "Not changed: <reason>".

@@ -6,8 +6,8 @@ rule: instruction files by tag, at most 200 lines each). Summaries: [instruction
 
 ## Read this file in full before any CI/CD operation (owner's rule, 2026-12-07)
 
-Before any CI/CD operation (a workflow edit, a run, a rerun or cancel, a merge gated on CI, a release tag, a registry
-publish, an environment or secret change), read this file from the first line to the last, then act. Do not skim it and
+Before any CI/CD operation (a push that starts CI, a workflow edit, a run, a rerun or cancel, a merge gated on CI, a release tag, a registry
+publish, an environment or secret change; added "a push that starts CI" 2026-12-10), read this file from the first line to the last, then act. Do not skim it and
 do not act from a summary line in `instructions.md` or `AGENTS.md`. For git commands, `git.md` is read in full too.
 
 ## Release setup is done on this machine (owner's rule, 2026-12-07)
@@ -236,12 +236,13 @@ After adding or renaming a heading in `docs/`, run `python3 scripts/update-docs-
 
 ## Local dry-run CI before GitHub CI reports, posted on the pull request (owner's rule, 2026-12-10)
 
-Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。" It extends "Read this file in full before any CI/CD operation" (2026-12-07) and "While GitHub CI runs: run the local equivalent and fix failures" (2026-12-02).
+Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "Read the ci tag file before CI work; local dry-run CI green and posted on the PR". It extends "Read this file in full before any CI/CD operation" (2026-12-07) and "While GitHub CI runs: run the local equivalent and fix failures" (2026-12-02).
 
-1. **Read this file in full first.** Before any CI operation (a push that starts CI, a rerun, a workflow edit, a merge gated on CI), read `docs/instructions/ci.md` from the first line to the last, then act.
-2. **The local set.** The local dry run covers the local equivalent of every job the push starts on GitHub, from the job's `run` block (the table in skill `cyl-ci-wait`). A documents-only push starts only `Changes` on GitHub, so its local set is the `Docs navigation` steps (section "Run the Docs navigation steps locally before every push"). A code push starts every job, so its local set is every job.
-3. **Timing.** Start the local dry run with the push, not after GitHub reports. Fix every local failure and rerun until the local set is all green before GitHub CI finishes. Push the fixes in one batch (a push restarts every job).
-4. **Not green is never green.** A local failure that also fails on `master`'s code (for example a test that fails only on this Mac) is listed by name as a local-only mismatch, with its analysis (step 6). It is never counted as passing.
+1. **Read this file in full first**, before any CI/CD operation as listed in "Read this file in full before any CI/CD operation" above.
+2. **The local set.** The local dry run covers the local equivalent of every job GitHub runs for the head, from the job's `run` block (the table in skill `cyl-ci-wait`). Read the jobs from `gh pr checks <number>` right after the push, not from a guess: the `Changes` job decides, and a documents-only push still runs every job when no green reference run exists ("Documents-only pushes skip the CI jobs"; PR #71 on 2026-12-10 is such a case, its base `master` had no finished `iOS` run). Jobs that run on every pull request (`Localization files`, `Docs navigation` steps) are always in the set.
+3. **Timing.** Start the local dry run together with the push (before or right after it), not after GitHub reports. Fix every local failure and rerun until the local set is all green before GitHub CI finishes. Push the fixes in one batch (a push restarts every job).
+4. **Not green is never green.** A local failure that also fails on `master`'s code (for example a test that fails only on this Mac) is listed by name as a local-only mismatch, with its analysis (step 6). It is never counted as passing, and the local run is not all green until it is fixed: fix it first (on its own branch if it is not this pull request's code). Only the owner can exempt a named test.
+   A job of the set may be left out of the local run for one of two reasons only, each named in the comment: (a) this Mac has no equivalent (for example `iOS 15 runtime` without an iOS 15 simulator runtime): forward it to the fitting session or wait for GitHub, as in "CI results: local first, GitHub CI last"; (b) the job runs only code that is identical to a commit on which the same job passed on GitHub: cite that run and commit.
 5. **Post the dry-run result on the pull request** as a comment (`gh pr comment <number> --body-file <file>`), the same Item / State table as every CI report ("Report local CI before GitHub CI"): the head commit it ran on, the toolchain (macOS, Xcode, simulator, JDK), per job the command and the counts, the jobs not run locally and why, and the resolved dependency commits (for example the CYLTabBarController commit). Post a new comment for each new head. The comment is public: no home paths, no AppID, no credentials.
 6. **When GitHub CI fails, find out why local CI did not catch it.** Compare in this order:
    - **Same steps?** Is the local command the job's `run` block, or a hand copy that drifted?
@@ -253,12 +254,13 @@ Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读c
 
 ## After a green local dry run: the advisor reviews the pull request, then fix and reply (owner's rule, 2026-12-10)
 
-Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review 本pr，如果没有advisor 就让默认模型进行comments … 之后再让默认模型基于review feedback 进行代码修改并回复review". It follows "Local dry-run CI before GitHub CI reports, posted on the pull request" above.
+Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "After a green local dry run, the advisor reviews the PR; then fix and reply to the review". It follows "Local dry-run CI before GitHub CI reports, posted on the pull request" above.
 
 1. **Read this file in full first**, before any CI operation (as in the 2026-12-07 rule).
 2. **When:** once the local dry run of the pull request's head is all green (and its result is posted on the pull request).
-3. **Who reviews:** the advisor tool. Ask it to review the pull request's diff (`git diff <base>...HEAD`) for correctness, the repository's rules and CI parity. If no advisor is available, the default model (the session's own model) writes the review itself, from the diff alone, as a separate pass.
-4. **Where the review goes:** on the pull request, so it shows under "Comments" and the review threads: a review with inline comments on the lines it concerns (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event: COMMENT`, or the GitHub MCP `pull_request_review_write` and `add_comment_to_pending_review`), or one comment with one numbered finding per item. Say who reviewed ("Review by the advisor" or "Review by the default model, no advisor available"). GitHub does not let an author approve or request changes on their own pull request, so the event is `COMMENT`.
+3. **Who reviews:** the advisor tool. It sees only the conversation, so first print the full diff (`git diff <base>...HEAD`, not truncated), then ask it to review that diff for correctness, the repository's rules and CI parity. If no advisor is available, the default model (the session's own model) writes the review itself, from the diff alone, as a separate pass.
+4. **Where the review goes:** on the pull request, so it shows under "Comments" and the review threads: a review with inline comments on the lines it concerns (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event: COMMENT`, or the GitHub MCP `pull_request_review_write` and `add_comment_to_pending_review`), or one comment with one numbered finding per item. Say who reviewed ("Review by the advisor" or "Review by the default model, no advisor available"). GitHub does not let an author approve or request changes on their own pull request, so the event is `COMMENT`. Inline comments can only be attached to lines of the diff; a finding about an unchanged line goes in the review body.
 5. **Then fix:** the default model changes the code for each finding it accepts, reruns the affected local jobs until green, and pushes the fixes in one batch.
-6. **Reply to every finding** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`, or a comment that quotes the finding's number): "Fixed in <commit>: …", or "Not changed: <reason>". A finding is never left without a reply.
-7. **Merging** still needs the owner's approval and a green `iOS` workflow; the review does not replace either.
+6. **One more round, then stop.** After the fixes are pushed and the local dry run is green again, the advisor reviews the fix diff once more. A finding still open after that second round goes to the owner; no third round.
+7. **Reply to every finding** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`, or a comment that quotes the finding's number): "Fixed in <commit>: …", or "Not changed: <reason>". A finding is never left without a reply.
+8. **Merging** still needs the owner's approval and a green `iOS` workflow; the review does not replace either.
