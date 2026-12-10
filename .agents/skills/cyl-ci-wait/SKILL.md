@@ -14,11 +14,11 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | CI job | Local equivalent |
    | --- | --- |
    | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
-   | Localization files | `python3 scripts/check_localizations.py` |
-   | shellcheck | `shellcheck` on the changed `.sh` files |
+   | Localization files | `python3 scripts/check_localizations.py`, `python3 scripts/check_package_licenses.py`, `python3 scripts/check_resources.py` |
+   | shellcheck | `shellcheck scripts/*.sh`, then `bash scripts/test-ci-docs-only.sh` |
    | SPM build (replaced pod lib lint, 2026-12-05) | `scripts/ci-spm-build.sh` |
    | Framework build and analyze | `scripts/framework-build.sh` |
-   | Animation (3 matrix jobs) | `CYL_FIXTURES_ROOT=<tab bar checkout at the Cartfile pin, folder Example-SwiftUI-Rive/AnimatedApp/RiveAssets> scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` (the workflow's "Animation fixtures" step first; without it the job stops with "Missing animation fixture") |
+   | Animation (3 matrix jobs) | `CYL_FIXTURES_ROOT=<root of a CYLTabBarController checkout at the Cartfile pin; a sparse checkout of Example-SwiftUI-Rive/AnimatedApp/RiveAssets is enough> scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` (the workflow's "Animation fixtures" step first; without it the job stops with "Missing animation fixture") |
    | Carthage | `scripts/pod-lint.sh xcframework`, then the two `unzip -l ... \| grep -q` checks of the job |
    | SPM package tests | `scripts/ci-spm-package-tests.sh` |
    | iOS 15 deployment build | `scripts/ios15-build.sh` |
