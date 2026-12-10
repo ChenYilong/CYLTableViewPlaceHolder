@@ -20,11 +20,14 @@ import java.util.Locale
  * The language of the built-in texts (iOS `CYLPlaceholderLocalization`): the system's by default, or one you set.
  */
 object CYLPlaceholderLocalization {
+    private const val SIMPLIFIED_CHINESE = "zh-Hans"
+    private const val TRADITIONAL_CHINESE = "zh-Hant"
+
     /**
      * The languages the built-in texts come in (`supportedLanguages`).
      */
     @JvmStatic
-    val supportedLanguages: List<String> = listOf("en", "zh-Hans", "zh-Hant", "ja", "ko", "ru", "uk")
+    val supportedLanguages: List<String> = listOf("en", SIMPLIFIED_CHINESE, TRADITIONAL_CHINESE, "ja", "ko", "ru", "uk")
 
     /**
      * The language to use, or null for the system's (`language`).
@@ -43,9 +46,9 @@ object CYLPlaceholderLocalization {
             val tag = when {
                 // [EN] An explicit script wins over the region: zh-Hans-HK is Simplified Chinese written in Hong Kong.
                 // [CN] 明确的书写系统优先于地区：zh-Hans-HK 是在香港使用的简体中文。
-                locale.language == "zh" && locale.script == "Hans" -> "zh-Hans"
-                locale.language == "zh" && (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) -> "zh-Hant"
-                locale.language == "zh" -> "zh-Hans"
+                locale.language == "zh" && locale.script == "Hans" -> SIMPLIFIED_CHINESE
+                locale.language == "zh" && (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) -> TRADITIONAL_CHINESE
+                locale.language == "zh" -> SIMPLIFIED_CHINESE
                 else -> locale.language
             }
             return if (tag in supportedLanguages) tag else "en"

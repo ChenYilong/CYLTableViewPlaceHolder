@@ -254,7 +254,7 @@ class CYLRefreshKotlinIssuesTest {
         layout.setNoMoreData(true)
         layout.requestLayout()
         idle(100)
-        val contentView = layout.refreshFooter!!.view.let { footer -> (0 until layout.childCount).map { layout.getChildAt(it) }.first { it is ScrollView } }
+        val contentView = (0 until layout.childCount).map { layout.getChildAt(it) }.first { it is ScrollView }
         assertEquals(contentView.bottom, layout.refreshFooter!!.view.top)
     }
 
@@ -622,7 +622,7 @@ class CYLRefreshKotlinIssuesTest {
                 object : androidx.recyclerview.widget.RecyclerView.ViewHolder(View(parent.context).apply {
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100)
                 }) {}
-            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) {}
+            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
         }
     }
 
@@ -842,7 +842,8 @@ class CYLRefreshKotlinIssuesTest {
         // The setup runs in its own function, so no local variable of this test keeps the layout.
         val ref = removedRefreshingLayout()
         idle(5000)
-        repeat(5) { System.gc(); System.runFinalization(); idle(10) }
+        var attempts = 0
+        while (ref.get() != null && attempts++ < 20) { System.gc(); idle(10) }
         assertTrue("the layout was collected", ref.get() == null)
     }
 
@@ -995,7 +996,7 @@ class CYLRefreshKotlinIssuesTest {
                     object : androidx.recyclerview.widget.RecyclerView.ViewHolder((if (viewType == 1) inner else View(parent.context)).apply {
                         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300)
                     }) {}
-                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) {}
+                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
             }
         }
         return outer to inner

@@ -124,7 +124,7 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
     }
 
     // [EN] One language switch for the core: with no refresh `languageCode`, the refresh texts follow
-    //      `CYLPlaceholderLocalization.language`, and a change tells the refresh controls (TODO sweep 2026-12-09, issue-progress
+    //      `CYLPlaceholderLocalization.language`, and a change tells the refresh controls (docs sweep 2026-12-09, issue-progress
     //      "localization lookup macros"). A refresh `languageCode` still wins.
     // [CN] 核心只有一个语言开关：刷新没有设置 `languageCode` 时，刷新文案跟随 `CYLPlaceholderLocalization.language`，切换时通知刷新控件；
     //      设置了刷新 `languageCode` 时仍以它为准。
