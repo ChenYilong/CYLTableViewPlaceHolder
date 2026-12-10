@@ -250,3 +250,15 @@ Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读c
 
    If the steps or the inputs differ, change the workflow YAML or the script so both run one thing: move the job's commands into a script under `scripts/` that the workflow calls and the local run calls the same way. If only the environment differs (timing on a slow runner, a runtime this Mac does not have), record it here or in the Task-Log; no YAML change. Record the analysis in the Task-Log entry of the task.
 7. **Workflow edits.** A change to `.github/workflows/*.yml` goes on its own branch and pull request, keeps the job's behaviour (the same resolver, the same retries), and is announced to any session that edited the same file that day.
+
+## After a green local dry run: the advisor reviews the pull request, then fix and reply (owner's rule, 2026-12-10)
+
+Owner's prompt, 2026-12-10 (Task-Log): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review 本pr，如果没有advisor 就让默认模型进行comments … 之后再让默认模型基于review feedback 进行代码修改并回复review". It follows "Local dry-run CI before GitHub CI reports, posted on the pull request" above.
+
+1. **Read this file in full first**, before any CI operation (as in the 2026-12-07 rule).
+2. **When:** once the local dry run of the pull request's head is all green (and its result is posted on the pull request).
+3. **Who reviews:** the advisor tool. Ask it to review the pull request's diff (`git diff <base>...HEAD`) for correctness, the repository's rules and CI parity. If no advisor is available, the default model (the session's own model) writes the review itself, from the diff alone, as a separate pass.
+4. **Where the review goes:** on the pull request, so it shows under "Comments" and the review threads: a review with inline comments on the lines it concerns (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event: COMMENT`, or the GitHub MCP `pull_request_review_write` and `add_comment_to_pending_review`), or one comment with one numbered finding per item. Say who reviewed ("Review by the advisor" or "Review by the default model, no advisor available"). GitHub does not let an author approve or request changes on their own pull request, so the event is `COMMENT`.
+5. **Then fix:** the default model changes the code for each finding it accepts, reruns the affected local jobs until green, and pushes the fixes in one batch.
+6. **Reply to every finding** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`, or a comment that quotes the finding's number): "Fixed in <commit>: …", or "Not changed: <reason>". A finding is never left without a reply.
+7. **Merging** still needs the owner's approval and a green `iOS` workflow; the review does not replace either.

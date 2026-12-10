@@ -1,6 +1,6 @@
 ---
 name: cyl-ci-wait
-description: Use before every push that starts CI and every time a GitHub CI result has to be awaited: read docs/instructions/ci.md in full, dry-run the local equivalent of each job on this machine until it is all green, post the result on the pull request, and when GitHub CI fails find out why local CI missed it; query CI through the GitHub MCP, never an unauthenticated curl.
+description: Use before every push that starts CI and every time a GitHub CI result has to be awaited: read docs/instructions/ci.md in full, dry-run the local equivalent of each job on this machine until it is all green, post the result on the pull request, have the advisor review the pull request and reply to the review, and when GitHub CI fails find out why local CI missed it; query CI through the GitHub MCP, never an unauthenticated curl.
 ---
 
 # While waiting for CI: run the local equivalent and fix failures
@@ -80,3 +80,13 @@ Full rule: `docs/instructions/ci.md`, "Local dry-run CI before GitHub CI reports
 4. A local failure that also fails on `master` is listed by name as a local-only mismatch, never counted as green.
 5. Post the Item / State table on the pull request: `gh pr comment <number> --body-file <file>`. Include the head commit, the toolchain (macOS, Xcode, simulator, JDK), per job the command and counts, the jobs not run locally and why, and the resolved dependency commits. A new comment per new head. Public: no home paths, no AppID, no credentials.
 6. GitHub CI failed: compare same steps, same inputs (dependency commits, pins), same environment. Steps or inputs differ: make the workflow and the local run call one script under `scripts/` (own branch and pull request for the YAML, behaviour kept). Only the environment differs: record it. Write the analysis in the task's Task-Log entry.
+
+## After a green local dry run: review, fix, reply (owner, 2026-12-10)
+
+Full rule: `docs/instructions/ci.md`, "After a green local dry run: the advisor reviews the pull request, then fix and reply".
+
+1. Read `docs/instructions/ci.md` in full.
+2. Local dry run all green and posted? Then call the advisor to review the pull request's diff. No advisor: write the review yourself, as a separate pass over the diff only.
+3. Post the review on the pull request: a review with inline comments (`event: COMMENT`; an author cannot approve their own pull request) or one comment with numbered findings. Name the reviewer.
+4. Fix each accepted finding, rerun the affected local jobs until green, push in one batch.
+5. Reply to every finding: "Fixed in <commit>: …" or "Not changed: <reason>".
