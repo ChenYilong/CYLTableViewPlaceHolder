@@ -292,7 +292,7 @@ final class CYLPlaceholderScenarioTests: XCTestCase {
     }
 
     func testUnsupportedLanguagesFallBack() {
-        // [EN] An explicit script wins over the region ("zh-Hans-HK", TODO sweep 2026-12-09). [CN] 明确的书写系统优先于地区。
+        // [EN] An explicit script wins over the region ("zh-Hans-HK", docs sweep 2026-12-09). [CN] 明确的书写系统优先于地区。
         let expected = ["zh-HK": "zh-Hant", "zh-Hant-TW": "zh-Hant", "zh-CN": "zh-Hans",
                         "zh-Hans-HK": "zh-Hans", "zh-Hans-MO": "zh-Hans", "zh-Hant-CN": "zh-Hant", "zh_HK": "zh-Hant",
                         "ja-JP": "ja", "ko_KR": "ko", "pt-BR": "en", "uk": "uk"]
