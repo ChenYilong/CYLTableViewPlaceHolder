@@ -323,7 +323,13 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             drive(host, pull)
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
-            XCTAssertGreaterThan(drawnPixels(host.container), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            // [EN] Counted over the layout, not the 80-point container: the container does not clip a front header, and at a
+            //      pull of 300 the circle (40 points) sits at y 81 to 121, below the container. Counting the container only
+            //      passed or failed on the 1.5-point shadow's blur reaching row 79 (it does on iOS 26, not on iOS 17.5).
+            // [CN] 在布局范围内统计，而不是 80 点高的容器：容器不裁剪前置刷新头，下拉 300 时圆圈（40 点）位于 y 81 到 121，
+            //      在容器之下。只统计容器时，结果取决于 1.5 点阴影的模糊是否到达第 79 行（iOS 26 会，iOS 17.5 不会）。
+            XCTAssertGreaterThan(drawnPixels(host.layout), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            XCTAssertGreaterThanOrEqual(host.layout.frame.minY, 0, "never above the clip at a pull of \(pull)")
         }
         host.container.removeFromSuperview()
     }
