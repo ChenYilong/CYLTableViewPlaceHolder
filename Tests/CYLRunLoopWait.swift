@@ -12,11 +12,11 @@ extension XCTestCase {
 
     /**
      * [EN] Runs the main run loop until `condition` holds, or until the test has run for `timeout` seconds. One turn counts
-     *      at most 0.25 s: when a CI machine freezes the process (24 s on 2026-12-10, longer than the whole timeout), that
+     *      at most 0.25 s: when a CI machine freezes the process (about 27 s on 2026-12-10, longer than the timeout), that
      *      time is not charged, since no animation or timer could run in it. A condition that never holds still ends the
      *      wait after `timeout` seconds of running.
-     * [CN] 运行主循环，直到 `condition` 成立，或测试实际运行满 `timeout` 秒。每一轮最多计 0.25 秒：CI 机器冻结进程时（2026-12-10 为
-     *      24 秒，超过整个超时时间），动画与定时器都无法执行，这段时间不计入。条件一直不成立时，仍在实际运行 `timeout` 秒后结束等待。
+     * [CN] 运行主循环，直到 `condition` 成立，或测试实际运行满 `timeout` 秒。每一轮最多计 0.25 秒：CI 机器冻结进程时（2026-12-10 约
+     *      27 秒，超过超时时间），动画与定时器都无法执行，这段时间不计入。条件一直不成立时，仍在实际运行 `timeout` 秒后结束等待。
      */
     @discardableResult
     func cylWait(timeout: TimeInterval = 15, until condition: () -> Bool) -> Bool {
