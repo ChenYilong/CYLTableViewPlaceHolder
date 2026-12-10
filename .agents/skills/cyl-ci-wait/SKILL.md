@@ -18,6 +18,9 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | shellcheck | `shellcheck` on the changed `.sh` files |
    | SPM build (replaced pod lib lint, 2026-12-05) | `scripts/ci-spm-build.sh` |
    | Framework build and analyze | `scripts/framework-build.sh` |
+   | Animation (3 matrix jobs) | `CYL_FIXTURES_ROOT=<tab bar checkout at the Cartfile pin, folder Example-SwiftUI-Rive/AnimatedApp/RiveAssets> scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` (the workflow's "Animation fixtures" step first; without it the job stops with "Missing animation fixture") |
+   | Carthage | `scripts/pod-lint.sh xcframework`, then the two `unzip -l ... \| grep -q` checks of the job |
+   | SPM package tests | `scripts/ci-spm-package-tests.sh` |
    | iOS 15 deployment build | `scripts/ios15-build.sh` |
    | Unit tests | `scripts/unit-tests.sh` |
    | Accessibility | `scripts/accessibility-tests.sh` |
