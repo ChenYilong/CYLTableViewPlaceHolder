@@ -131,6 +131,7 @@
 | [2026-12-09 鸿蒙同步脚本只下载用到的目录 (DONE, 90/100)](#2026-12-09-鸿蒙同步脚本只下载用到的目录-done-90100--2026-12-09-harmonyos-sync-script-downloads-only-the-folder-it-copies-done-90100) | [2026-12-09 HarmonyOS sync script downloads only the folder it copies (DONE, 90/100)](#2026-12-09-鸿蒙同步脚本只下载用到的目录-done-90100--2026-12-09-harmonyos-sync-script-downloads-only-the-folder-it-copies-done-90100) |
 | [2026-12-09 遍历 docs 的 TODO 并继续完成 (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) | [2026-12-09 Sweep every TODO in docs/ and keep finishing them (TODO)](#2026-12-09-遍历-docs-的-todo-并继续完成-todo--2026-12-09-sweep-every-todo-in-docs-and-keep-finishing-them-todo) |
 | [2026-12-09 示例前全文阅读 examples 标签文件；依赖用 -Swift 镜像 (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) | [2026-12-09 Read the examples tag file in full before example work; depend on the -Swift mirrors (TODO)](#2026-12-09-示例前全文阅读-examples-标签文件依赖用--swift-镜像-todo--2026-12-09-read-the-examples-tag-file-in-full-before-example-work-depend-on-the--swift-mirrors-todo) |
+| [2026-12-10 修复 PR #67 的 Android 静态分析问题 (DONE)](#2026-12-10-修复-pr-67-的-android-静态分析问题-done--2026-12-10-fix-the-android-static-analysis-issues-of-pr-67-done) | [2026-12-10 Fix the Android static-analysis issues of PR #67 (DONE)](#2026-12-10-修复-pr-67-的-android-静态分析问题-done--2026-12-10-fix-the-android-static-analysis-issues-of-pr-67-done) |
 
 <!-- docs-navigation:end -->
 
@@ -4483,3 +4484,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
   - **Fix:** the CYLTabBarController pods now come from `:path` (the checkout script's folder). CYLDeallocBlockExecutor is unpacked from a local clone at its pinned commit (`CYL_DEALLOC_LOCAL`, else `../CYLDeallocBlockExecutor`), with `:git` only when no local clone has it. The SwiftPM mirrors carry no podspecs, so a local folder is the closest equivalent for CocoaPods.
   - **Result:** a full local run took 310 s, with 424 tests and 1 failure.
   - **The 1 failure is not from this change:** `CYLRefreshDrivenHostTests.testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull` (material draws 0 pixels at a pull of 300) also fails when run alone on master's code (macOS 27, Xcode 27.2, iOS 17.5 simulator). It is recorded as TODO.
+
+## 2026-12-10 修复 PR #67 的 Android 静态分析问题 (DONE) / 2026-12-10 Fix the Android static-analysis issues of PR #67 (DONE)
+
+- **Owner's prompt:** "修" (2026-12-10), answering the list of SonarCloud's 9 new issues on PR #67. Branch `refactor/pr67-sonar-kotlin`, stacked on `fix/sweep-core-ios`. The 3 iOS issues (`swift:S1135`) are PR #68, by the Mac session.
+- **Fixed (6):** `CYLPlaceholderLocalization` names the two Chinese tags in private constants (`kotlin:S1192`; same behavior, no public API change). `CYLRefreshKotlinIssuesTest`: two empty `onBindViewHolder` are `= Unit` with the reason (`S1186`), an unused lambda parameter is gone (`S1172`), and `aRemovedLayoutIsNotLeaked` no longer calls the deprecated `System.runFinalization()` (`S1874`): it repeats `System.gc()` until the layout is collected, at most 20 times. `CYLPlaceholderStatusTest`: the comment no longer reads as an open task (`S1135`).
+- **Verified (Windows, the Gradle tasks of `android.yml`):** 257 tests, 0 failures (`:placeholder` 82, `:merged` 161, `:merged-example` 14); `:merged-rive` compiles and `:merged-example:assembleDebug` builds. The React Native library's tests were not run locally.
