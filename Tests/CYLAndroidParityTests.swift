@@ -79,11 +79,7 @@ final class CYLAndroidParityTests: XCTestCase {
      * [CN] 运行主 run loop，直到 `condition` 成立或经过 10 秒；占位图在下一轮更新。
      */
     private func waitFor(_ condition: () -> Bool) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: 10)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-        return condition()
+        return cylWait(timeout: 10, until: condition)
     }
 
     /**

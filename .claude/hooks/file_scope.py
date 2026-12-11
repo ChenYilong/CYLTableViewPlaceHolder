@@ -47,6 +47,9 @@ def is_own_session_file(path, data):
     ids = {i for i in (data.get("session_id"), os.path.splitext(os.path.basename(transcript))[0]) if i}
     parts = path.split(os.sep)
     in_harness_tmp = any(p.startswith("claude-") for p in parts) and "tmp" in [p.lower() for p in parts]
+    moved = os.environ.get("CLAUDE_CODE_TMPDIR")  # the harness's temporary folder when it is not under a "tmp" folder
+    if moved and path.startswith(os.path.join(real(moved), "claude-")):
+        in_harness_tmp = True
     if in_harness_tmp and (ids & set(parts) or "bundled-skills" in parts):
         return True
     if transcript:
@@ -127,7 +130,18 @@ def self_test():
             return "deny" if decide(data, root, state) else "pass"
 
         one, two = "/nonexistent-scope/one.txt", "/nonexistent-scope/two.txt"
+        moved = "/nonexistent-scope/caches"
+        os.environ.pop("CLAUDE_CODE_TMPDIR", None)
         outside_folder = os.path.dirname(root)
+
+        def run_moved(folder, path):
+            """run() for a Read while CLAUDE_CODE_TMPDIR is folder."""
+            os.environ["CLAUDE_CODE_TMPDIR"] = folder
+            try:
+                return run("Read", {"file_path": path})
+            finally:
+                del os.environ["CLAUDE_CODE_TMPDIR"]
+
         cases = [
             ("inside", run("Read", {"file_path": os.path.join(root, "AGENTS.md")}), "pass"),
             ("relative inside", run("Grep", {"pattern": "x"}), "pass"),
@@ -136,6 +150,11 @@ def self_test():
             ("first outside file", run("Read", {"file_path": one}), "pass"),
             ("same file again", run("Read", {"file_path": one}), "pass"),
             ("second file", run("Read", {"file_path": two}), "deny"),
+            ("moved, not configured", run_moved("", moved + "/claude-501/p/abc/scratchpad/a.txt"), "deny"),
+            ("moved scratchpad", run_moved(moved, moved + "/claude-501/p/abc/scratchpad/a.txt"), "pass"),
+            ("moved, default folder", run_moved(moved, "/private/tmp/claude-501/p/abc/scratchpad/a.txt"), "pass"),
+            ("moved, other session", run_moved(moved, moved + "/claude-501/p/other/scratchpad/a.txt"), "deny"),
+            ("moved, other folder", run_moved(moved, moved + "/abc/a.txt"), "deny"),
             ("outside folder", run("Grep", {"pattern": "x", "path": outside_folder}), "deny"),
             ("search from outside cwd", run("Glob", {"pattern": "*.md"}, cwd=outside_folder), "deny"),
             ("absolute glob outside", run("Glob", {"pattern": outside_folder + "/**/*.md"}), "deny"),

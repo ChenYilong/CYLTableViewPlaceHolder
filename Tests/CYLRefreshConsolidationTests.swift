@@ -69,10 +69,9 @@ final class CYLRefreshConsolidationTests: XCTestCase {
             XCTAssertNil(shown(), "hidden while idle: \(type(of: footer))")
             footer.endRefreshingWithNoMoreData()
             // [EN] The state changes on the next main-queue turn. [CN] 状态在下一个主队列循环中改变。
-            let deadline = Date(timeIntervalSinceNow: 3)
-            while shown() == nil && deadline.timeIntervalSinceNow > 0 {
-                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            cylWait(timeout: 3) {
                 footer.layoutIfNeeded()
+                return shown() != nil
             }
             XCTAssertNotNil(shown(), "shown without more data: \(type(of: footer))")
         }

@@ -35,11 +35,7 @@ final class CYLRefreshContainerViewTests: XCTestCase {
     // [CN] 轮询由动画完成产生的状态：刷新块在 0.25 秒 inset 动画完成时运行，固定时长的 spin 在繁忙的 CI 机器上会与之竞争（iOS 15 任务）。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: timeout)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-        return condition()
+        return cylWait(timeout: timeout, until: condition)
     }
 
     /// Counts the runs of a header's or footer's refreshing block (the container's own block still runs first).

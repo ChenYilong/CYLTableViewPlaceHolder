@@ -35,11 +35,7 @@ final class CYLRefreshDrivenStylesTests: XCTestCase {
 
     @discardableResult
     private func spin(until condition: () -> Bool, timeout: TimeInterval) -> Bool {
-        let deadline = Date(timeIntervalSinceNow: timeout)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
-        return condition()
+        return cylWait(timeout: timeout, until: condition)
     }
 
     /// The number of pixels of `view` a render leaves not fully transparent. [CN] 渲染后 `view` 中不完全透明的像素数。

@@ -36,8 +36,7 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
     // [EN] Waits for the end state of an animation (a loaded CI runner can take longer than the sampling window); the assertion
     //      after it checks the same value. [CN] 等待动画的最终状态（负载高的 CI 机器可能比采样时间更久）；之后的断言检查同样的值。
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) {
-        let deadline = Date(timeIntervalSinceNow: timeout)
-        while !condition() && deadline.timeIntervalSinceNow > 0 { spin(0.05) }
+        cylWait(timeout: timeout, until: condition)
     }
 
     // [EN] The largest distance between the pinned header and the visible top while the animation runs, as drawn.

@@ -19,3 +19,9 @@ the vault's root `instructions.md`.
   add a line there when a public Objective-C entry point is added. Checks only Objective-C can express (nil for a
   nonnull parameter, a wrong type for an `id` parameter) belong there.
 - When translating a test, keep its name and every assertion; never weaken an expectation to make a test pass.
+- Wait for an animation, a timer or a callback with `cylWait(timeout:until:)` (`CYLRunLoopWait.swift`, the one shared
+  helper); never add a wait with a `Date` deadline of your own. A CI machine can give the test process no CPU for longer than the
+  timeout (about 27 s on 2026-12-10); a clock deadline then expires although the animation never had time to run. `cylWait`
+  counts only the time the run loop turns, and a callback that never comes still fails after the timeout. Older
+  `Date` loops remain in `PlaceholderTests`, `CYLRefreshStylesAPITests`, `CYLRefreshRiveStopTests`,
+  `CYLPlaceholderLottiePlaybackTests` and `CYLPlaceholderBackendPlaybackTests`; convert one when you change its test.

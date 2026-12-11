@@ -157,10 +157,7 @@ final class CYLPlaceholderResourceReporterTests: XCTestCase {
                        "the resource text returns with the network")
         reporter.resolve(resource: "a.pag", source: nil)
         // The bar leaves with an animation; a slow runner (the iOS 15 job) can need more than a fixed wait.
-        let deadline = Date(timeIntervalSinceNow: 5)
-        while controller.cylStatusView.superview != nil && Date() < deadline {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
+        cylWait(timeout: 5) { controller.cylStatusView.superview == nil }
         XCTAssertNil(controller.cylStatusView.superview, "cleared when the resource loads")
         XCTAssertEqual(controller.additionalSafeAreaInsets.top, 0, accuracy: 0.01)
         XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network", "the bar's own text is back")

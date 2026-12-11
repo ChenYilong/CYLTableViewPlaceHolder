@@ -39,10 +39,7 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
     // [EN] Polls for the end of an animation, as testSecondFloorOpensAndCloses does (a busy CI runner stretches animations).
     // [CN] 轮询动画结束，与 testSecondFloorOpensAndCloses 相同（繁忙的 CI 机器会拉长动画）。
     private func waitUntil(_ condition: () -> Bool) {
-        let deadline = Date(timeIntervalSinceNow: 15)
-        while !condition() && deadline.timeIntervalSinceNow > 0 {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-        }
+        cylWait(timeout: 15, until: condition)
     }
 
     private func drivenScrollView(of layout: CYLRefreshDrivenLayout) -> UIScrollView? {
