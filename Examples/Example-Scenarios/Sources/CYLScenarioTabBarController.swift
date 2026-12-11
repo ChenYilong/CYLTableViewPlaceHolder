@@ -15,7 +15,8 @@ final class CYLScenarioNavigationController: UINavigationController {
     override var childForStatusBarStyle: UIViewController? { topViewController }
 }
 
-/// Five tabs and a plus button with a page of its own, modeled on CYLTabBarController's Objective-C demo and created the
+/// Four tabs and a plus button with a page of its own (five view controllers, the most an iPhone's tab bar shows: a sixth
+/// moves the last tabs into UIKit's More), modeled on CYLTabBarController's Objective-C demo and created the
 /// examples' default way ("Integrating CYLTabBarController in the examples"): the tabs, their titles and images and the
 /// plus button come from `CYLScenarioExample.bundle/TabBar/tabbar.json`, the pages from `CYLTabBarPageRegistry`.
 final class CYLScenarioTabBarController: CYLTabBarController {
@@ -33,8 +34,6 @@ final class CYLScenarioTabBarController: CYLTabBarController {
         ("flows", .tabFlows, { CYLFlowListViewController() }),
         // A feed that loads, fails and refreshes with CYLRefresh.
         ("feed", .tabFeed, { CYLFeedViewController() }),
-        // MJRefresh's example layer in Swift on the CYLRefresh API, plus GIF, Lottie, PAG and Rive icons.
-        ("refresh", .tabRefresh, { CYLRefreshExampleViewController() }),
         // The plus button's own page (`plusChildViewController`): Uploading, then Success with Done.
         ("publish", .actionPublish, { CYLPublishViewController() }),
     ]
