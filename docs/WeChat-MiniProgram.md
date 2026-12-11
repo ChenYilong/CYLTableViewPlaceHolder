@@ -260,7 +260,8 @@
 - **The user's original prompt (verbatim):** "跳过真机测试。继续小程序example层要一比一复刻"
 - **Requirements:** skip the real phone test; rebuild the mini program example as a 1:1 copy of the iOS example
   `Examples/Example-Scenarios` (the Android `android/merged/example` is itself a port of it).
-- **The iOS example:** a CYLTabBarController with five tabs, Scenarios, Animations, Flows, Feed and Refresh, and a
+- **The iOS example:** (four tabs since 2026-12-11, with Refresh as an entry of Scenarios) a CYLTabBarController with
+  five tabs, Scenarios, Animations, Flows, Feed and Refresh, and a
   teal plus button at index 3 that presents "Publish" (Uploading, then Success with Done); a 🌐 language switch that
   rebuilds the interface; the Scenarios tab lists the README cases, the business cases and the configuration files;
   HUD and status bar pages; the Refresh tab is a menu of CYLRefresh demos (table, collection, web view, CYLRefresh
@@ -504,7 +505,7 @@ open the trailer in WeChat DevTools (needs the owner's DevTools login).
 
 | 中文 | English |
 | --- | --- |
-| 示例一比一复刻 iOS 的 `Example-Scenarios`：CYLTabBarController 的 TabBar（五个 Tab、第 4 位的凸起加号按钮）、场景、动效、流程、动态与刷新五个 Tab，刷新 Tab 的 65 个示例（MJRefresh 表格与集合视图、CYLRefresh styles 27 种样式、flutter_easy_refresh 8 种用法）。同一模拟器与基础库，提交 `66f0dbc`，2026-11-15 13:54（+13:00）。差异见 [WeChat-MiniProgram.md](WeChat-MiniProgram.md)。 | The example is a 1:1 copy of the iOS `Example-Scenarios`: CYLTabBarController's tab bar (five tabs, the raised plus button at index 3), the Scenarios, Animations, Flows, Feed and Refresh tabs, and the Refresh tab's 65 demos (MJRefresh tables and collections, 27 CYLRefresh styles, 8 flutter_easy_refresh samples). Same simulator and base library, commit `66f0dbc`, 2026-11-15 13:54 (+13:00). Differences: [WeChat-MiniProgram.md](WeChat-MiniProgram.md). |
+| 示例一比一复刻 iOS 的 `Example-Scenarios`：CYLTabBarController 的 TabBar（五个 Tab、第 4 位的凸起加号按钮）、场景、动效、流程、动态与刷新五个 Tab，刷新 Tab 的 65 个示例（MJRefresh 表格与集合视图、CYLRefresh styles 27 种样式、flutter_easy_refresh 8 种用法）。同一模拟器与基础库，提交 `66f0dbc`，2026-11-15 13:54（+13:00）。2026-12-11 起 iOS 示例为四个 Tab（iPhone 的 TabBar 最多显示五项），刷新是“场景”页的入口；小程序仍为五个 Tab。差异见 [WeChat-MiniProgram.md](WeChat-MiniProgram.md)。 | Since 2026-12-11 the iOS example has four tabs (an iPhone's tab bar shows at most five items) and Refresh is an entry of its Scenarios page; the mini program keeps five tabs. The example is a 1:1 copy of the iOS `Example-Scenarios`: CYLTabBarController's tab bar (five tabs, the raised plus button at index 3), the Scenarios, Animations, Flows, Feed and Refresh tabs, and the Refresh tab's 65 demos (MJRefresh tables and collections, 27 CYLRefresh styles, 8 flutter_easy_refresh samples). Same simulator and base library, commit `66f0dbc`, 2026-11-15 13:54 (+13:00). Differences: [WeChat-MiniProgram.md](WeChat-MiniProgram.md). |
 
 ![WeChat Mini Program 1:1 example: the five tabs and a refresh example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/wechat-miniprogram-example-tabs.png)
 

@@ -2,7 +2,8 @@
 // HarmonyOS port, module cyltabbar) with five tabs (Scenarios, Animations, Flows, Feed, Refresh) tinted systemTeal and
 // the raised teal plus button at index 3 (image 66, center Y -24) that presents the Publish page. The SF Symbols are
 // replaced by the mini program's SVG icons. The bar starts in Liquid Glass (common/ExampleStyle.ets holds the switch),
-// over the example's gradient with waves.
+// over the example's gradient with waves. Since 2026-12-11 iOS has four tabs (an iPhone's tab bar shows at most five
+// items); Refresh is an entry of Scenarios there.
 // Every pushed page lives on one NavPathStack (common/Routes.ets). Choosing a language rebuilds the whole interface
 // and goes back to the first tab, as the iOS example's cyl_setRootViewControllerProvider does.
 import { CYLPlaceholderSharedHUD } from 'cyl-table-view-place-holder';
