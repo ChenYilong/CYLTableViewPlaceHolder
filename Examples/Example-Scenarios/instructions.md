@@ -12,21 +12,24 @@ belong to the core.
 | Animations | `Sources/CYLAnimationListViewController.swift` | Every file of `CYLTableViewPlaceHolder.bundle/Animations`, by engine; "Sources" shows `NOTICE.animations`. |
 | Flows | `Sources/CYLFlowListViewController.swift` | Switching states (#3), keeping the table header (#17) and section headers (#16), refresh controls (#8), a scrollable placeholder, a collection view (#11). |
 | Feed | `Sources/CYLFeedViewController.swift` | Loading, alternately failing refresh with a Retry scenario, load more. |
-| Refresh | `Sources/CYLRefreshExampleViewController.swift` | MJRefresh's example layer in Swift on the CYLRefresh API. |
+| Refresh (not a tab: the first entry of Scenarios) | `Sources/CYLRefreshExampleViewController.swift` | MJRefresh's example layer in Swift on the CYLRefresh API. |
 | Plus button | `Sources/CYLScenarioTabBarController.swift` (`CYLPublishViewController`) | The plus button's own page (`plusChildViewController`): the Uploading scenario, then Success with a Done button that goes back to Scenarios. |
 
 - Tab bar: created the examples' default way (root `instructions.md`, "Integrating CYLTabBarController in the
   examples") from `Sources/CYLScenarioExample.bundle/TabBar/tabbar.json` with `try CYLTabBarController(configurationFile:)`
-  (context `CYLScenarioExample`). The file lists the five tabs in order (`CYLTabBarItemPageIdentifier` scenarios,
-  animations, flows, feed, refresh) and the plus button (`CYLTabBarControllerPlusButton`: title, the teal image asset `CYLScenarioPlusButton` (an SVG in
+  (context `CYLScenarioExample`). The file lists the four tabs in order (`CYLTabBarItemPageIdentifier` scenarios,
+  animations, flows, feed) and the plus button (`CYLTabBarControllerPlusButton`: title, the teal image asset `CYLScenarioPlusButton` (an SVG in
   `Sources/Assets.xcassets`, original rendering, so Liquid Glass's stand-in shows the same color when its page is selected),
-  page `publish`, `CYLPlusButtonIndexInTabBar` 3 because five tabs are an odd count, `CYLPlusButtonCenterYOffset` -24 so it
+  page `publish`, `CYLPlusButtonIndexInTabBar` 2, the middle of four tabs, `CYLPlusButtonCenterYOffset` -24 so it
   bulges). Titles are keys of `CYLScenarioExample.strings`, translated by CYLTabBarController
   (`CYLTabBarControllerLocalization` with the example bundle's table) in the language `CYLScenarioLanguage.select(_:)` sets.
   `CYLScenarioTabBarController.registerPages()` registers each page identifier in `CYLTabBarPageRegistry.shared`; code
   only adds what the file cannot hold (the plus button's localized accessibility label and the `plusButton`
-  accessibility identifier). On Liquid Glass, five tabs plus the plus page are six, so UIKit's More tab holds Feed and
-  Refresh, as before. To change a tab, edit the file and its provider together.
+  accessibility identifier). **Never add a fifth tab on iOS:** the plus page is a view controller too, an iPhone's
+  tab bar shows at most five, and a sixth moves the last tabs into UIKit's More on every style (Feed and Refresh until
+  2026-12-11; the owner then chose four tabs). The core cannot show six: a regular horizontal size class does it on iOS
+  17.5 but not on iOS 26.5. Android keeps five tabs (`CYLTabBarControllerShowsAllTabs`), HarmonyOS and the mini program
+  too. To change a tab, edit the file and its provider together.
 
 - Look (`Sources/CYLScenarioStyle.swift`, the one shared place; rule `examples`, "Liquid Glass first, a flat switch, and
   the page gradient"): the "Liquid Glass" switch at the top of the Scenarios tab is on at every launch; off rebuilds the
