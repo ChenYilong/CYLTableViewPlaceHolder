@@ -124,12 +124,12 @@ such process, so its simulator looks idle. Protect it with `--keep`.
 
 | Step (`--only` / `--skip` name) | Action |
 | --- | --- |
-| `apps` | Quits WeChat DevTools, DevEco Studio, Android Studio, Obsidian, Xcode (the IDE only), Chrome, OneDrive, CleanMyMac, Bionic, OpenCode, MiniMax Code, TextExpander, Llama, and every app whose name or bundle identifier contains `baidu`, `copilot` (also `coplit`) or `jetbrains` |
+| `apps` | Quits WeChat DevTools, DevEco Studio, Android Studio, Obsidian, Xcode (the IDE only), Chrome, OneDrive, DeepL, Typeless, Strata, CleanMyMac, Bionic, OpenCode, MiniMax Code, TextExpander, Llama, and every app whose name or bundle identifier contains `baidu`, `copilot` (also `coplit`) or `jetbrains` |
 | `tools` | Android emulators (`adb emu kill`), HarmonyOS emulator, `hdc`, watchman, `llama-server` (also `llama serve`), OpenCode processes, Gradle / Kotlin / hvigor `java` daemons, Metro / hvigor / Bionic `node` daemons |
 | `simulators` | Shuts down idle iOS simulators by UDID, then boots again up to 2 of the ones that were running; at most 2 run unless more are in use |
 | `lock` | Shows the shared lock; resets it only with `--reset-lock` |
 | `finder` | Closes every Finder window and restarts Finder |
-| `display` | Mirrors every display to the main one and sets brightness to 1 % |
+| `display` | Mirrors every display to the main one and sets brightness to 10 % |
 | `system` | Turns on Reduce transparency |
 | `terminal` | Hides every iTerm2 window (like Command-H). iTerm2 and its sessions keep running |
 
@@ -196,7 +196,7 @@ restarts CoreSimulatorService; it does not run it, because that stops every simu
 | `--force-restart <UDID,...>` | Restart these even while they are in use |
 | `--max-sims <n>` | How many simulators may run afterwards (default 2) |
 | `--reset-lock` | Reset the shared heavy-job lock |
-| `--brightness <0..1>` | Display brightness (default `0.01`) |
+| `--brightness <0..1>` | Display brightness (default `0.1`, since 2026-12-12; it was `0.01`) |
 | `--only <steps>`, `--skip <steps>` | Run, or leave out, some steps |
 
 ### Shared heavy-job lock
@@ -231,6 +231,27 @@ scripts/free-ram-macos-lock.sh status
   after it is stopped. The script does not uninstall services; turn it off in OpenCode if you want it gone.
 - **Simulator limit:** simulators in use are never stopped to reach the limit of 2; the script warns instead.
 
+### Task of 2026-12-12 (macOS)
+
+The owner's task, as run on a Mac (the verbatim Chinese text is in [Task log](Task-Log.md)): with no session debugging on
+a simulator, quit WeChat DevTools, DevEco Studio and its emulator, watchman, Gradle, Obsidian, Xcode, Android Studio and
+its emulators, Chrome, CleanMyMac, OneDrive, DeepL, Typeless, Strata, Bionic, OpenCode, MiniMax Code, TextExpander,
+`llama-server` and every app matching `baidu`, `copilot` or `jetbrains`; close the idle simulators and keep at most two
+running; close all Finder windows and restart Finder; mirror the displays; reduce transparency; dim every display to 10 %;
+reset the heavy-job lock; hide every iTerm2 window and keep iTerm2 running; then tell every Windows and macOS session that
+the simulators were restarted.
+
+```sh
+./free-ram-macos.sh --dry-run --reset-lock     # check the list first
+./free-ram-macos.sh --reset-lock               # run it (add --keep <UDID> for a simulator that is still needed)
+```
+
+- **Executable bit:** the four shell scripts were committed as `100644`, so `./free-ram-macos.sh` failed with "permission
+  denied" and the lock step could not start. They are `100755` since 2026-12-12; `bash free-ram-macos.sh` always works.
+- **OneDrive:** the app is `Microsoft OneDrive.app`; the old pattern `onedrive` matched only a bundle named exactly that.
+- **Not covered:** apps that were not running on 2026-12-12 (Android Studio, DevEco Studio, Xcode and others) are matched
+  by name only; their quitting stays untested, as in the 2026-11-30 record.
+
 ### Test record (2026-11-30, macOS 27.3, Xcode 27.2)
 
 | Test | Result |
@@ -246,10 +267,22 @@ hides the iTerm2 that the script runs in; it now uses `pgrep -a`. No app matchin
 no OneDrive, CleanMyMac, WeChat DevTools, Android Studio, Obsidian, Xcode, Android emulator or HarmonyOS emulator was
 seen running, so quitting those has not been exercised.
 
+### Test record (2026-12-12, macOS 27.3, Xcode 27.2)
+
+| Test | Result |
+| --- | --- |
+| Forced restart of a simulator held by a screen recording (`simctl io recordVideo`) and a console launch (`simctl launch --console-pty`) | Pass: 21 s; both holder processes stopped, `Booted` again; the other booted simulators were not touched |
+| Full run (`./free-ram-macos.sh --reset-lock`, 19:00 to 19:04) | Done in 3.5 min: CleanMyMac X, Chrome, Obsidian, TextExpander, WeChat DevTools quit; watchman, `hdc`, three Android emulator processes and opencode stopped; five idle simulators shut down (one needed its `launchd_sim` killed after `simctl shutdown` hung), two booted again; Finder restarted with 0 windows; displays mirrored; the built-in display at 10 %, the external one not verified; Reduce transparency on; iTerm2 hidden and running; the lock was free |
+| Dry run before it | The list matched the task. First finding: `./free-ram-macos.sh` failed with "permission denied" (mode `100644`); fixed |
+
+All sessions on macOS and Windows were told the simulators were restarted. Not exercised again: quitting Android Studio,
+DevEco Studio, Xcode, OneDrive, DeepL, Typeless, Strata, Bionic, MiniMax Code and apps matching `baidu`, `copilot` or
+`jetbrains`, because none was running.
+
 ## TODO: Windows script gaps
 
 The task of 2026-11-30 lists these for every machine; [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1)
-does not have them yet (owner of the file: a Windows session; the task of 2026-12-02 did not ask for them): apps containing `baidu`, OneDrive, apps containing
+does not have them yet (owner of the file: a Windows session; the task of 2026-12-02 did not ask for them): apps containing `baidu`, OneDrive, DeepL, Typeless, Strata, apps containing
 `Copilot`, apps containing `jetbrains` (beyond Android Studio), `llama-server`, dimming every display, and an explicit
 lock reset for `C:/w/heavy.lock` with the owner line printed first.
 
