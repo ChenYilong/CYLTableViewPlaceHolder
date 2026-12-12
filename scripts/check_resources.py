@@ -8,6 +8,7 @@ The iOS core bundle is the only source. Each port keeps byte-identical copies un
 deliberately does not carry is listed in this script with the reason (and in docs/instructions/resources.md).
 """
 import filecmp
+import json
 import re
 import shutil
 import sys
@@ -69,6 +70,71 @@ ANIMATIONS = [
 ]
 
 
+# The mini program cannot recolor a Lottie file at run time, so it ships the iOS line icons (iOS `scenarioLineIcons`) painted in
+# iOS' middle gray, which scripts/recolor-line-icons.js writes. The check expects that exact recoloring of the iOS file.
+LINE_ICON_GRAY = 0.6
+IOS_SCENARIO = ROOT / "CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderScenario.swift"
+
+
+def line_icon_names():
+    text = IOS_SCENARIO.read_text(encoding="utf-8")
+    start = text.index("private let scenarioLineIcons")
+    return set(re.findall(r'"([A-Za-z0-9]+\.json)"', text[start:text.index("]", start)]))
+
+
+def gray(color):
+    """The gray with the color's own alpha; anything that is not a color list is kept."""
+    if not isinstance(color, list):
+        return color
+    return [LINE_ICON_GRAY] * 3 + [color[3] if len(color) > 3 else 1]
+
+
+def recolor_color(color):
+    """One fill or stroke color property: static, or keyframes with start and end values."""
+    if color.get("a") == 1 and isinstance(color.get("k"), list):
+        for key in color["k"]:
+            for field in ("s", "e"):
+                if isinstance(key.get(field), list):
+                    key[field] = gray(key[field])
+    else:
+        color["k"] = gray(color.get("k"))
+
+
+def recolor(node):
+    """The same recoloring as scripts/recolor-line-icons.js: every solid fill and stroke color gets the gray."""
+    if isinstance(node, list):
+        for item in node:
+            recolor(item)
+    elif isinstance(node, dict):
+        if node.get("ty") in ("fl", "st") and isinstance(node.get("c"), dict):
+            recolor_color(node["c"])
+        for value in node.values():
+            recolor(value)
+    return node
+
+
+def recolored_line_icon(source):
+    return recolor(json.loads(source.read_text(encoding="utf-8")))
+
+
+def expected_matches(target, source, painted):
+    """Whether the port's file is what it must be: the iOS file, or its recoloring for a painted line icon."""
+    if not target.exists():
+        return False
+    if painted:
+        return json.loads(target.read_text(encoding="utf-8")) == recolored_line_icon(source)
+    return filecmp.cmp(source, target, shallow=False)
+
+
+def write_expected(target, source, painted):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if painted:
+        text = json.dumps(recolored_line_icon(source), separators=(",", ":"), ensure_ascii=False)
+        target.write_text(text, encoding="utf-8")
+    else:
+        shutil.copyfile(source, target)
+
+
 def relative(path):
     return path.relative_to(ROOT).as_posix()
 
@@ -89,12 +155,13 @@ def main(arguments):
                          if p.name not in sources and not p.name.startswith(("LICENSE", "NOTICE"))]
     for name in ("CYLRefreshArrows.gif", "CYLRefreshPullArrow.json"):
         copies[HARMONY / "refresh" / name] = sources[name]
+    line_icons = line_icon_names()
     for target, source in sorted(copies.items()):
-        if target.exists() and filecmp.cmp(source, target, shallow=False):
+        painted = target.parent == MINI / "cyl-placeholder/animations" and source.name in line_icons
+        if expected_matches(target, source, painted):
             continue
         if "--sync" in arguments:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
+            write_expected(target, source, painted)
             print(f"copied {relative(target)}")
         else:
             kind = "different" if target.exists() else "missing"
