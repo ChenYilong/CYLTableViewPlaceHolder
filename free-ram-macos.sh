@@ -11,7 +11,7 @@
 #   --max-sims <n>         how many simulators may run afterwards (default 2)
 #   --only <steps>         comma list of: apps,tools,simulators,lock,finder,display,system,terminal
 #   --skip <steps>         the same names, to leave out
-#   --brightness <0..1>    display brightness (default 0.01, nearly black)
+#   --brightness <0..1>    display brightness (default 0.1, ten percent)
 #   --reset-lock           also reset the shared heavy-job lock (only when no session is building or debugging)
 #
 # It never stops Claude Code, iTerm2, Terminal, git, or node / java processes that are not developer-tool daemons.
@@ -23,7 +23,7 @@ KEEP=""
 RESTART=""
 FORCE=""
 MAX_SIMS=2
-BRIGHTNESS=0.01
+BRIGHTNESS=0.1
 ONLY=""
 SKIP=""
 RESET_LOCK=0
@@ -56,7 +56,7 @@ wanted() {
 # --- Applications ------------------------------------------------------------------------------------------------
 
 # Bundle names (without .app) to quit, matched case-insensitively against the whole name.
-APP_NAMES='wechatwebdevtools|wechatdevtools|微信开发者工具|deveco-studio|devecostudio|android studio|obsidian|xcode|xcode-beta|google chrome|onedrive|cleanmymac.*|bionic|opencode|minimax code|textexpander|llama'
+APP_NAMES='wechatwebdevtools|wechatdevtools|微信开发者工具|deveco-studio|devecostudio|android studio|obsidian|xcode|xcode-beta|google chrome|(microsoft )?onedrive|deepl|typeless|strata|cleanmymac.*|bionic|opencode|minimax code|textexpander|llama'
 # Keywords: an app is quit when its bundle name or bundle identifier contains one ("coplit" is a common misspelling).
 APP_KEYWORDS='baidu|copilot|coplit|jetbrains'
 # Never quit, whatever the lists above say.
