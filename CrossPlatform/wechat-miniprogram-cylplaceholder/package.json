@@ -35,6 +35,7 @@
   "scripts": {
     "import-android": "node scripts/import-android-resources.js",
     "sync-example": "node scripts/sync-example.js",
+    "recolor-line-icons": "node scripts/recolor-line-icons.js",
     "sync-animated-item": "node scripts/sync-cyl-animated-item.js",
     "check-animated-item": "node scripts/sync-cyl-animated-item.js --check",
     "test": "node --test \"test/*.test.js\"",
