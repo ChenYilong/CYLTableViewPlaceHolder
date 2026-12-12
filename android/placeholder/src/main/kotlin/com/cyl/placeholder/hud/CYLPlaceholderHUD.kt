@@ -58,7 +58,7 @@ enum class CYLPlaceholderHUDMaskType {
 }
 
 /**
- * Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far, the other platforms are TODO
+ * Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far; the other platforms are tracked
  * in docs/Placeholder-HUD.md).
  */
 enum class CYLPlaceholderHUDProgressStyle {

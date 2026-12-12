@@ -629,7 +629,7 @@ class CYLRefreshComponentTest {
     fun triggerModeOnEdgeRecordsTheDragStartOfAWebView() {
         var scrolled = false
         val web = object : android.webkit.WebView(activity) {
-            override fun canScrollVertically(direction: Int): Boolean = if (direction < 0) scrolled else true
+            override fun canScrollVertically(direction: Int): Boolean = direction >= 0 || scrolled
         }
         val layout = CYLRefreshLayout(activity).apply { setRefreshContent(web) }
         show(layout)
