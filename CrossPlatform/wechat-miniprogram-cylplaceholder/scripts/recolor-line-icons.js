@@ -6,8 +6,8 @@
 // 把占位组件内置的线条图标画成 iOS CYLScenarioLineIconColor 的中灰（白 0.6），与 iOS、Android、鸿蒙一致，使其在浅色与深色页面上都清晰：
 // 小程序无法在运行时给 Lottie 文件改色，而文件自带黑色。哪些文件是线条图标取自 iOS 源码（scenarioLineIcons），测试读取同一份清单。
 // 复制动画文件之后运行；可重复运行。
-const fs = require('fs')
-const path = require('path')
+const fs = require('node:fs')
+const path = require('node:path')
 
 const GRAY = 0.6
 const root = path.join(__dirname, '..')
@@ -23,29 +23,38 @@ function lineIconNames() {
   return [...body.matchAll(/"([A-Za-z0-9]+\.json)"/g)].map((m) => m[1])
 }
 
-/** Sets every solid fill and stroke color of a Lottie document to the gray; returns how many colors changed. */
-function paint(node) {
+const gray = (c) => [GRAY, GRAY, GRAY, c.length > 3 ? c[3] : 1]
+
+/** Replaces one color array by the gray; returns the array to keep and whether it changed. */
+function grayed(color) {
+  if (!Array.isArray(color) || color.join() === gray(color).join()) return [color, 0]
+  return [gray(color), 1]
+}
+
+/** Paints the color property of one fill or stroke (static, or keyframes with start and end values). */
+function paintColor(c) {
   let changed = 0
-  const gray = (c) => (Array.isArray(c) ? [GRAY, GRAY, GRAY, c.length > 3 ? c[3] : 1] : c)
-  const visit = (value) => {
-    if (Array.isArray(value)) return value.forEach(visit)
-    if (!value || typeof value !== 'object') return
-    if ((value.ty === 'fl' || value.ty === 'st') && value.c) {
-      if (value.c.a === 1 && Array.isArray(value.c.k)) {
-        for (const key of value.c.k) {
-          for (const field of ['s', 'e']) {
-            if (Array.isArray(key[field]) && key[field].join() !== gray(key[field]).join()) { key[field] = gray(key[field]); changed++ }
-          }
-        }
-      } else if (Array.isArray(value.c.k) && value.c.k.join() !== gray(value.c.k).join()) {
-        value.c.k = gray(value.c.k)
-        changed++
+  if (c.a === 1 && Array.isArray(c.k)) {
+    for (const key of c.k) {
+      for (const field of ['s', 'e']) {
+        const [next, n] = grayed(key[field])
+        if (n) key[field] = next
+        changed += n
       }
     }
-    Object.values(value).forEach(visit)
+    return changed
   }
-  visit(node)
-  return changed
+  const [next, n] = grayed(c.k)
+  if (n) c.k = next
+  return n
+}
+
+/** Sets every solid fill and stroke color of a Lottie document to the gray; returns how many colors changed. */
+function paint(node) {
+  if (Array.isArray(node)) return node.reduce((sum, item) => sum + paint(item), 0)
+  if (!node || typeof node !== 'object') return 0
+  const own = (node.ty === 'fl' || node.ty === 'st') && node.c ? paintColor(node.c) : 0
+  return Object.values(node).reduce((sum, value) => sum + paint(value), own)
 }
 
 if (require.main === module) {

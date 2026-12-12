@@ -82,22 +82,32 @@ def line_icon_names():
     return set(re.findall(r'"([A-Za-z0-9]+\.json)"', text[start:text.index("]", start)]))
 
 
+def gray(color):
+    """The gray with the color's own alpha; anything that is not a color list is kept."""
+    if not isinstance(color, list):
+        return color
+    return [LINE_ICON_GRAY] * 3 + [color[3] if len(color) > 3 else 1]
+
+
+def recolor_color(color):
+    """One fill or stroke color property: static, or keyframes with start and end values."""
+    if color.get("a") == 1 and isinstance(color.get("k"), list):
+        for key in color["k"]:
+            for field in ("s", "e"):
+                if isinstance(key.get(field), list):
+                    key[field] = gray(key[field])
+    else:
+        color["k"] = gray(color.get("k"))
+
+
 def recolor(node):
     """The same recoloring as scripts/recolor-line-icons.js: every solid fill and stroke color gets the gray."""
-    gray = lambda c: [LINE_ICON_GRAY] * 3 + [c[3] if len(c) > 3 else 1] if isinstance(c, list) else c
     if isinstance(node, list):
         for item in node:
             recolor(item)
     elif isinstance(node, dict):
-        color = node.get("c")
-        if node.get("ty") in ("fl", "st") and isinstance(color, dict):
-            if color.get("a") == 1 and isinstance(color.get("k"), list):
-                for key in color["k"]:
-                    for field in ("s", "e"):
-                        if isinstance(key.get(field), list):
-                            key[field] = gray(key[field])
-            elif isinstance(color.get("k"), list):
-                color["k"] = gray(color["k"])
+        if node.get("ty") in ("fl", "st") and isinstance(node.get("c"), dict):
+            recolor_color(node["c"])
         for value in node.values():
             recolor(value)
     return node
@@ -105,6 +115,24 @@ def recolor(node):
 
 def recolored_line_icon(source):
     return recolor(json.loads(source.read_text(encoding="utf-8")))
+
+
+def expected_matches(target, source, painted):
+    """Whether the port's file is what it must be: the iOS file, or its recoloring for a painted line icon."""
+    if not target.exists():
+        return False
+    if painted:
+        return json.loads(target.read_text(encoding="utf-8")) == recolored_line_icon(source)
+    return filecmp.cmp(source, target, shallow=False)
+
+
+def write_expected(target, source, painted):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if painted:
+        text = json.dumps(recolored_line_icon(source), separators=(",", ":"), ensure_ascii=False)
+        target.write_text(text, encoding="utf-8")
+    else:
+        shutil.copyfile(source, target)
 
 
 def relative(path):
@@ -130,15 +158,10 @@ def main(arguments):
     line_icons = line_icon_names()
     for target, source in sorted(copies.items()):
         painted = target.parent == MINI / "cyl-placeholder/animations" and source.name in line_icons
-        if target.exists() and (json.loads(target.read_text(encoding="utf-8")) == recolored_line_icon(source) if painted
-                                else filecmp.cmp(source, target, shallow=False)):
+        if expected_matches(target, source, painted):
             continue
         if "--sync" in arguments:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if painted:
-                target.write_text(json.dumps(recolored_line_icon(source), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-            else:
-                shutil.copyfile(source, target)
+            write_expected(target, source, painted)
             print(f"copied {relative(target)}")
         else:
             kind = "different" if target.exists() else "missing"

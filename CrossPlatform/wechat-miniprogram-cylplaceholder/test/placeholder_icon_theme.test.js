@@ -45,7 +45,7 @@ test('an app without Dark Mode (no theme from wx) keeps the light theme', () => 
 test('the icon title and the title text are white in Dark Mode, and the custom property of a page still wins', () => {
   const wxml = fs.readFileSync(path.join(folder, 'index.wxml'), 'utf8')
   const wxss = fs.readFileSync(path.join(folder, 'index.wxss'), 'utf8')
-  assert.ok(wxml.includes("title-color=\"{{theme === 'dark' ? '#ffffff' : '#333333'}}\""))
+  assert.ok(wxml.includes("title-color=\"{{theme === 'dark' ? 'var(--cyl-placeholder-title-color, #ffffff)' : 'var(--cyl-placeholder-title-color, #333333)'}}\""))
   assert.ok(wxml.includes("{{theme === 'dark' ? 'cyl-placeholder--dark' : ''}}"))
   assert.match(wxml, /'var\(--cyl-placeholder-title-color, ' \+ \(theme === 'dark' \? '#fff' : '#333'\) \+ '\)'/)
   assert.match(wxss, /\.cyl-placeholder--dark \.cyl-placeholder__title \{ color: var\(--cyl-placeholder-title-color, #ffffff\); \}/)
