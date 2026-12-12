@@ -4562,3 +4562,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Why local CI missed it:** same script, same inputs; only the environment differs. Local runs never starved the process for 15 s, although the Mac was busy (load 48 to 96).
 - **Local dry run (2026-12-11, b112eb50, posted on PR #74):** 17 of 19 jobs passed on the first run. `iOS 15 runtime` (two localization tests: "Unable to load .strings file", code -10, although the built files were valid) and `Carthage` (`xcodebuild` timed out reading `Example-objc-01.xcworkspace`) failed once and passed on a rerun of the same commit. Both failures overlapped other simulator work on the same Mac; that this caused them is not proven.
 - **Advisor review (2026-12-11):** the rule in `Tests/instructions.md` said "never" while older `Date` loops remain; the rule now covers new waits and names the files that still have one.
+
+
+### TODO: third-party integration skill (2026-12-12, branch `feat/spm-mirror`, PR #46)
+
+- **User prompt, verbatim:** 学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。
+- **Requirements:** study how this repository is used by CYLTabBarController, CollectionViewClassifyMenu (cvcm), CYLPlaceholder and CYLSearchViewController; write a skill file for third-party integrators into `docs/`; update `README.md` so integrators know how to use it. Only facts visible in this repository and the attached CYLTabBarController clone are stated; nothing of CYLSearchViewController or CollectionViewClassifyMenu is read beyond what this repository records (their sources are not attached).
+- **Rubric:** 100 = skill file in `docs/skills/`, README section and docs table row, navigation check passes, every claim traces to a file here, and a Mac session built the snippets; 60 = file and README written, claims traced, snippets unbuilt (Linux). Status: TODO.

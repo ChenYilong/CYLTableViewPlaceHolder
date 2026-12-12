@@ -25,6 +25,7 @@
 | [角标](#角标--badge) | [Badge](#角标--badge) |
 | [安装](#安装--installation) | [Installation](#安装--installation) |
 | [快速开始（Swift）](#快速开始swift--quick-start-swift) | [Quick start (Swift)](#快速开始swift--quick-start-swift) |
+| [用 skill 集成](#用-skill-集成--integrate-with-the-skill) | [Integrate with the skill](#用-skill-集成--integrate-with-the-skill) |
 | [HUD 与状态红条](#hud-与状态红条--the-hud-and-the-status-bar) | [The HUD and the status bar](#hud-与状态红条--the-hud-and-the-status-bar) |
 | [内置刷新组件](#内置刷新组件--built-in-refresh-components) | [Built-in refresh components](#内置刷新组件--built-in-refresh-components) |
 | [平台](#平台--platforms) | [Platforms](#平台--platforms) |
@@ -202,6 +203,13 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 }
 ```
 
+## 用 skill 集成 / Integrate with the skill
+
+| 中文 | English |
+| --- | --- |
+| 第三方 App 或库可以让编码助手（Claude Code、Codex、Cursor 等）按 [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md) 集成本库：SwiftPM 与 CocoaPods 两种安装、占位图 / 场景 / 刷新的写法、与 CYLTabBarController、CollectionViewClassifyMenu、CYLSearchViewController 一起使用的注意事项和检查清单。 | A third-party app or library can have its coding assistant (Claude Code, Codex, Cursor and others) integrate this library by [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md): the SwiftPM and CocoaPods installs, how to write placeholders, scenarios and refresh, the notes for using it with CYLTabBarController, CollectionViewClassifyMenu and CYLSearchViewController, and a checklist. |
+| **Claude Code**：把文件夹复制到你工程的 `.claude/skills/cyl-integrate-placeholder/`，然后对助手说“用 cyl-integrate-placeholder 集成 CYLTableViewPlaceHolder”。**其他助手**：把 `SKILL.md` 的地址或内容贴给它。skill 里的代码片段尚未在 Mac 上编译，集成后请自己编译一次。 | **Claude Code**: copy the folder to `.claude/skills/cyl-integrate-placeholder/` in your project, then tell the assistant "integrate CYLTableViewPlaceHolder with cyl-integrate-placeholder". **Other assistants**: paste the address or the content of `SKILL.md`. The snippets in the skill are not yet compiled on a Mac; build once after integrating. |
+
 ## HUD 与状态红条 / The HUD and the status bar
 
 | 中文 | English |
@@ -349,6 +357,7 @@ Page({
 
 | 文档 | 中文 | English |
 | --- | --- | --- |
+| [skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md) | 给第三方集成方的 skill：安装、写法、与同系列项目一起使用 | The skill for third-party integrators: install, usage, using it with the sibling projects |
 | [Placeholder-Usage.md](docs/Placeholder-Usage.md) | 占位视图参考：block API、`CYLPlaceholderView` 配置、内置动画与子规格、安装细节、delegate API、应用场景图集 | Placeholder reference: the block API, `CYLPlaceholderView` configuration, bundled animations and subspecs, installation details, the delegate API and the scenario galleries |
 | [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md) | 36 个场景化占位、`CYLPlaceholderStackView`、配置文件、状态栏与无障碍 | The 36 scenario placeholders, `CYLPlaceholderStackView`, configuration files, the status bar and accessibility |
 | [Placeholder-HUD.md](docs/Placeholder-HUD.md) | `CYLPlaceholderHUD`：SVProgressHUD 风格的接口、状态与无障碍 | `CYLPlaceholderHUD`: the SVProgressHUD-style API, states and accessibility |
