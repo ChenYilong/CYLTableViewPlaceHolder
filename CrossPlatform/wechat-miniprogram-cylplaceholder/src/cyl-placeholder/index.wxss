@@ -17,12 +17,17 @@
 .cyl-placeholder__badge { flex: none; white-space: nowrap; }
 .cyl-placeholder__animated-icon { display: block; }
 /* Tinted template icons: cyl-animated-item's icon-tint (the label color, as iOS: black, or white in Dark Mode) colors the
-   static image and the static image of an animated icon; an animation keeps its own colors.
-   模板图标着色：cyl-animated-item 的 icon-tint（与 iOS 一致的文字色：浅色黑、深色白）用于静态图片以及动画图标的静态图；动画保持自身颜色。 */
+   static image and the static image of an animated icon. An animation keeps its own colors: the built-in line icons ship in
+   iOS' middle gray (scripts/recolor-line-icons.js), which reads on light and dark pages.
+   模板图标着色：cyl-animated-item 的 icon-tint（与 iOS 一致的文字色：浅色黑、深色白）用于静态图片以及动画图标的静态图。动画保持自身颜色：
+   内置线条图标使用 iOS 的中灰（scripts/recolor-line-icons.js），在浅色与深色页面上都清晰。 */
 /* A page on a dark background sets these two custom properties; they reach into the isolated component.
    深色背景的页面设置这两个自定义属性，它们能穿透隔离的组件样式。 */
 .cyl-placeholder__title { margin-top: 12px; font-size: 16px; line-height: 22px; color: var(--cyl-placeholder-title-color, #333333); text-align: center; }
 .cyl-placeholder__item > .cyl-placeholder__title { margin-top: 0; }
+/* Dark Mode (wx reports it with "darkmode": true): the title text is white, as iOS' label color; a page's own custom property still wins.
+   深色模式（app.json 设置 "darkmode": true 时 wx 才提供）：标题文字为白色，与 iOS 的 label 颜色一致；页面自己的自定义属性仍然优先。 */
+.cyl-placeholder--dark .cyl-placeholder__title { color: var(--cyl-placeholder-title-color, #ffffff); }
 .cyl-placeholder__hint { font-size: 14px; line-height: 20px; color: var(--cyl-placeholder-text-color, #8e8e93); text-align: center; }
 .cyl-placeholder__separator { display: flex; flex-direction: row; align-items: center; width: 200px; }
 .cyl-placeholder__line { flex: 1; height: 1px; background: #d1d1d6; }
