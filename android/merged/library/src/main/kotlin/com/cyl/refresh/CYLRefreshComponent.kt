@@ -886,18 +886,12 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
     internal var startedAtBottom = true
     private var watchedList: RecyclerView? = null
 
-    // Whether the RecyclerView's own listener recorded the drag that is starting: then the layout's record is skipped.
-    private var listRecordedDrag = false
-
     /**
      * Records where each drag starts, for the trigger mode.
      */
     private val dragStart by lazy { object : RecyclerView.SimpleOnItemTouchListener() {
         override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
-                dragStarted(rv)
-                listRecordedDrag = true
-            }
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) dragStarted(rv)
             return false
         }
     } }
@@ -921,10 +915,8 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
             return
         }
         // Any content view (a WebView, a ScrollView, a ListView...): the layout reports the scrolling view under the
-        // finger at ACTION_DOWN, after the RecyclerView listener below has run for a touch on the list.
-        layout.cylDragStartListener = { view ->
-            if (listRecordedDrag) listRecordedDrag = false else dragStarted(view)
-        }
+        // finger at ACTION_DOWN (for a touch on a RecyclerView, after its listener below).
+        layout.cylDragStartListener = { view -> dragStarted(view) }
         if (hasRecyclerView) layout.post {
             val list = findList(layout)
             if (list !== watchedList) {

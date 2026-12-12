@@ -251,11 +251,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private val dismissRunnable = Runnable { dismiss() }
     private var graceRunnable: Runnable? = null
 
-    // The pending show of a progress (the grace time), and the status it will show.
+    // The pending show of a progress (the grace time); it shows [status], which the calls made meanwhile keep current.
     private var progressGrace: Runnable? = null
-    private var progressGraceStatus: CharSequence? = null
 
-    // The top bar's end: it fills (topBarFill waits for that), then the HUD fades (topBarFading).
+    // The top bar's end: it fills (topBarFill waits for that), then the HUD fades (topBarFading); topBarEndCompletion
+    // holds the completions of the dismisses that asked for it.
     private var topBarAnimator: ObjectAnimator? = null
     private var topBarFill: Runnable? = null
     private var topBarFading = false
@@ -421,13 +421,14 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             if (topBarFill != null || topBarFading) return
         }
         if (graceTimeInterval > 0 && !visible) {
-            progressGraceStatus = status
+            // Kept in the property, so showProgress(progress) and setStatus see it while the HUD waits.
+            this.status = status
             if (progressGrace == null || progressGrace !== graceRunnable) {
                 cancelGrace()
                 val start = Runnable {
                     graceRunnable = null
                     progressGrace = null
-                    presentProgress(progressGraceStatus)
+                    presentProgress(this.status)
                 }
                 progressGrace = start
                 graceRunnable = start
@@ -481,7 +482,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         }
         moveTopBar((progress * 1000).toInt())
         present()
-        if (progress >= 1f) endTopBar(dismissed(null), null)
+        if (progress >= 1f) endTopBar(null)
     }
 
     private fun moveTopBar(target: Int) {
@@ -499,17 +500,23 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     }
 
     /**
-     * The end of the top bar: it fills to 100 %, then the HUD fades out and [finish] runs. A progress shown meanwhile
-     * cancels it ([cancelTopBarEnd]).
+     * The end of the top bar: it fills to 100 %, then the HUD fades out and [completion] is called. Once: while it
+     * already ends, another call only adds its completion. A progress shown meanwhile cancels it ([cancelTopBarEnd]).
      */
-    private fun endTopBar(finish: Runnable, completion: CYLPlaceholderHUDDismissCompletion?) {
-        topBarFill?.let { handler.removeCallbacks(it) }
-        topBarEndCompletion = completion
+    private fun endTopBar(completion: CYLPlaceholderHUDDismissCompletion?) {
+        val earlier = topBarEndCompletion
+        topBarEndCompletion = when {
+            earlier == null -> completion
+            completion == null -> earlier
+            else -> ({ earlier(); completion() })
+        }
+        if (topBarFill != null || topBarFading) return
         moveTopBar(topBar.max)
         val fade = Runnable {
             topBarFill = null
             topBarFading = true
-            animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong()).withEndAction(finish).start()
+            animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong())
+                .withEndAction { dismissed(topBarEndCompletion).run() }.start()
         }
         topBarFill = fade
         handler.postDelayed(fade, TOP_BAR_FILL_MILLIS)
@@ -612,7 +619,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             when {
                 parent == null -> finish.run()
                 // The top bar fills to the end first.
-                topBar.parent === this -> endTopBar(finish, completion)
+                topBar.parent === this -> endTopBar(completion)
                 else -> animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong()).withEndAction(finish).start()
             }
         }, (delay * 1000).toLong())

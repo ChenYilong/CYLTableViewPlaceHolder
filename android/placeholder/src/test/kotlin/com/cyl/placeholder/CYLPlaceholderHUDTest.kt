@@ -121,17 +121,24 @@ class CYLPlaceholderHUDTest {
         idle(300)
         assertFalse("not yet shown", hud.visible)
         assertEquals("the value is kept while waiting", 0.1f, hud.progress)
-        hud.showProgress(0.6f, "Almost")
+        hud.showProgress(0.6f)
         idle(300)
         assertTrue("the second call did not start the wait again", hud.visible)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
-        assertEquals("Almost", hud.status)
+        assertEquals("a progress without a status keeps the waiting one", "Uploading", hud.placeholderView?.textLabel?.text.toString())
         assertEquals(0.6f, hud.progress)
         hud.showProgress(0.7f)
         assertTrue("shown: no new wait", hud.visible)
         hud.dismiss()
         idle(500)
         assertFalse(hud.visible)
+        // A status set while waiting is the one shown.
+        hud.showProgress(0.1f, "Uploading")
+        hud.setStatus("Almost")
+        idle(600)
+        assertEquals("Almost", hud.placeholderView?.textLabel?.text.toString())
+        hud.dismiss()
+        idle(500)
         // A task that ends within the grace time shows nothing.
         hud.showProgress(0.2f)
         hud.dismiss()
@@ -224,10 +231,14 @@ class CYLPlaceholderHUDTest {
         assertEquals(1f, hud.alpha, 0f)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
         assertTrue(hud.topBar.parent === hud)
-        // The grace time: a page that loads within it shows no bar at all.
-        hud.dismiss()
+        // The page is done again; a dismiss while the bar ends adds its completion and does not start a second end.
+        var completions = 0
+        hud.showProgress(1f)
+        hud.dismissWithCompletion { completions++ }
         idle(1000)
         assertFalse(hud.visible)
+        assertEquals(1, completions)
+        // The grace time: a page that loads within it shows no bar at all.
         hud.graceTimeInterval = 0.5
         hud.showProgress(0.1f)
         hud.showProgress(0.8f)
@@ -242,6 +253,38 @@ class CYLPlaceholderHUDTest {
         assertEquals(200, hud.topBar.progress)
         hud.dismiss()
         idle(1000)
+    }
+
+    /** A new page's progress while the bar of the last one fades (frames held back) brings the bar back. */
+    @Test
+    fun aProgressShownWhileTheTopBarFadesSurvives() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.fadeOutAnimationDuration = 0.4
+        var completions = 0
+        hud.showProgress(0.5f)
+        idle(300)
+        hud.dismissWithCompletion { completions++ }
+        // Frames only as time passes (a paused choreographer; else Robolectric runs a started animation to its end at
+        // once): the fill's wait (200 ms) is over and the fade (400 ms) is half way.
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        idle(400)
+        assertTrue("not gone yet", hud.visible)
+        assertTrue("fading: alpha " + hud.alpha, hud.alpha < 1f)
+        assertEquals(0, completions)
+        hud.showProgress(0.1f)
+        assertEquals("the dismiss that was stopped is over", 1, completions)
+        assertEquals(1f, hud.alpha, 0f)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        idle(1000)
+        assertTrue("still shown", hud.visible)
+        assertEquals(1f, hud.alpha, 0f)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        assertEquals(100, hud.topBar.progress)
+        assertEquals(1, completions)
+        hud.dismiss()
+        idle(1500)
+        assertFalse(hud.visible)
     }
 
     /** In a LinearLayout page the HUD goes to the nearest overlaying ancestor, so it has the page's full size. */
