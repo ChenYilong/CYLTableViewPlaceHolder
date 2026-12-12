@@ -1,5 +1,32 @@
 # Changelog / 更新日志
 
+## Unreleased / 未发布
+
+### Added / 新增
+
+- Android: `CYLPlaceholderHUD.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar` shows a progress as a thin bar along
+  the top edge of the container (a browser's page progress), with `topBarHeight`; it fills to 100 % and fades when the
+  progress reaches 1 or the HUD is dismissed. The other platforms: TODO (docs/Placeholder-HUD.md). /
+  Android：`CYLPlaceholderHUD.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar` 把进度显示为容器顶边的细进度条
+  （浏览器加载网页的样式），高度为 `topBarHeight`；进度到 1 或关闭 HUD 时先填满再淡出。其他平台：TODO。
+- Android: the scenario `CYLPlaceholderScenario.PageLoadFailed` and
+  `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`: a title, the caller's detail text and a
+  "Retry" button, for a page that failed to load. The other platforms: TODO (docs/Placeholder-Scenarios.md). /
+  Android：场景 `CYLPlaceholderScenario.PageLoadFailed` 与
+  `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`：标题、调用方的说明文字加“重试”按钮，
+  用于网页加载失败。其他平台：TODO。
+
+### Fixed / 修复
+
+- **Android behaviour change:** `CYLPlaceholderHUD.graceTimeInterval` now delays `showProgress` as well (it delayed only
+  `showWithStatus`), as on iOS. It is 0 by default. /
+  **Android 行为变化：**`CYLPlaceholderHUD.graceTimeInterval` 现在也延迟 `showProgress`（此前只延迟 `showWithStatus`），
+  与 iOS 一致。默认值为 0。
+- Android: `CYLRefreshTriggerMode.OnEdge` now works with any content view of `CYLRefreshLayout` (a `WebView`, a
+  `ScrollView`...), not only a `RecyclerView`. /
+  Android：`CYLRefreshTriggerMode.OnEdge` 现在对 `CYLRefreshLayout` 的任何内容视图都生效（`WebView`、`ScrollView` 等），
+  不再只支持 `RecyclerView`。
+
 ## 2.0.1 (2026-12-03) / 2.0.1（2026-12-03）
 
 The first release of this line. The mirror tag `2.0.0` of CYLTableViewPlaceHolder-Swift (tab bar `from: "1.100.1"`) was made before the main release and is superseded: use `from: "2.0.1"`.

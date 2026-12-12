@@ -1591,7 +1591,7 @@
  "CYLRefreshComponent triggerMode": {
   "status": "done",
   "android": "CYLRefreshComponent.triggerMode",
-  "note": "Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull (test triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle)"
+  "note": "Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull, with any content view, a WebView included (tests triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle, triggerModeOnEdgeRecordsTheDragStartOfAWebView)"
  },
  "CYLRefreshComponent triggerRate": {
   "status": "done",

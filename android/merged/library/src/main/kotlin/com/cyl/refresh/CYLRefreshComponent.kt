@@ -382,6 +382,8 @@ abstract class CYLRefreshComponent internal constructor(
     /**
      * Where a pull may start (`triggerMode`): [CYLRefreshTriggerMode.Anywhere] (default) also lets a drag that started
      * in the middle of the list carry on into the pull; [CYLRefreshTriggerMode.OnEdge] only a drag that started at the edge.
+     * The start is read at the touch down from the scrolling view under the finger, whatever its type (a RecyclerView, a
+     * ScrollView, a WebView...).
      */
     var triggerMode: CYLRefreshTriggerMode = CYLRefreshTriggerMode.Anywhere
         set(value) {
@@ -884,12 +886,18 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
     internal var startedAtBottom = true
     private var watchedList: RecyclerView? = null
 
+    // Whether the RecyclerView's own listener recorded the drag that is starting: then the layout's record is skipped.
+    private var listRecordedDrag = false
+
     /**
      * Records where each drag starts, for the trigger mode.
      */
     private val dragStart by lazy { object : RecyclerView.SimpleOnItemTouchListener() {
         override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) dragStarted(rv)
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                dragStarted(rv)
+                listRecordedDrag = true
+            }
             return false
         }
     } }
@@ -908,8 +916,14 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
         if (!headerOnEdge && !footerOnEdge) {
             watchedList?.removeOnItemTouchListener(dragStart)
             watchedList = null
+            layout.cylDragStartListener = null
             layout.setScrollBoundaryDecider(null)
             return
+        }
+        // Any content view (a WebView, a ScrollView, a ListView...): the layout reports the scrolling view under the
+        // finger at ACTION_DOWN, after the RecyclerView listener below has run for a touch on the list.
+        layout.cylDragStartListener = { view ->
+            if (listRecordedDrag) listRecordedDrag = false else dragStarted(view)
         }
         if (hasRecyclerView) layout.post {
             val list = findList(layout)

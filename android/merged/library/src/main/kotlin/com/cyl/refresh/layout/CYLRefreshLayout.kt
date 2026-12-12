@@ -690,6 +690,12 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     /** Called when a finger touches down (a drag begins): CYLRefreshAutoFooter's autoTriggerTimes resets on it. */
     internal val cylTouchDownListeners = mutableListOf<() -> Unit>()
 
+    /**
+     * Called at ACTION_DOWN with the scrolling view under the finger, once the content has found it (any content view:
+     * a WebView, a ScrollView, a list): CYLRefreshTriggerMode.OnEdge records there whether the drag starts at the edge.
+     */
+    internal var cylDragStartListener: ((View) -> Unit)? = null
+
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
         if (e.actionMasked == MotionEvent.ACTION_DOWN) cylTouchDownListeners.toList().forEach { it() }
         // The focal point of every finger.
@@ -790,6 +796,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     return mSuperDispatchTouchEvent
                 }
                 mRefreshContent?.onActionDown(e)
+                mRefreshContent?.let { content -> cylDragStartListener?.invoke(content.scrollableView) }
                 return true
             }
             MotionEvent.ACTION_MOVE -> {

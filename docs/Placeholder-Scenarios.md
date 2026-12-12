@@ -8,6 +8,7 @@
 | --- | --- |
 | [结构](#结构--structure) | [Structure](#结构--structure) |
 | [场景表](#场景表--scenario-table) | [Scenario table](#场景表--scenario-table) |
+| [网页加载失败（Android）](#网页加载失败android--page-load-failed-android) | [Page load failed (Android)](#网页加载失败android--page-load-failed-android) |
 | [权限缺失与场景类别](#权限缺失与场景类别--missing-permissions-and-scenario-categories) | [Missing permissions and scenario categories](#权限缺失与场景类别--missing-permissions-and-scenario-categories) |
 | [组件点击事件与交互开关](#组件点击事件与交互开关--component-tap-events-and-the-interaction-switch) | [Component tap events and the interaction switch](#组件点击事件与交互开关--component-tap-events-and-the-interaction-switch) |
 | [动画播放策略](#动画播放策略--animation-playback) | [Animation playback](#动画播放策略--animation-playback) |
@@ -121,6 +122,30 @@
 | `CYLPlaceholderScenarioUploading` / `.uploading` | Uploading animation (GIF) and title | — |
 | `CYLPlaceholderScenarioSuccess` / `.success` | Success animation, title and a "Done" button | — |
 | `CYLPlaceholderScenarioHUD` / `.hud` | The HUD style: a looping refresh spinner (`CYLRefreshActivity.gif`) and "Loading…"; `CYLPlaceholderHUD` shows it in a box over the page, see [Placeholder-HUD.md](Placeholder-HUD.md) | — |
+
+## 网页加载失败（Android） / Page load failed (Android)
+
+| 中文 | English |
+| --- | --- |
+| 2026-12-12 为 CYLWebViewController 新增，仅 Android 核心：场景 `CYLPlaceholderScenario.PageLoadFailed`（Android 的第 36 个场景，排在 `HUD` 之后；上表的 35 个是各平台共有的）与工厂方法 `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`。组件与 `ServerError` 的构造方式相同：图标（`cyl_placeholder_public_off`，即 iOS 的 `CYLPlaceholderPublicOff`）加本地化标题“网页无法加载”、调用方给出的说明文字（提示组件，例如失败的地址或错误描述；为 null 或空字符串时不加）、填充样式的“重试”按钮（`CYLPlaceholderAction.Retry`）。枚举值不能携带调用方的文字，所以带说明文字时用工厂方法；只用枚举值时没有说明文字。类别为 `LoadFailed`；没有内置动画，显示静态图标。 | Added on 2026-12-12 for CYLWebViewController, in the Android core only: the scenario `CYLPlaceholderScenario.PageLoadFailed` (Android's 36th scenario, after `HUD`; the 35 of the table above are the ones every platform has) and the factory `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`. Its components are built as `ServerError`'s are: an icon (`cyl_placeholder_public_off`, iOS `CYLPlaceholderPublicOff`) with the localized title "This page couldn't be loaded", the caller's detail text (a hint component, for example the address that failed or the error's description; left out when null or empty) and a filled "Retry" button (`CYLPlaceholderAction.Retry`). An enum value cannot carry the caller's text, so the factory is what takes the detail; the enum value alone has none. Its category is `LoadFailed`; it has no bundled animation and shows the still icon. |
+| 文字：新键 `CYLPlaceholderScenarioPageLoadFailedName` 与 `CYLPlaceholderScenarioPageLoadFailedTitle` 加在核心资源包七种语言的 `Localizable.strings` 中（Android 的 `cyl_placeholder_strings.xml` 由 `android/scripts/import-ios-resources.py` 从它生成，所以文字必须加在那里）；iOS 代码尚未使用这两个键。日、韩、俄、乌克兰文译文未经母语者审校。 | Texts: the new keys `CYLPlaceholderScenarioPageLoadFailedName` and `CYLPlaceholderScenarioPageLoadFailedTitle` are in the core bundle's `Localizable.strings` in the seven languages (Android's `cyl_placeholder_strings.xml` is generated from it by `android/scripts/import-ios-resources.py`, so that is where a text has to be added); no iOS code uses the two keys yet. The Japanese, Korean, Russian and Ukrainian translations have not been reviewed by native speakers. |
+| 已验证（2026-12-12，本机，Robolectric）：`CYLPlaceholderStackViewTest` 的 `pageLoadFailedHasATitleTheCallersDetailAndRetry` 与 `everyScenarioHasItsComponents`（36 个场景）。TODO：未在模拟器上查看，没有截图；很长的地址在提示组件中的换行未查看。说明：重新运行导入脚本还会把 `cyl_placeholder_resource_missing` 的 `%1$s (%2$s)` 改回 `%s (%s)`（已提交的文件与脚本输出本来就不一致，不是本任务引入的），所以这次只把两行新文字加进七个 XML，没有提交脚本的其余输出。 | Verified (2026-12-12, this machine, Robolectric): `pageLoadFailedHasATitleTheCallersDetailAndRetry` and `everyScenarioHasItsComponents` (36 scenarios) of `CYLPlaceholderStackViewTest`. TODO: not looked at on an emulator, no screenshot; how a very long address wraps in the hint was not looked at. Note: running the import script again also turns `%1$s (%2$s)` of `cyl_placeholder_resource_missing` back into `%s (%s)` (the committed files already differ from the script's output; not caused by this task), so only the two new lines were added to the seven XML files and the rest of the script's output was not committed. |
+
+```kotlin
+// [CN] 说明文字由调用方给出：地址或错误描述
+// [EN] The caller supplies the detail: the address or the error's description
+val components = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "$url\n$description")
+val errorPage = CYLPlaceholderStackView(context, components, mapOf(CYLPlaceholderAction.Retry to { _: String -> webView.reload() }))
+```
+
+| 平台 / Platform | `PageLoadFailed` 与带说明文字的工厂方法 / `PageLoadFailed` and the factory with a detail |
+| --- | --- |
+| Android | 已完成（单元测试；模拟器截图 TODO） / done (unit tests; emulator screenshot TODO) |
+| iOS | TODO（文字已在资源包中 / the texts are in the bundle） |
+| HarmonyOS | TODO |
+| Flutter | TODO |
+| React Native | TODO |
+| 微信小程序 / WeChat mini program | TODO |
 
 ## 权限缺失与场景类别 / Missing permissions and scenario categories
 

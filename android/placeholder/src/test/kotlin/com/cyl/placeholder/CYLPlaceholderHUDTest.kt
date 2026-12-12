@@ -112,6 +112,138 @@ class CYLPlaceholderHUDTest {
         assertFalse(CYLPlaceholderHUD.isVisible())
     }
 
+    /** The grace time also delays a progress; updates keep the first wait and show the newest value. */
+    @Test
+    fun theGraceTimeDelaysAProgressAndKeepsItsNewestValue() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 0.5
+        hud.showProgress(0.1f, "Uploading")
+        idle(300)
+        assertFalse("not yet shown", hud.visible)
+        assertEquals("the value is kept while waiting", 0.1f, hud.progress)
+        hud.showProgress(0.6f, "Almost")
+        idle(300)
+        assertTrue("the second call did not start the wait again", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        assertEquals("Almost", hud.status)
+        assertEquals(0.6f, hud.progress)
+        hud.showProgress(0.7f)
+        assertTrue("shown: no new wait", hud.visible)
+        hud.dismiss()
+        idle(500)
+        assertFalse(hud.visible)
+        // A task that ends within the grace time shows nothing.
+        hud.showProgress(0.2f)
+        hud.dismiss()
+        idle(1000)
+        assertFalse(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Hidden, hud.state)
+    }
+
+    /** The top bar: a thin bar at the top edge, no box, touches pass, an accessibility label. */
+    @Test
+    fun theTopBarIsAThinBarAtTheTopEdgeWithoutTheBox() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        assertEquals("the box stays the default", CYLPlaceholderHUDProgressStyle.Box, hud.progressStyle)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.4f)
+        idle(400)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        assertTrue("the bar is the HUD's own child", hud.topBar.parent === hud)
+        val params = hud.topBar.layoutParams as FrameLayout.LayoutParams
+        assertEquals(android.view.Gravity.TOP, params.gravity)
+        assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, params.width)
+        assertEquals((3 * activity.resources.displayMetrics.density).toInt(), params.height)
+        assertEquals(400, hud.topBar.progress)
+        assertEquals("no box", android.view.View.GONE, hud.hudView.visibility)
+        assertEquals(null, hud.placeholderView)
+        assertEquals("Loading", hud.topBar.contentDescription.toString())
+        assertFalse("touches reach the page", hud.isClickable)
+        hud.showProgress(0.5f, "Opening example.com")
+        assertEquals("Opening example.com", hud.topBar.contentDescription.toString())
+        // A box state takes the bar away and brings the box back.
+        hud.showWithStatus("Loading")
+        assertEquals(null, hud.topBar.parent)
+        assertEquals(android.view.View.VISIBLE, hud.hudView.visibility)
+        hud.dismiss()
+        idle(500)
+        assertFalse(hud.visible)
+    }
+
+    /**
+     * At 100 % the top bar fills, then fades, by itself; a dismiss does the same; both end hidden, once. Robolectric
+     * runs a started animation to its end within one idle, so the moments in between are not asserted here.
+     */
+    @Test
+    fun theTopBarFillsThenFadesAt100PercentAndOnDismiss() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.3f)
+        idle(300)
+        assertEquals(300, hud.topBar.progress)
+        hud.showProgress(1f)
+        hud.showProgress(1f)
+        assertTrue("it does not vanish at once: it fills first", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        idle(1000)
+        assertFalse("faded by itself", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Hidden, hud.state)
+        assertEquals("it was full when it went", 1000, hud.topBar.progress)
+        assertEquals(null, hud.topBar.parent)
+        // A late 100 % shows nothing.
+        hud.showProgress(1f)
+        idle(50)
+        assertFalse(hud.visible)
+        // Dismissed half way: it fills first, then fades, and the completion runs once.
+        var completions = 0
+        hud.showProgress(0.5f)
+        idle(300)
+        assertEquals("a new page starts from the left", 500, hud.topBar.progress)
+        hud.dismissWithCompletion { completions++ }
+        assertEquals(0, completions)
+        idle(1000)
+        assertFalse(hud.visible)
+        assertEquals("filled to the end before it went", 1000, hud.topBar.progress)
+        assertEquals(1, completions)
+    }
+
+    /** A new page's progress while the bar of the last one fills keeps the bar on screen. */
+    @Test
+    fun aProgressShownWhileTheTopBarEndsSurvives() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.5f)
+        idle(300)
+        // The page is done (the bar starts to fill), and the next page starts in the same moment.
+        hud.showProgress(1f)
+        hud.showProgress(0.1f)
+        assertEquals("a new page starts from the left", 100, hud.topBar.progress)
+        idle(1000)
+        assertTrue("still shown", hud.visible)
+        assertEquals(1f, hud.alpha, 0f)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        assertTrue(hud.topBar.parent === hud)
+        // The grace time: a page that loads within it shows no bar at all.
+        hud.dismiss()
+        idle(1000)
+        assertFalse(hud.visible)
+        hud.graceTimeInterval = 0.5
+        hud.showProgress(0.1f)
+        hud.showProgress(0.8f)
+        hud.showProgress(1f)
+        idle(2000)
+        assertFalse(hud.visible)
+        assertEquals(null, hud.topBar.parent)
+        // And one that takes longer shows it after the wait.
+        hud.showProgress(0.2f)
+        idle(600)
+        assertTrue(hud.visible)
+        assertEquals(200, hud.topBar.progress)
+        hud.dismiss()
+        idle(1000)
+    }
+
     /** In a LinearLayout page the HUD goes to the nearest overlaying ancestor, so it has the page's full size. */
     @Test
     fun hudInALinearLayoutCoversTheNearestOverlayingAncestor() {

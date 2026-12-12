@@ -10,6 +10,7 @@
 | [概述](#概述--overview) | [Overview](#概述--overview) |
 | [接口](#接口--api) | [API](#接口--api) |
 | [行为与无障碍](#行为与无障碍--behavior-and-accessibility) | [Behavior and accessibility](#行为与无障碍--behavior-and-accessibility) |
+| [顶部进度条与进度的宽限时间（Android）](#顶部进度条与进度的宽限时间android--top-progress-bar-and-the-grace-time-for-progress-android) | [Top progress bar and the grace time for progress (Android)](#顶部进度条与进度的宽限时间android--top-progress-bar-and-the-grace-time-for-progress-android) |
 | [演示与限制](#演示与限制--demo-and-limits) | [Demo and limits](#演示与限制--demo-and-limits) |
 
 <!-- docs-navigation:end -->
@@ -77,6 +78,39 @@ hud.show(components: CYLPlaceholderScenarioCatalog.components(for: .hud) +
 | 方框即 `CYLPlaceholderView`，不用组件栈：加载、进度与结果状态中，方框就是一个 `CYLPlaceholderView`（`contentView`），背景色、圆角和尺寸都在它上面，图标与背景是同一个视图，不会错位，`placeholderView` 为 nil。只有 `showComponents:actions:` 与 `showScenario:actions:` 需要多个组件和点击动作，才使用组件栈（`placeholderView`），栈中只有 `CYLPlaceholderView`，`contentView` 为其第一个组件。不使用模糊视图、绘制的圆环或其他自定义视图（`instructions.md`，“Reuse CYLPlaceholderView in the core”）。 | The box is a `CYLPlaceholderView`, without a stack view: in a loading, progress or result state the box is one `CYLPlaceholderView` (`contentView`) carrying the background color, corner radius and size, so icon and background are one view and cannot drift apart, and `placeholderView` is nil. Only `showComponents:actions:` and `showScenario:actions:`, which need several components and tap actions, use a stack view (`placeholderView`) holding only `CYLPlaceholderView`s, with `contentView` its first component. No blur view, drawn ring or other custom view is used (`instructions.md`, "Reuse CYLPlaceholderView in the core"). |
 | 无障碍：显示时朗读状态文字；有遮罩时方框为模态（`accessibilityViewIsModal`），VoiceOver 不会离开它；“减弱动态效果”时只淡入淡出（不缩放，动画由占位组件按系统设置处理）；“降低透明度”时方框为实色；文字随动态字体缩放。 | Accessibility: the status is announced on show; with a mask the box is modal (`accessibilityViewIsModal`) so VoiceOver stays in it; Reduce Motion fades only (no scaling; the component handles the animation per the system setting); Reduce Transparency makes the box solid; text follows Dynamic Type. |
 | 容器：默认是应用的 key window（运行时查找，App Extension 中也能链接，但扩展里必须设置 `containerView`）。 | Container: the app's key window by default (looked up at run time, so the library still links in app extensions, where `containerView` must be set). |
+
+## 顶部进度条与进度的宽限时间（Android） / Top progress bar and the grace time for progress (Android)
+
+| 中文 | English |
+| --- | --- |
+| 2026-12-12 为 CYLWebViewController 新增，仅 Android 核心（`android/placeholder`）：`progressStyle = CYLPlaceholderHUDProgressStyle.TopBar` 时，`showProgress` 不显示居中的方框，而是在容器顶边显示一条细进度条（浏览器加载网页时的常见样式）；默认值 `Box` 保持原有外观。高度为 `topBarHeight`（dp，默认 3）；颜色取主题的强调色，`CYLPlaceholderHUDStyle.Custom` 时取 `foregroundColor`；没有轨道底色。 | Added on 2026-12-12 for CYLWebViewController, in the Android core only (`android/placeholder`): with `progressStyle = CYLPlaceholderHUDProgressStyle.TopBar`, `showProgress` shows no centred box but a thin bar along the top edge of the container (the usual look of a browser loading a page); the default, `Box`, keeps the look it had. Its height is `topBarHeight` (dp, 3 by default); its color is the theme's accent color, or `foregroundColor` with `CYLPlaceholderHUDStyle.Custom`; there is no track behind it. |
+| 结束：进度到 1 时进度条自动填满再淡出；进度未到 1 时调用 `dismiss`（含 `dismissWithDelay`、`dismissWithCompletion`、`popActivity`）也先填满再淡出，完成回调在淡出后调用一次。填满或淡出期间又显示新的进度（下一个网页开始加载）时，进度条留在屏幕上并从新的进度开始，被打断的那次关闭的完成回调仍会调用。HUD 未显示时收到进度 1 不显示任何内容。 | The end: when the progress reaches 1 the bar fills to the end and fades out by itself; a `dismiss` before that (`dismissWithDelay`, `dismissWithCompletion` and `popActivity` included) also fills first and then fades, and the completion is called once, after the fade. A progress shown while the bar fills or fades (the next page starts loading) keeps the bar on screen and starts from the new value; the completion of the dismiss it stops is still called. A progress of 1 while the HUD is not shown shows nothing. |
+| 宽限时间：`graceTimeInterval` 现在也延迟 `showProgress`（此前只延迟 `showWithStatus`；iOS 的宽限时间本来就作用于每一种显示，见 `CYLPlaceholderHUD.swift`）。等待期间再次调用 `showProgress` 只更新待显示的进度与文字，不会重新计时；等待期间调用 `dismiss`，或顶部进度条在等待期间进度到 1，则什么都不显示。**行为变化**仅限同时设置了 `graceTimeInterval` 并调用 `showProgress` 的应用：方框现在会延迟出现。`graceTimeInterval` 默认为 0，默认行为不变。 | The grace time: `graceTimeInterval` now delays `showProgress` too (it delayed only `showWithStatus`; on iOS the grace time has always applied to every show, see `CYLPlaceholderHUD.swift`). Calling `showProgress` again while waiting only updates the waiting progress and status; the wait does not start again. A `dismiss` while waiting, or a top bar whose progress reaches 1 while waiting, shows nothing. **Behavior change** only for an app that sets `graceTimeInterval` and calls `showProgress`: the box now appears after the wait. `graceTimeInterval` is 0 by default, so the default behavior is unchanged. |
+| 触摸与无障碍：`maskType` 为默认的 `None` 时，触摸穿过 HUD 到达页面。进度条是系统的横向 `ProgressBar`，读屏软件把它读作进度条并读出百分比；它的无障碍标签是状态文字，没有状态文字时是本地化的“加载中”（`cyl_placeholder_loading_text`）。顶部进度条不显示状态文字。 | Touches and accessibility: with the default `maskType`, `None`, touches pass through the HUD to the page. The bar is the system's horizontal `ProgressBar`, so a screen reader reads it as a progress bar with its percentage; its accessibility label is the status, or the localized "Loading" (`cyl_placeholder_loading_text`) without one. The top bar shows no status text. |
+| 位置：进度条在 HUD 所覆盖视图的顶边。容器是 `LinearLayout` 时 HUD 加到最近的可叠放祖先视图上（见上文），进度条就在那个祖先的顶边；想让进度条贴在网页上方，请把 `FrameLayout` 作为容器包住 WebView。`offsetFromCenter`、`minimumSize`、`cornerRadius` 与三个动画文件名不作用于顶部进度条。 | Position: the bar is at the top edge of the view the HUD covers. When the container is a `LinearLayout` the HUD goes to the nearest overlaying ancestor (see above), so the bar is at that ancestor's top edge; to put the bar right above a web page, use a `FrameLayout` around the WebView as the container. `offsetFromCenter`, `minimumSize`, `cornerRadius` and the three animation file names do not apply to the top bar. |
+| 已验证（2026-12-12，本机，JDK 17，Robolectric，SDK 34）：`CYLPlaceholderHUDTest` 的 `theGraceTimeDelaysAProgressAndKeepsItsNewestValue`、`theTopBarIsAThinBarAtTheTopEdgeWithoutTheBox`、`theTopBarFillsThenFadesAt100PercentAndOnDismiss`、`aProgressShownWhileTheTopBarEndsSurvives`。TODO：未在模拟器或真机上运行，进度条的实际外观（颜色、高度、填满与淡出的观感）没有截图；Robolectric 会把已开始的动画一次跑完，所以“淡出过程中显示新进度”只有代码，没有测试覆盖（填满阶段有测试）；在同一次主线程循环里先调用 `dismiss()` 再调用 `showProgress()`，这次关闭仍会生效（`dismiss` 的延迟任务不可取消，原有行为），之后的进度更新会重新显示进度条。 | Verified (2026-12-12, this machine, JDK 17, Robolectric, SDK 34): `theGraceTimeDelaysAProgressAndKeepsItsNewestValue`, `theTopBarIsAThinBarAtTheTopEdgeWithoutTheBox`, `theTopBarFillsThenFadesAt100PercentAndOnDismiss` and `aProgressShownWhileTheTopBarEndsSurvives` of `CYLPlaceholderHUDTest`. TODO: not run on an emulator or a device, so there is no screenshot of the bar's real look (color, height, how the fill and the fade feel); Robolectric runs a started animation to its end at once, so "a progress shown during the fade" is code without a test (the fill phase is tested); a `dismiss()` followed by `showProgress()` in the same turn of the main loop still dismisses (the delayed task of `dismiss` cannot be cancelled, as before), and the next progress update shows the bar again. |
+
+```kotlin
+// [CN] 包住 WebView 的 FrameLayout 作为容器
+// [EN] The FrameLayout around the WebView is the container
+val hud = CYLPlaceholderHUD(context, pageContainer)
+hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+// [CN] 0.3 秒内加载完的网页不显示进度条
+// [EN] A page that loads within 0.3 s shows no bar
+hud.graceTimeInterval = 0.3
+// [CN] WebChromeClient.onProgressChanged：到 100 时进度条填满并淡出
+// [EN] WebChromeClient.onProgressChanged: at 100 the bar fills and fades
+hud.showProgress(newProgress / 100f)
+```
+
+| 平台 / Platform | 顶部进度条 / Top bar (`progressStyle`, `topBarHeight`) | `showProgress` 的宽限时间 / Grace time for `showProgress` |
+| --- | --- | --- |
+| Android | 已完成（单元测试；模拟器截图 TODO） / done (unit tests; emulator screenshot TODO) | 已完成（单元测试） / done (unit tests) |
+| iOS | TODO | 代码中已有（未在本任务中运行） / already in the code (not run in this task) |
+| HarmonyOS | TODO | TODO（未检查 / not checked） |
+| Flutter | TODO | TODO（未检查 / not checked） |
+| React Native | TODO | TODO（未检查 / not checked） |
+| 微信小程序 / WeChat mini program | TODO | TODO（未检查 / not checked） |
 
 ## 演示与限制 / Demo and limits
 

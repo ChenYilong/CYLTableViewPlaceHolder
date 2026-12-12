@@ -88,7 +88,7 @@
 | 中文 | English |
 |:---|:---|
 | Android core（`android/placeholder` 及其 Lottie / PAG / Rive 动画器、`android/merged/library` 中的 CYLRefresh）的每个公开 API：第一列为 Android API，第二列为功能描述（KDoc 首句），第三列为 iOS 对应的 API 或功能，默认 TODO。iOS → Android 方向见 [Android-API-Map.md](Android-API-Map.md)。数据：`android/merged/ios-map.json`（手动对照）与 `android/merged/api-map.json` 的反向映射。 | Every public API of the Android core (`android/placeholder` with its Lottie / PAG / Rive animators, and CYLRefresh in `android/merged/library`): the Android API, a description (the first sentence of its KDoc), and the iOS API or feature, TODO by default. The iOS → Android direction is [Android-API-Map.md](Android-API-Map.md). Data: `android/merged/ios-map.json` (hand-written matches) and the reverse of `android/merged/api-map.json`. |
-| **评分：100 / 100**（881 / 881 行已有 iOS 对应，TODO 0 行；n/a 为仅 Android 平台的细节，不计入）。第三列没有 TODO 为满分，全部 TODO 为 0 分。 | **Score: 100 / 100** (881 of 881 rows have an iOS counterpart, 0 TODO; n/a rows are Android platform details, counted out). No TODO in the third column is 100; all TODO is 0. |
+| **评分：100 / 100**（881 / 885 行已有 iOS 对应，TODO 4 行；n/a 为仅 Android 平台的细节，不计入）。第三列没有 TODO 为满分，全部 TODO 为 0 分。 | **Score: 100 / 100** (881 of 885 rows have an iOS counterpart, 4 TODO; n/a rows are Android platform details, counted out). No TODO in the third column is 100; all TODO is 0. |
 | 流程：① 搜索现有 iOS 代码，为每个 TODO 找到对应的 API 或功能，写入 `android/merged/ios-map.json`；② 重新生成本表并打分；③ 逐个实现 iOS 缺少的 API 与功能（优先 core，再在 iOS example 中复刻 Android example 的用法），把 TODO 换成实现；④ 再次打分。循环直到满分。 | Process: (1) search the existing iOS code for each TODO and write the match into `android/merged/ios-map.json`; (2) regenerate this table and score it; (3) implement each API and feature iOS lacks, one by one (in the core first, then the iOS example reproduces the Android example that uses it) and replace its TODO with the implementation; (4) score again. Repeat until the score is 100. |
 
 ## `android/merged/library/src/main/kotlin/com/cyl/refresh/CYLRefreshCategories.kt`
@@ -1156,6 +1156,7 @@
 | `CYLPlaceholderScenarioCatalog.permissionForScenario` (fun) | The permission the scenario is about (`permissionForScenario:`). | `CYLPlaceholderScenarioCatalog` `+permissionForScenario:` |  |
 | `CYLPlaceholderScenarioCatalog.scenarioForPermission` (fun) | The scenario of a missing [permission]; None gives the generic NoPermission (`scenarioForPermission:`). | `CYLPlaceholderScenarioCatalog` `+scenarioForPermission:` |  |
 | `CYLPlaceholderScenarioCatalog.componentsForScenario` (fun) | The scenario's components, in order, with its localized texts (`componentsForScenario:`); each icon is the static fallback image of the iOS animation. | `CYLPlaceholderScenarioCatalog` `+componentsForScenario:` |  |
+| `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed` (fun) | The components of [CYLPlaceholderScenario.PageLoadFailed] with the caller's [detail] under the title, for example the address that failed or the error's description (`componentsForPageLoadFailed`): an icon with the local | TODO |  |
 
 ## `android/placeholder/src/main/kotlin/com/cyl/placeholder/CYLPlaceholderStackView.kt`
 
@@ -1334,6 +1335,7 @@
 |:---|:---|:---|:---|
 | `CYLPlaceholderHUDStyle` (enum) | The HUD's colors (iOS `CYLPlaceholderHUDStyle`). | `CYLPlaceholderHUDStyle` |  |
 | `CYLPlaceholderHUDMaskType` (enum) | What covers the screen behind the HUD (iOS `CYLPlaceholderHUDMaskType`). | `CYLPlaceholderHUDMaskType` |  |
+| `CYLPlaceholderHUDProgressStyle` (enum) | Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android only so far, the other platforms are TODO in docs/Placeholder-HUD.md). | TODO |  |
 | `CYLPlaceholderHUDState` (enum) | What the HUD shows (iOS `CYLPlaceholderHUDState`). | `CYLPlaceholderHUDState` |  |
 | `CYLPlaceholderHUDDismissCompletion` (typealias) | Called once the HUD has disappeared (iOS `CYLPlaceholderHUDDismissCompletion`). | `CYLPlaceholderHUDDismissCompletion` |  |
 | `CYLPlaceholderHUD` (class) | A heads-up display over a container (iOS `CYLPlaceholderHUD`): a spinner, a progress bar, a success / error / info icon or a placeholder scenario, with a status text. | `CYLPlaceholderHUD`, `CYLPlaceholderHUD` `-initWithContainerView:` |  |
@@ -1349,6 +1351,8 @@
 | `CYLPlaceholderHUD.activityCount` (var) | How many [show] calls wait for [popActivity] (`activityCount`). | `CYLPlaceholderHUD` `activityCount` |  |
 | `CYLPlaceholderHUD.style` (var) | The colors (`style`). | `CYLPlaceholderHUD` `style` |  |
 | `CYLPlaceholderHUD.maskType` (var) | What covers the screen (`maskType`). | `CYLPlaceholderHUD` `maskType` |  |
+| `CYLPlaceholderHUD.progressStyle` (var) | Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | TODO |  |
+| `CYLPlaceholderHUD.topBarHeight` (var) | The top bar's height, in dp (`topBarHeight`). | TODO |  |
 | `CYLPlaceholderHUD.font` (var) | The status text size, in sp (the size of the iOS `font`). | `CYLPlaceholderHUD` `font` |  |
 | `CYLPlaceholderHUD.fontTypeface` (var) | The status text's typeface, or null for the default (the family and weight of the iOS `font`). | `CYLPlaceholderHUD` `font` | matched by the iOS name its KDoc cites |
 | `CYLPlaceholderHUD.cornerRadius` (var) | The box's corner radius, in dp (`cornerRadius`). | `CYLPlaceholderHUD` `cornerRadius` |  |
@@ -1361,7 +1365,7 @@
 | `CYLPlaceholderHUD.successImage` (var) | The success icon, or null for the built-in one (`successImage`). | `CYLPlaceholderHUD` `successImage` |  |
 | `CYLPlaceholderHUD.errorImage` (var) | The error icon, or null for the built-in one (`errorImage`). | `CYLPlaceholderHUD` `errorImage` |  |
 | `CYLPlaceholderHUD.infoImage` (var) | The info icon, or null for the built-in one (`infoImage`). | `CYLPlaceholderHUD` `infoImage` |  |
-| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` |  |
+| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` |  |
 | `CYLPlaceholderHUD.minimumDismissTimeInterval` (var) | The shortest time a success / error / info HUD stays, in seconds (`minimumDismissTimeInterval`). | `CYLPlaceholderHUD` `minimumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.maximumDismissTimeInterval` (var) | The longest time it stays, in seconds (`maximumDismissTimeInterval`). | `CYLPlaceholderHUD` `maximumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.fadeInAnimationDuration` (var) | The fade-in duration, in seconds (`fadeInAnimationDuration`). | `CYLPlaceholderHUD` `fadeInAnimationDuration` |  |
@@ -1370,7 +1374,7 @@
 | `CYLPlaceholderHUD.show` (fun) | Shows a spinner (`show`); each call counts until [popActivity]. | `CYLPlaceholderHUD` `+show`, `CYLPlaceholderHUD` `-show` |  |
 | `CYLPlaceholderHUD.showWithStatus` (fun) | Shows a spinner with [status] (`showWithStatus:`). | `CYLPlaceholderHUD` `+showWithStatus:`, `CYLPlaceholderHUD` `-showWithStatus:` |  |
 | `CYLPlaceholderHUD.showProgress` (fun) | Shows a progress bar at [progress], 0 to 1 (`showProgress:`). | `CYLPlaceholderHUD` `+showProgress:`, `CYLPlaceholderHUD` `+showProgress:status:`, `CYLPlaceholderHUD` `-showProgress:` |  |
-| `CYLPlaceholderHUD.showProgress` (fun) | Shows a progress bar at [progress] with [status] (`showProgress:status:`). | `CYLPlaceholderHUD` `+showProgress:`, `CYLPlaceholderHUD` `+showProgress:status:`, `CYLPlaceholderHUD` `-showProgress:` |  |
+| `CYLPlaceholderHUD.showProgress` (fun) | Shows a progress bar at [progress] with [status] (`showProgress:status:`), in the box or along the top edge ([progressStyle]), after [graceTimeInterval] when the HUD is not shown yet. | `CYLPlaceholderHUD` `+showProgress:`, `CYLPlaceholderHUD` `+showProgress:status:`, `CYLPlaceholderHUD` `-showProgress:` |  |
 | `CYLPlaceholderHUD.setStatus` (fun) | Changes the status text in place (`setStatus:`). | `CYLPlaceholderHUD` `+setStatus:`, `CYLPlaceholderHUD` `-setStatus:` |  |
 | `CYLPlaceholderHUD.showInfoWithStatus` (fun) | Shows the info icon with [status], then hides (`showInfoWithStatus:`). | `CYLPlaceholderHUD` `+showInfoWithStatus:`, `CYLPlaceholderHUD` `-showInfoWithStatus:` |  |
 | `CYLPlaceholderHUD.showSuccessWithStatus` (fun) | Shows the success icon with [status], then hides (`showSuccessWithStatus:`). | `CYLPlaceholderHUD` `+showSuccessWithStatus:`, `CYLPlaceholderHUD` `-showSuccessWithStatus:` |  |

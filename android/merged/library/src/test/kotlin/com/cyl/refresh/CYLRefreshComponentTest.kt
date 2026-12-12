@@ -621,6 +621,57 @@ class CYLRefreshComponentTest {
         assertNull(field.get(layout))
     }
 
+    /**
+     * OnEdge with a WebView as the content (CYLWebViewController, 2026-12-12): the start of a drag is recorded from the
+     * real ACTION_DOWN the layout dispatches, not only for a RecyclerView.
+     */
+    @Test
+    fun triggerModeOnEdgeRecordsTheDragStartOfAWebView() {
+        var scrolled = false
+        val web = object : android.webkit.WebView(activity) {
+            override fun canScrollVertically(direction: Int): Boolean = if (direction < 0) scrolled else true
+        }
+        val layout = CYLRefreshLayout(activity).apply { setRefreshContent(web) }
+        show(layout)
+        var largest = 0f
+        val header = object : CYLRefreshHeader(activity) {
+            override fun didScrollWithOffset(offset: Int, percent: Float, dragging: Boolean) {
+                largest = maxOf(largest, percent)
+            }
+        }
+        layout.cyl_header = header
+        header.triggerMode = CYLRefreshTriggerMode.OnEdge
+        idle(50)
+        val field = CYLRefreshLayout::class.java.getDeclaredField("mScrollBoundaryDecider").apply { isAccessible = true }
+        val decider = field.get(layout) as ScrollBoundaryDecider
+        fun touch(action: Int, y: Float, at: Long) =
+            layout.dispatchTouchEvent(MotionEvent.obtain(1000L, 1000L + at, action, 200f, y, 0))
+        // The finger goes down in the middle of the page, the page scrolls back to its top, the finger keeps moving down:
+        // no pull.
+        scrolled = true
+        touch(MotionEvent.ACTION_DOWN, 100f, 0)
+        scrolled = false
+        assertFalse("started in the middle", decider.canRefresh(web))
+        repeat(10) { touch(MotionEvent.ACTION_MOVE, 100f + 30f * (it + 1), 16L * (it + 1)) }
+        touch(MotionEvent.ACTION_UP, 400f, 200)
+        idle()
+        assertEquals("a drag that started in the middle does not pull", 0f, largest, 0f)
+        // The finger goes down at the top: the same drag pulls.
+        touch(MotionEvent.ACTION_DOWN, 100f, 3000)
+        assertTrue("started at the top", decider.canRefresh(web))
+        repeat(10) { touch(MotionEvent.ACTION_MOVE, 100f + 30f * (it + 1), 3000 + 16L * (it + 1)) }
+        touch(MotionEvent.ACTION_UP, 400f, 3200)
+        idle()
+        assertTrue("a drag that started at the top pulls", largest > 0f)
+        // Anywhere removes the record.
+        header.triggerMode = CYLRefreshTriggerMode.Anywhere
+        scrolled = true
+        touch(MotionEvent.ACTION_DOWN, 100f, 6000)
+        scrolled = false
+        touch(MotionEvent.ACTION_UP, 100f, 6010)
+        assertTrue("not recorded any more", CYLRefreshBridge.of(layout).startedAtTop)
+    }
+
 
 
     @Test

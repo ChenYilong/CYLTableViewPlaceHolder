@@ -43,6 +43,7 @@
     <string name="cyl_placeholder_scenario_uploading_name">업로드 중</string>
     <string name="cyl_placeholder_scenario_success_name">성공</string>
     <string name="cyl_placeholder_scenario_h_u_d_name">로딩 HUD</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_name">페이지 로드 실패</string>
     <string name="cyl_placeholder_scenario_network_unavailable_title">네트워크가 불안정한 것 같아요. 연결을 확인한 뒤 다시 시도해 주세요.</string>
     <string name="cyl_placeholder_scenario_no_content_title">아직 내용이 없어요</string>
     <string name="cyl_placeholder_scenario_tap_to_reload_title">네트워크에 연결할 수 없어요. 화면을 탭해 새로고침하세요.</string>
@@ -82,6 +83,7 @@
     <string name="cyl_placeholder_scenario_uploading_title">업로드 중…</string>
     <string name="cyl_placeholder_scenario_success_title">제출했어요</string>
     <string name="cyl_placeholder_scenario_h_u_d_title">불러오는 중…</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_title">페이지를 불러올 수 없습니다</string>
     <string name="cyl_placeholder_action_choose_manually_title">직접 선택</string>
     <string name="cyl_placeholder_scenario_choose_address_title">주소 직접 선택</string>
     <string name="cyl_placeholder_scenario_location_permission_denied_name">위치 권한 없음</string>
