@@ -19,7 +19,9 @@ test('35 scenarios in the Objective-C / Kotlin order', () => {
   assert.strictEqual(C.allScenarios[34], 'HUD')
   const kotlin = fs.readFileSync(path.join(__dirname, '../../../android/placeholder/src/main/kotlin/com/cyl/placeholder/CYLPlaceholderScenario.kt'), 'utf8')
   const body = kotlin.slice(kotlin.indexOf('enum class CYLPlaceholderScenario {'), kotlin.indexOf('enum class CYLPlaceholderScenarioCategory'))
-  const names = [...body.matchAll(/^\s{4}([A-Z][A-Za-z]+),$/gm)].map((m) => m[1])
+  // PageLoadFailed exists on Android and HarmonyOS only so far (docs/Placeholder-Scenarios.md): the mini program does not have it yet.
+  const notYetInTheMiniProgram = new Set(['PageLoadFailed'])
+  const names = [...body.matchAll(/^\s{4}([A-Z][A-Za-z]+),$/gm)].map((m) => m[1]).filter((n) => !notYetInTheMiniProgram.has(n))
   assert.deepStrictEqual(names, [...C.allScenarios])
 })
 
