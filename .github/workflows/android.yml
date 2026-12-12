@@ -74,8 +74,15 @@ jobs:
       # "Depending on CYLTabBarController"): the core module :placeholder depends on its :cylanimateditem
       # (CYLAnimatedItemView and the animation engine) and the example on its tab bar, so it is cloned before every
       # Gradle call and passed with -PcylTabBarDir.
-      - name: CYLTabBarController at its latest commit
+      # TEMPORARY PIN (2026-12-12): CYLTabBarController PR #848 was merged into the old branch feat/harmony-animated-item-engines, whose
+      # tip 82aa9156 became the "newest commit on any branch" but still publishes cyltabbarcontroller-animateditem / -badge (1.100.3),
+      # not cyl-animated-item / cyl-badge, so `rn-tests` failed with "Could not find io.github.chenyilong:cyl-animated-item:1.100.3".
+      # 57cbbee3 (1.101.2) is the last commit with a green run here (master, 2026-12-10). Remove CYL_TABBAR_COMMIT once the newest
+      # branch tip has the renamed packages (docs/Task-Log.md, "Android CI pin"); the owner's rule is the resolver's newest commit.
+      - name: CYLTabBarController at a pinned commit (temporary)
         working-directory: .
+        env:
+          CYL_TABBAR_COMMIT: 57cbbee3dc6a81c0f5b19684b242f66c2617ec63
         run: bash scripts/ci-android-tests.sh clone-tabbar
       # CollectionViewClassifyMenu's Android module (the tag list of the example's menu screens), at the commit pinned in
       # android/classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it.

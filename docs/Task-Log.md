@@ -4639,3 +4639,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 
 - **User prompt, verbatim:** 请确保skills文件已经生成 并加入readme，因为我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置，尽可能放在所有集成方式最前端。作为首选方式。尽可能2分钟内找到该章节。
 - **Done:** `docs/skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
+
+### DONE (pending CI): Android CI pin to a green CYLTabBarController commit (2026-12-12, branch `fix/android-tabbar-pin`)
+
+- **User prompt, verbatim:** 修复ci error Try: > Run with --stacktrace option to get the stack trace. ... BUILD FAILED in 13s Error: Process completed with exit code 1. (the `rn-tests` step of `Android unit tests`, PR #82 run, analysed above under "SonarCloud issues of PR #82").
+- **Cause:** the resolver's newest commit on any branch is `82aa9156` (CYLTabBarController PR #848 merged into `feat/harmony-animated-item-engines`), which still publishes `cyltabbarcontroller-*` artifacts; this repository's POMs need `cyl-animated-item` / `cyl-badge`.
+- **Fix:** a temporary `CYL_TABBAR_COMMIT=57cbbee3` (1.101.2, the commit of the last green master run, 2026-12-10) on the `clone-tabbar` step of `.github/workflows/android.yml`; the script already supports it, so a local run uses the same input (`CYL_TABBAR_COMMIT=57cbbee3… bash scripts/ci-android-tests.sh all`). It departs from the owner's rule "newest commit on any branch"; it is marked TEMPORARY in the workflow and is removed when the upstream tip carries the renamed packages. The owner decides whether to merge it. PR #82 gets it by merging `master` after this pull request merges.
