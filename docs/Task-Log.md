@@ -4634,3 +4634,8 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Requirements:** close the three gaps in the macOS script and document them; no change to the Windows script (a Windows session owns it); run the cleanup only when the other session's simulator measurement has ended (its "done" is awaited); never touch the simulators of other sessions in the test; tell all sessions afterwards.
 - **Acceptance:** 100 = gaps closed and documented, dry run matches both lists, the real run done, a simulator in use (own simulator) force-restarted and the time recorded, all sessions told, checks green, merged. 60 = gaps closed and a dry run, no real run.
 - **Result (2026-12-12):** gaps closed (DeepL, Typeless, Strata, `Microsoft OneDrive.app`, brightness 10 %, executable bits). Real run 19:00 to 19:04 after the CYLTabBarController session sent "done"; forced restart of an occupied simulator passed in 21 s; 13 macOS and Windows sessions told. Record: `docs/Free-RAM.md`, PR #81.
+
+### DONE: the skill section first in the README (2026-12-12, branch `docs/skill-first`)
+
+- **User prompt, verbatim:** 请确保skills文件已经生成 并加入readme，因为我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置，尽可能放在所有集成方式最前端。作为首选方式。尽可能2分钟内找到该章节。
+- **Done:** `docs/skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
