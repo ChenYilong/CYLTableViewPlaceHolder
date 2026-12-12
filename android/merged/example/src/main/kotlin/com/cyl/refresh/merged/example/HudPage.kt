@@ -100,7 +100,7 @@ internal fun ScenariosPage.hudPage(): View {
         val body = FrameLayout(context).apply {
             tag = "pageLoadFailedDemo"
             addView(stack, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(retried, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL))
+            addView(retried, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL))
         }
         return page(context, bar(context, context.t(R.string.merged_hud_show_page_load_failed)), body)
     }
