@@ -1335,7 +1335,7 @@
 |:---|:---|:---|:---|
 | `CYLPlaceholderHUDStyle` (enum) | The HUD's colors (iOS `CYLPlaceholderHUDStyle`). | `CYLPlaceholderHUDStyle` |  |
 | `CYLPlaceholderHUDMaskType` (enum) | What covers the screen behind the HUD (iOS `CYLPlaceholderHUDMaskType`). | `CYLPlaceholderHUDMaskType` |  |
-| `CYLPlaceholderHUDProgressStyle` (enum) | Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android only so far, the other platforms are TODO in docs/Placeholder-HUD.md). | TODO |  |
+| `CYLPlaceholderHUDProgressStyle` (enum) | Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far, the other platforms are TODO in docs/Placeholder-HUD.md). | TODO |  |
 | `CYLPlaceholderHUDState` (enum) | What the HUD shows (iOS `CYLPlaceholderHUDState`). | `CYLPlaceholderHUDState` |  |
 | `CYLPlaceholderHUDDismissCompletion` (typealias) | Called once the HUD has disappeared (iOS `CYLPlaceholderHUDDismissCompletion`). | `CYLPlaceholderHUDDismissCompletion` |  |
 | `CYLPlaceholderHUD` (class) | A heads-up display over a container (iOS `CYLPlaceholderHUD`): a spinner, a progress bar, a success / error / info icon or a placeholder scenario, with a status text. | `CYLPlaceholderHUD`, `CYLPlaceholderHUD` `-initWithContainerView:` |  |

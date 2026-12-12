@@ -16,8 +16,20 @@
   `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`：标题、调用方的说明文字加“重试”按钮，
   用于网页加载失败。其他平台：TODO。
 
+- HarmonyOS: the same two additions in the ohpm package: `CYLPlaceholderHUDProgressStyle`, `CYLPlaceholderHUD.progressStyle`
+  and `topBarHeight`, with `CYLPlaceholderHUDTopBarView` to draw the bar at the top edge of a container of the app's own
+  (over a `Web` component, for example); `CYLPlaceholderScenario.PageLoadFailed` and
+  `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)`. /
+  HarmonyOS：ohpm 包加入同样的两项：`CYLPlaceholderHUDProgressStyle`、`CYLPlaceholderHUD.progressStyle` 与
+  `topBarHeight`，并用 `CYLPlaceholderHUDTopBarView` 把进度条画在应用自己容器的顶边（例如盖在 `Web` 组件上）；
+  `CYLPlaceholderScenario.PageLoadFailed` 与 `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)`。
+
 ### Fixed / 修复
 
+- **HarmonyOS behaviour change:** `CYLPlaceholderHUD.graceTimeInterval` now delays `showProgress` as well, as on
+  Android and iOS. It is 0 by default. /
+  **HarmonyOS 行为变化：**`CYLPlaceholderHUD.graceTimeInterval` 现在也延迟 `showProgress`，与 Android、iOS 一致。
+  默认值为 0。
 - **Android behaviour change:** `CYLPlaceholderHUD.graceTimeInterval` now delays `showProgress` as well (it delayed only
   `showWithStatus`), as on iOS. It is 0 by default. /
   **Android 行为变化：**`CYLPlaceholderHUD.graceTimeInterval` 现在也延迟 `showProgress`（此前只延迟 `showWithStatus`），

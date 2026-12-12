@@ -13,7 +13,12 @@
 import { UIContext } from '@kit.ArkUI';
 import { CYLPlaceholderViewModel } from '../CYLPlaceholderView';
 import { CYLPlaceholderActionHandler, CYLPlaceholderStackViewModel } from '../CYLPlaceholderStackView';
-import { CYLPlaceholderAction, CYLPlaceholderComponent, CYLPlaceholderScenario } from '../CYLPlaceholderScenario';
+import {
+  CYLPlaceholderAccentColor,
+  CYLPlaceholderAction,
+  CYLPlaceholderComponent,
+  CYLPlaceholderScenario
+} from '../CYLPlaceholderScenario';
 import { CYLPlaceholderIconNameForStyle, CYLPlaceholderStyle } from '../CYLPlaceholderViewTypes';
 
 /** The built-in loading animation (iOS default of `loadingAnimationFileName`). */
@@ -60,6 +65,20 @@ export enum CYLPlaceholderHUDMaskType {
   Gradient,
   /** backgroundLayerColor, blocking touches. */
   Custom
+}
+
+/**
+ * Where a progress shows (the Android `CYLPlaceholderHUDProgressStyle`; iOS has none yet, TODO in
+ * docs/Placeholder-HUD.md).
+ */
+export enum CYLPlaceholderHUDProgressStyle {
+  /** The icon and the percentage inside the box in the centre (the default). */
+  Box,
+  /**
+   * A thin bar along the top edge of its container, as a browser shows a page loading: no box and no status text.
+   * Drawn by a CYLPlaceholderHUDTopBarView the caller puts in its own Stack, else at the top of the window overlay.
+   */
+  TopBar
 }
 
 /** What the HUD shows (iOS `CYLPlaceholderHUDState`). */
@@ -130,6 +149,8 @@ const DEFAULT_LIGHT_BOX = '#F2FFFFFF';
 const DEFAULT_DARK_FOREGROUND = '#FFFFFF';
 const DEFAULT_DARK_BOX = '#E61C1C1E';
 const DEFAULT_BACKGROUND_LAYER = '#66000000';
+/** The top bar: how long a step of the progress (and the last one, to 100 %) takes, as on Android. */
+const TOP_BAR_FILL_MILLISECONDS = 200;
 
 function durationForString(text: string | null, minimum: number, maximum: number): number {
   const length = text !== null ? text.length : 0;
@@ -192,6 +213,23 @@ export class CYLPlaceholderHUD {
   containerView: UIContext | null = null;
   style: CYLPlaceholderHUDStyle = CYLPlaceholderHUDStyle.Automatic;
   maskType: CYLPlaceholderHUDMaskType = CYLPlaceholderHUDMaskType.None;
+  /**
+   * Where showProgress shows (the Android `progressStyle`): inside the box (the default), or as a thin bar along the
+   * top edge of a container (CYLPlaceholderHUDProgressStyle.TopBar). The bar is drawn in CYLPlaceholderAccentColor, or
+   * in foregroundColor with the Custom style; it shows no status text (the status is its accessibility text). When the
+   * progress reaches 1, or the HUD is dismissed, the bar fills to the end and then fades out. A progress of 1 while
+   * nothing is shown shows nothing. A negative (indeterminate) progress still shows the loading box.
+   *
+   * Inside a container of yours (for example over a Web component), put a CYLPlaceholderHUDTopBarView in a Stack:
+   *
+   *   Stack() { Web({ src: this.url, controller: this.controller }); CYLPlaceholderHUDTopBarView({ hud: this.hud }) }
+   *
+   * While such a view is on screen it draws the bar, at the top edge of that Stack, and the HUD needs no
+   * containerView for it. Without one the bar is drawn at the top edge of the window overlay of containerView.
+   */
+  progressStyle: CYLPlaceholderHUDProgressStyle = CYLPlaceholderHUDProgressStyle.Box;
+  /** The top bar's height, in vp (the Android `topBarHeight`). */
+  topBarHeight: number = 3;
   private foregroundColorValue: ResourceColor | null = null;
   private hudBackgroundColorValue: ResourceColor | null = null;
   private backgroundLayerColorValue: ResourceColor | null = null;
@@ -215,7 +253,10 @@ export class CYLPlaceholderHUD {
   private successImageValue: ResourceStr | null = null;
   private errorImageValue: ResourceStr | null = null;
   private infoImageValue: ResourceStr | null = null;
-  /** Seconds a loading HUD waits before it shows, so a quick task shows none (iOS `graceTimeInterval`). */
+  /**
+   * Seconds a loading or progress HUD waits before it shows, so a quick task shows none (iOS `graceTimeInterval`).
+   * showProgress updates the waiting progress and status without starting the wait again.
+   */
   graceTimeInterval: number = 0;
   /** The shortest time a success / error / info / image HUD stays, in seconds (iOS `minimumDismissTimeInterval`). */
   minimumDismissTimeInterval: number = 1.5;
@@ -241,6 +282,36 @@ export class CYLPlaceholderHUD {
     if (listener !== null) {
       listener();
     }
+    this.topBarViews.slice().forEach((view: () => void) => view());
+  }
+
+  // The CYLPlaceholderHUDTopBarViews on screen: each re-renders through its listener, as cylChangeListener does for
+  // the overlay's view. topBarHostCount counts the ones an app put in a container of its own.
+  private topBarViews: (() => void)[] = [];
+  private topBarHostCount: number = 0;
+
+  /**
+   * Called by a CYLPlaceholderHUDTopBarView when it appears. host is true for a view the app put in a container of
+   * its own: it draws the top bar from now on, the window overlay does not.
+   */
+  cylAttachTopBarView(listener: () => void, host: boolean): void {
+    if (this.topBarViews.indexOf(listener) < 0) {
+      this.topBarViews.push(listener);
+      this.topBarHostCount += host ? 1 : 0;
+    }
+  }
+
+  /** Called by a CYLPlaceholderHUDTopBarView when it disappears, with the same host value. */
+  cylDetachTopBarView(listener: () => void, host: boolean): void {
+    if (this.topBarViews.indexOf(listener) >= 0) {
+      this.topBarViews = this.topBarViews.filter((view: () => void) => view !== listener);
+      this.topBarHostCount -= host ? 1 : 0;
+    }
+  }
+
+  /** Whether a CYLPlaceholderHUDTopBarView of the app is on screen: it draws the top bar, the overlay does not. */
+  get hasTopBarHost(): boolean {
+    return this.topBarHostCount > 0;
   }
 
   // Drawing state (read by CYLPlaceholderHUDView).
@@ -254,6 +325,19 @@ export class CYLPlaceholderHUD {
   private dismissTimer: number = -1;
   private graceTimer: number = -1;
   private fadeTimer: number = -1;
+  // The pending show of a progress (the grace time): the timer's id while graceTimer is that timer. It shows the
+  // newest progress and status, which the calls made meanwhile keep current.
+  private progressGraceTimer: number = -1;
+  private progressGraceDeterminate: boolean = true;
+  // The top bar: whether it is what the HUD shows, the drawn value, whether the last step is animated, and its end:
+  // it fills (topBarFillTimer waits for that), then fades (topBarFading); topBarEndCompletion holds the completions
+  // of the dismisses that asked for it.
+  private topBarShown: boolean = false;
+  private topBarValue: number = 0;
+  private topBarAnimated: boolean = false;
+  private topBarFillTimer: number = -1;
+  private topBarFading: boolean = false;
+  private topBarEndCompletion: CYLPlaceholderHUDDismissCompletion | null = null;
 
   /** A HUD for a window's UIContext (iOS `-initWithContainerView:`); null for the shared HUD's way. */
   constructor(containerView: UIContext | null = null) {
@@ -416,6 +500,26 @@ export class CYLPlaceholderHUD {
     return this.isDark ? DEFAULT_DARK_BOX : DEFAULT_LIGHT_BOX;
   }
 
+  /** Whether the top bar is what the HUD shows now (drawn in place of the box). */
+  get showsTopBar(): boolean {
+    return this.presented && this.topBarShown;
+  }
+
+  /** The value the top bar draws, 0 to 1: the progress, and 1 while the bar ends. */
+  get topBarProgress(): number {
+    return this.topBarValue;
+  }
+
+  /** Whether the bar moves to topBarProgress with an animation: forwards yes, back to the left (a new page) at once. */
+  get topBarAnimates(): boolean {
+    return this.topBarAnimated;
+  }
+
+  /** The top bar's color: foregroundColor with the Custom style, else CYLPlaceholderAccentColor. */
+  get topBarColor(): ResourceColor {
+    return this.style === CYLPlaceholderHUDStyle.Custom ? this.foregroundColor : CYLPlaceholderAccentColor;
+  }
+
   /** Whether the mask blocks touches (every mask type but None). */
   get blocksTouches(): boolean {
     return this.maskType !== CYLPlaceholderHUDMaskType.None;
@@ -451,17 +555,57 @@ export class CYLPlaceholderHUD {
   }
 
   /**
-   * Shows a progress, 0 to 1, with a status; a negative progress is indeterminate (the loading indicator). The first
-   * one counts as an activity for popActivity (iOS `-showProgress:status:`).
+   * Shows a progress, 0 to 1, with a status, in the box or along the top edge (progressStyle), after
+   * graceTimeInterval when the HUD is not shown yet; a negative progress is indeterminate (the loading indicator).
+   * The first one counts as an activity for popActivity (iOS `-showProgress:status:`).
    */
   showProgressStatus(progress: number, status: string | null): void {
     const determinate = progress >= 0 && !isNaN(progress);
+    const value = determinate ? Math.min(Math.max(progress, 0), 1) : 0;
+    if (determinate && value >= 1 && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar) {
+      if (!this.visible) {
+        // Nothing to finish: a page that loaded within the grace time shows no bar.
+        this.progressValue = value;
+        this.cancelTimer(this.graceTimer);
+        this.graceTimer = -1;
+        this.activityCountValue = 0;
+        return;
+      }
+      if (this.topBarShown && (this.topBarFillTimer >= 0 || this.topBarFading)) {
+        // The bar is already ending.
+        this.progressValue = value;
+        return;
+      }
+    }
     if (!determinate || this.activityCountValue === 0) {
       this.activityCountValue++;
     }
-    const state = determinate ? CYLPlaceholderHUDState.Progress : CYLPlaceholderHUDState.Loading;
-    this.progressValue = determinate ? Math.min(Math.max(progress, 0), 1) : 0;
+    this.progressValue = value;
     this.cylNotifyChange();
+    if (this.graceTimeInterval > 0 && !this.visible) {
+      // Kept in the property, so showProgress(progress) and setStatus see it while the HUD waits.
+      this.statusValue = status;
+      this.progressGraceDeterminate = determinate;
+      if (this.graceTimer < 0 || this.graceTimer !== this.progressGraceTimer) {
+        this.cancelTimer(this.graceTimer);
+        this.graceTimer = this.scheduler.schedule(() => {
+          this.graceTimer = -1;
+          this.progressGraceTimer = -1;
+          this.presentProgress(this.progressGraceDeterminate, this.statusValue);
+        }, this.graceTimeInterval * 1000);
+        this.progressGraceTimer = this.graceTimer;
+      }
+      return;
+    }
+    this.presentProgress(determinate, status);
+  }
+
+  private presentProgress(determinate: boolean, status: string | null): void {
+    if (determinate && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar) {
+      this.showTopBar(status);
+      return;
+    }
+    const state = determinate ? CYLPlaceholderHUDState.Progress : CYLPlaceholderHUDState.Loading;
     if (this.visible && this.stateValue === state && this.contentView !== null) {
       // The same kind of HUD: update in place so the animation does not restart.
       this.updateProgress();
@@ -469,6 +613,92 @@ export class CYLPlaceholderHUD {
       return;
     }
     this.showContent(state, status, null, null);
+  }
+
+  private showTopBar(status: string | null): void {
+    this.cancelTimer(this.dismissTimer);
+    this.dismissTimer = -1;
+    this.cancelTopBarEnd();
+    if (!this.topBarShown) {
+      // From nothing or from a box: the bar starts at the left.
+      this.cancelTimer(this.fadeTimer);
+      this.fadeTimer = -1;
+      this.topBarShown = true;
+      this.topBarValue = 0;
+      this.contentView = null;
+      this.placeholderView = null;
+    }
+    this.stateValue = CYLPlaceholderHUDState.Progress;
+    this.statusValue = status;
+    this.moveTopBar(this.progressValue);
+    this.cylNotifyChange();
+    this.present();
+    if (this.progressValue >= 1) {
+      this.endTopBar(null);
+    }
+  }
+
+  private moveTopBar(target: number): void {
+    // A new page starts again from the left, at once.
+    this.topBarAnimated = target > this.topBarValue;
+    this.topBarValue = target;
+  }
+
+  /**
+   * The end of the top bar: it fills to 100 %, then fades out and completion is called. Once: while it already
+   * ends, another call only adds its completion. A progress shown meanwhile cancels it (cancelTopBarEnd).
+   */
+  private endTopBar(completion: CYLPlaceholderHUDDismissCompletion | null): void {
+    const earlier = this.topBarEndCompletion;
+    if (earlier === null) {
+      this.topBarEndCompletion = completion;
+    } else if (completion !== null) {
+      this.topBarEndCompletion = () => {
+        earlier();
+        completion();
+      };
+    }
+    if (this.topBarFillTimer >= 0 || this.topBarFading) {
+      return;
+    }
+    this.moveTopBar(1);
+    this.cylNotifyChange();
+    this.topBarFillTimer = this.scheduler.schedule(() => {
+      this.topBarFillTimer = -1;
+      this.topBarFading = true;
+      this.post(CYLPlaceholderHUDWillDisappearNotification);
+      this.opacity = 0;
+      this.cylNotifyChange();
+      this.cancelTimer(this.fadeTimer);
+      this.fadeTimer = this.scheduler.schedule(() => {
+        this.fadeTimer = -1;
+        this.finish(this.topBarEndCompletion, true);
+      }, this.fadeOutAnimationDuration * 1000);
+    }, TOP_BAR_FILL_MILLISECONDS);
+  }
+
+  /**
+   * Stops the top bar's end, so a progress shown while it fills or fades stays on screen. The completion of the
+   * dismiss it stops is still called: that dismiss is over.
+   */
+  private cancelTopBarEnd(): void {
+    if (this.topBarFillTimer < 0 && !this.topBarFading) {
+      return;
+    }
+    this.cancelTimer(this.topBarFillTimer);
+    this.topBarFillTimer = -1;
+    if (this.topBarFading) {
+      this.topBarFading = false;
+      this.cancelTimer(this.fadeTimer);
+      this.fadeTimer = -1;
+      this.opacity = 1;
+      this.cylNotifyChange();
+    }
+    const completion = this.topBarEndCompletion;
+    this.topBarEndCompletion = null;
+    if (completion !== null) {
+      completion();
+    }
   }
 
   /** Changes the status in place, without restarting the indicator (iOS `-setStatus:`). */
@@ -553,6 +783,11 @@ export class CYLPlaceholderHUD {
       this.activityCountValue = 0;
       if (!this.presented) {
         this.finish(completion, false);
+        return;
+      }
+      if (this.topBarShown) {
+        // The top bar fills to the end first.
+        this.endTopBar(completion);
         return;
       }
       this.post(CYLPlaceholderHUDWillDisappearNotification);
@@ -718,6 +953,8 @@ export class CYLPlaceholderHUD {
     stack: CYLPlaceholderStackViewModel | null): void {
     this.cancelTimer(this.dismissTimer);
     this.dismissTimer = -1;
+    this.cancelTopBarEnd();
+    this.topBarShown = false;
     this.cancelTimer(this.fadeTimer);
     this.fadeTimer = -1;
     this.stateValue = state;
@@ -792,6 +1029,12 @@ export class CYLPlaceholderHUD {
       }
     }
     this.presented = false;
+    this.cancelTimer(this.topBarFillTimer);
+    this.topBarFillTimer = -1;
+    this.topBarFading = false;
+    this.topBarEndCompletion = null;
+    this.topBarShown = false;
+    this.topBarValue = 0;
     this.stateValue = CYLPlaceholderHUDState.Hidden;
     this.cylNotifyChange();
     this.contentView = null;

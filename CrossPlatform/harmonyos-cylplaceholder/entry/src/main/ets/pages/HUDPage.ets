@@ -8,7 +8,9 @@ import {
   CYLPlaceholderComponent,
   CYLPlaceholderHUD,
   CYLPlaceholderHUDMaskType,
+  CYLPlaceholderHUDProgressStyle,
   CYLPlaceholderHUDStyle,
+  CYLPlaceholderHUDTopBarView,
   CYLPlaceholderImageResource,
   CYLPlaceholderScenario,
   CYLPlaceholderScenarioCatalog,
@@ -31,7 +33,7 @@ const CANCEL: CYLPlaceholderAction = 'cancel';
 
 /** Row identifier, title key and section (0 Show, 1 Look, 2 Page life cycle). */
 const ROW_IDS: string[][] = [
-  ['show', 'showStatus', 'showProgress', 'success', 'error', 'info', 'image', 'components', 'scenario', 'popActivity',
+  ['show', 'showStatus', 'showProgress', 'showTopBar', 'success', 'error', 'info', 'image', 'components', 'scenario', 'popActivity',
     'dismiss'],
   ['style', 'mask', 'animation', 'haptics'],
   ['lifecycle'],
@@ -40,6 +42,8 @@ const ROW_KEYS: Record<string, string> = {
   'show': 'CYLScenarioHUDShow',
   'showStatus': 'CYLScenarioHUDShowStatus',
   'showProgress': 'CYLScenarioHUDShowProgress',
+  // The same text; the row's detail names the style (an identifier, not translated).
+  'showTopBar': 'CYLScenarioHUDShowProgress',
   'success': 'CYLScenarioHUDShowSuccess',
   'error': 'CYLScenarioHUDShowError',
   'info': 'CYLScenarioHUDShowInfo',
@@ -100,6 +104,8 @@ export struct HUDPage {
         return this.animations.length > 0 ? this.animations[this.animationIndex] : '';
       case 'haptics':
         return this.hapticsEnabled ? '✓' : '–';
+      case 'showTopBar':
+        return 'progressStyle = TopBar';
       default:
         return '';
     }
@@ -118,6 +124,9 @@ export struct HUDPage {
     const id = ROW_IDS[section][row];
     const hud = this.hud;
     this.stopProgress();
+    // Only the top bar row shows the top bar (web view support: the thin bar of a page loading).
+    hud.progressStyle = id === 'showTopBar' ? CYLPlaceholderHUDProgressStyle.TopBar :
+    CYLPlaceholderHUDProgressStyle.Box;
     switch (id) {
       case 'show':
         hud.show();
@@ -129,6 +138,9 @@ export struct HUDPage {
         break;
       case 'showProgress':
         this.showProgress();
+        break;
+      case 'showTopBar':
+        this.showTopBar();
         break;
       case 'success':
         hud.showSuccessWithStatus(t('CYLScenarioHUDStatusSaved'));
@@ -226,6 +238,25 @@ export struct HUDPage {
     }, 100);
   }
 
+  /**
+   * The top bar from 0 to 1 in four seconds (+0.025 every 0.1 s): at 1 it fills and fades by itself. It is drawn by
+   * the CYLPlaceholderHUDTopBarView of build(), at the top edge of this page's own Stack, not of the window.
+   */
+  private showTopBar(): void {
+    let progress = 0;
+    const status = t('CYLScenarioHUDStatusDownloading');
+    this.hud.showProgressStatus(0, status);
+    this.progressTimer = setInterval(() => {
+      progress += 0.025;
+      if (progress >= 1 - 1e-9) {
+        this.stopProgress();
+        this.hud.showProgressStatus(1, status);
+      } else {
+        this.hud.showProgressStatus(progress, status);
+      }
+    }, 100);
+  }
+
   private stopProgress(): void {
     if (this.progressTimer >= 0) {
       clearInterval(this.progressTimer);
@@ -252,10 +283,14 @@ export struct HUDPage {
 
   build() {
     NavDestination() {
-      InsetTable({
-        sections: this.sections,
-        onRow: (section: number, row: number) => this.onRow(section, row)
-      })
+      Stack() {
+        InsetTable({
+          sections: this.sections,
+          onRow: (section: number, row: number) => this.onRow(section, row)
+        })
+        // The container of the top bar: the bar runs along the top edge of this Stack, under the title bar.
+        CYLPlaceholderHUDTopBarView({ hud: this.hud })
+      }
     }
     .title(this.navTitle)
     .onHidden(() => this.leave())

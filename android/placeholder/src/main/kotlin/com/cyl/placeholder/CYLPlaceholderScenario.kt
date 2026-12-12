@@ -187,8 +187,8 @@ enum class CYLPlaceholderScenario {
     /**
      * A page (a web page, for example) could not be loaded: an icon, a title, the caller's detail text (the address or
      * the error) and a filled "Retry" button. The detail is given to
-     * [CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed]; the scenario alone has none. Android only so far: the
-     * other platforms are TODO in docs/Placeholder-Scenarios.md.
+     * [CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed]; the scenario alone has none. Android and HarmonyOS so
+     * far: the other platforms are TODO in docs/Placeholder-Scenarios.md.
      */
     PageLoadFailed,
 }

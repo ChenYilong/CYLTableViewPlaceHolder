@@ -11,6 +11,7 @@
 | [接口](#接口--api) | [API](#接口--api) |
 | [行为与无障碍](#行为与无障碍--behavior-and-accessibility) | [Behavior and accessibility](#行为与无障碍--behavior-and-accessibility) |
 | [顶部进度条与进度的宽限时间（Android）](#顶部进度条与进度的宽限时间android--top-progress-bar-and-the-grace-time-for-progress-android) | [Top progress bar and the grace time for progress (Android)](#顶部进度条与进度的宽限时间android--top-progress-bar-and-the-grace-time-for-progress-android) |
+| [顶部进度条（HarmonyOS）](#顶部进度条harmonyos--top-progress-bar-harmonyos) | [Top progress bar (HarmonyOS)](#顶部进度条harmonyos--top-progress-bar-harmonyos) |
 | [演示与限制](#演示与限制--demo-and-limits) | [Demo and limits](#演示与限制--demo-and-limits) |
 
 <!-- docs-navigation:end -->
@@ -107,10 +108,45 @@ hud.showProgress(newProgress / 100f)
 | --- | --- | --- |
 | Android | 已完成（单元测试；模拟器截图 TODO） / done (unit tests; emulator screenshot TODO) | 已完成（单元测试） / done (unit tests) |
 | iOS | TODO | 代码中已有（未在本任务中运行） / already in the code (not run in this task) |
-| HarmonyOS | TODO | TODO（未检查 / not checked） |
+| HarmonyOS | 已完成（单元测试；模拟器已查看，2026-12-13；见下节） / done (unit tests; seen on the emulator, 2026-12-13; next section) | 已完成（单元测试） / done (unit tests) |
 | Flutter | TODO | TODO（未检查 / not checked） |
 | React Native | TODO | TODO（未检查 / not checked） |
 | 微信小程序 / WeChat mini program | TODO | TODO（未检查 / not checked） |
+
+## 顶部进度条（HarmonyOS） / Top progress bar (HarmonyOS)
+
+| 中文 | English |
+| --- | --- |
+| 2026-12-13 移植到 HarmonyOS 包（`CrossPlatform/harmonyos-cylplaceholder/cylplaceholder`，`hud/`），名称与 Android 相同：枚举 `CYLPlaceholderHUDProgressStyle`（`Box`、`TopBar`）、`CYLPlaceholderHUD.progressStyle`、`topBarHeight`（vp，默认 3）。进度条是系统的线形 `Progress` 组件，没有轨道底色；颜色为 `CYLPlaceholderAccentColor`（`#007AFF`），`CYLPlaceholderHUDStyle.Custom` 时取 `foregroundColor`；无障碍文字是状态文字，没有状态文字时是本地化的“加载中”（`loading_text`）。结束方式与 Android 相同：进度到 1 或调用 `dismiss` 时先填满（200 毫秒）再淡出（`fadeOutAnimationDuration`），完成回调在淡出后调用一次；结束过程中再次关闭只加入完成回调；填满或淡出期间显示新的进度时进度条留在屏幕上，被打断的那次关闭的完成回调仍会调用；HUD 未显示时收到进度 1 不显示任何内容。负数（不确定）进度仍显示居中的加载方框。 | Ported to the HarmonyOS package on 2026-12-13 (`CrossPlatform/harmonyos-cylplaceholder/cylplaceholder`, `hud/`), with the Android names: the enum `CYLPlaceholderHUDProgressStyle` (`Box`, `TopBar`), `CYLPlaceholderHUD.progressStyle` and `topBarHeight` (vp, 3 by default). The bar is the system's linear `Progress` component with no track behind it; its color is `CYLPlaceholderAccentColor` (`#007AFF`), or `foregroundColor` with `CYLPlaceholderHUDStyle.Custom`; its accessibility text is the status, or the localized "Loading" (`loading_text`) without one. It ends as on Android: at a progress of 1, or on a `dismiss`, it fills first (200 ms) and then fades (`fadeOutAnimationDuration`), and the completion is called once, after the fade; a dismiss while it already ends only adds its completion; a progress shown while it fills or fades keeps the bar on screen, and the completion of the dismiss it stops is still called; a progress of 1 while the HUD is not shown shows nothing. A negative (indeterminate) progress still shows the centred loading box. |
+| 放在调用方自己的容器里：把 `CYLPlaceholderHUDTopBarView({ hud: this.hud })` 放进自己的 `Stack`，写在被覆盖的内容（例如 `Web` 组件）之后。它铺满这个 `Stack`，只在 HUD 显示顶部进度条时沿 `Stack` 的顶边画出进度条，其余时候什么都不画，并且从不拦截触摸（`HitTestMode.None`）。`hud` 是普通属性（不是 `@ObjectLink`），页面可以把保存在普通字段里的 HUD 直接传入；省略时使用共享 HUD。只要屏幕上有这样的视图，HUD 的窗口浮层就不再画进度条，并且只用顶部进度条的 HUD 不需要设置 `containerView`。屏幕上没有这样的视图时，进度条画在 `containerView` 窗口浮层的顶边（屏幕的最上方，在状态栏所在的位置）。 | Inside a container of the caller's own: put `CYLPlaceholderHUDTopBarView({ hud: this.hud })` in your own `Stack`, after the content it covers (a `Web` component, for example). It fills that `Stack`, draws the bar along the `Stack`'s top edge only while the HUD shows a top bar, draws nothing otherwise, and never takes a touch (`HitTestMode.None`). `hud` is a plain property (not an `@ObjectLink`), so a page passes the HUD it keeps in a plain field; left out, it is the shared HUD. While such a view is on screen the HUD's window overlay draws no bar, and a HUD used only for the top bar needs no `containerView`. With no such view on screen the bar is drawn at the top edge of the window overlay of `containerView` (the very top of the display, where the status bar is). |
+| 宽限时间：`graceTimeInterval` 现在也延迟 `showProgress` / `showProgressStatus`（此前只延迟 `showWithStatus`）。等待期间再次调用 `showProgress` 或 `setStatus` 只更新待显示的进度与文字，不会重新计时；等待期间调用 `dismiss`，或顶部进度条在等待期间进度到 1，则什么都不显示。**行为变化**仅限同时设置了 `graceTimeInterval` 并调用 `showProgress` 的应用；默认值 0 时行为不变。 | The grace time: `graceTimeInterval` now delays `showProgress` / `showProgressStatus` too (it delayed only `showWithStatus`). Calling `showProgress` or `setStatus` again while waiting only updates the waiting progress and status; the wait does not start again. A `dismiss` while waiting, or a top bar whose progress reaches 1 while waiting, shows nothing. **Behavior change** only for an app that sets `graceTimeInterval` and calls `showProgress`; with the default, 0, nothing changes. |
+| 已验证（2026-12-13，本机，DevEco Studio 6.0.1 的 hvigor）：`hvigorw test`（`cylplaceholder`）150 个测试全部通过，其中新增 `hudGraceTimeDelaysAProgressAndKeepsItsNewestValue`、`hudTopBarIsABarWithoutTheBox`、`hudTopBarFillsThenFadesAt100PercentAndOnDismiss`、`hudProgressShownWhileTheTopBarEndsSurvives`（`CYLPlaceholderHUDStatus.test.ets`，用假时钟）。模拟器（x86_64，HarmonyOS 6.0.1 API 21，1316 × 2832 像素，`emulator` 目标）：示例 HUD 页新增一行“显示进度 · progressStyle = TopBar”，进度条由页面自己 `Stack` 里的 `CYLPlaceholderHUDTopBarView` 画出，位于标题栏正下方（y 332 至 341，高 10 像素，即 3 vp），没有方框；相隔约 1 秒的两张截图中右端分别在 294 与 727 像素处（宽度的 22% 与 55%），颜色 `rgb(3, 124, 255)`；结束后的截图中没有进度条；进度条视图铺满页面时点击列表行仍然有效。 | Verified (2026-12-13, this machine, hvigor of DevEco Studio 6.0.1): `hvigorw test` (`cylplaceholder`) 150 tests, all passing, with the new `hudGraceTimeDelaysAProgressAndKeepsItsNewestValue`, `hudTopBarIsABarWithoutTheBox`, `hudTopBarFillsThenFadesAt100PercentAndOnDismiss` and `hudProgressShownWhileTheTopBarEndsSurvives` (`CYLPlaceholderHUDStatus.test.ets`, on a fake clock). Emulator (x86_64, HarmonyOS 6.0.1 API 21, 1316 × 2832 px, the `emulator` target): the example's HUD page has a new row "Show a progress · progressStyle = TopBar"; the bar is drawn by the `CYLPlaceholderHUDTopBarView` in the page's own `Stack`, right under the title bar (y 332 to 341, 10 px high, which is 3 vp), with no box; in two captures about 1 s apart its right end is at 294 and at 727 px (22% and 55% of the width), in `rgb(3, 124, 255)`; the capture after the end shows no bar; taps on the list rows still work while the bar's view covers the page. |
+| TODO：窗口浮层里的顶部进度条（屏幕上没有 `CYLPlaceholderHUDTopBarView` 时）只经过编译，未在模拟器上查看；它位于屏幕最上方，可能被状态栏遮住。填满与淡出的观感未录屏，只有静态截图。没有制作带页眉页脚的截图拼图（图片仓库），截图只在会话的临时目录。容器内的进度条视图不拦截触摸，所以 `maskType` 不为 `None` 时，只有设置了 `containerView` 的窗口浮层会拦截触摸。iOS、Flutter、React Native、小程序仍为 TODO。CYLSearch 的 HarmonyOS 索引需要重新导出 `CYLPlaceholderHUDProgressStyle` 与 `CYLPlaceholderHUDTopBarView`，CYLWebViewController 才能使用。 | TODO: the top bar in the window overlay (no `CYLPlaceholderHUDTopBarView` on screen) is compiled only and was not looked at on the emulator; it sits at the very top of the display and the status bar may cover it. How the fill and the fade feel was not recorded, there are only still captures. No screenshot sheet with a header and a footer was made (image repository); the captures are only in the session's temporary folder. The bar's view in a container takes no touch, so with a `maskType` other than `None` only the window overlay of a HUD with a `containerView` blocks touches. iOS, Flutter, React Native and the mini program are still TODO. CYLSearch's HarmonyOS index has to re-export `CYLPlaceholderHUDProgressStyle` and `CYLPlaceholderHUDTopBarView` before CYLWebViewController can use them. |
+
+```ts
+// [CN] 页面自己的 HUD：只用顶部进度条时不需要 containerView
+// [EN] The page's own HUD: for the top bar alone it needs no containerView
+private hud: CYLPlaceholderHUD = new CYLPlaceholderHUD(null);
+
+aboutToAppear(): void {
+  this.hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+  // [CN] 0.3 秒内加载完的网页不显示进度条
+  // [EN] A page that loads within 0.3 s shows no bar
+  this.hud.graceTimeInterval = 0.3;
+}
+
+build() {
+  // [CN] 进度条沿这个 Stack 的顶边显示，盖在 Web 组件上面
+  // [EN] The bar runs along the top edge of this Stack, over the Web component
+  Stack() {
+    Web({ src: this.url, controller: this.controller })
+      // [CN] 到 100 时进度条填满并淡出
+      // [EN] At 100 the bar fills and fades
+      .onProgressChange((event) => this.hud.showProgress(event.newProgress / 100))
+    CYLPlaceholderHUDTopBarView({ hud: this.hud })
+  }
+}
+```
 
 ## 演示与限制 / Demo and limits
 
