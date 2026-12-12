@@ -1,4 +1,5 @@
-// The HarmonyOS counterpart of iOS CYLPlaceholderScenario.h: the 35 scenarios, their category and permission, the
+// The HarmonyOS counterpart of iOS CYLPlaceholderScenario.h: the 35 scenarios (and PageLoadFailed, which Android and
+// HarmonyOS have and iOS has not yet), their category and permission, the
 // actions, the button styles, CYLPlaceholderComponent and CYLPlaceholderScenarioCatalog. Translated from the Android
 // port (CYLPlaceholderScenario.kt, CYLPlaceholderComponent.kt) and the mini program's cyl_scenario_catalog.js.
 import { CYLPlaceholderLocalization } from './CYLPlaceholderLocalization';
@@ -58,7 +59,14 @@ export enum CYLPlaceholderScenario {
   Loading,
   Uploading,
   Success,
-  HUD
+  HUD,
+  /**
+   * A page (a web page, for example) could not be loaded: an icon, a title, the caller's detail text (the address or
+   * the error) and a filled "Retry" button. The detail is given to
+   * CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed; the scenario alone has none (the Android
+   * `PageLoadFailed`; iOS is TODO in docs/Placeholder-Scenarios.md).
+   */
+  PageLoadFailed
 }
 
 
@@ -69,7 +77,8 @@ const ALL_SCENARIOS: CYLPlaceholderScenario[] = [
   CYLPlaceholderScenario.NoOrders, CYLPlaceholderScenario.NoFavorites, CYLPlaceholderScenario.NoMessages, CYLPlaceholderScenario.NoNotifications, CYLPlaceholderScenario.NoPermission, CYLPlaceholderScenario.CameraPermissionDenied,
   CYLPlaceholderScenario.PhotoLibraryPermissionDenied, CYLPlaceholderScenario.MicrophonePermissionDenied, CYLPlaceholderScenario.ContactsPermissionDenied,
   CYLPlaceholderScenario.CalendarPermissionDenied, CYLPlaceholderScenario.BluetoothPermissionDenied, CYLPlaceholderScenario.NotificationPermissionDenied, CYLPlaceholderScenario.ServerError,
-  CYLPlaceholderScenario.SyncFailed, CYLPlaceholderScenario.Loading, CYLPlaceholderScenario.Uploading, CYLPlaceholderScenario.Success, CYLPlaceholderScenario.HUD
+  CYLPlaceholderScenario.SyncFailed, CYLPlaceholderScenario.Loading, CYLPlaceholderScenario.Uploading, CYLPlaceholderScenario.Success, CYLPlaceholderScenario.HUD,
+  CYLPlaceholderScenario.PageLoadFailed
 ];
 
 const SCENARIO_NAMES: string[] = [
@@ -79,7 +88,7 @@ const SCENARIO_NAMES: string[] = [
   'NoOrders', 'NoFavorites', 'NoMessages', 'NoNotifications', 'NoPermission', 'CameraPermissionDenied',
   'PhotoLibraryPermissionDenied', 'MicrophonePermissionDenied', 'ContactsPermissionDenied',
   'CalendarPermissionDenied', 'BluetoothPermissionDenied', 'NotificationPermissionDenied', 'ServerError',
-  'SyncFailed', 'Loading', 'Uploading', 'Success', 'HUD'
+  'SyncFailed', 'Loading', 'Uploading', 'Success', 'HUD', 'PageLoadFailed'
 ];
 
 /** The group a scenario belongs to (iOS `CYLPlaceholderScenarioCategory`). */
@@ -712,6 +721,23 @@ export class CYLPlaceholderScenarioCatalog {
     }
     return components;
   }
+
+  /**
+   * The components of CYLPlaceholderScenario.PageLoadFailed with the caller's detail under the title, for example
+   * the address that failed or the error's description (the Android `componentsForPageLoadFailed`): an icon with the
+   * localized title, detail as a hint (left out when null or empty) and a filled "Retry" button running
+   * CYLPlaceholderActions.Retry. Show them with CYLPlaceholderStackViewModel.initWithComponents(components, actions).
+   */
+  static componentsForPageLoadFailed(detail: string | null): CYLPlaceholderComponent[] {
+    const components: CYLPlaceholderComponent[] = [
+      CYLPlaceholderComponent.iconComponent('public_off', t('scenario_page_load_failed_title'))
+    ];
+    if (detail !== null && detail.length > 0) {
+      components.push(CYLPlaceholderComponent.hintComponentWithText(detail));
+    }
+    components.push(actionButton(CYLPlaceholderActions.Retry, CYLPlaceholderButtonStyle.Filled));
+    return components;
+  }
 }
 
 function t(key: string): string {
@@ -825,6 +851,8 @@ function staticComponents(scenario: CYLPlaceholderScenario): CYLPlaceholderCompo
       return [cylShowsImageWhenAnimationEnds(own('check_circle', CYLScenarioIllustrationSide)), actionButton(CYLPlaceholderActions.Done, F)];
     case CYLPlaceholderScenario.HUD:
       return [own('hourglass', 56)];
+    case CYLPlaceholderScenario.PageLoadFailed:
+      return CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(null);
     default:
       return [];
   }

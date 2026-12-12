@@ -5,6 +5,7 @@ import {
   CYLPlaceholderHUD,
   CYLPlaceholderHUDDidAppearNotification,
   CYLPlaceholderHUDDidDisappearNotification,
+  CYLPlaceholderHUDProgressStyle,
   CYLPlaceholderHUDScheduler,
   CYLPlaceholderHUDState,
   CYLPlaceholderHUDStyle,
@@ -96,6 +97,174 @@ export default function placeholderHUDStatusTest() {
       expect(hud.visible).assertFalse();
       expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);
       expect(hud.activityCount).assertEqual(0);
+    });
+
+    it('hudGraceTimeDelaysAProgressAndKeepsItsNewestValue', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 0.3;
+      hud.showProgressStatus(0.1, 'Downloading');
+      expect(hud.visible).assertFalse();
+      clock.advance(200);
+      // A newer progress and status while waiting: the wait does not start again.
+      hud.showProgress(0.4);
+      hud.setStatus('Almost');
+      expect(hud.visible).assertFalse();
+      clock.advance(100);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
+      expect(hud.progress).assertClose(0.4, 0.0001);
+      expect(hud.status).assertEqual('Almost');
+      expect(hud.activityCount).assertEqual(1);
+      hud.dismiss();
+      clock.advance(1000);
+      // A dismiss while waiting shows nothing.
+      hud.showProgressStatus(0.2, null);
+      hud.dismiss();
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);
+      // Without a grace time a progress shows at once, as before.
+      hud.graceTimeInterval = 0;
+      hud.showProgress(0.2);
+      expect(hud.visible).assertTrue();
+    });
+
+    it('hudTopBarIsABarWithoutTheBox', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      expect(hud.progressStyle).assertEqual(CYLPlaceholderHUDProgressStyle.Box);
+      expect(hud.topBarHeight).assertEqual(3);
+      hud.showProgressStatus(0.3, 'Loading');
+      expect(hud.showsTopBar).assertFalse();
+      expect(hud.contentView !== null).assertTrue();
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      hud.showProgressStatus(0.5, 'Loading');
+      expect(hud.showsTopBar).assertTrue();
+      expect(hud.contentView === null).assertTrue();
+      expect(hud.placeholderView === null).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
+      expect(hud.status).assertEqual('Loading');
+      expect(hud.topBarProgress).assertClose(0.5, 0.0001);
+      expect(hud.topBarAnimates).assertTrue();
+      // A new page starts again from the left, at once.
+      hud.showProgress(0.1);
+      expect(hud.topBarProgress).assertClose(0.1, 0.0001);
+      expect(hud.topBarAnimates).assertFalse();
+      expect(hud.status).assertEqual('Loading');
+      // The Custom style colors the bar with foregroundColor.
+      expect(hud.topBarColor).assertEqual('#007AFF');
+      hud.foregroundColor = '#FF0000';
+      expect(hud.topBarColor).assertEqual('#FF0000');
+      // A box replaces the bar; an indeterminate progress is the loading box.
+      hud.showProgress(-1);
+      expect(hud.showsTopBar).assertFalse();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      expect(hud.contentView !== null).assertTrue();
+      // The view of an app's own container takes the bar over from the window overlay.
+      const view = () => {
+      };
+      expect(hud.hasTopBarHost).assertFalse();
+      hud.cylAttachTopBarView(view, true);
+      hud.cylAttachTopBarView(view, true);
+      expect(hud.hasTopBarHost).assertTrue();
+      hud.cylDetachTopBarView(view, true);
+      expect(hud.hasTopBarHost).assertFalse();
+    });
+
+    it('hudTopBarFillsThenFadesAt100PercentAndOnDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      // 1 while nothing is shown shows nothing.
+      hud.showProgress(1);
+      expect(hud.visible).assertFalse();
+      expect(hud.activityCount).assertEqual(0);
+      // Within the grace time too.
+      hud.graceTimeInterval = 0.3;
+      hud.showProgress(0.2);
+      hud.showProgress(1);
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      expect(hud.activityCount).assertEqual(0);
+      hud.graceTimeInterval = 0;
+      // At 1 the bar fills (200 ms), fades (fadeOutAnimationDuration), then the HUD is hidden.
+      hud.showProgress(0.6);
+      hud.showProgress(1);
+      expect(hud.topBarProgress).assertEqual(1);
+      expect(hud.opacity).assertEqual(1);
+      clock.advance(199);
+      expect(hud.opacity).assertEqual(1);
+      clock.advance(1);
+      expect(hud.opacity).assertEqual(0);
+      expect(hud.visible).assertTrue();
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+      expect(hud.showsTopBar).assertFalse();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);
+      // A dismiss before 1 fills first too; its completion runs once, after the fade.
+      let completions = 0;
+      hud.showProgress(0.3);
+      hud.dismissWithCompletion(() => {
+        completions++;
+      });
+      expect(hud.visible).assertTrue();
+      expect(hud.topBarProgress).assertEqual(1);
+      // A dismiss while the bar already ends only adds its completion.
+      clock.advance(100);
+      hud.dismissWithCompletion(() => {
+        completions += 10;
+      });
+      clock.advance(100);
+      expect(hud.opacity).assertEqual(0);
+      expect(completions).assertEqual(0);
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(11);
+    });
+
+    it('hudProgressShownWhileTheTopBarEndsSurvives', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      let completions = 0;
+      // While it fills.
+      hud.showProgress(0.5);
+      hud.dismissWithCompletion(() => {
+        completions++;
+      });
+      clock.advance(100);
+      hud.showProgress(0.1);
+      expect(completions).assertEqual(1);
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(hud.showsTopBar).assertTrue();
+      expect(hud.opacity).assertEqual(1);
+      expect(hud.topBarProgress).assertClose(0.1, 0.0001);
+      // While it fades.
+      hud.dismissWithCompletion(() => {
+        completions++;
+      });
+      clock.advance(250);
+      expect(hud.opacity).assertEqual(0);
+      hud.showProgress(0.2);
+      expect(completions).assertEqual(2);
+      expect(hud.opacity).assertEqual(1);
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(hud.topBarProgress).assertClose(0.2, 0.0001);
+      // A progress of 1 while the bar already ends does not start the end again.
+      hud.showProgress(1);
+      clock.advance(100);
+      hud.showProgress(1);
+      clock.advance(100);
+      expect(hud.opacity).assertEqual(0);
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
     });
 
     it('hudTimedStatesUseDisplayDuration', 0, () => {

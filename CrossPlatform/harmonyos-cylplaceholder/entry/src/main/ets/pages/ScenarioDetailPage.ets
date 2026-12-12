@@ -38,6 +38,9 @@ export function openAppSettings(context: UIContext): void {
   });
 }
 
+/** The detail of the PageLoadFailed demo: an address and a WebView error name (identifiers, not translated). */
+const PAGE_LOAD_FAILED_DETAIL: string = 'https://example.invalid/articles/2026/12/a-long-address-that-wraps\nERR_NAME_NOT_RESOLVED';
+
 @Component
 export struct ScenarioDetailPage {
   param: RouteParam = new RouteParam();
@@ -119,6 +122,11 @@ export struct ScenarioDetailPage {
     actions.set(CYLPlaceholderActions.ChooseManually, (p: CYLPlaceholderStackViewModel, a: CYLPlaceholderAction) =>
     showFeedback(context, t('CYLScenarioFeedbackChooseManually')));
     actions.set(CYLPlaceholderActions.Done, (p: CYLPlaceholderStackViewModel, a: CYLPlaceholderAction) => pop());
+    if (this.scenario === CYLPlaceholderScenario.PageLoadFailed) {
+      // The caller's detail: the address and the error (sample data, as a web view would pass them).
+      return CYLPlaceholderStackViewModel.initWithComponents(
+        CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(PAGE_LOAD_FAILED_DETAIL), actions);
+    }
     return CYLPlaceholderStackViewModel.initWithScenario(this.scenario, actions);
   }
 

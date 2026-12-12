@@ -154,7 +154,7 @@ let custom = CYLPlaceholderView(image: myImage, text: "自定义提示")
 
 | 中文 | English |
 | --- | --- |
-| **场景化占位**：用场景枚举一行创建多个组件，点击事件通过 `actions` 传入。全部场景见 [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md)。 | **Scenario placeholders**: one line creates several components from a scenario value, and tap handlers are passed through `actions`. All scenarios are in [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md). |
+| **场景化占位**：用场景枚举一行创建多个组件，点击事件通过 `actions` 传入。全部场景见 [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md)；Android 与 HarmonyOS 另有“网页加载失败”场景 `PageLoadFailed`（带调用方的说明文字与“重试”，其他平台 TODO）。 | **Scenario placeholders**: one line creates several components from a scenario value, and tap handlers are passed through `actions`. All scenarios are in [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md); Android and HarmonyOS also have `PageLoadFailed` for a page that failed to load (the caller's detail text and Retry; TODO on the other platforms). |
 
 ```swift
 // [CN] 携程式：图标加标题、“重试”按钮、“或”分隔符、“联系客服”按钮，两个点击事件
@@ -214,7 +214,7 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 
 | 中文 | English |
 | --- | --- |
-| `CYLPlaceholderHUD`：页面加载进度，使用 [SVProgressHUD](https://github.com/SVProgressHUD/SVProgressHUD) 的接口（显示、进度、成功 / 错误 / 提示、`popActivity`、延迟关闭、样式、遮罩）显示在页面上方的方框中；方框本身是一个 `CYLPlaceholderView`，加载动画复用刷新资源并默认循环播放。与占位图、CYLRefresh 一起覆盖页面的整个生命周期。详见 [Placeholder-HUD.md](docs/Placeholder-HUD.md)。 | `CYLPlaceholderHUD`: a page's loading progress in a box over the page, with [SVProgressHUD](https://github.com/SVProgressHUD/SVProgressHUD)'s API (show, progress, success / error / info, `popActivity`, delayed dismissal, styles, masks); the box itself is one `CYLPlaceholderView`, and the loading animation reuses the refresh resources and loops by default. With the placeholder and CYLRefresh it covers a page's whole life cycle. See [Placeholder-HUD.md](docs/Placeholder-HUD.md). |
+| `CYLPlaceholderHUD`：页面加载进度，使用 [SVProgressHUD](https://github.com/SVProgressHUD/SVProgressHUD) 的接口（显示、进度、成功 / 错误 / 提示、`popActivity`、延迟关闭、样式、遮罩）显示在页面上方的方框中；方框本身是一个 `CYLPlaceholderView`，加载动画复用刷新资源并默认循环播放。与占位图、CYLRefresh 一起覆盖页面的整个生命周期。Android 与 HarmonyOS 另有顶边细进度条样式（`progressStyle = TopBar`，浏览器加载网页的样式；其他平台 TODO）。详见 [Placeholder-HUD.md](docs/Placeholder-HUD.md)。 | `CYLPlaceholderHUD`: a page's loading progress in a box over the page, with [SVProgressHUD](https://github.com/SVProgressHUD/SVProgressHUD)'s API (show, progress, success / error / info, `popActivity`, delayed dismissal, styles, masks); the box itself is one `CYLPlaceholderView`, and the loading animation reuses the refresh resources and loops by default. With the placeholder and CYLRefresh it covers a page's whole life cycle. Android and HarmonyOS also have a thin bar along the top edge (`progressStyle = TopBar`, the look of a browser loading a page; TODO on the other platforms). See [Placeholder-HUD.md](docs/Placeholder-HUD.md). |
 | `CYLPlaceholderStatusView`：顶部“当前网络不可用”红条，移植自 CYLChatKit，由 `CYLPlaceholderNetworkMonitor`（NWPathMonitor）在断网时显示。详见 [Status-Bar.md](docs/Status-Bar.md)。 | `CYLPlaceholderStatusView`: the red "network unavailable" bar at the top, ported from CYLChatKit and shown by `CYLPlaceholderNetworkMonitor` (NWPathMonitor) while offline. See [Status-Bar.md](docs/Status-Bar.md). |
 
 ```swift

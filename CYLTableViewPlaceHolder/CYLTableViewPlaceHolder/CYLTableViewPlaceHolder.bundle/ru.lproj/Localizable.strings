@@ -42,6 +42,7 @@
 "CYLPlaceholderScenarioUploadingName" = "Выгрузка";
 "CYLPlaceholderScenarioSuccessName" = "Успех";
 "CYLPlaceholderScenarioHUDName" = "HUD загрузки";
+"CYLPlaceholderScenarioPageLoadFailedName" = "Ошибка загрузки страницы";
 "CYLPlaceholderScenarioNetworkUnavailableTitle" = "Похоже, сеть работает медленно. Проверьте подключение и попробуйте снова.";
 "CYLPlaceholderScenarioNoContentTitle" = "Здесь пока пусто";
 "CYLPlaceholderScenarioTapToReloadTitle" = "Сеть недоступна. Нажмите на экран, чтобы обновить.";
@@ -81,6 +82,7 @@
 "CYLPlaceholderScenarioUploadingTitle" = "Выгрузка…";
 "CYLPlaceholderScenarioSuccessTitle" = "Отправлено";
 "CYLPlaceholderScenarioHUDTitle" = "Загрузка…";
+"CYLPlaceholderScenarioPageLoadFailedTitle" = "Не удалось загрузить страницу";
 "CYLPlaceholderActionChooseManuallyTitle" = "Выбрать вручную";
 "CYLPlaceholderScenarioChooseAddressTitle" = "Выбрать адрес вручную";
 "CYLPlaceholderScenarioLocationPermissionDeniedName" = "Нет доступа к геолокации";

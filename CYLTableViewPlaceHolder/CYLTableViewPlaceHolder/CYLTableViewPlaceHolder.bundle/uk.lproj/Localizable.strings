@@ -42,6 +42,7 @@
 "CYLPlaceholderScenarioUploadingName" = "Вивантаження";
 "CYLPlaceholderScenarioSuccessName" = "Успіх";
 "CYLPlaceholderScenarioHUDName" = "HUD завантаження";
+"CYLPlaceholderScenarioPageLoadFailedName" = "Помилка завантаження сторінки";
 "CYLPlaceholderScenarioNetworkUnavailableTitle" = "Схоже, мережа працює повільно. Перевірте з'єднання і спробуйте ще раз.";
 "CYLPlaceholderScenarioNoContentTitle" = "Тут поки порожньо";
 "CYLPlaceholderScenarioTapToReloadTitle" = "Мережа недоступна. Торкніться екрана, щоб оновити.";
@@ -81,6 +82,7 @@
 "CYLPlaceholderScenarioUploadingTitle" = "Вивантаження…";
 "CYLPlaceholderScenarioSuccessTitle" = "Надіслано";
 "CYLPlaceholderScenarioHUDTitle" = "Завантаження…";
+"CYLPlaceholderScenarioPageLoadFailedTitle" = "Не вдалося завантажити сторінку";
 "CYLPlaceholderActionChooseManuallyTitle" = "Вибрати вручну";
 "CYLPlaceholderScenarioChooseAddressTitle" = "Вибрати адресу вручну";
 "CYLPlaceholderScenarioLocationPermissionDeniedName" = "Немає доступу до геолокації";

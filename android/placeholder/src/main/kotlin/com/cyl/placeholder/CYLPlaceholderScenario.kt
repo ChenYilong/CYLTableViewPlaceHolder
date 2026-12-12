@@ -183,6 +183,14 @@ enum class CYLPlaceholderScenario {
      * A loading HUD.
      */
     HUD,
+
+    /**
+     * A page (a web page, for example) could not be loaded: an icon, a title, the caller's detail text (the address or
+     * the error) and a filled "Retry" button. The detail is given to
+     * [CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed]; the scenario alone has none. Android and HarmonyOS so
+     * far: the other platforms are TODO in docs/Placeholder-Scenarios.md.
+     */
+    PageLoadFailed,
 }
 
 /**
@@ -715,6 +723,25 @@ object CYLPlaceholderScenarioCatalog {
                 button(CYLPlaceholderAction.Done, CYLPlaceholderButtonStyle.Filled),
             )
             CYLPlaceholderScenario.HUD -> listOf(icon(R.drawable.cyl_placeholder_hourglass, R.string.cyl_placeholder_scenario_h_u_d_title, 56f))
+            CYLPlaceholderScenario.PageLoadFailed -> componentsForPageLoadFailed(context, null)
         }
+    }
+
+    /**
+     * The components of [CYLPlaceholderScenario.PageLoadFailed] with the caller's [detail] under the title, for example
+     * the address that failed or the error's description (`componentsForPageLoadFailed`): an icon with the localized
+     * title, [detail] as a hint (left out when null or empty) and a filled "Retry" button running
+     * [CYLPlaceholderAction.Retry]. Show them with `CYLPlaceholderStackView(context, components, actions)`.
+     */
+    @JvmStatic
+    fun componentsForPageLoadFailed(context: Context, detail: CharSequence?): List<CYLPlaceholderComponent> {
+        val localized = CYLPlaceholderLocalization.localizedContext(context)
+        return listOfNotNull(
+            CYLPlaceholderComponent.icon(R.drawable.cyl_placeholder_public_off, localized.getString(R.string.cyl_placeholder_scenario_page_load_failed_title)),
+            detail?.takeIf { it.isNotEmpty() }?.let { CYLPlaceholderComponent.hintComponentWithText(it) },
+            CYLPlaceholderComponent.buttonComponentWithTitle(
+                localizedTitleForAction(context, CYLPlaceholderAction.Retry).orEmpty(), CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry,
+            ),
+        )
     }
 }

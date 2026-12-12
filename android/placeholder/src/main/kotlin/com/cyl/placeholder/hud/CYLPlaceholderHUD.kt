@@ -4,13 +4,17 @@
 
 package com.cyl.placeholder
 
+import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.drawable.ClipDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -51,6 +55,22 @@ enum class CYLPlaceholderHUDMaskType {
     Gradient,
     /** [CYLPlaceholderHUD.backgroundLayerColor]. */
     Custom,
+}
+
+/**
+ * Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far, the other platforms are TODO
+ * in docs/Placeholder-HUD.md).
+ */
+enum class CYLPlaceholderHUDProgressStyle {
+    /**
+     * A bar inside the box in the centre (the default).
+     */
+    Box,
+
+    /**
+     * A thin bar along the top edge of the container, as a browser shows a page loading: no box and no status text.
+     */
+    TopBar,
 }
 
 /**
@@ -112,6 +132,12 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private val spinner = ProgressBar(context)
     private val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
 
+    /**
+     * The bar of [CYLPlaceholderHUDProgressStyle.TopBar]: the system's horizontal ProgressBar, so accessibility
+     * services read it as a progress bar with its percentage.
+     */
+    internal val topBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
+
     /** The handlers of the shown components' actions (`actions`). */
     var actions: Map<String, CYLPlaceholderActionHandler> = emptyMap()
         private set
@@ -141,6 +167,20 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     /** What covers the screen (`maskType`). */
     var maskType: CYLPlaceholderHUDMaskType = CYLPlaceholderHUDMaskType.None
+
+    /**
+     * Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge
+     * of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). The top bar is drawn in the theme's accent color, or in
+     * [foregroundColor] with [CYLPlaceholderHUDStyle.Custom]; it shows no status text (the status is its accessibility
+     * label). When the progress reaches 1, or the HUD is dismissed, the bar fills to the end and then fades out. A
+     * progress of 1 while nothing is shown shows nothing. With the default [maskType] touches reach the content.
+     */
+    var progressStyle: CYLPlaceholderHUDProgressStyle = CYLPlaceholderHUDProgressStyle.Box
+
+    /**
+     * The top bar's height, in dp (`topBarHeight`).
+     */
+    var topBarHeight: Float = 3f
 
     /** The content color for [CYLPlaceholderHUDStyle.Custom] (`foregroundColor`). */
     @ColorInt var foregroundColor: Int = Color.BLACK
@@ -187,7 +227,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     /** The info icon, or null for the built-in one (`infoImage`). */
     var infoImage: Drawable? = null
 
-    /** Seconds a loading HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). */
+    /**
+     * Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`).
+     * [showProgress] updates the waiting progress without starting the wait again.
+     */
     var graceTimeInterval: Double = 0.0
 
     /** The shortest time a success / error / info HUD stays, in seconds (`minimumDismissTimeInterval`). */
@@ -207,6 +250,16 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     private val dismissRunnable = Runnable { dismiss() }
     private var graceRunnable: Runnable? = null
+
+    // The pending show of a progress (the grace time); it shows [status], which the calls made meanwhile keep current.
+    private var progressGrace: Runnable? = null
+
+    // The top bar's end: it fills (topBarFill waits for that), then the HUD fades (topBarFading); topBarEndCompletion
+    // holds the completions of the dismisses that asked for it.
+    private var topBarAnimator: ObjectAnimator? = null
+    private var topBarFill: Runnable? = null
+    private var topBarFading = false
+    private var topBarEndCompletion: CYLPlaceholderHUDDismissCompletion? = null
 
     init {
         hudView.addView(contentView, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
@@ -283,6 +336,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     private fun showContent(newState: CYLPlaceholderHUDState, content: View?, statusText: CharSequence?, icon: Drawable?, animation: String?) {
         handler.removeCallbacks(dismissRunnable)
+        cancelTopBarEnd()
+        removeTopBar()
         state = newState
         status = statusText
         contentView.removeAllViews()
@@ -349,11 +404,147 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     /** Shows a progress bar at [progress], 0 to 1 (`showProgress:`). */
     fun showProgress(progress: Float) = showProgress(progress, status)
 
-    /** Shows a progress bar at [progress] with [status] (`showProgress:status:`). */
+    /**
+     * Shows a progress bar at [progress] with [status] (`showProgress:status:`), in the box or along the top edge
+     * ([progressStyle]), after [graceTimeInterval] when the HUD is not shown yet.
+     */
     fun showProgress(progress: Float, status: CharSequence?) {
         this.progress = progress.coerceIn(0f, 1f)
         bar.progress = (this.progress * 1000).toInt()
-        showContent(CYLPlaceholderHUDState.Progress, bar, status, null, progressAnimationFileName)
+        val topBarStyle = progressStyle == CYLPlaceholderHUDProgressStyle.TopBar
+        if (topBarStyle && this.progress >= 1f) {
+            // Nothing to finish (a page that loaded within the grace time shows no bar), or the bar is already ending.
+            if (!visible) {
+                cancelGrace()
+                return
+            }
+            if (topBarFill != null || topBarFading) return
+        }
+        if (graceTimeInterval > 0 && !visible) {
+            // Kept in the property, so showProgress(progress) and setStatus see it while the HUD waits.
+            this.status = status
+            if (progressGrace == null || progressGrace !== graceRunnable) {
+                cancelGrace()
+                val start = Runnable {
+                    graceRunnable = null
+                    progressGrace = null
+                    presentProgress(this.status)
+                }
+                progressGrace = start
+                graceRunnable = start
+                handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
+            }
+            return
+        }
+        presentProgress(status)
+    }
+
+    private fun cancelGrace() {
+        graceRunnable?.let { handler.removeCallbacks(it) }
+        graceRunnable = null
+    }
+
+    private fun presentProgress(statusText: CharSequence?) {
+        if (progressStyle == CYLPlaceholderHUDProgressStyle.TopBar) {
+            showTopBar(statusText)
+        } else {
+            showContent(CYLPlaceholderHUDState.Progress, bar, statusText, null, progressAnimationFileName)
+        }
+    }
+
+    private val topBarColor: Int
+        get() {
+            if (style == CYLPlaceholderHUDStyle.Custom) return foregroundColor
+            val value = TypedValue()
+            val found = context.theme.resolveAttribute(android.R.attr.colorAccent, value, true)
+            return if (found && value.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) value.data else TOP_BAR_DEFAULT_COLOR
+        }
+
+    private fun showTopBar(statusText: CharSequence?) {
+        handler.removeCallbacks(dismissRunnable)
+        cancelTopBarEnd()
+        state = CYLPlaceholderHUDState.Progress
+        status = statusText
+        if (topBar.parent !== this) {
+            contentView.removeAllViews()
+            placeholderView = null
+            hudView.visibility = GONE
+            (topBar.parent as? ViewGroup)?.removeView(topBar)
+            topBar.progress = 0
+            addView(topBar, LayoutParams(LayoutParams.MATCH_PARENT, max(1, dp(topBarHeight)), Gravity.TOP))
+        }
+        // No track: only the filled part is drawn, as in a browser.
+        topBar.progressDrawable = ClipDrawable(ColorDrawable(topBarColor), Gravity.START, ClipDrawable.HORIZONTAL)
+        topBar.contentDescription = if (statusText.isNullOrEmpty()) {
+            CYLPlaceholderLocalization.localizedContext(context).getString(R.string.cyl_placeholder_loading_text)
+        } else {
+            statusText
+        }
+        moveTopBar((progress * 1000).toInt())
+        present()
+        if (progress >= 1f) endTopBar(null)
+    }
+
+    private fun moveTopBar(target: Int) {
+        topBarAnimator?.cancel()
+        topBarAnimator = null
+        if (target <= topBar.progress) {
+            // A new page starts again from the left, at once.
+            topBar.progress = target
+        } else {
+            topBarAnimator = ObjectAnimator.ofInt(topBar, "progress", topBar.progress, target).apply {
+                duration = TOP_BAR_FILL_MILLIS
+                start()
+            }
+        }
+    }
+
+    /**
+     * The end of the top bar: it fills to 100 %, then the HUD fades out and [completion] is called. Once: while it
+     * already ends, another call only adds its completion. A progress shown meanwhile cancels it ([cancelTopBarEnd]).
+     */
+    private fun endTopBar(completion: CYLPlaceholderHUDDismissCompletion?) {
+        val earlier = topBarEndCompletion
+        topBarEndCompletion = when {
+            earlier == null -> completion
+            completion == null -> earlier
+            else -> ({ earlier(); completion() })
+        }
+        if (topBarFill != null || topBarFading) return
+        moveTopBar(topBar.max)
+        val fade = Runnable {
+            topBarFill = null
+            topBarFading = true
+            animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong())
+                .withEndAction { dismissed(topBarEndCompletion).run() }.start()
+        }
+        topBarFill = fade
+        handler.postDelayed(fade, TOP_BAR_FILL_MILLIS)
+    }
+
+    /**
+     * Stops the top bar's end, so a progress shown while it fills or fades stays on screen. The completion of the
+     * dismiss it stops is still called: that dismiss is over.
+     */
+    private fun cancelTopBarEnd() {
+        if (topBarFill == null && !topBarFading) return
+        topBarFill?.let { handler.removeCallbacks(it) }
+        topBarFill = null
+        if (topBarFading) {
+            topBarFading = false
+            animate().cancel()
+            alpha = 1f
+        }
+        val completion = topBarEndCompletion
+        topBarEndCompletion = null
+        completion?.invoke()
+    }
+
+    private fun removeTopBar() {
+        topBarAnimator?.cancel()
+        topBarAnimator = null
+        if (topBar.parent === this) removeView(topBar)
+        hudView.visibility = VISIBLE
     }
 
     /** Changes the status text in place (`setStatus:`). */
@@ -368,7 +559,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     private fun showTimed(newState: CYLPlaceholderHUDState, icon: Drawable?, status: CharSequence?, animation: String? = null) {
         activityCount = 0
-        graceRunnable?.let { handler.removeCallbacks(it) }
+        cancelGrace()
         showContent(newState, null, status, icon, animation)
         if (hapticsEnabled && (newState == CYLPlaceholderHUDState.Success || newState == CYLPlaceholderHUDState.Error)) {
             performHapticFeedback(HapticFeedbackConstants.CONFIRM)
@@ -424,14 +615,24 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         graceRunnable?.let { handler.removeCallbacks(it); graceRunnable = null }
         handler.postDelayed({
             activityCount = 0
-            val finish = Runnable {
-                (parent as? ViewGroup)?.removeView(this)
-                state = CYLPlaceholderHUDState.Hidden
-                placeholderView?.stopPlaceholderAnimation()
-                completion?.invoke()
+            val finish = dismissed(completion)
+            when {
+                parent == null -> finish.run()
+                // The top bar fills to the end first.
+                topBar.parent === this -> endTopBar(completion)
+                else -> animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong()).withEndAction(finish).start()
             }
-            if (parent == null) finish.run() else animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong()).withEndAction(finish).start()
         }, (delay * 1000).toLong())
+    }
+
+    private fun dismissed(completion: CYLPlaceholderHUDDismissCompletion?) = Runnable {
+        topBarFading = false
+        topBarEndCompletion = null
+        (parent as? ViewGroup)?.removeView(this)
+        state = CYLPlaceholderHUDState.Hidden
+        placeholderView?.stopPlaceholderAnimation()
+        removeTopBar()
+        completion?.invoke()
     }
 
     /** How long a timed HUD with [string] stays, in seconds (`displayDurationForString:`). */
@@ -446,6 +647,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
         /** The box's widest size, in dp (iOS `CYLPlaceholderHUDMaximumWidth`, 260 pt). */
         const val MAXIMUM_WIDTH_DP = 260f
+
+        // The top bar: how long a step of the progress (and the last one, to 100 %) takes, and its color when the theme
+        // has no accent color (the iOS system blue).
+        private const val TOP_BAR_FILL_MILLIS = 200L
+        private val TOP_BAR_DEFAULT_COLOR = Color.rgb(0x00, 0x7A, 0xFF)
 
         /**
          * The shared HUD for [containerView]'s window; set its container once (`sharedHUD`).

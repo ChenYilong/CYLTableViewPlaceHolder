@@ -43,6 +43,7 @@
     <string name="cyl_placeholder_scenario_uploading_name">Uploading</string>
     <string name="cyl_placeholder_scenario_success_name">Success</string>
     <string name="cyl_placeholder_scenario_h_u_d_name">HUD</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_name">Page load failed</string>
     <string name="cyl_placeholder_scenario_network_unavailable_title">The network seems slow. Check your connection and try again.</string>
     <string name="cyl_placeholder_scenario_no_content_title">Nothing here yet</string>
     <string name="cyl_placeholder_scenario_tap_to_reload_title">Network unavailable. Tap the screen to reload.</string>
@@ -82,6 +83,7 @@
     <string name="cyl_placeholder_scenario_uploading_title">Uploading…</string>
     <string name="cyl_placeholder_scenario_success_title">Submitted</string>
     <string name="cyl_placeholder_scenario_h_u_d_title">Loading…</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_title">This page couldn\'t be loaded</string>
     <string name="cyl_placeholder_action_choose_manually_title">Choose manually</string>
     <string name="cyl_placeholder_scenario_choose_address_title">Choose an address manually</string>
     <string name="cyl_placeholder_scenario_location_permission_denied_name">Location permission denied</string>

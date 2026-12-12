@@ -138,7 +138,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `successImage` | The success icon, or null for the built-in one. | `CYLPlaceholderHUD.successImage` |
 | `CYLPlaceholderHUD` `errorImage` | The error icon, or null for the built-in one. | `CYLPlaceholderHUD.errorImage` |
 | `CYLPlaceholderHUD` `infoImage` | The info icon, or null for the built-in one. | `CYLPlaceholderHUD.infoImage` |
-| `CYLPlaceholderHUD` `graceTimeInterval` | Seconds a loading HUD waits before it shows, so a quick task shows none. | `CYLPlaceholderHUD.graceTimeInterval` |
+| `CYLPlaceholderHUD` `graceTimeInterval` | Seconds a loading or progress HUD waits before it shows, so a quick task shows none. | `CYLPlaceholderHUD.graceTimeInterval` |
 | `CYLPlaceholderHUD` `minimumDismissTimeInterval` | The shortest time a success / error / info HUD stays, in seconds. | `CYLPlaceholderHUD.minimumDismissTimeInterval` |
 | `CYLPlaceholderHUD` `maximumDismissTimeInterval` | The longest time it stays, in seconds. | `CYLPlaceholderHUD.maximumDismissTimeInterval` |
 | `CYLPlaceholderHUD` `fadeInAnimationDuration` | The fade-in duration, in seconds. | `CYLPlaceholderHUD.fadeInAnimationDuration` |
@@ -280,7 +280,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLRefreshComponent` `-updateAutoHideVisibility` | Applies [autoHideRefresh] now. | `CYLRefreshComponent.updateAutoHideVisibility()` |
 | `CYLRefreshComponent` `refreshEnabled` | Whether pulling can refresh at all. | `CYLRefreshComponent.refreshEnabled` |
 | `CYLRefreshComponent` `triggersWhenReached` | Whether reaching the trigger starts at once, without a release: a footer loads when reached (CYLRefreshLayout's auto load more); a header refreshes as soon as the pull arms it (iOS CYLRefreshHeade | `CYLRefreshComponent.triggersWhenReached` — a footer loads when reached; a header refreshes as soon as the pull arms it, before the release |
-| `CYLRefreshComponent` `triggerMode` | Where a pull may start: [CYLRefreshTriggerMode.Anywhere] (default) also lets a drag that started in the middle of the list carry on into the pull; [CYLRefreshTriggerMode.OnEdge] only a drag that started a | `CYLRefreshComponent.triggerMode` — Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull (test triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle) |
+| `CYLRefreshComponent` `triggerMode` | Where a pull may start: [CYLRefreshTriggerMode.Anywhere] (default) also lets a drag that started in the middle of the list carry on into the pull; [CYLRefreshTriggerMode.OnEdge] only a drag that started a | `CYLRefreshComponent.triggerMode` — Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull, with any content view, a WebView included (tests triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle, triggerModeOnEdgeRecordsTheDragStartOfAWebView) |
 | `CYLRefreshComponent` `hapticFeedback` | Vibrates once when the pull passes the trigger. | `CYLRefreshComponent.hapticFeedback` |
 | `CYLRefreshComponent` `maxPullDistance` | The farthest the component can be pulled open, in dp; 0 for no limit of its own. | `CYLRefreshComponent.maxPullDistance` |
 | `CYLRefreshComponent` `notifiesWhenHidden` | Whether the component keeps reporting the pull while its view is hidden. | `CYLRefreshComponent.notifiesWhenHidden` — off, a hidden component skips the pull (no pullingPercent, didScrollWithOffset or icon scrubbing) |

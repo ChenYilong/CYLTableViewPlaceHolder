@@ -31,6 +31,29 @@ class CYLPlaceholderStackViewTest {
         assertEquals("No search results", view.contentDescription)
     }
 
+    /** A page that failed to load: the title, the caller's detail (left out when empty) and Retry. */
+    @Test
+    fun pageLoadFailedHasATitleTheCallersDetailAndRetry() {
+        var action: String? = null
+        val detail = "https://example.com/a (net::ERR_CONNECTION_REFUSED)"
+        val components = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)
+        val view = CYLPlaceholderStackView(context, components, mapOf(CYLPlaceholderAction.Retry to { a: String -> action = a }))
+        assertEquals("This page couldn't be loaded", view.titleLabel.text.toString())
+        assertEquals(detail, view.hintLabel?.text.toString())
+        assertEquals("Retry", view.button?.text.toString())
+        assertNotNull(view.imageView.drawable)
+        view.button?.performClick()
+        assertEquals(CYLPlaceholderAction.Retry, action)
+        // The scenario alone, and an empty detail: no hint.
+        val plain = CYLPlaceholderStackView(context, CYLPlaceholderScenario.PageLoadFailed)
+        assertNull(plain.hintLabel)
+        assertEquals("Retry", plain.button?.text.toString())
+        assertEquals("Page load failed", plain.contentDescription)
+        assertEquals(2, CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "").size)
+        assertEquals(CYLPlaceholderScenarioCategory.LoadFailed, CYLPlaceholderScenarioCatalog.categoryForScenario(CYLPlaceholderScenario.PageLoadFailed))
+        assertEquals(CYLPlaceholderScenario.PageLoadFailed, CYLPlaceholderScenarioCatalog.scenarioNamed("pageLoadFailed"))
+    }
+
     @Test
     fun theButtonRunsItsAction() {
         var action: String? = null
@@ -54,8 +77,9 @@ class CYLPlaceholderStackViewTest {
 
     @Test
     fun everyScenarioHasItsComponents() {
-        // Every iOS scenario (35), each with its components; every icon has its image and every text is filled.
-        assertEquals(35, CYLPlaceholderScenarioCatalog.allScenarios.size)
+        // Every iOS scenario (35) and Android's PageLoadFailed, each with its components; every icon has its image and
+        // every text is filled.
+        assertEquals(36, CYLPlaceholderScenarioCatalog.allScenarios.size)
         for (scenario in CYLPlaceholderScenario.entries) {
             val components = CYLPlaceholderScenarioCatalog.componentsForScenario(context, scenario)
             assert(components.isNotEmpty()) { scenario.name }
