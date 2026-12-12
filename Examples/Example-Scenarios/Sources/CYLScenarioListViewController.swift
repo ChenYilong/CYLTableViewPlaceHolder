@@ -2,8 +2,8 @@
 //  CYLScenarioListViewController.swift
 //  Example-Scenarios
 //
-//  The entry page: every scenario of `CYLPlaceholderScenarioCatalog`, the README screenshots first, then the business
-//  cases. Names, components and texts all come from the core; the example only lists them. The language button sits
+//  The entry page: the Refresh examples' entry, then every scenario of `CYLPlaceholderScenarioCatalog`, the README
+//  screenshots first, then the business cases. Names, components and texts all come from the core; the example only lists them. The language button sits
 //  at the top of this page.
 //
 
@@ -53,7 +53,8 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
     }
 
     private func makeSections() -> [CYLTagSection] {
-        var result = groups.map { group in
+        var result = [makeRefreshSection()]
+        result += groups.map { group in
             CYLTagSection(title: group.title, entries: group.scenarios.map { scenario in
                 CYLTagEntry(title: CYLPlaceholderScenarioCatalog.localizedName(for: scenario),
                             subtitle: Self.detail(for: scenario), symbol: Self.symbol(for: scenario),
@@ -75,6 +76,22 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
             }
         }))
         return result
+    }
+
+    /// MJRefresh's example layer in Swift on the CYLRefresh API, plus GIF, Lottie, PAG and Rive icons. An entry of this page
+    /// instead of a fifth tab: with the plus button's page that was a sixth view controller, and UIKit put Feed and Refresh
+    /// into More.
+    private func makeRefreshSection() -> CYLTagSection {
+        let title = CYLScenarioLocalizedString(.tabRefresh)
+        // The component's name is an identifier and is not translated.
+        return CYLTagSection(title: title, entries: [
+            CYLTagEntry(title: "CYLRefresh", subtitle: "MJRefresh · GIF · Lottie · PAG · Rive · SVGA",
+                        symbol: "arrow.clockwise.circle", accessibilityIdentifier: "refreshExamplesEntry") { [weak self] in
+                let page = CYLRefreshExampleViewController()
+                page.title = title
+                self?.navigationController?.pushViewController(page, animated: true)
+            },
+        ])
     }
 
     /// "README #01, #02 · 3 components", or only the component count for a business case.

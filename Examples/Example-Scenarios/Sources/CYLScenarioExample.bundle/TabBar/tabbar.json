@@ -33,13 +33,6 @@
       "CYLTabBarItemSelectedImage": "system:bubble.left.and.bubble.right.fill",
       "CYLTabBarItemIdentifier": "feed",
       "CYLTabBarItemPageIdentifier": "feed"
-    },
-    {
-      "CYLTabBarItemTitle": "CYLScenarioTabRefresh",
-      "CYLTabBarItemImage": "system:arrow.clockwise.circle",
-      "CYLTabBarItemSelectedImage": "system:arrow.clockwise.circle.fill",
-      "CYLTabBarItemIdentifier": "refresh",
-      "CYLTabBarItemPageIdentifier": "refresh"
     }
   ],
   "CYLTabBarControllerPlusButton": {
@@ -47,7 +40,7 @@
     "CYLTabBarItemImage": "CYLScenarioPlusButton",
     "CYLTabBarItemIdentifier": "publish",
     "CYLTabBarItemPageIdentifier": "publish",
-    "CYLPlusButtonIndexInTabBar": 3,
+    "CYLPlusButtonIndexInTabBar": 2,
     "CYLPlusButtonCenterYOffset": -24
   }
 }

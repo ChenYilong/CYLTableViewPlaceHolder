@@ -1,5 +1,6 @@
 // The tab bar of the iOS example (CYLScenarioTabBarController.swift): five tabs, the teal plus button at index 3
 // (after the first three tabs, center Y −24, 84×84), as a CYLTabBarController configuration for cyl-tab-bar.
+// Since 2026-12-11 iOS has four tabs (an iPhone's tab bar shows at most five items); Refresh is an entry of Scenarios there.
 const { t } = require('./l10n')
 const style = require('./style')
 
