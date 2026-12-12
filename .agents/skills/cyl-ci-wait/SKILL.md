@@ -15,7 +15,7 @@ Rule (owner, 2026-12-02), tag `ci`; full text: `docs/instructions/ci.md`, "While
    | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
    | Localization files | `python3 scripts/check_localizations.py` |
    | shellcheck | `shellcheck` on the changed `.sh` files |
-   | pod lib lint (being replaced by SwiftPM checks, owner 2026-12-04) | `scripts/pod-lint.sh lib` until the SwiftPM equivalent exists |
+   | SPM build (replaced pod lib lint, 2026-12-05) | `scripts/ci-spm-build.sh` |
    | Framework build and analyze | `scripts/framework-build.sh` |
    | iOS 15 deployment build | `scripts/ios15-build.sh` |
    | Unit tests | `scripts/unit-tests.sh` |

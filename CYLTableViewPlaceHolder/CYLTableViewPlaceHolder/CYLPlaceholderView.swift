@@ -1520,6 +1520,11 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             badgeAttributes = placeholderBadgeAttributes(animated: window != nil)
         }
         badgeValue = value
+        if value == nil {
+            // [EN] CYLBadge ignores nil in its value setter, so hide any existing badge and remove its accessibility element.
+            // [CN] CYLBadge 的值 setter 忽略 nil，因此隐藏已有角标并从无障碍树中移除其元素。
+            badgeAnchorView.cyl_clearBadge()
+        }
         setNeedsLayout()
         if showsChange {
             // [EN] A badge that appears or disappears changes the accessibility tree: tell assistive technologies, or a
