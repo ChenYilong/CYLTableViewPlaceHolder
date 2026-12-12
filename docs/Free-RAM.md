@@ -267,6 +267,18 @@ hides the iTerm2 that the script runs in; it now uses `pgrep -a`. No app matchin
 no OneDrive, CleanMyMac, WeChat DevTools, Android Studio, Obsidian, Xcode, Android emulator or HarmonyOS emulator was
 seen running, so quitting those has not been exercised.
 
+### Test record (2026-12-12, macOS 27.3, Xcode 27.2)
+
+| Test | Result |
+| --- | --- |
+| Forced restart of a simulator held by a screen recording (`simctl io recordVideo`) and a console launch (`simctl launch --console-pty`) | Pass: 21 s; both holder processes stopped, `Booted` again; the other booted simulators were not touched |
+| Full run (`./free-ram-macos.sh --reset-lock`, 19:00 to 19:04) | Done in 3.5 min: CleanMyMac X, Chrome, Obsidian, TextExpander, WeChat DevTools quit; watchman, `hdc`, three Android emulator processes and opencode stopped; five idle simulators shut down (one needed its `launchd_sim` killed after `simctl shutdown` hung), two booted again; Finder restarted with 0 windows; displays mirrored; the built-in display at 10 %, the external one not verified; Reduce transparency on; iTerm2 hidden and running; the lock was free |
+| Dry run before it | The list matched the task. First finding: `./free-ram-macos.sh` failed with "permission denied" (mode `100644`); fixed |
+
+All sessions on macOS and Windows were told the simulators were restarted. Not exercised again: quitting Android Studio,
+DevEco Studio, Xcode, OneDrive, DeepL, Typeless, Strata, Bionic, MiniMax Code and apps matching `baidu`, `copilot` or
+`jetbrains`, because none was running.
+
 ## TODO: Windows script gaps
 
 The task of 2026-11-30 lists these for every machine; [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1)
