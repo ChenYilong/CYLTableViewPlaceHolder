@@ -61,6 +61,8 @@
     <string name="merged_hud_show_image">이미지</string>
     <string name="merged_hud_show_info">안내</string>
     <string name="merged_hud_show_progress">진행률 표시</string>
+    <string name="merged_hud_show_top_bar">상단 진행 막대</string>
+    <string name="merged_hud_show_page_load_failed">페이지 로드 실패(다시 시도 포함)</string>
     <string name="merged_hud_show_scenario">상자 안의 시나리오(업로드 중)</string>
     <string name="merged_hud_show_status">텍스트와 함께 표시</string>
     <string name="merged_hud_show_success">성공</string>

@@ -61,6 +61,8 @@
     <string name="merged_hud_show_image">Зображення</string>
     <string name="merged_hud_show_info">Інформація</string>
     <string name="merged_hud_show_progress">Показати прогрес</string>
+    <string name="merged_hud_show_top_bar">Прогрес смугою зверху</string>
+    <string name="merged_hud_show_page_load_failed">Сторінка не завантажилась, з повтором</string>
     <string name="merged_hud_show_scenario">Сценарій у рамці (вивантаження)</string>
     <string name="merged_hud_show_status">Показати з текстом</string>
     <string name="merged_hud_show_success">Успіх</string>

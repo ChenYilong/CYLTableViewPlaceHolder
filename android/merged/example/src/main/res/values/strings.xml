@@ -61,6 +61,8 @@
     <string name="merged_hud_show_image">Image</string>
     <string name="merged_hud_show_info">Info</string>
     <string name="merged_hud_show_progress">Show a progress</string>
+    <string name="merged_hud_show_top_bar">Progress as a top bar</string>
+    <string name="merged_hud_show_page_load_failed">Page load failed, with Retry</string>
     <string name="merged_hud_show_scenario">A scenario in the box (Uploading)</string>
     <string name="merged_hud_show_status">Show with a status</string>
     <string name="merged_hud_show_success">Success</string>

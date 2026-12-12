@@ -61,6 +61,8 @@
     <string name="merged_hud_show_image">画像</string>
     <string name="merged_hud_show_info">お知らせ</string>
     <string name="merged_hud_show_progress">進行状況を表示</string>
+    <string name="merged_hud_show_top_bar">上部の進行バー</string>
+    <string name="merged_hud_show_page_load_failed">ページ読み込み失敗（再試行付き）</string>
     <string name="merged_hud_show_scenario">ボックス内のシナリオ（アップロード中）</string>
     <string name="merged_hud_show_status">テキスト付きで表示</string>
     <string name="merged_hud_show_success">成功</string>
