@@ -4,6 +4,15 @@
 
 <!-- bound-classes: CYLPlaceholderView, CYLPlaceholderStackView, CYLPlaceholderHUD, CYLPlaceholderStatusView -->
 
+> **集成请先看这里 / Start here to integrate:** [首选：用 skill 集成](#首选用-skill-集成--preferred-integrate-with-the-skill) · [skill 文件 / skill file](docs/skills/cyl-integrate-placeholder/SKILL.md)
+
+## 首选：用 skill 集成 / Preferred: integrate with the skill
+
+| 中文 | English |
+| --- | --- |
+| 第三方 App 或库可以让编码助手（Claude Code、Codex、Cursor 等）按 [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md) 集成本库：SwiftPM 与 CocoaPods 两种安装、占位图 / 场景 / 刷新的写法、与 CYLTabBarController、CollectionViewClassifyMenu、CYLSearchViewController 一起使用的注意事项和检查清单。 | A third-party app or library can have its coding assistant (Claude Code, Codex, Cursor and others) integrate this library by [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md): the SwiftPM and CocoaPods installs, how to write placeholders, scenarios and refresh, the notes for using it with CYLTabBarController, CollectionViewClassifyMenu and CYLSearchViewController, and a checklist. |
+| **Claude Code**：把文件夹复制到你工程的 `.claude/skills/cyl-integrate-placeholder/`，然后对助手说“用 cyl-integrate-placeholder 集成 CYLTableViewPlaceHolder”。**其他助手**：把 `SKILL.md` 的地址或内容贴给它。skill 里的代码片段尚未在 Mac 上编译，集成后请自己编译一次。 | **Claude Code**: copy the folder to `.claude/skills/cyl-integrate-placeholder/` in your project, then tell the assistant "integrate CYLTableViewPlaceHolder with cyl-integrate-placeholder". **Other assistants**: paste the address or the content of `SKILL.md`. The snippets in the skill are not yet compiled on a Mac; build once after integrating. |
+
 ## 如何阅读 README / How to read this README
 
 | 中文 | English |
@@ -18,6 +27,7 @@
 
 | 中文 | English |
 | --- | --- |
+| [首选：用 skill 集成](#首选用-skill-集成--preferred-integrate-with-the-skill) | [Preferred: integrate with the skill](#首选用-skill-集成--preferred-integrate-with-the-skill) |
 | [如何阅读 README](#如何阅读-readme--how-to-read-this-readme) | [How to read this README](#如何阅读-readme--how-to-read-this-readme) |
 | [简介](#简介--overview) | [Overview](#简介--overview) |
 | [功能](#功能--features) | [Features](#功能--features) |
@@ -25,7 +35,6 @@
 | [角标](#角标--badge) | [Badge](#角标--badge) |
 | [安装](#安装--installation) | [Installation](#安装--installation) |
 | [快速开始（Swift）](#快速开始swift--quick-start-swift) | [Quick start (Swift)](#快速开始swift--quick-start-swift) |
-| [用 skill 集成](#用-skill-集成--integrate-with-the-skill) | [Integrate with the skill](#用-skill-集成--integrate-with-the-skill) |
 | [HUD 与状态红条](#hud-与状态红条--the-hud-and-the-status-bar) | [The HUD and the status bar](#hud-与状态红条--the-hud-and-the-status-bar) |
 | [内置刷新组件](#内置刷新组件--built-in-refresh-components) | [Built-in refresh components](#内置刷新组件--built-in-refresh-components) |
 | [平台](#平台--platforms) | [Platforms](#平台--platforms) |
@@ -97,6 +106,10 @@ iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, macOS 27.3, [`cc93d542`](https://
 ![iOS 深色占位角标 / iOS placeholder badges, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/ios-27.2-iphone18pro-badge-dark-sheet-8071b36a-20261130.png)
 
 ## 安装 / Installation
+
+| 中文 | English |
+| --- | --- |
+| **推荐先用 [skill](#首选用-skill-集成--preferred-integrate-with-the-skill) 让编码助手替你集成**；下面是手动安装。 | **Prefer the [skill](#首选用-skill-集成--preferred-integrate-with-the-skill): let your coding assistant integrate for you**; below is the manual install. |
 
 | 中文 | English |
 | --- | --- |
@@ -202,13 +215,6 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
     self?.loadMoreData()
 }
 ```
-
-## 用 skill 集成 / Integrate with the skill
-
-| 中文 | English |
-| --- | --- |
-| 第三方 App 或库可以让编码助手（Claude Code、Codex、Cursor 等）按 [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md) 集成本库：SwiftPM 与 CocoaPods 两种安装、占位图 / 场景 / 刷新的写法、与 CYLTabBarController、CollectionViewClassifyMenu、CYLSearchViewController 一起使用的注意事项和检查清单。 | A third-party app or library can have its coding assistant (Claude Code, Codex, Cursor and others) integrate this library by [docs/skills/cyl-integrate-placeholder/SKILL.md](docs/skills/cyl-integrate-placeholder/SKILL.md): the SwiftPM and CocoaPods installs, how to write placeholders, scenarios and refresh, the notes for using it with CYLTabBarController, CollectionViewClassifyMenu and CYLSearchViewController, and a checklist. |
-| **Claude Code**：把文件夹复制到你工程的 `.claude/skills/cyl-integrate-placeholder/`，然后对助手说“用 cyl-integrate-placeholder 集成 CYLTableViewPlaceHolder”。**其他助手**：把 `SKILL.md` 的地址或内容贴给它。skill 里的代码片段尚未在 Mac 上编译，集成后请自己编译一次。 | **Claude Code**: copy the folder to `.claude/skills/cyl-integrate-placeholder/` in your project, then tell the assistant "integrate CYLTableViewPlaceHolder with cyl-integrate-placeholder". **Other assistants**: paste the address or the content of `SKILL.md`. The snippets in the skill are not yet compiled on a Mac; build once after integrating. |
 
 ## HUD 与状态红条 / The HUD and the status bar
 
