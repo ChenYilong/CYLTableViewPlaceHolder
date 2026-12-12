@@ -77,8 +77,12 @@ export struct HUDPage {
   // A field, not a struct getter, and the module function, not the @Observed class's static getter (E5: `this.hud`
   // was undefined on the device).
   private hud: CYLPlaceholderHUD = CYLPlaceholderSharedHUD();
+  // The top bar's HUD: one of this page's own, with no containerView, as a page with a web view keeps it. Its bar is
+  // drawn by the CYLPlaceholderHUDTopBarView of build().
+  private barHud: CYLPlaceholderHUD = new CYLPlaceholderHUD(null);
 
   aboutToAppear(): void {
+    this.barHud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
     this.hud.minimumDismissTimeInterval = 1.5;
     this.render();
   }
@@ -87,6 +91,7 @@ export struct HUDPage {
   private leave(): void {
     this.stopProgress();
     this.hud.dismiss();
+    this.barHud.dismiss();
   }
 
   aboutToDisappear(): void {
@@ -124,9 +129,10 @@ export struct HUDPage {
     const id = ROW_IDS[section][row];
     const hud = this.hud;
     this.stopProgress();
-    // Only the top bar row shows the top bar (web view support: the thin bar of a page loading).
-    hud.progressStyle = id === 'showTopBar' ? CYLPlaceholderHUDProgressStyle.TopBar :
-    CYLPlaceholderHUDProgressStyle.Box;
+    // Another row ends the top bar (web view support: the thin bar of a page loading).
+    if (id !== 'showTopBar') {
+      this.barHud.dismiss();
+    }
     switch (id) {
       case 'show':
         hud.show();
@@ -240,19 +246,20 @@ export struct HUDPage {
 
   /**
    * The top bar from 0 to 1 in four seconds (+0.025 every 0.1 s): at 1 it fills and fades by itself. It is drawn by
-   * the CYLPlaceholderHUDTopBarView of build(), at the top edge of this page's own Stack, not of the window.
+   * the CYLPlaceholderHUDTopBarView of build(), at the top edge of this page's own Stack, not of the window, from a
+   * HUD of this page's own (barHud) that has no containerView.
    */
   private showTopBar(): void {
     let progress = 0;
     const status = t('CYLScenarioHUDStatusDownloading');
-    this.hud.showProgressStatus(0, status);
+    this.barHud.showProgressStatus(0, status);
     this.progressTimer = setInterval(() => {
       progress += 0.025;
       if (progress >= 1 - 1e-9) {
         this.stopProgress();
-        this.hud.showProgressStatus(1, status);
+        this.barHud.showProgressStatus(1, status);
       } else {
-        this.hud.showProgressStatus(progress, status);
+        this.barHud.showProgressStatus(progress, status);
       }
     }, 100);
   }
@@ -289,7 +296,7 @@ export struct HUDPage {
           onRow: (section: number, row: number) => this.onRow(section, row)
         })
         // The container of the top bar: the bar runs along the top edge of this Stack, under the title bar.
-        CYLPlaceholderHUDTopBarView({ hud: this.hud })
+        CYLPlaceholderHUDTopBarView({ hud: this.barHud })
       }
     }
     .title(this.navTitle)
