@@ -4647,3 +4647,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Fix:** the wait is 60 s. The assertion still fails when the header never completes.
 - **Rubric:** 100 = the job green on this pull request and on a rerun of PR #84's run; 60 = pushed with the cause recorded.
 
+
+### TODO: objc-02 UI test, the 60 s wait did not help (2026-12-13, branch `fix/objc02-refresh-wait`, PR #85)
+
+- **User prompt, verbatim:** 修复ci错误https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/49057408933/job/150900849284
+- **Cause (from the log of job 150900849284, head `219e220d`):** the wait of 60 s for `Header completed 1` failed too. The gestures of the test took t = 36 s to 125 s (about 90 s), longer than the 20 s `-slowLoad`; the header's completion title ("Header completed 1", set after 20 s) was already replaced (the push up starts the footer, whose title replaces it) when the test looked for it, so no timeout can make it appear. The `assertFalse(completed.exists)` before it passed only because the title was already gone. The earlier 30 s failure (run 49028345643) has the same shape.
+- **Fix:** the test waits (up to 90 s) until neither `Header refreshing` nor `Footer refreshing` is shown, and asserts both are gone; the check of the first item's position after it is unchanged. UNVERIFIED: no Xcode on this Linux session; the Demo `Examples/Example-objc-02` job on this branch is the check.
+- **Rubric:** 100 = `Demo Examples/Example-objc-02` green on PR #85's new head and on a rerun; 60 = pushed with the cause recorded. Status: TODO.
