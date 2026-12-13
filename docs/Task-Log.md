@@ -159,6 +159,15 @@
 
 ## 任务 / Tasks
 
+### 2026-12-13 Android example: the HUD top bar and PageLoadFailed on the emulator (DONE, pull request #82)
+
+- **Request (mac/placeholder, owner's order "Fix to more than 90"):** the advisor scored #82 at 89; the missing 10 points were an Android emulator run with screenshots of the two Android additions. Windows session, worktree `C:/w/wv82`, branch pushed to `feat/webview-support`.
+- **Done:** two rows on the HUD page of `android/merged/example` ("Progress as a top bar" with `progressStyle = TopBar`; "Page load failed, with Retry" with `componentsForPageLoadFailed(context, detail)` and a Retry handler that shows the tapped action), strings in the seven example locales. Built with CYLTabBarController `57cbbee3` and CollectionViewClassifyMenu `c8e913ff`; run on the Android 17 (API 37) x86_64 emulator `Medium_Phone_API_37.0`; every capture looked at.
+- **Seen:** the bar grows along the top edge (549, 854, 1021 px of 1080), fills at 1.0, fades and is gone one frame later. The scenario shows the icon, the title, the failed address and a Retry button; tapping Retry runs the handler (`Tapped: CYLPlaceholderActionRetry`).
+- **Screenshots:** sheet in the image repository (commit `d6cf7d4`): https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/android-37-emulator-merged-example-hud-topbar-and-pageloadfailed-a26a5d63-20261213-sheet.png
+- **Emulator:** a second emulator (port 5560) was started because the shared one was in use by another session's example app; it was shut down afterwards.
+- **Known:** the first Retry text sat under the gesture bar; moved to the top in `a26a5d63`. The example was not run on a device.
+
 ### 2026-12-13 HarmonyOS: the HUD top bar and the page-failed scenario for the web view (TODO, 90/100)
 
 - **Branch:** `feat/webview-support` (pull request #82, base `master` `37c52061`, not moved), worktree `C:/w/cylph-webview`. Windows session (a subagent of CYLWebViewController's session). Other sessions: the main clone was not touched; the shared HarmonyOS emulator had CollectionViewClassifyMenu's example in the foreground (see "Emulator").
