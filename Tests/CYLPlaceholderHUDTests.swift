@@ -279,4 +279,168 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertNotEqual(png(hud.contentView?.imageView.image), png(hud.successImage))
         hud.dismiss()
     }
+
+    // MARK: - The top bar (CYLPlaceholderHUDProgressStyleTopBar)
+
+    private func topBar(of hud: CYLPlaceholderHUD) -> UIView? {
+        hud.subviews.first { $0.accessibilityIdentifier == "CYLPlaceholderHUDTopBar" }
+    }
+
+    // [EN] The width of the filled part of the bar. [CN] 进度条已填充部分的宽度。
+    private func filledWidth(of bar: UIView?) -> CGFloat {
+        bar?.layoutIfNeeded()
+        return bar?.subviews.first?.frame.width ?? -1
+    }
+
+    func testABoxProgressIsTheDefaultAndShowsNoTopBar() {
+        let hud = makeHUD()
+        XCTAssertEqual(hud.progressStyle, .box)
+        hud.show(progress: 0.5)
+        XCTAssertNil(topBar(of: hud))
+        XCTAssertFalse(hud.hudView.isHidden)
+        hud.dismiss()
+    }
+
+    func testTheTopBarIsAThinBarAtTheTopEdgeWithoutTheBox() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.5, status: "Loading page")
+        hud.layoutIfNeeded()
+        let bar = topBar(of: hud)
+        XCTAssertNotNil(bar)
+        XCTAssertTrue(hud.isVisible)
+        XCTAssertTrue(hud.hudView.isHidden, "no box")
+        XCTAssertEqual(bar?.frame, CGRect(x: 0, y: 0, width: container.bounds.width, height: 3), "3 points, at the top edge")
+        XCTAssertEqual(filledWidth(of: bar), container.bounds.width * 0.5, accuracy: 0.5)
+        XCTAssertEqual(bar?.accessibilityLabel, "Loading page", "the status is the accessibility label")
+        XCTAssertNotNil(bar?.accessibilityValue, "VoiceOver reads the percentage")
+        XCTAssertFalse(bar?.isUserInteractionEnabled ?? true)
+        hud.topBarHeight = 6
+        hud.show(progress: 0.5)
+        hud.setNeedsLayout()
+        hud.layoutIfNeeded()
+        XCTAssertEqual(bar?.frame.height, 6)
+        hud.dismiss()
+    }
+
+    func testTheTopBarWidthFollowsTheProgressAndMovesBackForANewRun() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        let width = container.bounds.width
+        hud.show(progress: 0.25)
+        hud.layoutIfNeeded()
+        let bar = topBar(of: hud)
+        XCTAssertEqual(filledWidth(of: bar), width * 0.25, accuracy: 0.5)
+        hud.show(progress: 0.75)
+        XCTAssertEqual(topBar(of: hud), bar, "the same bar is updated in place")
+        XCTAssertEqual(filledWidth(of: bar), width * 0.75, accuracy: 0.5)
+        hud.show(progress: 0.1)
+        XCTAssertEqual(filledWidth(of: bar), width * 0.1, accuracy: 0.5, "a lower value (a new load) moves the bar back")
+        hud.show(progress: 7)
+        let deadline = Date().addingTimeInterval(3)
+        while hud.isVisible && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+        XCTAssertFalse(hud.isVisible, "a progress of 1 fills the bar and the HUD fades")
+        XCTAssertNil(topBar(of: hud))
+    }
+
+    func testTheTopBarLetsTouchesReachTheViewsBehindUnlessAMaskIsSet() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.4)
+        hud.layoutIfNeeded()
+        XCTAssertNil(hud.hitTest(CGPoint(x: container.bounds.midX, y: container.bounds.midY), with: nil))
+        XCTAssertNil(hud.hitTest(CGPoint(x: 5, y: 1), with: nil), "not even on the bar")
+        hud.maskType = .black
+        XCTAssertEqual(hud.hitTest(CGPoint(x: 5, y: 5), with: nil), hud, "a mask still blocks touches")
+        hud.dismiss()
+    }
+
+    func testAProgressOfOneWhileNothingShowsShowsNothing() {
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 1)
+        XCTAssertFalse(hud.isVisible)
+        XCTAssertNil(topBar(of: hud))
+        XCTAssertNil(hud.superview)
+    }
+
+    func testTheGraceTimeDelaysTheTopBarAndAProgressOfOneWithinItShowsNothing() {
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.graceTimeInterval = 10
+        hud.show(progress: 0.2)
+        XCTAssertTrue(hud.isVisible, "about to show")
+        XCTAssertTrue(hud.isHidden, "but not on screen during the grace time")
+        hud.show(progress: 1)
+        XCTAssertFalse(hud.isVisible, "the load ended within the grace time: nothing was shown")
+        XCTAssertNil(hud.superview)
+    }
+
+    func testTheTopBarFillsThenFadesWhenTheProgressReachesOne() {
+        let hud = CYLPlaceholderHUD(containerView: container)
+        hud.progressStyle = .topBar
+        hud.fadeInAnimationDuration = 0
+        hud.fadeOutAnimationDuration = 0.05
+        let gone = expectation(forNotification: .CYLPlaceholderHUDDidDisappear, object: hud)
+        hud.show(progress: 0.3)
+        hud.layoutIfNeeded()
+        XCTAssertTrue(hud.isVisible)
+        hud.show(progress: 1)
+        XCTAssertTrue(hud.isVisible, "still on screen while it fills")
+        XCTAssertNotNil(topBar(of: hud))
+        wait(for: [gone], timeout: 3)
+        XCTAssertFalse(hud.isVisible)
+        XCTAssertNil(topBar(of: hud), "removed once it has faded")
+    }
+
+    func testAProgressShownWhileTheBarFillsCancelsTheEnd() {
+        let hud = CYLPlaceholderHUD(containerView: container)
+        hud.progressStyle = .topBar
+        hud.fadeInAnimationDuration = 0
+        hud.fadeOutAnimationDuration = 0
+        var completed = false
+        hud.show(progress: 0.3)
+        hud.dismiss(completion: { completed = true })
+        hud.show(progress: 0.5)
+        XCTAssertTrue(completed, "the cancelled end still runs its completion")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        XCTAssertTrue(hud.isVisible, "the new progress keeps the HUD")
+        XCTAssertNotNil(topBar(of: hud))
+        hud.dismiss()
+    }
+
+    func testABoxProgressOrALoadingAnimationReplacesTheTopBar() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.5)
+        XCTAssertTrue(hud.hudView.isHidden)
+        hud.show(status: "Loading")
+        XCTAssertNil(topBar(of: hud))
+        XCTAssertFalse(hud.hudView.isHidden, "an indeterminate show still shows the box")
+        XCTAssertEqual(hud.state, .loading)
+        hud.dismiss()
+    }
+
+    func testTheTopBarUsesTheForegroundColorWithTheCustomStyle() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.5)
+        XCTAssertEqual(topBar(of: hud)?.subviews.first?.backgroundColor, hud.tintColor, "the tint color by default")
+        hud.dismiss()
+        hud.foregroundColor = .systemRed
+        XCTAssertEqual(hud.style, .custom)
+        hud.show(progress: 0.5)
+        XCTAssertEqual(topBar(of: hud)?.subviews.first?.backgroundColor, UIColor.systemRed)
+        hud.dismiss()
+    }
 }

@@ -76,6 +76,15 @@ open class CYLPlaceholderHUD: UIView {
     // [EN] YES while the box is being measured and laid out: measuring lays out the content, which must not lay out the
     //      HUD again. [CN] 测量与布局方框期间为 YES：测量会布局内容，而内容不能再次布局 HUD。
     private var layingOutBox = false
+    // [EN] The bar of `CYLPlaceholderHUDProgressStyleTopBar`; a child of this view while a top-bar progress shows.
+    // [CN] `CYLPlaceholderHUDProgressStyleTopBar` 的进度条；顶部进度条显示期间是本视图的子视图。
+    private let topBarView = CYLPlaceholderHUDTopBarView()
+    // [EN] YES while the shown progress is a top bar (the box is hidden). [CN] 当前显示的进度是顶部进度条（方框隐藏）时为 YES。
+    private var topBarShown = false
+    // [EN] YES from the end of a top bar's fill until its fade is over. [CN] 从顶部进度条填满结束到淡出完成期间为 YES。
+    private var topBarEnding = false
+    // [EN] YES once the bar is full and the HUD may fade. [CN] 进度条已填满、HUD 可以淡出时为 YES。
+    private var topBarFilled = false
 
     // MARK: - Creating
 
@@ -354,6 +363,23 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     /**
+     * [EN] Where `show(progress:)` shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge
+     *      of the container (`.topBar`). The bar is drawn in the HUD's tint color, or in `foregroundColor` with
+     *      `.custom`; it shows no status text (the status is its accessibility label). When the progress reaches 1, or the HUD
+     *      is dismissed, the bar fills to the end and then fades out. A progress of 1 while nothing is shown shows nothing.
+     *      With the default `maskType` touches reach the views behind. An indeterminate `show()` still shows the box.
+     * [CN] `show(progress:)` 的显示位置：方框内（默认），或沿容器顶边的一条细进度条（`.topBar`）。进度条使用 HUD 的 tintColor，
+     *      `.custom` 时使用 `foregroundColor`；不显示状态文字（状态作为其辅助功能标签）。进度到 1 或 HUD 关闭时，进度条先填满再淡出。
+     *      没有显示任何内容时，进度 1 不显示任何东西。默认 `maskType` 下触摸传给后面的视图。不确定进度的 `show()` 仍显示方框。
+     */
+    @objc public var progressStyle: CYLPlaceholderHUDProgressStyle = .box
+
+    /**
+     * [EN] The top bar's height in points (`topBarHeight`), 3 by default. [CN] 顶部进度条的高度（点），默认 3。
+     */
+    @objc public var topBarHeight: CGFloat = 3
+
+    /**
      * [EN] How long a `show` waits before the HUD appears, so a quick task shows nothing (0 by default). [CN] `show`
      *      后等待多久才显示，使很快完成的任务不显示 HUD（默认 0）。
      */
@@ -430,6 +456,12 @@ open class CYLPlaceholderHUD: UIView {
     public func show(progress: CGFloat, status: String?) {
         CYLPlaceholderHUDOnMain {
             let determinate = progress >= 0 && !progress.isNaN
+            if determinate && self.progressStyle == .topBar {
+                self.showTopBar(progress: min(progress, 1), status: status)
+                return
+            }
+            // [EN] A box progress or loading replaces a top bar that shows. [CN] 方框进度或加载会替换正在显示的顶部进度条。
+            if self.topBarShown { self.removeTopBar() }
             // [EN] Every indeterminate show counts as an activity for `popActivity`; progress updates do not.
             // [CN] 每次不确定进度的显示都计为一次活动（供 `popActivity` 抵消）；进度更新不计数。
             if !determinate || self.activityCount == 0 { self.activityCount += 1 }
@@ -468,6 +500,7 @@ open class CYLPlaceholderHUD: UIView {
             view.textLabel.isHidden = (title ?? "").isEmpty
             view.accessibilityLabel = status
             view.invalidateIntrinsicContentSize()
+            self.syncTopBar()
             self.layoutBox()
             if let status = status, !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
         }
@@ -773,7 +806,64 @@ open class CYLPlaceholderHUD: UIView {
         }
         let percent = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
         view?.accessibilityValue = percent
+        syncTopBar()
         setNeedsLayout()
+    }
+
+    // MARK: - Top bar
+
+    // [EN] A determinate progress as a top bar: the same present / grace time / fade path as the box, with the box hidden.
+    //      A progress of 1 ends the bar (it fills, then the HUD fades); with nothing shown it shows nothing.
+    // [CN] 以顶部进度条显示确定进度：与方框相同的显示、宽限时间与淡入淡出流程，只是方框隐藏。进度 1 结束进度条
+    //      （先填满，再淡出 HUD）；没有显示任何内容时不显示任何东西。
+    private func showTopBar(progress: CGFloat, status: String?) {
+        if progress >= 1 {
+            if topBarShown && !fadingOut { dismissAnimated(completion: nil) }
+            return
+        }
+        // [EN] A progress shown meanwhile cancels an end under way. [CN] 期间再显示进度会取消正在进行的结束。
+        topBarEnding = false
+        topBarFilled = false
+        if self.activityCount == 0 { self.activityCount += 1 }
+        let value = max(progress, 0)
+        if topBarShown && contentView != nil && state == .progress && (presented || pendingShow) && !fadingOut {
+            self.progress = value
+            updateProgress()
+            setStatus(status)
+            return
+        }
+        self.progress = value
+        topBarShown = true
+        let component = iconComponent(animation: loadingAnimationFileName, image: nil, style: .hourglass, status: nil, repeatCount: 0)
+        present([component], state: .progress, status: status, dismissAfter: 0)
+    }
+
+    // [EN] Puts the bar and the box in line with the state: the bar is a child while a top bar shows, the box is hidden.
+    // [CN] 让进度条与方框符合当前状态：显示顶部进度条时进度条是子视图，方框隐藏。
+    private func syncTopBar() {
+        hudView.isHidden = topBarShown
+        guard topBarShown && state == .progress else { return }
+        if topBarView.superview !== self { addSubview(topBarView) }
+        bringSubviewToFront(topBarView)
+        topBarView.fillColor = style == .custom ? foregroundColor : tintColor
+        topBarView.accessibilityLabel = storedStatus
+        topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
+        layoutTopBar()
+        topBarView.setFraction(progress, animated: presented && !topBarEnding)
+    }
+
+    private func layoutTopBar() {
+        topBarView.frame = CGRect(x: 0, y: 0, width: bounds.width, height: max(1, topBarHeight))
+    }
+
+    // [EN] Back to the box: removes the bar and shows the box again. [CN] 回到方框：移除进度条并重新显示方框。
+    private func removeTopBar() {
+        topBarShown = false
+        topBarEnding = false
+        topBarFilled = false
+        topBarView.removeFromSuperview()
+        topBarView.reset()
+        hudView.isHidden = false
     }
 
     // MARK: - Dismissing
@@ -841,6 +931,21 @@ open class CYLPlaceholderHUD: UIView {
 
     private func dismissAnimated(completion: CYLPlaceholderHUDDismissCompletion?) {
         activityCount = 0
+        if topBarShown && presented && !fadingOut && !topBarFilled {
+            // [EN] A top bar first fills to the end, then the HUD fades; a progress shown meanwhile cancels the end.
+            // [CN] 顶部进度条先填满到末端，再淡出 HUD；期间再显示进度会取消结束。
+            generation += 1
+            let ending = generation
+            topBarEnding = true
+            topBarView.setFraction(1, animated: true, duration: CYLPlaceholderHUDTopBarView.fillDuration) { [weak self] in
+                guard let self = self else { completion?(); return }
+                guard self.topBarEnding && self.generation == ending else { completion?(); return }
+                self.topBarEnding = false
+                self.topBarFilled = true
+                self.dismissAnimated(completion: completion)
+            }
+            return
+        }
         generation += 1
         let generation = self.generation
         if pendingShow {
@@ -885,6 +990,7 @@ open class CYLPlaceholderHUD: UIView {
         state = .hidden
         storedStatus = nil
         progress = 0
+        removeTopBar()
         placeholderView?.removeFromSuperview()
         iconView?.removeFromSuperview()
         placeholderView = nil
@@ -945,6 +1051,7 @@ open class CYLPlaceholderHUD: UIView {
             component.backgroundColor = .clear
         }
         hudView.backgroundColor = .clear
+        syncTopBar()
 
         switch maskType {
         case .black:
@@ -962,6 +1069,7 @@ open class CYLPlaceholderHUD: UIView {
     open override func layoutSubviews() {
         super.layoutSubviews()
         layoutBox()
+        if topBarView.superview === self { layoutTopBar() }
     }
 
     private func layoutBox() {
@@ -1004,6 +1112,9 @@ open class CYLPlaceholderHUD: UIView {
 
     open override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if isHidden || alpha < 0.01 { return nil }
+        // [EN] A top bar has no box to touch: with no mask every touch reaches the views behind. [CN] 顶部进度条没有可触摸的方框：
+        //      无遮罩时所有触摸都传给后面的视图。
+        if topBarShown && maskType == .none { return nil }
         let hit = super.hitTest(point, with: event)
         let insideBox = hudView.point(inside: convert(point, to: hudView), with: event)
         // [EN] A nil event counts as a touch, as messaging nil gave UIEventTypeTouches (0) in Objective-C.
@@ -1130,4 +1241,70 @@ open class CYLPlaceholderHUD: UIView {
      */
     @objc(displayDurationForString:)
     public class func displayDuration(for string: String?) -> TimeInterval { shared.displayDuration(for: string) }
+}
+
+// MARK: - The top bar view
+
+final class CYLPlaceholderHUDTopBarView: UIView {
+
+    // [EN] The seconds a fill to the end takes. [CN] 填满到末端所用的秒数。
+    static let fillDuration: TimeInterval = 0.2
+
+    private let fill = UIView(frame: .zero)
+    // [EN] The progress the bar shows or animates to, 0 to 1. [CN] 进度条显示（或正在动画到）的进度，0 到 1。
+    private(set) var fraction: CGFloat = 0
+
+    var fillColor: UIColor = .systemBlue {
+        didSet { fill.backgroundColor = fillColor }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+        clipsToBounds = true
+        fill.backgroundColor = fillColor
+        addSubview(fill)
+        isAccessibilityElement = true
+        accessibilityTraits = .updatesFrequently
+        accessibilityIdentifier = "CYLPlaceholderHUDTopBar"
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    // [EN] Moves the bar to `value`. A move back, or with Reduce Motion, jumps. `completion` runs when the move is over, or
+    //      at once when it was cancelled by a newer move. [CN] 把进度条移动到 `value`；后退或开启“减弱动态效果”时直接跳转。
+    //      移动结束时调用 `completion`；被更新的移动取消时立即调用。
+    func setFraction(_ value: CGFloat, animated: Bool, duration: TimeInterval = 0.15, completion: (() -> Void)? = nil) {
+        let target = min(max(value, 0), 1)
+        let jump = !animated || target <= fraction || UIAccessibility.isReduceMotionEnabled || bounds.width <= 0
+        fraction = target
+        if jump {
+            fill.layer.removeAllAnimations()
+            layoutFill()
+            completion?()
+            return
+        }
+        UIView.animate(withDuration: duration, delay: 0, options: [.beginFromCurrentState, .curveLinear, .allowUserInteraction],
+                       animations: { self.layoutFill() }, completion: { _ in completion?() })
+    }
+
+    // [EN] Back to an empty bar without animation. [CN] 不带动画回到空进度条。
+    func reset() {
+        fill.layer.removeAllAnimations()
+        fraction = 0
+        layoutFill()
+    }
+
+    private func layoutFill() {
+        fill.frame = CGRect(x: 0, y: 0, width: bounds.width * fraction, height: bounds.height)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // [EN] A running fill animation owns the frame; only lay out when none runs. [CN] 动画运行期间由动画负责 frame，没有动画时才布局。
+        if fill.layer.animationKeys()?.isEmpty ?? true { layoutFill() }
+    }
 }

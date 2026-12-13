@@ -496,6 +496,10 @@
   "status": "done",
   "android": "com.cyl.placeholder.CYLPlaceholderHUDMaskType"
  },
+ "CYLPlaceholderHUDProgressStyle": {
+  "status": "done",
+  "android": "com.cyl.placeholder.CYLPlaceholderHUDProgressStyle"
+ },
  "CYLPlaceholderHUDState": {
   "status": "done",
   "android": "com.cyl.placeholder.CYLPlaceholderHUDState"

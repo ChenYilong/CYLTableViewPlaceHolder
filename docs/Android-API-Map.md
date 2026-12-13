@@ -96,7 +96,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（`CYLTableViewPlaceHolder/` 下公开头文件中的类、协议、方法、属性、常量、枚举、函数，含 CYLRefresh）及其在 `android/merged` 中的 Android 对应项（Kotlin，见 [Android-Port.md](Android-Port.md)）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未对齐（TODO）；n/a 仅 iOS（没有 Android 对应物的 UIKit 分类、Lottie / PAG / Rive 运行库等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers under `CYLTableViewPlaceHolder/`, CYLRefresh included) with its Android counterpart in `android/merged` (Kotlin, see [Android-Port.md](Android-Port.md)). Status: done, the same behavior; partial, part of it (see the note); planned, not aligned yet (TODO); n/a, iOS only (UIKit categories with no Android counterpart, the Lottie / PAG / Rive runtimes...), left out of the score. |
-| **迁移完成率：100 / 100**（done + 0.5 × partial，共 646 个计入的符号；done 645、partial 1、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 646 counted symbols; done 645, partial 1, planned 0, n/a 211). |
+| **迁移完成率：100 / 100**（done + 0.5 × partial，共 647 个计入的符号；done 646、partial 1、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 647 counted symbols; done 646, partial 1, planned 0, n/a 211). |
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -177,6 +177,7 @@
 | `CYLPlaceholderHUD` `+dismissWithDelay:completion:` | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` | done | on the shared HUD |
 | `CYLPlaceholderHUD` `+isVisible` | `CYLPlaceholderHUD.isVisible(…) (companion)` | done | on the shared HUD |
 | `CYLPlaceholderHUD` `+displayDurationForString:` | `CYLPlaceholderHUD.displayDurationForString(…) (companion)` | done | on the shared HUD |
+| `CYLPlaceholderHUDProgressStyle` | `com.cyl.placeholder.CYLPlaceholderHUDProgressStyle` | done |  |
 
 ## `CYLRefresh/Base/CYLRefreshAutoFooter.h`
 
