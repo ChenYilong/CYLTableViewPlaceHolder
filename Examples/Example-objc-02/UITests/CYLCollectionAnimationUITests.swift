@@ -68,7 +68,8 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             top.press(forDuration: 0.1, thenDragTo: middle)
             // The push up may reach the end and start the footer too (title "Footer refreshing"), as a user's would.
             XCTAssertFalse(app.navigationBars["Header completed \(index)"].exists, "the drags happen during the refresh")
-            XCTAssertTrue(app.navigationBars["Header completed \(index)"].waitForExistence(timeout: 30))
+            // The 20 s load also ends on a slow runner: run 49028345643 waited 30 s in vain, so wait 60 s.
+            XCTAssertTrue(app.navigationBars["Header completed \(index)"].waitForExistence(timeout: 60))
             // The dragged content may rest below the top; scroll back with the status bar like a user.
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
             let deadline = Date().addingTimeInterval(10)
