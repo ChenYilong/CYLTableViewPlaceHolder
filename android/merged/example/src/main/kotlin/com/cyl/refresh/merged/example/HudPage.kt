@@ -45,6 +45,8 @@ internal fun ScenariosPage.hudPage(): View {
     var maskIndex = 0
     var animationIndex = 0
     var progressStep: Runnable? = null
+    // Puts the box style back 1.5 s after the top bar is full; kept so a second tap can cancel it.
+    val resetToBox = Runnable { hud.progressStyle = CYLPlaceholderHUDProgressStyle.Box }
     val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     val values = HashMap<String, android.widget.TextView>()
 
@@ -73,6 +75,9 @@ internal fun ScenariosPage.hudPage(): View {
     }
     fun showTopBarProgress() {
         // The bar rises along the top edge, fills at 1.0 and fades; the box style comes back afterwards.
+        // A second tap first stops the run and the pending reset, so the style cannot flip mid-run.
+        stopProgress()
+        handler.removeCallbacks(resetToBox)
         hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
         var progress = 0f
         hud.showProgress(0f, null)
@@ -82,7 +87,7 @@ internal fun ScenariosPage.hudPage(): View {
                 hud.showProgress(progress.coerceAtMost(1f), null)
                 if (progress >= 1f) {
                     progressStep = null
-                    handler.postDelayed({ hud.progressStyle = CYLPlaceholderHUDProgressStyle.Box }, 1500)
+                    handler.postDelayed(resetToBox, 1500)
                 } else {
                     handler.postDelayed(this, 150)
                 }
