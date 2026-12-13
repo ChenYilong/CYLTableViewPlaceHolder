@@ -43,6 +43,7 @@
     <string name="cyl_placeholder_scenario_uploading_name">Вивантаження</string>
     <string name="cyl_placeholder_scenario_success_name">Успіх</string>
     <string name="cyl_placeholder_scenario_h_u_d_name">HUD завантаження</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_name">Помилка завантаження сторінки</string>
     <string name="cyl_placeholder_scenario_network_unavailable_title">Схоже, мережа працює повільно. Перевірте з\'єднання і спробуйте ще раз.</string>
     <string name="cyl_placeholder_scenario_no_content_title">Тут поки порожньо</string>
     <string name="cyl_placeholder_scenario_tap_to_reload_title">Мережа недоступна. Торкніться екрана, щоб оновити.</string>
@@ -82,6 +83,7 @@
     <string name="cyl_placeholder_scenario_uploading_title">Вивантаження…</string>
     <string name="cyl_placeholder_scenario_success_title">Надіслано</string>
     <string name="cyl_placeholder_scenario_h_u_d_title">Завантаження…</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_title">Не вдалося завантажити сторінку</string>
     <string name="cyl_placeholder_action_choose_manually_title">Вибрати вручну</string>
     <string name="cyl_placeholder_scenario_choose_address_title">Вибрати адресу вручну</string>
     <string name="cyl_placeholder_scenario_location_permission_denied_name">Немає доступу до геолокації</string>

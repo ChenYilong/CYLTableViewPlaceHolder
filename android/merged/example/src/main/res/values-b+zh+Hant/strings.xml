@@ -61,6 +61,8 @@
     <string name="merged_hud_show_image">圖片</string>
     <string name="merged_hud_show_info">提示</string>
     <string name="merged_hud_show_progress">顯示進度</string>
+    <string name="merged_hud_show_top_bar">頂部進度條</string>
+    <string name="merged_hud_show_page_load_failed">頁面載入失敗，附重試</string>
     <string name="merged_hud_show_scenario">在方框中顯示場景（上傳中）</string>
     <string name="merged_hud_show_status">帶文字顯示</string>
     <string name="merged_hud_show_success">成功</string>

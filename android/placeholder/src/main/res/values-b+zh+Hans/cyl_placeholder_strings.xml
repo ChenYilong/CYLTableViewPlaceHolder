@@ -43,6 +43,7 @@
     <string name="cyl_placeholder_scenario_uploading_name">上传中</string>
     <string name="cyl_placeholder_scenario_success_name">成功</string>
     <string name="cyl_placeholder_scenario_h_u_d_name">加载提示框（HUD）</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_name">网页加载失败</string>
     <string name="cyl_placeholder_scenario_network_unavailable_title">网络好像不太给力哦，检查一下网络再试吧！</string>
     <string name="cyl_placeholder_scenario_no_content_title">暂无内容</string>
     <string name="cyl_placeholder_scenario_tap_to_reload_title">网络不给力，点击屏幕重新加载</string>
@@ -82,6 +83,7 @@
     <string name="cyl_placeholder_scenario_uploading_title">正在上传…</string>
     <string name="cyl_placeholder_scenario_success_title">提交成功</string>
     <string name="cyl_placeholder_scenario_h_u_d_title">加载中…</string>
+    <string name="cyl_placeholder_scenario_page_load_failed_title">网页无法加载</string>
     <string name="cyl_placeholder_action_choose_manually_title">手动选择</string>
     <string name="cyl_placeholder_scenario_choose_address_title">手动选择地址</string>
     <string name="cyl_placeholder_scenario_location_permission_denied_name">定位权限未开启</string>

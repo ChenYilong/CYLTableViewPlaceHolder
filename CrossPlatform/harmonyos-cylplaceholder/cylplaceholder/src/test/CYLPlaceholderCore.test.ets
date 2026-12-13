@@ -98,7 +98,7 @@ export default function placeholderCoreTest() {
     it('catalogsScenarios', 0, () => {
       CYLPlaceholderLocalization.language = 'en';
       const all = CYLPlaceholderScenarioCatalog.allScenarios;
-      expect(all.length).assertEqual(35);
+      expect(all.length).assertEqual(36);
       all.forEach((s: CYLPlaceholderScenario) => {
         expect(CYLPlaceholderScenarioCatalog.componentsForScenario(s).length > 0).assertTrue();
         expect(CYLPlaceholderScenarioCatalog.scenarioNamed(CYLPlaceholderScenarioCatalog.nameForScenario(s)))
@@ -132,6 +132,33 @@ export default function placeholderCoreTest() {
         .assertEqual(8);
       expect(CYLPlaceholderScenarioCatalog.animationFileNamesForScenario(CYLPlaceholderScenario.RefreshIcon).length)
         .assertEqual(3);
+    });
+
+    it('pageLoadFailedHasATitleTheCallersDetailAndRetry', 0, () => {
+      CYLPlaceholderLocalization.language = 'en';
+      expect(CYLPlaceholderScenarioCatalog.nameForScenario(CYLPlaceholderScenario.PageLoadFailed))
+        .assertEqual('PageLoadFailed');
+      expect(CYLPlaceholderScenarioCatalog.localizedNameForScenario(CYLPlaceholderScenario.PageLoadFailed))
+        .assertEqual('Page load failed');
+      expect(CYLPlaceholderScenarioCatalog.categoryForScenario(CYLPlaceholderScenario.PageLoadFailed))
+        .assertEqual(CYLPlaceholderScenarioCategory.LoadFailed);
+      const plain = CYLPlaceholderScenarioCatalog.componentsForScenario(CYLPlaceholderScenario.PageLoadFailed);
+      expect(plain.length).assertEqual(2);
+      expect(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed('').length).assertEqual(2);
+      const c = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed('https://example.com/a\nERR_TIMED_OUT');
+      expect(c.length).assertEqual(3);
+      expect(c[0].kind).assertEqual(CYLPlaceholderComponentKind.Item);
+      expect(c[0].image).assertEqual('public_off');
+      expect(c[0].title).assertEqual("This page couldn't be loaded");
+      expect(c[1].kind).assertEqual(CYLPlaceholderComponentKind.Hint);
+      expect(c[1].title).assertEqual('https://example.com/a\nERR_TIMED_OUT');
+      expect(c[2].kind).assertEqual(CYLPlaceholderComponentKind.Button);
+      expect(c[2].buttonStyle).assertEqual(CYLPlaceholderButtonStyle.Filled);
+      expect(c[2].action).assertEqual(CYLPlaceholderActions.Retry);
+      expect(c[2].title).assertEqual('Retry');
+      CYLPlaceholderLocalization.language = 'zh-Hans';
+      expect(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(null)[0].title).assertEqual('网页无法加载');
+      CYLPlaceholderLocalization.language = null;
     });
 
     it('buildsComponents', 0, () => {

@@ -2,19 +2,109 @@
 // OverlayManager, so the class methods work from anywhere once the shared HUD has its UIContext. The box centers in
 // the window (moved by offsetFromCenter) over the mask of maskType; the built-in states show the icon (or animation:
 // loadingAnimationFileName, progressAnimationFileName, successAnimationFileName) and status of contentView, and the
-// Custom state the CYLPlaceholderStackView of placeholderView.
+// Custom state the CYLPlaceholderStackView of placeholderView. With progressStyle TopBar a progress is a thin bar and
+// no box: CYLPlaceholderHUDTopBarView draws it at the top edge of the Stack an app puts it in (over a Web component,
+// for example), and the overlay draws it at the top edge of the window only while no such view is on screen.
 import { ComponentContent, display } from '@kit.ArkUI';
 import { vibrator } from '@kit.SensorServiceKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import {
   CYLPlaceholderHUD,
   CYLPlaceholderHUDSetPresenter,
+  CYLPlaceholderSharedHUD,
   CYLPlaceholderHUDMaskType,
   CYLPlaceholderHUDPresenter,
   CYLPlaceholderHUDState
 } from './CYLPlaceholderHUD';
 import { CYLPlaceholderView, CYLPlaceholderViewModel } from '../CYLPlaceholderView';
 import { CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from '../CYLPlaceholderStackView';
+import { CYLPlaceholderLocalization } from '../CYLPlaceholderLocalization';
+
+/**
+ * The top progress bar of a HUD whose progressStyle is CYLPlaceholderHUDProgressStyle.TopBar, for a container of the
+ * app's own. Put it in a Stack, after the content it covers:
+ *
+ *   private hud: CYLPlaceholderHUD = new CYLPlaceholderHUD(null);   // then: this.hud.progressStyle = TopBar
+ *   Stack() {
+ *     Web({ src: this.url, controller: this.controller })
+ *     CYLPlaceholderHUDTopBarView({ hud: this.hud })
+ *   }
+ *
+ * It fills the Stack, draws the bar along its top edge while the HUD shows a top bar and nothing otherwise, and
+ * never takes a touch. The bar is the system's linear Progress, so a screen reader reads it as a progress bar; its
+ * accessibility text is the status, or the localized "Loading" without one. While it is on screen the HUD's window
+ * overlay draws no top bar, and the HUD needs no containerView for the bar.
+ */
+@Component
+export struct CYLPlaceholderHUDTopBarView {
+  /**
+   * The HUD whose top bar this draws: the shared HUD unless the app passes its own. A plain property (not an
+   * @ObjectLink), so a page passes the HUD it keeps in a plain field; the view re-renders through the HUD's listener.
+   */
+  hud: CYLPlaceholderHUD = CYLPlaceholderSharedHUD();
+  /** false only inside the HUD's own window overlay, which draws the bar when the app has no view of its own. */
+  cylIsHost: boolean = true;
+  @State private cylTick: number = 0;
+  private ownListener: (() => void) | null = null;
+
+  /** The model, read together with cylTick (see CYLPlaceholderHUDView.model). */
+  private model(): CYLPlaceholderHUD {
+    return this.cylTick >= 0 ? this.hud : this.hud;
+  }
+
+  aboutToAppear(): void {
+    const listener = () => {
+      this.cylTick++;
+    };
+    this.ownListener = listener;
+    this.hud.cylAttachTopBarView(listener, this.cylIsHost);
+  }
+
+  aboutToDisappear(): void {
+    const listener = this.ownListener;
+    if (listener !== null) {
+      this.hud.cylDetachTopBarView(listener, this.cylIsHost);
+    }
+    this.ownListener = null;
+  }
+
+  private barHeight(): number {
+    return Math.max(1, this.model().topBarHeight);
+  }
+
+  private barLabel(): string {
+    const status = this.model().status;
+    return status !== null && status.length > 0 ? status :
+      CYLPlaceholderLocalization.localizedStringForKey('loading_text', null);
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.Top }) {
+      if (this.model().showsTopBar && (this.cylIsHost || !this.model().hasTopBarHost)) {
+        // No track: only the filled part is drawn, as in a browser.
+        Progress({ value: this.model().topBarProgress * 1000, total: 1000, type: ProgressType.Linear })
+          .width('100%')
+          .height(this.barHeight())
+          .color(this.model().topBarColor)
+          .backgroundColor(Color.Transparent)
+          .style({
+            strokeWidth: this.barHeight(),
+            strokeRadius: 0,
+            enableSmoothEffect: this.model().topBarAnimates
+          })
+          .accessibilityText(this.barLabel())
+          .opacity(this.model().opacity)
+          .animation({
+            duration: (this.model().opacity > 0 ? this.model().fadeInAnimationDuration :
+            this.model().fadeOutAnimationDuration) * 1000
+          })
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .hitTestBehavior(HitTestMode.None)
+  }
+}
 
 /** The box and its mask. */
 @Component
@@ -84,7 +174,11 @@ export struct CYLPlaceholderHUDView {
 
   build() {
     Stack() {
-      this.box()
+      if (this.model().showsTopBar) {
+        CYLPlaceholderHUDTopBarView({ hud: this.hud, cylIsHost: false })
+      } else {
+        this.box()
+      }
     }
     .width(this.overlayWidth > 0 ? this.overlayWidth : '100%')
     .height(this.overlayHeight > 0 ? this.overlayHeight : '100%')
@@ -131,6 +225,10 @@ class CYLPlaceholderHUDOverlayPresenter implements CYLPlaceholderHUDPresenter {
   present: (hud: CYLPlaceholderHUD) => void = (hud: CYLPlaceholderHUD) => {
     const context = hud.containerView;
     if (context === null) {
+      if (hud.showsTopBar && hud.hasTopBarHost) {
+        // The app's CYLPlaceholderHUDTopBarView draws the bar in its own container: no window overlay is needed.
+        return;
+      }
       console.warn('CYLPlaceholderHUD: set containerView (a UIContext) first, e.g. ' +
         'CYLPlaceholderSharedHUD().containerView = this.getUIContext()');
       return;

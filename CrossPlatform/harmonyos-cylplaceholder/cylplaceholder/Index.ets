@@ -93,6 +93,7 @@ export {
   CYLPlaceholderHUD,
   CYLPlaceholderHUDStyle,
   CYLPlaceholderHUDMaskType,
+  CYLPlaceholderHUDProgressStyle,
   CYLPlaceholderHUDState,
   CYLPlaceholderHUDDismissCompletion,
   CYLPlaceholderHUDObserver,
@@ -110,7 +111,11 @@ export {
   CYLPlaceholderSharedHUD,
   CYLPlaceholderHUDSetPresenter
 } from './src/main/ets/hud/CYLPlaceholderHUD';
-export { CYLPlaceholderHUDView, CYLPlaceholderHUDInstallOverlayPresenter } from './src/main/ets/hud/CYLPlaceholderHUDView';
+export {
+  CYLPlaceholderHUDView,
+  CYLPlaceholderHUDTopBarView,
+  CYLPlaceholderHUDInstallOverlayPresenter
+} from './src/main/ets/hud/CYLPlaceholderHUDView';
 
 // CYLRefresh: the MJRefresh-compatible pull-to-refresh controls, with the iOS names (models + ArkUI container).
 export * from './src/main/ets/refresh/CYLRefreshConst';

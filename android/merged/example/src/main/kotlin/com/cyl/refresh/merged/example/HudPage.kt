@@ -9,13 +9,16 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import com.cyl.placeholder.CYLPlaceholderAction
 import com.cyl.placeholder.CYLPlaceholderComponent
 import com.cyl.placeholder.CYLPlaceholderButtonStyle
 import com.cyl.placeholder.CYLPlaceholderHUD
 import com.cyl.placeholder.CYLPlaceholderHUDMaskType
+import com.cyl.placeholder.CYLPlaceholderHUDProgressStyle
 import com.cyl.placeholder.CYLPlaceholderHUDStyle
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.placeholder.CYLPlaceholderScenarioCatalog
+import com.cyl.placeholder.CYLPlaceholderStackView
 import com.cyl.placeholder.CYLPlaceholderStyle
 import com.cyl.placeholder.CYLPlaceholderView
 
@@ -42,6 +45,8 @@ internal fun ScenariosPage.hudPage(): View {
     var maskIndex = 0
     var animationIndex = 0
     var progressStep: Runnable? = null
+    // Puts the box style back 1.5 s after the top bar is full; kept so a second tap can cancel it.
+    val resetToBox = Runnable { hud.progressStyle = CYLPlaceholderHUDProgressStyle.Box }
     val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     val values = HashMap<String, android.widget.TextView>()
 
@@ -68,6 +73,41 @@ internal fun ScenariosPage.hudPage(): View {
         progressStep = step
         handler.postDelayed(step, 100)
     }
+    fun showTopBarProgress() {
+        // The bar rises along the top edge, fills at 1.0 and fades; the box style comes back afterwards.
+        // A second tap first stops the run and the pending reset, so the style cannot flip mid-run.
+        stopProgress()
+        handler.removeCallbacks(resetToBox)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        var progress = 0f
+        hud.showProgress(0f, null)
+        lateinit var step: Runnable
+        step = Runnable {
+            progress += 0.05f
+            hud.showProgress(progress.coerceAtMost(1f), null)
+            if (progress >= 1f) {
+                progressStep = null
+                handler.postDelayed(resetToBox, 1500)
+            } else {
+                handler.postDelayed(step, 150)
+            }
+        }
+        progressStep = step
+        handler.postDelayed(step, 150)
+    }
+    fun pageLoadFailedPage(): View {
+        val retried = android.widget.TextView(context)
+        val stack = CYLPlaceholderStackView(
+            context, CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "https://example.com/missing-page"),
+            mapOf(CYLPlaceholderAction.Retry to { action: String -> retried.text = context.t(R.string.merged_format_action_tapped, action) }),
+        )
+        val body = FrameLayout(context).apply {
+            tag = "pageLoadFailedDemo"
+            addView(stack, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(retried, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL))
+        }
+        return page(context, bar(context, context.t(R.string.merged_hud_show_page_load_failed)), body)
+    }
     fun showComponents() {
         val cancel = "cancel"
         val components = CYLPlaceholderScenarioCatalog.componentsForScenario(context, CYLPlaceholderScenario.HUD) +
@@ -89,6 +129,8 @@ internal fun ScenariosPage.hudPage(): View {
     add("show", R.string.merged_hud_show) { hud.show(); hud.dismissWithDelay(2.0) }
     add("status", R.string.merged_hud_show_status) { hud.showWithStatus(context.t(R.string.merged_hud_status_loading)); hud.dismissWithDelay(2.0) }
     add("progress", R.string.merged_hud_show_progress) { showProgress() }
+    add("topbar", R.string.merged_hud_show_top_bar) { showTopBarProgress() }
+    add("pageloadfailed", R.string.merged_hud_show_page_load_failed) { push(pageLoadFailedPage()) }
     add("success", R.string.merged_hud_show_success) { hud.showSuccessWithStatus(context.t(R.string.merged_hud_status_saved)) }
     add("error", R.string.merged_hud_show_error) { hud.showErrorWithStatus(context.t(R.string.merged_hud_status_failed)) }
     add("info", R.string.merged_hud_show_info) { hud.showInfoWithStatus(context.t(R.string.merged_hud_status_info)) }

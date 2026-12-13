@@ -280,7 +280,7 @@
 | `CYLRefreshComponent` `-updateAutoHideVisibility` | `CYLRefreshComponent.updateAutoHideVisibility()` | done |  |
 | `CYLRefreshComponent` `refreshEnabled` | `CYLRefreshComponent.refreshEnabled` | done |  |
 | `CYLRefreshComponent` `triggersWhenReached` | `CYLRefreshComponent.triggersWhenReached` | done | a footer loads when reached; a header refreshes as soon as the pull arms it, before the release |
-| `CYLRefreshComponent` `triggerMode` | `CYLRefreshComponent.triggerMode` | done | Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull (test triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle) |
+| `CYLRefreshComponent` `triggerMode` | `CYLRefreshComponent.triggerMode` | done | Anywhere or OnEdge: a scroll boundary decider lets only a drag that started at the edge pull, with any content view, a WebView included (tests triggerModeOnEdgeBlocksAPullThatStartedInTheMiddle, triggerModeOnEdgeRecordsTheDragStartOfAWebView) |
 | `CYLRefreshComponent` `hapticFeedback` | `CYLRefreshComponent.hapticFeedback` | done |  |
 | `CYLRefreshComponent` `maxPullDistance` | `CYLRefreshComponent.maxPullDistance` | done |  |
 | `CYLRefreshComponent` `notifiesWhenHidden` | `CYLRefreshComponent.notifiesWhenHidden` | done | off, a hidden component skips the pull (no pullingPercent, didScrollWithOffset or icon scrubbing) |

@@ -42,6 +42,7 @@
 "CYLPlaceholderScenarioUploadingName" = "Uploading";
 "CYLPlaceholderScenarioSuccessName" = "Success";
 "CYLPlaceholderScenarioHUDName" = "HUD";
+"CYLPlaceholderScenarioPageLoadFailedName" = "Page load failed";
 "CYLPlaceholderScenarioNetworkUnavailableTitle" = "The network seems slow. Check your connection and try again.";
 "CYLPlaceholderScenarioNoContentTitle" = "Nothing here yet";
 "CYLPlaceholderScenarioTapToReloadTitle" = "Network unavailable. Tap the screen to reload.";
@@ -81,6 +82,7 @@
 "CYLPlaceholderScenarioUploadingTitle" = "Uploading…";
 "CYLPlaceholderScenarioSuccessTitle" = "Submitted";
 "CYLPlaceholderScenarioHUDTitle" = "Loading…";
+"CYLPlaceholderScenarioPageLoadFailedTitle" = "This page couldn't be loaded";
 "CYLPlaceholderActionChooseManuallyTitle" = "Choose manually";
 "CYLPlaceholderScenarioChooseAddressTitle" = "Choose an address manually";
 "CYLPlaceholderScenarioLocationPermissionDeniedName" = "Location permission denied";
