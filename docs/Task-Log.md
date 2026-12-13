@@ -4640,6 +4640,21 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **User prompt, verbatim:** 请确保skills文件已经生成 并加入readme，因为我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置，尽可能放在所有集成方式最前端。作为首选方式。尽可能2分钟内找到该章节。
 - **Done:** `docs/skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
 
+### DONE: objc-02 UI test waits 60 s for the end of the 20 s refresh (2026-12-13, branch `fix/objc02-refresh-wait`)
+
+- **User prompt, verbatim:** 修复ci error https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/49028345643/job/150806354103 (English: fix the CI error of that job).
+- **Cause:** job `Demo Examples/Example-objc-02` of PR #84 (a pull request that changes only the Android workflow and documents) failed in `testDraggingDuringHeaderRefreshKeepsFirstItemPosition` at `CYLCollectionAnimationUITests.swift:71`: `XCTAssertTrue(...navigationBars["Header completed N"].waitForExistence(timeout: 30))` after the 20 s `-slowLoad` refresh, the test running 137 s on a loaded macOS runner. `master` runs of the same code are green (49003402015), so it is timing, not code: the refresh needs 20 s plus the drags, and 30 s is too tight when the runner is slow.
+- **Fix:** the wait is 60 s. The assertion still fails when the header never completes.
+- **Rubric:** 100 = the job green on this pull request and on a rerun of PR #84's run; 60 = pushed with the cause recorded.
+
+
+### TODO: objc-02 UI test, the 60 s wait did not help (2026-12-13, branch `fix/objc02-refresh-wait`, PR #85)
+
+- **User prompt, verbatim:** 修复ci错误https://github.com/ChenYilong/CYLTableViewPlaceHolder/actions/runs/49057408933/job/150900849284
+- **Cause (from the log of job 150900849284, head `219e220d`):** the wait of 60 s for `Header completed 1` failed too. The gestures of the test took t = 36 s to 125 s (about 90 s), longer than the 20 s `-slowLoad`; the header's completion title ("Header completed 1", set after 20 s) was already replaced (the push up starts the footer, whose title replaces it) when the test looked for it, so no timeout can make it appear. The `assertFalse(completed.exists)` before it passed only because the title was already gone. The earlier 30 s failure (run 49028345643) has the same shape.
+- **Fix:** the test waits (up to 90 s) until neither `Header refreshing` nor `Footer refreshing` is shown, and asserts both are gone; the check of the first item's position after it is unchanged. UNVERIFIED: no Xcode on this Linux session; the Demo `Examples/Example-objc-02` job on this branch is the check.
+- **Rubric:** 100 = `Demo Examples/Example-objc-02` green on PR #85's new head and on a rerun; 60 = pushed with the cause recorded. Status: TODO.
+
 ### TODO: Android CI pin to a green CYLTabBarController commit (2026-12-12, branch `fix/android-tabbar-pin`)
 
 - **User prompt, verbatim:** 修复ci error Try: > Run with --stacktrace option to get the stack trace. ... BUILD FAILED in 13s Error: Process completed with exit code 1. (the `rn-tests` step of `Android unit tests`, seen on PR #82).

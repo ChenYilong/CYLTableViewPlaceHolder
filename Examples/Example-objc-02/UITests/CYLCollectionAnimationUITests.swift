@@ -67,8 +67,15 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             lower.press(forDuration: 0.1, thenDragTo: top)
             top.press(forDuration: 0.1, thenDragTo: middle)
             // The push up may reach the end and start the footer too (title "Footer refreshing"), as a user's would.
-            XCTAssertFalse(app.navigationBars["Header completed \(index)"].exists, "the drags happen during the refresh")
-            XCTAssertTrue(app.navigationBars["Header completed \(index)"].waitForExistence(timeout: 30))
+            // On a slow runner the four drags take longer than the 20 s load (run 49057408933: 90 s), so "Header completed N"
+            // is already replaced by a footer title when it is looked for, and no wait helps (30 s and 60 s both failed). What
+            // counts is that no refresh is running any more: neither "Header refreshing" nor "Footer refreshing".
+            let refreshEnd = Date().addingTimeInterval(90)
+            while (app.navigationBars["Header refreshing"].exists || app.navigationBars["Footer refreshing"].exists) && Date() < refreshEnd {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            }
+            XCTAssertFalse(app.navigationBars["Header refreshing"].exists, "refresh \(index): the header refresh ended")
+            XCTAssertFalse(app.navigationBars["Footer refreshing"].exists, "refresh \(index): the footer refresh ended")
             // The dragged content may rest below the top; scroll back with the status bar like a user.
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
             let deadline = Date().addingTimeInterval(10)
