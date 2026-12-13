@@ -500,7 +500,9 @@ open class CYLPlaceholderHUD: UIView {
             view.textLabel.isHidden = (title ?? "").isEmpty
             view.accessibilityLabel = status
             view.invalidateIntrinsicContentSize()
-            self.syncTopBar()
+            // [EN] Only the label: `updateProgress` already moved the bar, and a second move would cancel its animation. [CN]
+            //      只更新标签：进度条已由 `updateProgress` 移动，再移动一次会取消它的动画。
+            self.syncTopBar(moveBar: false)
             self.layoutBox()
             if let status = status, !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
         }
@@ -840,7 +842,7 @@ open class CYLPlaceholderHUD: UIView {
 
     // [EN] Puts the bar and the box in line with the state: the bar is a child while a top bar shows, the box is hidden.
     // [CN] 让进度条与方框符合当前状态：显示顶部进度条时进度条是子视图，方框隐藏。
-    private func syncTopBar() {
+    private func syncTopBar(moveBar: Bool = true) {
         hudView.isHidden = topBarShown
         guard topBarShown && state == .progress else { return }
         if topBarView.superview !== self { addSubview(topBarView) }
@@ -849,7 +851,7 @@ open class CYLPlaceholderHUD: UIView {
         topBarView.accessibilityLabel = storedStatus
         topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
         layoutTopBar()
-        topBarView.setFraction(progress, animated: presented && !topBarEnding)
+        if moveBar { topBarView.setFraction(progress, animated: presented && !topBarEnding) }
     }
 
     private func layoutTopBar() {
@@ -1279,6 +1281,8 @@ final class CYLPlaceholderHUDTopBarView: UIView {
     //      移动结束时调用 `completion`；被更新的移动取消时立即调用。
     func setFraction(_ value: CGFloat, animated: Bool, duration: TimeInterval = 0.15, completion: (() -> Void)? = nil) {
         let target = min(max(value, 0), 1)
+        // [EN] The same value again leaves a running move alone. [CN] 同一个值再次设置时，不打断正在进行的移动。
+        if target == fraction && completion == nil { return }
         let jump = !animated || target <= fraction || UIAccessibility.isReduceMotionEnabled || bounds.width <= 0
         fraction = target
         if jump {

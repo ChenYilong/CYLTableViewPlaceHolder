@@ -347,6 +347,21 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertNil(topBar(of: hud))
     }
 
+    func testTheTopBarAnimatesAProgressUpdateInsteadOfJumping() {
+        let hud = CYLPlaceholderHUD(containerView: container)
+        hud.progressStyle = .topBar
+        hud.fadeInAnimationDuration = 0
+        hud.show(progress: 0.25)
+        hud.layoutIfNeeded()
+        let fill = topBar(of: hud)?.subviews.first
+        XCTAssertNotNil(fill)
+        hud.show(progress: 0.75, status: "Loading page")
+        XCTAssertFalse(fill?.layer.animationKeys()?.isEmpty ?? true, "the move to 75 percent is animated, and a status update does not cancel it")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+        XCTAssertEqual(filledWidth(of: topBar(of: hud)), container.bounds.width * 0.75, accuracy: 0.5)
+        hud.dismiss()
+    }
+
     func testTheTopBarLetsTouchesReachTheViewsBehindUnlessAMaskIsSet() {
         UIView.setAnimationsEnabled(false)
         defer { UIView.setAnimationsEnabled(true) }
