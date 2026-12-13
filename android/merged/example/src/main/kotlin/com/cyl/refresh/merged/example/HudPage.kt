@@ -81,16 +81,15 @@ internal fun ScenariosPage.hudPage(): View {
         hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
         var progress = 0f
         hud.showProgress(0f, null)
-        val step = object : Runnable {
-            override fun run() {
-                progress += 0.05f
-                hud.showProgress(progress.coerceAtMost(1f), null)
-                if (progress >= 1f) {
-                    progressStep = null
-                    handler.postDelayed(resetToBox, 1500)
-                } else {
-                    handler.postDelayed(this, 150)
-                }
+        lateinit var step: Runnable
+        step = Runnable {
+            progress += 0.05f
+            hud.showProgress(progress.coerceAtMost(1f), null)
+            if (progress >= 1f) {
+                progressStep = null
+                handler.postDelayed(resetToBox, 1500)
+            } else {
+                handler.postDelayed(step, 150)
             }
         }
         progressStep = step

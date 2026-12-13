@@ -4718,3 +4718,12 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Rubric:** 100 = `Android unit tests` green on PR #84 (the log shows `CYLTabBarController 57cbbee3… (CYL_TABBAR_COMMIT, not the resolver)` and `rn-tests` ends BUILD SUCCESSFUL) and green on PR #82 after it takes `master`; 60 = the pin is pushed and the cause recorded. Status: TODO.
 - **Decision and basis:** the pin is authorized by the owner's "修复ci error", given after the report offered "pin or fix upstream"; the pin is the only fix this repository can make. Merging PR #84 stays with the owner. Known weakness: `57cbbee3` is on the branch `perf/animated-item-parse-cache`; if that branch is deleted, a fetch by SHA can fail eventually; a commit with a 1.101.x tag would be sturdier, not changed because `57cbbee3` has a proven green run.
 - **Result on PR #84 (2026-12-12 21:26):** `Android unit tests` green: the log prints `CYLTabBarController 57cbbee3… (CYL_TABBAR_COMMIT, not the resolver)`, all five Gradle runs (`unit-tests`, `build-example`, `publish`, `rn-tests`) end BUILD SUCCESSFUL. Still TODO for 100: the same on PR #82 after `master` carries the pin (PR #84 merged, then `master` merged into `feat/webview-support`). The other jobs of #84 were still running when this was written.
+
+### DONE: SonarCloud S6516 on PR #82 (2026-12-13, branch `feat/webview-support`)
+
+- **User prompt, verbatim:** 修复静态分析后合并https://sonarcloud.io/project/issues?id=ChenYilong_CYLTableViewPlaceHolder&pullRequest=82&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true (English: fix the static analysis findings, then merge).
+- **Finding:** one open issue, `kotlin:S6516` (major code smell) in `android/merged/example/.../HudPage.kt`, `showTopBarProgress`: "Replace explicit functional interface implementation with lambda expression" (`object : Runnable`).
+- **Fix:** the runnable is a `Runnable { }` lambda that reschedules itself through a `lateinit` local; behaviour is unchanged.
+- **Local:** `scripts/ci-android-tests.sh` steps `clone-tabbar` (pin 57cbbee3), `clone-classifymenu`, `unit-tests` and `build-example` all exit 0 (JDK 17, macOS 27.3).
+- **Rubric:** 100 = SonarCloud shows 0 open issues on PR #82 and every check on the new head is green; then merge.
+
