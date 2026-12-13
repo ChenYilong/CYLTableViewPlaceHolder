@@ -419,14 +419,67 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         hud.progressStyle = .topBar
         hud.fadeInAnimationDuration = 0
         hud.fadeOutAnimationDuration = 0
-        var completed = false
         hud.show(progress: 0.3)
-        hud.dismiss(completion: { completed = true })
+        hud.layoutIfNeeded()
+        var completed = 0
+        hud.dismiss(completion: { completed += 1 })
+        hud.dismiss(completion: { completed += 1 })
+        XCTAssertTrue(hud.isVisible, "still on screen while the bar fills")
+        XCTAssertEqual(completed, 0, "the completions wait for the end")
         hud.show(progress: 0.5)
-        XCTAssertTrue(completed, "the cancelled end still runs its completion")
-        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        let deadline = Date().addingTimeInterval(2)
+        while completed < 2 && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+        XCTAssertEqual(completed, 2, "the cancelled end still runs both completions")
+        RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         XCTAssertTrue(hud.isVisible, "the new progress keeps the HUD")
         XCTAssertNotNil(topBar(of: hud))
+        hud.dismiss()
+    }
+
+    func testTwoDismissalsDuringTheFillRunBothCompletionsAfterTheFade() {
+        let hud = CYLPlaceholderHUD(containerView: container)
+        hud.progressStyle = .topBar
+        hud.fadeInAnimationDuration = 0
+        hud.fadeOutAnimationDuration = 0
+        hud.show(progress: 0.3)
+        hud.layoutIfNeeded()
+        var completed = 0
+        hud.dismiss(completion: { completed += 1 })
+        hud.show(progress: 1)
+        hud.dismiss(completion: { completed += 1 })
+        XCTAssertEqual(completed, 0)
+        let deadline = Date().addingTimeInterval(3)
+        while completed < 2 && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
+        XCTAssertEqual(completed, 2)
+        XCTAssertFalse(hud.isVisible)
+    }
+
+    func testAResultOverTheTopBarShowsTheBoxAndNoBar() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.5)
+        hud.showError(status: "Failed")
+        XCTAssertNil(topBar(of: hud), "no stale bar")
+        XCTAssertFalse(hud.hudView.isHidden, "the box shows the error")
+        XCTAssertEqual(hud.state, .error)
+        hud.layoutIfNeeded()
+        XCTAssertNotNil(hud.hitTest(CGPoint(x: hud.hudView.center.x, y: hud.hudView.center.y), with: nil), "and it can be touched")
+        hud.dismiss()
+    }
+
+    func testTheTopBarTakesTheContainersTintAndHasALabelWithoutAStatus() {
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        container.tintColor = .systemGreen
+        let hud = makeHUD()
+        hud.progressStyle = .topBar
+        hud.show(progress: 0.5)
+        XCTAssertEqual(topBar(of: hud)?.subviews.first?.backgroundColor, UIColor.systemGreen)
+        container.tintColor = .systemOrange
+        XCTAssertEqual(topBar(of: hud)?.subviews.first?.backgroundColor, UIColor.systemOrange, "follows a tint change")
+        XCTAssertEqual(topBar(of: hud)?.accessibilityLabel, "Loading", "the localized Loading when there is no status")
         hud.dismiss()
     }
 

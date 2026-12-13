@@ -164,6 +164,12 @@
     XCTAssertTrue(hud.isVisible);
     XCTAssertEqual(hud.state, CYLPlaceholderHUDStateLoading);
     [hud dismiss];
+    XCTAssertEqual(hud.progressStyle, CYLPlaceholderHUDProgressStyleBox);
+    hud.progressStyle = CYLPlaceholderHUDProgressStyleTopBar;
+    hud.topBarHeight = 4;
+    [hud showProgress:0.5];
+    XCTAssertTrue(hud.isVisible);
+    [hud dismiss];
     XCTAssertGreaterThan([CYLPlaceholderHUD displayDurationForString:@"Saved"], 0);
     XCTAssertNotNil(CYLPlaceholderHUD.sharedHUD);
     XCTAssertFalse(CYLPlaceholderHUD.isVisible);

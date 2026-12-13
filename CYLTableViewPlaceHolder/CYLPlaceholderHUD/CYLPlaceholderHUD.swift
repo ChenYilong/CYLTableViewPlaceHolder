@@ -85,6 +85,9 @@ open class CYLPlaceholderHUD: UIView {
     private var topBarEnding = false
     // [EN] YES once the bar is full and the HUD may fade. [CN] 进度条已填满、HUD 可以淡出时为 YES。
     private var topBarFilled = false
+    // [EN] The completions of dismissals asked for while the bar fills; they run after the fade, or at once when the end is
+    //      cancelled. [CN] 进度条填满期间收到的关闭请求的完成回调；淡出后调用，结束被取消时立即调用。
+    private var topBarEndCompletions: [CYLPlaceholderHUDDismissCompletion] = []
 
     // MARK: - Creating
 
@@ -654,6 +657,9 @@ open class CYLPlaceholderHUD: UIView {
         generation += 1
         let generation = self.generation
         fadingOut = false
+        // [EN] A result, a scenario or components replace a top bar that shows (no stale bar, the box is visible). [CN]
+        //      结果、场景或组件会替换正在显示的顶部进度条（不留旧进度条，方框可见）。
+        if topBarShown && state != .progress { removeTopBar() }
         self.state = state
         storedStatus = status
 
@@ -704,6 +710,9 @@ open class CYLPlaceholderHUD: UIView {
         container.bringSubviewToFront(self)
         frame = container.bounds
         layoutBox()
+        // [EN] Now that the HUD is in the hierarchy and has its frame: the bar's width and the inherited tint color. [CN]
+        //      HUD 已在视图层级中并有了 frame：此时才有进度条宽度与继承的 tintColor。
+        if topBarShown { syncTopBar(); topBarView.layoutIfNeeded() }
 
         if delay > 0 {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
@@ -758,6 +767,8 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     private func announce() {
+        // [EN] A top bar is silent: a page load must not announce or move VoiceOver focus. [CN] 顶部进度条不出声：加载网页不能播报，也不能移动 VoiceOver 焦点。
+        if topBarShown { return }
         if let status = status, !status.isEmpty { UIAccessibility.post(notification: .announcement, argument: status) }
         UIAccessibility.post(notification: .layoutChanged, argument: contentView)
     }
@@ -848,10 +859,15 @@ open class CYLPlaceholderHUD: UIView {
         if topBarView.superview !== self { addSubview(topBarView) }
         bringSubviewToFront(topBarView)
         topBarView.fillColor = style == .custom ? foregroundColor : tintColor
-        topBarView.accessibilityLabel = storedStatus
+        // [EN] No status: the localized "Loading" (as on Android), so the bar always has a label. [CN] 没有状态文字时用本地化的
+        //      “加载中”（与 Android 相同），使进度条始终有标签。
+        topBarView.accessibilityLabel = (storedStatus ?? "").isEmpty
+            ? CYLPlaceholderLocalizedStringForKey("CYLPlaceholderLoadingText", "Loading") : storedStatus
         topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
         layoutTopBar()
-        if moveBar { topBarView.setFraction(progress, animated: presented && !topBarEnding) }
+        // [EN] Not while the bar fills for its end or the HUD fades: an appearance change must not snap it back. [CN] 进度条填满
+        //      结束或 HUD 淡出期间不移动：外观变化不能让它跳回去。
+        if moveBar && !topBarEnding && !topBarFilled { topBarView.setFraction(progress, animated: presented) }
     }
 
     private func layoutTopBar() {
@@ -863,9 +879,12 @@ open class CYLPlaceholderHUD: UIView {
         topBarShown = false
         topBarEnding = false
         topBarFilled = false
+        let waiting = topBarEndCompletions
+        topBarEndCompletions = []
         topBarView.removeFromSuperview()
         topBarView.reset()
         hudView.isHidden = false
+        waiting.forEach { $0() }
     }
 
     // MARK: - Dismissing
@@ -936,15 +955,21 @@ open class CYLPlaceholderHUD: UIView {
         if topBarShown && presented && !fadingOut && !topBarFilled {
             // [EN] A top bar first fills to the end, then the HUD fades; a progress shown meanwhile cancels the end.
             // [CN] 顶部进度条先填满到末端，再淡出 HUD；期间再显示进度会取消结束。
+            if let completion = completion { topBarEndCompletions.append(completion) }
+            // [EN] Asked again during the fill: only its completion is added. [CN] 填满期间再次请求关闭：只追加完成回调。
+            if topBarEnding { return }
             generation += 1
             let ending = generation
             topBarEnding = true
             topBarView.setFraction(1, animated: true, duration: CYLPlaceholderHUDTopBarView.fillDuration) { [weak self] in
-                guard let self = self else { completion?(); return }
-                guard self.topBarEnding && self.generation == ending else { completion?(); return }
+                guard let self = self else { return }
+                let completions = self.topBarEndCompletions
+                self.topBarEndCompletions = []
+                let merged: CYLPlaceholderHUDDismissCompletion? = completions.isEmpty ? nil : { completions.forEach { $0() } }
+                guard self.topBarEnding && self.generation == ending else { merged?(); return }
                 self.topBarEnding = false
                 self.topBarFilled = true
-                self.dismissAnimated(completion: completion)
+                self.dismissAnimated(completion: merged)
             }
             return
         }
@@ -965,12 +990,13 @@ open class CYLPlaceholderHUD: UIView {
         fadingOut = true
         let userInfo = statusUserInfo()
         NotificationCenter.default.post(name: .CYLPlaceholderHUDWillDisappear, object: self, userInfo: userInfo)
+        let wasTopBar = topBarShown
         let finish = { (_: Bool) in
             // [EN] Shown again meanwhile. [CN] 期间再次显示。
             if self.generation != generation { return }
             self.tearDown()
             NotificationCenter.default.post(name: .CYLPlaceholderHUDDidDisappear, object: self, userInfo: userInfo)
-            UIAccessibility.post(notification: .screenChanged, argument: nil)
+            if !wasTopBar { UIAccessibility.post(notification: .screenChanged, argument: nil) }
             completion?()
         }
         if fadeOutAnimationDuration > 0 {
@@ -1066,6 +1092,11 @@ open class CYLPlaceholderHUD: UIView {
         gradientLayer.isHidden = maskType != .gradient
         // [EN] A mask that blocks touches also keeps VoiceOver inside the box. [CN] 阻止触摸的遮罩同时把 VoiceOver 限制在方框内。
         accessibilityViewIsModal = maskType != .none
+    }
+
+    open override func tintColorDidChange() {
+        super.tintColorDidChange()
+        if topBarShown && style != .custom { topBarView.fillColor = tintColor }
     }
 
     open override func layoutSubviews() {
