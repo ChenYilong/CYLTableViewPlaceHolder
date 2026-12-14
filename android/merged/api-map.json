@@ -404,6 +404,14 @@
   "status": "done",
   "android": "CYLPlaceholderHUD.graceTimeInterval"
  },
+ "CYLPlaceholderHUD progressStyle": {
+  "status": "done",
+  "android": "CYLPlaceholderHUD.progressStyle"
+ },
+ "CYLPlaceholderHUD topBarHeight": {
+  "status": "done",
+  "android": "CYLPlaceholderHUD.topBarHeight"
+ },
  "CYLPlaceholderHUD hapticsEnabled": {
   "status": "done",
   "android": "CYLPlaceholderHUD.hapticsEnabled"

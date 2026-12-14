@@ -464,7 +464,8 @@ open class CYLPlaceholderHUD: UIView {
                 return
             }
             // [EN] A box progress or loading replaces a top bar that shows. [CN] 方框进度或加载会替换正在显示的顶部进度条。
-            if self.topBarShown { self.removeTopBar() }
+            let waiting = self.topBarShown ? self.removeTopBar() : []
+            defer { waiting.forEach { $0() } }
             // [EN] Every indeterminate show counts as an activity for `popActivity`; progress updates do not.
             // [CN] 每次不确定进度的显示都计为一次活动（供 `popActivity` 抵消）；进度更新不计数。
             if !determinate || self.activityCount == 0 { self.activityCount += 1 }
@@ -507,7 +508,8 @@ open class CYLPlaceholderHUD: UIView {
             //      只更新标签：进度条已由 `updateProgress` 移动，再移动一次会取消它的动画。
             self.syncTopBar(moveBar: false)
             self.layoutBox()
-            if let status = status, !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
+            // [EN] A top bar is silent. [CN] 顶部进度条不出声。
+            if !self.topBarShown, let status = status, !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
         }
     }
 
@@ -659,7 +661,8 @@ open class CYLPlaceholderHUD: UIView {
         fadingOut = false
         // [EN] A result, a scenario or components replace a top bar that shows (no stale bar, the box is visible). [CN]
         //      结果、场景或组件会替换正在显示的顶部进度条（不留旧进度条，方框可见）。
-        if topBarShown && state != .progress { removeTopBar() }
+        let waiting = topBarShown && state != .progress ? removeTopBar() : []
+        defer { waiting.forEach { $0() } }
         self.state = state
         storedStatus = status
 
@@ -847,7 +850,8 @@ open class CYLPlaceholderHUD: UIView {
         }
         self.progress = value
         topBarShown = true
-        let component = iconComponent(animation: loadingAnimationFileName, image: nil, style: .hourglass, status: nil, repeatCount: 0)
+        // [EN] The box is hidden: a still image, so no animation plays unseen. [CN] 方框已隐藏：用静态图，不在看不见处播放动画。
+        let component = iconComponent(animation: nil, image: nil, style: .hourglass, status: nil, repeatCount: 0)
         present([component], state: .progress, status: status, dismissAfter: 0)
     }
 
@@ -875,7 +879,8 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     // [EN] Back to the box: removes the bar and shows the box again. [CN] 回到方框：移除进度条并重新显示方框。
-    private func removeTopBar() {
+    @discardableResult
+    private func removeTopBar() -> [CYLPlaceholderHUDDismissCompletion] {
         topBarShown = false
         topBarEnding = false
         topBarFilled = false
@@ -884,7 +889,8 @@ open class CYLPlaceholderHUD: UIView {
         topBarView.removeFromSuperview()
         topBarView.reset()
         hudView.isHidden = false
-        waiting.forEach { $0() }
+        // [EN] The caller runs these once its own work is done. [CN] 由调用方在自己的工作完成后调用。
+        return waiting
     }
 
     // MARK: - Dismissing
@@ -1018,7 +1024,8 @@ open class CYLPlaceholderHUD: UIView {
         state = .hidden
         storedStatus = nil
         progress = 0
-        removeTopBar()
+        let waiting = removeTopBar()
+        defer { waiting.forEach { $0() } }
         placeholderView?.removeFromSuperview()
         iconView?.removeFromSuperview()
         placeholderView = nil

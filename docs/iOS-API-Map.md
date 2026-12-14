@@ -1351,8 +1351,8 @@
 | `CYLPlaceholderHUD.activityCount` (var) | How many [show] calls wait for [popActivity] (`activityCount`). | `CYLPlaceholderHUD` `activityCount` |  |
 | `CYLPlaceholderHUD.style` (var) | The colors (`style`). | `CYLPlaceholderHUD` `style` |  |
 | `CYLPlaceholderHUD.maskType` (var) | What covers the screen (`maskType`). | `CYLPlaceholderHUD` `maskType` |  |
-| `CYLPlaceholderHUD.progressStyle` (var) | Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | `CYLPlaceholderHUD` `progressStyle` | matched by the iOS name its KDoc cites |
-| `CYLPlaceholderHUD.topBarHeight` (var) | The top bar's height, in dp (`topBarHeight`). | `CYLPlaceholderHUD` `topBarHeight` | matched by the iOS name its KDoc cites |
+| `CYLPlaceholderHUD.progressStyle` (var) | Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | `CYLPlaceholderHUD` `progressStyle` |  |
+| `CYLPlaceholderHUD.topBarHeight` (var) | The top bar's height, in dp (`topBarHeight`). | `CYLPlaceholderHUD` `topBarHeight` |  |
 | `CYLPlaceholderHUD.font` (var) | The status text size, in sp (the size of the iOS `font`). | `CYLPlaceholderHUD` `font` |  |
 | `CYLPlaceholderHUD.fontTypeface` (var) | The status text's typeface, or null for the default (the family and weight of the iOS `font`). | `CYLPlaceholderHUD` `font` | matched by the iOS name its KDoc cites |
 | `CYLPlaceholderHUD.cornerRadius` (var) | The box's corner radius, in dp (`cornerRadius`). | `CYLPlaceholderHUD` `cornerRadius` |  |
