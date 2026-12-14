@@ -70,32 +70,44 @@ jobs:
           scripts/pod-lint.sh xcframework
           gh release upload "$TAG" build/CYLTableViewPlaceHolder.xcframework.zip --clobber
 
-  # SwiftPM gate before the mirror is tagged (2026-12-05): the same two steps as the jobs `SPM build` and `SPM package tests`
-  # of ios.yml. A tag whose package does not build or pass its tests never reaches the mirror.
+  # SwiftPM gate before the mirror is tagged (2026-12-05), without a macOS runner (2026-12-15): the tagged commit must already have
+  # a green `SPM build` and a green `SPM package tests` job of ios.yml (`skipped` counts: ios.yml skips a job only when a commit with the same code has a green run, as on the 2.0.4 merge commit; the same two steps this gate used to run again on macOS).
+  # Run 49388528310 (tag 2.0.4) waited 43 minutes for a hosted macOS runner, was cancelled, and the mirror and pub.dev jobs behind it
+  # were skipped. A tag whose package does not build or pass its tests never reaches the mirror: a failed or missing job fails the gate.
+  # Waits while the two jobs are still running (up to 85 minutes). Release from a commit of master with a finished `iOS` run, or use
+  # scripts/release-tag.sh, which runs both steps on the releaser's Mac and tags the mirror first.
   spm-check:
     name: SwiftPM check ${{ github.ref_name }}
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      checks: read
     steps:
-      - uses: actions/checkout@v7
-      - name: Versions
+      - name: SPM build and SPM package tests are green on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
         run: |
-          sw_vers
-          xcodebuild -version
-          swift --version
-      - name: Debug and Release, simulator and generic iOS
-        run: scripts/ci-spm-build.sh
-      - name: SPM package tests
-        run: scripts/ci-spm-package-tests.sh
-      - name: SPM logs
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: spm-check-logs
-          path: |
-            build/spm-build-*.log
-            build/spm-package-tests.log
-          if-no-files-found: ignore
+          deadline=$((SECONDS + 5100))
+          while :; do
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | {name, status, conclusion}]') || runs=""
+            if [[ -n "$runs" ]]; then
+              pending=0
+              for job in "SPM build" "SPM package tests"; do
+                state=$(jq -r --arg n "$job" '[.[] | select(.name == $n)] | if length == 0 then "missing" elif any(.status != "completed") then "pending" elif all(.conclusion == "success" or .conclusion == "skipped") then "success" else "failed" end' <<<"$runs")
+                echo "$job: $state"
+                [[ "$state" == "failed" ]] && { echo "::error::The job '$job' of ios.yml failed on $SHA; the mirror is not tagged."; exit 1; }
+                [[ "$state" == "pending" || "$state" == "missing" ]] && pending=1
+              done
+              [[ "$pending" == 0 ]] && exit 0
+            else
+              echo "check-runs answer unknown, retrying"
+            fi
+            (( SECONDS < deadline )) || { echo "::error::SPM build or SPM package tests of ios.yml is not green on $SHA after 85 minutes (missing, still running or unknown). Run scripts/release-tag.sh <tag> on a Mac instead."; exit 1; }
+            sleep 60
+          done
 
   # The SwiftPM source mirror (https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift): the same tag, on the commit of this
   # tag. A job of its own, so it does not wait for the CocoaPods trunk push (which fails until the tab bar pods are on trunk) and
