@@ -404,6 +404,14 @@
   "status": "done",
   "android": "CYLPlaceholderHUD.graceTimeInterval"
  },
+ "CYLPlaceholderHUD progressStyle": {
+  "status": "done",
+  "android": "CYLPlaceholderHUD.progressStyle"
+ },
+ "CYLPlaceholderHUD topBarHeight": {
+  "status": "done",
+  "android": "CYLPlaceholderHUD.topBarHeight"
+ },
  "CYLPlaceholderHUD hapticsEnabled": {
   "status": "done",
   "android": "CYLPlaceholderHUD.hapticsEnabled"
@@ -495,6 +503,10 @@
  "CYLPlaceholderHUDMaskType": {
   "status": "done",
   "android": "com.cyl.placeholder.CYLPlaceholderHUDMaskType"
+ },
+ "CYLPlaceholderHUDProgressStyle": {
+  "status": "done",
+  "android": "com.cyl.placeholder.CYLPlaceholderHUDProgressStyle"
  },
  "CYLPlaceholderHUDState": {
   "status": "done",

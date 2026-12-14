@@ -264,6 +264,20 @@
    "header": "CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.h",
    "kind": "property",
    "owner": "CYLPlaceholderHUD",
+   "name": "progressStyle",
+   "key": "CYLPlaceholderHUD progressStyle"
+  },
+  {
+   "header": "CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.h",
+   "kind": "property",
+   "owner": "CYLPlaceholderHUD",
+   "name": "topBarHeight",
+   "key": "CYLPlaceholderHUD topBarHeight"
+  },
+  {
+   "header": "CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.h",
+   "kind": "property",
+   "owner": "CYLPlaceholderHUD",
    "name": "minimumDismissTimeInterval",
    "key": "CYLPlaceholderHUD minimumDismissTimeInterval"
   },

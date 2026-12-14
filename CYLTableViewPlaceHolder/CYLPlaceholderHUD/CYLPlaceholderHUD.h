@@ -108,6 +108,21 @@ typedef NS_ENUM(NSInteger, CYLPlaceholderHUDMaskType) {
 };
 
 /*!
+ * [EN] Where a determinate progress (`showProgress:`) shows. [CN] 确定进度（`showProgress:`）显示的位置。
+ */
+typedef NS_ENUM(NSInteger, CYLPlaceholderHUDProgressStyle) {
+    /*!
+     * [EN] Inside the box, as before (the default). [CN] 在方框内，与以前相同（默认）。
+     */
+    CYLPlaceholderHUDProgressStyleBox,
+    /*!
+     * [EN] A thin bar along the top edge of the container, as a browser shows a page load; no box, no status text. [CN]
+     *      沿容器顶边的一条细进度条（与浏览器加载网页时相同）；没有方框，也不显示文字。
+     */
+    CYLPlaceholderHUDProgressStyleTopBar,
+};
+
+/*!
  * [EN] What the HUD shows. [CN] HUD 当前显示的内容。
  */
 typedef NS_ENUM(NSInteger, CYLPlaceholderHUDState) {

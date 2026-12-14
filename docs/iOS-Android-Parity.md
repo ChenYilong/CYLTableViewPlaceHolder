@@ -96,7 +96,7 @@ Every public API and feature of the iOS library (the public headers under `CYLTa
 
 Scoring: a row is TODO when it has no Android counterpart yet or its note names missing work. **Score = rows without TODO / counted rows**, rounded down; no TODO is 100, all TODO is 0. Rows marked n/a are iOS only (UIKit categories, the Lottie / PAG / Rive runtimes...) and are not counted.
 
-**Score: 100 / 100** (646 counted rows, 0 TODO, 211 n/a).
+**Score: 100 / 100** (649 counted rows, 0 TODO, 211 n/a).
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -139,6 +139,8 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `errorImage` | The error icon, or null for the built-in one. | `CYLPlaceholderHUD.errorImage` |
 | `CYLPlaceholderHUD` `infoImage` | The info icon, or null for the built-in one. | `CYLPlaceholderHUD.infoImage` |
 | `CYLPlaceholderHUD` `graceTimeInterval` | Seconds a loading or progress HUD waits before it shows, so a quick task shows none. | `CYLPlaceholderHUD.graceTimeInterval` |
+| `CYLPlaceholderHUD` `progressStyle` | Where [showProgress] shows: inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | `CYLPlaceholderHUD.progressStyle` |
+| `CYLPlaceholderHUD` `topBarHeight` | The top bar's height, in dp. | `CYLPlaceholderHUD.topBarHeight` |
 | `CYLPlaceholderHUD` `minimumDismissTimeInterval` | The shortest time a success / error / info HUD stays, in seconds. | `CYLPlaceholderHUD.minimumDismissTimeInterval` |
 | `CYLPlaceholderHUD` `maximumDismissTimeInterval` | The longest time it stays, in seconds. | `CYLPlaceholderHUD.maximumDismissTimeInterval` |
 | `CYLPlaceholderHUD` `fadeInAnimationDuration` | The fade-in duration, in seconds. | `CYLPlaceholderHUD.fadeInAnimationDuration` |
@@ -177,6 +179,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `+dismissWithDelay:completion:` | Hides after [delay] seconds. | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+isVisible` | Method of `CYLPlaceholderHUD`. | `CYLPlaceholderHUD.isVisible(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+displayDurationForString:` | How long a timed HUD with [string] stays, in seconds. | `CYLPlaceholderHUD.displayDurationForString(…) (companion)` — on the shared HUD |
+| `CYLPlaceholderHUDProgressStyle` | Where a determinate progress (`showProgress:`) shows. | `com.cyl.placeholder.CYLPlaceholderHUDProgressStyle` |
 
 ## `CYLRefresh/Base/CYLRefreshAutoFooter.h`
 
