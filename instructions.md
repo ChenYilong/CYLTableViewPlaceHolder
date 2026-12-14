@@ -5,7 +5,7 @@ integrated refresh component, and an iOS example. It inherits the vault's root
 instructions. Read `AGENTS.md` before changing the project.
 
 Rules are grouped by tag. Each line is a summary; follow its link to `docs/instructions/<tag>.md` for the full rule when
-the tag or keyword matches the task. Tags: `behavioral`, `workflow`, `testing`, `ci`, `windows`, `macos`, `harmonyos`, `examples`, `code`, `l10n-a11y`, `docs`, `git`. Agent rules: `AGENTS.md` (same tags).
+the tag or keyword matches the task. Tags: `behavioral`, `workflow`, `testing`, `ci`, `windows`, `macos`, `harmonyos`, `examples`, `code`, `l10n-a11y`, `scripts`, `docs`, `git`. Agent rules: `AGENTS.md` (same tags).
 
 ## Tag: Behavioral guidelines (`behavioral`)
 
@@ -117,6 +117,14 @@ Localization files and accessibility on every platform. Full text: [docs/instruc
 ## Tag: Resource files (`resources`)
 
 Every platform ships the same images: the iOS core bundle is the only source, ports keep byte-identical copies in their core packages (with the licenses), and `python3 scripts/check_resources.py` must pass (`--sync` copies). Full text: [docs/instructions/resources.md](docs/instructions/resources.md).
+
+## Tag: Scripts (`scripts`)
+
+Where scripts live, the catalog of what each one is for, keep or delete. Full text: [docs/instructions/scripts.md](docs/instructions/scripts.md).
+
+- **Before any script operation, read [docs/instructions/scripts.md](docs/instructions/scripts.md) in full (owner's rule, 2026-12-14).** Running, writing, editing or deleting a script: read the whole scripts tag file first, every time, then act.
+- Every script of this project is saved in the root `scripts/` folder; before creating one, search the catalog there for an existing script.
+- After the script task, decide whether to delete the script; a script kept for later tasks (CI, tests, checks) gets a catalog entry saying when to use it, how to run it, its arguments and how to change it. Skill: `cyl-scripts`.
 
 ## Tag: Documentation scenario (`docs`)
 
