@@ -27,3 +27,7 @@ Rules are grouped by tag in `instructions.md` and `AGENTS.md`; full texts in `do
 ## Tag: Attachments and images (`assets`)
 
 - **Attachments and images (owner's rule, 2026-12-02):** when downloading or loading an attachment, especially an image, use the local path `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, not the GitHub URL; assume the repository `https://github.com/ChenYilong/ChenYilong` is already cloned next to this project. If the file is not there, run `git pull` in that clone and look again; only if it is still missing, load it from the network (`https://github.com/ChenYilong/ChenYilong/blob/master/CYLTableViewPlaceHolder/docs/assets/<file>` or the raw URL). To add one, commit and push it to that repository first, then embed the raw URL; never commit screenshots here. Full text in `docs/instructions/assets.md`.
+
+## Tag: Scripts (`scripts`)
+
+- **Before any script operation, read `docs/instructions/scripts.md` in full (owner's rule, 2026-12-14).** Every script of this project is saved in the root `scripts/` folder; search its catalog before creating one; after the task, delete a one-off script or document a kept one (when, how, arguments, how to change it).
