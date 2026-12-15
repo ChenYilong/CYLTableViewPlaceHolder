@@ -4764,3 +4764,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Finding (head `60170ede`, branch `fix/release-mirror-no-macos-gate`, the owner's pull request; only `release.yml` and documents change):** the one failed check is `iOS 15 runtime` (run 49405944765, job 152068537235): cancelled after 30 min, annotation "The job was not acquired by Runner of type hosted even after multiple attempts" (macOS arm64 capacity). It is not a code failure: no step ran. The other 11 iOS jobs of run 49405944881 had been queued since 2026-12-14 22:12 UTC for the same reason.
 - **Action:** re-ran the failed job once (`rerun-failed-jobs`, attempt 2, 2026-12-15 00:41 UTC); no file of PR #88 changed.
 - **Rubric:** 100 = every check of PR #88 green on a rerun; 60 = the cause recorded and the rerun sent. Status: TODO until GitHub shows the result.
+
+### TODO: objc-02 UI test is flaky on slow runners (2026-12-15, branch `fix/objc02-pull-retry`)
+
+- **User prompt, verbatim:** 修复ci https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/88 (then: 监控该pr的ci直到全绿).
+- **Finding (PR #88, head `5e30f206`, run 49452442851):** the head differs from `60170ede` (where the job was green) by documents only, and master passes the same test, yet `Demo Examples/Example-objc-02` failed twice with `testDraggingDuringHeaderRefreshKeepsFirstItemPosition`: attempt 1 at line 87 (refresh 2 and 3: the first item rested at y 158.7 / 157.3, launch position 136, after the status-bar tap and a 10 s wait), attempt 2 at line 64 (the header refresh did not start within 5 s after two pulls). Different assertions, same test: the gesture steps are timing-sensitive on a loaded runner.
+- **Fix (test only, UNVERIFIED locally, no Xcode here):** pull up to three times until `Header refreshing` shows; tap the status bar again every 3 s (up to 15 s) until the first item is back. The library and the examples are unchanged.
+- **Rubric:** 100 = `Demo Examples/Example-objc-02` green on this pull request and on PR #88 after master is merged into it; 60 = pushed with the cause recorded. Status: TODO. A third attempt of PR #88's job was sent at 2026-12-15 07:16 UTC.

@@ -56,12 +56,14 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         let middle = collection.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let lower = collection.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
         for index in 1...3 {
-            top.press(forDuration: 0.1, thenDragTo: bottom)
-            // A slow runner's drag may not reach the trigger distance (c4fb1cb8): pull once more before asserting.
-            if !app.navigationBars["Header refreshing"].waitForExistence(timeout: 5) {
+            // A slow runner's drag may not reach the trigger distance (c4fb1cb8, and again in run 49452442851, where two
+            // pulls in a row failed): pull up to three times before asserting.
+            var refreshStarted = false
+            for _ in 0..<3 where !refreshStarted {
                 top.press(forDuration: 0.1, thenDragTo: bottom)
+                refreshStarted = app.navigationBars["Header refreshing"].waitForExistence(timeout: 5)
             }
-            XCTAssertTrue(app.navigationBars["Header refreshing"].waitForExistence(timeout: 5))
+            XCTAssertTrue(refreshStarted, "refresh \(index): the header refresh started")
             // Pull further while refreshing, push the content up, and pull again before the load ends.
             middle.press(forDuration: 0.1, thenDragTo: lower)
             lower.press(forDuration: 0.1, thenDragTo: top)
@@ -77,9 +79,15 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             XCTAssertFalse(app.navigationBars["Header refreshing"].exists, "refresh \(index): the header refresh ended")
             XCTAssertFalse(app.navigationBars["Footer refreshing"].exists, "refresh \(index): the footer refresh ended")
             // The dragged content may rest below the top; scroll back with the status bar like a user.
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
-            let deadline = Date().addingTimeInterval(10)
+            // A tap that lands during the end animation can be lost (run 49452442851: the first item rested 22 pt too low
+            // after refresh 2 and 3): tap again every 3 s until it is back.
+            let deadline = Date().addingTimeInterval(15)
+            var nextTap = Date()
             while abs(first.frame.minY - initialY) > 2 && Date() < deadline {
+                if Date() >= nextTap {
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+                    nextTap = Date().addingTimeInterval(3)
+                }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.25))
             }
             sleep(1)
