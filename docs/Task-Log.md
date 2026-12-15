@@ -4757,3 +4757,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Decision (advisor, from the record):** the owner's prompt (overflow goes into `docs/instructions/`) and the `docs` tag rule allow collapsing a tag already in its reference file. The `harmonyos` bullets about the x86_64 emulator, the arm64-only libraries and Option 1 (8 lines) became one summary line in `AGENTS.md`; every phrase is already in `docs/instructions/harmonyos.md` (checked by grep: `cyl_hap_x86_64.py install`, `isSupportedOnDevice`, `Option 1`, `abiList`, `emulatorTest`). `AGENTS.md` now has `## Scripts (tag: \`scripts\`)` and a table row, and is 199 lines.
 - **Rubric:** 100 = tag file with catalog, skill, summary in the instruction files, `AGENTS.md` still 200 lines, the five Docs-navigation steps green, PR open. 60 = tag file and skill written. Status: DONE after the steps below pass.
 
+
+### TODO: CI of PR #88 (2026-12-15, checked from branch `docs/scripts-tag`, PR #87)
+
+- **User prompt, verbatim:** 修复ci https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/88
+- **Finding (head `60170ede`, branch `fix/release-mirror-no-macos-gate`, the owner's pull request; only `release.yml` and documents change):** the one failed check is `iOS 15 runtime` (run 49405944765, job 152068537235): cancelled after 30 min, annotation "The job was not acquired by Runner of type hosted even after multiple attempts" (macOS arm64 capacity). It is not a code failure: no step ran. The other 11 iOS jobs of run 49405944881 had been queued since 2026-12-14 22:12 UTC for the same reason.
+- **Action:** re-ran the failed job once (`rerun-failed-jobs`, attempt 2, 2026-12-15 00:41 UTC); no file of PR #88 changed.
+- **Rubric:** 100 = every check of PR #88 green on a rerun; 60 = the cause recorded and the rerun sent. Status: TODO until GitHub shows the result.
