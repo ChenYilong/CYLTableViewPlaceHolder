@@ -64,6 +64,7 @@ final class CYLCollectionAnimationUITests: XCTestCase {
                 refreshStarted = app.navigationBars["Header refreshing"].waitForExistence(timeout: 5)
             }
             XCTAssertTrue(refreshStarted, "refresh \(index): the header refresh started")
+            let headerStarted = Date()
             // Pull further while refreshing, push the content up, and pull again before the load ends.
             middle.press(forDuration: 0.1, thenDragTo: lower)
             lower.press(forDuration: 0.1, thenDragTo: top)
@@ -72,6 +73,12 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             // On a slow runner the four drags take longer than the 20 s load (run 49057408933: 90 s), so "Header completed N"
             // is already replaced by a footer title when it is looked for, and no wait helps (30 s and 60 s both failed). What
             // counts is that no refresh is running any more: neither "Header refreshing" nor "Footer refreshing".
+            // The title is no proof that the header load is over: the footer start and end (0.8 s, "Footer completed") replace
+            // the header's title, so on a fast runner neither refreshing title shows at t = 22 s although the 20 s header
+            // load is still running (run 49452442851, attempt 3). Wait for the load itself: its length plus a margin.
+            while Date() < headerStarted.addingTimeInterval(25) {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            }
             let refreshEnd = Date().addingTimeInterval(90)
             while (app.navigationBars["Header refreshing"].exists || app.navigationBars["Footer refreshing"].exists) && Date() < refreshEnd {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.5))
@@ -79,15 +86,9 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             XCTAssertFalse(app.navigationBars["Header refreshing"].exists, "refresh \(index): the header refresh ended")
             XCTAssertFalse(app.navigationBars["Footer refreshing"].exists, "refresh \(index): the footer refresh ended")
             // The dragged content may rest below the top; scroll back with the status bar like a user.
-            // A tap that lands during the end animation can be lost (run 49452442851: the first item rested 22 pt too low
-            // after refresh 2 and 3): tap again every 3 s until it is back.
-            let deadline = Date().addingTimeInterval(15)
-            var nextTap = Date()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+            let deadline = Date().addingTimeInterval(10)
             while abs(first.frame.minY - initialY) > 2 && Date() < deadline {
-                if Date() >= nextTap {
-                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
-                    nextTap = Date().addingTimeInterval(3)
-                }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.25))
             }
             sleep(1)
