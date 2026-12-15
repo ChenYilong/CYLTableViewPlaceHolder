@@ -16,3 +16,9 @@ that the manifests declare MIT; see "License in every published package" in the 
 them); see "Resource files" in the root `instructions.md`.
 `cyltabbarcontroller-checkout.sh` / `cyltabbarcontroller-xcframework.sh` check out and build the CYLTabBarController
 dependency the Cartfile pins.
+
+## Tag: Scripts (`scripts`)
+
+Every script of this project is saved in this folder. Read `docs/instructions/scripts.md` in full before running,
+writing, editing or deleting one: it holds the catalog (what each script is for, when to use it, its arguments, how to
+change it) and the keep-or-delete rule. Skill: `cyl-scripts`.

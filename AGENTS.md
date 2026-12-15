@@ -22,7 +22,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - **Score against acceptance criteria:** the `TODO` entry states what full marks (100) and a pass (60) are.
 - **A hung emulator is restarted:** when a shared emulator stays hung or does not open, tell the other sessions first, then restart it from the command line without asking (restart is the first strategy); say "done" after.
 - When the docs link to another project's GitHub repository as the source of a translation or port, bring in its open pull requests (merge them first, or translate and merge them afterwards) and keep a table of its open pull requests and issues with their status.
-- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `cyl-resources` (resource files), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task; `cyl-ci-wait` before every push that starts CI and whenever a CI result is awaited.
+- Use the project skills in `.agents/skills/`: `cyl-api-map` (API locations), `cyl-xcode-compat` (project settings), `cyl-verify` (verification), `cyl-docs` (documentation), `cyl-package-licenses` (licenses), `cyl-resources` (resource files), `ios-accessibility` / `accessibility-audit` / `ios-localization`, and `cyl-session-roles` before every task; `cyl-scripts` before running, writing or deleting any script (tag `scripts`, `docs/instructions/scripts.md`, read in full first, owner 2026-12-14); `cyl-ci-wait` before every push that starts CI and whenever a CI result is awaited.
 - Before starting a task, check the active session names: `Mac…` sessions (case-insensitive) mainly develop and test iOS, `Win…` sessions the other platforms; give each platform part to the fitting session, or finish alone when none exists.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -74,14 +74,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
   - **The region is China.** The emulator (Device Manager, emulator images) is only offered when DevEco Studio's region is China.
   - **An emulator image is installed and the emulator starts**: the Mate 70 Pro image under `~/.Huawei/Emulator/deployed`, started with `Emulator -hvd "Mate 70 Pro"` (full command in the details), with hardware virtualization available.
   - **Signing is not needed on the emulator**: it installs the unsigned `entry-default-unsigned.hap` (`hdc install -r`).
-- **x86_64 emulator: install a HAP without the arm64-only Rive and PAG libraries.** The Windows (and Intel) emulator is x86_64, but `@ohos/rive` and `@tencent/libpag` ship arm64-v8a libraries only, so build the `emulator` target (`scripts/build.sh emulator`):
-  - **Build the emulator target:** `entry/build-profile.json5` has an `emulator` target that leaves out every arm64-v8a library (and an `emulatorTest` build mode for `ohosTest`).
-  - **Install:** `python3 CrossPlatform/harmonyos-cylplaceholder/cylanimateditem/tools/cyl_hap_x86_64.py install <app.hap>` reads the device ABIs, leaves out the libraries it cannot load and runs `hdc install -r`.
-  - **At run time:** `CYLAnimatedItemEngines` reads `deviceInfo.abiList`; without arm64-v8a, `canPlay` is false for Rive and PAG and the item shows its still image (`isSupportedOnDevice`, `unsupportedReason`), unless a debug build has the x86_64 debug engine kit.
-  - **What x86_64 verifies:** Lottie, SVGA and GIF playback, still images, placeholders, `showsImageWhenAnimationEnds` with Lottie or SVGA, layout, dark mode, accessibility and localization; Rive and PAG playback need arm64 or the debug kit below.
-- `@ohos/rive` and `@tencent/libpag` ship native libraries for arm64-v8a only, so Rive and PAG playback cannot be tested on the x86_64 HarmonyOS emulator today.
-- **Option 1: x86_64 libraries in CYLTabBarController's CYLAnimatedItemView.** CYLTabBarController's HarmonyOS CYLAnimatedItem brings in x86_64 builds of the Rive and PAG libraries from their GitHub sources (licenses kept) and plays them on the x86_64 emulator.
-  - Option 1 details (guard condition, order of work, debug guard and its removal), option 2 and the rule for reporting Rive and PAG on x86_64: at reference of this tag.
+- **x86_64 emulator (arm64-only Rive / PAG):** install the `emulator` target HAP (`scripts/build.sh emulator`, then `cyl_hap_x86_64.py install`); without arm64-v8a, Rive and PAG show their still image and Lottie, SVGA and GIF still play; Option 1 (x86_64 libraries in CYLTabBarController's CYLAnimatedItemView), option 2 and the reporting rule are in the reference of this tag.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Example demos (tag: `examples`)
@@ -178,6 +171,11 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - **Attachments and images (owner's rule, 2026-12-02):** when downloading or loading an attachment, especially an image, use the local path `../ChenYilong/CYLTableViewPlaceHolder/docs/assets/` first, not the GitHub URL; assume the repository `https://github.com/ChenYilong/ChenYilong` is already cloned next to this project. If the file is not there, run `git pull` in that clone and look again; only if it is still missing, load it from the network (`https://github.com/ChenYilong/ChenYilong/blob/master/CYLTableViewPlaceHolder/docs/assets/<file>` or the raw URL). To add one, commit and push it to that repository first, then embed the raw URL; never commit screenshots here. Full rule: at reference of this tag (not required; do not read by default).
 
+## Scripts (tag: `scripts`)
+
+- **Before any script operation, read the `scripts` reference doc in full (owner's rule, 2026-12-14).** Every script of this project is saved in the root `scripts/` folder; search its catalog before creating one; after the task, delete a one-off script or document a kept one (when, how, arguments, how to change it); skill `cyl-scripts`.
+- Full rule: at reference of this tag (read first, not optional).
+
 ## Tag reference
 
 | Tag | Heading | Reference (not required; do not read by default) |
@@ -197,4 +195,5 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
 | `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
+| `scripts` | Scripts | [reference](docs/instructions/scripts.md) (required before any script operation: read it in full first, owner 2026-12-14) |
 | `memory` | Codebase memory | [reference](docs/learn-codebase/README.md) (required before `learn-codebase`) |
