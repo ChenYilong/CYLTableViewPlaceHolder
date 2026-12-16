@@ -361,11 +361,11 @@ The skills integrators use are read from the **mirror repository**, not from the
   3. Verify: `gh api repos/ChenYilong/CYLTableViewPlaceHolder-Swift/contents/.agents/skills --jq '.[].name'` lists the skills, and the latest mirror commit message names the source commit (`Sync from ChenYilong/CYLTableViewPlaceHolder@<sha> (<branch>)`).
   4. Add the mirror commit to the run's `CHANGES.md` entry.
 - **Pushing to the mirror is outside the repository and cannot be undone cleanly.** Do it only after the pull request is merged; if the token is missing, stop and tell the owner instead of looking for another way.
-- **Default branch (open point, 2026-12-16):** the mirror's default branch is `feat/spm-mirror`, while a sync of `master` writes the mirror's `master` branch. Until the owner sets the default branch to `master` (or integrators pin a tag or branch, section 10), a plain `marketplace add` reads the old branch. Release tags on the mirror always carry the skills of that release.
+- **Default branch (open point, 2026-12-16):** the mirror's default branch is `feat/spm-mirror`, while a sync of `master` writes the mirror's `master` branch. Until the owner sets the default branch to `master`, integrators pin a tag or branch (section 10, `#<ref>`); a plain `marketplace add` reads the old branch. Release tags on the mirror always carry the skills of that release.
 
 ## 10. Use the skills with `claude plugin` (for integrators)
 
-The repository is also a Claude Code plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `cyltableviewplaceholder-skills`, whose `plugin.json` points `skills` at `./.agents/skills`. `claude plugin validate .` accepted it and listed all the skills (checked 2026-12-16 on a copy; nothing has been installed from the mirror yet).
+The repository is also a Claude Code plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `cyltableviewplaceholder-skills`, whose `plugin.json` lists the **integrator-facing** skills one by one in `skills` (`cyl-api-map`, `cyl-xcode-compat`, `ios-accessibility`, `accessibility-audit`, `ios-localization`). The other skills in `.agents/skills/` (git, CI, session, script and release rules, example and HarmonyOS setup, resource and license upkeep) are maintainer process for this repository: they still reach the mirror, but the plugin does not load them into an integrator's session. `claude plugin validate .` accepted the manifest and listed exactly those five (checked 2026-12-16); nothing has been installed from the mirror yet. **A new skill is not exposed automatically:** when a run adds an integrator-facing skill, add its path to `.claude-plugin/plugin.json` in the same pull request.
 
 ```sh
 # add the marketplace once (user scope by default; --scope project writes it into the project's settings)
@@ -383,6 +383,6 @@ claude plugin uninstall cyltableviewplaceholder-skills@cyltableviewplaceholder
 
 In Claude Code the skills appear as `/cyltableviewplaceholder-skills:<skill>`, for example `cyl-api-map` (where each API lives), `cyl-xcode-compat` (project and deployment-target rules), `cyl-verify` (build and test commands), `cyl-resources`, `ios-accessibility` and `ios-localization`. Claude also picks one when the task matches its description. Restart the session after installing so the skills are loaded.
 
-- **Match the release you integrate:** each release tag of the mirror carries the skills of that release. To pin one, add the marketplace from that tag or branch (the `owner/repo#<ref>` form; **unverified**, test it once on a clean machine and correct this line), then update the plugin after every upgrade of the library.
-- **Without the plugin:** copy `.agents/skills/` from the mirror at the same tag into your project; other agents that read `.agents/skills` use it as it is.
-- **Not verified:** installing from the real mirror, the `#<ref>` form, and the plugin on a machine other than this one. Record the result in `CHANGES.md` after the first sync.
+- **Match the release you integrate:** each release tag of the mirror carries the skills of that release. To pin one, add `#<tag or branch>` to the source, for example `claude plugin marketplace add ChenYilong/CYLTableViewPlaceHolder-Swift#2.0.5` (the form is in the official Claude Code docs; not yet run against this mirror), then update the plugin after every upgrade of the library.
+- **Without the plugin:** copy `.agents/skills/` from the mirror at the same tag into your project (all skills, including the maintainer ones); other agents that read `.agents/skills` use it as it is.
+- **Not verified:** installing from the real mirror, the plugin on a machine other than this one. Record the result in `CHANGES.md` after the first sync.
