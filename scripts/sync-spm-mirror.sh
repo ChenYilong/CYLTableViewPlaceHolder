@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: scripts/sync-spm-mirror.sh [<branch>]     e.g. scripts/sync-spm-mirror.sh master
 #
-# Copies Package.swift, CYLTableViewPlaceHolder/, Tests/, Package.resolved and LICENSE of a PUSHED branch of this repository into the same-named
+# Copies Package.swift, CYLTableViewPlaceHolder/, Tests/, Package.resolved, LICENSE, .agents/skills/ and .claude-plugin/ (when the commit has them) of a PUSHED branch of this repository into the same-named
 #      branch of the source mirror ChenYilong/CYLTableViewPlaceHolder-Swift (docs/Swift-Package-Support.md). A project that
 #      depends on the mirror clones a few megabytes, not this whole repository (about 1.1 GB with its branches and pull request refs).
 #      Ported from CollectionViewClassifyMenu's and CYLTabBarController's scripts/sync-spm-mirror.sh (2026-12-03, owner's order). Never forces a push; the
@@ -53,7 +53,13 @@ if [ -n "$TAG" ]; then
         exit 1
     fi
 fi
-git archive "$SHA" Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE | tar -x -C "$WORK/archive"
+# The agent skills and their Claude Code plugin manifests travel with the mirror (docs/learn-codebase/README.md, sections 9 and 10);
+# a commit that predates them simply has neither.
+PATHS=(Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE)
+for extra in .agents/skills .claude-plugin; do
+    if git cat-file -e "$SHA:$extra" 2> /dev/null; then PATHS+=("$extra"); fi
+done
+git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
 
 if "${MGIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${MGIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"

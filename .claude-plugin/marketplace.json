@@ -1,0 +1,19 @@
+{
+  "name": "cyltableviewplaceholder",
+  "description": "Agent skills for integrating CYLTableViewPlaceHolder.",
+  "owner": {
+    "name": "ChenYilong",
+    "url": "https://github.com/ChenYilong"
+  },
+  "plugins": [
+    {
+      "name": "cyltableviewplaceholder-skills",
+      "source": "./",
+      "description": "Agent skills for integrating CYLTableViewPlaceHolder.",
+      "author": {
+        "name": "ChenYilong",
+        "url": "https://github.com/ChenYilong"
+      }
+    }
+  ]
+}
