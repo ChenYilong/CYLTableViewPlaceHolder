@@ -277,7 +277,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 3. Pull.
 4. Copy back only files that exist nowhere on the remote and must stay local, and keep them out of every commit.
 
-## 6. Checklist (every run)
+## 6. Checklist (every run; sections 9 and 10 are the mirror and plugin steps)
 
 - [ ] Preflight (section 0) printed `OK` for this repository and project name; if it printed `MISSING`, the watch root was added and the worker restarted first.
 - [ ] Session started in `<repo>`; project name known.
@@ -287,6 +287,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 - [ ] Owner approved publishing; machine-specific files left out; scan run and files read.
 - [ ] Every note marked unverified; `Task-Log.md` updated; committed and pushed.
 - [ ] Skills updated for every changed public API or integration step (section 8), or the entry in `CHANGES.md` says why none changed.
+- [ ] Skill edits merged into the source branch, then synced to the mirror `<project>-Swift` (section 9); mirror commit and `claude plugin validate .` result recorded in `CHANGES.md`.
 
 ## 7. Why one set of notes, not one folder per run (evaluation, 2026-12-16)
 
@@ -347,3 +348,41 @@ Rules:
 - A skill states the version or commit it was last checked against, so an integrator can see whether it matches the release they use.
 - Prefer fixing a stale skill over adding a new one; keep each skill short and link to the code and docs rather than copying them.
 - Skills are edited under the repository's own rules (branch, pull request); the skill edits of a run go in the same pull request as its notes, but the notes are committed only after the owner approves (section 5).
+
+## 9. Sync the skills to the mirror repository
+
+The skills integrators use are read from the **mirror repository**, not from the source repository. The mirror is named after the project plus `-Swift`: for `CYLTableViewPlaceHolder` it is `ChenYilong/CYLTableViewPlaceHolder-Swift`. By the owner's convention (2026-12-16) it already exists and this account can write to it. (The request spelled the suffix "-Swfit"; the example in the same request, and the real repository, use `-Swift`.)
+
+- **Where the skills are:** edited in `.agents/skills/` of the source repository (`SKILLS_DIR`, section 8); published at `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
+- **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `.agents/skills/` and `.claude-plugin/` into the mirror together with the Swift package files, and the release workflow runs it for every release tag. It **replaces everything** in the mirror except `.git`, so never edit the mirror by hand and never copy files into it: the next sync deletes them.
+- **After a `learn-codebase` run:**
+  1. Open the pull request with the skill edits and get it merged into the source branch (the script only syncs a branch that is already pushed to `origin`).
+  2. Run `scripts/sync-spm-mirror.sh <branch>` from the repository root, with `CYL_SPM_MIRROR_TOKEN` set (a fine-grained token with contents: write on the mirror only). It never forces a push.
+  3. Verify: `gh api repos/ChenYilong/CYLTableViewPlaceHolder-Swift/contents/.agents/skills --jq '.[].name'` lists the skills, and the latest mirror commit message names the source commit (`Sync from ChenYilong/CYLTableViewPlaceHolder@<sha> (<branch>)`).
+  4. Add the mirror commit to the run's `CHANGES.md` entry.
+- **Pushing to the mirror is outside the repository and cannot be undone cleanly.** Do it only after the pull request is merged; if the token is missing, stop and tell the owner instead of looking for another way.
+- **Default branch (open point, 2026-12-16):** the mirror's default branch is `feat/spm-mirror`, while a sync of `master` writes the mirror's `master` branch. Until the owner sets the default branch to `master` (or integrators pin a tag or branch, section 10), a plain `marketplace add` reads the old branch. Release tags on the mirror always carry the skills of that release.
+
+## 10. Use the skills with `claude plugin` (for integrators)
+
+The repository is also a Claude Code plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `cyltableviewplaceholder-skills`, whose `plugin.json` points `skills` at `./.agents/skills`. `claude plugin validate .` accepted it and listed all the skills (checked 2026-12-16 on a copy; nothing has been installed from the mirror yet).
+
+```sh
+# add the marketplace once (user scope by default; --scope project writes it into the project's settings)
+claude plugin marketplace add ChenYilong/CYLTableViewPlaceHolder-Swift
+
+# install the skills
+claude plugin install cyltableviewplaceholder-skills@cyltableviewplaceholder
+
+# check, update, remove
+claude plugin list
+claude plugin marketplace update cyltableviewplaceholder
+claude plugin update cyltableviewplaceholder-skills@cyltableviewplaceholder
+claude plugin uninstall cyltableviewplaceholder-skills@cyltableviewplaceholder
+```
+
+In Claude Code the skills appear as `/cyltableviewplaceholder-skills:<skill>`, for example `cyl-api-map` (where each API lives), `cyl-xcode-compat` (project and deployment-target rules), `cyl-verify` (build and test commands), `cyl-resources`, `ios-accessibility` and `ios-localization`. Claude also picks one when the task matches its description. Restart the session after installing so the skills are loaded.
+
+- **Match the release you integrate:** each release tag of the mirror carries the skills of that release. To pin one, add the marketplace from that tag or branch (the `owner/repo#<ref>` form; **unverified**, test it once on a clean machine and correct this line), then update the plugin after every upgrade of the library.
+- **Without the plugin:** copy `.agents/skills/` from the mirror at the same tag into your project; other agents that read `.agents/skills` use it as it is.
+- **Not verified:** installing from the real mirror, the `#<ref>` form, and the plugin on a machine other than this one. Record the result in `CHANGES.md` after the first sync.
