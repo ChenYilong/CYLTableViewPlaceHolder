@@ -21,27 +21,105 @@ targets: [
 Use `revision:` (a tag name works), not `from:`: this package depends on the CYLTabBarController-Swift mirror by revision, and SwiftPM
 refuses a version-resolved package with revision-based dependencies. iOS 15 or later; Swift tools 6.1 (Xcode 16.3) or later.
 
-## Integrate with the agent skills
+## Integrate step by step with the agent skills
 
-The skills in `.agents/skills/` of this tag tell your coding agent how to integrate CYLTableViewPlaceHolder and keep to its rules. Use the same tag for the library and the skills.
+Everything below was read from the source at the commit shown above and checked in the code; nothing was built or run on a device. Items marked **(unverified)** are the exceptions. Use one release tag for the library **and** the skills; the examples say `<tag>` (for example `2.0.4`, the latest tag when this page was written).
 
-1. **Install the skills (Claude Code):**
+### 0. What you need
 
-   ```sh
-   claude plugin marketplace add ChenYilong/CYLTableViewPlaceHolder-Swift#<a tag of this mirror>
-   claude plugin install cyltableviewplaceholder-skills@cyltableviewplaceholder
-   ```
+- Your app project and **Claude Code** (any agent that reads `.agents/skills` works too; see step 2).
+- iOS: iOS 15.0 or later. SwiftPM needs Xcode 16.3 or later (swift-tools-version 6.1); CocoaPods and Carthage need their usual tools.
+- Network access to GitHub from your machine (the skills and the packages come from this repository and from CYLTabBarController).
 
-   Restart the session. Other agents: copy `.agents/skills/` from the same tag into your project.
-2. **Add the package** with the Swift snippet above (`revision:` set to the same tag), and set the app's deployment target to iOS 15 or later.
-3. **Ask the agent**, naming the skill (Claude Code shows them as `/cyltableviewplaceholder-skills:<skill>`):
+### 1. Pick the release
 
-   | Task | Skill | Example request |
-   | --- | --- | --- |
-   | Find the API for a placeholder or refresh feature | `cyl-api-map` | "Use cyl-api-map: which API shows an empty-state placeholder on my table view?" |
-   | Check project settings, deployment target, schemes, CocoaPods | `cyl-xcode-compat` | "Use cyl-xcode-compat to check my project can take this package." |
-   | Make the placeholder views accessible | `ios-accessibility`, `accessibility-audit` | "Audit the placeholder screens with accessibility-audit." |
-   | Localize the placeholder texts | `ios-localization` | "Use ios-localization to localize the placeholder titles." |
-4. **Update:** when you move to a new tag of the library, move the skills with it: `claude plugin marketplace update cyltableviewplaceholder`, then `claude plugin update cyltableviewplaceholder-skills@cyltableviewplaceholder`.
+Choose a tag of this mirror and use it everywhere. The podspec version of the same release is the tag (`CYLTableViewPlaceHolder.podspec`, `s.version`). Do not mix a library tag with the skills of another tag.
 
-The skills are guidance for an agent, written from reading the source (`docs/learn-codebase/` in the source repository); check what an agent does against the headers and the source repository's README.
+### 2. Install the skills
+
+```sh
+# add this repository as a plugin marketplace, pinned to the tag (the #<ref> form is in the Claude Code docs; unverified against this mirror)
+claude plugin marketplace add ChenYilong/CYLTableViewPlaceHolder-Swift#<tag>
+claude plugin install cyltableviewplaceholder-skills@cyltableviewplaceholder
+claude plugin list
+```
+
+Restart the Claude Code session. The skills now appear as `/cyltableviewplaceholder-skills:<skill>`, and Claude also picks one when your request matches its description. The plugin lists five integrator skills (the others in `.agents/skills/` are this project's maintainer process):
+
+| Skill | Use it to |
+| --- | --- |
+| `cyl-api-map` | find where each API lives, per platform |
+| `cyl-xcode-compat` | check install paths, minimum versions and Xcode project rules |
+| `ios-localization` | localize the texts the component shows |
+| `ios-accessibility` | make the screens VoiceOver, Dynamic Type and Reduce Motion friendly |
+| `accessibility-audit` | audit the result |
+
+Without the plugin: copy `.agents/skills/` from this tag into your project. Update later with `claude plugin marketplace update cyltableviewplaceholder` and `claude plugin update cyltableviewplaceholder-skills@cyltableviewplaceholder`; remove with `claude plugin uninstall cyltableviewplaceholder-skills@cyltableviewplaceholder`.
+
+### 3. Add the library to your app
+
+**iOS with Swift Package Manager** (this repository). In `Package.swift` (use `revision:`, a tag name works; not `from:`, because the package depends on the CYLTabBarController-Swift mirror by revision) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Branch or commit" set to the tag:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", revision: "<tag>"),
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder-Swift"),
+    ]),
+]
+```
+
+The package has four traits, `Lottie`, `Rive`, `PAG` and `SVGA`, all **off** by default. With none on, animated placeholders show their still image. To play an animation, turn on the engine you use (Xcode 16.3 or later: the package's trait list in the dependency settings; in a manifest: `traits: ["Lottie"]`). Tell the agent which engine you want; do not enable all of them (PAG is a 63 MB binary).
+
+**iOS with CocoaPods** (the source repository's podspec, version = tag): iOS 15.0, static framework, default subspec `Core`. `Core` needs `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, which are not on the CocoaPods trunk: pin them with `:git` and `:commit`. For animation add **one of this pod's subspecs** (`Lottie`, `LottieSwift`, `PAG`, `PAGEnterprise`, `Rive`, `SVGA`, `GIF`); adding `CYLAnimatedItem/<Type>` alone shows still images only, and `PAG` and `PAGEnterprise` exclude each other.
+
+**iOS with Carthage:** the release carries `CYLTableViewPlaceHolder.xcframework.zip` with the resource bundle inside. Embed every dependency framework, not some of them, or the app crashes at launch with "Library not loaded".
+
+**Other platforms** (the packages are published from the same source repository; names and versions below are from the source at this tag):
+
+| Platform | Package | Notes |
+| --- | --- | --- |
+| Android | Maven group `io.github.chenyilong`: `cyl-table-view-place-holder`, `-refresh`, `-refresh-rive` | minSdk 23, compileSdk 35, JVM 17. Animation engines (Lottie, libpag, rive) are found by reflection: add the libraries you want. |
+| Flutter | pub.dev `cyl_table_view_place_holder` | import `package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart`; the old name `flutter_cylplaceholder` is gone; Dart >= 3.13.7, Flutter >= 3.41.0. |
+| WeChat Mini Program | npm `cyl-table-view-place-holder-miniprogram` | dark mode needs `"darkmode": true` in `app.json`. |
+| React Native | npm `cyl-table-view-place-holder-react-native` | iOS needs `use_frameworks! :linkage => :static`. |
+| HarmonyOS | ohpm `cyl-table-view-place-holder` | API 21 target; the app calls three startup functions (step 5). |
+
+Registry availability changes with each release: check the registry before you rely on a version **(unverified for this tag)**.
+
+### 4. Let the skills drive the integration
+
+Open your project in Claude Code and work through these requests in order. Replace the bracketed parts; each request names a skill so the right one is loaded.
+
+1. **Check the project.** "Use cyl-xcode-compat to check that my project can take CYLTableViewPlaceHolder <tag> with Swift Package Manager (or CocoaPods): deployment target, Xcode version, linking, and what I must pin."
+2. **Choose the API.** "Use cyl-api-map: which API shows an empty-state placeholder on my [table view / collection view / SwiftUI screen], and which shows a loading or error scenario? Give me the file where it is declared."
+3. **Implement.** "Add the placeholder to [screen] using that API, with the scenario [empty list / no network / page load failed], and a retry action." Review the diff yourself.
+4. **Refresh and HUD (if you use them).** "Use cyl-api-map to add pull-to-refresh and the HUD to [screen]." On Android call `sharedHUD(container)` once before class-level HUD calls; on HarmonyOS set `CYLPlaceholderSharedHUD().containerView` first.
+5. **Localize.** "Use ios-localization: the component ships seven languages (en, zh-Hans, zh-Hant, ja, ko, ru, uk); localize the titles and messages I pass in, and check Chinese variants." Your own texts are yours to localize; the library does not translate them.
+6. **Accessibility.** "Use ios-accessibility on the placeholder screens, then accessibility-audit." The library respects Reduce Motion for play-once animations, but check your own labels.
+7. **Build and run.** Build for a simulator and open the screens yourself. The skills read the source; they do not run your app.
+
+### 5. Platform checklist (what an agent often misses)
+
+- **HarmonyOS startup:** `cyl_updateColorMode(...)` at startup and on configuration change, `CYLPlaceholderAnimationSetDefaultContext(context)`, and the engine registration (`CYLAnimatedItemGIF/SVGA/PAG/Rive.register()` as you need); importing the core registers only the GIF animator. PAG and Rive native libraries are arm64-v8a only.
+- **Android:** class-level HUD calls do nothing until `sharedHUD(container)` has been called; the layout throws if `CYLRefreshLayout` is inflated with more than three children.
+- **Mini Program:** never edit the vendored `cyl-animated-item`, `cyl-badge` and `cyl-utils` folders; the refresh components need `cyl-animated-item` in their `usingComponents`.
+- **React Native:** call `isCYLRefreshContainerAvailable`, `isCYLPlaceholderHUDAvailable` and `isCYLPlaceholderStackAvailable` before use; the list inside the refresh container needs its own background.
+- **Badges (iOS):** `placeholderBadgeValue` and `badgeLabel` are deprecated; use `badgeAnchorView.cyl_badge`.
+
+### 6. If something fails
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| Package resolution fails with "revision-based dependencies" | `from:` used instead of `revision:` | use `revision: "<tag>"` |
+| Animated placeholder shows a still image | no engine trait (SwiftPM) or no animation subspec (CocoaPods) | enable the trait or add the subspec |
+| Crash at launch, "Library not loaded" (Carthage) | not every dependency framework embedded | embed all of them |
+| `pod install` cannot find CYLAnimatedItem or CYLBadge | they are not on the trunk | pin CYLTabBarController with `:git` and `:commit` |
+| Skills do not show up | session not restarted, or plugin not installed | `claude plugin list`, restart the session |
+| Skills describe different APIs than the code | tag mismatch | install the skills of the same tag as the library |
+
+Report problems in the source repository, ChenYilong/CYLTableViewPlaceHolder. This mirror is replaced on every release and is not edited by hand.
+
+The skills are guidance for an agent, written from reading the source (`docs/learn-codebase/` in the source repository). Check what an agent does against the headers, the source repository's README and your own tests.
