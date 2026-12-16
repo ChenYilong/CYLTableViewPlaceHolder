@@ -34,14 +34,36 @@ Run `learn-codebase` again only when you want fresh notes for newer code.
 The `learn-codebase` skill has no output path option, and no setting moves only the deliverables folder:
 
 - claude-mem's deliverables bucket is `<data dir>/deliverables/<project>/`. The data folder is `CLAUDE_MEM_DATA_DIR` (default `~/.claude-mem`). Changing it moves **everything** (database, settings, logs), so do not change it for this.
-- **So name the folder in your prompt.** For example:
+- **So name the folder in your prompt.** The owner chooses it per request (see "Request format" below); with no path given, use `docs/learn-codebase/notes/`.
+
+#### Request format
+
+The owner's request carries two parameters. Both are read before the first file is read:
+
+| Parameter | Meaning | Default |
+| --- | --- | --- |
+| `OUTPUT_DIR` | Folder, relative to the repository root (or absolute), where the notes, `report.md` and `CHANGES.md` are written | `docs/learn-codebase/notes/` |
+| `SKILLS_DIR` | Folder of the skills that are updated while reading | `.agents/skills/` |
+
+Example request (replace the two values; a mode of `weekly` or `release <tag>` selects the routine in section 7):
 
 ```text
 Read AGENTS.md and docs/learn-codebase/README.md, then run learn-codebase for this repository.
-Update the Markdown notes in place in docs/learn-codebase/notes/ (stable file names, no dates in names); re-read only the areas changed since the commit in notes/report.md; append one entry to notes/CHANGES.md.
+Mode: weekly            (or: release <tag>)
+OUTPUT_DIR: docs/learn-codebase/notes/
+SKILLS_DIR: .agents/skills/
+Update the notes in OUTPUT_DIR in place (stable file names, no dates in names); re-read only the areas changed since the commit in OUTPUT_DIR/report.md; append one entry to OUTPUT_DIR/CHANGES.md.
+While reading, update the matching skill in SKILLS_DIR as soon as a change is verified (README section 8), not at the end.
 Keep every file under 64 KB. Do not write into ~/.claude-mem/deliverables.
 Do not commit the notes until I approve.
 ```
+
+How an agent must handle the parameters:
+
+- The `learn-codebase` skill has no output option of its own, so **every agent in the run gets `OUTPUT_DIR` and `SKILLS_DIR` in its own prompt**, verbatim. An agent never chooses another folder.
+- Check `OUTPUT_DIR` before writing: it must stay inside the repository, must not be `~/.claude-mem/deliverables`, and must not be git-ignored (section 3 rules). If it is outside the repository, tell the owner that the memory watch root (section 4) points at `docs/learn-codebase` and will not import it.
+- If `OUTPUT_DIR` is not `docs/learn-codebase/notes/`, say so in `report.md` and in `CHANGES.md`, and tell the owner to add a watch root for it (section 4.1) if the notes should reach claude-mem.
+- Create `OUTPUT_DIR` when it is missing; never write dates into names.
 
 Rules for the output:
 
@@ -211,7 +233,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 ## 6. Checklist (every run)
 
 - [ ] Session started in `<repo>`; project name known.
-- [ ] Output folder named in the prompt: `docs/learn-codebase/notes/` (in place, no date in names); `CHANGES.md` entry added.
+- [ ] `OUTPUT_DIR` and `SKILLS_DIR` given to every agent (section 3, request format); output folder: `docs/learn-codebase/notes/` (in place, no date in names); `CHANGES.md` entry added.
 - [ ] Every `.md` file is at most 64 KB; the folder is not git-ignored or registered as `work_product`.
 - [ ] Watch root appended (not replaced), worker restarted, import verified in the log.
 - [ ] Owner approved publishing; machine-specific files left out; scan run and files read.
@@ -229,9 +251,21 @@ The plan is a run every week and one more before every release, which is 50+ run
 | Trust | The reader must pick the newest folder; an agent that opens an old one reads stale claims | One path, always the newest; the header names the commit |
 | History | Kept in the folder names | Kept by git (`git log -p -- docs/learn-codebase/notes`) and by `CHANGES.md` |
 | Review cost | The owner reviews the full set again every week | The diff shows only what changed |
-| Cost of a run | A full re-read each time | An incremental read: only files changed since the last commit read |
+| Cost ## 8. Update the skills while reading
 
-**Recommendation: B.** Option A's one advantage, dated history, is already provided by git and `CHANGES.md`. Its costs grow every week and fall on the readers: the owner, the agents and the search results.
+The notes are for us; the skills in `SKILLS_DIR` (default `.agents/skills/`) are what integrators and agents use to integrate the latest version. **Update the skills during the run, one area at a time, not in a batch at the end.**
+
+Per area, the agent does this in order:
+
+1. Read the area and write or update its note in `OUTPUT_DIR`.
+2. For each fact that changed an integrator's view (a public symbol, a setting, a command, a requirement), **verify it** in the code or by running the check, then update the matching skill below right away.
+3. Add a line to the run's `CHANGES.md` entry: the skill file, what changed, how it was verified. Unverified leads stay in the note and never go into a skill.
+
+Ownership avoids edit conflicts: each skill has one owning area (the table's first column maps to it), and only the agent that reads that area edits that skill. A fact that belongs to another area's skill goes to `CHANGES.md` as a hand-off line, and the owner of that skill applies it. Skills are Markdown files, so keep every change small and local; never rewrite a whole skill.
+
+If the sandbox or a hook blocks writes to `SKILLS_DIR` (the `.agents/skills` folder can be protected), do not work around it: write the intended edits as a patch file in `OUTPUT_DIR`, list it in `CHANGES.md`, and ask the owner to apply it from an unrestricted session.
+
+e owner, the agents and the search results.
 
 Two cautions that apply to B too:
 
@@ -261,7 +295,7 @@ The notes are for us; the skills in `.agents/skills/` are what integrators and a
 
 Rules:
 
-- Update a skill only for a **verified** change: a lead from the notes is not enough. Check the code (or run the test) before you write it into a skill, and say in `CHANGES.md` which claims were checked.
+- Update a skill only for a **verified** change: a lead from the notes is not enough. Check the code (or run the test) before you write it into a skill, and say in `CHANGES.md` which claims were checked. The run is not finished until every changed area has its skill updated or a `CHANGES.md` line says why none changed.
 - A skill states the version or commit it was last checked against, so an integrator can see whether it matches the release they use.
 - Prefer fixing a stale skill over adding a new one; keep each skill short and link to the code and docs rather than copying them.
-- Skills are edited under the repository's own rules (branch, pull request, owner approval); the sandbox may protect `.agents/skills`, so make that edit from a normal session.
+- Skills are edited under the repository's own rules (branch, pull request); the skill edits of a run go in the same pull request as its notes, but the notes are committed only after the owner approves (section 5).
