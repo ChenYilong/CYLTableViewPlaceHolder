@@ -5,7 +5,8 @@
 #   platform: mini-program | react-native | android | flutter | all | harmonyos (prints the manual steps)
 #
 # Modeled on CYLDeallocBlockExecutor's scripts/publish-platforms.sh, with the same secret names (docs/Publishing-Platforms.md).
-# Each package keeps its own version, read from its manifest (owner's default, docs/Publishing-Platforms.md "Decisions"); a
+# Every version, on every platform, must be >= the s.version of CYLTabBarController master (scripts/check-min-version.sh, owner's
+# rule 2026-12-16); a lower version is an error (exit 1), never the "blocked" warning below. Each package keeps its own version, read from its manifest (owner's default, docs/Publishing-Platforms.md "Decisions"); a
 # release tag of this repository only triggers the workflow. Without --publish nothing is uploaded (a dry run). Registry
 # versions can never be replaced, so every platform first asks its registry whether the version exists and then does nothing.
 # A package whose upstream dependency is not published yet stops with the name of that dependency, so no package goes out
@@ -40,6 +41,7 @@ blocked() {
 publish_npm_dir() { # package directory (its package.json "files" decides the content)
   local dir="$ROOT/$1" name version
   name="$(json_field "$dir/package.json" name)"; version="$(json_field "$dir/package.json" version)"
+  bash "$ROOT/scripts/check-min-version.sh" "$version" "npm $name" || exit 1
   echo "== npm $name@$version"
   if npm view "$name@$version" version > /dev/null 2>&1; then echo "already published: $name@$version"; return 0; fi
   (cd "$dir" && npm pack --dry-run 2>&1 | grep -E "name:|version:|total files:|package size:")
@@ -71,6 +73,7 @@ publish_mini_program() {
 publish_react_native() {
   local dir=CrossPlatform/react-native-cylplaceholder version
   version="$(json_field "$dir/package.json" version)"
+  bash "$ROOT/scripts/check-min-version.sh" "$version" "react-native" || exit 1
   npm view cyl-tab-bar-controller-react-native version > /dev/null 2>&1 \
     || blocked "the peer dependency cyl-tab-bar-controller-react-native (CYLTabBarController) is not on npm"
   # The iOS half's podspec takes its source from the tag rn-<version> of this repository.
@@ -83,6 +86,7 @@ publish_react_native() {
 publish_android() {
   local base="https://repo1.maven.org/maven2/io/github/chenyilong" version tabbar
   version="$(sed -nE 's/.*cylPlaceholderVersion"\)\.orNull \?: "([^"]+)".*/\1/p' android/placeholder/build.gradle.kts)"
+  bash "$ROOT/scripts/check-min-version.sh" "$version" "android" || exit 1
   echo "== Maven Central io.github.chenyilong:cyl-table-view-place-holder, cyl-table-view-place-holder-refresh $version"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$base/cyl-table-view-place-holder-refresh/$version/cyl-table-view-place-holder-refresh-$version.pom")" = "200" ]]; then
     echo "already published: cyl-table-view-place-holder-refresh $version"; return 0
@@ -112,6 +116,7 @@ publish_android() {
 publish_flutter() {
   local version
   version="$(sed -n 's/^version: *//p' CrossPlatform/flutter_cylplaceholder/pubspec.yaml)"
+  bash "$ROOT/scripts/check-min-version.sh" "$version" "flutter" || exit 1
   echo "== pub.dev cyl_table_view_place_holder@$version"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/cyl_table_view_place_holder/versions/$version")" = "200" ]]; then
     echo "already published: cyl_table_view_place_holder@$version"; return 0
