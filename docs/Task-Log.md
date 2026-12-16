@@ -4793,3 +4793,10 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Pending 3 (TODO, 60):** the new ubuntu `spm-check` gate in `release.yml` ran only against the old 2.0.4 commit locally, never in a real tag run. Check it on the next release tag. pub.dev 2.0.4 was skipped and Maven 0.1.1 is not published; both are irreversible and wait for the owner.
 - **Pending 4 (note):** `gh pr merge` here may not pass a message, so the two merge commits lack the owner's author line; they are pushed history and are not rewritten.
 - **Rubric:** 100 = pendings 1-3 closed with evidence; 60 = all recorded (this entry). Status: TODO.
+
+### TODO: keep one learn-codebase notes set and map each run to the skills (2026-12-16, branch `docs/learn-codebase-single-notes`)
+
+- **User prompt, verbatim:** 全英文更新该文档， 评估， 以下两个方案哪一个更适合我长期维护这些文件， 我想每周运行一次，并且在每一次发布新版前，就执行 learn codebase指令，并根据运行结果， 更新skills帮助集成方更好地使用我们自己的skills集成最新版。 docs/learn-codebase/README.md ， 重点评估， 是否需要创建类似 learn-codebase-2026-11-29 这样的基于天数的学习结果，还是只保留一份， 移除日期， 根据学习结果， 更新有限的文件。
+- **Result:** `docs/learn-codebase/README.md` (English) now decides for one stable set in `notes/`, updated in place (section 1, 7), with a weekly and a pre-release routine (section 7) and a table from changed areas to skills (section 8). The move of `learn-codebase-2026-11-29/` into `notes/` happens at the next run.
+- **Decision (advisor, from the git rules):** commit and open the pull request without asking the owner (non-master branch, pull request for every new branch, no more than two open pull requests); the owner approval in section 5 covers committing generated notes, not edits of the guide.
+- **Rubric:** 100 = the next run (weekly or pre-release) follows the new layout and updates a skill from a verified change; 60 = guide rewritten and merged. Status: TODO.

@@ -8,10 +8,14 @@ Placeholders: `<repo>` is the repository root, `<project>` the claude-mem projec
 
 ## 1. Notes in this folder
 
-- `learn-codebase-2026-11-29/` holds notes from reading commit `1ab14227`, written by several AI agents, one area each. Start with `report.md`.
+**Decision (2026-12-16): keep one set of notes, not one folder per run.** The notes live in `docs/learn-codebase/notes/` with stable file names. Each run updates only the files whose area changed, and no date appears in a folder or file name. The reasons are in section 7.
+
+- `notes/report.md` is the entry point: the commit that was read, the date, the state of each area, and the open leads.
+- `notes/notes-<area>-<n>.md` are the per-area reading notes (one area per agent).
+- `notes/CHANGES.md` is an append-only log with one short entry per run: date, commit range, areas re-read, skills updated. It is the only place where dates accumulate.
 - **The notes are unverified.** Nothing was built, run or tested. Defect claims are leads (some are guesses). The ones listed in `docs/Task-Log.md` were checked again in the source but not reproduced. Check the current code before acting.
-- `learn-codebase-2026-11-29/FAQ.md` is a historical question-and-answer record in Chinese; where it differs from this guide, this guide wins.
-- The notes are a snapshot and are not kept up to date.
+- Each note starts with a header: the commit read, the date, and "unverified". If that commit is far behind `HEAD`, re-read before you trust the note.
+- **Migration:** the first snapshot, `learn-codebase-2026-11-29/` (commit `1ab14227`), is replaced by `notes/` at the next run: move it with `git mv`, then update the files in place. Git history keeps the old snapshot. `FAQ.md` in it is a historical Chinese record of the first setup; where it differs from this guide, this guide wins.
 
 ## 2. A new computer
 
@@ -34,7 +38,7 @@ The `learn-codebase` skill has no output path option, and no setting moves only 
 
 ```text
 Read AGENTS.md and docs/learn-codebase/README.md, then run learn-codebase for this repository.
-Write all notes and the report as Markdown files into docs/learn-codebase/learn-codebase-YYYY-MM-DD/.
+Update the Markdown notes in place in docs/learn-codebase/notes/ (stable file names, no dates in names); re-read only the areas changed since the commit in notes/report.md; append one entry to notes/CHANGES.md.
 Keep every file under 64 KB. Do not write into ~/.claude-mem/deliverables.
 Do not commit the notes until I approve.
 ```
@@ -43,7 +47,7 @@ Rules for the output:
 
 | Rule | Reason |
 | --- | --- |
-| Use a new dated folder for every run | Old notes stay as the record of their commit |
+| Update the same files in place; never create a dated folder | Git history is the record of old runs; a second copy only adds stale records to search (section 7) |
 | Split files so each is at most 64 KB | The memory watcher skips larger files |
 | Do not write into `~/.claude-mem/deliverables` yourself | Files written there are not recorded as deliverables: the Stop hook rejects paths outside the session folder and the temp folders, and nothing there is watched |
 | Do not add this folder to `.gitignore` or `.git/info/exclude` | By the hook code, an ignored file inside the session folder counts as a deliverable and is copied into the bucket |
@@ -204,11 +208,60 @@ Write and commit the notes **in the same checkout** that the watch root points a
 3. Pull.
 4. Copy back only files that exist nowhere on the remote and must stay local, and keep them out of every commit.
 
-## 6. Checklist
+## 6. Checklist (every run)
 
 - [ ] Session started in `<repo>`; project name known.
-- [ ] Output folder named in the prompt: `docs/learn-codebase/learn-codebase-YYYY-MM-DD/`.
+- [ ] Output folder named in the prompt: `docs/learn-codebase/notes/` (in place, no date in names); `CHANGES.md` entry added.
 - [ ] Every `.md` file is at most 64 KB; the folder is not git-ignored or registered as `work_product`.
 - [ ] Watch root appended (not replaced), worker restarted, import verified in the log.
 - [ ] Owner approved publishing; machine-specific files left out; scan run and files read.
 - [ ] Every note marked unverified; `Task-Log.md` updated; committed and pushed.
+- [ ] Skills updated for every changed public API or integration step (section 8), or the entry in `CHANGES.md` says why none changed.
+
+## 7. Why one set of notes, not one folder per run (evaluation, 2026-12-16)
+
+The plan is a run every week and one more before every release, which is 50+ runs a year. Option A is a dated folder per run (`learn-codebase-YYYY-MM-DD/`); option B is one stable set of files updated in place.
+
+| Criterion | A: dated folder per run | B: one set, updated in place |
+| --- | --- | --- |
+| Repository size | About 320 KB of notes per run, so about 17 MB a year in a public repository | About 320 KB, changing only where code changed |
+| claude-mem search | Every run adds about 14 new records with the same file names; a search returns several runs of the same note, and old runs claim things the code no longer does | A file whose content did not change adds nothing; a changed file adds one revision, so the newest content is easy to find |
+| Trust | The reader must pick the newest folder; an agent that opens an old one reads stale claims | One path, always the newest; the header names the commit |
+| History | Kept in the folder names | Kept by git (`git log -p -- docs/learn-codebase/notes`) and by `CHANGES.md` |
+| Review cost | The owner reviews the full set again every week | The diff shows only what changed |
+| Cost of a run | A full re-read each time | An incremental read: only files changed since the last commit read |
+
+**Recommendation: B.** Option A's one advantage, dated history, is already provided by git and `CHANGES.md`. Its costs grow every week and fall on the readers: the owner, the agents and the search results.
+
+Two cautions that apply to B too:
+
+- claude-mem saves every edit of a watched file as a new revision and we saw no step that removes older ones (section 4.3). The same content was also saved twice under a Windows and a macOS path spelling (same revision hash), so keep the watch path and the file names stable across computers. In-place updates keep this noise small; they do not remove it.
+- Do not rewrite a file that did not change. A cosmetic rewrite creates a new revision for nothing.
+
+### Weekly and pre-release routine
+
+1. **Weekly (cheap, incremental):** read the commit in `notes/report.md`, run `git diff --stat <that commit>..HEAD`, map the changed paths to areas, and re-read only those areas with the prompt in section 3. Update the matching notes in place and bump their header commit. Skip the run when nothing under the source folders changed.
+2. **Before every release (full pass on the release candidate):** do the weekly steps on the release commit, then re-read every area whose public headers, podspec, package manifests, build scripts or example integration changed since the **previous release tag** (`git diff --stat <last tag>..HEAD`). Record the tag name in `report.md` and `CHANGES.md`. Do this before the tag is created, so the skills ship with the release.
+3. Either run ends with section 8 and the checklist in section 6.
+
+## 8. Update the skills from the result
+
+The notes are for us; the skills in `.agents/skills/` are what integrators and agents use to integrate the latest version. After each run, compare the changed areas with the skills and update the skill in the same pull request.
+
+| Changed area (from the run) | Skill to update |
+| --- | --- |
+| Public headers, API names, new or removed symbols | `cyl-api-map` |
+| Podspec, deployment target, Xcode project settings, schemes, dependency pins | `cyl-xcode-compat` |
+| Build, test or CI commands, simulators, scripts | `cyl-verify` |
+| Usage, README, issue history, bilingual docs rules | `cyl-docs` |
+| Bundled resources, animations, localized files | `cyl-resources` |
+| Example screens and demo rules | `cyl-examples` |
+| Package contents, licenses, registries | `cyl-package-licenses` |
+| Accessibility or localization behaviour | `ios-accessibility`, `accessibility-audit`, `ios-localization` |
+
+Rules:
+
+- Update a skill only for a **verified** change: a lead from the notes is not enough. Check the code (or run the test) before you write it into a skill, and say in `CHANGES.md` which claims were checked.
+- A skill states the version or commit it was last checked against, so an integrator can see whether it matches the release they use.
+- Prefer fixing a stale skill over adding a new one; keep each skill short and link to the code and docs rather than copying them.
+- Skills are edited under the repository's own rules (branch, pull request, owner approval); the sandbox may protect `.agents/skills`, so make that edit from a normal session.
