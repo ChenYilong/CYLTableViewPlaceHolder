@@ -6,6 +6,53 @@
 
 Placeholders: `<repo>` is the repository root, `<project>` the claude-mem project name, `<version>` the installed claude-mem version, `~` your home folder.
 
+## 0. Before every run: check the watch root (preflight)
+
+Run this check **before the first file is read**. The notes only reach claude-mem if `~/.claude-mem/settings.json` has a watch root for this repository; a run without it writes notes that are never imported.
+
+The field is `CLAUDE_MEM_MEMORY_WATCH_ROOTS`: a **string** that holds a JSON array, one entry per project on this computer. It must contain an entry for this repository, and an entry for another project does not count. Example with placeholders (paths and names are yours; this repository's entry is the second one):
+
+```json
+"CLAUDE_MEM_MEMORY_WATCH_ROOTS": "[{\"path\":\"<other-repo>/docs/learn-codebase\",\"project\":\"<other-project>\"},{\"path\":\"<repo>/docs/learn-codebase\",\"project\":\"CYLTableViewPlaceHolder\"}]"
+```
+
+An entry belongs to this repository when **both** hold:
+
+- its `path` resolves to `<repo>/docs/learn-codebase` (after `~` expansion), or to a folder that contains `OUTPUT_DIR` when the request names another output folder (section 3);
+- its `project` is the project name of this repository (section 2, "Project name"; `CYLTableViewPlaceHolder` by default).
+
+Check it with this read-only script. Save it outside the repository, run it **from inside `<repo>`**, with the output folder as an optional first argument and the project name as an optional second one:
+
+```python
+import json, os, pathlib, subprocess, sys
+
+repo = pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True, encoding="utf-8").strip()).resolve()
+out = (repo / (sys.argv[1] if len(sys.argv) > 1 else "docs/learn-codebase/notes")).resolve()
+project = sys.argv[2] if len(sys.argv) > 2 else repo.name
+data_dir = pathlib.Path(os.environ.get("CLAUDE_MEM_DATA_DIR") or pathlib.Path.home() / ".claude-mem")
+settings = data_dir / "settings.json"
+data = json.loads(settings.read_text(encoding="utf-8-sig"))
+raw = data.get("CLAUDE_MEM_MEMORY_WATCH_ROOTS") or ""
+roots = json.loads(raw) if raw.strip() else []
+for r in roots:
+    root = pathlib.Path(r["path"]).expanduser().resolve()
+    if r.get("project") == project and (out == root or root in out.parents):
+        print("OK:", r["project"], "->", root)
+        sys.exit(0)
+print("MISSING: no watch root for project", project, "that contains", out)
+print("Other entries:", [r.get("project") for r in roots])
+sys.exit(1)
+```
+
+What to do with the result:
+
+1. **`OK`:** go on with the run.
+2. **`MISSING`:** stop. Do not read the code yet. Add the entry with the script in section 4.1 (it appends, keeps the other projects' entries and backs the file up), restart the worker (section 4.2), verify (section 4.3), and run this check again. Tell the owner that the worker was restarted, because it affects every session that uses claude-mem.
+3. **The file or the field is missing, or it is not valid JSON:** stop and tell the owner; do not create or repair `settings.json` yourself.
+4. **The entry has the right path but another `project`:** do not add a second entry for the same path. Tell the owner, because records would be saved under a project name that this repository's sessions do not search.
+
+The check reads a file outside the repository (`~/.claude-mem/settings.json`); the owner asked for it, so it is allowed for this one file. Do not print other projects' paths or names into notes, commits or pull requests: they are machine-specific (section 5).
+
 ## 1. Notes in this folder
 
 **Decision (2026-12-16): keep one set of notes, not one folder per run.** The notes live in `docs/learn-codebase/notes/` with stable file names. Each run updates only the files whose area changed, and no date appears in a folder or file name. The reasons are in section 7.
@@ -232,6 +279,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 
 ## 6. Checklist (every run)
 
+- [ ] Preflight (section 0) printed `OK` for this repository and project name; if it printed `MISSING`, the watch root was added and the worker restarted first.
 - [ ] Session started in `<repo>`; project name known.
 - [ ] `OUTPUT_DIR` and `SKILLS_DIR` given to every agent (section 3, request format); output folder: `docs/learn-codebase/notes/` (in place, no date in names); `CHANGES.md` entry added.
 - [ ] Every `.md` file is at most 64 KB; the folder is not git-ignored or registered as `work_product`.
