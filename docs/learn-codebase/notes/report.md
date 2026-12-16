@@ -1,4 +1,6 @@
-# learn-codebase: CYLTableViewPlaceHolder (2026-11-29, commit 1ab14227)
+# learn-codebase: CYLTableViewPlaceHolder (weekly run 2026-12-16, commit 2ee30e88; first full read 2026-11-29, commit 1ab14227)
+
+> **Latest run: 2026-12-16, commit `2ee30e88`, mode weekly.** See `CHANGES.md` for what was re-read and what was only diffed. Notes of unchanged areas keep the text of `1ab14227`. Nothing was built or run.
 
 > **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
 

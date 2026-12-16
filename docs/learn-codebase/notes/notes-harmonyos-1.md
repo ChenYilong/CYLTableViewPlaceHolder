@@ -1,18 +1,35 @@
+> Read at commit 2ee30e88 (origin/master), 2026-12-16, mode weekly. UNVERIFIED: nothing was built, run or tested; defect claims are leads. Files re-read in this run are those changed since 1ab14227; areas not changed keep the notes of 1ab14227.
+
 # learn-codebase notes: HarmonyOS part 1 (CrossPlatform/harmonyos-cylplaceholder/cylplaceholder)
 
-> **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
 
-Chunk plan: 40 chunks of ~19K chars built in REPL from the 36 listed files. Coverage section at bottom is final; progress lines mark chunks read.
+History: the 1ab14227 notes below were written from a full read of the cylplaceholder core (40 chunks). In this run the changed files were re-read (see the re-read section); sections for unchanged files are kept as they were. Paths are relative to the area root or to cylplaceholder/ as stated in each section.
 
-## [chunks 0-1 read]
-### Index.ets (export surface), hvigorfile.ts (stock harTasks)
-- Version '0.1.0'. Core depends only on 'cylanimateditem' (CYLTabBarController's CYLAnimatedItemView draws icons), re-exported at Index:200-208. Lottie/PAG/Rive engines are app-side (example entry/src/main/ets/engines); core ships only the GIF engine (CYLPlaceholderItemAnimationEngine registers on import, Index:195-196).
-- Groups: localization, view types, images, scenario catalog, PlaceholderView, StackView, Configuration, NetworkMonitor, StatusView, List, Status, ResourceReporter, HUD + HUDView, CYLRefresh (Const/Component/Classics/IconView/Image/Paging/Bundle/View), animation SPI, Rive option helpers, drawn refresh styles (Index:210-233; several drawn files belong to another part).
-- Renames: cylPlaceholderAnimatedItemBuilder as CYLPlaceholderAnimatedItemBuilder.
-### CYLPlaceholderViewTypes.ets
-- enum CYLPlaceholderStyle (iOS order, Count sentinel) + parallel CYLPlaceholderStyleNames and CYLPlaceholderStyleValues (3 parallel lists to keep in sync); Message enum + MESSAGE_KEYS; TapHighlight(Dim/Shrink/None); BadgeStyle; CYLEdgeInsets, CYLOffset; CYLPlaceholderBadgeAppearance.sharedAppearance (mutable singleton).
-- IconNameForStyle->snake ("wifi_off"), ImageNameForStyle->"CYLPlaceholderWifiOff", StyleNamed tolerant lookup.
-- Item attribute keys (L300-372): values deliberately equal iOS, many are 'CYLTabBar*' strings, some 'CYLPlaceholderItem*'.
+## [re-read this run] Changed files of cylplaceholder core (commit 2ee30e88). Old line numbers of these files in older notes are obsolete.
+### Index.ets (246 lines; was 240) and package
+- oh-package: cyl-table-view-place-holder 0.1.0, main Index.ets, deps cyl-animated-item and cyl-badge (file:). Exports CYLPlaceholderVersion = '0.1.0'; placeholder view/stack/list/status/network/HUD/resource reporter, CYLRefresh models + container (:120-133), drawn styles (:216-222), animation API and cyl-animated-item types. Importing the HAR registers only the GIF animator (CYLPlaceholderItemAnimationEngine.ets:33). Lottie, PAG, Rive playback is the app's job: CYLAnimatedItemLottie.register() (or PAG/Rive equivalent) plus CYLAnimatedItemEnginePlaceholderAnimator.registerForType('<Type>') (ItemAnimationEngine.ets:5-9, :18-23); otherwise the static image shows and debug builds log which package to add.
+### CYLPlaceholderViewTypes.ets (373 lines)
+- enum CYLPlaceholderStyle (50 icon styles + Count) with parallel CYLPlaceholderStyleNames/StyleValues (three lists kept in sync by hand); CYLPlaceholderMessage (9 + Count, *_text keys); TapHighlightStyle Dim/Shrink/None; BadgeStyle; CYLEdgeInsets, CYLOffset; CYLPlaceholderBadgeAppearance.sharedAppearance singleton (contentInsets documented as not applied; cornerRadius -1 = capsule; must be configured before badges show). Helpers: CYLPlaceholderSnakeCase ("HUD" -> "h_u_d"), IconNameForStyle ("wifi_off"), ImageNameForStyle ("CYLPlaceholderWifiOff"), StyleNamed (any case, tolerates CYLPlaceholder/Style prefixes). About 75 CYLPlaceholderItem* attribute keys with iOS values (CYLTabBar*, Lottie/PAG/Rive/GIF variants).
+### CYLPlaceholderScenario.ets (859 lines)
+- CYLPlaceholderScenario enum (:27) = 35 scenarios + PageLoadFailed (36; documented Android/HarmonyOS only, iOS TODO); Category (5), Permission (9), ButtonStyle Filled/Outlined/Capsule; CYLPlaceholderActions strings with iOS values (Retry, ContactSupport, OpenSettings, GoShopping, Done, ChooseManually). Constants icon 96, illustration 160, accent '#007AFF' (:160). CYLPlaceholderComponent (:187; private ctor; factories componentWithAttributes, componentWithBundledAnimation, iconComponent, textComponent, hintComponentWithText, buttonComponentWithTitle, separatorComponentWithText, componentWithDictionary :379); animationRepeatCount default 1 (0 for spinners via CYLPlaceholderAnimationLoopsByDefault :182 name substrings Loading/Spinner/Progress), showsImageWhenAnimationEnds, animationFileName, imageBundle. CYLPlaceholderScenarioCatalog (:600): allScenarios, scenarioNamed (null if unknown), nameForScenario, actionNamed, localizedTitleForAction, localizedNameForScenario, animationFileNamesForScenario, backgroundActionForScenario (Retry for TapToReload, TapToReconnect, TitleAboveIllustration, TextOnly), permissionForScenario, scenarioForPermission, categoryForScenario, componentsForScenario, componentsForPageLoadFailed(detail) (:731); tables ICON_FILES, VARIANT_FILES, SCREENSHOTS (:518+); staticComponents (:763).
+- Checked in source this run: comment :850 says CYLPlaceholderSuccess.json ends on an empty frame (:212 doc says the Success icon turns showsImageWhenAnimationEnds on). Not re-checked: that the Success main file is still .riv. The HUD variant files CYLRefreshMaterialSpinner.json, GradientSpinner.json, Ring.gif and CYLRefreshIcon.riv are still absent from the library rawfile (ls of rawfile/cylplaceholder/animations shows only CYLRefreshActivity.gif and CYLRefreshDoneCircle.json among CYLRefresh*), while NOTICE.animations still lists them (checked by ls this run).
+- New leads (unverified): header :1-2 says "35 scenarios (and PageLoadFailed)" (enum has 36); :175-186 two stacked doc blocks leave CYLPlaceholderComponent without its own doc; Success scenario uses icon name 'check_circle' (:851) which is not a CYLPlaceholderStyle (covered by the images table instead).
+### CYLPlaceholderView.ets (1382 lines)
+- @Observed CYLPlaceholderViewModel (:138): image/text, selected variants, icon/title colors, title decorations, badge (badgeValue, showBadgeWithStyle), performTap, live animationRepeatCount setter, playback API (playPlaceholderAnimation, stopPlaceholderAnimation, showPlaceholderAnimationLastFrame, setPlaceholderAnimationProgress, setPlaceholderAnimationSpeed, setAnimationFile :574); cyl_attachAnimation (:493) tries per-extension factory first, then CYLPlaceholderAnimationViewModel via the registry, else animationFailed. Initializers initWithStyleMessage, initWithStyleText, initWithImageText, initWithItemAttributes(attrs, imageBundle, onError) (:730), initWithItemContentsOfURL, initWithComponent (:831; sets reportsContentSize true). pathForBundledAnimation(name) = cylplaceholder/animations/<name> (:900). Icon drawn by cyl-animated-item CYLAnimatedItemView (isBare, animationBuilder cylPlaceholderAnimatedItemBuilder :1051); model found by URL fragment key cylPlaceholderView=<n> in a module-level ref-counted map (:949-952); fallback CYLPlaceholderOwnAnimatedItemContent; CYLPlaceholderAnimatedItem.attach/detach/animationURL (:1120). @Component CYLPlaceholderView (:1191) draws Item/Hint/Button/Separator, 120 ms tap highlight, a11y text = label or title + badge text; icon hidden from accessibility (no-hide-descendants) and root carries the text (~1362-1366). Black line-art files (CYLScenarioIsLineIcon :106) recolored #999999 or the app icon color; CYLPlaceholderDefaultIconColor = $r app.color.cyl_placeholder_icon (:134: the hosting module must define it, resource not checked).
+- Still present (checked in source this run): detach() calls model.cyl_releaseAnimation() and removeSource unconditionally (:1131-1133) next to the ref-counted registration (:949-952): old defect 1 (a second view on a shared model loses the player) is still plausible, unverified at runtime. Also leads: :1361 .id(accessibilityIdentifier) applied with '' by default (cylPartId falls back to "cyl-placeholder" ~1272); :1312 disabled button still announces role BUTTON; shared model's replay/end handlers overwritten by the last view that appears (:949-952, plausible).
+### CYLPlaceholderAnimation.ets (1239 lines) and engine glue
+- Engine-agnostic layer: @Observed CYLPlaceholderAnimationContentView (~74) + @Component CYLPlaceholderAnimationContent (:107, attaches in aboutToAppear via getUIContext().getHostContext()); @Observed CYLPlaceholderPlayableContentView (:467; didLoad/didEnd/didFail, pendingCommand 1 play, 2 last frame); interfaces CYLPlaceholderItemAnimator/Player/PlayableView, CYLPlaceholderAnimationPlayer; CYLPlaceholderItemViewAnimator; CYLPlaceholderItemAnimatorRegistry (:690; sharedRegistry(); priority then registration order; bindURL; an animator registered in the shared registry auto-registers its extensions as animated-item types :709, a non-shared registry does not); CYLPlaceholderItemAnimationFactory (:872); CYLPlaceholderAnimationViewModel (:999; initWithFileURL(+Options); size 0..1000 vp, Rive duration 0..60; errors InvalidURL=1 .. InvalidOptions=6; contentMode option silently dropped :1071); @Component CYLPlaceholderAnimationView (:1188); CYLPlaceholderRegisterAnimationFactory (:1205; false for "gif"/empty extension), CYLPlaceholderRegisterAnimatedItemType (:1225). URL = rawfile path, absolute sandbox path or file://; options in the fragment (file.riv#artboard=Main&duration=1); CYLPlaceholderAnimationReadFile (async) / ReadFileSync; CYLPlaceholderAnimationSetDefaultContext (:401, HarmonyOS addition; doc :398-399 says every context passed to a read is remembered, code remembers only in async ReadFile: stale doc, still present).
+- CYLPlaceholderItemAnimationEngine.ets (33 lines): registerDefaultAnimators registers GIF only (:18-23), run at import (:33). CYLAnimatedItemEnginePlaceholderAnimator.ets (376 lines): bridges cyl-animated-item engine views to placeholder players; registerForType(type, registry?) (Lottie has fallback priority since it also claims .json); canAnimateFileAtURL needs matching extension + hasView + isSupportedOnDevice; pendingCommand re-run for a re-created engine player (2026-11-25 fix); repeatCount > 1 replays on each onEnded, 0 = loop; cyl_supportsAnimationViewSpeed assumes speed support for every non-Rive type until the player exists (~160); applyColors ignores the dark parameter. CYLPlaceholderAnimation.ets:980 vs :1180: setAnimationColors documented false-when-unsupported, view model always returns true (still present).
+### hud/CYLPlaceholderHUD.ets (1061 lines; was 818) and CYLPlaceholderHUDView.ets (296; was 198)
+- States Hidden/Loading/Progress/Success/Error/Info/Image/Custom; styles Automatic/Light/Dark/Custom; mask None/Clear/Black/Gradient/Custom; NEW progress style Box | TopBar (header says iOS has no equivalent :71): topBarHeight 3, topBarColor #007AFF, progress 1 fills in 200 ms then fades ~150 ms (endTopBar :677), progress 1 while hidden shows nothing; foregroundColor/hudBackgroundColor switch style to Custom (:392+). Module-level shared HUD/presenter/observers (:160-175; issue E5: no @Track, static getter on @Observed class crashed); entry points CYLPlaceholderSharedHUD() (:169), CYLPlaceholderHUDSetPresenter, show, showWithStatus, showProgress, showProgressStatus, setStatus (:705), showInfo/Success/ErrorWithStatus, showImageStatus, showComponentsActions, showScenarioActions, popActivity, dismiss(+Completion/Delay), displayDurationForString, receiveTouch; static forwarders (:836-910); observer API (:823-832). Defaults: cornerRadius 14, minimumSize 100x100, animationSize 40x40, graceTimeInterval 0, dismiss 0.06 s/char + 0.5 clamped 1.5..5, fade 0.15 s, hapticsEnabled false (:270), successAnimationFileName CYLRefreshDoneCircle.json, loading animation CYLRefreshActivity.gif, successImage default 'info' (:456; still the same as infoImage :474: open question).
+- HUDView: @Component CYLPlaceholderHUDTopBarView (:39; hud default shared; Progress with hitTest None; a11y text status or localized loading_text; app-owned instance suppresses the window overlay bar :83), @Component CYLPlaceholderHUDView (:111; @ObjectLink hud; box accessibilityGroup + text status :168-169; Black mask #66000000), CYLPlaceholderHUDOverlayPresenter (:224: ComponentContent in containerView.getOverlayManager(), size from display.getDefaultDisplaySync(), colorMode read once at present time :238, vibrator 30 ms success / 60 ms error); CYLPlaceholderHUDInstallOverlayPresenter runs at module load (:296). Without containerView only a console.warn (:226-234).
+- Re-check status of old defects 3-4 (timers): the grace logic was rewritten (progressGraceTimer, cancelTimer(graceTimer) at :543,:546,:569,:590,:779,:938); showComponentsActions/showScenarioActions call showContent (:739,:747 -> :952) and whether showContent cancels a pending grace timer was NOT re-verified; fadeTimer is still shared (:327,:624-:1014). Treat defects 3 and 4 as "code changed, status unknown". Leads kept: dark mode read only when presenting (:238); cylChangeListener single slot (:134); vibrator needs a manifest permission not stated in these files.
+### locales/ and refresh/drawn/CYLRefreshRiveView.ets, rawfile notices
+- CYLPlaceholderStrings{En,Ja,Ko,Ru,Uk,ZhHans,ZhHant}.ets: generated by scripts/import-resources.js ("do not edit"), Record<string,string>, 112 keys each, none missing vs En (checked by the reader); key groups *_text, action_*_title, scenario_*_name/_title/_hint, 8 permission-denied scenarios, status_network_unavailable, resource_missing ("%s (%s)"), resources_missing ("%1$s +%2$d more"). Ko :85 scenario_page_load_failed_title uses formal register unlike neighbours. CYLPlaceholderBadgeWords.ets (:15) is hand-written, 7 languages, mirrors CYLBadge words at the pinned CYLTabBarController commit.
+- CYLRefreshRiveView.ets (59 lines, not a view): registry CYLRefreshRiveRegisterViewBuilder(WrappedBuilder<[CYLRefreshScrollViewModel, string]> | null) (:35), CYLRefreshRiveViewBuilder (:42), cylRefreshRiveHeader (:18), cylRefreshRiveCanDraw (:50; warns via CYLAnimatedItemEngines.warnMissingEngine :56); header :1-3 says the core depends on no animation library but :10 imports cyl-animated-item.
+- NOTICE.animations (418 lines): provenance (repo, commit, path, license, sha256) of ~70 bundled animations; modified files CYLPlaceholderEmpty.json (:29), CYLPlaceholderLoading.riv (:96), CYLRefreshIcon.riv (:415); iOS wording at :6-7,:275 (file intentionally byte-identical to iOS); does not mention MJRefresh although LICENSE.MJRefresh (19 lines) ships.
+- Tests changed in this run (Animation, Core, HUDStatus) are summarised in notes-harmonyos-2.md "Tests batch 1+2".
+
 ### CYLPlaceholderConfiguration.ets (part 1)
 - JSON or plist config reader, ported from android CYLPlaceholderConfiguration.kt + miniprogram cyl_configuration.js. Own mini XML PlistReader (decodeEntities handles only 5 named entities, no numeric &#..; / CDATA, L25-29). readFile accepts sandbox path or file://. parsePropertyList refuses text starting 'bplist'. parseData only takes binary route for .plist names (L187).
 
@@ -25,19 +42,7 @@ Chunk plan: 40 chunks of ~19K chars built in REPL from the 36 listed files. Cove
 - GOTCHA L244-253: any network notification while reachable (including the immediate one at enable, L166) strips the StatusBar bit even if the page itself had opened the bar.
 - GOTCHA: observers on shared monitor/reporter are only removed by setting flags false; no dispose/disappear hook (L114-118, L163-168).
 
-## [chunks 4-5 read] CYLPlaceholderView.ets L1-1135
-- @Observed CYLPlaceholderViewModel = iOS view state; @Component CYLPlaceholderView draws it; icon = cylanimateditem CYLAnimatedItemView. Model found from the global animation builder via URL fragment key 'cylPlaceholderView=N' (cyl_animatedItemURL L354-365; ref-counted maps L834-870).
-- cyl_attachAnimation: extension factory first, then CYLPlaceholderAnimationViewModel (animator registry); image stays until ready/forever on fail; missing file reported to ResourceReporter. Playback command memory 0 rest/1 play/2 last/3 seek (L244, L499-511). setAnimationFile rolls back on failure (L461-483). Default animationRepeatCount 1.
-- Bundled black line-art set recolored '**.Color' #999999 in initWithComponent (L740-744).
-- initWithStyle*/Image/ItemAttributes/ItemContentsOfURL/Component; badgeValue ""->Dot, digits->Number, else Text.
-- CYLPlaceholderAnimatedItem.attach/detach for apps' own CYLAnimatedItemView; cylPlaceholderAnimatedItemBuilder falls back to own model.
-- CANDIDATE DEFECT L1018-1022 vs L850-859: registration is ref-counted, but detach() calls model.cyl_releaseAnimation() (and removeSource) unconditionally, so detaching one of two views sharing a model drops the player for the remaining one. (static reading, unverified at runtime)
-- NOTE L486-497: cyl_releaseAnimation does not reset animationEndedShowsImage (check effect in icon builder).
-- NOTE L962-995: OwnAnimatedItemContent builds model only in aboutToAppear; a later context.url change is not watched (guess re effect).
 
-## [chunks 6-7 read]
-### CYLPlaceholderView.ets (rest, to L1289)
-- icon(): CYLAnimatedItemView isBare, tint = color overlay with BlendMode.SRC_IN shown when tintsIcon and (animation not visible+ready, or animationEndedShowsImage) (L1144-1151). Part ids "<accessibilityIdentifier|cyl-placeholder>-icon/-title" used by scripts/harmonyos-center-check.py. build(): Hint/Button/Separator/Item; button uses accent color only (ignores titleColor/background keys; Title* decoration comment at model L171 says "used by buttons and raw items" but button() L1204-1221 does not read titleBackgroundColor/Border*/MinimumWidth) -> stale comment/defect. contentMargin applied as padding; tap highlight via onTouch.
 ### CYLPlaceholderStatusView.ets
 - Model: delegate, placeholderView, tapHandler, backgroundColor; constants ...Hight and ...Height =44; initWithFrame/ItemAttributes (merged over network defaults)/Configuration (rejects "system:" SF Symbols; image must be in CYLPlaceholderImageNames; colors validated). Component: Row Image+Text, uses plain Image not animations.
 ### CYLPlaceholderStackView.ets
@@ -48,17 +53,7 @@ Chunk plan: 40 chunks of ~19K chars built in REPL from the 36 listed files. Cove
 ### CYLPlaceholderList.ets (complete)
 - @Observed CYLPlaceholderListController(itemCount fn) = UITableView/UICollectionView stand-in: cyl_placeholderViewBlock[BackToNormalBlock], cyl_reloadData (rebuild=true), reloadData (keep), cyl_placeholderHidden, delegate (makePlaceHolderView, enableScroll..., frameFor... only honored when no block, L179-182), refreshScrollView: hides footer/trailer while placeholder shows, restores only ones it hid. @Component CYLPlaceholderList shows content or placeholder (optionally in spring Scroll, optional absolute frame). normalBlock runs only if a placeholder was showing and list non-empty. content() is destroyed while placeholder shows.
 - CANDIDATE DEFECT L183-186 + L237-243 + CYLPlaceholderView.ets:1083-1092: for a single-view placeholder (viewPlaceholder), cyl_reloadData swaps in a new model into the same if-branch; CYLPlaceholderView only attaches its model in aboutToAppear (no @Watch on model), so the new model would not be attached (no animation key/player, no replay handler) and aboutToDisappear would detach the new model instead of the old. placeholderGeneration comment (L90) says 'so the component rebuilds it' but build() never reads it (verify by grep at end). Stack rows are safe due to unique ForEach keys. (ArkUI runtime behavior = inference)
-### CYLPlaceholderScenario.ets (L1-511)
-- 35 scenarios (parallel ALL_SCENARIOS/SCENARIO_NAMES arrays), Category, Permission, ButtonStyle, Action = string with iOS values (CYLPlaceholderActions), constants icon 96 / illustration 160 / accent #007AFF. ComponentKind Item/Hint/Button/Separator; CYLPlaceholderComponent factories incl componentWithDictionary; spinners loop by filename substring (L173-176).
-- GOTCHA L446-451: componentWithDictionary does not validate spacingBefore/repeatCount/interactionEnabled types (negative spacing and junk silently accepted/ignored) unlike applyComponentFields used for overrides (Configuration L266-325). titleKey is looked up raw (L393) whereas status-bar textKey goes through snake/prefix-stripping configuredText.
-- L238-258 attributes getter only carries title/image/color/font/animation/a11y id; componentWithAttributes likewise ignores selected/decoration keys.
 
-## [chunks 10-11 read]
-### CYLPlaceholderScenario.ets (complete)
-- Tables ICON_FILES (main animation per scenario) + VARIANT_FILES (L509-563), README screenshot numbers, BACKGROUND_RETRY (TapToReload, TapToReconnect, TitleAboveIllustration, TextOnly). Catalog: allScenarios/name/scenarioNamed(null if unknown; iOS -1)/actionNamed(unknown passthrough)/titles/permission/category/componentsForScenario (staticComponents + first Item-with-image gets main file).
-- STALE COMMENT L824-825: says "CYLPlaceholderSuccess.json ends on an empty frame" but ICON_FILES.Success main file is CYLPlaceholderSuccess.riv (L542); .json is only a variant (L560).
-- HUD variants CYLRefreshMaterialSpinner.json/GradientSpinner.json/Ring.gif/Icon.riv (L561-562) are not in CYLPlaceholderBundledAnimationFileNames (Images L69-112) -> check rawfile.
-- Non-JSON mains: PullHint.pag, NoFavorites.pag, Uploading.gif, Success.riv, Activity.gif: need app engines except GIF.
 ### CYLPlaceholderImages.ets
 - literal $rawfile table (56ish icons incl check_circle, status_fail), CYLPlaceholderBundledAnimationFileNames, CYLPlaceholderImageBundle (media base64 or lookup), CYLPlaceholderResolveImage.
 ### CYLPlaceholderLocalization.ets
@@ -69,33 +64,12 @@ Chunk plan: 40 chunks of ~19K chars built in REPL from the 36 listed files. Cove
 - shared monitor on NetworkKit connection default NetConnection; generation guard; Unknown(-1) counts reachable; bearer priority WiFi>cellular>ethernet>other; constrained always false; expensive = no NOT_METERED cap or cellular; block on status change, observers on status/cost change. applyCapabilities public for tests; beginManualMonitoringForTesting. GOTCHA L93-120: started=true set before try, so if createNetConnection throws, later startMonitoring() is a no-op until stopMonitoring. No initial notify guarantee beyond readDefaultNetwork.
 ### CYLPlaceholderResourceReporter.ets (complete)
 - DEBUG-only (BuildProfile.DEBUG) 'missing resource' aggregation by short name with source refcount; text via localized resource_missing/resources_missing with Java-style format(). Sources held strongly. resolve/removeSource clear. 
-### CYLPlaceholderAnimation.ets (L1-454)
-- Priority (Default 0, Fallback -1000), Rive option names carried in URL fragment, error domain/codes 1..6, @Observed CYLPlaceholderAnimationContentView (WrappedBuilder, cyl_attach/detach) drawn by CYLPlaceholderAnimationContent; Player/ViewFactory/Animator interfaces; BasePlayer holds view via WeakRef; URL helpers (file/ext/options/URLWithOptions/sandbox); FileExists/ReadFileSync/ReadFile async; default context set by app (SetDefaultContext) or remembered from ReadFile (L413; the doc L398-399 says every context passed to a read is remembered, but only async ReadFile does, and only if none set; FileExists/ReadFileSync don't remember) -> STALE DOC.
 
-## [chunks 14-15 read] CYLPlaceholderAnimation.ets (complete)
-- @Observed CYLPlaceholderPlayableContentView: ready/failed, pendingCommand, repeatCount, playbackSpeed, didLoad/didEnd/didFail; subclasses = engines. CYLPlaceholderItemViewAnimator (extension match + viewProvider; player forwards cyl_*; supportsProgress always false for these). Registry (shared; priority sort stable; bindURL; attribute keys; registering in shared also registers cylanimateditem types L706-711). ItemAnimationFactory sets cyl_animatorIdentifier/cyl_player. CYLPlaceholderAnimationPlayer interface; CYLPlaceholderAnimationViewModel (size 0..1000, riv duration 0..60, errors BackendUnavailable for known ext vs UnsupportedFormat; backend derived from identifier name). Extension factories (gif refused). RegisterAnimatedItemType via cylAnimatedItemTypeOf.
-- DOC MISMATCH L979-980 vs L1180-1183: setAnimationColors documented 'false when unsupported' but ViewModel always returns true.
-- NOTE: playable-view players cannot seek (supportsProgress false, L557-600), so setPlaceholderAnimationProgress returns false for engines using CYLPlaceholderItemViewAnimator once player exists but true before (View.ets L560-567).
-
-## [chunks 15-17 read]
-### CYLPlaceholderItemAnimationEngine.ets (complete)
-- side effect on import: CYLAnimatedItemGIF.register + GIF placeholder animator in shared registry (L33).
-### CYLAnimatedItemEnginePlaceholderAnimator.ets (complete)
-- bridges cylanimateditem engine views (CYLAnimatedItemEngineViews/State, drivesPlayback=false) to placeholder players. pendingCommand re-run for a re-created engine player (footer GIF fix). repeatCount>1 replays on each onEnded. Lottie priority fallback (claims .json). Supports extensions json/lottie/pag/riv/svga/gif; canAnimate requires view registered + isSupportedOnDevice (Rive/PAG arm64-v8a only). supportsSpeed false for Rive before player exists.
 ### CYLPlaceholderCompatibleLottieSupport.ets (complete): pure helpers for compatible Lottie view: loop value (-1 -> true, N -> N-1 or false), duration, progress, keypath color rewrite into JSON (depth cap 64).
 ### CYLRiveOptions.ets (complete): option helpers; legacy runtime detection; color '#RRGGBB[AA]' -> 0xAARRGGBB (unsigned here; CYLRiveColorInteger returns signed); next number cycling.
 ### CYLPlaceholderBinaryPropertyList.ets (complete): bplist00 reader (no 0x70?), 8-byte ints signed, dates ISO, data base64, depth cap 512, UTF-8 decoder fallback.
 
-## [chunks 18-19 read] hud/CYLPlaceholderHUD.ets (complete)
-- @Observed (no @Track; E5 workaround: shared HUD/presenter/observers at module level L139-145). States Hidden/Loading/Progress/Success/Error/Info/Image/Custom; styles; masks; activityCount; grace/min/max dismiss times (0.06s/char+0.5 clamped 1.5..5); presenter + scheduler injectable; view re-render via cylChangeListener because @ObjectLink isn't subscribed in overlay (L231-244). Default loading anim CYLRefreshActivity.gif; success anim CYLRefreshDoneCircle.json (needs Lottie engine).
-- DEFECT (static) L438-445 vs L457-472, L506-519, L717-722: with graceTimeInterval>0, a pending grace timer is cancelled only by show/showWithStatus/showTimed/dismiss. showProgressStatus, showComponentsActions, showScenarioActions -> showContent do not cancel graceTimer, so the delayed Loading later replaces them.
-- DEFECT (static) L562/L721/L777: fadeTimer shared by fade-in and fade-out; showContent cancels it. A second show within fadeInAnimationDuration drops DidAppear notification (present() doesn't reschedule when already presented L781-784); a show during fade-out cancels finish() so the dismiss completion never runs and no DidDisappear after WillDisappear.
-- QUESTION L372: successImage default is 'info' (same as infoImage) although 'check_circle' is bundled (Images L29).
 
-## [chunks 19-21 read]
-### hud/CYLPlaceholderHUDView.ets (complete)
-- @Component CYLPlaceholderHUDView re-renders via cylTick (model() accessor); presenter uses OverlayManager ComponentContent sized to display px2vp; systemDark read at present time only; installs itself on import (L198). Without containerView: warns, state proceeds (presented=true so it never presents later while stays presented -> GOTCHA: if containerView set after first show, nothing appears until dismissed).
-- Related to single-view swap finding: showContent replaces contentView with a NEW model without passing through null (HUD.ets L732-761) and the view keeps 'CYLPlaceholderView({model: contentView})' in same branch (HUDView L62-63), so e.g. Loading->Success likely does not re-run aboutToAppear/attach on the new model (inference).
 ### refresh/CYLRefreshConst.ets (complete)
 - sizes (header 54, footer 44, trailer 60), durations, text keys, enums State(1..5)/ScrollMode(Move,Stretch,Front,Behind)/TriggerMode/Phase/ScrollDirection; pure layout helpers; CYLRefreshConfig (default creators, defaultInitializer, languageCode/i18nFilename/i18nBundle, preferences store 'CYLRefresh' via attachContext else memory); CYLRefreshLocalizedString order custom->builtin->value->English->key; last-updated text. 7 string tables in ./locales (not in my list).
 - STALE COMMENT L288: 'also call it after changing CYLPlaceholderLocalization.language' but constructor already subscribes (L219-224) -> would double notify.
@@ -149,33 +123,28 @@ Chunk plan: 40 chunks of ~19K chars built in REPL from the 36 listed files. Cove
 
 
 
-## Final verification checks (read-only grep/ls/partial counterpart reads)
-- placeholderGeneration: only declared (CYLPlaceholderList.ets:91) and incremented (:183); never read anywhere under src.
-- rawfile/cylplaceholder/animations lacks CYLRefreshMaterialSpinner.json, CYLRefreshGradientSpinner.json, CYLRefreshRing.gif, CYLRefreshIcon.riv (CYLPlaceholderProgress.pag is present). git ls-files shows them in iOS and Android library assets, and for HarmonyOS only under entry/.../rawfile/example/core-animations. NOTICE.animations in the library still lists them.
 
-## Suspected defects / stale docs (consolidated; paths relative to cylplaceholder/; all from static reading, nothing built or run)
+## Final verification checks
+- placeholderGeneration: declared (CYLPlaceholderList.ets:91) and incremented (:183); never read (re-checked 2026-12-16).
+- rawfile/cylplaceholder/animations still lacks CYLRefreshMaterialSpinner.json, CYLRefreshGradientSpinner.json, CYLRefreshRing.gif, CYLRefreshIcon.riv (re-checked 2026-12-16); NOTICE.animations lists them; iOS/Android ship them in the library, HarmonyOS only under entry/.../rawfile/example/core-animations.
+
+## Suspected defects / stale docs (consolidated; paths relative to cylplaceholder/; static reading only; status after the 2026-12-16 re-read)
+Status labels: "checked in source" = grep or ls of this run confirmed the line; "not re-checked" = file unchanged since 1ab14227, claim kept from that static reading; "unknown" = code changed.
 Defects
-1. src/main/ets/CYLPlaceholderView.ets:1018-1022 vs :850-859: registration ref-counted, but detach() releases the player and source unconditionally; a second view on the same model loses them.
-2. src/main/ets/CYLPlaceholderList.ets:183-186, :237-243 + CYLPlaceholderView.ets:1083-1092: single-view placeholder model swapped in the same if-branch; attach is only in aboutToAppear, no @Watch. New model likely never attached, old never detached. (ArkUI behavior is inference; builder's own-model fallback View.ets:937-995 may still show the file but without model commands/colors/repeat.) List.ets:90-91 comment says the generation makes the component rebuild; nothing reads it. Same pattern: hud/CYLPlaceholderHUD.ets:732-761 + hud/CYLPlaceholderHUDView.ets:62-63.
-3. src/main/ets/hud/CYLPlaceholderHUD.ets:438-445 vs :457-472, :506-519, :717-722: pending grace timer survives showProgressStatus / showComponentsActions / showScenarioActions; delayed Loading can replace them.
-4. src/main/ets/hud/CYLPlaceholderHUD.ets:562, :721, :777-784: shared fadeTimer; second show during fade-in loses DidAppear; show during fade-out cancels finish() (dismiss completion and DidDisappear lost).
-5. src/main/ets/refresh/CYLRefreshPaging.ets:148-156: superseded request ends the control as failed.
-6. src/main/ets/CYLPlaceholderStackView.ets:121-129, :231-237, :68: component with missing bundle image is dropped; if no entries remain, entries[0].view access; following row keeps spacingBefore.
-7. src/main/ets/CYLPlaceholderStatus.ets:157-170: disabling cyl_showsStatusViewWhenOffline leaves an offline-opened bar. :244-253: a reachable notification (including at enable) strips a page-opened bar.
-8. src/main/ets/refresh/drawn/CYLRefreshDrawnShapes.ets:64-294: BezierCircle has no onRefreshFinished / finish animation. iOS CYLRefreshBezierCircleHeader.swift:128 (onRefreshFinished: hides ball and ring, starts animatorFinish) and :261 drawFinish exist. Ball/ring likely stay until status returns to Idle. Contradicts header L3-4 ("animator chains are those of the iOS port"). Verified by grep + partial iOS read.
-9. src/main/ets/CYLPlaceholderScenario.ets:561-562: HUD variant list names four files the HarmonyOS library does not ship (see check above). Effect depends on the app providing them.
+1. [checked in source: detach lines] src/main/ets/CYLPlaceholderView.ets:1131-1133 (detach calls cyl_releaseAnimation and removeSource unconditionally) vs ref-counted registration :949-952 (reader, not grepped); a second view on the same model would lose the player (unverified at runtime).
+2. [placeholderGeneration checked in source; rest not re-checked] src/main/ets/CYLPlaceholderList.ets:183-186, :237-243 + CYLPlaceholderView.ets (attach only in aboutToAppear): single-view placeholder model swapped in the same if-branch; new model likely never attached. placeholderGeneration is still only declared (List.ets:91) and incremented (:183) (re-checked by grep this run). Same pattern: hud/CYLPlaceholderHUD.ets showContent (:952) + hud/CYLPlaceholderHUDView.ets. (ArkUI runtime behavior = inference.)
+3. hud/CYLPlaceholderHUD.ets grace timer vs showProgressStatus/showComponentsActions/showScenarioActions: code rewritten since 1ab14227 (progressGraceTimer :539-596), status unknown.
+4. hud/CYLPlaceholderHUD.ets shared fadeTimer (second show during fade-in loses DidAppear; show during fade-out cancels finish()): shared timer still present (:327), behavior not re-verified.
+5. [not re-checked, 1ab14227] src/main/ets/refresh/CYLRefreshPaging.ets:148-156 (unchanged file): superseded request ends the control as failed.
+6. [not re-checked, 1ab14227] src/main/ets/CYLPlaceholderStackView.ets:121-129, :231-237, :68 (unchanged file): a component with a missing bundle image is dropped; if none remain entries[0].view access; the next row keeps spacingBefore.
+7. [not re-checked, 1ab14227] src/main/ets/CYLPlaceholderStatus.ets:157-170 and :244-253 (unchanged file): disabling cyl_showsStatusViewWhenOffline leaves an offline-opened bar; a reachable notification strips a page-opened bar.
+8. [not re-checked, 1ab14227] src/main/ets/refresh/drawn/CYLRefreshDrawnShapes.ets:64-294 (unchanged): BezierCircle has no onRefreshFinished / finish animation (iOS CYLRefreshBezierCircleHeader.swift:128, :261 do).
+9. [ls checked in source] CYLPlaceholderScenario.ets VARIANT_FILES (:561-562 at 1ab14227; file rewritten, lines moved): HUD variants name four files the HarmonyOS library does not ship (absent in rawfile/cylplaceholder/animations).
 Stale / mismatched docs
-10. src/main/ets/refresh/CYLRefreshConst.ets:288 vs :219-224: constructor already follows language changes; following the comment double-notifies.
-11. src/main/ets/CYLPlaceholderScenario.ets:824-825 vs :542/:560: comment names Success .json; main file is .riv.
-12. src/main/ets/CYLPlaceholderAnimation.ets:979-980 vs :1180-1183: setAnimationColors never returns false in the view model. :398-399 vs :413: only async ReadFile remembers a context, and only if none is set.
-13. src/main/ets/CYLPlaceholderView.ets:171 vs :1204-1221: button() ignores title decorations the comment says buttons use.
-Minor / gotchas / questions
-- NetworkMonitor.ets:93-120 started=true before try. Component.ets:258-260, :902-905 panTranslationX never set (TODO; horizontal drag nonfunctional). refresh/CYLRefreshView.ets:709 self-assignment of a plain field (Component.ets:250) is a no-op.
-- Scenario.ets:446-451 componentWithDictionary lacks the validation Configuration.ets:266-325 applies. Configuration.ets:25-29 no numeric XML entities. Localization.ets:88-96 no prefix stripping.
-- QUESTION hud/CYLPlaceholderHUD.ets:372 successImage default 'info' though check_circle is bundled. hud: without containerView, state says presented and nothing appears until dismiss (HUD.ets:767-774, HUDView.ets:132-137).
-- Inherited from iOS (not port-specific): DrawnShapes.ets:19-29 returns points[0] for t >= (n-1)/n, so BezierCircle/BezierRadar waveHeight jumps back to the initial value late in the rebound (same in CYLRefreshValueAnimator.swift interpolatedValue).
-- DrawnHeader.ets:57 setUpComponent runs in base constructor: a subclass assigning its own initialized field there would be overwritten (latent; none in DrawnShapes). DrawnHeader.ets:133-138 start hooks are queued with setTimeout and not cancelled (guess: could run after a same-tick finish).
-- Several headers say "Written, not built" (e.g. BallPulse.ets:3, BallPulseView.ets:2).
+10. [not re-checked, 1ab14227] refresh/CYLRefreshConst.ets:288 vs :219-224. 11. [comment line checked in source] CYLPlaceholderScenario.ets:850 says Success .json ends on an empty frame; that the main file is .riv was not re-checked. 12. CYLPlaceholderAnimation.ets:980, :1180 (setAnimationColors signature/doc) and :399 (doc comment) are still present; the always-true return and the remember-only-in-async-ReadFile behaviour were NOT re-checked. 13. CYLPlaceholderView.ets button() ignoring title decorations: not re-checked (file rewritten, lines moved).
+New this run: CYLPlaceholderScenario.ets header "35 scenarios" vs 36 enum values; orphan doc blocks (Scenario :175-186); CYLPlaceholderAnimation.ets:709 auto-registration only for the shared registry, so animators on a custom registry show still images; :1071 contentMode dropped; CYLPlaceholderCore.test hard-codes 36 scenarios; CYLPlaceholderAnimation.test writes /tmp files in a "host" test.
+Minor / gotchas / questions (from 1ab14227, unchanged files): NetworkMonitor.ets:93-120 started=true before try; Component.ets:258-260, :902-905 panTranslationX never set; Scenario componentWithDictionary lacks the validation Configuration.ets:266-325 applies; Configuration.ets:25-29 no numeric XML entities; Localization.ets:88-96 no prefix stripping. HUD: without containerView the state says presented and nothing appears until dismiss (HUDView.ets:226-234). Inherited from iOS: DrawnShapes.ets:19-29 points[0] for t >= (n-1)/n. DrawnHeader.ets:57 virtual call in base ctor.
+
 
 ## Cross-platform differences (mostly from code comments; only items 8, 9 above and the points[0] quirk were checked against counterparts)
 - No ArkUI categories: controller objects stand in for UIViewController/UITableView/UIScrollView.
@@ -186,31 +155,29 @@ Minor / gotchas / questions
 - Refresh: pinnedView strong (iOS weak); horizontal drag not implemented; control does not grow to tallest image; detach re-enables touches (Component.ets:1565); sizes in vp; ScrollViewModel emulates UIScrollView from Scroller offset + reveals with estimated content size.
 - BezierCircle start condition animatorHeight <= 0 (iOS dragOffset == 0), and no finish animation.
 
-## Coverage (lines delivered by numbered chunks in full; total checked against awk line count)
-| File (relative to cylplaceholder/) | Total | Read |
+
+## Coverage (whole HarmonyOS area, this run, mode weekly incremental)
+- Listed files: 202. Read in full: 200 (47115 lines by wc -l, equal to lines read as reported by the 14 slice readers; readers using the Read tool see one extra trailing-newline line for some files). Removed since 1ab14227: classifymenu/src/main/ets/core/CYLTagModel.ets and classifymenu/src/main/ets/tagviews/CYLTagView.ets.
+- All 200 existing listed files changed since 1ab14227 (git diff name-status). The reading was delegated to 14 sub-readers (one slice each, 1 to 33 files); one reader (slice 10) used the REPL file reader instead of the Read tool; several Read calls were refused by a PreToolUse hook timeout and repeated.
+- Changed since 1ab14227 but not in the list and not read: instructions.md (area root), cylanimateditem/README.md, cylanimateditemrive/README.md, cyldeallocblockexecutor/VENDORED.md; also resource files (string.json for ~34 locales, images, color.json, start_window.json) of cyltabbar and entry. Checked with git diff --name-only minus the list: no other .ets/.ts/.mjs/.sh/.js source changed.
+- Not re-read this run (unchanged since 1ab14227, their notes are kept in parts 1 and 2): cylplaceholder refresh/*, drawn/* (except CYLRefreshRiveView.ets), CYLPlaceholderConfiguration, Status, StatusView, StackView, List, Images, Localization, NetworkMonitor, ResourceReporter, BinaryPropertyList, CompatibleLottieSupport, CYLRiveOptions, 11 unchanged test files, entry files not in the list (common/EasyRowKey, Playback, RawFile, Routes; pages RefreshIconsPage, RefreshTestPage, TextFilePage), scripts build.sh and import-*.js. Their per-file coverage rows are in the 1ab14227 table kept in notes-harmonyos-2.md (drawn/tests/entry) and below (core).
+- Greps/ls this run outside the list (verification only): cylplaceholder/src/main/ets file listing, Index.ets refresh export lines, HUD timer lines, View detach lines, List placeholderGeneration, rawfile animation names.
+
+| File kept from 1ab14227 (relative to cylplaceholder/) | Total | Read then |
 |---|---:|---:|
-| Index.ets | 240 | 240 |
 | hvigorfile.ts | 6 | 6 |
-| src/main/ets/CYLAnimatedItemEnginePlaceholderAnimator.ets | 376 | 376 |
-| src/main/ets/CYLPlaceholderAnimation.ets | 1239 | 1239 |
 | src/main/ets/CYLPlaceholderBinaryPropertyList.ets | 213 | 213 |
 | src/main/ets/CYLPlaceholderCompatibleLottieSupport.ets | 167 | 167 |
 | src/main/ets/CYLPlaceholderConfiguration.ets | 331 | 331 |
 | src/main/ets/CYLPlaceholderImages.ets | 167 | 167 |
-| src/main/ets/CYLPlaceholderItemAnimationEngine.ets | 33 | 33 |
 | src/main/ets/CYLPlaceholderList.ets | 290 | 290 |
 | src/main/ets/CYLPlaceholderLocalization.ets | 144 | 144 |
 | src/main/ets/CYLPlaceholderNetworkMonitor.ets | 248 | 248 |
 | src/main/ets/CYLPlaceholderResourceReporter.ets | 214 | 214 |
-| src/main/ets/CYLPlaceholderScenario.ets | 831 | 831 |
 | src/main/ets/CYLPlaceholderStackView.ets | 328 | 328 |
 | src/main/ets/CYLPlaceholderStatus.ets | 315 | 315 |
 | src/main/ets/CYLPlaceholderStatusView.ets | 244 | 244 |
-| src/main/ets/CYLPlaceholderView.ets | 1289 | 1289 |
-| src/main/ets/CYLPlaceholderViewTypes.ets | 372 | 372 |
 | src/main/ets/CYLRiveOptions.ets | 87 | 87 |
-| src/main/ets/hud/CYLPlaceholderHUD.ets | 818 | 818 |
-| src/main/ets/hud/CYLPlaceholderHUDView.ets | 198 | 198 |
 | src/main/ets/refresh/CYLRefreshBundle.ets | 44 | 44 |
 | src/main/ets/refresh/CYLRefreshClassics.ets | 948 | 948 |
 | src/main/ets/refresh/CYLRefreshComponent.ets | 3220 | 3220 |
@@ -225,10 +192,6 @@ Minor / gotchas / questions
 | src/main/ets/refresh/drawn/CYLRefreshDrawnHeader.ets | 529 | 529 |
 | src/main/ets/refresh/drawn/CYLRefreshDrawnPaths.ets | 56 | 56 |
 | src/main/ets/refresh/drawn/CYLRefreshDrawnShapes.ets | 1130 | 1130 |
-
-36 of 36 files, 16299 of 16299 lines. Nothing unread. Outside the list only greps/partial reads were done (iOS BezierCircle and ValueAnimator Swift, HarmonyOS ValueAnimator.ets and DrawnView.ets excerpts); these do not count as full reads.
-
-
 
 ## Addendum (restores chunk 30-31 details; refines defect 9)
 - CYLRefreshComponent.ets:1857 header model resetsFooterAfterRefresh defaults false (applied :2261), while CYLRefreshPaging.ets:26 has a same-named flag defaulting true (applied :181). With Paging, the two are independent.

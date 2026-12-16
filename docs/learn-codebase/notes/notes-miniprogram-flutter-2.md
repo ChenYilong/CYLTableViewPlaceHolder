@@ -1,6 +1,6 @@
 # Notes: part-miniprogram-flutter-2 (all under CrossPlatform/wechat-miniprogram-cylplaceholder = MP/)
 
-> **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
+> Read at commit 2ee30e88 (origin/master), 2026-12-16, mode weekly. UNVERIFIED: nothing was built, run or tested; defect claims are leads. Files re-read in this run are those changed since 1ab14227; areas not changed keep the notes of 1ab14227.
 
 ## Example pages (MP/example/miniprogram/pages)
 - pages/refresh: menu of CYLRefresh demos; imports ./menu (SECTIONS; not in my list); navigates into subpackage refresh-demos/<page>?method=&vc=&title= (main pkg 2MB limit). Uses cyl-refresh header normal/footer back; ends after 2s.
@@ -76,123 +76,19 @@ Minor: status.js:130 display 'none' highlights Placeholder segment; refresh-easy
 - Android HUD has progressAnimationFileName/successAnimationFileName/successImage etc.; JS HUD lacks these. Android showProgress coerces negative to 0 (kt:354), JS treats negative as indeterminate.
 - Filename note: part is "miniprogram-flutter" but list contains no Flutter files.
 
+## Changes since 1ab14227 (mini program; checked in source by reading the diff and current files, not run)
+- Package renamed: npm name cyl-table-view-place-holder-miniprogram, version 0.2.1 (package.json:2-3; was cyl-placeholder-miniprogram 0.2.0). Entry src/index.js:5 exports cyl-placeholder API + cyl-refresh API only (HUD and status APIs come through cyl_placeholder.js:8-10: catalog, HUD, configuration, status; CYLPlaceholderLocalization :12). package.json "miniprogram": "src", "main": "src/index.js" (:23-24), files now include LICENSE.MJRefresh (:30). New scripts: recolor-line-icons, check-animated-item (package.json:38,:40). Engine package names in scripts/comments renamed cyl-lottie/pag/rive/svga-miniprogram -> cyl-animated-item-<engine>-miniprogram (import-example-animations.js diff; cyl-animation-placeholder/index.js:4-5).
+- Vendored CYLTabBarController copy: UPSTREAM_COMMIT now ca4caa27 (UPSTREAM_COMMIT:2); sync script copies five folders (cyl-animated-item, cyl-animation-placeholder, cyl-dealloc-block-executor, cyl-badge, cyl-utils) and has --check mode (reports missing/different/extra files, ignores CRLF) (sync-cyl-animated-item.js diff). New in the copy: cyl_animated_item_contrast.js (lifts explicit title/icon colours on dark Liquid Glass: icon min contrast 3, title 4.5, floor white share 0.37 computed from CSS not measured, :10-11,:41), cyl_engine_methods.js (calls engines via cyl_play or cylPlay names, :8-24), cyl-badge/, cyl-utils/ (re-exports the dealloc executor, cyl-utils/index.js:10). Larger edits in cyl_animated_item_model.js (about +499 lines) and cyl-animated-item/index.js (about +524) were only seen as diffstat plus headers, not re-read (vendored, "never edit": UPSTREAM_COMMIT:5).
+- cyl-placeholder badge (new): properties badgeValue (null none, '' dot, text; 0 none; >99 shows 99+) and badgeAttributes (cyl-placeholder/index.js diff; cyl_placeholder_badge.js:18-28 puts the badge on the first icon, centered on its top-right corner, x offset mirrored in RTL; screen reader text = title + ", " + badge text or localized badge_new_content (present in all 7 locale files, grep count 1 each)). Attribute parser keys: color, textColor, borderColor, radius, font, borderWidth, maximumNumber, centerOffset, animation, respectsReduceMotion, minimumSize, contentInsets, accessibilityDescription (cyl_badge_model.js:112-129). cyl-badge component marks its glyphs aria-hidden (cyl-badge/index.wxml:1-3); header comment says it is not yet run in DevTools (index.js:6, cyl-utils/index.js:8).
+- Dark mode (new): cyl-placeholder reads wx.getAppBaseInfo().theme and wx.onThemeChange (index.js attached diff); dark class cyl-placeholder--dark; title colour var(--cyl-placeholder-title-color, #333 or #fff), hint/separator var(--cyl-placeholder-text-color, #8e8e93) (index.wxss diff). Pitfall (comment in diff): the theme is reported only when app.json has "darkmode": true; without it icons stay black/light theme. Built-in line icons are recoloured to gray 0.6 by scripts/recolor-line-icons.js (:11-12 GRAY=0.6; reads iOS CYLPlaceholderScenario.swift from a sibling checkout path, :14 - this script fails outside the monorepo layout, checked in source).
+- Localization: resolveLanguage now lets an explicit -hans script win over a region (cyl_localization.js:30); 7 languages en, zh-Hans, zh-Hant, ja, ko, ru, uk (:6-14); unknown falls back to en (:35); key fallback en then the key itself (:65-68). New key scenario_page_load_failed_name/_title in all locales (diff of en, zh-Hans; the other 5 not individually diffed).
+- Refresh arrows: header, footer and trailer arrows are now the iOS PNGs (src/cyl-refresh/images/CYLRefreshArrow.png, CYLRefreshTrailArrow.png) drawn through cyl-animated-item with icon-tint #666666, replacing the text glyphs; cyl-refresh/index.json already lists cyl-animated-item; trailer index.json gained it (diff). refresh_arrows.test.js asserts the usage.
+- Example app: utils/style.js (Liquid Glass vs flat switch, in-memory only, pale/deep palettes #A6FEE7..#B8B8CA light and #00033F..#005769 dark, two animated waves), widgets/cyl-backdrop (theme-following gradient + waves; hooks wx.onThemeChange), theme.json (new, gradientNavColor etc.), app.json "darkmode": true (:62), tabs.js (tab bar configuration: five tabs, plus button index 3, size {84, 84}, centerYOffset -24; style key CYLTabBarControllerStyleType from style.tabBarStyle()). custom-tab-bar uses cyl-tab-bar from the separate cyl-tab-bar-controller-miniprogram package (custom-tab-bar/index.js:1) - an app needs that package too for the example, not for the library. example_style.test.js checks palettes equal across style.js, backdrop wxss and theme.json.
+- Tests new/changed: placeholder_badge, placeholder_icon_theme, refresh_arrows, example_style; run by node --test "test/*.test.js" (package.json:41). Tests read repository files by relative path (e.g. ../example/...), so they run only in the full checkout.
+- Earlier leads 1-10 above: the 1ab14227 line numbers have shifted by about +2 to +4 in cyl-refresh/index.js and trailer/index.js (e.g. _atEnd now trailer/index.js:48,65-75; _beginHeader index.js:359; autoTriggerTimes check :405-406; endRefreshing :374). The code of those spots still exists (checked by grep, logic not re-read), so the leads stay open.
+- New lead M1 (unverified): src/cyl-placeholder/cyl_placeholder_badge.js:9 hard-codes ICON_PADDING 4 matching cyl-animated-item's padding; a vendored-copy change in padding would misplace the badge (no test seen).
+- New lead M2 (unverified): the placeholder's dark theme is silently off without app.json "darkmode": true (see above); nothing warns an integrator.
+- New lead M3 (unverified): recolor-line-icons.js:14 resolves ../../CYLTableViewPlaceHolder/... outside the package; npm consumers cannot run it (it is a dev script, not published: package.json files lists src and docs only).
+
 ## Coverage
-All 115 listed files read in full (17 sequential chunks of concatenated full content, no truncation markers). 456,174 chars. Line counts are newline-split counts (a trailing newline adds 1). menu.js, Android HUD kt excerpts etc. were extra spot-checks, not listed files.
-| file | total lines | lines read |
-|---|---|---|
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh/refresh.js | 35 | 35 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh/refresh.wxml | 21 | 21 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh/refresh.wxss | 3 | 3 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenario-detail/scenario-detail.js | 109 | 109 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenario-detail/scenario-detail.wxml | 23 | 23 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenario-detail/scenario-detail.wxss | 9 | 9 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenarios/scenarios.js | 149 | 149 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenarios/scenarios.wxml | 36 | 36 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/scenarios/scenarios.wxss | 17 | 17 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/status/status.js | 144 | 144 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/status/status.wxml | 37 | 37 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/status/status.wxss | 17 | 17 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/support/support.js | 20 | 20 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/support/support.wxml | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/support/support.wxss | 7 | 7 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/text-file/text-file.js | 26 | 26 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/text-file/text-file.wxml | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/text-file/text-file.wxss | 7 | 7 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-collection/refresh-collection.js | 99 | 99 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-collection/refresh-collection.wxml | 25 | 25 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-collection/refresh-collection.wxss | 17 | 17 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-easy/refresh-easy.js | 252 | 252 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-easy/refresh-easy.wxml | 25 | 25 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-easy/refresh-easy.wxss | 23 | 23 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-i18n/refresh-i18n.js | 89 | 89 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-i18n/refresh-i18n.wxml | 20 | 20 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-i18n/refresh-i18n.wxss | 3 | 3 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/refresh-styles.js | 214 | 214 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/refresh-styles.wxml | 38 | 38 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/refresh-styles.wxss | 17 | 17 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/bezier-circle.js | 216 | 216 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/bezier-radar.js | 193 | 193 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/delivery.js | 97 | 97 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/dropbox.js | 184 | 184 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/fly.js | 228 | 228 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/game-battle-city.js | 147 | 147 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/game-hit-block.js | 160 | 160 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/index.js | 42 | 42 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/material.js | 172 | 172 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/original.js | 154 | 154 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/phoenix.js | 109 | 109 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/rive.js | 228 | 228 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/store-house.js | 125 | 125 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/taurus.js | 250 | 250 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/renderers/wave-swipe.js | 308 | 308 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/style-canvas/index.js | 172 | 172 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/style-canvas/index.wxml | 6 | 6 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/style-canvas/index.wxss | 4 | 4 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/util.js | 74 | 74 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-styles/styles/vector.js | 247 | 247 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-table/refresh-table.js | 149 | 149 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-table/refresh-table.wxml | 35 | 35 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-table/refresh-table.wxss | 13 | 13 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-test/refresh-test.js | 14 | 14 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-test/refresh-test.wxml | 4 | 4 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-test/refresh-test.wxss | 2 | 2 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.js | 63 | 63 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.wxml | 35 | 35 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.wxss | 33 | 33 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/animation-detail/animation-detail.js | 55 | 55 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/animation-detail/animation-detail.wxml | 21 | 21 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/animation-detail/animation-detail.wxss | 9 | 9 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/refresh-icon-demo/refresh-icon-demo.js | 56 | 56 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/refresh-icon-demo/refresh-icon-demo.wxml | 25 | 25 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-engines/refresh-icon-demo/refresh-icon-demo.wxss | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/utils/l10n.js | 83 | 83 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/utils/page.js | 21 | 21 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/utils/tabs.js | 55 | 55 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/widgets/playback-controls/index.js | 52 | 52 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/widgets/playback-controls/index.wxml | 18 | 18 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/widgets/playback-controls/index.wxss | 9 | 9 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/import-android-resources.js | 34 | 34 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/import-example-animations.js | 166 | 166 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/import-example-strings.js | 43 | 43 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/import-refresh-strings.js | 20 | 20 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/success-timing-screenshots.js | 101 | 101 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/sync-cyl-animated-item.js | 82 | 82 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/scripts/sync-example.js | 85 | 85 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-animation-placeholder/index.js | 56 | 56 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-animation-placeholder/index.wxml | 3 | 3 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-animation-placeholder/index.wxss | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-hud/cyl_placeholder_hud.js | 216 | 216 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-hud/index.js | 68 | 68 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-hud/index.wxml | 40 | 40 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-hud/index.wxss | 27 | 27 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-status/index.js | 94 | 94 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-status/index.wxml | 13 | 13 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder-status/index.wxss | 16 | 16 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_animated_icon.js | 45 | 45 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_configuration.js | 298 | 298 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_localization.js | 69 | 69 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_placeholder.js | 13 | 13 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_scenario_catalog.js | 388 | 388 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/cyl_status.js | 104 | 104 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/index.js | 188 | 188 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/index.wxml | 47 | 47 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/index.wxss | 30 | 30 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/cyl_refresh.js | 184 | 184 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/index.js | 459 | 459 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/index.wxml | 83 | 83 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/index.wxss | 37 | 37 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/trailer/index.js | 91 | 91 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/trailer/index.wxml | 15 | 15 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/trailer/index.wxss | 12 | 12 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/src/index.js | 6 | 6 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/animated_icon.test.js | 140 | 140 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/animations.test.js | 32 | 32 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/catalog.test.js | 156 | 156 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/configuration.test.js | 101 | 101 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/cyl_animated_item.test.js | 255 | 255 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/hud.test.js | 140 | 140 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/package.test.js | 57 | 57 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/refresh.test.js | 185 | 185 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/refresh_easy_scroll_mode.test.js | 72 | 72 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/test/status.test.js | 44 | 44 |
-Not fully read: none.
+Run 2026-12-16: git diff of all listed mini program files against 1ab14227 (src non-vendored files, scripts, package.json, instructions, .gitignore), full reads of UPSTREAM_COMMIT, cyl_engine_methods.js, cyl-animation-placeholder/index.js, cyl_animated_item_contrast.js, cyl_badge_model.js, cyl_localization.js, cyl_placeholder_badge.js, cyl-badge/*, cyl-utils/index.js, src/index.js, example utils/style.js, tabs.js, cyl-backdrop/index.js, custom-tab-bar/index.js, tests example_style, placeholder_icon_theme, refresh_arrows. NOT re-read in full: cyl_animated_item_model.js, cyl-animated-item/index.js (vendored, 1.1k+ lines each), dealloc executor, locale and example string tables (7 x 265 lines, 7 x 115 lines), animations/NOTICE.animations, licenses, example pages other than via diffstat. Their notes are from 1ab14227.
