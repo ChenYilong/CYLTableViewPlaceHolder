@@ -287,7 +287,7 @@ Write and commit the notes **in the same checkout** that the watch root points a
 - [ ] Owner approved publishing; machine-specific files left out; scan run and files read.
 - [ ] Every note marked unverified; `Task-Log.md` updated; committed and pushed.
 - [ ] Skills updated for every changed public API or integration step (section 8), or the entry in `CHANGES.md` says why none changed.
-- [ ] Skill edits merged into the source branch, then synced to the mirror `<project>-Swift` (section 9); mirror commit and `claude plugin validate .` result recorded in `CHANGES.md`.
+- [ ] `scripts/spm-mirror-README.md` (the mirror's front page) refreshed from the verified skills (section 9), then skill edits merged into the source branch and synced to the mirror `<project>-Swift` (section 9); mirror commit and `claude plugin validate .` result recorded in `CHANGES.md`.
 
 ## 7. Why one set of notes, not one folder per run (evaluation, 2026-12-16)
 
@@ -360,6 +360,11 @@ The skills integrators use are read from the **mirror repository**, not from the
   2. Run `scripts/sync-spm-mirror.sh <branch>` from the repository root, with `CYL_SPM_MIRROR_TOKEN` set (a fine-grained token with contents: write on the mirror only). It never forces a push.
   3. Verify: `gh api repos/ChenYilong/CYLTableViewPlaceHolder-Swift/contents/.agents/skills --jq '.[].name'` lists the skills, and the latest mirror commit message names the source commit (`Sync from ChenYilong/CYLTableViewPlaceHolder@<sha> (<branch>)`).
   4. Add the mirror commit to the run's `CHANGES.md` entry.
+- **Update the mirror's README in the same run.** The mirror's `README.md` is generated at every sync from `scripts/spm-mirror-README.md` in the source repository (`@SHA@` and `@BRANCH@` are filled in); never edit the mirror's README directly. After the skills are updated, refresh the "Integrate with the agent skills" section of that file so it shows how to integrate the component with the skills of this release:
+  1. The skill table lists exactly the skills in `.claude-plugin/plugin.json`, each with the task it answers and one example request taken from its current `SKILL.md`.
+  2. The install commands, the `#<tag>` pin, the update commands, the minimum iOS version and the Swift tools version match `Package.swift` and the podspec as read in this run.
+  3. Nothing in it is a lead from the notes: every statement is checked in the code or the skill.
+  4. It goes in the same pull request as the skill edits; after the sync, open the mirror's front page and check that the section renders and the commands match section 10.
 - **Pushing to the mirror is outside the repository and cannot be undone cleanly.** Do it only after the pull request is merged; if the token is missing, stop and tell the owner instead of looking for another way.
 - **Default branch (open point, 2026-12-16):** the mirror's default branch is `feat/spm-mirror`, while a sync of `master` writes the mirror's `master` branch. Until the owner sets the default branch to `master`, integrators pin a tag or branch (section 10, `#<ref>`); a plain `marketplace add` reads the old branch. Release tags on the mirror always carry the skills of that release.
 
