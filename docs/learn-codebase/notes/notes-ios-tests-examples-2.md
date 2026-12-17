@@ -1,6 +1,6 @@
-# Notes: part-ios-tests-examples-2 (iOS tests; list = 31 files)
+> Read at commit 2ee30e88 (origin/master), 2026-12-16, mode weekly. UNVERIFIED: nothing was built, run or tested; defect claims are leads. Files re-read in this run are those changed since 1ab14227; areas not changed keep the notes of 1ab14227.
 
-> **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
+# Notes: part-ios-tests-examples-2 (iOS tests; list = 31 files)
 
 ## 1. Per file
 
@@ -83,12 +83,12 @@ CYLRefresh public API: attach(to:target:action:), add/removeTarget, refreshingHa
 ### Tests/CYLRefreshTestHeaders.swift
 Recording subclasses CYLStatusRecordingHeader, CYLHookHeader (phaseDidChange deliberately no super), CYLAutoHookHeader.
 
-### Tests/PlaceholderTests.swift (all 2093 lines)
+[NOT in the file list of the 2026-12-16 run; not re-read] ### Tests/PlaceholderTests.swift (all 2093 lines)
 Legacy cylReloadData placeholder: delegate beats data source; CYLTableViewPlaceHolderDelegate makePlaceHolderView, enableScrollWhenPlaceHolderViewShowing, optional frameForPlaceHolderViewInTableView:; prior scroll flag restored; any section with rows removes it; default frame follows resize and stays above keyboard; z-order above content/table header, below refresh header/footer (issue #8); section-header frames (#16).
 CYLRefresh regressions: bundle/localization (single CYLTableViewPlaceHolder.bundle, 7 languages, 19 keys, unsupported -> en, missing bundle -> value via method swizzle); last-updated time locale aware; .willRefresh until in window, cancellable; inset restore invariants (repeated, hidden header, collection with isCollectionViewAnimationBug, inset reset during refresh MJRefresh#1628, no reentrant inset setter, system inset change PR#1444, #1483 overlap); teardown releases every header/footer/trailer kind (#1630; StoreHouse NSTimer retain); CYLRefreshValueAnimator stops when weak target dies; trailer lifecycle (removal/reparent/stale callbacks/own completions/auto trigger once per drag #1623/bounce restore); exclusivity opt-in isExclusiveWithOtherRefresh + blockedByOtherRefreshBlock (#1587, default off); auto footer float tolerance, header suppresses auto footer; paging footers (#1610, #1430; no override while dragging/decelerating/caller moved); noMoreDataDisplayDuration (#1585). CYLTestTimeout = 120 s (main thread starvation on CI).
 
 ### Tests/run-tests.rb
-Generates temp xcodeproj (xcodeproj gem). Globs Tests/*.{swift,m} minus Lottie/Backend/AnimationRegistry/AccessibilityUI; HAND-WRITTEN list of core+HUD sources + Flutter CYLRefreshDrivenHost.swift + RN CYLRefreshContainerView.m, StackHostView.swift, HUDController.swift (checked: all 20 core/HUD .swift/.m names appear; new core files must be added by hand); CYLRefresh globbed minus Custom/Rive. PRODUCT_MODULE_NAME=CYLTableViewPlaceHolder, bridging header, CYL_ANIMATION_ENGINE_AVAILABLE; CocoaPods CYLAnimatedItem/Engine (NO animator) at Cartfile SHA + CYLBadge, CYLUtils, CYLDeallocBlockExecutor pins. Env TEST_DEPLOYMENT_TARGET (17.0), DEVELOPMENT_TEAM, CYL_EXTRA_CFLAGS, CYL_TEST_ACTION, DESTINATION, CYL_ONLY_TESTING; pod install retried 4x.
+[UPDATED since 1ab14227: see update below] Generates temp xcodeproj (xcodeproj gem). Globs Tests/*.{swift,m} minus Lottie/Backend/AnimationRegistry/AccessibilityUI; HAND-WRITTEN list of core+HUD sources + Flutter CYLRefreshDrivenHost.swift + RN CYLRefreshContainerView.m, StackHostView.swift, HUDController.swift (checked: all 20 core/HUD .swift/.m names appear; new core files must be added by hand); CYLRefresh globbed minus Custom/Rive. PRODUCT_MODULE_NAME=CYLTableViewPlaceHolder, bridging header, CYL_ANIMATION_ENGINE_AVAILABLE; CocoaPods CYLAnimatedItem/Engine (NO animator) at Cartfile SHA + CYLBadge, CYLUtils, CYLDeallocBlockExecutor pins. Env TEST_DEPLOYMENT_TARGET (17.0), DEVELOPMENT_TEAM, CYL_EXTRA_CFLAGS, CYL_TEST_ACTION, DESTINATION, CYL_ONLY_TESTING; pod install retried 4x.
 ### Tests/run-animation-tests.rb
 Only Lottie/Backend playback + AnimationRegistry tests; pods LottieSwift,GIF,PAG(PAG_SUBSPEC),Rive,SVGA; LINKAGE static|dynamic; PAG/RIVE fixtures default to sibling ../CYLTabBarController checkout (env overridable); binding .riv from build/fixtures (scripts/animation-tests.sh); pod install 3 tries.
 ### Tests/run-accessibility-tests.rb
@@ -152,3 +152,11 @@ All 23 line-aligned chunks (<=24.5k chars each) were printed in full; no output 
 
 Not fully read: none.
 Side checks (not part of list, not "read"): Tests/ directory listing, repo grep, source-name glob against run-tests.rb.
+
+## Update at 2ee30e88 (2026-12-16; diffs)
+- Tests/run-tests.rb: pods now come from local folders, not a git clone: scripts/cyltabbarcontroller-checkout.sh returns the pinned CYLTabBarController checkout (aborts if CYLUtils.podspec is missing); CYLDeallocBlockExecutor 7c636dde is unpacked from a local clone (CYL_DEALLOC_LOCAL or ../CYLDeallocBlockExecutor) with a :git fallback; pod install retry sleeps attempt*15 s; other_runners also excludes CYLRefreshRiveStopTests; the Flutter source path is now CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/CYLRefreshDrivenHost.swift; require 'fileutils' added. Hand-written source list still must be edited for new core files; the new Tests/CYLRunLoopWait.swift is globbed with Tests/*.swift.
+- Tests/run-animation-tests.rb: also builds CYLRefreshRiveStopTests; CYL_TEST_ACTION (default test; build-for-testing uses generic/platform=iOS Simulator) and CYL_ONLY_TESTING (-only-testing); dealloc pin 7c636dde.
+- Tests/run-accessibility-tests.rb: embeds CYLDeallocBlockExecutor.xcframework too; xcodebuild test runs with -retry-tests-on-failure -test-iterations 3 (comment: a host app could not be terminated between tests on a loaded CI runner).
+- Test file changes (about 20 files) swapped fixed spin() waits for cylWait or condition polling (CI-flake fixes); CYLRefreshIssueBatch5/6, ContainerView, PinnedSectionHeader and DrivenHost tests got longer or conditional waits; DrivenHost material header test now counts pixels in the layout frame at deep pulls.
+- Lead (unverified): CYLRefreshStylesAPITests.swift calls cylWait with no timeout argument in two places (default 15 s) and uses the return value nowhere; a lost callback fails only through the following assertion.
+- Lead (unverified): the SwiftPM test targets CYLTableViewPlaceHolderTests and ObjCTests state "never built"; nothing proves they compile.
