@@ -14,6 +14,9 @@
 #   build-example       :merged-example:assembleDebug
 #   publish             this repository's modules and the tab bar's :cylutils, :cylbadge, :cylanimateditem to Maven local
 #   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
+#   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`
+#                       copies the components and the tab bar's players from the clone-tabbar checkout (CYL_TABBAR_DIR), then `npm test`;
+#                       needs node 22 and clone-tabbar first
 #   all                 every step above, in order (local runs)
 #
 # Environment:
@@ -122,6 +125,11 @@ rn_tests() {
     -p "$ROOT/CrossPlatform/react-native-cylplaceholder/android" testDebugUnitTest
 }
 
+miniprogram_tests() {
+  local dir="$ROOT/CrossPlatform/wechat-miniprogram-cylplaceholder"
+  (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
+}
+
 run_step() {
   case "$1" in
     clone-tabbar) clone_tabbar ;;
@@ -130,7 +138,8 @@ run_step() {
     build-example) build_example ;;
     publish) publish ;;
     rn-tests) rn_tests ;;
-    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests; do
+    miniprogram-tests) miniprogram_tests ;;
+    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests; do
            echo "=== $s"; run_step "$s"; echo "=== $s passed"
          done ;;
     *) echo "unknown step: $1 (see the header of $0)" >&2; return 2 ;;
