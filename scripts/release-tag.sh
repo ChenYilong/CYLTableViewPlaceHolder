@@ -58,6 +58,8 @@ if [[ "$MODE" == check ]]; then
   exit
 fi
 
+# The version floor (owner's rule, 2026-12-16): a release is never lower than CYLTabBarController master's s.version.
+scripts/check-min-version.sh "$TAG" "release $TAG" || exit 1
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "error: the checkout has uncommitted changes" >&2; exit 1; }
 "${GIT[@]}" fetch -q origin master
 MASTER=$(git rev-parse FETCH_HEAD)

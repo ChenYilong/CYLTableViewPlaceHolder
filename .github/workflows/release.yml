@@ -18,8 +18,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Version floor (owner's rule, 2026-12-16): the tag must be >= s.version of CYLTabBarController master
+  # (scripts/check-min-version.sh). Every other job needs this one, so a lower version publishes nothing. The floor is read from
+  # GitHub; when it cannot be read the gate fails (unknown is never allowed).
+  version-gate:
+    name: Version floor ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag is not lower than CYLTabBarController master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: bash scripts/check-min-version.sh "$TAG" "release $TAG"
+
   publish:
     name: Publish ${{ github.ref_name }}
+    needs: version-gate
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     permissions:
@@ -78,6 +96,7 @@ jobs:
   # scripts/release-tag.sh, which runs both steps on the releaser's Mac and tags the mirror first.
   spm-check:
     name: SwiftPM check ${{ github.ref_name }}
+    needs: version-gate
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

@@ -268,3 +268,25 @@ Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "After a green
 ## Release tags: only `scripts/release-tag.sh` (owner's rule, 2026-12-06; incident 2026-12-15)
 
 Never push a release tag by hand (`git tag` + `git push`). `scripts/release-tag.sh <x.y.z>` runs the SwiftPM build and package tests on the releaser's Mac, tags the mirror first and this repository second, and `--check` verifies both. A hand-pushed tag on 2.0.4 left the main repository at 2.0.4 and the mirror at 2.0.3 for about an hour, while the macOS `spm-check` of `release.yml` waited for a hosted runner ("not acquired by Runner of type hosted", run 49388528310). Since 2026-12-15 `spm-check` runs on ubuntu and only requires `SPM build` and `SPM package tests` of `ios.yml` to be success or skipped on the tagged commit. If the gate fails or the runner is missing, run `scripts/release-tag.sh <x.y.z>` and check both tags with `git ls-remote --tags`. pub.dev is published only by the `pub-dev` job after the mirror: a skipped job means that version is not on pub.dev (check `gh run view`, never assume).
+
+## Release version floor: never below CYLTabBarController master (owner's rule, 2026-12-16)
+
+Owner's prompt, 2026-12-16: verbatim in `docs/Task-Log.md`, entry "Release version floor". It follows "Read this file in full before any CI/CD operation" (2026-12-07): read this file in full first.
+
+**Rule.** The version number of every release of this project, on every platform (iOS, Android, HarmonyOS, WeChat Mini Program, Flutter, React Native), must be **greater than or equal to** the `s.version` on line 3 of the podspec on the `master` branch of CYLTabBarController (https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec). Example: another project at 1.0 reads `s.version = "1.101.2"` there, so its next release must be 1.101.2 or higher.
+
+**How it is enforced** (one script, `scripts/check-min-version.sh <version> [<label>]`; tests: `scripts/test-check-min-version.sh`, run by the `shellcheck` job of `ios.yml`):
+
+| Where | What happens |
+| --- | --- |
+| `scripts/release-tag.sh <x.y.z>` | Runs the check on the tag before anything is built or tagged, on both repositories. |
+| `release.yml`, job `version-gate` | First job of a tag run (ubuntu). `publish` and `spm-check` need it, and `mirror`, `tags` and `pub-dev` need `spm-check` or `mirror`, so a lower tag publishes nothing. |
+| `scripts/publish-platforms.sh` | Checks the package's own version (npm Mini Program, npm React Native, Maven Central Android, pub.dev Flutter) only when a version is about to be uploaded: after the "already published" check and the `blocked` checks, before the dry-run return, so a dry run still flags a too-low new version. A version already on the registry is left alone (the release-tag jobs of unchanged packages stay green), and a blocked package keeps its warning (exit 0 in Actions). A lower new version is exit 1, never the "blocked" warning. HarmonyOS is published by hand (the script only prints the steps): check its version with the script before `ohpm publish`. |
+
+- **Unknown is never allowed.** The floor is read live: the authenticated `gh api` first, then `raw.githubusercontent.com`, three attempts. A failed request, an empty answer or a podspec without an `s.version` line exits 1 and stops the release. Never bypass the script by hand, and never hard-code the floor in a workflow.
+- **Numeric comparison** (`sort -V`): 1.9.0 is lower than 1.101.2. Only `x.y` or `x.y.z` is accepted; a suffix such as `-beta` is refused (exit 2).
+- **The line number is informative.** The script reads the first `s.version` line and warns when it is not line 3.
+- **Consequence for the platform packages.** Each package keeps its own version (`docs/Publishing-Platforms.md`). The rule covers only a **new** version: a package whose version is already on its registry does nothing on a release tag, and a new version below the floor is refused at upload. On 2026-12-16 these are below the floor 1.101.2, so their next upload is refused until the owner decides their new version: Mini Program 0.2.1, React Native 0.0.1, Android (`cylPlaceholderVersion` in `android/placeholder/build.gradle.kts`), HarmonyOS modules with 0.1.0. iOS 2.0.4 and Flutter 2.0.4 pass. Raising a version is an owner decision (registry versions are permanent); this rule does not change any version number.
+- **Run it by hand:** `scripts/check-min-version.sh 2.0.5 "release 2.0.5"`.
+
+Skill: `.agents/skills/cyl-release/SKILL.md`.
