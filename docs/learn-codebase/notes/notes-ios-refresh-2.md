@@ -1,6 +1,6 @@
-# notes: ios-refresh-2 (all paths under CYLTableViewPlaceHolder/CYLRefresh/)
+> Read at commit 2ee30e88 (origin/master), 2026-12-16, mode weekly. UNVERIFIED: nothing was built, run or tested; defect claims are leads. Files re-read in this run are those changed since 1ab14227; areas not changed keep the notes of 1ab14227.
 
-> **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
+# notes: ios-refresh-2 (all paths under CYLTableViewPlaceHolder/CYLRefresh/)
 
 ## Read ledger (chunk ranges)
 c0: MaterialHeader.h 1-43; MaterialHeader.swift 1-487
@@ -67,7 +67,7 @@ c16: RiveHeader.swift 337-465; NormalTrailer, StateTrailer .h/.swift full; NSBun
 - Trailer: StateTrailer vertical state column (CJK upright else rotated), refreshing uses pulling text; flips handled in placeStateLabel. NormalTrailer arrow (CYLRefreshTrailArrow).
 c17: NSBundle+CYLRefresh.h 49-62, .swift full; UICollectionViewLayout+CYLRefresh .h/.swift/Support.m full; UIScrollView+CYLExtension.h full; .swift 1-79
 - NSBundle: strings: library CYLRefresh.strings first, then app table i18nFilename of i18nBundle (wins). Caches reset via cylResetLanguageResourceCache (CYLRefreshConfig.languageCode). Resource bundle via CYLPlaceholderResourceBundle(). Languages en, zh-Hans, zh-Hant, ja, ko, ru, uk.
-- SUSPECT NSBundle+CYLRefresh.swift:134-135 any "zh*" code without "Hans" (e.g. languageCode "zh-CN" or "zh") -> zh-Hant (Traditional). Comment :127 lists only zh-Hant/HK/TW. (likely inherited MJRefresh)
+[FIXED since 1ab14227, checked in source: NSBundle+CYLRefresh.swift:134-143, zh and zh-CN are now Simplified, Hant or TW/HK/MO without Hans Traditional; test testChineseWithoutATraditionalScriptOrRegionIsSimplified; not run] - SUSPECT NSBundle+CYLRefresh.swift:134-135 any "zh*" code without "Hans" (e.g. languageCode "zh-CN" or "zh") -> zh-Hant (Traditional). Comment :127 lists only zh-Hant/HK/TW. (likely inherited MJRefresh)
 - SUSPECT :107-110 when configured i18nBundle has no lproj for the language, fallback is Bundle.main, not i18nBundle (so app's i18nBundle ignored).
 - Layout swizzle: finalizeCollectionViewUpdates exchanged once at +load.
 c18: UIScrollView+CYLExtension.swift 80-270, Support.m full; UIScrollView+CYLRefresh.h full; .swift 1-205
@@ -100,7 +100,7 @@ Paths relative to CYLTableViewPlaceHolder/CYLRefresh/
 15. Custom/Footer/Back/CYLRefreshBackNormalFooter.swift:160-172 vs :186-188 - refreshing->idle sets loadingView.alpha 0 and the completion restores it only if still idle; the .refreshing branch calls startAnimating() without resetting alpha (CYLRefreshNormalHeader.swift:190-193 does reset, with a comment). Inference: a new load before slowAnimationDuration ends spins invisibly. Guess: inherited from MJRefresh.
 16. CYLRefreshStateHeader.swift:367-369 hides only spinner/image views, but :375-377 forces alpha 1 on every other subview (clobbers caller-set alpha).
 17. UIScrollView+CYLExtensionSupport.m:11 names UIScrollView.cyl_isWritingSideInset; Swift is internal non-@objc cylIsWritingSideInset (UIScrollView+CYLExtension.swift:91). UICollectionViewLayout+CYLRefresh.h:4-5 "iOS 14 and below" bug, but pod floor is 15 and swizzle is unconditional.
-Note on 10: :105 uses preferredLanguages.first as the lproj folder name when languageCode is nil; inference: region-qualified codes like en-US will not match en.lproj, so a custom i18nBundle is then dropped.
+[Partly changed: with languageCode nil the core CYLPlaceholderLocalization.language is tried before preferredLanguages.first (NSBundle+CYLRefresh.swift:109); the region-code remark below still applies to preferred languages.] Note on 10: :105 uses preferredLanguages.first as the lproj folder name when languageCode is nil; inference: region-qualified codes like en-US will not match en.lproj, so a custom i18nBundle is then dropped.
 GUESS (base ordering not fully read): async unguarded start hooks (CYLRefreshDrawnHeader.swift:196-202) running after onRefreshFinished could make Material (:372-382,:499-508) / WaveSwipe (:494-503) start an infinite spin animator that nothing stops.
 
 ## 3. Cross-platform differences / counterparts (from code comments only)
@@ -197,3 +197,6 @@ All 78 listed files read in full, every line (20 sequential chunks, no truncatio
 | UIView+CYLExtension.h | 57 | 57 |
 | UIView+CYLExtension.swift | 95 | 95 |
 
+
+## Update at 2ee30e88 (2026-12-16)
+Files of this area that changed since 1ab14227 (AutoFooter, BackFooter, Component, Config, NSBundle+CYLRefresh) are described in notes-ios-refresh-1.md "Update at 2ee30e88". The rest of this note (Custom styles, drawn headers, Rive, trailers) is unchanged in this range and keeps the reading of 1ab14227.

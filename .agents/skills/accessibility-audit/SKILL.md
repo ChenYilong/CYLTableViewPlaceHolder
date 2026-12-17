@@ -89,3 +89,10 @@ For each finding: the screen/task, the failing feature category, the fix (API-le
 - [WWDC25 — Evaluate your app for Accessibility Nutrition Labels](https://developer.apple.com/videos/play/wwdc2025/224/)
 - [Tech Talk — Prepare your app for Accessibility Nutrition Labels](https://developer.apple.com/videos/play/tech-talks/111433/)
 - [Accessibility Nutrition Labels evaluation criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels)
+
+## CYLTableViewPlaceHolder specifics
+
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+
+- CI runs an XCUITest plus Apple's accessibility audit on iOS 17 or newer (`.github/workflows/ios.yml:196-218`; `scripts/accessibility-tests.sh`). The accessibility UI test retries (`-test-iterations 3`) and checks the tap count.
+- Known gap in an example, not in the library: the Android example's back button has `contentDescription = null` (`android/merged/example/.../ScenariosPage.kt:128`). Unverified: the nested accessible View inside an unlabelled Pressable in the React Native `CYLPlaceholderView` (`:107`) may hide the button role.

@@ -1,9 +1,9 @@
 # Notes: part-miniprogram-flutter-1 (F = CrossPlatform/flutter_cylplaceholder/, W = CrossPlatform/wechat-miniprogram-cylplaceholder/)
 
-> **Unverified reading notes.** Written by AI agents from reading commit `1ab14227`; nothing was built, run or tested. Defect and difference claims are unchecked leads (some are guesses), except the ones `docs/Task-Log.md` lists as checked again in the source (those were not reproduced either). Check the current code before acting on any of them.
+> Read at commit 2ee30e88 (origin/master), 2026-12-16, mode weekly. UNVERIFIED: nothing was built, run or tested; defect claims are leads. Files re-read in this run are those changed since 1ab14227; areas not changed keep the notes of 1ab14227.
 
 ## Flutter: barrel, item, native bridge (Dart + Android + iOS)
-- F lib/cyl_table_view_place_holder.dart: barrel; re-exports flutter_cyltabbar CYLAnimationView/Controller/animationURLWithOptions. Header doc says "there is no animation engine or native code here" (lines 4-5).
+- F lib/cyl_table_view_place_holder.dart: barrel (renamed from flutter_cylplaceholder.dart, 2026-12); re-exports cyl_tab_bar_controller (was flutter_cyltabbar) CYLAnimationView/Controller/animationURLWithOptions (:8). Header doc says "there is no animation engine or native code here" (lines 4-5).
 - cyl_placeholder_item.dart: CYLPlaceholderItem = CYLAnimationView + title Text, one Semantics node.
 - native_backend.dart: CYLPlaceholderNative (viewType flutter_cylplaceholder/CYLPlaceholderView, hudChannel flutter_cylplaceholder/hud; override flag; enabled = Android/iOS && no FLUTTER_TEST env; platformView -> UiKitView/AndroidView, StandardMessageCodec). CYLNativePlaceholderView: creationParams = item map + animationLoops, animationSpeed, tappable. Per-view channel viewType/<id>: 'update'{name,value} out, 'onTap' in.
 - native_stack.dart: CYLNativePlaceholderStack viewType .../CYLPlaceholderStackView; creationParams components[toConfiguration(actionName 'component-i')], backgroundAction 'background'; 'onAction' back; 'update' restartAnimation only.
@@ -69,7 +69,7 @@ D18 (minor stale doc) rive.dart:108 orphan doc line "The options of CYLAnimation
 - placeholder_view_test.dart:37-46 resets debugDefaultTargetPlatformOverride without try/finally (minor).
 
 ## Flutter gradle / podspec / example
-- android/build.gradle.kts: library, compileSdk 36, minSdk 24, depends on io.github.chenyilong:cyltableviewplaceholder(+-refresh) ${cylPlaceholderVersion ?: 0.1.0}. podspec: iOS 15, depends Flutter + CYLTableViewPlaceHolder (unversioned). example android: mavenLocal + JitPack (CYLDeallocBlockExecutor forced 43f94ad), adds lottie 6.6.2 and refresh-rive artifact. Runner files and RunnerTests are template stubs.
+- android/build.gradle.kts: library, compileSdk 36, minSdk 24 (:35,:49), depends on io.github.chenyilong:cyl-table-view-place-holder(+-refresh) ${cylPlaceholderVersion ?: 0.1.1} (:65,:68; renamed from cyltableviewplaceholder 0.1.0). podspec: iOS 15, depends Flutter + CYLTableViewPlaceHolder (unversioned). example android: mavenLocal + JitPack (CYLDeallocBlockExecutor forced 1.4.0, was 43f94ad), adds lottie 6.6.2 and refresh-rive artifact. Runner files and RunnerTests are template stubs.
 - example/lib: main.dart (19 pages), demo_pages.dart (ports of flutter_easy_refresh pages; CountedPage), error_placeholder/paging/placeholder_stack/refresh/rive/secondary/styles pages; example/test two widget test files (Dart backend only).
 Defects:
 D19 (stale) android/build.gradle.kts:60-63 says example's android/settings.gradle.kts includes the repo android build to substitute the coordinate; example/android/settings.gradle.kts:1-26 has no includeBuild of it (only flutter_tools); example/android/build.gradle.kts:5-8 uses mavenLocal + publish script instead.
@@ -84,7 +84,7 @@ D22. Even without message, Android drops the TITLE and title/icon/background col
 D12 refined: iOS bridge lets the URL key win and moves bare names to asset: paths (CYLPlaceholderBridge.swift:52-62); Android's animationKeys (Configuration.kt:485) do not include CYLTabBarAnimationURL and use Dart's 'asset:'+file, so URL / absolute path forms would break on Android (inference).
 D1 verified: no color handling in CYLRefreshStyleFactory.swift or flutter ios/ (grep).
 
-## WeChat mini program (example pages in this slice; component library src/ is outside this slice)
+## WeChat mini program (example pages; the component library src/ is now covered in notes-miniprogram-flutter-2.md)
 - app.js applyStoredLanguage. app.wxss shared iOS-like table styles + dark mode. custom-tab-bar wraps cyl-tab-bar (generic cyl-lottie), cyl_select(identifier) from pages' onShow (via utils/page showTab), plus -> publish. app.json: 5 tabs, subpackages refresh-engines/ and refresh-demos/.
 - animations (list from generated animation_list, Sources -> text-file, row -> refresh-engines/animation-detail); collection-flow (0/18 grid, NoFavorites); configuration (readConfigurationFile, plist shipped as .plist.json, exampleTitleKey resolution, playback-controls); feed (cyl-refresh header animation + auto footer; odd refreshes fail -> RetryButton; one shared this.timer, resetNoMoreData in onRefresh also resets footerState so a cancelled load-more recovers); flow-detail (6 flows; template flow-content; placeholderHeight measured once in onReady; FLOWS.collection entry unused since flows.js routes to collection-flow); flows (menu); hud-lifecycle; hud (SVProgressHUD API demo, stops timers on hide/unload); publish (Uploading->Success 1.5s, successStartedAt for screenshot script); refresh-icons + setups.js (SECTIONS/setupFor; PAG/Rive .bin in refresh-engines subpackage); refresh/menu.js (8 sections of rows {key,vc,method,page}).
 - All wxml bind handlers in these pages exist in their js (checked by reading). components/ are gitignored synced copies of src/ (.gitignore:4-10), so component behaviour claims depend on src/ (outside slice).
@@ -100,104 +100,17 @@ D25 (minor/partly stale) feed.js:8-9 "no PAG player in the mini program" and pag
 - Mini program mirrors iOS view-controller names; plist configs shipped as .plist.json; custom tab bar and bar buttons emulated under nav bar; collection flow is a separate page.
 - Flutter Dart has no bezierCircle footer; Flutter Rive Dart path applies only a subset of CYLRefreshRiveStyle (rive.dart:12-15).
 
+## Changes since 1ab14227 (Flutter; checked in source by reading the diff and the current files, not run)
+- Package renamed: pubspec name cyl_table_view_place_holder (F pubspec.yaml:1), version 2.0.4 (:3), no longer publish_to none (pub.dev package; CHANGELOG.md 2.0.3/2.0.4), sdk ^3.13.7 (:7), flutter >=3.41.0 (:8, was >=3.3.0). Import is package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart; old flutter_cylplaceholder.dart is gone. Channel and platform-view names unchanged (still flutter_cylplaceholder/...; CHANGELOG 2.0.3 says so). Android namespace/package (com.cyl.placeholder.flutter_cylplaceholder, build.gradle.kts:1,34; pubspec.yaml:36) and pluginClass FlutterCylplaceholderPlugin (pubspec :37,:39) kept.
+- Dependency cyl_tab_bar_controller ^1.101.1 from pub.dev (pubspec.yaml:16) replaces the git-pinned flutter_cyltabbar. D26 (stale, checked in source): pubspec.yaml:13-15 comment still says "not on pub.dev ... taken by commit" and refers to a script that rewrites ref; the dependency is now a hosted version.
+- Assets: pubspec.yaml:26-27 declares assets/images/ (iOS core icons + CYLRefreshArrow.png / CYLRefreshTrailArrow.png, copied by scripts/check_resources.py, not read). CYLPlaceholderStyle gained assetName (cyl_placeholder_view.dart, name -> snake_case .png); the Dart view draws ImageIcon tinted by iconColor (outline color default), except style empty which keeps its colors as Image.asset (diff of :269-277). Icon property is now only "a Material symbol with the same meaning" (not drawn). Classic refresh arrow is the iOS CYLRefreshArrow image rotated 180 for a footer (styles.dart:90-98 area). Tests: every style has its asset on disk (placeholder_view_test, diff).
+- iOS: Swift sources moved from ios/Classes to ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder (100% renames, content identical); podspec renamed cyl_table_view_place_holder.podspec (name :13, version 0.0.1 :14, source_files :21, iOS 15.0 :24, depends Flutter and unversioned CYLTableViewPlaceHolder :22-23, static_framework :26). New Package.swift (Swift Package Manager plugin layout): tools 5.9, iOS 15.0, library cyl-table-view-place-holder, depends on FlutterFramework (path ../FlutterFramework) and the CYLTableViewPlaceHolder-Swift mirror from 2.0.0 (Package.swift:7-27); its comment says that tag has no animation-engine traits, so no animation engine through SwiftPM.
+- Android: build.gradle.kts uses rootProject.allprojects for repositories (:17-18, a plugin's own allprojects does not reach the app) and JitPack for com.github.ChenYilong (:22-25). Example: launch image shown 1 s over the window on cold start (MainActivity.kt, new), launch colour #FEE4C0 (values/cyl_launch.xml), Android 12+ splash icon transparent (values-v31/styles.xml); example gradle forces CYLDeallocBlockExecutor 1.4.0 and cylAnimatedItemProvided=true (gradle.properties). Example iOS Podfile pins CYLDeallocBlockExecutor commit 7c636dde (:53), CYLTabBarController commit read from the repository Cartfile (:43), adds Rive subspec (:56); checked-in Runner.xcworkspace (contents.xcworkspacedata, new; .gitignore re-includes it).
+- Example pubspec depends on cyl_tab_bar_controller ^1.101.1 and path ../ (example/pubspec.yaml). Example Dart pages only changed imports/title.
+- Status of earlier leads: D1-D3, D5-D18, D20-D22 untouched (the Dart refresh/HUD/native files and the Swift files other than the move are unchanged since 1ab14227, so their notes still apply; not re-read line by line this run). D19 comment (android/build.gradle.kts:60-62 still claims the example includes the repository android build) is unchanged apart from the coordinate; podspec :2-4 still omits the refresh view (D5 family). D4 still true: barrel doc :4-5.
+- New lead L1 (unverified): podspec version 0.0.1 and android group version 0.0.1 (build.gradle.kts:2) differ from pubspec 2.0.4 - harmless for Flutter (pubspec governs) but confusing.
+- New lead L2 (unverified): ios podspec depends on 'CYLTableViewPlaceHolder' with no version (podspec :23) while Package.swift pins the Swift mirror >= 2.0.0 (Package.swift:17); the two iOS integration paths may resolve different native versions; the SwiftPM path has no animation engine (Package.swift comment :15-16), so animated placeholders likely fall back to still images there.
+- New lead L3 (unverified): CHANGELOG 2.0.4 says "No code changed" for the dependency rename but pubspec/ios layout/assets also changed since 1ab14227; CHANGELOG entries for the asset change and SwiftPM were not located (CHANGELOG head read only).
+
 ## Coverage
-All 97 listed files; counts computed from the line ranges actually returned to me (no truncation seen). Full: 97; not fully read: 0.
-| file | total lines | lines read |
-|---|---|---|
-| CrossPlatform/flutter_cylplaceholder/android/build.gradle.kts | 68 | 68 |
-| CrossPlatform/flutter_cylplaceholder/android/settings.gradle.kts | 1 | 1 |
-| CrossPlatform/flutter_cylplaceholder/android/src/main/kotlin/com/cyl/placeholder/flutter_cylplaceholder/CYLPlaceholderPlatformView.kt | 61 | 61 |
-| CrossPlatform/flutter_cylplaceholder/android/src/main/kotlin/com/cyl/placeholder/flutter_cylplaceholder/CYLPlaceholderStackPlatformView.kt | 59 | 59 |
-| CrossPlatform/flutter_cylplaceholder/android/src/main/kotlin/com/cyl/placeholder/flutter_cylplaceholder/CYLRefreshPlatformView.kt | 263 | 263 |
-| CrossPlatform/flutter_cylplaceholder/android/src/main/kotlin/com/cyl/placeholder/flutter_cylplaceholder/FlutterCylplaceholderPlugin.kt | 61 | 61 |
-| CrossPlatform/flutter_cylplaceholder/example/android/app/build.gradle.kts | 60 | 60 |
-| CrossPlatform/flutter_cylplaceholder/example/android/app/src/main/kotlin/com/cyl/placeholder/flutter_cylplaceholder_example/MainActivity.kt | 5 | 5 |
-| CrossPlatform/flutter_cylplaceholder/example/android/build.gradle.kts | 40 | 40 |
-| CrossPlatform/flutter_cylplaceholder/example/android/settings.gradle.kts | 26 | 26 |
-| CrossPlatform/flutter_cylplaceholder/example/ios/Runner/AppDelegate.swift | 16 | 16 |
-| CrossPlatform/flutter_cylplaceholder/example/ios/Runner/Runner-Bridging-Header.h | 1 | 1 |
-| CrossPlatform/flutter_cylplaceholder/example/ios/Runner/SceneDelegate.swift | 6 | 6 |
-| CrossPlatform/flutter_cylplaceholder/example/ios/RunnerTests/RunnerTests.swift | 12 | 12 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/demo_pages.dart | 539 | 539 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/error_placeholder_page.dart | 73 | 73 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/main.dart | 70 | 70 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/paging_page.dart | 56 | 56 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/placeholder_stack_page.dart | 78 | 78 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/refresh_page.dart | 63 | 63 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/rive_page.dart | 150 | 150 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/secondary_page.dart | 56 | 56 |
-| CrossPlatform/flutter_cylplaceholder/example/lib/styles_page.dart | 136 | 136 |
-| CrossPlatform/flutter_cylplaceholder/example/test/demo_pages_test.dart | 191 | 191 |
-| CrossPlatform/flutter_cylplaceholder/example/test/example_pages_test.dart | 73 | 73 |
-| CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLPlaceholderPlatformView.swift | 88 | 88 |
-| CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLPlaceholderStackPlatformView.swift | 84 | 84 |
-| CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLRefreshDrivenHost.swift | 267 | 267 |
-| CrossPlatform/flutter_cylplaceholder/ios/Classes/CYLRefreshPlatformView.swift | 68 | 68 |
-| CrossPlatform/flutter_cylplaceholder/ios/Classes/FlutterCylplaceholderPlugin.swift | 62 | 62 |
-| CrossPlatform/flutter_cylplaceholder/ios/flutter_cylplaceholder.podspec | 31 | 31 |
-| CrossPlatform/flutter_cylplaceholder/lib/cyl_table_view_place_holder.dart | 23 | 23 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/cyl_placeholder_item.dart | 106 | 106 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/hud/cyl_placeholder_hud.dart | 448 | 448 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/placeholder/cyl_placeholder_stack.dart | 293 | 293 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/placeholder/cyl_placeholder_view.dart | 293 | 293 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/placeholder/native_backend.dart | 145 | 145 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/placeholder/native_stack.dart | 95 | 95 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/component.dart | 616 | 616 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/drawn_styles.dart | 527 | 527 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/native_refresh.dart | 212 | 212 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/paging.dart | 133 | 133 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/physics.dart | 149 | 149 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/refresh.dart | 508 | 508 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/refresh_types.dart | 81 | 81 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/rive.dart | 303 | 303 |
-| CrossPlatform/flutter_cylplaceholder/lib/src/refresh/styles.dart | 387 | 387 |
-| CrossPlatform/flutter_cylplaceholder/test/helpers.dart | 86 | 86 |
-| CrossPlatform/flutter_cylplaceholder/test/hud_test.dart | 156 | 156 |
-| CrossPlatform/flutter_cylplaceholder/test/native_backend_test.dart | 774 | 774 |
-| CrossPlatform/flutter_cylplaceholder/test/placeholder_stack_test.dart | 104 | 104 |
-| CrossPlatform/flutter_cylplaceholder/test/placeholder_view_test.dart | 68 | 68 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_component_test.dart | 158 | 158 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_drawn_test.dart | 105 | 105 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_layout_test.dart | 147 | 147 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_paging_test.dart | 89 | 89 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_rive_test.dart | 49 | 49 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_secondary_test.dart | 98 | 98 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_styles_test.dart | 155 | 155 |
-| CrossPlatform/flutter_cylplaceholder/test/refresh_widget_test.dart | 308 | 308 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/app.js | 8 | 8 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/app.wxss | 50 | 50 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/custom-tab-bar/index.js | 25 | 25 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/custom-tab-bar/index.wxml | 2 | 2 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/animations/animations.js | 41 | 41 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/animations/animations.wxml | 20 | 20 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/animations/animations.wxss | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/collection-flow/collection-flow.js | 28 | 28 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/collection-flow/collection-flow.wxml | 13 | 13 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/collection-flow/collection-flow.wxss | 10 | 10 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/configuration/configuration.js | 80 | 80 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/configuration/configuration.wxml | 15 | 15 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/configuration/configuration.wxss | 7 | 7 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/feed/feed.js | 73 | 73 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/feed/feed.wxml | 24 | 24 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/feed/feed.wxss | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flow-detail/flow-detail.js | 132 | 132 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flow-detail/flow-detail.wxml | 71 | 71 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flow-detail/flow-detail.wxss | 26 | 26 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flow-detail/refresh.wxss | 19 | 19 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flows/flows.js | 47 | 47 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flows/flows.wxml | 18 | 18 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/flows/flows.wxss | 6 | 6 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud-lifecycle/hud-lifecycle.js | 86 | 86 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud-lifecycle/hud-lifecycle.wxml | 19 | 19 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud-lifecycle/hud-lifecycle.wxss | 8 | 8 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud/hud.js | 234 | 234 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud/hud.wxml | 16 | 16 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/hud/hud.wxss | 1 | 1 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/publish/publish.js | 22 | 22 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/publish/publish.wxml | 5 | 5 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/publish/publish.wxss | 1 | 1 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh-icons/refresh-icons.js | 20 | 20 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh-icons/refresh-icons.wxml | 15 | 15 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh-icons/refresh-icons.wxss | 1 | 1 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh-icons/setups.js | 92 | 92 |
-| CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/pages/refresh/menu.js | 61 | 61 |
+Run 2026-12-16: directory listing, git diff of every listed Flutter file against 1ab14227, full reads of pubspec.yaml, podspec, android/build.gradle.kts, example Podfile (lines 30-73), Package.swift; unchanged Dart/Swift/Kotlin logic files were NOT re-read in full this run (their notes are from 1ab14227). See final report for the line totals.

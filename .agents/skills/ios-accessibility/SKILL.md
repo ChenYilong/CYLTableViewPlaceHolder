@@ -352,3 +352,12 @@ For every common task, record evidence for these gates:
 - [references/a11y-patterns.md](references/a11y-patterns.md) — SwiftUI and UIKit modifier examples, grouping, custom actions, rotors, Dynamic Type
 - [references/nutrition-labels.md](references/nutrition-labels.md) — App Store Accessibility Nutrition Labels: current categories with pass/fail criteria
 - [references/media-accessibility.md](references/media-accessibility.md) — Captions, audio descriptions, AVMediaCharacteristic, SDH
+
+## CYLTableViewPlaceHolder specifics
+
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+
+- The HUD top bar (`progressStyle = .topBar`) is silent and its accessibility label is the status text, or the localized "Loading" when there is none (`CYLPlaceholderHUD.swift:869`). The Android HUD box is a polite live region (`hud/CYLPlaceholderHUD.kt:122,380`).
+- With Reduce Motion on, a play-once animation that ends in its still image shows that image (`CYLPlaceholderView.swift:~2540-2560`).
+- The badge value is read through CYLBadge's wording, e.g. "Synced, 3 new messages" (`Tests/CYLAutomaticPlaceholderTests.swift:323-336`). Mini Program: the badge adds a screen-reader description and the badge and arrow glyphs are `aria-hidden`.
+- React Native `CYLPlaceholderView` is one accessible element labelled "title, message"; the host localizes title and message (`src/placeholder/CYLPlaceholderView.tsx:89-100`).

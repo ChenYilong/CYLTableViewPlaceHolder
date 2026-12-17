@@ -93,3 +93,15 @@ the lowest weight").
 - In the parity tables, an icon-with-title view maps to `CYLAnimatedItemView` on every platform and a multi-component
   placeholder to `CYLPlaceholderStackView` with the same layout; a platform that differs scores below 100 until it
   matches.
+
+## Where integrators start, per platform
+
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+
+- **iOS / SwiftPM / CocoaPods:** public headers under `CYLTableViewPlaceHolder/`; SwiftPM glue in `CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift` and `CYLTableViewPlaceHolder/Package/ObjC/`; `Package.swift` at the root. `placeholderBadgeValue` and `badgeLabel` are deprecated: use `badgeAnchorView.cyl_badge` (`CYLPlaceholderView.swift:593,603`).
+- **HUD:** `CYLPlaceholderHUD` has a silent top bar (`progressStyle` `.box`/`.topBar`, `topBarHeight` default 3; `CYLPlaceholderHUD.h:113-122`). Android: `hud/CYLPlaceholderHUD.kt:64-74` (call `sharedHUD(container)` first, `:660`). HarmonyOS: set `CYLPlaceholderSharedHUD().containerView = this.getUIContext()` (`pages/Index.ets:99`).
+- **Android:** artifacts `cyl-table-view-place-holder`, `-refresh`, `-refresh-rive` (group `io.github.chenyilong`, version `0.1.1`); engines (Lottie, libpag, rive) are found by reflection, so the app adds the libraries it wants. `CYLPlaceholderStackView(context, scenario, actions?)` and `componentsForPageLoadFailed` are in `placeholder/.../CYLPlaceholderScenario.kt:737`.
+- **Flutter:** package `cyl_table_view_place_holder` 2.0.4 (not `flutter_cylplaceholder` any more); import `package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart` (`CrossPlatform/flutter_cylplaceholder/pubspec.yaml:1-3`). Native views only on Android and iOS; Dart fallback otherwise (`lib/src/placeholder/native_backend.dart:25-29`).
+- **Mini Program:** npm `cyl-table-view-place-holder-miniprogram` 0.2.1, entry `src/index.js`; `<cyl-placeholder>` has `badgeValue`/`badgeAttributes`; dark mode needs `"darkmode": true` in `app.json`. Do not edit the vendored `cyl-animated-item`, `cyl-badge`, `cyl-utils` folders (`UPSTREAM_COMMIT`).
+- **React Native:** npm `cyl-table-view-place-holder-react-native` 0.0.1; call `isCYLRefreshContainerAvailable`, `isCYLPlaceholderHUDAvailable`, `isCYLPlaceholderStackAvailable` before use; the optional `/item` entry needs the optional peer `cyl-tab-bar-controller-react-native`.
+- **HarmonyOS:** module `cyl-table-view-place-holder` 0.1.0 (`cylplaceholder/oh-package.json5`); the app calls `cyl_updateColorMode`, `CYLPlaceholderAnimationSetDefaultContext` and the engine registration at startup (`EntryAbility.ets:18-23`); only the GIF animator registers by default.
