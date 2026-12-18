@@ -252,6 +252,20 @@ Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "Read the ci t
    If the steps or the inputs differ, change the workflow YAML or the script so both run one thing: move the job's commands into a script under `scripts/` that the workflow calls and the local run calls the same way. If only the environment differs (timing on a slow runner, a runtime this Mac does not have), record it here or in the Task-Log; no YAML change. Record the analysis in the Task-Log entry of the task.
 7. **Workflow edits.** A change to `.github/workflows/*.yml` goes on its own branch and pull request, keeps the job's behaviour (the same resolver, the same retries), and is announced to any session that edited the same file that day.
 
+## Simulator work in a local dry run: simslim (mobai) first (owner's rule, 2026-12-18)
+
+Owner's prompt, 2026-12-18: verbatim in `docs/Task-Log.md`, entry "Rules: read the example and ci tag files in full; simslim first for simulator work in a local dry run". It confirms two earlier rules and adds one.
+
+- **Confirmed, no change:** read `docs/instructions/examples.md` in full before any example operation ("Read this file in full before any example work", 2026-12-09), and read this file in full before any CI/CD operation (2026-12-07, above). Read them again in each new session and after a context compaction.
+- **New rule.** When a job of a local dry run needs a simulator (boot, install, launch, screenshots, tests), use `simslim` (mobai-app) first. It slims a simulator by disabling the background daemons that the job does not need, so more simulators can run on one Mac.
+  1. **Install when missing:** `which simslim || brew install mobai-app/tap/simslim` (macOS on arm64, Xcode with an iOS Simulator runtime), then `simslim list` shows the simulators. `simslim 0.18.0` is installed on the owner's Mac (checked 2026-12-18).
+  2. **Use your own simulator** (create one, `xcrun simctl create`, or a named one only this session uses), never a shared one, and boot it.
+  3. **Slim it:** `simslim on <udid> --no-reboot` (works on every runtime; the state is gone at the next reboot) or `simslim on <udid>`; check with `simslim status <udid>`.
+  4. **Run the job against it:** pass its name or id (`CYL_SIMULATOR_NAME=<name>`, or the script's destination argument), and take screenshots with `xcrun simctl io <udid> screenshot <file>` or the script's own screenshot step.
+  5. **If a job needs a service that was slimmed** (for example an accessibility audit, a permission dialog or a push test), give it back: `simslim enable <udid> <category or daemon>`, or slim with `--except <category>`; write the category in the CI report. Which jobs need which category is not recorded yet; it is UNVERIFIED until a job fails for that reason.
+  6. **After the run:** terminate the app, `simslim off <udid>` when the simulator is kept, and shut down or delete your own simulator ("Simulator rules" in `macos.md`; never `simctl shutdown all`).
+- **What it does not change:** GitHub runners are untouched (`simslim` is for this Mac); the job's `run` block stays the definition of the job; a result counts only if the job ran the same script as CI.
+
 ## After a green local dry run: the advisor reviews the pull request, then fix and reply (owner's rule, 2026-12-10)
 
 Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "After a green local dry run, the advisor reviews the PR; then fix and reply to the review". It follows "Local dry-run CI before GitHub CI reports, posted on the pull request" above.
