@@ -18,5 +18,5 @@ name `CYLPlaceholderStack` (`createWrappedCustomRNComponentBuilderByComponentNam
 components support leaf nodes only, so the JavaScript `CYLRefresh` is the pull on HarmonyOS.
 
 Known gaps (TODO): the JavaScript stack sends its `components` as an array while the spec takes `componentsJson` text, so a thin
-JavaScript wrapper has to stringify them on HarmonyOS; `restartToken` is not applied; the availability checks of the JavaScript package
+JavaScript wrapper has to stringify them on HarmonyOS; the availability checks of the JavaScript package
 (`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run.

@@ -30,6 +30,7 @@ import { window } from '@kit.ArkUI';
 import {
   CYLPlaceholderComponent,
   CYLPlaceholderHUD,
+  CYLPlaceholderStackEntry,
   CYLPlaceholderStackView,
   CYLPlaceholderStackViewModel,
   CYLPlaceholderView,
@@ -278,12 +279,16 @@ export class CYLPlaceholderStackPlatformView extends PlatformView implements Met
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {
-    // [EN] "update" with "restartAnimation": the stack has no replay hook yet (TODO, UNVERIFIED). [CN] 占位栈还没有重播入口（TODO，未验证）。
-    if (call.method === 'update') {
-      result.success(null);
-    } else {
+    if (call.method !== 'update') {
       result.notImplemented();
+      return;
     }
+    // [EN] "restartAnimation" replays every row that has a replay hook (UNVERIFIED). [CN] "restartAnimation" 重播每个有重播入口的行（未验证）。
+    const args = call.args as Map<string, Object | null>;
+    if (args.get('name') === 'restartAnimation') {
+      this.model?.entries.forEach((entry: CYLPlaceholderStackEntry) => entry.view.cyl_animationReplayHandler?.());
+    }
+    result.success(null);
   }
 }
 

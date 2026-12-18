@@ -4,7 +4,7 @@
 //      `CYLPlaceholderStackNativeComponent.ts`：组件列表以 JSON 文本传入，点击的动作经 `onAction` 送回。
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import type { Descriptor, ComponentBuilderContext, Tag } from '@rnoh/react-native-openharmony';
-import { CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
+import { CYLPlaceholderStackEntry, CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
 
 export interface CYLPlaceholderStackProps {
   componentsJson?: string;
@@ -54,6 +54,7 @@ export struct CYLPlaceholderStackComponent {
   @State model: CYLPlaceholderStackViewModel | null = null;
   @State descriptor: Descriptor<'CYLPlaceholderStack'> = {} as Descriptor<'CYLPlaceholderStack'>;
   private unregister?: () => void;
+  private lastRestartToken: number | undefined = undefined;
 
   aboutToAppear(): void {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<Descriptor<'CYLPlaceholderStack'>>(this.tag);
@@ -70,6 +71,13 @@ export struct CYLPlaceholderStackComponent {
 
   private rebuild(): void {
     const props = this.descriptor.props as CYLPlaceholderStackProps;
+    // [EN] A changed restartToken replays the rows' animations instead of rebuilding the model. [CN] restartToken 变化时重播动画，不重建模型。
+    if (this.model !== null && this.lastRestartToken !== undefined && props.restartToken !== this.lastRestartToken) {
+      this.lastRestartToken = props.restartToken;
+      this.model.entries.forEach((entry: CYLPlaceholderStackEntry) => entry.view.cyl_animationReplayHandler?.());
+      return;
+    }
+    this.lastRestartToken = props.restartToken;
     this.model = cylPlaceholderStackModel(props, (action: string) => {
       this.ctx.rnInstance.emitComponentEvent(this.tag, 'onAction', { action });
     });

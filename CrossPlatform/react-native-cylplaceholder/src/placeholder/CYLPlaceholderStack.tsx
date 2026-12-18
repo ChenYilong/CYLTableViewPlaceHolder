@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useRef, type ReactElement, type Ref } 
 import { findNodeHandle, Platform, requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
 import type { CYLPlaceholderComponent } from './components.ts';
 import { CYLPlaceholderStackFallback } from './CYLPlaceholderStackFallback.tsx';
+import { cylPlaceholderNativeComponentProps } from './harmonyProps.ts';
 
 /** The props of the native `CYLPlaceholderStack`. */
 export interface CYLPlaceholderStackProps {
@@ -73,8 +74,7 @@ export const CYLPlaceholderStack = forwardRef(function CYLPlaceholderStack(
   return (
     <Native
       ref={native}
-      components={isHarmony ? undefined : components}
-      componentsJson={isHarmony && components !== undefined ? JSON.stringify(components) : undefined}
+      {...cylPlaceholderNativeComponentProps(components, isHarmony)}
       scenario={scenario}
       backgroundAction={backgroundAction}
       restartToken={restartToken}
