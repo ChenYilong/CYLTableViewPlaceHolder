@@ -44,6 +44,9 @@ const HUD_CHANNEL = 'flutter_cylplaceholder/hud';
 export default class FlutterCylplaceholderOhosPlugin implements FlutterPlugin, AbilityAware, MethodCallHandler {
   private hudChannel: MethodChannel | null = null;
   private hud: CYLPlaceholderHUD | null = null;
+  // [EN] One pending creation shared by every call that arrives before the window is known: two calls must not make two HUDs, and the calls
+  //      keep their order (promise callbacks run in the order they were added). [CN] 窗口未就绪时到达的调用共用同一次创建：不能建出两个 HUD，且保持调用顺序。
+  private hudPromise: Promise<CYLPlaceholderHUD> | null = null;
   private abilityContext: common.UIAbilityContext | null = null;
 
   getUniqueClassName(): string {
@@ -69,6 +72,7 @@ export default class FlutterCylplaceholderOhosPlugin implements FlutterPlugin, A
   onDetachedFromAbility(): void {
     this.hud?.dismiss();
     this.hud = null;
+    this.hudPromise = null;
     this.abilityContext = null;
   }
 
@@ -79,24 +83,23 @@ export default class FlutterCylplaceholderOhosPlugin implements FlutterPlugin, A
       return;
     }
     // [EN] The HUD covers the ability's last window: its UIContext is the HUD's containerView. [CN] HUD 覆盖能力的最后一个窗口：其 UIContext 即 HUD 的 containerView。
-    if (this.hud === null) {
-      window.getLastWindow(context).then((win: window.Window) => {
-        this.hud = new CYLPlaceholderHUD(win.getUIContext());
-        this.handle(call, result);
-      }).catch((error: Error) => {
-        result.error('no_window', error.message, null);
+    if (this.hudPromise === null) {
+      this.hudPromise = window.getLastWindow(context).then((win: window.Window) => {
+        const created = new CYLPlaceholderHUD(win.getUIContext());
+        this.hud = created;
+        return created;
       });
-      return;
     }
-    this.handle(call, result);
+    this.hudPromise.then((hud: CYLPlaceholderHUD) => {
+      this.handle(hud, call, result);
+    }).catch((error: Error) => {
+      // [EN] A failed creation is not cached: the next call tries again. [CN] 创建失败不缓存：下次调用重试。
+      this.hudPromise = null;
+      result.error('no_window', error.message, null);
+    });
   }
 
-  private handle(call: MethodCall, result: MethodResult): void {
-    const hud = this.hud;
-    if (hud === null) {
-      result.error('no_hud', 'The HUD was not created.', null);
-      return;
-    }
+  private handle(hud: CYLPlaceholderHUD, call: MethodCall, result: MethodResult): void {
     const args: Map<string, Object | null> | null = call.args instanceof Map ? call.args as Map<string, Object | null> : null;
     const status: string | null = (args?.get('status') as string | undefined) ?? null;
     switch (call.method) {
