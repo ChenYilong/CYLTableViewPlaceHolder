@@ -159,6 +159,13 @@
 
 ## 任务 / Tasks
 
+### 2026-12-18 HarmonyOS in Flutter and React Native: assessment (TODO, assessment only, no code)
+
+- **Request (owner, 2026-12-18, translated):** add a document that assesses the HarmonyOS adaptation. Step 1: how the Flutter and React Native components handle HarmonyOS today. Step 2: whether integrating the finished HarmonyOS implementation as components into Flutter and React Native is feasible, with pros and cons.
+- **Done:** `docs/HarmonyOS-Flutter-RN-Integration.md` (bilingual). Step 1 finding: neither package has a HarmonyOS native half; Flutter falls back to Dart (never run on HarmonyOS), React Native renders nothing for the stack and the refresh container without the native half. Step 2: placeholder view, stack and HUD are feasible to bridge; refresh is not recommended; three prerequisites (Flutter 3.41 floor against the Flutter for OpenHarmony fork, React Native new architecture out of scope since 2026-11-25, `file:` dependencies of the HarmonyOS package). Recommendation: staged option C.
+- **Owner decision (2026-12-18, translated):** the React Native new-architecture scope is opened for HarmonyOS (the HarmonyOS bridge only). Follow-up: the owner asked for a HarmonyOS parity pull request, which starts with step 1 of the staged plan (a JS fallback for React Native).
+- **Not done / TODO:** nothing was run on HarmonyOS; the external mechanisms (Flutter for OpenHarmony PlatformView, RNOH custom components) are from web documents and were not checked on this machine. The staged steps and their evidence are in the document's table.
+
 ### 2026-12-13 Android example: the HUD top bar and PageLoadFailed on the emulator (DONE, pull request #82)
 
 - **Request (mac/placeholder, owner's order "Fix to more than 90"):** the advisor scored #82 at 89; the missing 10 points were an Android emulator run with screenshots of the two Android additions. Windows session, worktree `C:/w/wv82`, branch pushed to `feat/webview-support`.
