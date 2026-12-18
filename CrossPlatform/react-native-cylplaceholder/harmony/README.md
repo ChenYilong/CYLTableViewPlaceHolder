@@ -21,4 +21,11 @@ Known gaps (TODO): the JavaScript stack sends its `components` as an array while
 JavaScript wrapper has to stringify them on HarmonyOS; the availability checks of the JavaScript package
 (`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run.
 
-Build: `hvigorw -p module=cylplaceholder_rn@default assembleHar` succeeded in the RNOH 0.86.1 example (checked by the CollectionViewClassifyMenu session). Consuming the source module by `file:` made the app fail with "Expected 0 arguments" on `new CYLPlaceholderRNPackage(ctx)` (TODO: ship a built `.har` as op-sqlite does and check the app against it).
+## Build recipe (compile only, checked 2026-12-18 on RNOH 0.86.1 by the CollectionViewClassifyMenu session; BUILD SUCCESSFUL, `entry-default-unsigned.hap`, not run)
+
+1. `ohpm install --all`, then `hvigorw -p module=cylplaceholder_rn@default assembleHar` (the module registered in the app's `build-profile.json5` for this step only) builds `cylplaceholder_rn.har`.
+2. The app depends on the built har in `entry/oh-package.json5` (`"cyl-table-view-place-holder-react-native-harmony": "file:.../cylplaceholder_rn.har"`) and the module is removed from the app's `build-profile.json5`. Consuming the module source by `file:` fails (`new CYLPlaceholderRNPackage(ctx)`: "Expected 0 arguments").
+3. The har's own dependency on `cyl-table-view-place-holder` cannot resolve inside `oh_modules`: the app's root `oh-package.json5` needs an `overrides` entry `"cyl-table-view-place-holder": "file:<path to harmonyos-cylplaceholder/cylplaceholder>"`.
+4. `PackageProvider.ets` adds `new CYLPlaceholderRNPackage(ctx)`; `app/CYLPlaceholderStackRNView.ets` is copied next to `generated/` and registered in `Index.ets` (`arkTsComponentNames` and the builder); `codegen-harmony` runs from `harmony.codegenConfig`.
+
+Still open: the emulator run (the stack drawing, a tap reaching JS, the HUD). The JavaScript side sends `componentsJson` on `Platform.OS === 'harmony'` (`src/placeholder/harmonyProps.ts`, tested); the availability checks of the JavaScript package (`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents.
