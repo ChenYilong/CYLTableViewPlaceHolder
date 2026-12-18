@@ -4,8 +4,8 @@
 //      "CYLPlaceholderHUDAction" with the action name.
 // [CN] 未验证（静态编写，2026-12-18）：由 `NativeModules.CYLPlaceholderHUD.call(method, args)` 驱动 ArkTS 的 CYLPlaceholderHUD，方法名与参数同
 //      Flutter 插件和 CYLPlaceholderHUDBase。点击 HUD 按钮后以设备事件 "CYLPlaceholderHUDAction" 把动作名送回。
-import { TurboModule } from '@rnoh/react-native-openharmony/ts';
-import type { TurboModuleContext } from '@rnoh/react-native-openharmony/ts';
+import { UITurboModule } from '@rnoh/react-native-openharmony';
+import type { UITurboModuleContext } from '@rnoh/react-native-openharmony';
 import { window } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import {
@@ -14,13 +14,13 @@ import {
   CYLPlaceholderStackViewModel
 } from 'cyl-table-view-place-holder';
 
-export class CYLPlaceholderHUDTurboModule extends TurboModule {
+export class CYLPlaceholderHUDTurboModule extends UITurboModule {
   static readonly NAME = 'CYLPlaceholderHUD';
   // [EN] One pending creation shared by every call that arrives before the window is known (no second HUD, calls keep their order).
   // [CN] 窗口未就绪时到达的调用共用同一次创建（不建第二个 HUD，调用保持顺序）。
   private hudPromise: Promise<CYLPlaceholderHUD> | null = null;
 
-  constructor(ctx: TurboModuleContext) {
+  constructor(ctx: UITurboModuleContext) {
     super(ctx);
   }
 

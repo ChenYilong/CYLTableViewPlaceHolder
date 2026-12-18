@@ -9,5 +9,8 @@
     "cyl-table-view-place-holder": "file:../../harmonyos-cylplaceholder/cylplaceholder"
   },
   "devDependencies": {},
-  "dynamicDependencies": {}
+  "dynamicDependencies": {},
+  "peerDependencies": {
+    "@rnoh/react-native-openharmony": "*"
+  }
 }

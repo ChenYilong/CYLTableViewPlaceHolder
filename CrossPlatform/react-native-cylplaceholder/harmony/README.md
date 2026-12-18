@@ -9,11 +9,11 @@ new-architecture scope for HarmonyOS on 2026-12-18; iOS and Android keep the old
 | --- | --- |
 | `src/specs/NativeCYLPlaceholderHUD.ts` | Codegen spec of the HUD TurboModule (`call`, `addListener`, `removeListeners`) |
 | `src/specs/CYLPlaceholderStackNativeComponent.ts` | Codegen spec of the stack as a Fabric leaf component (`componentsJson`, `scenario`, `backgroundAction`, `restartToken`, `onAction`) |
-| `src/main/ets/CYLPlaceholderRNPackage.ets` | The RNOH package: registers the HUD TurboModule |
+| `src/main/ets/CYLPlaceholderRNPackage.ets` | The RNOH package (extends `RNOHPackage`; constructor takes the package context): registers the HUD as a `UITurboModule` |
 | `src/main/ets/CYLPlaceholderHUDTurboModule.ets` | Drives the ArkTS `CYLPlaceholderHUD`; a tapped button is the device event `CYLPlaceholderHUDAction` |
-| `src/main/ets/CYLPlaceholderStackComponent.ets` | The leaf component and its builder `CYLPlaceholderStackBuilder` |
+| `app/CYLPlaceholderStackRNView.ets` | The leaf component and its builder `CYLPlaceholderStackBuilder`; **copy it into the app's `entry/src/main/ets`** next to `generated/` (codegen writes the glue there, a library HAR cannot import it) |
 
-An app adds `new CYLPlaceholderRNPackage()` to its RNOH package list and registers `CYLPlaceholderStackBuilder` for the component
+An app adds `new CYLPlaceholderRNPackage(ctx)` to its RNOH package list and registers `CYLPlaceholderStackBuilder` for the component
 name `CYLPlaceholderStack` (`createWrappedCustomRNComponentBuilderByComponentNameMap`). The refresh container is not bridged: RNOH ArkTS
 components support leaf nodes only, so the JavaScript `CYLRefresh` is the pull on HarmonyOS.
 

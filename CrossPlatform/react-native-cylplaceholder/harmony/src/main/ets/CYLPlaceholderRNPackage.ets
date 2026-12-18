@@ -3,27 +3,14 @@
 //      package list and registers `CYLPlaceholderStackBuilder` for the component name `CYLPlaceholderStack` (see harmony/README.md).
 // [CN] 未验证（静态编写，2026-12-18）：从未编译，从未在 React Native for OpenHarmony（RNOH）上运行。占位的 RNOH 包：HUD 的 TurboModule
 //      与占位栈的 ArkTS 叶子组件。应用把 `new CYLPlaceholderRNPackage()` 加入包列表，并把 `CYLPlaceholderStackBuilder` 注册为组件名 `CYLPlaceholderStack`（见 harmony/README.md）。
-import { RNPackage, TurboModulesFactory } from '@rnoh/react-native-openharmony/ts';
-import type { TurboModule, TurboModuleContext } from '@rnoh/react-native-openharmony/ts';
+import { RNOHPackage } from '@rnoh/react-native-openharmony';
+import type { UITurboModule, UITurboModuleContext } from '@rnoh/react-native-openharmony';
 import { CYLPlaceholderHUDTurboModule } from './CYLPlaceholderHUDTurboModule';
 
-const HUD_MODULE_NAME = 'CYLPlaceholderHUD';
-
-class CYLPlaceholderTurboModulesFactory extends TurboModulesFactory {
-  createTurboModule(name: string): TurboModule | null {
-    if (name === HUD_MODULE_NAME) {
-      return new CYLPlaceholderHUDTurboModule(this.ctx);
-    }
-    return null;
-  }
-
-  hasTurboModule(name: string): boolean {
-    return name === HUD_MODULE_NAME;
-  }
-}
-
-export class CYLPlaceholderRNPackage extends RNPackage {
-  createTurboModulesFactory(ctx: TurboModuleContext): TurboModulesFactory {
-    return new CYLPlaceholderTurboModulesFactory(ctx);
+export class CYLPlaceholderRNPackage extends RNOHPackage {
+  getUITurboModuleFactoryByNameMap(): Map<string, (ctx: UITurboModuleContext) => UITurboModule | null> {
+    const factories = new Map<string, (ctx: UITurboModuleContext) => UITurboModule | null>();
+    factories.set(CYLPlaceholderHUDTurboModule.NAME, (ctx: UITurboModuleContext) => new CYLPlaceholderHUDTurboModule(ctx));
+    return factories;
   }
 }
