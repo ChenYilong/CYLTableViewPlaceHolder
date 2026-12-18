@@ -10,3 +10,5 @@ export * from './placeholder/components.ts';
 export * from './placeholder/CYLPlaceholderStack.tsx';
 export * from './hud/hudBase.ts';
 export * from './hud/CYLPlaceholderHUD.ts';
+export * from './hud/CYLPlaceholderHUDHost.tsx';
+export * from './hud/hudStore.ts';
