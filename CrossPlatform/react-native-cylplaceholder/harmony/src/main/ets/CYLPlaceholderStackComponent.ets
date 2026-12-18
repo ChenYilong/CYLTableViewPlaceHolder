@@ -4,6 +4,7 @@
 //      `CYLPlaceholderStackNativeComponent.ts`：组件列表以 JSON 文本传入，点击的动作经 `onAction` 送回。
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import type { Descriptor, ComponentBuilderContext, Tag } from '@rnoh/react-native-openharmony';
+import { EventEmitter as CYLPlaceholderStackEventEmitter } from '@rnoh/react-native-openharmony/generated/ts/components/CYLPlaceholderStack';
 import { CYLPlaceholderStackEntry, CYLPlaceholderStackView, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
 
 export interface CYLPlaceholderStackProps {
@@ -70,7 +71,7 @@ export struct CYLPlaceholderStackComponent {
   }
 
   private rebuild(): void {
-    const props = this.descriptor.props as CYLPlaceholderStackProps;
+    const props = this.descriptor.rawProps as CYLPlaceholderStackProps;
     // [EN] A changed restartToken replays the rows' animations instead of rebuilding the model. [CN] restartToken 变化时重播动画，不重建模型。
     if (this.model !== null && this.lastRestartToken !== undefined && props.restartToken !== this.lastRestartToken) {
       this.lastRestartToken = props.restartToken;
@@ -79,7 +80,8 @@ export struct CYLPlaceholderStackComponent {
     }
     this.lastRestartToken = props.restartToken;
     this.model = cylPlaceholderStackModel(props, (action: string) => {
-      this.ctx.rnInstance.emitComponentEvent(this.tag, 'onAction', { action });
+      // [EN] The codegen names the event of the spec's `onAction` "action" (topAction); the generated EventEmitter sends it (UNVERIFIED). [CN] codegen 把规格里的 `onAction` 命名为 "action"（topAction），用生成的 EventEmitter 发送（未验证）。
+      new CYLPlaceholderStackEventEmitter(this.ctx.rnInstance, this.tag).emit('action', { action });
     });
   }
 
