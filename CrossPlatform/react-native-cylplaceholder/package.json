@@ -8,6 +8,7 @@
     "src",
     "android",
     "ios",
+    "harmony",
     "react-native-cylplaceholder.podspec",
     "LICENSE"
   ],
@@ -33,5 +34,12 @@
     ".": "./src/index.tsx",
     "./item": "./src/item.tsx",
     "./package.json": "./package.json"
+  },
+  "harmony": {
+    "codegenConfig": {
+      "specPaths": [
+        "./harmony/src/specs"
+      ]
+    }
   }
 }

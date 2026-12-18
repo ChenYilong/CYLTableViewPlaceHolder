@@ -1,0 +1,22 @@
+name: cyl_table_view_place_holder_ohos
+description: HarmonyOS NEXT implementation of cyl_table_view_place_holder, hosting the ArkTS CYLPlaceholderView, CYLPlaceholderStackView and CYLPlaceholderHUD. UNVERIFIED (static, never compiled).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cyl_table_view_place_holder:
+    path: ../flutter_cylplaceholder
+
+flutter:
+  plugin:
+    implements: cyl_table_view_place_holder
+    platforms:
+      ohos:
+        pluginClass: FlutterCylplaceholderOhosPlugin
+        dartPluginClass: FlutterCylplaceholderOhos

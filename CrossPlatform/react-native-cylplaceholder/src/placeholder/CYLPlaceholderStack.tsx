@@ -1,7 +1,8 @@
 import { forwardRef, useImperativeHandle, useRef, type ReactElement, type Ref } from 'react';
-import { findNodeHandle, requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
+import { findNodeHandle, Platform, requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
 import type { CYLPlaceholderComponent } from './components.ts';
 import { CYLPlaceholderStackFallback } from './CYLPlaceholderStackFallback.tsx';
+import { cylPlaceholderNativeComponentProps } from './harmonyProps.ts';
 
 /** The props of the native `CYLPlaceholderStack`. */
 export interface CYLPlaceholderStackProps {
@@ -30,6 +31,9 @@ export interface CYLPlaceholderStackHandle {
 
 const NATIVE_NAME = 'CYLPlaceholderStack';
 
+/** React Native for OpenHarmony (UNVERIFIED, `harmony/`): a codegen component takes no object array, so the components go as JSON text. */
+const isHarmony = (Platform.OS as string) === 'harmony';
+
 /** Whether the app was built with the native stack (the Android half and the iOS half of this package: `CYLPlaceholderStackManager` on both). */
 export function isCYLPlaceholderStackAvailable(): boolean {
   return UIManager.getViewManagerConfig?.(NATIVE_NAME) != null;
@@ -38,6 +42,7 @@ export function isCYLPlaceholderStackAvailable(): boolean {
 const Native = isCYLPlaceholderStackAvailable()
   ? requireNativeComponent<{
       components?: CYLPlaceholderComponent[];
+      componentsJson?: string;
       scenario?: string;
       backgroundAction?: string;
       restartToken?: number;
@@ -69,7 +74,7 @@ export const CYLPlaceholderStack = forwardRef(function CYLPlaceholderStack(
   return (
     <Native
       ref={native}
-      components={components}
+      {...cylPlaceholderNativeComponentProps(components, isHarmony)}
       scenario={scenario}
       backgroundAction={backgroundAction}
       restartToken={restartToken}
