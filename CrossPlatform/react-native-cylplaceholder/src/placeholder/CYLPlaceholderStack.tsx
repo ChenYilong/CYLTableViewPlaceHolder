@@ -1,6 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef, type ReactElement, type Ref } from 'react';
 import { findNodeHandle, requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
 import type { CYLPlaceholderComponent } from './components.ts';
+import { CYLPlaceholderStackFallback } from './CYLPlaceholderStackFallback.tsx';
 
 /** The props of the native `CYLPlaceholderStack`. */
 export interface CYLPlaceholderStackProps {
@@ -47,8 +48,9 @@ const Native = isCYLPlaceholderStackAvailable()
 
 /**
  * The native `CYLPlaceholderStackView` (the Android component of this repository) as a React Native view: the components are
- * the configuration dictionary of `docs/Placeholder-Scenarios.md`. Returns null without the native half
- * (`isCYLPlaceholderStackAvailable()` tells).
+ * the configuration dictionary of `docs/Placeholder-Scenarios.md`. Without the native half (HarmonyOS today;
+ * `isCYLPlaceholderStackAvailable()` tells) the components are drawn by `CYLPlaceholderStackFallback`: plain views, glyph icons, no
+ * animation, and no `scenario` (a built-in scenario name has no JavaScript catalog, so it draws nothing).
  */
 export const CYLPlaceholderStack = forwardRef(function CYLPlaceholderStack(
   { components, scenario, backgroundAction, onAction, restartToken, style }: CYLPlaceholderStackProps,
@@ -61,7 +63,9 @@ export const CYLPlaceholderStack = forwardRef(function CYLPlaceholderStack(
       if (tag != null) UIManager.dispatchViewManagerCommand(tag, 'restartAnimation', []);
     },
   }));
-  if (Native == null) return null;
+  if (Native == null) {
+    return <CYLPlaceholderStackFallback components={components} backgroundAction={backgroundAction} onAction={onAction} style={style} />;
+  }
   return (
     <Native
       ref={native}

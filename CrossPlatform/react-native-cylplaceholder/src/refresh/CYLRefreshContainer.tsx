@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
-import { requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
+import { requireNativeComponent, UIManager, View, type StyleProp, type ViewStyle } from 'react-native';
 import { cylSecondaryEdge, type CYLRefreshSecondaryEdge } from './secondaryEdge.ts';
 
 /**
@@ -128,8 +128,8 @@ const Native = isCYLRefreshContainerAvailable()
 /**
  * Wraps one scroll view in the native CYLRefresh container: on iOS the scroll view's `cyl_header`, on Android a
  * `CYLRefreshLayout` around it, so the native headers and their phase machine do the pulling. The second floor's content is a
- * child view with `nativeID="cyl.refresh.secondary"` beside the scroll view. Returns null when the app has
- * no native half (use `CYLRefresh`, the JavaScript implementation, then; `isCYLRefreshContainerAvailable()` tells).
+ * child view with `nativeID="cyl.refresh.secondary"` beside the scroll view. Without the native half (HarmonyOS today) it shows
+ * its children as they are, with no pull (use `CYLRefresh`, the JavaScript implementation, for a pull there; `isCYLRefreshContainerAvailable()` tells).
  */
 export function CYLRefreshContainer({
   refreshing,
@@ -157,7 +157,8 @@ export function CYLRefreshContainer({
   style,
   children,
 }: CYLRefreshContainerProps): ReactElement | null {
-  if (Native == null) return null;
+  // Without the native half (HarmonyOS today) there is no pull to refresh, but the content must not vanish: it is shown as is.
+  if (Native == null) return <View style={[{ flex: 1 }, style]}>{children}</View>;
   return (
     <Native
       refreshing={refreshing}
