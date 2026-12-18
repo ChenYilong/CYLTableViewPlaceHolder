@@ -44,7 +44,7 @@ container only shows their state:
 <CYLRefreshPagingContainer paging={paging}><FlatList data={paging.items ?? []} /* ... */ /></CYLRefreshPagingContainer>
 ```
 
-It returns null without the native half (`isCYLRefreshContainerAvailable()`); use `CYLRefresh` then. The prop mapping is covered
+Without the native half (`isCYLRefreshContainerAvailable()`; HarmonyOS today) it shows its children as they are, with no pull; use `CYLRefresh` for a pull there. The prop mapping is covered
 by `test/refresh_paging_container.test.ts` (`node --test`); the component is only type-checked (`tsc` not run here) and was not
 run on a device.
 
@@ -58,8 +58,10 @@ both too (2026-11-24, built and run on the iOS 27.2 simulator, `docs/Task-Log.md
 React-facing `CYLPlaceholderStackManager.swift` / `CYLPlaceholderHUDModule.swift` and `CYLPlaceholderReactBridge.m`, over the core's
 `CYLPlaceholderBridge` / `CYLPlaceholderHUDBridge`; the HUD covers the topmost view controller of the foreground window). On iOS
 `restartToken` restarts only when it grows (on both platforms; Android restarted on any change until 2026-11-24), and an action given by a catalog name (`"retry"`) comes back
-as given. Without the native half the stack renders null and the HUD does nothing
-(`isCYLPlaceholderStackAvailable()`, `isCYLPlaceholderHUDAvailable()`).
+as given. Without the native half (`isCYLPlaceholderStackAvailable()`, `isCYLPlaceholderHUDAvailable()`; HarmonyOS today) the stack is drawn by
+`CYLPlaceholderStackFallback` (plain views, glyph icons, no animation, no `scenario` names) and the HUD drives a JavaScript state
+machine that `CYLPlaceholderHUDHost` draws over its children: put the host once near the root of the screen that shows a HUD. The host
+needs React 18 (`useSyncExternalStore`).
 
 ```tsx
 const hud = new CYLPlaceholderHUD();
