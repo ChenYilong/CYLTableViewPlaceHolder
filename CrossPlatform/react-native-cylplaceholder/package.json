@@ -15,7 +15,7 @@
   "author": "ChenYilong",
   "repository": "https://github.com/ChenYilong/CYLTableViewPlaceHolder",
   "peerDependencies": {
-    "react": "*",
+    "react": ">=18",
     "react-native": "*",
     "cyl-tab-bar-controller-react-native": "*"
   },
