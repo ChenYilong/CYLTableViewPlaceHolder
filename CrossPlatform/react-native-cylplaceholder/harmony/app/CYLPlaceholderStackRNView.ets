@@ -70,8 +70,8 @@ export struct CYLPlaceholderStackComponent {
   aboutToAppear(): void {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<Descriptor<'CYLPlaceholderStack'>>(this.tag);
     this.rebuild();
-    this.unregister = this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag, (descriptor: Descriptor<'CYLPlaceholderStack'>) => {
-      this.descriptor = descriptor;
+    this.unregister = this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag, (descriptor: Descriptor) => {
+      this.descriptor = descriptor as Descriptor<'CYLPlaceholderStack'>;
       this.rebuild();
     });
   }

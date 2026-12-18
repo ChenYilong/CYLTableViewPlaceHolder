@@ -20,3 +20,5 @@ components support leaf nodes only, so the JavaScript `CYLRefresh` is the pull o
 Known gaps (TODO): the JavaScript stack sends its `components` as an array while the spec takes `componentsJson` text, so a thin
 JavaScript wrapper has to stringify them on HarmonyOS; the availability checks of the JavaScript package
 (`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run.
+
+Build: `hvigorw -p module=cylplaceholder_rn@default assembleHar` succeeded in the RNOH 0.86.1 example (checked by the CollectionViewClassifyMenu session). Consuming the source module by `file:` made the app fail with "Expected 0 arguments" on `new CYLPlaceholderRNPackage(ctx)` (TODO: ship a built `.har` as op-sqlite does and check the app against it).
