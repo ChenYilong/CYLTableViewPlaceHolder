@@ -1,6 +1,6 @@
 {
   "module": {
-    "name": "flutter_cylplaceholder_ohos",
+    "name": "cyl_table_view_place_holder_ohos",
     "type": "har",
     "deviceTypes": [
       "default",
