@@ -1,0 +1,11 @@
+{
+  "name": "cyl_table_view_place_holder_ohos",
+  "version": "0.1.0",
+  "description": "HarmonyOS NEXT implementation of the flutter_cylplaceholder Flutter plugin (UNVERIFIED, static).",
+  "main": "index.ets",
+  "author": "ChenYilong",
+  "license": "MIT",
+  "dependencies": {
+    "cyl-table-view-place-holder": "file:../../harmonyos-cylplaceholder/cylplaceholder"
+  }
+}

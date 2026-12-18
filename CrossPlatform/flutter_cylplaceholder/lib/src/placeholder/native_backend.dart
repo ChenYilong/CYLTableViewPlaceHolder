@@ -21,16 +21,24 @@ abstract final class CYLPlaceholderNative {
   /// true or false forces the native half on or off (tests use it); null decides by platform.
   static bool? override;
 
+  /// Set by a platform package (`cyl_table_view_place_holder_ohos`, HarmonyOS, UNVERIFIED) for a platform this package has no
+  /// view for: it makes the placeholder view, the placeholder stack and the HUD native there, while the refresh stays the Dart
+  /// implementation ([refreshEnabled]). It lives here so that this package never names a class only that platform's Flutter has.
+  static Widget Function(String viewType, Map<String, Object?> creationParams, PlatformViewCreatedCallback onPlatformViewCreated)?
+      platformViewBuilder;
+
   /// Whether the native components are used now: Android or iOS, outside `flutter test`, unless [override] says otherwise.
   static bool get enabled {
     final forced = override;
     if (forced != null) return forced;
-    if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) return false;
+    if (kIsWeb) return false;
+    if (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS && platformViewBuilder == null) return false;
     return !Platform.environment.containsKey('FLUTTER_TEST');
   }
 
-  /// Whether the native refresh header and footer are used: [enabled] on Android and on iOS (the driven `CYLRefreshDrivenLayout` of each).
-  static bool get refreshEnabled => enabled;
+  /// Whether the native refresh header and footer are used: [enabled] on Android and on iOS (the driven `CYLRefreshDrivenLayout` of each),
+  /// never where a [platformViewBuilder] stands in (HarmonyOS: the refresh is the Dart implementation).
+  static bool get refreshEnabled => enabled && platformViewBuilder == null;
 
   /// The platform view of [viewType] for the host platform: a `UiKitView` on iOS, an `AndroidView` elsewhere, both created
   /// from [creationParams] with the standard codec.
@@ -39,6 +47,10 @@ abstract final class CYLPlaceholderNative {
     required Map<String, Object?> creationParams,
     required PlatformViewCreatedCallback onPlatformViewCreated,
   }) {
+    final builder = platformViewBuilder;
+    if (builder != null && defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS) {
+      return builder(viewType, creationParams, onPlatformViewCreated);
+    }
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       return UiKitView(
         viewType: viewType,

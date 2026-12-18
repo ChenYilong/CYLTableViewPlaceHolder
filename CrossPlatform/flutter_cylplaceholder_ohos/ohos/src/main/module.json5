@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "cyl_table_view_place_holder_ohos",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}

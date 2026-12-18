@@ -8,6 +8,7 @@
     "src",
     "android",
     "ios",
+    "harmony",
     "react-native-cylplaceholder.podspec",
     "LICENSE"
   ],
@@ -15,7 +16,7 @@
   "author": "ChenYilong",
   "repository": "https://github.com/ChenYilong/CYLTableViewPlaceHolder",
   "peerDependencies": {
-    "react": "*",
+    "react": ">=18",
     "react-native": "*",
     "cyl-tab-bar-controller-react-native": "*"
   },
@@ -33,5 +34,12 @@
     ".": "./src/index.tsx",
     "./item": "./src/item.tsx",
     "./package.json": "./package.json"
+  },
+  "harmony": {
+    "codegenConfig": {
+      "specPaths": [
+        "./harmony/src/specs"
+      ]
+    }
   }
 }

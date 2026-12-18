@@ -1,0 +1,138 @@
+import type { CYLPlaceholderComponent } from '../placeholder/components.ts';
+import type { CYLPlaceholderHUDBackend } from './hudBase.ts';
+
+/** What the JavaScript HUD shows now. */
+export type CYLPlaceholderHUDKind = 'spinner' | 'progress' | 'info' | 'success' | 'error' | 'components';
+
+/** The state `CYLPlaceholderHUDHost` draws. */
+export interface CYLPlaceholderHUDState {
+  visible: boolean;
+  kind: CYLPlaceholderHUDKind;
+  status?: string;
+  /** 0 to 1, for `kind: 'progress'`. */
+  progress: number;
+  components: CYLPlaceholderComponent[];
+}
+
+/** The timers the store uses; tests pass a fake clock. */
+export interface CYLPlaceholderHUDTimers {
+  set(callback: () => void, milliseconds: number): unknown;
+  clear(handle: unknown): void;
+}
+
+/** A backend that also keeps the state: the HUD of an app built without the native half (HarmonyOS today). */
+export interface CYLPlaceholderHUDStore extends CYLPlaceholderHUDBackend {
+  getState(): CYLPlaceholderHUDState;
+  /** Calls `listener` after every change; returns the function that stops it. */
+  subscribe(listener: () => void): () => void;
+  /** Runs the listeners of `onAction` with `action` (the host calls it when a HUD button is tapped). */
+  fireAction(action: string): void;
+}
+
+/** How long the info, success and error icons stay, in milliseconds. */
+export const CYLPlaceholderHUDIconDuration = 1500;
+
+const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progress: 0, components: [] };
+
+/**
+ * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show` and
+ * `popActivity` count activities and the HUD hides when the last one ends; `showProgress` with a negative value is a spinner;
+ * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
+ * the delay unless something newer was shown; showing anything cancels a pending hide.
+ */
+export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = { set: setTimeout, clear: (h) => clearTimeout(h as never) }): CYLPlaceholderHUDStore {
+  let state: CYLPlaceholderHUDState = HIDDEN;
+  let activities = 0;
+  let pending: unknown;
+  const listeners = new Set<() => void>();
+  const actionListeners = new Set<(action: string) => void>();
+
+  const publish = (next: CYLPlaceholderHUDState) => {
+    state = next;
+    listeners.forEach((listener) => listener());
+  };
+  const cancelPending = () => {
+    if (pending !== undefined) timers.clear(pending);
+    pending = undefined;
+  };
+  const hide = () => {
+    cancelPending();
+    activities = 0;
+    publish(HIDDEN);
+  };
+  const hideAfter = (milliseconds: number) => {
+    cancelPending();
+    pending = timers.set(() => {
+      pending = undefined;
+      hide();
+    }, milliseconds);
+  };
+  const show = (next: Partial<CYLPlaceholderHUDState> & { kind: CYLPlaceholderHUDKind }) => {
+    cancelPending();
+    publish({ visible: true, progress: 0, components: [], status: undefined, ...next });
+  };
+  const status = (args?: Record<string, unknown>) => (typeof args?.status === 'string' ? args.status : undefined);
+
+  return {
+    call(method, args) {
+      switch (method) {
+        case 'show':
+        case 'showWithStatus':
+          activities += 1;
+          show({ kind: 'spinner', status: status(args) });
+          break;
+        case 'showProgress': {
+          const progress = typeof args?.progress === 'number' ? args.progress : -1;
+          if (progress < 0) show({ kind: 'spinner', status: status(args) });
+          else show({ kind: 'progress', progress: Math.min(1, progress), status: status(args) });
+          break;
+        }
+        case 'setStatus':
+          if (state.visible) publish({ ...state, status: status(args) });
+          break;
+        case 'showInfoWithStatus':
+        case 'showSuccessWithStatus':
+        case 'showErrorWithStatus': {
+          activities = 0;
+          show({ kind: method === 'showInfoWithStatus' ? 'info' : method === 'showSuccessWithStatus' ? 'success' : 'error', status: status(args) });
+          hideAfter(CYLPlaceholderHUDIconDuration);
+          break;
+        }
+        case 'showComponents':
+          activities = 0;
+          show({ kind: 'components', components: (args?.components as CYLPlaceholderComponent[] | undefined) ?? [] });
+          break;
+        case 'popActivity':
+          activities = Math.max(0, activities - 1);
+          if (activities === 0 && state.visible) hide();
+          break;
+        case 'dismiss':
+          hide();
+          break;
+        case 'dismissWithDelay': {
+          const delay = typeof args?.delay === 'number' ? args.delay : 0;
+          if (delay <= 0) hide();
+          else hideAfter(delay * 1000);
+          break;
+        }
+        default:
+          break;
+      }
+    },
+    onAction(listener) {
+      actionListeners.add(listener);
+      return () => void actionListeners.delete(listener);
+    },
+    getState: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    fireAction(action) {
+      actionListeners.forEach((listener) => listener(action));
+    },
+  };
+}
+
+/** The store of the JavaScript HUD that `CYLPlaceholderHUD` uses without the native half, and `CYLPlaceholderHUDHost` draws. */
+export const cylPlaceholderJSHUDStore: CYLPlaceholderHUDStore = createCYLPlaceholderHUDStore();
