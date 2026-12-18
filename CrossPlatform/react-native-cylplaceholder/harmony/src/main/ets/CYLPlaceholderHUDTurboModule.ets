@@ -16,7 +16,9 @@ import {
 
 export class CYLPlaceholderHUDTurboModule extends TurboModule {
   static readonly NAME = 'CYLPlaceholderHUD';
-  private hud: CYLPlaceholderHUD | null = null;
+  // [EN] One pending creation shared by every call that arrives before the window is known (no second HUD, calls keep their order).
+  // [CN] 窗口未就绪时到达的调用共用同一次创建（不建第二个 HUD，调用保持顺序）。
+  private hudPromise: Promise<CYLPlaceholderHUD> | null = null;
 
   constructor(ctx: TurboModuleContext) {
     super(ctx);
@@ -33,15 +35,17 @@ export class CYLPlaceholderHUDTurboModule extends TurboModule {
   }
 
   private withHud(run: (hud: CYLPlaceholderHUD) => void): void {
-    if (this.hud !== null) {
-      run(this.hud);
-      return;
+    if (this.hudPromise === null) {
+      // [EN] The HUD covers the last window of the app's ability; its UIContext is the containerView. [CN] HUD 覆盖应用能力的最后一个窗口，其 UIContext 即 containerView。
+      this.hudPromise = window.getLastWindow(this.ctx.uiAbilityContext as common.Context).then((win: window.Window) => {
+        return new CYLPlaceholderHUD(win.getUIContext());
+      });
     }
-    // [EN] The HUD covers the last window of the app's ability; its UIContext is the containerView. [CN] HUD 覆盖应用能力的最后一个窗口，其 UIContext 即 containerView。
-    window.getLastWindow(this.ctx.uiAbilityContext as common.Context).then((win: window.Window) => {
-      this.hud = new CYLPlaceholderHUD(win.getUIContext());
-      run(this.hud);
+    this.hudPromise.then((hud: CYLPlaceholderHUD) => {
+      run(hud);
     }).catch((error: Error) => {
+      // [EN] A failed creation is not cached: the next call tries again. [CN] 创建失败不缓存：下次调用重试。
+      this.hudPromise = null;
       console.error(`cyl-placeholder-rn: ${error.message}`);
     });
   }

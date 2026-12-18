@@ -23,7 +23,14 @@ export function cylPlaceholderStackModel(props: CYLPlaceholderStackProps, send: 
   const configuration: Record<string, Object> = {};
   const names: string[] = [];
   if (props.componentsJson !== undefined && props.componentsJson.length > 0) {
-    const components = JSON.parse(props.componentsJson) as Array<Record<string, Object>>;
+    let components: Array<Record<string, Object>>;
+    try {
+      components = JSON.parse(props.componentsJson) as Array<Record<string, Object>>;
+    } catch (error) {
+      // [EN] A malformed list draws nothing instead of throwing into the RN render loop. [CN] 格式错误的列表不绘制，也不向 RN 渲染循环抛异常。
+      console.error('cyl-placeholder-rn: componentsJson is not valid JSON');
+      return null;
+    }
     configuration['components'] = components;
     components.forEach((component: Record<string, Object>) => {
       const action = component['action'];
@@ -56,6 +63,9 @@ export struct CYLPlaceholderStackComponent {
   @State descriptor: Descriptor<'CYLPlaceholderStack'> = {} as Descriptor<'CYLPlaceholderStack'>;
   private unregister?: () => void;
   private lastRestartToken: number | undefined = undefined;
+  // [EN] The props that decide the rows. Any other descriptor change (layout, style) must keep the model and its running animations.
+  // [CN] 决定各行内容的属性。其他描述符变化（布局、样式）必须保留模型及其正在播放的动画。
+  private lastContentKey: string | undefined = undefined;
 
   aboutToAppear(): void {
     this.descriptor = this.ctx.descriptorRegistry.getDescriptor<Descriptor<'CYLPlaceholderStack'>>(this.tag);
@@ -72,12 +82,16 @@ export struct CYLPlaceholderStackComponent {
 
   private rebuild(): void {
     const props = this.descriptor.rawProps as CYLPlaceholderStackProps;
-    // [EN] A changed restartToken replays the rows' animations instead of rebuilding the model. [CN] restartToken 变化时重播动画，不重建模型。
-    if (this.model !== null && this.lastRestartToken !== undefined && props.restartToken !== this.lastRestartToken) {
+    const contentKey = `${props.componentsJson ?? ''}|${props.scenario ?? ''}|${props.backgroundAction ?? ''}`;
+    // [EN] Same content: keep the model; a changed restartToken replays the rows' animations. [CN] 内容未变：保留模型；restartToken 变化时重播动画。
+    if (this.model !== null && contentKey === this.lastContentKey) {
+      if (this.lastRestartToken !== undefined && props.restartToken !== this.lastRestartToken) {
+        this.model.entries.forEach((entry: CYLPlaceholderStackEntry) => entry.view.cyl_animationReplayHandler?.());
+      }
       this.lastRestartToken = props.restartToken;
-      this.model.entries.forEach((entry: CYLPlaceholderStackEntry) => entry.view.cyl_animationReplayHandler?.());
       return;
     }
+    this.lastContentKey = contentKey;
     this.lastRestartToken = props.restartToken;
     this.model = cylPlaceholderStackModel(props, (action: string) => {
       // [EN] The codegen names the event of the spec's `onAction` "action" (topAction); the generated EventEmitter sends it (UNVERIFIED). [CN] codegen 把规格里的 `onAction` 命名为 "action"（topAction），用生成的 EventEmitter 发送（未验证）。
