@@ -8,6 +8,7 @@
     "src",
     "android",
     "ios",
+    "harmony",
     "react-native-cylplaceholder.podspec",
     "LICENSE"
   ],

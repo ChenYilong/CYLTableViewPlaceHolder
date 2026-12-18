@@ -1,0 +1,22 @@
+# HarmonyOS half of cyl-table-view-place-holder-react-native (UNVERIFIED, static, 2026-12-18)
+
+Never compiled and never run with React Native for OpenHarmony (RNOH). Everything here follows the RNOH documents
+(Fabric custom components, TurboModules, codegen) and the package's existing JavaScript API; see
+`docs/HarmonyOS-Flutter-RN-Integration.md` for the assessment and the staged plan (step 5). The owner opened the React Native
+new-architecture scope for HarmonyOS on 2026-12-18; iOS and Android keep the old architecture.
+
+| File | What |
+| --- | --- |
+| `src/specs/NativeCYLPlaceholderHUD.ts` | Codegen spec of the HUD TurboModule (`call`, `addListener`, `removeListeners`) |
+| `src/specs/CYLPlaceholderStackNativeComponent.ts` | Codegen spec of the stack as a Fabric leaf component (`componentsJson`, `scenario`, `backgroundAction`, `restartToken`, `onAction`) |
+| `src/main/ets/CYLPlaceholderRNPackage.ets` | The RNOH package: registers the HUD TurboModule |
+| `src/main/ets/CYLPlaceholderHUDTurboModule.ets` | Drives the ArkTS `CYLPlaceholderHUD`; a tapped button is the device event `CYLPlaceholderHUDAction` |
+| `src/main/ets/CYLPlaceholderStackComponent.ets` | The leaf component and its builder `CYLPlaceholderStackBuilder` |
+
+An app adds `new CYLPlaceholderRNPackage()` to its RNOH package list and registers `CYLPlaceholderStackBuilder` for the component
+name `CYLPlaceholderStack` (`createWrappedCustomRNComponentBuilderByComponentNameMap`). The refresh container is not bridged: RNOH ArkTS
+components support leaf nodes only, so the JavaScript `CYLRefresh` is the pull on HarmonyOS.
+
+Known gaps (TODO): the JavaScript stack sends its `components` as an array while the spec takes `componentsJson` text, so a thin
+JavaScript wrapper has to stringify them on HarmonyOS; `restartToken` is not applied; the availability checks of the JavaScript package
+(`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run.

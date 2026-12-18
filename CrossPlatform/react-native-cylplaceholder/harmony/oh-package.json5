@@ -1,0 +1,13 @@
+{
+  "name": "cyl-table-view-place-holder-react-native-harmony",
+  "version": "0.0.1",
+  "description": "HarmonyOS half of cyl-table-view-place-holder-react-native (UNVERIFIED, static): the ArkTS placeholder stack as a Fabric leaf component and the HUD as a TurboModule, for React Native for OpenHarmony.",
+  "main": "index.ets",
+  "author": "ChenYilong",
+  "license": "MIT",
+  "dependencies": {
+    "cyl-table-view-place-holder": "file:../../harmonyos-cylplaceholder/cylplaceholder"
+  },
+  "devDependencies": {},
+  "dynamicDependencies": {}
+}

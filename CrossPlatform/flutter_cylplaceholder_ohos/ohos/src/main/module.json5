@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "flutter_cylplaceholder_ohos",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}
