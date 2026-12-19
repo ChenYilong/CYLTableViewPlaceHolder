@@ -4,10 +4,10 @@ name: Android
 
 on:
   pull_request:
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   workflow_dispatch:
 
 permissions:
@@ -123,6 +123,19 @@ jobs:
       - name: Mini Program tests
         working-directory: .
         run: bash scripts/ci-android-tests.sh miniprogram-tests
+      # The React Native TypeScript tests and the Flutter tests (CYLTableViewPlaceHolder #96 and #100: no workflow ran them, so their
+      # test counts could not be reproduced). The job name stays "Android unit tests" so no check name changes; the node 22 above serves
+      # the React Native tests (--experimental-strip-types). The Flutter action is pinned by commit as in release.yml.
+      - name: React Native TypeScript tests
+        working-directory: .
+        run: bash scripts/ci-android-tests.sh rn-ts-tests
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter tests
+        working-directory: .
+        run: bash scripts/ci-android-tests.sh flutter-tests
       - name: Test reports
         if: failure()
         uses: actions/upload-artifact@v7

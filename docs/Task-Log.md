@@ -159,6 +159,14 @@
 
 ## 任务 / Tasks
 
+### 2026-12-19 Remaining to-dos after #96 to #99: the tracking branch (TODO, 90/100 for the container-doable part)
+
+- **Date / branch:** 2026-12-19, `chore/remaining-todos-2026-12-18`, pull request #100 (draft).
+- **Prompt (verbatim):** "find all open PRs   which are  mark as draft., not ready to review. and start working on the to-do items, and. fix to 90scores to make it ready to review"
+- **Rubric:** 100 = every item of the first comment of #100 done and verified, including the ones that need other machines; 90 = every item doable in this container done and verified by a local run, the rest forwarded with a named owner; 60 = the CI steps in place.
+- **Done:** (1) `rn-ts-tests` and `flutter-tests` steps in `scripts/ci-android-tests.sh` and `android.yml` (workflow and local run share the script); local run: React Native TypeScript 51 / 51, `flutter test` 214 / 214 (Flutter 3.50.3). (2) HUDHost React peer `>=18`: already on the branch. (3) Evidence ids: already repointed. (4) The `harmony` OS decision is the pure `cylIsHarmonyOS` in `harmonyProps.ts`, used by the stack and tested. (5) Flutter creation-parameter tests for the rive header and footer: already in `native_backend_test.dart`.
+- **Forwarded (other machines / owner):** emulator runs of the Flutter OHOS view, the RN stack and HUD; the Dart floor `^3.13.7` in CYLTabBarController; the `file:../../` paths in `oh-package.json5`; Windows compile checks; on-screen evidence; owner version-floor decisions; branch deletion; #96's merge waits for its macOS CI.
+
 ### 2026-12-18 HarmonyOS in Flutter and React Native: assessment and static bridges (TODO, UNVERIFIED)
 
 - **Request (owner, 2026-12-18, translated):** add a document that assesses the HarmonyOS adaptation. Step 1: how the Flutter and React Native components handle HarmonyOS today. Step 2: whether integrating the finished HarmonyOS implementation as components into Flutter and React Native is feasible, with pros and cons.
