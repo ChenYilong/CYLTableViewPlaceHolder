@@ -4921,3 +4921,9 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Done:** open pull requests were #96 and #100; #96 converted to draft (its code CI had not finished), #100 was a draft. Another session had already pushed the CI steps `rn-ts-tests` and `flutter-tests` plus the `isHarmony` decision test to the same branch (`3f46a2f5`); this session's identical steps were dropped before pushing (duplicate), and the theirs were run here: RN 51 of 51, Flutter 214 of 214, exit 0.
 - **Score (advisor-style, from the rubrics):** #96 about 75 (mini program job and Flutter test done and green on `63ec30b7`; its macOS jobs on the merge head still queued; the Windows reply is not recorded); #100 about 70 (evidence ids, RN and Flutter CI steps done; their GitHub run, the Windows / Mac items and the owner decisions open). Both stay draft: ready for review only at 90 with the new steps green on GitHub.
 - **Open for 90:** GitHub green on the new steps; Windows compile and emulator answers; rive `style` creationParams test; owner decisions (manifest floor, mirror sync, branch deletion).
+
+### 2026-12-19 / chore/remaining-todos-2026-12-18 — fix the review findings on #100
+
+- Prompt: "fix the review findings on #100". Rubric: 100 = findings 1 and 2 fixed, CI steps green on GitHub at the head; 60 = fixed and local run passes.
+- Done: Flutter pinned to 3.50.3 in `android.yml` (finding 1); `need_node22` in `scripts/ci-android-tests.sh` checks node >= 22.6 for the Mini Program and React Native TypeScript steps (finding 2).
+- Left open (not fixed on purpose): 3 separate jobs, 4 narrower paths, 5 `CYLPlaceholderStack.tsx` test (needs a React Native renderer), Windows reply, Mac confirmation. Status: TODO until the Android run at this head is green.
