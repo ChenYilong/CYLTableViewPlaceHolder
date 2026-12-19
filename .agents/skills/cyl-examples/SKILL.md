@@ -17,6 +17,8 @@ contract: `docs/tag-long-press-action.md` in CollectionViewClassifyMenu.
    mini program, HarmonyOS, animations) come through `scripts/cyltabbarcontroller-checkout.sh`, which uses a local
    clone first. Rule: `docs/instructions/code.md`, "Depend on the -Swift mirrors".
 
+3. **Running or capturing an example in a local dry run** (build, launch, screenshot): slim your own simulator with `simslim` first (owner, 2026-12-18; `brew install mobai-app/tap/simslim` when missing; `docs/instructions/ci.md`, "Simulator work in a local dry run: simslim (mobai) first").
+
 ## When to use
 
 A demo screen needs a table-view-like list with section groups (a table view with sections, a list with section headers,

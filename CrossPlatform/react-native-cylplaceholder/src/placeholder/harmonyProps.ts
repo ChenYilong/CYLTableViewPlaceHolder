@@ -11,3 +11,8 @@ export function cylPlaceholderNativeComponentProps(
   if (components === undefined) return {};
   return harmony ? { componentsJson: JSON.stringify(components) } : { components };
 }
+
+/** Whether `Platform.OS` names React Native for OpenHarmony (UNVERIFIED, `harmony/`): its OS string is `harmony`. */
+export function cylIsHarmonyOS(os: string): boolean {
+  return os === 'harmony';
+}

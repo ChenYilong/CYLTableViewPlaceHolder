@@ -650,6 +650,28 @@ void main() {
       }
     });
 
+    testWidgets('each style class sends its own style, and footer or not, as the native creation parameters', variant: _bothPlatforms, (tester) async {
+      Map<Object?, Object?>? params;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+        if (call.method != 'create') return null;
+        final raw = (call.arguments as Map)['params'];
+        final bytes = raw is Uint8List ? ByteData.sublistView(raw) : raw is ByteData ? raw : null;
+        params = bytes == null ? null : const StandardMessageCodec().decodeMessage(bytes) as Map<Object?, Object?>?;
+        return 1;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, null));
+      for (final (style, header, footer) in styled) {
+        for (final (isFooter, make) in [(false, header), if (footer != null) (true, footer)]) {
+          final component = make();
+          addTearDown(component.dispose);
+          await tester.pumpWidget(MaterialApp(home: SizedBox(height: 120, child: OverflowBox(maxWidth: 3000, child: Builder(builder: component.buildIndicator)))));
+          expect(params, containsPair('style', style), reason: '${component.runtimeType}');
+          expect(params, containsPair('footer', isFooter), reason: '${component.runtimeType}');
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    });
+
     testWidgets('the style classes route to CYLNativeRefreshIndicator with their style only when the native switch is on and no Flutter-only builder is set', variant: _bothPlatforms, (tester) async {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async => call.method == 'create' ? 1 : null);
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, null));

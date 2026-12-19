@@ -2,7 +2,7 @@ import { forwardRef, useImperativeHandle, useRef, type ReactElement, type Ref } 
 import { findNodeHandle, Platform, requireNativeComponent, UIManager, type StyleProp, type ViewStyle } from 'react-native';
 import type { CYLPlaceholderComponent } from './components.ts';
 import { CYLPlaceholderStackFallback } from './CYLPlaceholderStackFallback.tsx';
-import { cylPlaceholderNativeComponentProps } from './harmonyProps.ts';
+import { cylIsHarmonyOS, cylPlaceholderNativeComponentProps } from './harmonyProps.ts';
 
 /** The props of the native `CYLPlaceholderStack`. */
 export interface CYLPlaceholderStackProps {
@@ -32,7 +32,7 @@ export interface CYLPlaceholderStackHandle {
 const NATIVE_NAME = 'CYLPlaceholderStack';
 
 /** React Native for OpenHarmony (UNVERIFIED, `harmony/`): a codegen component takes no object array, so the components go as JSON text. */
-const isHarmony = (Platform.OS as string) === 'harmony';
+const isHarmony = cylIsHarmonyOS(Platform.OS);
 
 /** Whether the app was built with the native stack (the Android half and the iOS half of this package: `CYLPlaceholderStackManager` on both). */
 export function isCYLPlaceholderStackAvailable(): boolean {
