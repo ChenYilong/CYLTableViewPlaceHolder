@@ -4,10 +4,10 @@ name: Android
 
 on:
   pull_request:
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/android/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   workflow_dispatch:
 
 permissions:
@@ -115,6 +115,14 @@ jobs:
       - name: React Native library unit tests
         working-directory: .
         run: bash scripts/ci-android-tests.sh rn-tests
+      # The WeChat Mini Program's Node tests (no workflow ran them before): sync-example needs the CYLTabBarController checkout of
+      # the clone-tabbar step above and node 22 (the test glob is quoted for node's own expansion).
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Mini Program tests
+        working-directory: .
+        run: bash scripts/ci-android-tests.sh miniprogram-tests
       - name: Test reports
         if: failure()
         uses: actions/upload-artifact@v7

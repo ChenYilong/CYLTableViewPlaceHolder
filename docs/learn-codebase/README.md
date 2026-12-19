@@ -300,7 +300,22 @@ The plan is a run every week and one more before every release, which is 50+ run
 | Trust | The reader must pick the newest folder; an agent that opens an old one reads stale claims | One path, always the newest; the header names the commit |
 | History | Kept in the folder names | Kept by git (`git log -p -- docs/learn-codebase/notes`) and by `CHANGES.md` |
 | Review cost | The owner reviews the full set again every week | The diff shows only what changed |
-| Cost ## 8. Update the skills while reading
+| Cost of a run | A full re-read each time | An incremental read: only files changed since the last commit read |
+
+**Recommendation: B.** Option A's one advantage, dated history, is already provided by git and `CHANGES.md`. Its costs grow every week and fall on the readers: the owner, the agents and the search results.
+
+Two cautions that apply to B too:
+
+- claude-mem saves every edit of a watched file as a new revision and we saw no step that removes older ones (section 4.3). The same content was also saved twice under a Windows and a macOS path spelling (same revision hash), so keep the watch path and the file names stable across computers. In-place updates keep this noise small; they do not remove it.
+- Do not rewrite a file that did not change. A cosmetic rewrite creates a new revision for nothing.
+
+### Weekly and pre-release routine
+
+1. **Weekly (cheap, incremental):** read the commit in `notes/report.md`, run `git diff --stat <that commit>..HEAD`, map the changed paths to areas, and re-read only those areas with the prompt in section 3. Update the matching notes in place and bump their header commit. Skip the run when nothing under the source folders changed.
+2. **Before every release (full pass on the release candidate):** do the weekly steps on the release commit, then re-read every area whose public headers, podspec, package manifests, build scripts or example integration changed since the **previous release tag** (`git diff --stat <last tag>..HEAD`). Record the tag name in `report.md` and `CHANGES.md`. Do this before the tag is created, so the skills ship with the release.
+3. Either run ends with section 8 and the checklist in section 6.
+
+## 8. Update the skills while reading
 
 The notes are for us; the skills in `SKILLS_DIR` (default `.agents/skills/`) are what integrators and agents use to integrate the latest version. **Update the skills during the run, one area at a time, not in a batch at the end.**
 
@@ -314,22 +329,9 @@ Ownership avoids edit conflicts: each skill has one owning area (the table's fir
 
 If the sandbox or a hook blocks writes to `SKILLS_DIR` (the `.agents/skills` folder can be protected), do not work around it: write the intended edits as a patch file in `OUTPUT_DIR`, list it in `CHANGES.md`, and ask the owner to apply it from an unrestricted session.
 
-e owner, the agents and the search results.
+### Which skill to update
 
-Two cautions that apply to B too:
-
-- claude-mem saves every edit of a watched file as a new revision and we saw no step that removes older ones (section 4.3). The same content was also saved twice under a Windows and a macOS path spelling (same revision hash), so keep the watch path and the file names stable across computers. In-place updates keep this noise small; they do not remove it.
-- Do not rewrite a file that did not change. A cosmetic rewrite creates a new revision for nothing.
-
-### Weekly and pre-release routine
-
-1. **Weekly (cheap, incremental):** read the commit in `notes/report.md`, run `git diff --stat <that commit>..HEAD`, map the changed paths to areas, and re-read only those areas with the prompt in section 3. Update the matching notes in place and bump their header commit. Skip the run when nothing under the source folders changed.
-2. **Before every release (full pass on the release candidate):** do the weekly steps on the release commit, then re-read every area whose public headers, podspec, package manifests, build scripts or example integration changed since the **previous release tag** (`git diff --stat <last tag>..HEAD`). Record the tag name in `report.md` and `CHANGES.md`. Do this before the tag is created, so the skills ship with the release.
-3. Either run ends with section 8 and the checklist in section 6.
-
-## 8. Update the skills from the result
-
-The notes are for us; the skills in `.agents/skills/` are what integrators and agents use to integrate the latest version. After each run, compare the changed areas with the skills and update the skill in the same pull request.
+Compare the changed areas with the skills; the skill edits go in the same pull request.
 
 | Changed area (from the run) | Skill to update |
 | --- | --- |
