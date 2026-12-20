@@ -21,7 +21,8 @@
 #                       (node --test with --experimental-strip-types, so node 22.6 or newer; the package has no dev
 #                       dependencies, and `npm run typecheck` needs React Native's types, so it stays a manual check)
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
-#                       3.41 or newer on PATH (CI pins 3.50.3 through subosito/flutter-action)
+#                       on PATH (pubspec floor 3.41, but the tests are only known to pass on 3.50.3, which CI pins through
+#                       subosito/flutter-action; 2 tests in native_backend_ohos_test.dart fail on 3.47.9)
 #   all                 every step above, in order (local runs)
 #
 # Environment:
@@ -152,7 +153,7 @@ rn_ts_tests() {
 
 # [EN] `flutter test` runs headless (no device); the Flutter SDK must be on PATH. [CN] `flutter test` 无需设备；需要 Flutter SDK 在 PATH 中。
 flutter_tests() {
-  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK (3.41 or newer) on PATH" >&2; return 1; }
+  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK on PATH (tests known to pass on 3.50.3)" >&2; return 1; }
   (cd "$ROOT/CrossPlatform/flutter_cylplaceholder" && flutter test)
 }
 
