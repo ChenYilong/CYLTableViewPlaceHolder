@@ -117,7 +117,7 @@ jobs:
         run: bash scripts/ci-android-tests.sh rn-tests
       # The WeChat Mini Program's Node tests (no workflow ran them before): sync-example needs the CYLTabBarController checkout of
       # the clone-tabbar step above and node 22 (the test glob is quoted for node's own expansion).
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
         with:
           node-version: '22'
       - name: Mini Program tests
