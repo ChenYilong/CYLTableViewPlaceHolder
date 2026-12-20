@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# One pin for every job that clones CYLTabBarController (the unit-tests job and the Mini Program job below), so the two cannot drift.
+# TEMPORARY PIN (2026-12-12): see the comment at the unit-tests job's clone step.
+env:
+  CYL_TABBAR_COMMIT: 57cbbee3dc6a81c0f5b19684b242f66c2617ec63
+
 jobs:
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
@@ -81,8 +86,6 @@ jobs:
       # branch tip has the renamed packages (docs/Task-Log.md, "Android CI pin"); the owner's rule is the resolver's newest commit.
       - name: CYLTabBarController at a pinned commit (temporary)
         working-directory: .
-        env:
-          CYL_TABBAR_COMMIT: 57cbbee3dc6a81c0f5b19684b242f66c2617ec63
         run: bash scripts/ci-android-tests.sh clone-tabbar
       # CollectionViewClassifyMenu's Android module (the tag list of the example's menu screens), at the commit pinned in
       # android/classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it.
@@ -115,28 +118,6 @@ jobs:
       - name: React Native library unit tests
         working-directory: .
         run: bash scripts/ci-android-tests.sh rn-tests
-      # The WeChat Mini Program's Node tests (no workflow ran them before): sync-example needs the CYLTabBarController checkout of
-      # the clone-tabbar step above and node 22 (the test glob is quoted for node's own expansion).
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
-        with:
-          node-version: '22'
-      - name: Mini Program tests
-        working-directory: .
-        run: bash scripts/ci-android-tests.sh miniprogram-tests
-      # The React Native TypeScript tests and the Flutter tests (CYLTableViewPlaceHolder #96 and #100: no workflow ran them, so their
-      # test counts could not be reproduced). The job name stays "Android unit tests" so no check name changes; the node 22 above serves
-      # the React Native tests (--experimental-strip-types). The Flutter action is pinned by commit as in release.yml.
-      - name: React Native TypeScript tests
-        working-directory: .
-        run: bash scripts/ci-android-tests.sh rn-ts-tests
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
-        with:
-          channel: stable
-          flutter-version: '3.50.3' # the version the 214 Flutter tests were run with; raise it on purpose, not by a stable bump
-          cache: true
-      - name: Flutter tests
-        working-directory: .
-        run: bash scripts/ci-android-tests.sh flutter-tests
       - name: Test reports
         if: failure()
         uses: actions/upload-artifact@v7
@@ -145,3 +126,56 @@ jobs:
           path: |
             android/**/build/reports/tests/
             CrossPlatform/react-native-cylplaceholder/android/build/reports/tests/
+
+  # The WeChat Mini Program's Node tests: their own job, so a failure is named "Mini Program tests" and no JDK or Gradle time is spent
+  # (PR #96 review, fix 2). sync-example copies from the CYLTabBarController checkout of clone-tabbar; the Mini Program folder is in this
+  # workflow's paths filter, so a change under it alone starts the workflow. Local run: `bash scripts/ci-android-tests.sh clone-tabbar miniprogram-tests`.
+  miniprogram-tests:
+    name: Mini Program tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
+        with:
+          node-version: '22'
+      - name: CYLTabBarController at the pinned commit (temporary)
+        run: bash scripts/ci-android-tests.sh clone-tabbar
+      - name: Mini Program tests
+        run: bash scripts/ci-android-tests.sh miniprogram-tests
+
+  # The Flutter package's headless tests (`flutter test`), which no workflow ran: the 2026-12-17 score rows quoted their counts without
+  # a run anyone could repeat. The Flutter action is pinned by commit as in release.yml; the version is the one the tests were run with.
+  flutter-tests:
+    name: Flutter tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3' # raise it on purpose, not by a stable bump
+          cache: true
+      - name: Flutter tests
+        run: bash scripts/ci-android-tests.sh flutter-tests
+
+  # The React Native library's TypeScript tests (`npm test`, node --test with --experimental-strip-types, so node 22.6 or newer): their own
+  # job like the Mini Program's, no JDK, Gradle or CYLTabBarController clone needed. Local run: `bash scripts/ci-android-tests.sh rn-ts-tests`.
+  rn-ts-tests:
+    name: React Native TypeScript tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
+        with:
+          node-version: '22'
+      - name: React Native TypeScript tests
+        run: bash scripts/ci-android-tests.sh rn-ts-tests

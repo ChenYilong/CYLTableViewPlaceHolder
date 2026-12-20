@@ -16,7 +16,7 @@
 #   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
 #   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`
 #                       copies the components and the tab bar's players from the clone-tabbar checkout (CYL_TABBAR_DIR), then `npm test`;
-#                       needs node 22 and clone-tabbar first
+#                       needs node 22.6 or newer and clone-tabbar first
 #   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm test`
 #                       (node --test with --experimental-strip-types, so node 22.6 or newer; the package has no dev
 #                       dependencies, and `npm run typecheck` needs React Native's types, so it stays a manual check)
@@ -139,6 +139,7 @@ need_node22() {
 
 miniprogram_tests() {
   need_node22 miniprogram-tests || return 1
+  [[ -d "$TABBAR/Example-Android" ]] || { echo "miniprogram-tests needs the clone-tabbar step first ($TABBAR is missing)" >&2; return 1; }
   local dir="$ROOT/CrossPlatform/wechat-miniprogram-cylplaceholder"
   (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
 }
