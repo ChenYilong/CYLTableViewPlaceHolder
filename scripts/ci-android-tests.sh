@@ -16,7 +16,9 @@
 #   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
 #   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`
 #                       copies the components and the tab bar's players from the clone-tabbar checkout (CYL_TABBAR_DIR), then `npm test`;
-#                       needs node 22 and clone-tabbar first
+#                       needs node 22.6 or newer and clone-tabbar first
+#   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
+#                       3.41 or newer on PATH (CI pins 3.50.3 through subosito/flutter-action)
 #   all                 every step above, in order (local runs)
 #
 # Environment:
@@ -125,9 +127,24 @@ rn_tests() {
     -p "$ROOT/CrossPlatform/react-native-cylplaceholder/android" testDebugUnitTest
 }
 
+# [EN] The Node tests need node 22.6 or newer (--experimental-strip-types). [CN] Node 测试需要 node 22.6 或更高版本。
+need_node22() {
+  command -v node > /dev/null || { echo "$1 needs node 22.6 or newer on PATH" >&2; return 1; }
+  node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=6)?0:1)' \
+    || { echo "$1 needs node 22.6 or newer, found $(node -v)" >&2; return 1; }
+}
+
 miniprogram_tests() {
+  need_node22 miniprogram-tests || return 1
+  [[ -d "$TABBAR/Example-Android" ]] || { echo "miniprogram-tests needs the clone-tabbar step first ($TABBAR is missing)" >&2; return 1; }
   local dir="$ROOT/CrossPlatform/wechat-miniprogram-cylplaceholder"
   (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
+}
+
+# [EN] `flutter test` runs headless (no device); the Flutter SDK must be on PATH. [CN] `flutter test` 无需设备；需要 Flutter SDK 在 PATH 中。
+flutter_tests() {
+  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK (3.41 or newer) on PATH" >&2; return 1; }
+  (cd "$ROOT/CrossPlatform/flutter_cylplaceholder" && flutter test)
 }
 
 run_step() {
@@ -139,7 +156,8 @@ run_step() {
     publish) publish ;;
     rn-tests) rn_tests ;;
     miniprogram-tests) miniprogram_tests ;;
-    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests; do
+    flutter-tests) flutter_tests ;;
+    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests flutter-tests; do
            echo "=== $s"; run_step "$s"; echo "=== $s passed"
          done ;;
     *) echo "unknown step: $1 (see the header of $0)" >&2; return 2 ;;

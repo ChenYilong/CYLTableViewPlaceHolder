@@ -252,7 +252,9 @@ Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "Read the ci t
    If the steps or the inputs differ, change the workflow YAML or the script so both run one thing: move the job's commands into a script under `scripts/` that the workflow calls and the local run calls the same way. If only the environment differs (timing on a slow runner, a runtime this Mac does not have), record it here or in the Task-Log; no YAML change. Record the analysis in the Task-Log entry of the task.
 7. **Workflow edits.** A change to `.github/workflows/*.yml` goes on its own branch and pull request, keeps the job's behaviour (the same resolver, the same retries), and is announced to any session that edited the same file that day.
 
-## Simulator work in a local dry run: simslim (mobai) first (owner's rule, 2026-12-18)
+## Simulator work in a local dry run: simslim (mobai) first (owner's rule, 2026-12-18; provisional)
+
+Provisional: only the `Demo Examples/Example-objc-01` job was run on a slimmed simulator (2026-12-18). No accessibility, unit-test or permission job has been tried, so the list of categories to give back (step 5) is a guess until each job type has run once and its result is recorded here.
 
 Owner's prompt, 2026-12-18: verbatim in `docs/Task-Log.md`, entry "Rules: read the example and ci tag files in full; simslim first for simulator work in a local dry run". It confirms two earlier rules and adds one.
 
