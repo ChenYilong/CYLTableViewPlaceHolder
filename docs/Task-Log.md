@@ -207,6 +207,16 @@
 - **TODO (-2):** the fill and the fade were not recorded (still captures only); the scenario was seen in Simplified Chinese only.
 - **TODO (not scored here, other tasks):** CYLSearch's HarmonyOS index re-exports `CYLPlaceholderHUDProgressStyle` and `CYLPlaceholderHUDTopBarView` (CYLWebViewController reaches this package only through it); the top bar and `PageLoadFailed` on iOS (Mac session), Flutter, React Native and the mini program; the owner's second line (the title-gap fix and the default Liquid Glass on HarmonyOS, Flutter, React Native and the mini program) in CollectionViewClassifyMenu and CYLSearch; the three findings above.
 
+### 2026-12-21 Review of the open draft pull requests #96 and #100 (DONE)
+
+- **Prompt (verbatim):** "git pull then find all open PRs   which are  mark as draft., not ready to review. and start review on the code, and give comment to advice how to fix to 90scores to make it ready to review"
+- **Rubric:** 100 = every open draft reviewed at its current head, each with a score and verified steps to 90, posted on the pull request; 60 = reviews posted without verification.
+- **Result:** #100 at `a65174e3`: 83 / 100, [review](https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/100#pullrequestreview-6432353571), four inline notes. #96 at `81a6a3c4`: superseded by #100, [comment](https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/96#issuecomment-7894071409). Nothing pushed to either branch, merged, cancelled or moved out of draft. Flutter 3.47.9 failures were read, not reproduced (no Flutter on this Mac's PATH).
+- **Decisions (ask-owner check: this log, the #100 branch's log, agent memory (empty) and `Context/` (absent); the advisor decided; the owner may overrule):**
+  1. Split the workflow change out of #100? No. The 2026-12-21 consolidation entry on #100's branch quotes the prompt "Consolidate draft PRs #96 ... and #100 ... into ONE PR ... one Flutter test job in android.yml", and the #96 entry records "workflow edit not split: not safe". The scope-rule exemption (`ci.md`, workflow edits on their own branch) therefore rests on that instruction; the PR body should cite it. The review's finding 4 said to ask the owner; a follow-up comment on #100 corrects that.
+  2. Task-Log record of this review? Yes, here, on its own docs-only branch and pull request: `.git/NO_AUTO_SYNC` was absent, so an uncommitted edit on `master` could be auto-synced, and pushing to #100 would restart its 13 pending checks.
+  3. Cancel #96's unfinished runs? That is the `ci.md` format, not a question: runs 50671293923 and 50671293922 duplicate #100's checks; `! gh run cancel 50671293923; gh run cancel 50671293922`. Closing #96 waits for #100's merge ("do NOT close #96 yet" in the consolidation prompt).
+
 ### 2026-12-12 Android: what a web view needs from the HUD, the scenarios and CYLRefresh (TODO, 88/100)
 
 - **Branch:** `feat/webview-support` from `master` (`37c52061`), worktree `C:/w/cylph-webview`. Windows session, started by CYLWebViewController's session.
