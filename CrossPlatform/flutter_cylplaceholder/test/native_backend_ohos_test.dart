@@ -41,6 +41,8 @@ void main() {
     expect(view['tappable'], isFalse);
     expect(view.containsKey('animationLoops'), isTrue);
     expect((params[viewTypes.indexOf('flutter_cylplaceholder/CYLPlaceholderStackView')]['components'] as List).length, 1);
+    // Reset here too: Flutter 3.47 checks the debug variables before the tear-downs run.
+    debugDefaultTargetPlatformOverride = null;
   });
 
   test('the builder makes the native half count as on, and keeps the refresh in Dart', () {
@@ -63,5 +65,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: SizedBox(height: 200, child: CYLPlaceholderView(style: CYLPlaceholderStyle.error, title: 'x'))));
       expect(viewTypes, isEmpty, reason: '$platform');
     }
+    // Reset here too: Flutter 3.47 checks the debug variables before the tear-downs run.
+    debugDefaultTargetPlatformOverride = null;
   });
 }
