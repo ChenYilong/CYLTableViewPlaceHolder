@@ -22,7 +22,7 @@
 #                       dependencies, and `npm run typecheck` needs React Native's types, so it stays a manual check)
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
 #                       on PATH (pubspec floor 3.41, but the tests are only known to pass on 3.50.3, which CI pins through
-#                       subosito/flutter-action, pinned in .github/workflows/android.yml: keep the two in step; the tests also pass on 3.47.9)
+#                       subosito/flutter-action, pinned in .github/workflows/android.yml: keep the two in step; known to pass on 3.47.9 and 3.50.3, not run on the 3.41 floor)
 #   all                 every step above, in order (local runs)
 #
 # Environment:
