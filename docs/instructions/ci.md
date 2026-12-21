@@ -254,7 +254,7 @@ Owner's prompt, 2026-12-10: verbatim in `docs/Task-Log.md`, entry "Read the ci t
 
 ## Simulator work in a local dry run: simslim (mobai) first (owner's rule, 2026-12-18; provisional)
 
-Provisional: only the `Demo Examples/Example-objc-01` job was run on a slimmed simulator (2026-12-18). No accessibility, unit-test or permission job has been tried, so the list of categories to give back (step 5) is a guess until each job type has run once and its result is recorded here.
+Provisional: only the `Demo Examples/Example-objc-01` job (2026-12-18) and `Accessibility` (2026-12-21, `scripts/accessibility-tests.sh`, iOS 27.0, 173 of 173 labels disabled, 4 of 4 tests passed, nothing given back) were run on a slimmed simulator. No unit-test or permission job has been tried, so the list of categories to give back (step 5) is a guess until each job type has run once and its result is recorded here.
 
 Owner's prompt, 2026-12-18: verbatim in `docs/Task-Log.md`, entry "Rules: read the example and ci tag files in full; simslim first for simulator work in a local dry run". It confirms two earlier rules and adds one.
 
