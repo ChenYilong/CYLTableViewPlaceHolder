@@ -145,10 +145,10 @@ miniprogram_tests() {
   (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
 }
 
-# [EN] The React Native TypeScript tests need only node: no install step. [CN] React Native 的 TypeScript 测试只需要 node，无需安装依赖。
+# [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx; `npm ci`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci`）。
 rn_ts_tests() {
   need_node22 rn-ts-tests || return 1
-  (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm test)
+  (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm ci && npm test)
 }
 
 # [EN] `flutter test` runs headless (no device); the Flutter SDK must be on PATH. [CN] `flutter test` 无需设备；需要 Flutter SDK 在 PATH 中。

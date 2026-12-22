@@ -22,7 +22,7 @@
   },
   "type": "module",
   "scripts": {
-    "test": "node --test --experimental-strip-types test/*.test.ts",
+    "test": "node --test --experimental-strip-types test/*.test.ts && node --import tsx --import ./test/support/register.mjs --test test/renderer/*.test.tsx",
     "typecheck": "tsc"
   },
   "peerDependenciesMeta": {
@@ -41,5 +41,10 @@
         "./harmony/src/specs"
       ]
     }
+  },
+  "devDependencies": {
+    "react": "18.3.1",
+    "react-test-renderer": "18.3.1",
+    "tsx": "4.23.16"
   }
 }
