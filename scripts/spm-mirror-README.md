@@ -81,7 +81,7 @@ The package has four traits, `Lottie`, `Rive`, `PAG` and `SVGA`, all **off** by 
 
 | Platform | Package | Notes |
 | --- | --- | --- |
-| Android | Maven group `io.github.chenyilong`: `cyl-table-view-place-holder`, `-refresh`, `-refresh-rive` | minSdk 23, compileSdk 35, JVM 17. Animation engines (Lottie, libpag, rive) are found by reflection: add the libraries you want. |
+| Android | Maven group `io.github.chenyilong`: `cyl-table-view-place-holder`, `-refresh` (`-refresh-rive`: from source only, not on Maven Central) | minSdk 23, compileSdk 35, JVM 17. Animation engines (Lottie, libpag, rive) are found by reflection: add the libraries you want. |
 | Flutter | pub.dev `cyl_table_view_place_holder` | import `package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart`; the old name `flutter_cylplaceholder` is gone; Dart >= 3.13.7, Flutter >= 3.41.0. |
 | WeChat Mini Program | npm `cyl-table-view-place-holder-miniprogram` | dark mode needs `"darkmode": true` in `app.json`. |
 | React Native | npm `cyl-table-view-place-holder-react-native` | iOS needs `use_frameworks! :linkage => :static`. |

@@ -1,7 +1,7 @@
 # Publishes the non-iOS packages (iOS: release.yml). The file name matters: npm trusted publishers and pub.dev name it, and it
 # is the same name as in CYLDeallocBlockExecutor. Setup, secrets and blockers: docs/Publishing-Platforms.md.
 # Registry versions can never be replaced, so every upload job runs in the environment `release` (required reviewer: the owner)
-# and scripts/publish-platforms.sh first asks the registry whether the version exists. Each package keeps its own version.
+# and scripts/publish-platforms.sh first asks the registry whether the version exists. Each package's version is read from its manifest; the numbers are decided in docs/Publishing-Platforms.md, "Decisions", row 3.
 # pub.dev (Flutter) is not here: release.yml publishes it from the version tag (job pub-dev, PUB_DEV_ENABLED).
 name: Publish platforms
 

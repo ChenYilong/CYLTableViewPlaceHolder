@@ -23,33 +23,16 @@ CYLPlaceholderItem(
 Install: `flutter pub add cyl_table_view_place_holder:^2.0.5` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `cyl_tab_bar_controller` from pub.dev (`^1.101.1`). The apps
 add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
 
-**iOS: SwiftPM first, CocoaPods second.** With Flutter's SwiftPM support enabled (`flutter config --enable-swift-package-manager`) the plugin brings
-`CYLTableViewPlaceHolder-Swift` (2.0.0 and later) by itself and nothing else is needed. With CocoaPods the iOS half does not build without these pods, because
-CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0 (the old Objective-C pod) and has no `CYLBadge` (trunk has been read-only since 2026-12-02). The plugin's podspec
-asks for `CYLTableViewPlaceHolder >= 2.0.5`, so `pod install` stops with a clear message instead of taking 1.1.0, until the app's `ios/Podfile` takes every pod from Git:
-
-```ruby
-target 'Runner' do
-  use_frameworks!
-  use_modular_headers!
-  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
-
-  pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
-  %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
-    pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ca4caa27e03347702916fb1f684b21394d123c52'
-  end
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
-end
-```
-
-The commit is the one the repository's `Cartfile` pins (CYLTabBarController 1.101.1). `example/ios/Podfile` is the same list with `:path` pods.
+**iOS needs Flutter's Swift Package Manager support** (`flutter config --enable-swift-package-manager`): the plugin brings `CYLTableViewPlaceHolder-Swift`
+(2.0.0 and later) by itself and nothing else is needed. There is no CocoaPods route: `cyl_tab_bar_controller` ships a `Package.swift` and no podspec, so the
+Flutter tool refuses it when SwiftPM is off, and CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0 (the old Objective-C pod).
 
 ## Native Android half (channel contract)
 
 On Android (outside `flutter test`, `CYLPlaceholderNative.enabled`) the widgets below host the native components of this
 repository through platform views and method channels; the Dart widgets stay the fallback elsewhere. The Android plugin is in
-`android/` and needs `io.github.chenyilong:cyl-table-view-place-holder` and `...-refresh` (renamed from `cyltableviewplaceholder` in 0.1.1) in the local Maven repository
-(`scripts/publish-android-native-to-maven-local.sh`, then `:merged:publishToMavenLocal`). Contract tests:
+`android/` and needs `io.github.chenyilong:cyl-table-view-place-holder` and `...-refresh` (renamed from `cyltableviewplaceholder` in 0.1.1); both come from Maven
+Central (1.101.2) and need no setup. Only for work inside this repository: `scripts/publish-android-native-to-maven-local.sh`, then `:merged:publishToMavenLocal`, puts them in the local Maven repository. Contract tests:
 `test/native_backend_test.dart` (mock channels; the native side is covered by the Robolectric tests of `android/`).
 
 | View type / channel | Dart widget | Dart to native | Native to Dart |

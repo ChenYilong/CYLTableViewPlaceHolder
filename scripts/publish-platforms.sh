@@ -7,7 +7,7 @@
 # Modeled on CYLDeallocBlockExecutor's scripts/publish-platforms.sh, with the same secret names (docs/Publishing-Platforms.md).
 # Every version, on every platform, must be >= the s.version of CYLTabBarController master (scripts/check-min-version.sh, owner's
 # rule 2026-12-16) when it is about to be uploaded (after the "already published" and "blocked" checks, before the dry-run return);
-# a lower new version is an error (exit 1), never the "blocked" warning below, and a version that is already out is left alone. Each package keeps its own version, read from its manifest (owner's default, docs/Publishing-Platforms.md "Decisions"); a
+# a lower new version is an error (exit 1), never the "blocked" warning below, and a version that is already out is left alone. Each package's version is read from its manifest; the numbers are decided in docs/Publishing-Platforms.md, "Decisions", row 3; a
 # release tag of this repository only triggers the workflow. Without --publish nothing is uploaded (a dry run). Registry
 # versions can never be replaced, so every platform first asks its registry whether the version exists and then does nothing.
 # A package whose upstream dependency is not published yet stops with the name of that dependency, so no package goes out

@@ -41,20 +41,24 @@ Objective-C pod, and it has no `CYLBadge` at all (trunk has been read-only since
 use_frameworks! :linkage => :static   # CYLRefresh is Swift: CocoaPods hands over a module only for frameworks
 
 target 'MyApp' do
-  config = use_native_modules!
+  config = use_native_modules!   # your template's lines stay as they are; add the pods below
 
   pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
   # Animation engines are optional subspecs, for example: pod 'CYLTableViewPlaceHolder/Rive', :git => ..., :tag => '2.0.5'
   %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
-    pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ca4caa27e03347702916fb1f684b21394d123c52'
+    pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
   end
   pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+  # Only for the /item entry (cyl-tab-bar-controller-react-native): CYLTabBarController (its podspec names it without a version, and trunk's newest is 1.99.72)
+  # and an animation engine of CYLAnimatedItem, which its Objective-C bridge needs (GIF needs no third-party library; others: Lottie, SVGA, Rive, PAG).
+  pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+  pod 'CYLAnimatedItem/GIF', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
 
-  use_react_native!(:path => config[:reactNativePath], :app_path => "#{Pod::Config.instance.installation_root}/..")
+  use_react_native!(...)         # as in your template, after the pods; so is your `post_install`
 end
 ```
 
-The commit is the one the repository's `Cartfile` pins (CYLTabBarController 1.101.1); `CYLDeallocBlockExecutor` is the commit `CYLUtils` resolves to.
+The commit is the tag 1.101.2 of CYLTabBarController (`cyl-tab-bar-controller-react-native` 1.101.2 needs the iOS sources of that version; every pod taken from that repository must be the same commit, because its podspec pins the others to its own version). `CYLDeallocBlockExecutor` is the commit `CYLUtils` resolves to.
 
 ## CYLRefreshPaging on the native container
 

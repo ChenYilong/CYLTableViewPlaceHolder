@@ -1,6 +1,6 @@
 // cylplaceholder: CYLTableViewPlaceHolder for HarmonyOS (ArkTS), with the iOS names. It depends on CYLTabBarController's
 // cylanimateditem (CYLAnimatedItemView draws every placeholder icon) and on no animation library.
-export const CYLPlaceholderVersion: string = '0.1.0';
+export const CYLPlaceholderVersion: string = '1.101.2';
 
 export {
   CYLPlaceholderLocalization,

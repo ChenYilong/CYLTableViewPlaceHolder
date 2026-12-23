@@ -10,6 +10,27 @@ buildscript {
 
 apply(plugin = "com.android.library")
 
+// [EN] All main sources are Kotlin. In a user's app the React Native template sets android.builtInKotlin=false, so the Kotlin plugin of
+//      the app's own build (React Native puts kotlin-gradle-plugin on its classpath) is applied here when the library has no
+//      `kotlin` extension (AGP's built-in Kotlin, used by this folder's own settings.gradle.kts, where the plugin is not on the classpath and the apply is skipped). Without it autolinking finds no
+//      CYLPlaceholderPackage and the app does not build. JVM target 17, as compileOptions below; the plugin's types are not on this
+//      script's classpath, so the target is set by name.
+// [CN] 主源码全是 Kotlin。在用户应用里，React Native 模板设置 android.builtInKotlin=false，所以库没有 `kotlin` 扩展时应用宿主构建的
+//      Kotlin 插件（React Native 的 classpath 里有 kotlin-gradle-plugin）；本目录自己的 settings.gradle.kts 用 AGP 内置 Kotlin。没有它，
+//      自动链接找不到 CYLPlaceholderPackage，应用无法构建。JVM 目标 17，与下面的 compileOptions 一致；该插件的类型不在本脚本的 classpath 上，所以按名称设置。
+if (extensions.findByName("kotlin") == null && runCatching { apply(plugin = "org.jetbrains.kotlin.android") }.isSuccess) {
+    tasks.configureEach {
+        if (javaClass.name.startsWith("org.jetbrains.kotlin.gradle.tasks.KotlinCompile")) {
+            val options = javaClass.getMethod("getCompilerOptions").invoke(this)
+            @Suppress("UNCHECKED_CAST")
+            val jvmTarget = options.javaClass.getMethod("getJvmTarget").invoke(options) as org.gradle.api.provider.Property<Any>
+            val target = Class.forName("org.jetbrains.kotlin.gradle.dsl.JvmTarget", true, options.javaClass.classLoader)
+                .getMethod("fromTarget", String::class.java).invoke(null, "17")
+            jvmTarget.set(target)
+        }
+    }
+}
+
 repositories {
     mavenLocal()
     google()
