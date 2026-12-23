@@ -48,6 +48,10 @@ Without the native half (`isCYLRefreshContainerAvailable()`; HarmonyOS today) it
 by `test/refresh_paging_container.test.ts` (`node --test`); the component is only type-checked (`tsc` not run here) and was not
 run on a device.
 
+## Tests
+
+`npm ci --ignore-scripts`, then `npm test` (Node 22.6 or newer): the `node --test` unit tests and the `react-test-renderer` tests of `test/renderer` (test-only devDependencies; `react-native` is stubbed).
+
 ## CYLPlaceholderStack and CYLPlaceholderHUD on the Android native components
 
 `CYLPlaceholderStack` is the Android `CYLPlaceholderStackView` as a view, `CYLPlaceholderHUD` drives the Android

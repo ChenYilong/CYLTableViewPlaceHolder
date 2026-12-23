@@ -14,5 +14,5 @@
     "types": ["node"]
   },
   "include": ["src", "test"],
-  "exclude": ["test/renderer", "test/support"]
+  "exclude": ["test/renderer"]
 }

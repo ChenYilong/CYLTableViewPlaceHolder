@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { createElement, type ComponentType } from 'react';
 import TestRenderer from 'react-test-renderer';
 import { state } from '../support/react-native-stub.mjs';
+import { CYLPlaceholderComponent } from '../../src/placeholder/components.ts';
 import type { CYLPlaceholderStackProps } from '../../src/placeholder/CYLPlaceholderStack.tsx';
 
-const components = [{ type: 'title', text: 'Empty' }] as unknown as NonNullable<CYLPlaceholderStackProps['components']>;
+const components = [CYLPlaceholderComponent.hint('Empty')];
 
 /** `isHarmony` is read once at module load, so each platform loads a fresh copy of the component (the query makes a new module). */
 async function nativeProps(os: string): Promise<Record<string, unknown>> {

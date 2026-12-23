@@ -154,7 +154,7 @@ rn_ts_tests() {
 
 # [EN] `flutter test` runs headless (no device); the Flutter SDK must be on PATH. [CN] `flutter test` 无需设备；需要 Flutter SDK 在 PATH 中。
 flutter_tests() {
-  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK on PATH (tests known to pass on 3.50.3)" >&2; return 1; }
+  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK on PATH (known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3)" >&2; return 1; }
   (cd "$ROOT/CrossPlatform/flutter_cylplaceholder" && flutter test)
 }
 
