@@ -57,7 +57,7 @@ Without the plugin: copy `.agents/skills/` from this tag into your project. Upda
 
 ### 3. Add the library to your app
 
-**iOS with Swift Package Manager** (this repository). In `Package.swift` (`from: "2.0.5"` works; `revision:` only to pin one exact commit) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Branch or commit" set to the tag:
+**iOS with Swift Package Manager** (this repository). In `Package.swift` (`from: "2.0.5"` works; `revision:` only to pin one exact commit) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Up to Next Major Version", 2.0.5:
 
 ```swift
 dependencies: [
