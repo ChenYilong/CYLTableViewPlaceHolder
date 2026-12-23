@@ -17,12 +17,13 @@
 #   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`
 #                       copies the components and the tab bar's players from the clone-tabbar checkout (CYL_TABBAR_DIR), then `npm test`;
 #                       needs node 22.6 or newer and clone-tabbar first
-#   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm test`
-#                       (node --test with --experimental-strip-types, so node 22.6 or newer; the package has no dev
-#                       dependencies, and `npm run typecheck` needs React Native's types, so it stays a manual check)
+#   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm ci
+#                       --ignore-scripts`, then `npm test` (node --test with --experimental-strip-types, so node 22.6 or newer, and the
+#                       renderer tests with the pinned test-only devDependencies react, react-test-renderer and tsx);
+#                       `npm run typecheck` needs React Native's types, so it stays a manual check
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
-#                       on PATH (pubspec floor 3.41, but the tests are only known to pass on 3.50.3, which CI pins through
-#                       subosito/flutter-action, pinned in .github/workflows/android.yml: keep the two in step; known to pass on 3.47.9 and 3.50.3, not run on the 3.41 floor)
+#                       on PATH (pubspec floor 3.41, not run; known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3 through
+#                       subosito/flutter-action in .github/workflows/android.yml: keep the two in step)
 #   all                 every step above, in order (local runs)
 #
 # Environment:
