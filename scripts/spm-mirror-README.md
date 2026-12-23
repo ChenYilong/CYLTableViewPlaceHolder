@@ -9,7 +9,7 @@ This copy: branch `@BRANCH@`, source commit `@SHA@`.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", revision: "<a tag or commit of this mirror>"),
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -18,8 +18,7 @@ targets: [
 ]
 ```
 
-Use `revision:` (a tag name works), not `from:`: this package depends on the CYLTabBarController-Swift mirror by revision, and SwiftPM
-refuses a version-resolved package with revision-based dependencies. iOS 15 or later; Swift tools 6.1 (Xcode 16.3) or later.
+`from: "2.0.5"` works (the Flutter plugin of this repository resolves the mirror that way); use `revision:` only to pin one exact commit. iOS 15 or later; Swift tools 6.1 (Xcode 16.3) or later.
 
 ## Integrate step by step with the agent skills
 
@@ -58,11 +57,11 @@ Without the plugin: copy `.agents/skills/` from this tag into your project. Upda
 
 ### 3. Add the library to your app
 
-**iOS with Swift Package Manager** (this repository). In `Package.swift` (use `revision:`, a tag name works; not `from:`, because the package depends on the CYLTabBarController-Swift mirror by revision) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Branch or commit" set to the tag:
+**iOS with Swift Package Manager** (this repository). In `Package.swift` (`from: "2.0.5"` works; `revision:` only to pin one exact commit) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Branch or commit" set to the tag:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", revision: "<tag>"),
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -113,7 +112,7 @@ Open your project in Claude Code and work through these requests in order. Repla
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| Package resolution fails with "revision-based dependencies" | `from:` used instead of `revision:` | use `revision: "<tag>"` |
+| Package resolution fails | an old tag of this mirror (before 2.0.x) | use `from: "2.0.5"` |
 | Animated placeholder shows a still image | no engine trait (SwiftPM) or no animation subspec (CocoaPods) | enable the trait or add the subspec |
 | Crash at launch, "Library not loaded" (Carthage) | not every dependency framework embedded | embed all of them |
 | `pod install` cannot find CYLAnimatedItem or CYLBadge | they are not on the trunk | pin CYLTabBarController with `:git` and `:commit` |

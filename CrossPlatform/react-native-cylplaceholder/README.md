@@ -1,9 +1,9 @@
 # react-native-cylplaceholder
 
 CYLTableViewPlaceHolder for React Native, as a thin layer over CYLTabBarController's `cyl-tab-bar-controller-react-native`:
-`CYLPlaceholderItem` is upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView`. It has no
-native code and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of this
-project's native `CYLPlaceholderView`.
+`CYLPlaceholderItem` is upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView`. This widget has
+no native code of its own and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of this
+project's native `CYLPlaceholderView`. The package also contains native refresh, placeholder stack and HUD views for Android and iOS (below).
 
 ```tsx
 import { CYLPlaceholderItem } from 'cyl-table-view-place-holder-react-native/item';
@@ -54,7 +54,7 @@ target 'MyApp' do
   pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
   pod 'CYLAnimatedItem/GIF', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
 
-  use_react_native!(...)         # as in your template, after the pods; so is your `post_install`
+  # keep your template's use_react_native! call (after the pods) and post_install here
 end
 ```
 

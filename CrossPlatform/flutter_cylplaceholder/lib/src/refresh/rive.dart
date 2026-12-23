@@ -278,8 +278,10 @@ class CYLRefreshDrawnFooter extends CYLRefreshBackFooter {
 
 /// A header drawn by the native `rive` style (creation parameter `style: 'rive'` and the `rive...` keys of
 /// [CYLRefreshRiveStyle.nativeParameters]) when the native half is on; otherwise the Dart-drawn [CYLRefreshRiveHeader]. The native view is
-/// classic with one log line when the optional Rive runtime, the file or a `riveFile` is missing (iOS `Rive` subspec, Android
-/// `:merged-rive` module). [CYLRefreshRiveStyle.fileURL] is an absolute path or the name of an app asset (`Bow`, `Bow.riv` or
+/// classic with one log line when the optional Rive runtime, the file or a `riveFile` is missing (iOS: the `Rive` package trait of `CYLTableViewPlaceHolder-Swift`, see section 3 "iOS: Swift Package Manager" of
+/// https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Flutter-Component.md; Android
+/// `:merged-rive` module; the Android module is not on Maven Central in this release: build `:merged-rive` from the
+/// CYLTableViewPlaceHolder repository, `publishToMavenLocal`). [CYLRefreshRiveStyle.fileURL] is an absolute path or the name of an app asset (`Bow`, `Bow.riv` or
 /// `assets/animations/Bow.riv` all find a Flutter asset of that name).
 class CYLRefreshRiveNativeHeader extends CYLRefreshRiveHeader {
   /// Creates a header for [style].

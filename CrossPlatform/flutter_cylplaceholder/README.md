@@ -2,8 +2,8 @@
 
 CYLTableViewPlaceHolder for Flutter, as a thin layer over CYLTabBarController's `cyl_tab_bar_controller`: `CYLPlaceholderItem` is
 upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView` and `CYLAnimationController`.
-It has no native code and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of
-this project's native `CYLPlaceholderView`.
+`CYLPlaceholderItem` has no native code of its own and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of
+this project's native `CYLPlaceholderView`. The package also contains native refresh, placeholder stack and HUD views for Android and iOS (below).
 
 ```dart
 CYLPlaceholderItem(
@@ -21,7 +21,7 @@ CYLPlaceholderItem(
 | `animationRestartToken`, `controller.restart()` | Restart; there is no separate `restartAnimation()`. |
 
 Install: `flutter pub add cyl_table_view_place_holder:^2.0.5` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `cyl_tab_bar_controller` from pub.dev (`^1.101.1`). The apps
-add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
+add the animation libraries they need on Android (a Gradle dependency, as upstream documents). On iOS the animation engines are SwiftPM package traits (`Lottie`, `Rive`, `PAG`, `SVGA` of `CYLTableViewPlaceHolder-Swift`); Flutter cannot pass traits to a plugin's dependency, so an app adds a small local package that only declares them: see section "3. iOS: Swift Package Manager" of [CYLTabBarController's Flutter component guide](https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Flutter-Component.md), where it is verified for the tab bar's Rive and SVGA (PAG only compiled). It has not been tried for this package.
 
 **iOS needs Flutter's Swift Package Manager support** (`flutter config --enable-swift-package-manager`): the plugin brings `CYLTableViewPlaceHolder-Swift`
 (2.0.0 and later) by itself and nothing else is needed. There is no CocoaPods route: `cyl_tab_bar_controller` ships a `Package.swift` and no podspec, so the

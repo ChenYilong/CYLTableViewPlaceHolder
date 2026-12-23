@@ -10,6 +10,30 @@ buildscript {
 
 apply(plugin = "com.android.library")
 
+// [EN] All main sources are Kotlin. In a user's app the React Native template sets android.builtInKotlin=false, so the library has no
+//      `kotlin` extension and the Kotlin plugin of the app's own build (React Native puts kotlin-gradle-plugin on its classpath) is
+//      applied here; React Native's Gradle plugin then sets jvmToolchain(17) for every project with this plugin. Without it autolinking
+//      finds no CYLPlaceholderPackage and the app does not build. In this folder's own build (settings.gradle.kts) AGP's built-in Kotlin
+//      provides the extension, so the block is skipped. A failed apply is not caught, so Gradle shows its real reason.
+// [CN] 主源码全是 Kotlin。在用户应用里，React Native 模板设置 android.builtInKotlin=false，库没有 `kotlin` 扩展，所以应用宿主构建的
+//      Kotlin 插件（React Native 的 classpath 里有 kotlin-gradle-plugin）；React Native 的 Gradle 插件随后为每个有该插件的项目设置
+//      jvmToolchain(17)。没有它，自动链接找不到 CYLPlaceholderPackage，应用无法构建。本目录自己的构建（settings.gradle.kts）里
+//      AGP 内置 Kotlin 提供该扩展，所以跳过。apply 失败不被捕获，Gradle 会显示真正的原因。
+if (extensions.findByName("kotlin") == null) {
+    apply(plugin = "org.jetbrains.kotlin.android")
+}
+
+repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:9.1.1")
+    }
+}
+
+apply(plugin = "com.android.library")
+
 // [EN] All main sources are Kotlin. In a user's app the React Native template sets android.builtInKotlin=false, so the Kotlin plugin of
 //      the app's own build (React Native puts kotlin-gradle-plugin on its classpath) is applied here when the library has no
 //      `kotlin` extension (AGP's built-in Kotlin, used by this folder's own settings.gradle.kts, where the plugin is not on the classpath and the apply is skipped). Without it autolinking finds no
