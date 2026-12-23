@@ -65,10 +65,10 @@ tasks.withType<Test>().configureEach {
 //      -PcylPlaceholderVersion is given). Check with ./gradlew publishToMavenLocal.
 // [CN] Maven 发布（docs/Android-Port.md “Maven publication coordinates”；2026-11-22 决定，docs/Task-Log.md
 //      “Decide the :merged-rive publication”）：可选的 Rive 刷新头部，与 iOS 的 `Rive` 子 spec 相同，不用 Rive 的应用
-//      不带 rive-android 的原生库。版本与另外两个模块一致（默认 0.1.0，可用 -PcylPlaceholderVersion 指定）。
+//      不带 rive-android 的原生库。版本与另外两个模块一致（默认 1.101.2，可用 -PcylPlaceholderVersion 指定）。
 //      用 ./gradlew publishToMavenLocal 检查。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "1.101.2"
 
 android {
     publishing {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5
+
+- Version bump only: the podspec, pubspec and tag are equal (2.0.5). The Android native halves now default to `io.github.chenyilong:cyl-table-view-place-holder(-refresh)` 1.101.2 (was 0.1.1), the version floor of CYLTabBarController master.
+
 ## 2.0.4
 
 - Depends on `cyl_tab_bar_controller: ^1.101.1` (the renamed `flutter_cyltabbar`) instead of `flutter_cyltabbar`. No code changed; imports `package:flutter_cyltabbar/` became `package:cyl_tab_bar_controller/`.

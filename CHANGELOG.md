@@ -2,6 +2,11 @@
 
 ## Unreleased / 未发布
 
+### Changed / 变更
+
+- Versions (owner's decision, 2026-12-23): Android (`io.github.chenyilong:cyl-table-view-place-holder`, `-refresh`, `-refresh-rive`), React Native, the Mini Program and the HarmonyOS packages (`cylplaceholder` and the two adapter packages) are set to 1.101.2, the `s.version` floor of CYLTabBarController master; iOS (podspec) and Flutter (pubspec) are 2.0.5. Nothing is uploaded and no tag is created by this change; `scripts/publish-platforms.sh` now passes `--version` to `publish-android.sh`, so the version it checked is the one it uploads. /
+  版本（owner 2026-12-23 决定）：Android、React Native、小程序和 HarmonyOS 包设为 1.101.2（CYLTabBarController master 的 `s.version` 下限）；iOS（podspec）与 Flutter（pubspec）为 2.0.5。本改动不上传、不打标签；`scripts/publish-platforms.sh` 现在把 `--version` 传给 `publish-android.sh`，检查的版本就是上传的版本。
+
 ### Added / 新增
 
 - Android: `CYLPlaceholderHUD.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar` shows a progress as a thin bar along

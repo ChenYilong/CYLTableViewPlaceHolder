@@ -5,13 +5,13 @@
 #   staging  android/build/staging-deploy and a Maven Central bundle (zip), checked; nothing is uploaded.
 #   central  staging, then uploads the bundle to Maven Central (the Central Portal) and waits for its validation.
 # Artifacts: io.github.chenyilong:cyl-table-view-place-holder and io.github.chenyilong:cyl-table-view-place-holder-refresh (aar),
-# with sources, javadoc and the POM. Version 0.1.1 (each package keeps its own version, docs/Publishing-Platforms.md).
+# with sources, javadoc and the POM. Version 1.101.2 (each package keeps its own version, docs/Publishing-Platforms.md).
 # The POM depends on CYLTabBarController's cyl-animated-item and -badge at the version of the tab bar build
 # (its podspec) or -PcylAnimatedItemVersion (--tabbar-version); scripts/publish-platforms.sh checks they are on Central.
 #
 # Usage:
 #   scripts/publish-android.sh [local|staging|central] [options]
-#     --version X          version to publish (default 0.1.1, the modules' own)
+#     --version X          version to publish (default 1.101.2, the modules' own)
 #     --tabbar-version X   the CYLTabBarController version the POM names (default: the tab bar checkout's podspec)
 #     --skip-tests         do not run the unit tests first
 #     --automatic          central: publish right after validation (default: "Publish" on central.sonatype.com by hand)
@@ -58,7 +58,7 @@ done
 if [[ -f "$PROJECT/gradlew" ]]; then GRADLE=(bash "$PROJECT/gradlew"); else GRADLE=("$(command -v gradle)") || die "gradle not found (install Gradle 8.9+ or add a wrapper)"; fi
 export LC_ALL=${LC_ALL:-C.UTF-8}
 GRADLE_ARGS=(-p "$PROJECT" --console=plain)
-VERSION=${VERSION:-0.1.1}
+VERSION=${VERSION:-1.101.2}
 GRADLE_ARGS+=("-PcylPlaceholderVersion=$VERSION")
 [[ -n "$TABBAR_VERSION" ]] && GRADLE_ARGS+=("-PcylAnimatedItemVersion=$TABBAR_VERSION")
 MODULES=(:placeholder :merged)

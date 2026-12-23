@@ -8,7 +8,7 @@ Chinese, Traditional Chinese, Japanese, Korean, Russian and Ukrainian.
 ## Install with npm
 
 ```bash
-npm install cyl-table-view-place-holder-miniprogram
+npm install cyl-table-view-place-holder-miniprogram@1.101.2
 ```
 
 Then run WeChat DevTools' 工具 → 构建 npm (Tools → Build npm). The components land in

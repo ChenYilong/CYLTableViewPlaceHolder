@@ -107,10 +107,10 @@ publish_android() {
   fi
   export ORG_GRADLE_PROJECT_cylTabBarDir="$dir/Example-Android"
   if ! $PUBLISH; then
-    bash scripts/publish-android.sh staging --skip-tests --tabbar-version "$tabbar"
+    bash scripts/publish-android.sh staging --skip-tests --version "$version" --tabbar-version "$tabbar"
     echo "dry run: nothing uploaded"; return 0
   fi
-  bash scripts/publish-android.sh central --skip-tests --tabbar-version "$tabbar"
+  bash scripts/publish-android.sh central --skip-tests --version "$version" --tabbar-version "$tabbar"
 }
 
 # --- Flutter (pub.dev) ----------------------------------------------------------------------------------------------------

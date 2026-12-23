@@ -20,7 +20,7 @@ CYLPlaceholderItem(
 | `animationSpeed`, `animationLoops` | Upstream's names, applied live. |
 | `animationRestartToken`, `controller.restart()` | Restart; there is no separate `restartAnimation()`. |
 
-Install: `flutter pub add cyl_table_view_place_holder` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `flutter_cyltabbar` from pub.dev (`^1.101.0`). The apps
+Install: `flutter pub add cyl_table_view_place_holder:^2.0.5` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `flutter_cyltabbar` from pub.dev (`^1.101.0`). The apps
 add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
 
 ## Native Android half (channel contract)

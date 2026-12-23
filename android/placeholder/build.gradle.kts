@@ -87,12 +87,12 @@ kotlin {
 
 // [EN] Maven publication (docs/Android-Port.md, "Maven publication coordinates"), in this module's own build file so a
 //      host that includes only this module (CYLSearchViewController's android/merged) gets the same coordinates.
-//      Version 0.1.0 unless -PcylPlaceholderVersion is given. Check with ./gradlew publishToMavenLocal.
+//      Version 1.101.2 unless -PcylPlaceholderVersion is given. Check with ./gradlew publishToMavenLocal.
 // [CN] Maven 发布（docs/Android-Port.md “Maven publication coordinates”），写在本模块自己的构建文件中，使只引入本模块的
-//      宿主（CYLSearchViewController 的 android/merged）得到相同的坐标。版本默认 0.1.0，可用 -PcylPlaceholderVersion 指定。
+//      宿主（CYLSearchViewController 的 android/merged）得到相同的坐标。版本默认 1.101.2，可用 -PcylPlaceholderVersion 指定。
 //      用 ./gradlew publishToMavenLocal 检查。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "1.101.2"
 
 android {
     publishing {

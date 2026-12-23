@@ -36,7 +36,7 @@ dependencies {
     // [EN] The refresh kernel and its headers (android/merged of this repository, published as
     //      io.github.chenyilong:cyl-table-view-place-holder-refresh; scripts/publish-android-native-to-maven-local.sh).
     // [CN] 刷新内核与各种头部（本仓库的 android/merged，发布为 io.github.chenyilong:cyl-table-view-place-holder-refresh）。
-    add("api", "io.github.chenyilong:cyl-table-view-place-holder-refresh:${findProperty("cylPlaceholderVersion") ?: "0.1.1"}")
+    add("api", "io.github.chenyilong:cyl-table-view-place-holder-refresh:${findProperty("cylPlaceholderVersion") ?: "1.101.2"}")
     // The host app provides React Native.
     add("compileOnly", "com.facebook.react:react-android:${findProperty("reactNativeVersion") ?: "0.76.9"}")
     add("testImplementation", "com.facebook.react:react-android:${findProperty("reactNativeVersion") ?: "0.76.9"}")
