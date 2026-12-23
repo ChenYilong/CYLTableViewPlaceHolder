@@ -2,7 +2,12 @@
 
 ## 2.0.5
 
-- Version bump only: the podspec, pubspec and tag are equal (2.0.5). The Android native halves now default to `io.github.chenyilong:cyl-table-view-place-holder(-refresh)` 1.101.2 (was 0.1.1), the version floor of CYLTabBarController master.
+- 2.0.4 never reached pub.dev (its publish job was refused), so this release carries the 2.0.4 changes below as well.
+- `NativeBackend` gained `platformViewBuilder`: a host that sets it (HarmonyOS, through `cyl_table_view_place_holder_ohos`) shows its own platform view, and the refresh stays the Dart implementation there.
+- The Dart SDK constraint is `^3.11.0` (was `^3.13.7`).
+- The Android native halves now default to `io.github.chenyilong:cyl-table-view-place-holder(-refresh)` 1.101.2 (was 0.1.1), the version floor of CYLTabBarController master.
+- The podspec, pubspec and tag are equal (2.0.5).
+- iOS with CocoaPods: the plugin's podspec asks for `CYLTableViewPlaceHolder >= 2.0.5` (CocoaPods trunk stops at 1.1.0, an Objective-C-only pod), so `pod install` stops with a message; the README gives the Podfile block that takes every pod from Git. With Flutter's SwiftPM support nothing else is needed.
 
 ## 2.0.4
 

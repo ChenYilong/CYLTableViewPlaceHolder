@@ -22,11 +22,39 @@ import { CYLPlaceholderItem } from 'cyl-table-view-place-holder-react-native/ite
 | `animationSpeed`, `animationLoops` | Upstream's names, applied live. |
 | `animationRestartToken`, `ref.restart()` | Restart; there is no separate `restartAnimation()`. |
 
+## Install
+
+```sh
+npm install cyl-table-view-place-holder-react-native
+npm install cyl-tab-bar-controller-react-native   # only for the /item entry (CYLPlaceholderItem)
+```
+
 The animated item lives in its own entry point, `cyl-table-view-place-holder-react-native/item`, so an app that only uses the refresh API
-(`import { CYLRefresh } from 'cyl-table-view-place-holder-react-native'`) does not need `cyl-tab-bar-controller-react-native` at all. It is an optional peer
-dependency: npm cannot install a subfolder of a git repository, so install upstream's
-package as its README describes, at the commit the repository's `Cartfile` pins. The apps add the animation libraries they
-need (iOS subspec, Android dependency), as upstream documents.
+(`import { CYLRefresh } from 'cyl-table-view-place-holder-react-native'`) does not need `cyl-tab-bar-controller-react-native` at all: it is an optional peer
+dependency. The apps add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
+
+**iOS: the Podfile needs these pods; the iOS half does not build without them.** CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0, the old
+Objective-C pod, and it has no `CYLBadge` at all (trunk has been read-only since 2026-12-02). The podspec of this package asks for
+`CYLTableViewPlaceHolder >= 2.0.5`, so `pod install` fails with a clear message instead of taking 1.1.0, until the app takes every pod from Git:
+
+```ruby
+use_frameworks! :linkage => :static   # CYLRefresh is Swift: CocoaPods hands over a module only for frameworks
+
+target 'MyApp' do
+  config = use_native_modules!
+
+  pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
+  # Animation engines are optional subspecs, for example: pod 'CYLTableViewPlaceHolder/Rive', :git => ..., :tag => '2.0.5'
+  %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
+    pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ca4caa27e03347702916fb1f684b21394d123c52'
+  end
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+
+  use_react_native!(:path => config[:reactNativePath], :app_path => "#{Pod::Config.instance.installation_root}/..")
+end
+```
+
+The commit is the one the repository's `Cartfile` pins (CYLTabBarController 1.101.1); `CYLDeallocBlockExecutor` is the commit `CYLUtils` resolves to.
 
 ## CYLRefreshPaging on the native container
 

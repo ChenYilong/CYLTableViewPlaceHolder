@@ -5,7 +5,7 @@
 #   staging  android/build/staging-deploy and a Maven Central bundle (zip), checked; nothing is uploaded.
 #   central  staging, then uploads the bundle to Maven Central (the Central Portal) and waits for its validation.
 # Artifacts: io.github.chenyilong:cyl-table-view-place-holder and io.github.chenyilong:cyl-table-view-place-holder-refresh (aar),
-# with sources, javadoc and the POM. Version 1.101.2 (each package keeps its own version, docs/Publishing-Platforms.md).
+# with sources, javadoc and the POM. Version 1.101.2 (the owner's decision of 2026-12-23: the version floor of CYLTabBarController master, docs/Publishing-Platforms.md).
 # The POM depends on CYLTabBarController's cyl-animated-item and -badge at the version of the tab bar build
 # (its podspec) or -PcylAnimatedItemVersion (--tabbar-version); scripts/publish-platforms.sh checks they are on Central.
 #

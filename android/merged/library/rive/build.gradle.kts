@@ -61,7 +61,7 @@ tasks.withType<Test>().configureEach {
 
 // [EN] Maven publication (docs/Android-Port.md, "Maven publication coordinates"; decided 2026-11-22, docs/Task-Log.md
 //      "Decide the :merged-rive publication"): the optional Rive refresh header, like the iOS `Rive` subspec, so apps
-//      without Rive do not ship rive-android's native libraries. Versioned with the other two modules (0.1.0 unless
+//      without Rive do not ship rive-android's native libraries. Versioned with the other two modules (1.101.2 unless
 //      -PcylPlaceholderVersion is given). Check with ./gradlew publishToMavenLocal.
 // [CN] Maven 发布（docs/Android-Port.md “Maven publication coordinates”；2026-11-22 决定，docs/Task-Log.md
 //      “Decide the :merged-rive publication”）：可选的 Rive 刷新头部，与 iOS 的 `Rive` 子 spec 相同，不用 Rive 的应用
