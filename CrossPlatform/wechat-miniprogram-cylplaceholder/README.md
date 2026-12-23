@@ -210,7 +210,7 @@ AppID in `project.private.config.json` (git-ignored), for example `{ "appid": "w
 
 ## Development
 
-- `npm test`: unit tests (`node --test`), including a check that the scenario list matches the Kotlin enum.
+- `npm test`: unit tests (`node --test`; run `npm run sync-example` once first), including a check that the scenario list matches the Kotlin enum.
 - `npm run import-android`: re-imports the icons and strings from `android/placeholder` after they change.
 - `npm run sync-animated-item`: copies CYLTabBarController's `cyl-animated-item` (with `cyl-animation-placeholder`,
   `cyl-dealloc-block-executor`, `cyl-utils`, `cyl-badge` and upstream's model tests as
