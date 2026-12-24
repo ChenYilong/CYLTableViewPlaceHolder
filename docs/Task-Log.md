@@ -5061,3 +5061,27 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Pointer:** the draft pull request #106 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/106) with its 59 tasks.
 - **Outside files read (2026-12-24, rule `file-scope`, authorized by the advisor):** `tracking-body.md`, `tracking-comment-1.md` and `tracking-comment-2.md` in the folder `leftovers` of the scratchpad of the session `8e8f4350-e616-4252-8c58-bbbd25222139` (project `-Users-chenyilong--orca-bots-cyltableviewplaceholder-ios`). Reason: they are the task specification (58 tasks, where, what, "done means") that coordinator 976e9814 handed over for the branch `chore/remaining-todos-2026-12-24`. Also read on 2026-12-24 from the same folder, with the same authorization and reason: `fixes.md` (24 review corrections) and the updated `tracking-body.md`, `tracking-comment-1.md` and `tracking-comment-2.md` (59 tasks). Nothing else was read there.
 - **Status:** TODO.
+### 2026-12-24 Move the badge section out of the README (branch `ChenYilong/docs-readme-badge`)
+
+- **Status:** 已完成 / Done, 2026-12-24: commit `0d028a3a`, pull request #105, merged into master on 2026-12-25 03:25 NZDT as `7607bd12`. Verified: navigation check and localization check pass, lint findings unchanged, `docs_only=true`, no link to the removed anchor left. Score 100.
+- **Prompt (coordinator task `task_71d47658c8c3`, verbatim):**
+
+```text
+Goal: a documents-only pull request into `master` of ChenYilong/CYLTableViewPlaceHolder that takes the section "## 角标 / Badge" out of `README.md`.
+
+Why: the owner said on 24 Dec 2026 that this section does not belong into the README and should move to a fitting document of CYLTabBarController, whose component CYLBadge draws the badge. Another worker adds it there, in `docs/Animated-Item-Badge.md`, with the same text and the same two pictures. Your pull request is merged after that one.
+
+What to change:
+1. `README.md`: remove the whole section from "## 角标 / Badge" up to, not including, "## 安装 / Installation": the two sentences, the two version lines and the two pictures. Nothing else of the README changes.
+2. The row "[角标](#角标--badge) | [Badge](#角标--badge)" in the contents table goes too; if a script makes that table, run the script.
+3. `docs/Placeholder-Usage.md`, at the paragraph about the badge (`showBadgeWithStyle:value:`, `placeholderBadgeValue`, about line 85): add in Chinese and English, in the format of the document, one link to the pictures at their new place: https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Animated-Item-Badge.md
+4. Search the repository for other links to `#角标--badge` and correct them.
+The pictures in the image repository stay. Delete no file.
+
+Read AGENTS.md / CLAUDE.md and the documentation rules first and follow the format for commits. Branch from `origin/master`. Touch no other workspace; pull request 104 (release preparation) is someone else's work: if it changes the same lines, say so, do not edit it. No build is needed; run the document checks of the repository.
+
+Open the pull request ready for review, not merged, and write in its description that it waits for the CYLTabBarController pull request. Show the page in the browser as the user's CLAUDE.md says. Report: link, head, and the output of the checks.
+```
+
+- **Context:** base `origin/master` at `52193c28` (pull request #104 is merged there; it changed none of the lines of this task).
+- **Rubric:** 100 = the four changes made, document checks pass, pull request ready for review and saying what it waits for; 60 = the section and its contents row removed.
