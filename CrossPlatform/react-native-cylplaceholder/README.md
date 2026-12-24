@@ -31,7 +31,7 @@ npm install cyl-tab-bar-controller-react-native   # only for the /item entry (CY
 
 The animated item lives in its own entry point, `cyl-table-view-place-holder-react-native/item`, so an app that only uses the refresh API
 (`import { CYLRefresh } from 'cyl-table-view-place-holder-react-native'`) does not need `cyl-tab-bar-controller-react-native` at all: it is an optional peer
-dependency. The apps add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
+dependency. The `/item` entry needs React Native 0.80 or newer (tested with 0.89.1): Metro resolves package exports by default only from 0.79, and the peer imports `codegenNativeCommands` from `react-native`, which exists from 0.80. The main entry is not affected (Android build tested with 0.76.9 and 0.89.1). The apps add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
 
 **iOS: the Podfile needs these pods; the iOS half does not build without them.** CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0, the old
 Objective-C pod, and it has no `CYLBadge` at all (trunk has been read-only since 2026-12-02). The podspec of this package asks for

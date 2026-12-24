@@ -2,6 +2,9 @@
 
 A new Flutter project.
 
+The example builds only from a clone of the repository (it uses the package by path).
+Its `pubspec.yaml` turns SwiftPM off (`enable-swift-package-manager: false`) for that setup only; an app that depends on the package from pub.dev needs SwiftPM on.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
