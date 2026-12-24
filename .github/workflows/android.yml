@@ -174,7 +174,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
         with:
           node-version: '22'
       - name: React Native TypeScript tests

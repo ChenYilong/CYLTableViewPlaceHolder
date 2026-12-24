@@ -17,12 +17,13 @@
 #   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`
 #                       copies the components and the tab bar's players from the clone-tabbar checkout (CYL_TABBAR_DIR), then `npm test`;
 #                       needs node 22.6 or newer and clone-tabbar first
-#   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm test`
-#                       (node --test with --experimental-strip-types, so node 22.6 or newer; the package has no dev
-#                       dependencies, and `npm run typecheck` needs React Native's types, so it stays a manual check)
+#   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm ci
+#                       --ignore-scripts`, then `npm test` (node --test with --experimental-strip-types, so node 22.6 or newer, and the
+#                       renderer tests with the pinned test-only devDependencies react, react-test-renderer and tsx);
+#                       `npm run typecheck` needs React Native's types, so it stays a manual check
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
-#                       on PATH (pubspec floor 3.41, but the tests are only known to pass on 3.50.3, which CI pins through
-#                       subosito/flutter-action; 2 tests in native_backend_ohos_test.dart fail on 3.47.9)
+#                       on PATH (pubspec floor 3.41, not run; known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3 through
+#                       subosito/flutter-action in .github/workflows/android.yml: keep the two in step)
 #   all                 every step above, in order (local runs)
 #
 # Environment:
@@ -145,15 +146,15 @@ miniprogram_tests() {
   (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
 }
 
-# [EN] The React Native TypeScript tests need only node: no install step. [CN] React Native 的 TypeScript 测试只需要 node，无需安装依赖。
+# [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx; `npm ci --ignore-scripts`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci --ignore-scripts`）。
 rn_ts_tests() {
   need_node22 rn-ts-tests || return 1
-  (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm test)
+  (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm ci --ignore-scripts && npm test)
 }
 
 # [EN] `flutter test` runs headless (no device); the Flutter SDK must be on PATH. [CN] `flutter test` 无需设备；需要 Flutter SDK 在 PATH 中。
 flutter_tests() {
-  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK on PATH (tests known to pass on 3.50.3)" >&2; return 1; }
+  command -v flutter > /dev/null || { echo "flutter-tests needs the Flutter SDK on PATH (known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3)" >&2; return 1; }
   (cd "$ROOT/CrossPlatform/flutter_cylplaceholder" && flutter test)
 }
 
