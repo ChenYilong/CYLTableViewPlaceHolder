@@ -43,16 +43,20 @@ targets: [
 ## 3. CocoaPods
 
 ```ruby
-# [CN] 默认子规格 Core：静态图，不含动画引擎 / [EN] The default subspec Core: static images, no animation engine
-pod 'CYLTableViewPlaceHolder'
-# [CN] 需要动画时再加子规格：Lottie(=LottieSwift)、PAG 或 PAGEnterprise（二选一）、Rive、SVGA、GIF
-# [EN] Add subspecs for animations: Lottie (= LottieSwift), PAG or PAGEnterprise (pick one), Rive, SVGA, GIF
-pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'LottieSwift', 'GIF']
+# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。2.0.5 发布后有效；commit 是 CYLTabBarController 的 1.101.2。
+# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. Valid once 2.0.5 is released; the commit is CYLTabBarController 1.101.2.
+# [CN] 默认子规格 Core：静态图，不含动画引擎；动画子规格：Lottie(=LottieSwift)、PAG 或 PAGEnterprise（二选一）、Rive、SVGA、GIF
+# [EN] The default subspec Core: static images, no animation engine; animation subspecs: Lottie (= LottieSwift), PAG or PAGEnterprise (pick one), Rive, SVGA, GIF
+pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5', :subspecs => ['Core', 'LottieSwift', 'GIF']
+%w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
+  pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+end
+pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
 ```
 
 | 中文 | English |
 | --- | --- |
-| 不要直接加 `CYLAnimatedItem/<Type>`：`CYLPlaceholderView` 是 Swift，读不到引擎的 C 宏，只有本 pod 的动画子规格会设置 `CYL_ANIMATION_ENGINE_AVAILABLE`，否则占位图仍显示静态图。`CYLAnimatedItem` 需按 commit 从 CYLTabBarController 仓库引入，写法见 [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md)。 | Do not add `CYLAnimatedItem/<Type>` directly: `CYLPlaceholderView` is Swift and cannot read the engine's C macro; only this pod's animation subspecs set `CYL_ANIMATION_ENGINE_AVAILABLE`, otherwise the placeholder still shows its static image. `CYLAnimatedItem` is taken by commit from the CYLTabBarController repository, as written in [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md). |
+| 不要直接加 `CYLAnimatedItem/<Type>`：`CYLPlaceholderView` 是 Swift，读不到引擎的 C 宏，只有本 pod 的动画子规格会设置 `CYL_ANIMATION_ENGINE_AVAILABLE`，否则占位图仍显示静态图。本 pod、`CYLAnimatedItem`、`CYLBadge`、`CYLUtils` 和 `CYLDeallocBlockExecutor` 都要从 Git 引入，写法见上面的块和 [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md)。 | Do not add `CYLAnimatedItem/<Type>` directly: `CYLPlaceholderView` is Swift and cannot read the engine's C macro; only this pod's animation subspecs set `CYL_ANIMATION_ENGINE_AVAILABLE`, otherwise the placeholder still shows its static image. this pod, `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` and `CYLDeallocBlockExecutor` are all taken from Git, as written in the block above and in [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md). |
 
 ## 4. 写法 / Code
 
