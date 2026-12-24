@@ -255,7 +255,7 @@ cylSetStatusDisplay(.all, animated: true)
 
 | 中文 | English |
 | --- | --- |
-| 本仓库还包含 Android、HarmonyOS 和微信小程序版本，名称和用法尽量与 iOS 一致。下面只给安装与初始化的最小代码，详细说明在 `docs/`。本仓库没有 Flutter 或 React Native 包。 | This repository also contains Android, HarmonyOS and WeChat Mini Program versions, with names and usage kept as close to iOS as possible. Only the minimal installation and initialization code is given below; the details are in `docs/`. This repository has no Flutter or React Native package. |
+| 本仓库还包含 Android、HarmonyOS 和微信小程序版本，名称和用法尽量与 iOS 一致。下面只给安装与初始化的最小代码，详细说明在 `docs/`。本仓库也包含 Flutter 包（`CrossPlatform/flutter_cylplaceholder`）和 React Native 包（`CrossPlatform/react-native-cylplaceholder`）。 | This repository also contains Android, HarmonyOS and WeChat Mini Program versions, with names and usage kept as close to iOS as possible. Only the minimal installation and initialization code is given below; the details are in `docs/`. It also contains a Flutter package (`CrossPlatform/flutter_cylplaceholder`) and a React Native package (`CrossPlatform/react-native-cylplaceholder`). |
 
 | 平台 | 位置 | 语言 | 详细文档 |
 | --- | --- | --- | --- |
@@ -263,6 +263,8 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md)、[Android-API-Map.md](docs/Android-API-Map.md)、[iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | 微信小程序 | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart（Android 与 iOS 的原生视图） | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript（原生部分 Kotlin 与 Objective-C） | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 | Platform | Location | Language | Details |
 | --- | --- | --- | --- |
@@ -270,6 +272,8 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md), [Android-API-Map.md](docs/Android-API-Map.md), [iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | WeChat Mini Program | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart (native views on Android and iOS) | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript (native halves in Kotlin and Objective-C) | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 ### Android / Android
 
