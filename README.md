@@ -283,10 +283,16 @@ cylSetStatusDisplay(.all, animated: true)
 ```kotlin
 // [CN] 从 Maven Central 安装（1.101.2 发布后有效）。cyl-utils 1.101.1 依赖 com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0，它不在 Maven Central 和 Google，只在 JitPack，所以需要 JitPack 仓库（只限这个组）；Flutter 与 React Native 应用自动带有它
 // [EN] Install from Maven Central (valid once 1.101.2 is released). cyl-utils 1.101.1 depends on com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which is not on Maven Central or Google, only on JitPack, so the JitPack repository (limited to this group) is needed; Flutter and React Native apps get it automatically
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
+// [CN] settings.gradle.kts：把这些仓库并入已有的 dependencyResolutionManagement（Android Studio 工程不接受写在模块里的 repositories） / [EN] settings.gradle.kts: merge these repositories into the existing dependencyResolutionManagement (an Android Studio project rejects repositories in a module)
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
+    }
 }
+
+// [CN] 应用模块的 build.gradle.kts / [EN] build.gradle.kts of the app module
 dependencies {
     implementation("io.github.chenyilong:cyl-table-view-place-holder:1.101.2")
     implementation("io.github.chenyilong:cyl-table-view-place-holder-refresh:1.101.2")
