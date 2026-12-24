@@ -278,8 +278,10 @@ class CYLRefreshDrawnFooter extends CYLRefreshBackFooter {
 
 /// A header drawn by the native `rive` style (creation parameter `style: 'rive'` and the `rive...` keys of
 /// [CYLRefreshRiveStyle.nativeParameters]) when the native half is on; otherwise the Dart-drawn [CYLRefreshRiveHeader]. The native view is
-/// classic with one log line when the optional Rive runtime, the file or a `riveFile` is missing (iOS `Rive` subspec, Android
-/// `:merged-rive` module). [CYLRefreshRiveStyle.fileURL] is an absolute path or the name of an app asset (`Bow`, `Bow.riv` or
+/// classic with one log line when the optional Rive runtime, the file or a `riveFile` is missing. On iOS the native `rive` style is not available in
+/// this release (no SwiftPM build contains it: `Package.swift` excludes `CYLRefresh/Custom/Rive`, and the `Rive` package trait does not add it), so the
+/// classic header is shown; use the Dart-drawn [CYLRefreshRiveHeader] there (on iOS it needs the `Rive` trait of CYLTabBarController-Swift in the app, see the README). On Android it needs the `:merged-rive` module, which is not on Maven
+/// Central in this release: build `:merged-rive` from the CYLTableViewPlaceHolder repository, `publishToMavenLocal`. [CYLRefreshRiveStyle.fileURL] is an absolute path or the name of an app asset (`Bow`, `Bow.riv` or
 /// `assets/animations/Bow.riv` all find a Flutter asset of that name).
 class CYLRefreshRiveNativeHeader extends CYLRefreshRiveHeader {
   /// Creates a header for [style].
@@ -291,7 +293,8 @@ class CYLRefreshRiveNativeHeader extends CYLRefreshRiveHeader {
       : super.buildIndicator(context);
 }
 
-/// A footer drawn by the native `rive` style, the footer of [CYLRefreshRiveNativeHeader] (the header drawn upside down).
+/// A footer drawn by the native `rive` style, the footer of [CYLRefreshRiveNativeHeader] (the header drawn upside down). On iOS the native
+/// `rive` style is not available in this release and the classic footer is shown; use the Dart-drawn [CYLRefreshDrawnFooter] there (on iOS it needs the `Rive` trait of CYLTabBarController-Swift in the app, see the README).
 class CYLRefreshRiveNativeFooter extends CYLRefreshDrawnFooter {
   /// Creates a footer for [style].
   CYLRefreshRiveNativeFooter({required super.style, super.refreshingHandler, super.finishDuration, super.scrollMode, super.loadsAfterNoMoreData});

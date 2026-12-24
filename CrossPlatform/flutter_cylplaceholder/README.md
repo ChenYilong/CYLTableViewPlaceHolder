@@ -2,8 +2,8 @@
 
 CYLTableViewPlaceHolder for Flutter, as a thin layer over CYLTabBarController's `cyl_tab_bar_controller`: `CYLPlaceholderItem` is
 upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView` and `CYLAnimationController`.
-It has no native code and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of
-this project's native `CYLPlaceholderView`.
+`CYLPlaceholderItem` has no native code of its own and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of
+this project's native `CYLPlaceholderView`. The package also contains native refresh, placeholder stack and HUD views for Android and iOS (below).
 
 ```dart
 CYLPlaceholderItem(
@@ -20,15 +20,19 @@ CYLPlaceholderItem(
 | `animationSpeed`, `animationLoops` | Upstream's names, applied live. |
 | `animationRestartToken`, `controller.restart()` | Restart; there is no separate `restartAnimation()`. |
 
-Install: `flutter pub add cyl_table_view_place_holder` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `flutter_cyltabbar` from pub.dev (`^1.101.0`). The apps
-add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
+Install: `flutter pub add cyl_table_view_place_holder:^2.0.5` (renamed from `flutter_cylplaceholder` in 2.0.3; only the package name and its `package:` imports changed, the channel names stay `flutter_cylplaceholder/...`). The package depends on `cyl_tab_bar_controller` from pub.dev (`^1.101.1`). The apps
+add the animation libraries they need on Android (a Gradle dependency, as upstream documents). On iOS the animation engines are SwiftPM package traits (`Lottie`, `Rive`, `PAG`, `SVGA` of `CYLTableViewPlaceHolder-Swift`). Flutter cannot pass traits to a plugin's dependency, so for Rive, PAG and SVGA an app adds a small local package that only declares them (`cyl_tab_bar_controller` 1.101.2 names no trait in its own `Package.swift`, so it takes the package's default traits and adds none of these three). This is about the placeholder animation, not about the native `rive` refresh style, which is not available on iOS in this release: see section "3. iOS: Swift Package Manager" of [CYLTabBarController's Flutter component guide](https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Flutter-Component.md), where it is verified for the tab bar's Rive and SVGA (PAG only compiled). It has not been tried for this package.
+
+**iOS needs Flutter's Swift Package Manager support** (`flutter config --enable-swift-package-manager`): the plugin brings `CYLTableViewPlaceHolder-Swift`
+(2.0.0 and later) by itself and nothing else is needed. There is no CocoaPods route: `cyl_tab_bar_controller` ships a `Package.swift` and no podspec, so the
+Flutter tool refuses it when SwiftPM is off, and CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0 (the old Objective-C pod).
 
 ## Native Android half (channel contract)
 
 On Android (outside `flutter test`, `CYLPlaceholderNative.enabled`) the widgets below host the native components of this
 repository through platform views and method channels; the Dart widgets stay the fallback elsewhere. The Android plugin is in
-`android/` and needs `io.github.chenyilong:cyl-table-view-place-holder` and `...-refresh` (renamed from `cyltableviewplaceholder` in 0.1.1) in the local Maven repository
-(`scripts/publish-android-native-to-maven-local.sh`, then `:merged:publishToMavenLocal`). Contract tests:
+`android/` and needs `io.github.chenyilong:cyl-table-view-place-holder` and `...-refresh` (renamed from `cyltableviewplaceholder` in 0.1.1); both come from Maven
+Central (1.101.2) and need no setup. Only for work inside this repository: `scripts/publish-android-native-to-maven-local.sh`, then `:merged:publishToMavenLocal`, puts them in the local Maven repository. Contract tests:
 `test/native_backend_test.dart` (mock channels; the native side is covered by the Robolectric tests of `android/`).
 
 | View type / channel | Dart widget | Dart to native | Native to Dart |
@@ -80,8 +84,8 @@ at the slot edge closes; missing or 0 keeps the style's own height. The second f
 
 ## Not covered (TODO)
 
-The native placeholder's repeat count N > 1, its Reduce Motion policy, the scenario catalog, HUD and status views are not in
-this package. Not built or run (written statically). MIT, see `LICENSE`.
+The native placeholder's repeat count N > 1, its Reduce Motion policy, the scenario catalog and status views are not in
+this package. MIT, see `LICENSE`.
 
 ## Images
 

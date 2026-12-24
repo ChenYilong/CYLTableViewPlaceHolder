@@ -61,14 +61,15 @@ tasks.withType<Test>().configureEach {
 
 // [EN] Maven publication (docs/Android-Port.md, "Maven publication coordinates"; decided 2026-11-22, docs/Task-Log.md
 //      "Decide the :merged-rive publication"): the optional Rive refresh header, like the iOS `Rive` subspec, so apps
-//      without Rive do not ship rive-android's native libraries. Versioned with the other two modules (0.1.0 unless
-//      -PcylPlaceholderVersion is given). Check with ./gradlew publishToMavenLocal.
+//      without Rive do not ship rive-android's native libraries. Versioned with the other two modules (1.101.2 unless
+//      -PcylPlaceholderVersion is given). Check with ./gradlew publishToMavenLocal. NOT published to Maven Central in 1.101.2
+//      (scripts/publish-android.sh uploads :placeholder and :merged only): use it from source or Maven Local.
 // [CN] Maven 发布（docs/Android-Port.md “Maven publication coordinates”；2026-11-22 决定，docs/Task-Log.md
 //      “Decide the :merged-rive publication”）：可选的 Rive 刷新头部，与 iOS 的 `Rive` 子 spec 相同，不用 Rive 的应用
-//      不带 rive-android 的原生库。版本与另外两个模块一致（默认 0.1.0，可用 -PcylPlaceholderVersion 指定）。
-//      用 ./gradlew publishToMavenLocal 检查。
+//      不带 rive-android 的原生库。版本与另外两个模块一致（默认 1.101.2，可用 -PcylPlaceholderVersion 指定）。
+//      用 ./gradlew publishToMavenLocal 检查。1.101.2 不发布到 Maven Central（scripts/publish-android.sh 只上传 :placeholder 与 :merged）：从源码或 Maven Local 使用。
 group = "io.github.chenyilong"
-version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "0.1.1"
+version = providers.gradleProperty("cylPlaceholderVersion").orNull ?: "1.101.2"
 
 android {
     publishing {

@@ -20,7 +20,9 @@ Pod::Spec.new do |s|
   s.source           = { :path => '.' }
   s.source_files     = 'cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/**/*.swift'
   s.dependency 'Flutter'
-  s.dependency 'CYLTableViewPlaceHolder'
+  # [EN] >= 2.0.5: CocoaPods trunk stops at 1.1.0 (Objective-C only, no Swift CYLPlaceholderBridge), so `pod install` must stop with a message instead of taking it; the iOS route of the Flutter package is SwiftPM (README).
+  # [CN] >= 2.0.5：CocoaPods trunk 只到 1.1.0（只有 Objective-C，没有 Swift 的 CYLPlaceholderBridge），所以 `pod install` 要报错停止而不是取它；Flutter 包的 iOS 路径是 SwiftPM（README）。
+  s.dependency 'CYLTableViewPlaceHolder', '>= 2.0.5'
   s.platform         = :ios, '15.0'
   s.swift_version    = '5.0'
   s.static_framework = true

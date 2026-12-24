@@ -60,7 +60,7 @@ export interface CYLRefreshContainerProps {
   headerStyle?: string;
   /** The footer's look, the same names as `headerStyle`. */
   footerStyle?: string;
-  /** The `rive` header's parameters (read while `headerStyle` is `'rive'`). iOS and Android, the same keys; Android needs the optional `:merged-rive` module. */
+  /** The `rive` header's parameters (read while `headerStyle` is `'rive'`). iOS and Android, the same keys; Android needs the optional `:merged-rive` module (not on Maven Central in this release: build it from the CYLTableViewPlaceHolder repository, `publishToMavenLocal`). */
   headerRive?: CYLRefreshRiveOptions;
   /** The `rive` footer's parameters (read while `footerStyle` is `'rive'`). */
   footerRive?: CYLRefreshRiveOptions;

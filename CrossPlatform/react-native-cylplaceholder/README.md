@@ -1,9 +1,9 @@
 # react-native-cylplaceholder
 
 CYLTableViewPlaceHolder for React Native, as a thin layer over CYLTabBarController's `cyl-tab-bar-controller-react-native`:
-`CYLPlaceholderItem` is upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView`. It has no
-native code and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of this
-project's native `CYLPlaceholderView`.
+`CYLPlaceholderItem` is upstream's `CYLAnimationView` plus a title, and the package re-exports `CYLAnimationView`. This widget has
+no native code of its own and no engine logic: both native halves of upstream's view wrap `CYLAnimatedItemView`, the parent of this
+project's native `CYLPlaceholderView`. The package also contains native refresh, placeholder stack and HUD views for Android and iOS (below).
 
 ```tsx
 import { CYLPlaceholderItem } from 'cyl-table-view-place-holder-react-native/item';
@@ -22,11 +22,43 @@ import { CYLPlaceholderItem } from 'cyl-table-view-place-holder-react-native/ite
 | `animationSpeed`, `animationLoops` | Upstream's names, applied live. |
 | `animationRestartToken`, `ref.restart()` | Restart; there is no separate `restartAnimation()`. |
 
+## Install
+
+```sh
+npm install cyl-table-view-place-holder-react-native
+npm install cyl-tab-bar-controller-react-native   # only for the /item entry (CYLPlaceholderItem)
+```
+
 The animated item lives in its own entry point, `cyl-table-view-place-holder-react-native/item`, so an app that only uses the refresh API
-(`import { CYLRefresh } from 'cyl-table-view-place-holder-react-native'`) does not need `cyl-tab-bar-controller-react-native` at all. It is an optional peer
-dependency: npm cannot install a subfolder of a git repository, so install upstream's
-package as its README describes, at the commit the repository's `Cartfile` pins. The apps add the animation libraries they
-need (iOS subspec, Android dependency), as upstream documents.
+(`import { CYLRefresh } from 'cyl-table-view-place-holder-react-native'`) does not need `cyl-tab-bar-controller-react-native` at all: it is an optional peer
+dependency. The `/item` entry needs React Native 0.80 or newer (tested with 0.89.1): Metro resolves package exports by default only from 0.79, and the peer imports `codegenNativeCommands` from `react-native`, which exists from 0.80. The main entry is not affected (Android build tested with 0.76.9 and 0.89.1). The apps add the animation libraries they need (iOS subspec, Android dependency), as upstream documents.
+
+**iOS: the Podfile needs these pods; the iOS half does not build without them.** CocoaPods trunk stops at `CYLTableViewPlaceHolder` 1.1.0, the old
+Objective-C pod, and it has no `CYLBadge` at all (trunk has been read-only since 2026-12-02). The podspec of this package asks for
+`CYLTableViewPlaceHolder >= 2.0.5`, so `pod install` fails with a clear message instead of taking 1.1.0, until the app takes every pod from Git:
+
+```ruby
+use_frameworks! :linkage => :static   # CYLRefresh is Swift: CocoaPods hands over a module only for frameworks
+
+target 'MyApp' do
+  config = use_native_modules!   # your template's lines stay as they are; add the pods below
+
+  pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
+  # Animation engines are optional subspecs, for example: pod 'CYLTableViewPlaceHolder/Rive', :git => ..., :tag => '2.0.5'
+  %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
+    pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+  end
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+  # Only for the /item entry (cyl-tab-bar-controller-react-native): CYLTabBarController (its podspec names it without a version, and trunk's newest is 1.99.72)
+  # and an animation engine of CYLAnimatedItem, which its Objective-C bridge needs (GIF needs no third-party library; others: Lottie, SVGA, Rive, PAG).
+  pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+  pod 'CYLAnimatedItem/GIF', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+
+  # keep your template's use_react_native! call (after the pods) and post_install here
+end
+```
+
+The commit is the tag 1.101.2 of CYLTabBarController (`cyl-tab-bar-controller-react-native` 1.101.2 needs the iOS sources of that version; every pod taken from that repository must be the same commit, because its podspec pins the others to its own version). `CYLDeallocBlockExecutor` is the commit `CYLUtils` resolves to.
 
 ## CYLRefreshPaging on the native container
 

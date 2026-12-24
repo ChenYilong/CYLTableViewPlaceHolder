@@ -18,5 +18,7 @@ Pod::Spec.new do |s|
   s.swift_version = '5.0'
   s.dependency 'React-Core'
   # [EN] The refresh kernel is this repository's CYLRefresh, in the CYLTableViewPlaceHolder pod. [CN] 刷新内核是本仓库的 CYLRefresh，在 CYLTableViewPlaceHolder pod 中。
-  s.dependency 'CYLTableViewPlaceHolder'
+  # [EN] >= 2.0.5: CocoaPods trunk stops at 1.1.0 (Objective-C only, no Swift CYLPlaceholderBridge), so `pod install` must stop with a message instead of taking it; the app's Podfile takes the pod from Git (README).
+  # [CN] >= 2.0.5：CocoaPods trunk 只到 1.1.0（只有 Objective-C，没有 Swift 的 CYLPlaceholderBridge），所以 `pod install` 要报错停止而不是取它；应用的 Podfile 从 Git 取（README）。
+  s.dependency 'CYLTableViewPlaceHolder', '>= 2.0.5'
 end

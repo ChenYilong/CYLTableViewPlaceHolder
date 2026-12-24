@@ -2,6 +2,11 @@
 
 A new Flutter project.
 
+The example builds only from a clone of the repository (it uses the package by path).
+
+- Android: builds only from a clone, because it needs `:merged-rive` in Maven Local.
+- iOS: does not build with this pubspec, because `cyl_tab_bar_controller` has no podspec and SwiftPM is off here (`enable-swift-package-manager: false`). An app that depends on the package from pub.dev needs SwiftPM on.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

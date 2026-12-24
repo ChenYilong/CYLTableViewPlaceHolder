@@ -9,7 +9,7 @@ This copy: branch `@BRANCH@`, source commit `@SHA@`.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", revision: "<a tag or commit of this mirror>"),
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -18,12 +18,11 @@ targets: [
 ]
 ```
 
-Use `revision:` (a tag name works), not `from:`: this package depends on the CYLTabBarController-Swift mirror by revision, and SwiftPM
-refuses a version-resolved package with revision-based dependencies. iOS 15 or later; Swift tools 6.1 (Xcode 16.3) or later.
+`from: "2.0.5"` works (the Flutter plugin of this repository resolves the mirror that way); use `revision:` only to pin one exact commit. iOS 15 or later; Swift tools 6.1 (Xcode 16.3) or later.
 
 ## Integrate step by step with the agent skills
 
-Everything below was read from the source at the commit shown above and checked in the code; nothing was built or run on a device. Items marked **(unverified)** are the exceptions. Use one release tag for the library **and** the skills; the examples say `<tag>` (for example `2.0.4`, the latest tag when this page was written).
+Everything below was read from the source at the commit shown above and checked in the code; nothing was built or run on a device. Items marked **(unverified)** are the exceptions. Use one release tag for the library **and** the skills; the examples say `<tag>` (for example `2.0.5`, the latest tag when this page was written).
 
 ### 0. What you need
 
@@ -58,11 +57,11 @@ Without the plugin: copy `.agents/skills/` from this tag into your project. Upda
 
 ### 3. Add the library to your app
 
-**iOS with Swift Package Manager** (this repository). In `Package.swift` (use `revision:`, a tag name works; not `from:`, because the package depends on the CYLTabBarController-Swift mirror by revision) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Branch or commit" set to the tag:
+**iOS with Swift Package Manager** (this repository). In `Package.swift` (`from: "2.0.5"` works; `revision:` only to pin one exact commit) or in Xcode, "Add Package Dependencies", the URL of this repository, rule "Up to Next Major Version", 2.0.5:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", revision: "<tag>"),
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -81,11 +80,11 @@ The package has four traits, `Lottie`, `Rive`, `PAG` and `SVGA`, all **off** by 
 
 | Platform | Package | Notes |
 | --- | --- | --- |
-| Android | Maven group `io.github.chenyilong`: `cyl-table-view-place-holder`, `-refresh`, `-refresh-rive` | minSdk 23, compileSdk 35, JVM 17. Animation engines (Lottie, libpag, rive) are found by reflection: add the libraries you want. |
+| Android | Maven group `io.github.chenyilong`: `cyl-table-view-place-holder`, `-refresh` (`-refresh-rive`: from source only, not on Maven Central) | minSdk 23, compileSdk 35, JVM 17. Animation engines (Lottie, libpag, rive) are found by reflection: add the libraries you want. A native Android app also needs the JitPack repository, because `cyl-utils` 1.101.1 depends on `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0`, which is not on Maven Central or Google: `maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }`. Flutter and React Native apps get JitPack automatically. |
 | Flutter | pub.dev `cyl_table_view_place_holder` | import `package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart`; the old name `flutter_cylplaceholder` is gone; Dart >= 3.13.7, Flutter >= 3.41.0. |
 | WeChat Mini Program | npm `cyl-table-view-place-holder-miniprogram` | dark mode needs `"darkmode": true` in `app.json`. |
 | React Native | npm `cyl-table-view-place-holder-react-native` | iOS needs `use_frameworks! :linkage => :static`. |
-| HarmonyOS | ohpm `cyl-table-view-place-holder` | API 21 target; the app calls three startup functions (step 5). |
+| HarmonyOS | `cyl-table-view-place-holder`: from source only, not on ohpm in this release | API 21 target; the app calls three startup functions (step 5). |
 
 Registry availability changes with each release: check the registry before you rely on a version **(unverified for this tag)**.
 
@@ -113,7 +112,7 @@ Open your project in Claude Code and work through these requests in order. Repla
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| Package resolution fails with "revision-based dependencies" | `from:` used instead of `revision:` | use `revision: "<tag>"` |
+| Package resolution fails | Xcode older than 16.3 (the package needs Swift tools 6.1) | use Xcode 16.3 or later, and `from: "2.0.5"` |
 | Animated placeholder shows a still image | no engine trait (SwiftPM) or no animation subspec (CocoaPods) | enable the trait or add the subspec |
 | Crash at launch, "Library not loaded" (Carthage) | not every dependency framework embedded | embed all of them |
 | `pod install` cannot find CYLAnimatedItem or CYLBadge | they are not on the trunk | pin CYLTabBarController with `:git` and `:commit` |
