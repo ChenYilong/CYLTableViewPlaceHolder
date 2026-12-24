@@ -5045,3 +5045,28 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Second review of `2bed235c` (80.5 / 100) and the third fix:** the commit `79ff70af` was damaged (my script pasted the new `build.gradle.kts` block above the old reflection block and a second half of the buildscript block) and was never built; it is replaced by the next commit, which starts from the file at `59bd9cbd`. The React Native Android block is only `if (extensions.findByName("kotlin") == null) { apply(plugin = "org.jetbrains.kotlin.android") }` (no `runCatching`, no reflection); permanent texts of the npm and pub.dev packages corrected (Rive prop comments say `-refresh-rive` is from source only, "has no native code" limited to `CYLPlaceholderItem`, the Podfile line is a comment, the Flutter README points to the SwiftPM trait package of CYLTabBarController's `docs/Flutter-Component.md`, section 3, and claims only what it says); `ci.md` pub.dev environment line, `Publishing-Platforms.md` rows 8, 20, 32, 66, 67, 104, `Android-Port.md` 0.1.1 row, the mirror README and skill (`from: "2.0.5"` works), Chinese halves of the `-refresh-rive` statements, two more 0.1.1 lines of this log marked superseded.
 - **Score:** pending the independent review of the release pull request. Status: TODO.
 - **Decision 2026-12-24 (owner, via coordinator 976e9814): pub.dev keeps "require GitHub Actions environment" on.** The job `pub-dev` of `release.yml` now has `environment: release` (the environment exists, asks for the owner's approval, and its tag rule allows 2.0.5); the owner confirms that the name in the package's admin page on pub.dev is exactly `release` before `release-tag.sh 2.0.5`. The tag now starts two runs that wait for approval ("Release" with only `pub-dev`, and "Publish platforms"); `release.yml` has the concurrency group `release` without cancel, so a later version tag waits. Texts corrected: `release.yml` comment, `docs/instructions/ci.md`, `docs/Publishing-Platforms.md` (rows 34, 68, Release order 2.d). Also: example README Android/iOS lines, Rive trait note in `rive.dart` and the styles page, the `builtInKotlin` reason (React Native 0.87 and later; older use AGP 8) and `react.internal.disableJavaVersionAlignment` in the comment of `android/build.gradle.kts` and in CHANGELOG. Status: TODO until the release is out.
+
+### 2026-12-24 Move the badge section out of the README (branch `ChenYilong/docs-readme-badge`)
+
+- **Status:** TODO.
+- **Prompt (coordinator task `task_71d47658c8c3`, verbatim):**
+
+```text
+Goal: a documents-only pull request into `master` of ChenYilong/CYLTableViewPlaceHolder that takes the section "## 角标 / Badge" out of `README.md`.
+
+Why: the owner said on 24 Dec 2026 that this section does not belong into the README and should move to a fitting document of CYLTabBarController, whose component CYLBadge draws the badge. Another worker adds it there, in `docs/Animated-Item-Badge.md`, with the same text and the same two pictures. Your pull request is merged after that one.
+
+What to change:
+1. `README.md`: remove the whole section from "## 角标 / Badge" up to, not including, "## 安装 / Installation": the two sentences, the two version lines and the two pictures. Nothing else of the README changes.
+2. The row "[角标](#角标--badge) | [Badge](#角标--badge)" in the contents table goes too; if a script makes that table, run the script.
+3. `docs/Placeholder-Usage.md`, at the paragraph about the badge (`showBadgeWithStyle:value:`, `placeholderBadgeValue`, about line 85): add in Chinese and English, in the format of the document, one link to the pictures at their new place: https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Animated-Item-Badge.md
+4. Search the repository for other links to `#角标--badge` and correct them.
+The pictures in the image repository stay. Delete no file.
+
+Read AGENTS.md / CLAUDE.md and the documentation rules first and follow the format for commits. Branch from `origin/master`. Touch no other workspace; pull request 104 (release preparation) is someone else's work: if it changes the same lines, say so, do not edit it. No build is needed; run the document checks of the repository.
+
+Open the pull request ready for review, not merged, and write in its description that it waits for the CYLTabBarController pull request. Show the page in the browser as the user's CLAUDE.md says. Report: link, head, and the output of the checks.
+```
+
+- **Context:** base `origin/master` at `52193c28` (pull request #104 is merged there; it changed none of the lines of this task).
+- **Rubric:** 100 = the four changes made, document checks pass, pull request ready for review and saying what it waits for; 60 = the section and its contents row removed.
