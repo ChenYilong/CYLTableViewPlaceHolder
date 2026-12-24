@@ -278,7 +278,20 @@ cylSetStatusDisplay(.all, animated: true)
 
 | 中文 | English |
 | --- | --- |
-| Kotlin 版：模块 `:placeholder`（占位图与 HUD，包名 `com.cyl.placeholder`）和 `:merged`（CYLRefresh，包名 `com.cyl.refresh.*`），未发布到 Maven Central；在 `android/` 的 Gradle 工程里引用模块，CYLTabBarController 的 Android 模块按 commit 从源码构建。构建示例：`./gradlew :merged-example:assembleDebug`。用法与 iOS 相同：`layout.cyl_header = CYLRefreshNormalHeader(context)`。详见 [Android-Port.md](docs/Android-Port.md)（含构建细节和截图）。 | The Kotlin version: the modules `:placeholder` (placeholder views and the HUD, package `com.cyl.placeholder`) and `:merged` (CYLRefresh, packages `com.cyl.refresh.*`), not published to Maven Central; reference the modules in the Gradle project under `android/`, and CYLTabBarController's Android modules are built from source at a commit. Build the example with `./gradlew :merged-example:assembleDebug`. Usage matches iOS: `layout.cyl_header = CYLRefreshNormalHeader(context)`. See [Android-Port.md](docs/Android-Port.md) (build details and screenshots). |
+| Kotlin 版：模块 `:placeholder`（占位图与 HUD，包名 `com.cyl.placeholder`）和 `:merged`（CYLRefresh，包名 `com.cyl.refresh.*`），已发布到 Maven Central（`io.github.chenyilong:cyl-table-view-place-holder` 与 `-refresh`，版本 1.101.2；`-refresh-rive` 只能从源码构建）；原生应用还需要 JitPack 仓库（见下面第一个代码块）。也可以在 `android/` 的 Gradle 工程里引用模块，CYLTabBarController 的 Android 模块按 commit 从源码构建。构建示例：`./gradlew :merged-example:assembleDebug`。用法与 iOS 相同：`layout.cyl_header = CYLRefreshNormalHeader(context)`。详见 [Android-Port.md](docs/Android-Port.md)（含构建细节和截图）。 | The Kotlin version: the modules `:placeholder` (placeholder views and the HUD, package `com.cyl.placeholder`) and `:merged` (CYLRefresh, packages `com.cyl.refresh.*`), published to Maven Central (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`, version 1.101.2; `-refresh-rive` from source only); a native app also needs the JitPack repository (first code block below). You can also reference the modules in the Gradle project under `android/`, and CYLTabBarController's Android modules are built from source at a commit. Build the example with `./gradlew :merged-example:assembleDebug`. Usage matches iOS: `layout.cyl_header = CYLRefreshNormalHeader(context)`. See [Android-Port.md](docs/Android-Port.md) (build details and screenshots). |
+
+```kotlin
+// [CN] 从 Maven Central 安装（1.101.2 发布后有效）。cyl-utils 1.101.1 依赖 com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0，它不在 Maven Central 和 Google，只在 JitPack，所以需要 JitPack 仓库（只限这个组）；Flutter 与 React Native 应用自动带有它
+// [EN] Install from Maven Central (valid once 1.101.2 is released). cyl-utils 1.101.1 depends on com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which is not on Maven Central or Google, only on JitPack, so the JitPack repository (limited to this group) is needed; Flutter and React Native apps get it automatically
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
+}
+dependencies {
+    implementation("io.github.chenyilong:cyl-table-view-place-holder:1.101.2")
+    implementation("io.github.chenyilong:cyl-table-view-place-holder-refresh:1.101.2")
+}
+```
 
 ```kotlin
 // [CN] 模块依赖（android/merged/example/build.gradle.kts）
