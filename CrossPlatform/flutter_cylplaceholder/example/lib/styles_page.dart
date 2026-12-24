@@ -38,7 +38,7 @@ class _StylesPageState extends State<StylesPage> {
     _Style('Taurus', (r) => CYLRefreshTaurusHeader(refreshingHandler: r), (l) => CYLRefreshTaurusFooter(refreshingHandler: l)),
     // The native `rive` style (docs/Refresh-Library-Parity.md): needs the Rive runtime in the app (Android `:merged-rive`, built from source in this release); on iOS the
     // native `rive` style is not available in this release (no SwiftPM build contains it), so the classic view is shown; use the Dart-drawn
-    // CYLRefreshRiveHeader there. Without the runtime the native view is classic and logs one line.
+    // CYLRefreshRiveHeader there (on iOS it needs the `Rive` trait of CYLTabBarController-Swift in the app, see the README). Without the runtime the native view is classic and logs one line.
     _Style('Rive', (r) => CYLRefreshRiveNativeHeader(style: riveStyle('Bow', _riveBowAsset), refreshingHandler: r), (l) => CYLRefreshRiveNativeFooter(style: riveStyle('Bow', _riveBowAsset), refreshingHandler: l)),
   ];
 

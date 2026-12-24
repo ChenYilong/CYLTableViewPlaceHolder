@@ -178,7 +178,7 @@ jobs:
 
   # pub.dev (owner, 2026-12-07; modeled on CollectionViewClassifyMenu's release.yml): cyl_table_view_place_holder is published from
   # the tag when the repository variable PUB_DEV_ENABLED is `true`. pub.dev automated publishing is set to repository
-  # ChenYilong/CYLTableViewPlaceHolder, tag pattern {{version}}; the 2.0.4 run showed the setting requires an environment, which this job does not name (the owner clears the setting, docs/Publishing-Platforms.md, Release order row 2.d); so the package version must equal
+  # ChenYilong/CYLTableViewPlaceHolder, tag pattern {{version}}; pub.dev requires the environment `release` (owner's decision, 2026-12-24; the 2.0.4 job was refused because it named none), so this job names it: the run waits for the owner's approval, and the environment's tag rule allows the tag; the package version must equal
   # the tag (CrossPlatform/flutter_cylplaceholder/pubspec.yaml, bumped together with s.version). The first version (0.0.1)
   # was published by hand. A version already on pub.dev is skipped, so a re-run is safe.
   pub-dev:
@@ -187,6 +187,7 @@ jobs:
     # every version for ever (CollectionViewClassifyMenu: flutter-package needs spm-mirror).
     needs: mirror
     if: vars.PUB_DEV_ENABLED == 'true'
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

@@ -33,7 +33,7 @@ this way for `flutter_cyltabbar` (1.101.0, 2026-12-07); this repository does the
    `cd CrossPlatform/flutter_cylplaceholder && dart pub publish` (the folder keeps its name; the package is `cyl_table_view_place_holder`).
 3. **Then turn on automated publishing** on pub.dev. Done by the owner on 2026-12-07 at
    https://pub.dev/packages/flutter_cylplaceholder/admin (for `cyl_table_view_place_holder`: https://pub.dev/packages/cyl_table_view_place_holder/admin, same settings), "Automated publishing": GitHub Actions on, repository
-   `ChenYilong/CYLTableViewPlaceHolder`, tag pattern `{{version}}`; "require environment" was meant to be off, but the 2.0.4 job (run 49388528310) was refused because pub.dev requires one; the owner clears it before the tag 2.0.5 (`docs/Publishing-Platforms.md`, Release order, row 2.d).
+   `ChenYilong/CYLTableViewPlaceHolder`, tag pattern `{{version}}`; pub.dev requires the environment `release` (owner's decision, 2026-12-24); the job `pub-dev` names it, and the 2.0.4 job (run 49388528310) was refused because it named none. The tag now starts a run that waits for the owner's approval; `release.yml` has the concurrency group `release` without cancel, so a later version tag waits until that approval is given or refused (`docs/Publishing-Platforms.md`, Release order, row 2.d).
 4. **Switch it on in CI:** the repository variable `PUB_DEV_ENABLED=true` (set 2026-12-07; check with
    `gh variable list -R ChenYilong/CYLTableViewPlaceHolder`). From then on, `release.yml` (job `pub-dev`) publishes
    the package (`cyl_table_view_place_holder` since 2.0.3) on every version tag; `publish-platforms.yml` no longer has a pub.dev job (no double publish).
