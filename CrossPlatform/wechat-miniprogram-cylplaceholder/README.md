@@ -210,7 +210,7 @@ AppID in `project.private.config.json` (git-ignored), for example `{ "appid": "w
 
 ## Development
 
-- `npm test`: unit tests (`node --test`; CI uses Node 22, and the test scripts need 22.6 or newer; run `npm run sync-example` once first, it creates the git-ignored `example/miniprogram/components` that two tests load; without a CYLTabBarController checkout (see above) it exits with code 1 (`scripts/sync-example.js:65`) but still copies the components the tests load), including a check that the scenario list matches the Kotlin enum.
+- `npm test`: unit tests (`node --test`; CI uses Node 22; the repository's CI step `scripts/ci-android-tests.sh miniprogram-tests` refuses a Node older than 22.6; run `npm run sync-example` once first, it creates the git-ignored `example/miniprogram/components` that two tests load; without a CYLTabBarController checkout (see above) it exits with code 1 (`scripts/sync-example.js:65`) but still copies the components the tests load), including a check that the scenario list matches the Kotlin enum.
 - `npm run import-android`: re-imports the icons and strings from `android/placeholder` after they change.
 - `npm run sync-animated-item`: copies CYLTabBarController's `cyl-animated-item` (with `cyl-animation-placeholder`,
   `cyl-dealloc-block-executor`, `cyl-utils`, `cyl-badge` and upstream's model tests as
