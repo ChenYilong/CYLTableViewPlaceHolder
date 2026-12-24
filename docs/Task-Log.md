@@ -5048,7 +5048,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 
 ### 2026-12-24 Move the badge section out of the README (branch `ChenYilong/docs-readme-badge`)
 
-- **Status:** TODO.
+- **Status:** 已完成 / Done, 2026-12-24: commit `0d028a3a`, pull request #105 (not merged; it is merged after the CYLTabBarController pull request). Verified: navigation check and localization check pass, lint findings unchanged, `docs_only=true`, no link to the removed anchor left. Score 100.
 - **Prompt (coordinator task `task_71d47658c8c3`, verbatim):**
 
 ```text
