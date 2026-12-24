@@ -263,7 +263,7 @@ cylSetStatusDisplay(.all, animated: true)
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | 微信小程序 | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
 | Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart（Android 与 iOS 的原生视图） | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
-| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript（原生部分 Kotlin 与 Objective-C） | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript（原生部分：Android 用 Kotlin，iOS 用 Swift 与 Objective-C，HarmonyOS 用 ArkTS） | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 | Platform | Location | Language | Details |
 | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ cylSetStatusDisplay(.all, animated: true)
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | WeChat Mini Program | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
 | Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart (native views on Android and iOS) | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
-| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript (native halves in Kotlin and Objective-C) | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript (native halves: Kotlin on Android, Swift and Objective-C on iOS, ArkTS on HarmonyOS) | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 ### Android / Android
 
