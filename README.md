@@ -1,6 +1,6 @@
 # CYLTableViewPlaceHolder【一行代码完成“空TableView占位视图”管理 / Empty table view placeholders in one line】
 
-![pod-v1.1.0](https://img.shields.io/badge/pod-v1.1.0-brightgreen.svg)  ![Swift core, Objective-C compatible](https://img.shields.io/badge/core-Swift%20%7C%20Objective--C%20compatible-orange.svg)  ![platform-iOS-15.0+](https://img.shields.io/badge/platform-iOS%2015.0%2B-ff69b4.svg)
+![version](https://img.shields.io/github/v/tag/ChenYilong/CYLTableViewPlaceHolder?label=version&color=brightgreen)  ![Swift core, Objective-C compatible](https://img.shields.io/badge/core-Swift%20%7C%20Objective--C%20compatible-orange.svg)  ![platform-iOS-15.0+](https://img.shields.io/badge/platform-iOS%2015.0%2B-ff69b4.svg)
 
 <!-- bound-classes: CYLPlaceholderView, CYLPlaceholderStackView, CYLPlaceholderHUD, CYLPlaceholderStatusView -->
 
