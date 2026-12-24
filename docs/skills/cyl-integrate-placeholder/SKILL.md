@@ -34,7 +34,7 @@ targets: [
 
 | 中文 | English |
 | --- | --- |
-| Xcode：File > Add Package Dependencies，填同一个地址，选产品 `CYLTableViewPlaceHolder`。远端有 tag `2.0.1` 到 `2.0.4`，其中 `2.0.1` 与 `2.0.4` 的 `Package.swift` 声明了四个 trait（2026-12-24 查过；`2.0.0` 没有），所以可以用 `from: "2.0.3"` 固定版本；没有在 Xcode 里用这些 tag 构建验证过，集成后请自己编译一次。想跟随最新改动用 `branch: "master"`。 | Xcode: File > Add Package Dependencies, the same URL, pick the product `CYLTableViewPlaceHolder`. The remote has the tags `2.0.1` to `2.0.4`; the `Package.swift` of `2.0.1` and `2.0.4` declares the four traits (checked on 2026-12-24; `2.0.0` has none), so `from: "2.0.3"` pins a version; I did not build with these tags in Xcode, so build once after integrating. Use `branch: "master"` to follow the latest changes. |
+| Xcode：File > Add Package Dependencies，填同一个地址，选产品 `CYLTableViewPlaceHolder`。远端有 tag `2.0.1` 到 `2.0.4`，四个 tag 的 `Package.swift` 都声明了四个 trait（2026-12-24 查过），所以可以用 `from: "2.0.3"` 固定版本；没有在 Xcode 里用这些 tag 构建验证过，集成后请自己编译一次。想跟随最新改动用 `branch: "master"`。 | Xcode: File > Add Package Dependencies, the same URL, pick the product `CYLTableViewPlaceHolder`. The remote has the tags `2.0.1` to `2.0.4`; the `Package.swift` of all four declares the four traits (checked on 2026-12-24), so `from: "2.0.3"` pins a version; I did not build with these tags in Xcode, so build once after integrating. Use `branch: "master"` to follow the latest changes. |
 | 本库经镜像包 `https://github.com/ChenYilong/CYLTabBarController-Swift.git`（`from: "1.100.6"`）依赖 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit`，CYLDeallocBlockExecutor 也由它带入。`Package.swift` 的注释说明 CYLTabBarController、CollectionViewClassifyMenu、CYLSearchViewController 与本库共用**同一个镜像地址和版本**，所以 App 里只会有一份。 | The library depends on `CYLAnimatedItem`, `CYLBadge` and `CYLUtilsKit` through the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git` (`from: "1.100.6"`), which also brings in CYLDeallocBlockExecutor. The comment in `Package.swift` says CYLTabBarController, CollectionViewClassifyMenu and CYLSearchViewController share **the same mirror URL and version** with this library, so the app ends up with one copy. |
 | 你的 App 同时用 CYLTabBarController：写**同一个镜像地址**，不要同时引用原仓库 `CYLTabBarController` 与镜像（会出现两份同名包）。本仓库的 `CYLTableViewPlaceHolderConsumerTests` 用来防止这类图冲突。 | Your app also uses CYLTabBarController: write **the same mirror URL**; do not reference both the original `CYLTabBarController` repository and the mirror (two same-named packages). This repository's `CYLTableViewPlaceHolderConsumerTests` guards against such a graph clash. |
 | 动画（SwiftPM）：`Package.swift` 声明了 trait `Lottie`、`Rive`、`PAG`、`SVGA`，默认全部关闭，转发给镜像包的同名 trait；要播放就在你的依赖里打开，例如 `.package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", from: "2.0.3", traits: ["Lottie"])`。README 说明打开 trait 的 Xcode 构建尚未验证，GIF 没有 trait。不打开 trait 时占位图显示静态图。 | Animations (SwiftPM): `Package.swift` declares the traits `Lottie`, `Rive`, `PAG` and `SVGA`, all off by default and forwarded to the same-named traits of the mirror; turn one on in your dependency to play, for example `.package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", from: "2.0.3", traits: ["Lottie"])`. The README says that a build with a trait on is not yet verified in Xcode, and GIF has no trait. With no trait on, the placeholder shows its static image. |
@@ -52,11 +52,20 @@ pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableVi
   pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
 end
 pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+# [CN] Xcode 27 拒绝低于 iOS 15 的 pod target（lottie-ios 13.0、RiveRuntime 14.0、libpag 9.0）。下面这段写在 target 块之外；一个 Podfile 只能有一个 post_install，已有时把循环并进去。
+# [EN] Xcode 27 refuses pod targets below iOS 15 (lottie-ios 13.0, RiveRuntime 14.0, libpag 9.0). Put this outside the target block; a Podfile can have only one post_install, so merge the loop into yours if you have one.
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end
 ```
 
 | 中文 | English |
 | --- | --- |
-| 不要直接加 `CYLAnimatedItem/<Type>`：`CYLPlaceholderView` 是 Swift，读不到引擎的 C 宏，只有本 pod 的动画子规格会设置 `CYL_ANIMATION_ENGINE_AVAILABLE`，否则占位图仍显示静态图。本 pod、`CYLAnimatedItem`、`CYLBadge`、`CYLUtils` 和 `CYLDeallocBlockExecutor` 都要从 Git 引入，写法见上面的块和 [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md)。 | Do not add `CYLAnimatedItem/<Type>` directly: `CYLPlaceholderView` is Swift and cannot read the engine's C macro; only this pod's animation subspecs set `CYL_ANIMATION_ENGINE_AVAILABLE`, otherwise the placeholder still shows its static image. this pod, `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` and `CYLDeallocBlockExecutor` are all taken from Git, as written in the block above and in [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md). |
+| 不要直接加 `CYLAnimatedItem/<Type>`：`CYLPlaceholderView` 是 Swift，读不到引擎的 C 宏，只有本 pod 的动画子规格会设置 `CYL_ANIMATION_ENGINE_AVAILABLE`，否则占位图仍显示静态图。本 pod、`CYLAnimatedItem`、`CYLBadge`、`CYLUtils` 和 `CYLDeallocBlockExecutor` 都要从 Git 引入，写法见上面的块和 [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md)。 | Do not add `CYLAnimatedItem/<Type>` directly: `CYLPlaceholderView` is Swift and cannot read the engine's C macro; only this pod's animation subspecs set `CYL_ANIMATION_ENGINE_AVAILABLE`, otherwise the placeholder still shows its static image. This pod, `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` and `CYLDeallocBlockExecutor` are all taken from Git, as written in the block above and in [Placeholder-Usage.md](https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md). |
 
 ## 4. 写法 / Code
 
