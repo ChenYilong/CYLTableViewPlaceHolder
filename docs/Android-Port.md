@@ -7,6 +7,7 @@
 | 中文 | English |
 | --- | --- |
 | [现状](#现状--current-state) | [Current state](#现状--current-state) |
+| [安装](#安装--install) | [Install](#安装--install) |
 | [任务](#任务--tasks) | [Tasks](#任务--tasks) |
 | [README 中的 Android 说明（2026-11-20 移入）](#readme-中的-android-说明2026-11-20-移入--android-notes-from-the-readme-moved-2026-11-20) | [Android notes from the README (moved 2026-11-20)](#readme-中的-android-说明2026-11-20-移入--android-notes-from-the-readme-moved-2026-11-20) |
 
