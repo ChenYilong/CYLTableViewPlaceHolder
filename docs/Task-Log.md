@@ -5073,7 +5073,7 @@ Open the pull request ready for review, not merged, and write in its description
 
 ### 2026-12-26 Publish React Native and Mini Program as 1.110.0 (branch `ChenYilong/publish-react-native-mini`)
 
-- **Status:** TODO.
+- **Status:** TODO (waiting for CI, the owner's merge and the publish). Pull request #109, not merged; no tag, no publish run. Local: docs navigation and localization steps, React Native TypeScript tests (51 and 2 pass), Mini Program tests (107 pass, 1 skipped), dry run of both packages, install of both packed tarballs. Outside path read: none.
 - **Prompt (coordinator task `task_7c0f2f9d2023`, verbatim):**
 
 ```text
