@@ -4,10 +4,10 @@ name: Android
 
 on:
   pull_request:
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'Cartfile', 'Examples/Example-Scenarios/Sources/CYLScenarioExample.bundle/Configurations/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'Cartfile', 'Examples/Example-Scenarios/Sources/CYLScenarioExample.bundle/Configurations/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   workflow_dispatch:
 
 permissions:

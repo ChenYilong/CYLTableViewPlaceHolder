@@ -144,7 +144,7 @@ miniprogram_tests() {
   need_node22 miniprogram-tests || return 1
   [[ -d "$TABBAR/Example-Android" ]] || { echo "miniprogram-tests needs the clone-tabbar step first ($TABBAR is missing)" >&2; return 1; }
   local dir="$ROOT/CrossPlatform/wechat-miniprogram-cylplaceholder"
-  (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
+  (cd "$dir" && export CYL_TABBAR_DIR="$TABBAR" && npm run sync-example && npm test)
 }
 
 # [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx; `npm ci --ignore-scripts`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci --ignore-scripts`）。
