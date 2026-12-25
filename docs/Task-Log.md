@@ -5109,3 +5109,31 @@ Open the pull request ready for review, not merged, and write in its description
 
 - **Context:** base `origin/master` at `52193c28` (pull request #104 is merged there; it changed none of the lines of this task).
 - **Rubric:** 100 = the four changes made, document checks pass, pull request ready for review and saying what it waits for; 60 = the section and its contents row removed.
+
+### 2026-12-25 Take over draft PR #106: task 16, group B push, tasks 31 to 35 and 38 (TODO, branch `chore/remaining-todos-2026-12-24`)
+
+- **User prompt, verbatim** (from the coordinator; one machine path is replaced by `<scratchpad>`):
+
+```text
+Take over the work on draft pull request #106 of ChenYilong/CYLTableViewPlaceHolder (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/106, branch chore/remaining-todos-2026-12-24). You are in its worktree "todos". The worker before you stopped at a usage limit and was stopped; do not touch the worktree "lusca". Read the project's AGENTS.md, then use the skills cyl-git, cyl-docs and cyl-verify. Task descriptions are in the two detail comments of #106.
+
+State: the last local commit is 311332f7 (task 60, the real SonarCloud findings). Uncommitted: task 16 (page-load-failed scenario for iOS): the Swift function, its test and android/merged/ios-map.json are changed; docs/iOS-API-Map.md was generated in an exported copy and still has to be regenerated and copied back (scripts/ios-api-map.py fails on "._*" files in this volume, so run it on a clean export). Look at the uncommitted diff before you commit it. Android 1.101.2 and iOS 2.0.5 are public; the tags rn-1.101.2 and 2.0.5 are on 7607bd12. The Flutter and npm uploads are not approved yet: do not write that they are published.
+
+In this order:
+1. Finish and commit task 16. Build and run its test only if the 5-minute load average is under 40; otherwise commit it marked "not built yet" and do not tick it.
+2. Group B may be pushed now that 2.0.5 is out. Merge origin/master first if it moved. Then tick 15, 17, 18, 19 and 23 in the #106 description when the checks on #106 are green. Mark 20, 28, 42 and 43 as "with the Windows side".
+3. Tasks 31 to 35 are valid now. Fix what the public checks found (report: <scratchpad>/public-checks-report.md):
+   - 34 and 35: add google() to both Android install blocks.
+   - All five texts: remove the "valid once released" condition.
+   - docs/Android-Port.md: rewrite the "out of date once 1.101.2 is released" row and the build row that says cyltabbar is not on Maven Central.
+   - 33: the README SwiftPM line names the full repository. Follow what docs/Swift-Package-Support.md says SwiftPM users should use; if it says the mirror CYLTableViewPlaceHolder-Swift, name the mirror.
+4. Task 38 is only half proven (the workflow mirror job wrote nothing): record that and leave it open.
+
+Limits: #106 stays a draft; merge nothing; no tag; no approval of any run; no SonarCloud setting; no heavy Xcode, Gradle or simulator builds while the load is high. Report once with commit ids, check results and what stays open.
+```
+
+- **Context:** the public checks of 2026-12-25 first said that the Android blocks lack `google()` and then corrected this: both blocks have it at `d9007539`, so nothing is added.
+- **Rubric:** 100 = task 16 built and its test run, group B pushed with green checks and ticked, 31 to 35 texts true, 38 recorded; 60 = committed and pushed, open parts listed.
+- **TODO, task 16:** code, test and API map written on 2026-12-25; **not built yet** (5-minute load about 490, the limit is 40). Missing: build, the new test, a simulator screenshot.
+- **TODO, task 38:** half proven. In run 51734459087 the workflow's mirror job wrote nothing (`Mirror tag 2.0.5 was already made from 7607bd12...; nothing written.`), so a sync that writes with `SWIFT_MIRROR_TOKEN` has not been seen. The first real sync was the local `release-tag.sh` run. It stays open until a later release shows the workflow job writing.
+

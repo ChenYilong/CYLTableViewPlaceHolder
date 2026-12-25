@@ -19,10 +19,11 @@
   （浏览器加载网页的样式），高度为 `topBarHeight`；进度到 1 或关闭 HUD 时先填满再淡出。其他平台：TODO。
 - Android: the scenario `CYLPlaceholderScenario.PageLoadFailed` and
   `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`: a title, the caller's detail text and a
-  "Retry" button, for a page that failed to load. The other platforms: TODO (docs/Placeholder-Scenarios.md). /
+  "Retry" button, for a page that failed to load. iOS (after 2.0.5, not built yet): `componentsForPageLoadFailed(detail:)`. The other
+  platforms: TODO (docs/Placeholder-Scenarios.md). /
   Android：场景 `CYLPlaceholderScenario.PageLoadFailed` 与
   `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)`：标题、调用方的说明文字加“重试”按钮，
-  用于网页加载失败。其他平台：TODO。
+  用于网页加载失败。iOS（2.0.5 之后，尚未构建）：`componentsForPageLoadFailed(detail:)`。其他平台：TODO。
 
 - HarmonyOS: the same two additions in the ohpm package: `CYLPlaceholderHUDProgressStyle`, `CYLPlaceholderHUD.progressStyle`
   and `topBarHeight`, with `CYLPlaceholderHUDTopBarView` to draw the bar at the top edge of a container of the app's own

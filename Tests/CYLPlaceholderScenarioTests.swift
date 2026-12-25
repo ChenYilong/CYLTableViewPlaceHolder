@@ -115,6 +115,23 @@ final class CYLPlaceholderScenarioTests: XCTestCase {
         for number in 1...43 { XCTAssertTrue(numbers.contains(NSNumber(value: number)), "#\(number)") }
     }
 
+    // [EN] The page-load-failed factory: icon (static public-off, no animation) with the localized title, the caller's detail as a hint
+    //      (none when nil or empty), and a filled Retry button, like the Android `componentsForPageLoadFailed`.
+    // [CN] 页面加载失败的工厂方法：静态 public-off 图标加本地化标题、调用方给出的说明作为提示（为 nil 或空时没有）、填充样式的重试按钮；与 Android 的 `componentsForPageLoadFailed` 相同。
+    func testPageLoadFailedHasAStaticIconTheDetailAndARetryButton() {
+        let withDetail = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail: "https://example.com\nTimed out")
+        XCTAssertEqual(withDetail.count, 3, "icon, detail hint and Retry")
+        XCTAssertEqual(withDetail[0].attributes[CYLPlaceholderItemTitle] as? String, "This page couldn't be loaded")
+        XCTAssertEqual((withDetail[0].attributes[CYLPlaceholderItemStyle] as? NSNumber)?.intValue,
+                       CYLPlaceholderStyle.publicOff.rawValue)
+        XCTAssertNil(withDetail[0].attributes[CYLPlaceholderItemAnimationFilePath], "a still icon, no animation")
+        XCTAssertEqual(withDetail[1].attributes[CYLPlaceholderItemTitle] as? String, "https://example.com\nTimed out")
+        XCTAssertEqual(withDetail[2].action, .retry)
+        XCTAssertEqual(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail: nil).count, 2)
+        XCTAssertEqual(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail: "").count, 2)
+        XCTAssertEqual(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail: nil)[1].action, .retry)
+    }
+
     func testSuccessScenarioStillImageIsTheCheckMark() {
         let icon = CYLPlaceholderScenarioCatalog.components(for: .success)[0]
         let image = icon.attributes[CYLPlaceholderItemImage] as? UIImage
