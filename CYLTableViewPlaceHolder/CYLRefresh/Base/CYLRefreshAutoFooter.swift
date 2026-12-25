@@ -166,6 +166,18 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         updateReservedInset()
     }
 
+    /**
+     * [EN] Under a tab bar, "below the bottom bars" is measured with the current inset: the one recorded at attach predates
+     *      the safe area.
+     * [CN] 位于标签栏上方时，用当前 inset 判断是否在底部栏之下：挂上控件时记录的值早于安全区域。
+     */
+    open override func isReadyToAutoHide() -> Bool {
+        guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return super.isReadyToAutoHide() }
+        if state != .idle && state != .noMoreData { return false }
+        let bottom = max(scrollView.cylInsetB - reservedInset, overlap)
+        return frame.minY >= scrollView.cylOffsetY + scrollView.bounds.height - bottom - 0.5
+    }
+
     // MARK: - The area under a tab bar
 
     // [EN] Under a tab bar the footer's area is the bar's area (docs/Refresh-Styles.md, "footer area under a tab bar"):
@@ -218,6 +230,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         scrollView.cylInsetB += wanted - reservedInset
         reservedInset = wanted
         updatingReservedInset = false
+        updateAutoHideVisibility()
     }
 
     /**

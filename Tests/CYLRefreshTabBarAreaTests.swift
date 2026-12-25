@@ -29,6 +29,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         page.tableView.dataSource = self
         page.tableView.rowHeight = 50
         page.tableView.estimatedRowHeight = 0
+        self.window?.isHidden = true
         let window = UIWindow(frame: UIScreen.main.bounds)
         var tabs: UITabBarController?
         if tabBar {
@@ -80,6 +81,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                     let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent, autoHide: autoHide)
                     let name = "back \(back), translucent \(translucent), autoHide \(autoHide)"
                     assertFooterInTheBarArea(table, tabs, name)
+                    XCTAssertEqual(footer.layer.mask != nil, autoHide, "\(name): hidden exactly when auto-hide is on")
                     footer.endRefreshingWithNoMoreData()
                     spin()
                     scrollToEnd(table)
