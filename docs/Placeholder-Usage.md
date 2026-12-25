@@ -106,8 +106,8 @@ let view = try CYLPlaceholderView(itemAttributes: item, imageBundle: nil)
 | `GIF` | `CYLAnimatedItem/GIF` (ImageIO) | iOS 15 | GIF animations; without it a GIF shows as a static image |
 
 ```ruby
-# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。2.0.5 发布后有效；commit 是 CYLTabBarController 的 1.101.2。
-# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. Valid once 2.0.5 is released; the commit is CYLTabBarController 1.101.2.
+# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。commit 是 CYLTabBarController 的 1.101.2。
+# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. The commit is CYLTabBarController 1.101.2.
 pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5', :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
 %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
   pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
@@ -176,8 +176,8 @@ let loading = try CYLPlaceholderView(itemAttributes: [
 | 在 `Podfile` 中进行如下导入（CocoaPods trunk 只读，停在 1.1.0，所以每个 pod 都从 Git 取）： | Add the following to your `Podfile` (CocoaPods trunk is read-only and stops at 1.1.0, so every pod comes from Git): |
 
 ```ruby
-# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。2.0.5 发布后有效；commit 是 CYLTabBarController 的 1.101.2。
-# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. Valid once 2.0.5 is released; the commit is CYLTabBarController 1.101.2.
+# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。commit 是 CYLTabBarController 的 1.101.2。
+# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. The commit is CYLTabBarController 1.101.2.
 pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
 %w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
   pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'

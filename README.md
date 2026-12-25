@@ -99,20 +99,20 @@
 
 | 中文 | English |
 | --- | --- |
-| **Swift Package Manager**：在 Xcode 选 File > Add Package Dependencies，填入 `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`，产品选 `CYLTableViewPlaceHolder`（iOS 15+）；或写进 `Package.swift`（见下）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **Swift Package Manager**: in Xcode choose File > Add Package Dependencies, enter `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git` and pick the product `CYLTableViewPlaceHolder` (iOS 15+); or write it into `Package.swift` (below). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
+| **Swift Package Manager**：在 Xcode 选 File > Add Package Dependencies，填入本库的瘦源码镜像 `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git`，产品选 `CYLTableViewPlaceHolder`（iOS 15+）；或写进 `Package.swift`（见下）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **Swift Package Manager**: in Xcode choose File > Add Package Dependencies, enter `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git`, the slim source mirror of this library, and pick the product `CYLTableViewPlaceHolder` (iOS 15+); or write it into `Package.swift` (below). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
 | 核心依赖的 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit` 与 `CYLDeallocBlockExecutor` 经镜像包 `CYLTabBarController-Swift` 自动解析，不需要手写 commit。动画引擎（Lottie、PAG、Rive、SVGA、GIF）在 SwiftPM 下的覆盖情况、评分和计划见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)。 | The core's `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit` and `CYLDeallocBlockExecutor` resolve through the mirror package `CYLTabBarController-Swift`; no commit has to be written by hand. Coverage of the animation engines (Lottie, PAG, Rive, SVGA, GIF) under SwiftPM, the score and the plan are in [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md). |
 | **Flutter**：插件 `CrossPlatform/flutter_cylplaceholder` 带 Flutter 的 Swift Package Manager 目录（`ios/cyl_table_view_place_holder/Package.swift`）；**React Native** 保持不变（React Native 还没有 SwiftPM 路径）。 | **Flutter**: the plugin `CrossPlatform/flutter_cylplaceholder` carries Flutter's Swift Package Manager layout (`ios/cyl_table_view_place_holder/Package.swift`); **React Native** stays as it is (React Native has no SwiftPM path yet). |
 
 ```swift
 // [CN] Package.swift 里的依赖（iOS 15+）/ [EN] The dependency in Package.swift (iOS 15+)
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", from: "2.0.5")
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5")
     // [CN] 需要动画时打开 trait / [EN] To play an animation turn a trait on (Lottie, Rive, PAG, SVGA; default none)
-    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", from: "2.0.5", traits: ["Lottie"])
+    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5", traits: ["Lottie"])
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
-        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder")
+        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder-Swift")
     ])
 ]
 ```
@@ -267,8 +267,8 @@ cylSetStatusDisplay(.all, animated: true)
 | Kotlin 版：模块 `:placeholder`（占位图与 HUD，包名 `com.cyl.placeholder`）和 `:merged`（CYLRefresh，包名 `com.cyl.refresh.*`），已发布到 Maven Central（`io.github.chenyilong:cyl-table-view-place-holder` 与 `-refresh`，版本 1.101.2；`-refresh-rive` 只能从源码构建）；原生应用还需要 JitPack 仓库（见下面第一个代码块）。也可以在 `android/` 的 Gradle 工程里引用模块，CYLTabBarController 的 Android 模块按 commit 从源码构建。构建示例：`./gradlew :merged-example:assembleDebug`。用法与 iOS 相同：`layout.cyl_header = CYLRefreshNormalHeader(context)`。详见 [Android-Port.md](docs/Android-Port.md)（含构建细节和截图）。 | The Kotlin version: the modules `:placeholder` (placeholder views and the HUD, package `com.cyl.placeholder`) and `:merged` (CYLRefresh, packages `com.cyl.refresh.*`), published to Maven Central (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`, version 1.101.2; `-refresh-rive` from source only); a native app also needs the JitPack repository (first code block below). You can also reference the modules in the Gradle project under `android/`, and CYLTabBarController's Android modules are built from source at a commit. Build the example with `./gradlew :merged-example:assembleDebug`. Usage matches iOS: `layout.cyl_header = CYLRefreshNormalHeader(context)`. See [Android-Port.md](docs/Android-Port.md) (build details and screenshots). |
 
 ```kotlin
-// [CN] 从 Maven Central 安装（1.101.2 发布后有效）。cyl-utils 1.101.1 依赖 com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0，它不在 Maven Central 和 Google，只在 JitPack，所以需要 JitPack 仓库（只限这个组）；Flutter 与 React Native 应用自动带有它
-// [EN] Install from Maven Central (valid once 1.101.2 is released). cyl-utils 1.101.1 depends on com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which is not on Maven Central or Google, only on JitPack, so the JitPack repository (limited to this group) is needed; Flutter and React Native apps get it automatically
+// [CN] 从 Maven Central 安装。cyl-utils 1.101.1 依赖 com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0，它不在 Maven Central 和 Google，只在 JitPack，所以需要 JitPack 仓库（只限这个组）；Flutter 与 React Native 应用自动带有它
+// [EN] Install from Maven Central. cyl-utils 1.101.1 depends on com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which is not on Maven Central or Google, only on JitPack, so the JitPack repository (limited to this group) is needed; Flutter and React Native apps get it automatically
 // [CN] settings.gradle.kts：把这些仓库并入已有的 dependencyResolutionManagement（Android Studio 工程不接受写在模块里的 repositories） / [EN] settings.gradle.kts: merge these repositories into the existing dependencyResolutionManagement (an Android Studio project rejects repositories in a module)
 dependencyResolutionManagement {
     repositories {
