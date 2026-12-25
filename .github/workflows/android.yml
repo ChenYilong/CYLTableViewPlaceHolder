@@ -164,7 +164,7 @@ jobs:
       - name: Flutter tests
         run: bash scripts/ci-android-tests.sh flutter-tests
 
-  # The React Native library's TypeScript tests (`npm test`, node --test with --experimental-strip-types, so node 22.6 or newer): their own
+  # The React Native library's TypeScript tests (`npm ci --ignore-scripts`, then `npm test`: node --test with --experimental-strip-types, so node 22.6 or newer): their own
   # job like the Mini Program's, no JDK, Gradle or CYLTabBarController clone needed. Local run: `bash scripts/ci-android-tests.sh rn-ts-tests`.
   rn-ts-tests:
     name: React Native TypeScript tests

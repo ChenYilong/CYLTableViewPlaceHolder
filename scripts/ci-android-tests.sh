@@ -30,7 +30,8 @@
 #   RUNNER_TEMP           where the clones and logs go; on CI the runner's, locally a fresh short folder under TMPDIR
 #   CYL_MAVEN_REPO_LOCAL  a private Maven local repository for publish and rn-tests; empty on CI (~/.m2), locally
 #                         $RUNNER_TEMP/m2 by default, so stale ~/.m2 artifacts cannot hide a missing version
-#   CYL_TABBAR_COMMIT     a CYLTabBarController commit to use instead of the resolver's newest one; unset on CI. Set it to the
+#   CYL_TABBAR_COMMIT     a CYLTabBarController commit to use instead of the resolver's newest one; set on CI by the temporary pin in
+#                         .github/workflows/android.yml (`env:` at the top), unset locally. Set it to the
 #                         commit a failed GitHub run printed ("CYLTabBarController <sha> ...") to repeat that run locally
 #   JAVA_HOME             JDK 17 like CI (setup-java 17); a JDK 25 fails Kotlin and Robolectric with false errors
 #
