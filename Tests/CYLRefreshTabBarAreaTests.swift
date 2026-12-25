@@ -169,10 +169,26 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
         footer.isAutomaticallyRefresh = false
         let (table, _) = makeTable(footer: footer, tabBar: true)
-        table.contentInset.bottom = 100
+        // [EN] A toolbar: shorter than the tab bar, taller than the footer. [CN] 工具栏：比标签栏矮，比刷新尾高。
+        table.contentInset.bottom = 49
         spin()
         scrollToEnd(table)
-        XCTAssertEqual(table.contentInset.bottom, 100 + footer.frame.height, accuracy: 0.5)
+        XCTAssertEqual(table.contentInset.bottom, 49 + footer.frame.height, accuracy: 0.5)
+    }
+
+    // [EN] A little spacing of the app's own does not bring the footer back above the bar.
+    // [CN] 应用自己的少量间距不会让刷新尾回到标签栏上方。
+    func testSmallAppSpacingAddsNoFooterHeight() {
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        table.contentInset.bottom = 16
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(table.contentInset.bottom, 16, accuracy: 0.5, "the footer adds nothing")
+        let barTop = tabs!.tabBar.convert(tabs!.tabBar.bounds, to: nil).minY
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertEqual(lastRow.maxY, barTop - 16, accuracy: 1)
     }
 
     // [EN] A page pushed on top of one that hides the bar has no bar either: nothing changes there.

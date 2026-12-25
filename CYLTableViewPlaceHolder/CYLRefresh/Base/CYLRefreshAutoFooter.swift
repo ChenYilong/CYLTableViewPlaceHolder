@@ -191,10 +191,11 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private var wantedInset: CGFloat {
         guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return cylH }
         let others = scrollView.cylInsetB - reservedInset
-        // [EN] An inset the app set itself that reaches above the bar (keyboard, a toolbar) keeps the footer above the bar,
-        //      so it needs its own height again.
-        // [CN] 应用自己设置的 inset（键盘、工具栏）高过标签栏时，刷新尾位于标签栏上方，需要自身高度。
-        if scrollView.contentInset.bottom - reservedInset > 0.5 && others > overlap + 0.5 { return cylH }
+        // [EN] The app's own inset, at least as tall as the footer (keyboard, a toolbar) and on top of what the bar covers,
+        //      holds something above the bar: the footer needs its own height there. A smaller one is only spacing.
+        // [CN] 应用自己设置、不小于刷新尾高度、且叠加在标签栏覆盖范围之上的 inset（键盘、工具栏）在标签栏上方放有内容：
+        //      刷新尾需要自身高度。更小的 inset 只是间距。
+        if scrollView.contentInset.bottom - reservedInset >= cylH && others > overlap + 0.5 { return cylH }
         return max(0, overlap - others)
     }
 
