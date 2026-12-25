@@ -53,6 +53,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     private func scrollToEnd(_ table: UITableView) {
         for _ in 0..<2 {
             let end = table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom
+            // [EN] A real scroll: setting the same offset again reports nothing. [CN] 真正滚动一次：重复设置相同 offset 不会有通知。
+            table.setContentOffset(CGPoint(x: 0, y: end - 10), animated: false)
             table.setContentOffset(CGPoint(x: 0, y: end), animated: false)
             spin()
         }
@@ -110,6 +112,39 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.adjustedContentInset.bottom, inset, accuracy: 0.5, "hiding and showing keeps the area")
         table.cylFooter = nil
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removing leaves no inset behind")
+    }
+
+    // [EN] Owner, 2026-12-25: only the bar counts. A raised button above it (CYLTabBarController's plus button) adds nothing.
+    // [CN] 所有者 2026-12-25：只算标签栏本身。凸出在其上方的按钮（CYLTabBarController 的 plus 按钮）不增加任何 inset。
+    func testARaisedButtonAboveTheBarIsNotPartOfTheArea() {
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        let bulge = UIButton(frame: CGRect(x: 150, y: -30, width: 80, height: 80))
+        tabs?.tabBar.addSubview(bulge)
+        table.setNeedsLayout()
+        footer.setNeedsLayout()
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "the bulge adds no inset")
+        assertFooterInTheBarArea(table, tabs, "raised button")
+    }
+
+    // [EN] A container that hides the system bar and draws its own (CYLTabBarController's flat style) is a tab bar too.
+    // [CN] 隐藏系统标签栏并自绘的容器（CYLTabBarController 的扁平样式）同样算标签栏。
+    func testAReplacementBarCountsAndAHiddenBarDoesNot() {
+        for replaced in [true, false] {
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            tabs?.tabBar.isHidden = true
+            if replaced { tabs?.selectedViewController?.additionalSafeAreaInsets.bottom = 49 }
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, replaced ? 0 : footer.frame.height, accuracy: 0.5,
+                           "replaced \(replaced)")
+            window?.isHidden = true
+        }
     }
 
     func testWithoutATabBarTheAutoFooterStillAddsItsHeight() {

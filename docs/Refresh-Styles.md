@@ -503,11 +503,57 @@ collectionView.cylTrailer = trailer
 | 无更多数据 | No more data | 同上 / the same |
 | 安全区域（有无 Home 指示条） | Safe area (with and without home indicator) | 区域高度 = 标签栏实际高度 / area height = the bar's real height |
 | 旋转 | Rotation | 横竖屏切换后仍满足以上各项 / all of the above after rotating both ways |
+| 凸起的 plus 按钮 | Raised plus button | 不增加 inset，允许盖住内容或刷新尾 / adds no inset, may overlap |
 | 无标签栏 | No tab bar | 与改动前一致 / same as before the change |
 
 #### iOS 审计与已知限制 / iOS audit and known limits
 
 | 中文 | English |
 | --- | --- |
-| 实现：`CYLRefreshAutoFooter` 在底部标签栏之上时只补标签栏尚未覆盖的 inset；回弹刷新尾静止时本就不占 inset。测试：`Tests/CYLRefreshTabBarAreaTests.swift`。 | Implementation: above a bottom tab bar `CYLRefreshAutoFooter` adds only the inset the bar does not already cover; a spring-back footer adds none at rest. Tests: `Tests/CYLRefreshTabBarAreaTests.swift`. |
-| 限制：内容不足一屏时刷新尾仍紧跟内容（不在标签栏后面）。回弹刷新尾加载时、`noMoreDataDisplayDuration` 与 `followsContentWhenNoMoreData` 保持显示时，刷新尾位于标签栏上方。应用关闭 inset 调整（`contentInsetAdjustmentBehavior = .never`）时，回弹刷新尾不替应用预留空间。应用主动设置 `isHidden = true` 的刷新尾不预留。扁平样式凸起的 plus 按钮高出标签栏的部分不算标签栏区域（见 `Examples/Example-Scenarios/instructions.md`）。 | Limits: with content shorter than the screen the footer still follows the content (not behind the bar). A spring-back footer is above the bar while it loads and while `noMoreDataDisplayDuration` or `followsContentWhenNoMoreData` holds it open. When the app turns inset adjustment off (`contentInsetAdjustmentBehavior = .never`), a spring-back footer reserves nothing for it. A footer the app hides itself (`isHidden = true`) reserves nothing. The part of the flat style's raised plus button above the bar is not part of the bar area (see `Examples/Example-Scenarios/instructions.md`). |
+| 实现：`CYLRefreshAutoFooter` 在底部标签栏之上时只补标签栏尚未覆盖的 inset；回弹刷新尾静止时本就不占 inset。容器隐藏系统标签栏并自绘时（扁平样式），依靠视图是否止于标签栏或选中页面的 `additionalSafeAreaInsets.bottom` 识别。测试：`Tests/CYLRefreshTabBarAreaTests.swift`。 | Implementation: above a bottom tab bar `CYLRefreshAutoFooter` adds only the inset the bar does not already cover; a spring-back footer adds none at rest. A container that hides the system bar and draws its own (the flat style) is recognized when the view stops at the bar or the selected page has a bottom `additionalSafeAreaInsets`. Tests: `Tests/CYLRefreshTabBarAreaTests.swift`. |
+| 限制：内容不足一屏时刷新尾仍紧跟内容（不在标签栏后面）。回弹刷新尾加载时、`noMoreDataDisplayDuration` 与 `followsContentWhenNoMoreData` 保持显示时，刷新尾位于标签栏上方。应用关闭 inset 调整（`contentInsetAdjustmentBehavior = .never`）时，回弹刷新尾不替应用预留空间。应用主动设置 `isHidden = true` 的刷新尾不预留。凸起的 plus 按钮不算（所有者 2026-12-25：“No, only the bar; the button may overlap”）：刷新尾区域只等于标签栏本身（含安全区域），凸起部分可以盖住内容或刷新尾，不为它增加 inset。 | Limits: with content shorter than the screen the footer still follows the content (not behind the bar). A spring-back footer is above the bar while it loads and while `noMoreDataDisplayDuration` or `followsContentWhenNoMoreData` holds it open. When the app turns inset adjustment off (`contentInsetAdjustmentBehavior = .never`), a spring-back footer reserves nothing for it. A footer the app hides itself (`isHidden = true`) reserves nothing. The raised plus button does not count (owner, 2026-12-25: "No, only the bar; the button may overlap"): the footer area is the tab bar itself, safe area included; the bulge may overlap the content or the footer and no inset is added for it. |
+
+#### 示例层写法（其他仓库照抄） / Example-level pattern (copy it in other repositories)
+
+| 中文 | English |
+| --- | --- |
+| **所有者 2026-12-25 补充：** 所有使用 CYLTabBar 的示例层都必须在示例层引入 CYLTableViewPlaceHolder，并按上面的验收标准测试刷新尾与标签栏对齐。库本身不依赖标签栏。 | **Owner's addition, 2026-12-25:** "All Example layers that use CYLTabBar must incorporate CYLTableViewPlaceHolder at the Example layer level; based on this convention, all Examples must be tested to ensure that the position of the footer aligns correctly with that of the tab bar, in accordance with the acceptance criteria we have just established above." The library itself never depends on a tab bar. |
+| 1. 在示例工程（不是库）里同时依赖 CYLTableViewPlaceHolder 与 CYLTabBarController。2. 每个标签页的列表铺满整个页面，保持系统默认的安全区域 inset；不要缩短列表，也不要为标签栏手动加底部 inset。3. 设置刷新尾（下面两行）。4. 逐个标签页滚到末尾，按检查清单验证两种样式、透明与不透明、自动隐藏、无更多数据、旋转。 | 1. In the example project (not the library) depend on both CYLTableViewPlaceHolder and CYLTabBarController. 2. Make each tab's list fill the whole page and keep the system's safe area insets; do not shorten the list or add a bottom inset for the bar yourself. 3. Set the footer (below). 4. Scroll each tab to its end and check the checklist: both styles, transparent and opaque, auto-hide, no more data, rotation. |
+
+```swift
+import CYLTableViewPlaceHolder
+
+tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
+    // [CN] 加载下一页后结束；没有更多数据时改用 endRefreshingWithNoMoreData()
+    // [EN] End after loading the next page; use endRefreshingWithNoMoreData() when there is no more
+    self?.loadMore { self?.tableView.cylFooter?.endRefreshing() }
+}
+```
+
+| 中文 | English |
+| --- | --- |
+| 端口到其他平台时只需满足同一个结果：列表末尾保留的高度 = 标签栏实际盖住的高度（含安全区域），刷新尾画在这块区域里，且不在其上再叠加自身高度。 | A port to another platform only has to give the same result: the space reserved after the list's end equals the height the bar actually covers (safe area included), the footer is drawn in that space, and its own height is not added on top of it. |
+
+#### 逐屏结果（iOS，2026-12-25） / Per-screen results (iOS, 2026-12-25)
+
+| 中文 | English |
+| --- | --- |
+| iOS 26.5 模拟器（iPhone 17），临时探针记录帧并截图。变体：液态玻璃与扁平、透明与不透明、竖屏与横屏；Feed 和刷新菜单另测关闭自动隐藏。示例本身只支持竖屏，横屏只在临时副本里开启。改动前 = `7607bd12` 的库。 | iOS 26.5 simulator (iPhone 17); a temporary probe recorded frames and took captures. Variants: Liquid Glass and flat, transparent and opaque, portrait and landscape; Feed and the refresh menu also with auto-hide off. The example is portrait only; landscape was enabled in a scratch copy. Before = the library at `7607bd12`. |
+
+| 示例 / Example | CYLTabBar | 使用本库 / Uses this library |
+| --- | --- | --- |
+| `Examples/Example-Scenarios` | 是 / yes | 是 / yes |
+| `Examples/Example`, `Example-objc-01`, `Example-objc-02`, `Example-SwiftUI` | 否 / no | 是 / yes |
+
+| `Example-Scenarios` 页面 / screen | 刷新尾 / Footer | 改动前 / Before | 改动后 / After |
+| --- | --- | --- | --- |
+| Scenarios | 无 / none | 通过 / pass | 通过 / pass |
+| Animations | 无 / none | 通过 / pass | 通过 / pass |
+| Flows | 无 / none | 通过（内容不足一屏） / pass (short content) | 通过 / pass |
+| Publish (plus) | 无列表 / no list | 不适用 / n/a | 不适用 / n/a |
+| Feed | 自动 / automatic | **失败**：高出 44 pt / **fail**: 44 pt above the bar | 通过 / pass |
+| Refresh menu | 回弹 / spring-back | 通过 / pass | 通过 / pass |
+
+| 中文 | English |
+| --- | --- |
+| 其他带刷新尾的页面 push 时隐藏标签栏（`hidesBottomBarWhenPushed`），不适用。未测：真机、无 Home 指示条的设备、iOS 15–18、iPad 顶部标签栏。 | The other screens with a footer hide the tab bar when pushed (`hidesBottomBarWhenPushed`), so the rule does not apply. Not tested: a real device, a device without a home indicator, iOS 15 to 18, iPad's top tab bar. |

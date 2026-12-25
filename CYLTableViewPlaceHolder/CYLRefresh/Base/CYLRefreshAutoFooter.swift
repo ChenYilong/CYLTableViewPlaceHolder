@@ -157,6 +157,15 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         updateReservedInset()
     }
 
+    /**
+     * [EN] A change of the safe area can mean a tab bar was shown or hidden.
+     * [CN] 安全区域变化可能表示标签栏显示或隐藏。
+     */
+    open override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        updateReservedInset()
+    }
+
     // MARK: - The area under a tab bar
 
     // [EN] Under a tab bar the footer's area is the bar's area (docs/Refresh-Styles.md, "footer area under a tab bar"):
@@ -169,26 +178,35 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil without a bar.
+    //      A container may hide the system bar and draw its own in the same place (CYLTabBarController's flat style):
+    //      then the view stops at the bar, or the selected page gets the bar as `additionalSafeAreaInsets`.
     // [CN] 底部标签栏盖住 `scrollView` 的高度；视图止于标签栏顶部（不透明标签栏）时为 0，没有标签栏时为 nil。
+    //      容器可能隐藏系统标签栏并在原处自绘（CYLTabBarController 的扁平样式）：这时视图止于标签栏，或选中页面通过
+    //      `additionalSafeAreaInsets` 得到标签栏高度。
     private func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
         var responder: UIResponder? = scrollView
         while let next = responder?.next, !(next is UIViewController) { responder = next }
         guard let owner = responder?.next as? UIViewController, let tabs = owner.tabBarController,
               let window = scrollView.window, let container = scrollView.superview else { return nil }
-        var page: UIViewController? = owner
-        while let current = page, current !== tabs {
-            if current.hidesBottomBarWhenPushed && current.navigationController != nil { return nil }
-            page = current.parent
+        var page = owner
+        while page !== tabs {
+            if page.hidesBottomBarWhenPushed && page.navigationController != nil { return nil }
+            guard let parent = page.parent, parent !== tabs else { break }
+            page = parent
         }
         let bar = tabs.tabBar
-        guard !bar.isHidden, bar.window === window, let barContainer = bar.superview else { return nil }
+        guard bar.window === window || bar.isHidden, let barContainer = bar.superview else { return nil }
         let barFrame = barContainer.convert(bar.frame, to: nil)
         let viewFrame = container.convert(scrollView.frame, to: nil)
         // [EN] A bar at the top (iPad) or below the screen, or a view that ends above the bar, is not under it.
         // [CN] 顶部标签栏（iPad）、已移出屏幕的标签栏，或止于标签栏上方的视图，都不算。
-        guard barFrame.minY < window.bounds.maxY - 0.5, barFrame.maxY >= window.bounds.maxY - 0.5,
-              barFrame.minY > window.bounds.midY, viewFrame.maxY >= barFrame.minY - 0.5 else { return nil }
-        return max(0, viewFrame.maxY - barFrame.minY)
+        let barAtBottom = barFrame.minY < window.bounds.maxY - 0.5 && barFrame.maxY >= window.bounds.maxY - 0.5
+            && barFrame.minY > window.bounds.midY && viewFrame.maxY >= barFrame.minY - 0.5
+        if !bar.isHidden {
+            return barAtBottom ? max(0, viewFrame.maxY - barFrame.minY) : nil
+        }
+        if page.additionalSafeAreaInsets.bottom > 0 { return scrollView.safeAreaInsets.bottom }
+        return barAtBottom && viewFrame.maxY <= barFrame.minY + 0.5 ? 0 : nil
     }
 
     private func updateReservedInset() {
