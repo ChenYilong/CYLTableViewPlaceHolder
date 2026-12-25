@@ -19,7 +19,7 @@ PAG_SHA256=069f7cf1b54f5d7a896deffc6fafd622e3ed439550a64df2ec329e1b99a6d72f
 if [[ ! -f "$PAG_FIXTURE" ]]; then
   PAG_FIXTURE="$PWD/build/fixtures/tab_home.pag"
   mkdir -p build/fixtures
-  curl -fsSL -o "$PAG_FIXTURE" \
+  curl --proto-redir =https --proto =https -fsSL -o "$PAG_FIXTURE" \
     "https://media.githubusercontent.com/media/Tencent/libpag/5faac72964023cc3ebc2f4395d78023d3a187ae4/assets/refreshing.pag"
 fi
 echo "$PAG_SHA256  $PAG_FIXTURE" | shasum -a 256 -c -
@@ -29,7 +29,7 @@ RIVE_BINDING_SHA256=47e0c2e7ef8c1b001bb14094d00c285d1bd856a2d6ae58eb87e6aa74b9c0
 export RIVE_BINDING_FIXTURE="${RIVE_BINDING_FIXTURE:-$PWD/build/fixtures/data_binding_test.riv}"
 if [[ ! -f "$RIVE_BINDING_FIXTURE" ]]; then
   mkdir -p "$(dirname "$RIVE_BINDING_FIXTURE")"
-  curl -fsSL -o "$RIVE_BINDING_FIXTURE" \
+  curl --proto-redir =https --proto =https -fsSL -o "$RIVE_BINDING_FIXTURE" \
     "https://raw.githubusercontent.com/rive-app/rive-ios/921d6ff62e1db177079146d61ff9ed517d15af50/Tests/Assets/data_binding_test.riv"
 fi
 echo "$RIVE_BINDING_SHA256  $RIVE_BINDING_FIXTURE" | shasum -a 256 -c -
