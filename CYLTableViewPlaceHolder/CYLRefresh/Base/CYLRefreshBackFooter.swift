@@ -332,14 +332,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                 if let scrollView = scrollView, CYLRefreshOffsetDriver.isNeeded(for: scrollView), fastAnimationDuration > 0 {
                     // FIX: issue #1627 / #1507: see offsetDriver.
                     let from = scrollView.cylOffsetY
-                    var bottom = cylH + scrollViewOriginalInset.bottom
-                    let deltaH = heightForContentBreakView
-                    if deltaH < 0 {
-                        bottom -= deltaH
-                    }
+                    let (bottom, target) = loadingLayout()
                     lastBottomDelta = bottom - scrollView.cylInsetB
                     scrollView.cylInsetB = bottom
-                    pagingRefreshOffset = happenOffsetY + cylH
+                    pagingRefreshOffset = target
                     scrollView.cylOffsetY = from
                     offsetDriver.move(scrollView, from: from, to: pagingRefreshOffset, duration: fastAnimationDuration) {
                         [weak self] in self?.executeRefreshingCallback()
@@ -347,15 +343,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                     return
                 }
                 UIView.animate(withDuration: fastAnimationDuration, animations: {
-                    var bottom = self.cylH + self.scrollViewOriginalInset.bottom
-                    let deltaH = self.heightForContentBreakView
-                    // 如果内容高度小于view的高度
-                    if deltaH < 0 {
-                        bottom -= deltaH
-                    }
+                    let (bottom, target) = self.loadingLayout()
                     self.lastBottomDelta = bottom - (self.scrollView?.cylInsetB ?? 0)
                     self.scrollView?.cylInsetB = bottom
-                    self.pagingRefreshOffset = self.happenOffsetY + self.cylH
+                    self.pagingRefreshOffset = target
                     self.scrollView?.cylOffsetY = self.pagingRefreshOffset
                 }, completion: { _ in
                     self.executeRefreshingCallback()
@@ -366,6 +357,28 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
 
     // MARK: - 刷新结束：归还底部 inset
 
+
+    // [EN] The bottom inset and offset of the loading state. Without a tab bar the footer shows above the content's end;
+    //      under one it stays in the bar's area (the spinner is behind the bar) and the last row stays at the bar's top.
+    // [CN] 加载状态的底部 inset 与 offset。没有标签栏时刷新尾显示在内容末端之后；有标签栏时保持在标签栏区域内（指示器在标签栏后面），
+    //      最后一行仍止于标签栏顶部。
+    private func loadingLayout() -> (bottom: CGFloat, offset: CGFloat) {
+        var room = cylH
+        var bottom = cylH + scrollViewOriginalInset.bottom
+        let underBar = scrollView.flatMap { roomUnderTabBar(in: $0, added: 0) }
+        if let underBar = underBar, let scrollView = scrollView {
+            room = underBar
+            bottom = scrollView.cylInsetB + underBar
+        }
+        let deltaH = heightForContentBreakView
+        if deltaH < 0 && room > 0 {
+            bottom -= deltaH
+        }
+        guard underBar != nil, let scrollView = scrollView else { return (bottom, happenOffsetY + cylH) }
+        // [EN] From the current inset: the one recorded before the first scroll may predate the safe area.
+        // [CN] 按当前 inset 计算：首次滚动前记录的值可能早于安全区域。
+        return (bottom, max(-scrollView.cylInsetT, scrollView.cylContentH - scrollView.cylH + bottom))
+    }
 
     // [EN] YES when a paging scroll view rests between two pages, as UIKit's paging deceleration can leave it after the
     //      footer's refresh animation moved the offset (MJRefresh #1430: the page ended about 0.22 of a page off).

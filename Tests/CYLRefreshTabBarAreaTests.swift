@@ -243,6 +243,37 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         return tabs
     }
 
+    // [EN] A spring-back footer stays in the bar's area while it loads, and leaves no inset behind.
+    // [CN] 回弹刷新尾加载时仍在标签栏区域内，结束后不残留 inset。
+    func testASpringBackFooterLoadsInTheBarArea() {
+        for translucent in [true, false] {
+            let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+            let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent)
+            footer.beginRefreshing()
+            spin()
+            spin()
+            spin()
+            XCTAssertTrue(footer.isRefreshing)
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "translucent \(translucent): nothing added")
+            assertFooterInTheBarArea(table, tabs, "loading, translucent \(translucent)")
+            footer.endRefreshing()
+            spin()
+            spin()
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "translucent \(translucent): after loading")
+        }
+    }
+
+    func testWithoutATabBarASpringBackFooterStillAddsItsHeightWhileLoading() {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        let (table, _) = makeTable(footer: footer, tabBar: false)
+        footer.beginRefreshing()
+        spin()
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5)
+    }
+
     func testWithoutATabBarTheAutoFooterStillAddsItsHeight() {
         let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
         footer.isAutomaticallyRefresh = false

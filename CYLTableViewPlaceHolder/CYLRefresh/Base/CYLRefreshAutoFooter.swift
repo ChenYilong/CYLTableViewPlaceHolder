@@ -189,56 +189,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     // [CN] 位于标签栏上方时，刷新尾区域就是标签栏区域（docs/Refresh-Styles.md“标签栏下的刷新尾区域”）：内容最后一行止于标签栏顶部，
     //      刷新尾在标签栏后面。没有标签栏时仍为 `cylH`。
     private var wantedInset: CGFloat {
-        guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return cylH }
-        let others = scrollView.cylInsetB - reservedInset
-        // [EN] The app's own inset, at least as tall as the footer (keyboard, a toolbar) and on top of what the bar covers,
-        //      holds something above the bar: the footer needs its own height there. A smaller one is only spacing.
-        // [CN] 应用自己设置、不小于刷新尾高度、且叠加在标签栏覆盖范围之上的 inset（键盘、工具栏）在标签栏上方放有内容：
-        //      刷新尾需要自身高度。更小的 inset 只是间距。
-        if scrollView.contentInset.bottom - reservedInset >= cylH && others > overlap + 0.5 { return cylH }
-        return max(0, overlap - others)
-    }
-
-    // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil when the view
-    //      is not under a bar (no bar, a pushed page that hides it, a view that ends above it).
-    //      A container may hide the system bar and draw its own in the same place (CYLTabBarController's flat style):
-    //      then the view stops at the bar, or the selected page gets the bar as `additionalSafeAreaInsets`.
-    // [CN] 底部标签栏盖住 `scrollView` 的高度；视图止于标签栏顶部（不透明标签栏）时为 0，视图不在标签栏下（没有标签栏、
-    //      push 的页面隐藏了标签栏、视图止于标签栏上方）时为 nil。
-    //      容器可能隐藏系统标签栏并在原处自绘（CYLTabBarController 的扁平样式）：这时视图止于标签栏，或选中页面通过
-    //      `additionalSafeAreaInsets` 得到标签栏高度。
-    private func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
-        var responder: UIResponder? = scrollView
-        while let next = responder?.next, !(next is UIViewController) { responder = next }
-        guard let owner = responder?.next as? UIViewController, let tabs = owner.tabBarController,
-              let window = scrollView.window, let container = scrollView.superview else { return nil }
-        var page = owner
-        while page !== tabs {
-            // [EN] UIKit keeps the bar hidden for every page pushed on top of one that hides it.
-            // [CN] 某页面隐藏标签栏后，在它之上 push 的页面标签栏仍然隐藏。
-            if let stack = page.navigationController?.viewControllers, let index = stack.firstIndex(of: page),
-               stack[1..<max(1, index + 1)].contains(where: { $0.hidesBottomBarWhenPushed }) { return nil }
-            guard let parent = page.parent, parent !== tabs else { break }
-            page = parent
-        }
-        let bar = tabs.tabBar
-        guard bar.window === window || bar.isHidden, let barContainer = bar.superview else { return nil }
-        let barFrame = barContainer.convert(bar.frame, to: nil)
-        let viewFrame = container.convert(scrollView.frame, to: nil)
-        // [EN] A bar at the top (iPad) or below the screen, or a view that ends above the bar, is not under it.
-        // [CN] 顶部标签栏（iPad）、已移出屏幕的标签栏，或止于标签栏上方的视图，都不算。
-        let barAtBottom = barFrame.minY < window.bounds.maxY - 0.5 && barFrame.maxY >= window.bounds.maxY - 0.5
-            && barFrame.minY > window.bounds.midY && viewFrame.maxY >= barFrame.minY - 0.5
-        if !bar.isHidden {
-            return barAtBottom ? max(0, viewFrame.maxY - barFrame.minY) : nil
-        }
-        // [EN] A replaced bar: only for a view that reaches the page's safe area edge, not one that ends above it.
-        // [CN] 自绘标签栏：仅限到达页面安全区域下缘的视图，止于其上方的视图不算。
-        if page.additionalSafeAreaInsets.bottom > 0 {
-            let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
-            if viewFrame.maxY >= safeBottom - 0.5 { return scrollView.safeAreaInsets.bottom }
-        }
-        return barAtBottom && viewFrame.maxY <= barFrame.minY + 0.5 ? 0 : nil
+        guard let scrollView = scrollView else { return cylH }
+        return roomUnderTabBar(in: scrollView, added: reservedInset) ?? cylH
     }
 
     private func updateReservedInset() {
