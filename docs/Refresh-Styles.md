@@ -482,3 +482,32 @@ collectionView.cylTrailer = trailer
 | --- | --- |
 | 需要跟踪滚动方向时，先调用一次 `[scrollView cyl_updateScrollMetrics]` 建立基准，再在每次 `scrollViewDidScroll:` 中调用一次；`cyl_scrollDistance` 和 `cyl_scrollDirection` 可重复读取同一次采样。距离为主导轴上的带符号点数，方向表示 content offset 的变化方向；首次采样距离为零，方向为 `CYLScrollDirectionNone`。 | To track the scroll direction, call `[scrollView cyl_updateScrollMetrics]` once to establish a baseline, then call it once in every `scrollViewDidScroll:`; `cyl_scrollDistance` and `cyl_scrollDirection` can be read repeatedly for the same sample. The distance is the signed number of points along the dominant axis, and the direction is the direction in which the content offset changed; for the first sample the distance is zero and the direction is `CYLScrollDirectionNone`. |
 | 刷新组件依据本地源码中声明的 3.7.9 版本改造，适用第三方 MIT 许可证；原版权声明、许可证及来源说明保留在源码和 `CYLRefresh/LICENSE.third-party` 中。 | The refresh component is adapted from version 3.7.9, as declared in the local source, and the third-party MIT license applies; the original copyright notice, license and source notes are kept in the source and in `CYLRefresh/LICENSE.third-party`. |
+
+### 标签栏下的刷新尾区域 / Footer area under a tab bar
+
+| 中文 | English |
+| --- | --- |
+| **验收标准（所有者 2026-12-25），适用于所有平台与样式：** 标签栏的显示区域就是 CYLRefresh 刷新尾区域。无论液态玻璃还是扁平样式、标签栏透明或不透明，刷新尾区域都与标签栏显示区域相同：位置、高度（含安全区域）一致。内容最后一行永远止于标签栏顶部；被标签栏遮住的只能是刷新尾区域。刷新头、刷新尾自动隐藏时该区域仍然保留。没有标签栏时行为不变。 | **Acceptance criterion (owner, 2026-12-25), for every platform and style:** the tab bar's display area is the CYLRefresh footer area. In the Liquid Glass or flat style, with a transparent or an opaque bar, the footer area is the same as the bar's display area: same position and height, safe area included. The content's last row always ends at the bar's top; only the footer area may be covered by the bar. The area stays reserved when header and footer hide automatically. Without a tab bar nothing changes. |
+| “刷新尾区域”指列表末尾之后保留的空间。刷新尾视图从该区域顶部开始绘制，自身高度不变（默认 44 pt）。后果：列表停在末尾时，“上拉加载”“无更多数据”文字和加载指示器位于标签栏后面，不透明标签栏下看不到，也点不到；`isAutomaticallyRefresh = false` 的自动刷新尾需靠上拉加载。 | "Footer area" means the space reserved after the list's end. The footer view is drawn from the top of that area and keeps its own height (44 pt by default). Consequence: while the list rests at its end, the "load more" and "no more data" text and the spinner are behind the bar; under an opaque bar they cannot be seen or tapped, and an automatic footer with `isAutomaticallyRefresh = false` loads by pulling up. |
+
+#### 检查清单 / Checklist
+
+| 检查项（列表滚到末尾） | Check (list scrolled to its end) | 通过条件 / Pass when |
+| --- | --- | --- |
+| 液态玻璃样式 | Liquid Glass style | 最后一行底边 = 标签栏顶边 / last row's bottom = bar's top |
+| 扁平样式 | Flat style | 同上 / the same |
+| 透明标签栏 | Transparent bar | 刷新尾从标签栏顶边开始，在标签栏后面 / footer starts at the bar's top, behind the bar |
+| 不透明标签栏 | Opaque bar | 最后一行止于标签栏顶边，下方无多余空白 / last row ends at the bar, no extra gap |
+| 刷新尾显示（加载中） | Footer shown (loading) | 最后一行不被遮住 / last row not covered |
+| 刷新尾自动隐藏 | Footer hidden automatically | 区域仍保留，最后一行位置不变 / area kept, last row does not move |
+| 无更多数据 | No more data | 同上 / the same |
+| 安全区域（有无 Home 指示条） | Safe area (with and without home indicator) | 区域高度 = 标签栏实际高度 / area height = the bar's real height |
+| 旋转 | Rotation | 横竖屏切换后仍满足以上各项 / all of the above after rotating both ways |
+| 无标签栏 | No tab bar | 与改动前一致 / same as before the change |
+
+#### iOS 审计与已知限制 / iOS audit and known limits
+
+| 中文 | English |
+| --- | --- |
+| 实现：`CYLRefreshAutoFooter` 在底部标签栏之上时只补标签栏尚未覆盖的 inset；回弹刷新尾静止时本就不占 inset。测试：`Tests/CYLRefreshTabBarAreaTests.swift`。 | Implementation: above a bottom tab bar `CYLRefreshAutoFooter` adds only the inset the bar does not already cover; a spring-back footer adds none at rest. Tests: `Tests/CYLRefreshTabBarAreaTests.swift`. |
+| 限制：内容不足一屏时刷新尾仍紧跟内容（不在标签栏后面）。回弹刷新尾加载时、`noMoreDataDisplayDuration` 与 `followsContentWhenNoMoreData` 保持显示时，刷新尾位于标签栏上方。应用关闭 inset 调整（`contentInsetAdjustmentBehavior = .never`）时，回弹刷新尾不替应用预留空间。应用主动设置 `isHidden = true` 的刷新尾不预留。扁平样式凸起的 plus 按钮高出标签栏的部分不算标签栏区域（见 `Examples/Example-Scenarios/instructions.md`）。 | Limits: with content shorter than the screen the footer still follows the content (not behind the bar). A spring-back footer is above the bar while it loads and while `noMoreDataDisplayDuration` or `followsContentWhenNoMoreData` holds it open. When the app turns inset adjustment off (`contentInsetAdjustmentBehavior = .never`), a spring-back footer reserves nothing for it. A footer the app hides itself (`isHidden = true`) reserves nothing. The part of the flat style's raised plus button above the bar is not part of the bar area (see `Examples/Example-Scenarios/instructions.md`). |

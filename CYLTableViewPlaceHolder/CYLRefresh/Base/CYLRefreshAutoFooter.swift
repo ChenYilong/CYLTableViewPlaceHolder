@@ -38,6 +38,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private var leftTriggerTimes = 0
     private var storedAutomaticallyRefresh = false
     private var storedAutoTriggerTimes = 0
+    // [EN] The bottom inset this footer has added: `cylH`, or under a tab bar only what the bar leaves uncovered.
+    // [CN] 本刷新尾加入的底部 inset：`cylH`；位于标签栏上方时只补标签栏尚未覆盖的部分。
+    private var reservedInset: CGFloat = 0
+    private var updatingReservedInset = false
 
     // MARK: - Public properties
 
@@ -85,14 +89,16 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      */
     open override func willMove(toSuperview newSuperview: UIView?) {
         if let oldScrollView = scrollView, !isHidden {
-            oldScrollView.cylInsetB -= cylH
+            oldScrollView.cylInsetB -= reservedInset
+            reservedInset = 0
         }
         super.willMove(toSuperview: newSuperview)
 
         // 新的父控件
         if let scrollView = scrollView {
             if !isHidden {
-                scrollView.cylInsetB += cylH
+                reservedInset = wantedInset
+                scrollView.cylInsetB += reservedInset
             }
 
             // 设置位置
@@ -130,6 +136,70 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         if cylY != y {
             cylY = y
         }
+        updateReservedInset()
+    }
+
+    /**
+     * [EN] Checks again whether a tab bar is below, once the footer is in a window.
+     * [CN] 进入窗口后重新判断下方是否有标签栏。
+     */
+    open override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateReservedInset()
+    }
+
+    /**
+     * [EN] Also checks the tab bar area again (rotation, a tab bar shown or hidden).
+     * [CN] 同时重新判断标签栏区域（旋转、标签栏显示或隐藏）。
+     */
+    open override func placeSubviews() {
+        super.placeSubviews()
+        updateReservedInset()
+    }
+
+    // MARK: - The area under a tab bar
+
+    // [EN] Under a tab bar the footer's area is the bar's area (docs/Refresh-Styles.md, "footer area under a tab bar"):
+    //      the content's last row ends at the bar's top and the footer lies behind the bar. Without one, `cylH`.
+    // [CN] 位于标签栏上方时，刷新尾区域就是标签栏区域（docs/Refresh-Styles.md“标签栏下的刷新尾区域”）：内容最后一行止于标签栏顶部，
+    //      刷新尾在标签栏后面。没有标签栏时仍为 `cylH`。
+    private var wantedInset: CGFloat {
+        guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return cylH }
+        return max(0, overlap - (scrollView.cylInsetB - reservedInset))
+    }
+
+    // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil without a bar.
+    // [CN] 底部标签栏盖住 `scrollView` 的高度；视图止于标签栏顶部（不透明标签栏）时为 0，没有标签栏时为 nil。
+    private func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
+        var responder: UIResponder? = scrollView
+        while let next = responder?.next, !(next is UIViewController) { responder = next }
+        guard let owner = responder?.next as? UIViewController, let tabs = owner.tabBarController,
+              let window = scrollView.window, let container = scrollView.superview else { return nil }
+        var page: UIViewController? = owner
+        while let current = page, current !== tabs {
+            if current.hidesBottomBarWhenPushed && current.navigationController != nil { return nil }
+            page = current.parent
+        }
+        let bar = tabs.tabBar
+        guard !bar.isHidden, bar.window === window, let barContainer = bar.superview else { return nil }
+        let barFrame = barContainer.convert(bar.frame, to: nil)
+        let viewFrame = container.convert(scrollView.frame, to: nil)
+        // [EN] A bar at the top (iPad) or below the screen, or a view that ends above the bar, is not under it.
+        // [CN] 顶部标签栏（iPad）、已移出屏幕的标签栏，或止于标签栏上方的视图，都不算。
+        guard barFrame.minY < window.bounds.maxY - 0.5, barFrame.maxY >= window.bounds.maxY - 0.5,
+              barFrame.minY > window.bounds.midY, viewFrame.maxY >= barFrame.minY - 0.5 else { return nil }
+        return max(0, viewFrame.maxY - barFrame.minY)
+    }
+
+    private func updateReservedInset() {
+        guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
+              scrollView.window != nil else { return }
+        let wanted = wantedInset
+        if abs(wanted - reservedInset) < 0.5 { return }
+        updatingReservedInset = true
+        scrollView.cylInsetB += wanted - reservedInset
+        reservedInset = wanted
+        updatingReservedInset = false
     }
 
     /**
@@ -138,6 +208,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      */
     open override func scrollViewContentOffsetDidChange(_ change: [AnyHashable: Any]?) {
         super.scrollViewContentOffsetDidChange(change)
+        updateReservedInset()
 
         if state != .idle || !isAutomaticallyRefresh || !isRefreshEnabled || cylY == 0 ||
             scrollView?.cylHeader?.isRefreshing == true { return }
@@ -297,7 +368,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             return
         }
         var offset = scrollView.contentOffset
-        let bottomInset = scrollView.cylInsetB - (isHidden ? 0 : cylH)
+        let bottomInset = scrollView.cylInsetB - (isHidden ? 0 : reservedInset)
         let maximumOffset = max(-scrollView.cylInsetT, scrollView.cylContentH + bottomInset - scrollView.cylH)
         // FIX: issue MJRefresh#1610 (page alignment)
         // [EN] The load started with the footer's space showing past the last page, so the offset
@@ -358,9 +429,11 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             if !lastHidden && newValue {
                 state = .idle
 
-                scrollView?.cylInsetB -= cylH
+                scrollView?.cylInsetB -= reservedInset
+                reservedInset = 0
             } else if lastHidden && !newValue {
-                scrollView?.cylInsetB += cylH
+                reservedInset = wantedInset
+                scrollView?.cylInsetB += reservedInset
 
                 // 设置位置
                 cylY = (scrollView?.cylContentH ?? 0) + ignoredScrollViewContentInsetBottom
