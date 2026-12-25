@@ -149,6 +149,84 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] Removing the footer at the end of the list gives all of its inset back, also when it had to add the bar's height.
+    // [CN] 在列表末尾移除刷新尾时归还全部 inset，包括它补上的标签栏高度。
+    func testRemovingTheFooterGivesBackAnInsetItAdded() {
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        let (table, _) = makeTable(footer: footer, tabBar: true)
+        table.contentInsetAdjustmentBehavior = .never
+        spin()
+        scrollToEnd(table)
+        XCTAssertGreaterThan(table.contentInset.bottom, 0, "the footer added the bar's height")
+        table.cylFooter = nil
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+    }
+
+    // [EN] The app's own inset above the bar (a toolbar, the keyboard) puts the footer above the bar: it needs its height.
+    // [CN] 应用自己在标签栏上方设置的 inset（工具栏、键盘）使刷新尾位于标签栏上方：需要自身高度。
+    func testAnAppInsetAboveTheBarKeepsRoomForTheFooter() {
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        let (table, _) = makeTable(footer: footer, tabBar: true)
+        table.contentInset.bottom = 100
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(table.contentInset.bottom, 100 + footer.frame.height, accuracy: 0.5)
+    }
+
+    // [EN] A page pushed on top of one that hides the bar has no bar either: nothing changes there.
+    // [CN] 在隐藏标签栏的页面之上 push 的页面同样没有标签栏：行为不变。
+    func testAPageAboveOneThatHidesTheBarHasNoBar() {
+        let list = UITableViewController(style: .plain)
+        list.tableView.dataSource = self
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        let hiding = UIViewController()
+        hiding.hidesBottomBarWhenPushed = true
+        navigation.pushViewController(hiding, animated: false)
+        navigation.pushViewController(list, animated: false)
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        show(tabs: navigation)
+        list.tableView.cylFooter = footer
+        spin()
+        scrollToEnd(list.tableView)
+        XCTAssertEqual(list.tableView.contentInset.bottom, footer.frame.height, accuracy: 0.5)
+    }
+
+    // [EN] A list that ends above its own input bar is not under a replaced tab bar.
+    // [CN] 止于自身输入栏上方的列表不在自绘标签栏之下。
+    func testAListThatEndsAboveAReplacedBarKeepsItsHeight() {
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        table.frame = UIScreen.main.bounds.inset(by: UIEdgeInsets(top: 0, left: 0, bottom: 200, right: 0))
+        page.view.addSubview(table)
+        let tabs = show(tabs: page)
+        tabs.tabBar.isHidden = true
+        page.additionalSafeAreaInsets.bottom = 49
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5)
+    }
+
+    @discardableResult
+    private func show(tabs page: UIViewController) -> UITabBarController {
+        self.window?.isHidden = true
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let tabs = UITabBarController()
+        page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+        tabs.viewControllers = [page]
+        window.rootViewController = tabs
+        self.window = window
+        window.makeKeyAndVisible()
+        spin()
+        return tabs
+    }
+
     func testWithoutATabBarTheAutoFooterStillAddsItsHeight() {
         let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
         footer.isAutomaticallyRefresh = false
