@@ -557,3 +557,7 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 | 中文 | English |
 | --- | --- |
 | 其他带刷新尾的页面 push 时隐藏标签栏（`hidesBottomBarWhenPushed`），不适用。未测：真机、无 Home 指示条的设备、iOS 15–18、iPad 顶部标签栏。 | The other screens with a footer hide the tab bar when pushed (`hidesBottomBarWhenPushed`), so the rule does not apply. Not tested: a real device, a device without a home indicator, iOS 15 to 18, iPad's top tab bar. |
+
+| 中文 | English |
+| --- | --- |
+| 自动隐藏（Feed，修复后复测）：开启时停在末尾的刷新尾被遮住，关闭时显示；两种样式、透明与不透明一致。已知限制：自绘标签栏靠“视图止于标签栏”或选中页面的 `additionalSafeAreaInsets.bottom > 0` 识别，其他做法的自绘栏不会被识别。 | Auto-hide (Feed, measured again after the fix): the footer resting at the end is hidden with it on and shown with it off, in both styles, transparent and opaque. Known limit: a custom bar is recognized by the view stopping at the bar or by `additionalSafeAreaInsets.bottom > 0` on the selected page; a bar made another way is not. |
