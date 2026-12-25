@@ -11,9 +11,10 @@ import {
   CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagLongPressActions, CYLTagListState,
   CYLTagListView, CYLTagTap, CYLTagTitleMaxLines
 } from 'cyl-collection-view-classify-menu';
+import { CYLBottomOverlayInsetStorageKey } from 'cyl-tab-bar-controller';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
-import { LargeTitle, TableRow, TableSection } from '../common/Ui';
+import { LargeTitle, TableRow, TableSection, TAB_LIST_END_INSET } from '../common/Ui';
 import { tagBackgroundStyle } from '../common/ExampleStyle';
 
 /** CYLFlow: identifier, title key, API detail (not translated) and the system symbol standing in for the SF Symbol. */
@@ -142,6 +143,7 @@ function buildTagList(sections: FlowSection[]): CYLTagListState {
 export struct FlowsTab {
   @State sections: FlowSection[] = buildSections();
   @State listHeight: number = 0;
+  @StorageProp(CYLBottomOverlayInsetStorageKey) barInset: number = 0;
   private tagList: CYLTagListState = buildTagList(this.sections);
 
   aboutToAppear(): void {
@@ -183,6 +185,8 @@ export struct FlowsTab {
           .width('100%')
           .height(this.listHeight)
           .id('flowsTagList')
+        // The page lies under the tab bar: the last tags scroll up past it and the plus button.
+        Blank().height(TAB_LIST_END_INSET + this.barInset)
       }
       .width('100%')
     }

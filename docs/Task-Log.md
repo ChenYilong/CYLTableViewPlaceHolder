@@ -159,6 +159,24 @@
 
 ## 任务 / Tasks
 
+### 2026-12-25 Tab bar covers the bottom row; the bar's area is the CYLRefresh footer area (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`)
+
+- **Status:** TODO, 2026-12-25: HarmonyOS first (written, not yet built or run), then Android, Flutter, React Native, mini program.
+- **Prompt (owner, 2026-12-25, verbatim):**
+
+```text
+On the HarmonyOS Example page, when you tap the Refresh tab bar item, the bottom row of the page is obscured by the tab bar and cannot be fully displayed.
+```
+
+- **Acceptance rule (owner, 2026-12-25, verbatim, forwarded by the coordinator):**
+
+```text
+regardless of the platform or style (fluid or flat), the display area of the tab bar should be the same as the footer area of the cylrefresh component; whether or not the tab bar transparency is enabled, the display area of the tab bar should remain the same as the footer area of the cylrefresh component. If this is adopted as the acceptance criterion, it will completely resolve the issue of the last row of the content list being obscured by the tab bar, as it is the footer area of the cylrefresh component that is being obscured; furthermore, even when the cylrefresh component has its header and footer areas set to hide automatically, this will not cause any display anomalies.
+```
+
+- **Context:** coordinator task `task_a197964cf411`, base `origin/master` at `7607bd12`. The document that states the rule is written by a macOS session (it covers iOS); this task does not edit it. Pull requests stay unmerged; no tag, no publishing; captures stay local, not in the image repository.
+- **Rubric:** 100 = every example screen under a tab bar on HarmonyOS, Android, Flutter, React Native and the mini program passes the rule in both styles, with a capture and a test where the example has a place for one; 60 = the HarmonyOS tab pages show their last row above the bar, proven on an emulator.
+
 ### 2026-12-19 Remaining to-dos after #96 to #99: the tracking branch (TODO, independent review 83/100 on 2026-12-21, draft until 90)
 
 - **Date / branch:** 2026-12-19, `chore/remaining-todos-2026-12-18`, pull request #100 (DRAFT again since the independent reviews of 2026-12-19 / 2026-12-21 (85, then 82); ready only with an independent score of 90 or more; #96's branch is merged into it, so #96 is superseded).

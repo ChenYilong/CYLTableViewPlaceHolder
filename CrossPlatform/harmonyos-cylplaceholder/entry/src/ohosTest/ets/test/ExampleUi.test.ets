@@ -119,6 +119,21 @@ export default function exampleUiTest() {
       }
     });
 
+    it('theLastRefreshRowEndsAboveTheTabBar', 0, async () => {
+      const driver = Driver.create();
+      await openTab(driver, TABS[4]);
+      const size = await driver.getDisplaySize();
+      for (let i = 0; i < 30; i++) {
+        await driver.swipe(size.x / 4, size.y * 3 / 4, size.x / 4, size.y / 4, 3000);
+      }
+      // The pull at the end starts the back footer, which ends after 2 s.
+      await driver.delayMs(3000);
+      const row = await (await find(driver, translations('CYLScenarioEasyUserProfile'))).getBounds();
+      const bar = await (await driver.findComponent(ON.id('cyl-tab-bar'))).getBounds();
+      await shot(driver, 'refresh-tab-end');
+      expect(row.bottom <= bar.top).assertTrue();
+    });
+
     it('opensAScenario', 0, async () => {
       const driver = Driver.create();
       await openTab(driver, TABS[0]);
