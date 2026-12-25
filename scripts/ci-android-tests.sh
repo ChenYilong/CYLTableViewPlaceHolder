@@ -20,7 +20,7 @@
 #   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm ci
 #                       --ignore-scripts`, then `npm test` (node --test with --experimental-strip-types, so node 22.6 or newer, and the
 #                       renderer tests with the pinned test-only devDependencies react, react-test-renderer and tsx);
-#                       `npm run typecheck` needs React Native's types, so it stays a manual check
+#                       `npm run typecheck` needs React Native's types, so it stays a manual check (the README, "Tests", gives the command and the 27 expected errors)
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
 #                       on PATH (pubspec floor 3.41, not run; known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3 through
 #                       subosito/flutter-action in .github/workflows/android.yml: keep the two in step)

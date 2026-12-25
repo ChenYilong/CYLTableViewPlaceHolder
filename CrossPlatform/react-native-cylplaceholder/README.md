@@ -84,6 +84,8 @@ run on a device.
 
 `npm ci --ignore-scripts`, then `npm test` (Node 22.6 or newer): the `node --test` unit tests and the `react-test-renderer` tests of `test/renderer` (test-only devDependencies; `react-native` is stubbed).
 
+Type check (manual; `npm run typecheck` alone fails because `typescript` is not a devDependency, and no CI job runs it): `npm ci --ignore-scripts`, then `npm i --no-save --ignore-scripts typescript@5 @types/node@22 @types/react@18`, then `npx tsc`. Without `react-native` and `cyl-tab-bar-controller-react-native` installed it prints 27 errors on 2026-12-25 and no others: `TS2307` (cannot find those two modules) and the `TS7006` / `TS7031` implicit-any errors that follow from them. Any other error is a real one. `test/renderer` is outside the check (`tsconfig.json` `exclude`).
+
 ## CYLPlaceholderStack and CYLPlaceholderHUD on the Android native components
 
 `CYLPlaceholderStack` is the Android `CYLPlaceholderStackView` as a view, `CYLPlaceholderHUD` drives the Android
