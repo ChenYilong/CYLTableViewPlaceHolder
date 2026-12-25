@@ -115,6 +115,7 @@ class FeedPage : Fragment() {
             }
         }
         layout.post { loadFirstPage() }
+        list.cylEndAboveTabBar()
         return FrameLayout(context).apply {
             addView(BackdropView(context), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(layout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

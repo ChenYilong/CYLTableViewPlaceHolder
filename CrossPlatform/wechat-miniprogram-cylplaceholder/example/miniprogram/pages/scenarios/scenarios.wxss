@@ -1,5 +1,5 @@
-/* Room for the custom tab bar (with the raised plus button). */
-.list { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+/* The tab bar covers this much of the page (utils/style.js tabBarInset). */
+.list { padding-bottom: var(--cyl-tab-inset); }
 
 /* The language menu. */
 .sheet-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 100; background: rgba(0, 0, 0, 0.3);
