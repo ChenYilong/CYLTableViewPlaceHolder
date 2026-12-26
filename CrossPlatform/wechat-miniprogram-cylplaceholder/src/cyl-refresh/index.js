@@ -196,7 +196,7 @@ Component({
     _lastUpdated() {
       try {
         return wx.getStorageSync(this.data.lastUpdatedTimeKey) || null
-      } catch (e) {
+      } catch {
         return null
       }
     },
@@ -376,7 +376,9 @@ Component({
       if (success) {
         try {
           wx.setStorageSync(this.data.lastUpdatedTimeKey, Date.now())
-        } catch (e) {}
+        } catch {
+          // The update time is only shown; refreshing ends without it.
+        }
       }
       if (this.data.footerState === S.Refreshing) this.setData({ footerState: S.Idle })
       // Already in the finish phase: its timer folds the header.

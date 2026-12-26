@@ -94,7 +94,7 @@ Component({
         if (!info || !info.node || !this.data.visible) return
         const canvas = info.node
         let dpr = 2
-        try { dpr = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()).pixelRatio || 2 } catch (e) {}
+        try { dpr = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()).pixelRatio || 2 } catch { /* keep the default ratio 2 */ }
         canvas.width = Math.max(1, Math.round(info.width * dpr))
         canvas.height = Math.max(1, Math.round(info.height * dpr))
         this._canvas = canvas

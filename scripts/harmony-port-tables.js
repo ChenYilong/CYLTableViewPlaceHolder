@@ -87,7 +87,7 @@ function swiftRows() {
 function exampleRows() {
   const en = require(path.join(EX, 'utils', 'strings', 'en.js'))
   const t = (k) => (en[k] != null ? String(en[k]).replace(/%[@d]|%ld|%\d\$@/g, 'N') : k)
-  const { CYLPlaceholderScenarioCatalog: Catalog, CYLPlaceholderScenarioCategory } = require(path.join(MP, 'src', 'cyl-placeholder', 'cyl_placeholder'))
+  const { CYLPlaceholderScenarioCatalog: Catalog } = require(path.join(MP, 'src', 'cyl-placeholder', 'cyl_placeholder'))
   const rows = []
   const add = (group, key) => rows.push({ group, key, value: 'TODO' })
 

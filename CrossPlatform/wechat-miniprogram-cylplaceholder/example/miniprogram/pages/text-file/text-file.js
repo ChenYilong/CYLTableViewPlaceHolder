@@ -17,7 +17,7 @@ Page({
       text = wx.getFileSystemManager().readFileSync(path.replace(/^\//, ''), 'utf8')
       // A wrapped text file (see above) is a JSON string: show the text it holds.
       if (/\.json$/.test(path) && /^\s*"/.test(text)) text = JSON.parse(text)
-    } catch (e) {
+    } catch {
       // Like the iOS page, an unreadable file shows an empty text view.
     }
     this.setData({ text })
