@@ -11,7 +11,7 @@
 #                       CrossPlatform/harmonyos-cyltabbar/classifymenu.pin)
 #   clone-classifymenu  CollectionViewClassifyMenu at the commit in android/classifymenu.commit, retried
 #   unit-tests          :placeholder, :merged, :merged-example tests and :merged-rive compile, retried on download errors
-#   build-example       :merged-example:assembleDebug
+#   build-example       :merged-example:assembleDebug and :merged-r8-check:assembleRelease (a minified app without the optional libraries)
 #   publish             this repository's modules and the tab bar's :cylutils, :cylbadge, :cylanimateditem to Maven local
 #   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
 #   miniprogram-tests   the WeChat Mini Program's Node tests (CrossPlatform/wechat-miniprogram-cylplaceholder): `npm run sync-example`

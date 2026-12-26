@@ -91,6 +91,14 @@ fastlane/screenshots
 # Python bytecode of the scripts
 __pycache__/
 
+# Synced 2026-12-26: Firebase configuration files and Dart tool caches.
+**/google-services.json
+**/GoogleService-Info.plist
+**/cyl_firebase_web_config.json
+**/cyl_firebase_web_config.js
+**/.dart_tool/
+# Left out: its flutter_cyltabbar Runner.xcworkspace and cylclassifymenu lines (paths of that repository only).
+
 # Synced from CYLTabBarController .gitignore (its example folders; harmless here)
 Example-Shared/PAGResources/*/
 Example-SwiftUI-Rive/AnimatedApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
@@ -111,10 +119,3 @@ docs/todo/**/memory/
 
 # Kotlin compiler session files and error logs
 **/.kotlin/
-
-# Synced 2026-12-26: Firebase configuration files and Dart tool caches.
-**/google-services.json
-**/GoogleService-Info.plist
-**/cyl_firebase_web_config.json
-**/cyl_firebase_web_config.js
-**/.dart_tool/
