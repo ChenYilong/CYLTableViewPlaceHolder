@@ -10,7 +10,8 @@ each linter's report in `raw/<linter>.out`. No path is taken from the command li
 index (network and exFAT volumes do not keep them). `gate` reads each linter's report, leaves out vendored copies
 (folders with an UPSTREAM_COMMIT file; their findings belong upstream), adds suppression comments without a reason,
 and compares the count per (linter, rule, file) with lint/baseline.tsv. Exit codes: 0 nothing new, 1 new findings,
-2 a report could not be read.
+2 a report could not be read or
+`copy` found `src/` already there.
 """
 import collections
 import json
@@ -36,7 +37,9 @@ def git_list(*arguments):
 def copy():
     target = Path.cwd() / 'src'
     if target.exists():
-        sys.exit(f'lint_gate.py: {target} exists; run this through scripts/check-lint.sh, which uses an empty work folder')
+        print(f'lint_gate.py: {target} exists; run this through scripts/check-lint.sh, which uses an empty work folder',
+              file=sys.stderr)
+        sys.exit(2)
     modes = {line.split('\t', 1)[1]: line.split()[0] for line in git_list('-s')}
     for path in git_list('-co', '--exclude-standard'):
         source = ROOT / path

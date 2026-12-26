@@ -20,10 +20,10 @@ trap 'rm -rf "$work"' EXIT
 src="$work/src"
 raw="$work/raw"
 mkdir -p "$raw"
-(cd "$work" && python3 -I "$root/scripts/lint_gate.py" copy)
-
-tool() { local name="$1"; bash "$root/scripts/lint-tool.sh" "$name"; }
 broken() { echo "check-lint.sh: $* could not run" >&2; exit 2; }
+tool() { local name="$1"; bash "$root/scripts/lint-tool.sh" "$name"; }
+(cd "$work" && python3 -I "$root/scripts/lint_gate.py" copy) || broken "lint_gate.py copy"
+
 # run <linter> <highest exit code that means "it ran"> <command...>: its report goes to $raw/<linter>.out.
 run() {
   local name="$1" accept="$2" status=0
@@ -87,7 +87,7 @@ for linter in "${linters[@]}"; do
       command -v flutter > /dev/null || broken "dart (no flutter on PATH)"
       # Pinned like every linter, and as in the Lint job of ios.yml: other versions report other findings.
       wanted=3.47.9
-      found="$(flutter --version --machine | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')"
+      found="$(flutter --version --machine | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')" || found=""
       [[ "$found" == "$wanted" ]] || broken "dart (needs Flutter $wanted, found ${found:-none})"
       : > "$raw/dart.out"
       for package in CrossPlatform/flutter_cylplaceholder CrossPlatform/flutter_cylplaceholder/example; do
