@@ -5111,3 +5111,11 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 
 - **Context:** base `origin/master` at `7607bd12`. Pull requests #106, #107 and #108 are open (more than two); this one is opened because the task orders it. #106 (draft) also edits `CHANGELOG.md`, `README.md`, both package READMEs and `docs/Publishing-Platforms.md`.
 - **Rubric:** 100 = both versions and every live text at 1.110.0, install claim proved, publish commands checked against the workflow and the `release` environment policy, CI green, review 90 or more; 60 = both versions and the live texts raised and the pull request open.
+
+## 2026-12-26 TODO: resolve the merge conflict of pull request #108 (branch `ChenYilong/acceptance-criterion`)
+
+| 中文 | English |
+| --- | --- |
+| 日期 2026-12-26，分支 `ChenYilong/acceptance-criterion`（合并前 head `dfc29777`，`origin/master` `d56bff01`）。协调会话派发，所有者要求。 | Date 2026-12-26, branch `ChenYilong/acceptance-criterion` (head `dfc29777` before the merge, `origin/master` `d56bff01`). Task text, verbatim: "Resolve the merge conflict of PR 108 (ChenYilong/CYLTableViewPlaceHolder, branch ChenYilong/acceptance-criterion). Owner asked for it. Steps: git fetch; merge origin/master into the branch (no rebase, no force push); resolve conflicts keeping the acceptance rule and iOS changes, no scope change; compile checks only; push; mail me the new head sha and the conflicted files. You own this PR until ready to merge. The new head voids the earlier 93/100 by reading and needs a fresh non-author review. Check first that no other session is editing the branch." |
+| 满分 100：已合并、仅编译检查通过、已推送、新 head 经非作者复评且 CI 通过。及格 60：冲突已解决并推送。 | Full marks (100): merged, compile check passed, pushed, the new head reviewed by a non-author and CI green. Pass (60): conflict resolved and pushed. |
+| 唯一冲突文件 `docs/Task-Log.md`（两条追加记录都保留），合并提交 `73b5fc0e`；iOS 源码与 `dfc29777` 相同。此前按阅读给出的 93 分作废，待非作者复评。 | Only conflicted file: `docs/Task-Log.md` (both appended entries kept), merge commit `73b5fc0e`; no iOS source differs from `dfc29777`. The earlier 93 by reading is void; a fresh non-author review is pending. |
