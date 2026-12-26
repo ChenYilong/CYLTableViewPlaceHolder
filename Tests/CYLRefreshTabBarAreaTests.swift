@@ -268,6 +268,39 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never, removed")
     }
 
+    // [EN] With inset adjustment off, a spring-back footer leaves an app inset as written (a toolbar over the bar, a
+    //      keyboard), gives nothing of it back on removal, and takes the area again once the app clears it.
+    // [CN] 关闭 inset 调整时，回弹刷新尾保持应用写入的 inset（标签栏上方的工具栏、键盘），移除时不扣减它，应用清除后重新保留区域。
+    func testASpringBackFooterKeepsAnAppInsetWithoutInsetAdjustment() {
+        for app: CGFloat in [127, 300] {
+            let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+            let (table, _) = makeTable(footer: footer, tabBar: true)
+            table.contentInsetAdjustmentBehavior = .never
+            spin()
+            scrollToEnd(table)
+            let resting = table.contentInset.bottom
+            XCTAssertGreaterThan(resting, 0)
+            table.contentInset.bottom = app
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) stays")
+            table.contentInset.bottom = 0
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "app \(app) cleared")
+            // [EN] A relative change and its reverse. [CN] 增量修改及其撤销。
+            table.contentInset.bottom += app
+            spin()
+            table.contentInset.bottom -= app
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "app \(app) added and taken back")
+            table.contentInset.bottom = app
+            spin()
+            table.cylFooter = nil
+            XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
+        }
+    }
+
     // [EN] Header auto-hide under a tab bar hides the retracted header and leaves the footer's area as it is.
     // [CN] 标签栏下刷新头自动隐藏：收回的刷新头被隐藏，刷新尾区域不变。
     func testHeaderAutoHideUnderATabBar() {

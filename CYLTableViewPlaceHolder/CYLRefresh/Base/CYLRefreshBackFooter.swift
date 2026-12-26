@@ -422,29 +422,30 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     private func updateRestingInset() {
         guard !updatingRestingInset, state == .idle || state == .noMoreData, !holdingNoMoreData, !isSecondaryOpen,
               !secondaryClosing, superview === scrollView, let scrollView = scrollView, scrollView.window != nil else { return }
+        let contained = containedRestingInset(in: scrollView)
         var wanted: CGFloat = 0
         if !isHidden, scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
-            forgetOverwrittenRestingInset(in: scrollView)
-            wanted = max(0, overlap - (scrollView.cylInsetB - restingInset))
+            wanted = max(0, overlap - (scrollView.cylInsetB - contained))
         }
-        if abs(wanted - restingInset) < 0.5 { return }
+        if abs(wanted - contained) < 0.5 { return }
         reserveAtRest(wanted, in: scrollView)
         scrollViewOriginalInset.bottom = scrollView.cylInsetB
         updateAutoHideVisibility()
     }
 
-    private func forgetOverwrittenRestingInset(in scrollView: UIScrollView) {
-        let bottom = scrollView.contentInset.bottom
-        if bottom < restingInset - 0.5, abs(bottom - writtenInset) > 0.5 {
-            restingInset = 0
-        }
+    // [EN] The footer's part of the current `contentInset.bottom`: all of what it added while the value is the one it wrote
+    //      (or was restored to it), else none, because the app's value replaced it and stays as written. Nothing is
+    //      forgotten: a `+=` followed by the same `-=` brings the part back.
+    // [CN] 当前 `contentInset.bottom` 中属于刷新尾的部分：值仍是刷新尾写入的值（或恢复为该值）时为其全部加入量，否则为零，因为应用
+    //      的值已覆盖它并保持原样。记录不清除：`+=` 之后再做相同的 `-=`，该部分随之回来。
+    private func containedRestingInset(in scrollView: UIScrollView) -> CGFloat {
+        abs(scrollView.contentInset.bottom - writtenInset) < 0.5 ? restingInset : 0
     }
 
     private func reserveAtRest(_ value: CGFloat, in scrollView: UIScrollView) {
-        forgetOverwrittenRestingInset(in: scrollView)
-        if value == restingInset { return }
+        let delta = value - containedRestingInset(in: scrollView)
+        if delta == 0 { return }
         updatingRestingInset = true
-        let delta = value - restingInset
         restingInset = value
         scrollView.cylInsetB += delta
         writtenInset = scrollView.contentInset.bottom
