@@ -30,7 +30,7 @@ const STORAGE_KEY = 'CYLScenarioLanguage'
 function chosenLanguage() {
   try {
     return wx.getStorageSync(STORAGE_KEY) || ''
-  } catch (e) {
+  } catch {
     return ''
   }
 }
@@ -52,7 +52,9 @@ function applyStoredLanguage() {
 function setLanguage(code) {
   try {
     wx.setStorageSync(STORAGE_KEY, code || '')
-  } catch (e) {}
+  } catch {
+    // The choice is not stored; it still applies to this launch.
+  }
   CYLPlaceholderLocalization.setLanguage(code || null)
   wx.reLaunch({ url: '/pages/scenarios/scenarios' })
 }
