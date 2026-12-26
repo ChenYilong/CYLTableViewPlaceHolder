@@ -65,7 +65,10 @@ case "$tool" in
   *) die "unknown tool '$tool'" ;;
 esac
 
-sha256() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d ' ' -f 1; }
+sha256() {
+  local path="$1"
+  if command -v sha256sum > /dev/null; then sha256sum "$path"; else shasum -a 256 "$path"; fi | cut -d ' ' -f 1
+}
 
 # The file's digest is part of the name, so that another project's different pin of the same version has its own folder.
 dir="$cache/$tool-$version-$platform-${file_sha:0:12}"

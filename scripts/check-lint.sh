@@ -18,10 +18,9 @@ linters=("$@")
 work="$(mktemp -d "${TMPDIR:-/tmp}/cyl-lint.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 src="$work/src"
-raw="${CYL_LINT_RAW:-$work/raw}"
+raw="$work/raw"
 mkdir -p "$raw"
-rm -f "$raw"/*.out
-python3 -I "$root/scripts/lint_gate.py" copy "$root" "$src"
+(cd "$work" && python3 -I "$root/scripts/lint_gate.py" copy)
 
 tool() { local name="$1"; bash "$root/scripts/lint-tool.sh" "$name"; }
 broken() { echo "check-lint.sh: $* could not run" >&2; exit 2; }
@@ -112,5 +111,6 @@ for linter in "${linters[@]}"; do
   ran+=("$linter")
 done
 
-cd "$root"
-python3 -I "$root/scripts/lint_gate.py" gate "$root" "$src" "$raw" ${update[@]+"${update[@]}"} ${ran[@]+"${ran[@]}"}
+if [[ -n "${CYL_LINT_RAW:-}" ]]; then mkdir -p "$CYL_LINT_RAW" && cp "$raw"/* "$CYL_LINT_RAW/"; fi
+cd "$work"
+python3 -I "$root/scripts/lint_gate.py" gate ${update[@]+"${update[@]}"} ${ran[@]+"${ran[@]}"}

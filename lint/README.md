@@ -22,7 +22,7 @@ CI job: `Lint` in `.github/workflows/ios.yml`.
 | Ruff | 0.17.8 | Python | `--isolated` defaults | baseline |
 | ShellCheck | 0.12.0 | every tracked `.sh` and commit-msg hook | defaults (the older `shellcheck` job stays) | baseline |
 | actionlint | 1.7.12 | GitHub workflows | defaults plus ShellCheck on `run` blocks | baseline |
-| `flutter analyze` | Flutter's analyzer (CI: 3.50.3) | Dart | the packages' `analysis_options.yaml` | zero findings |
+| `flutter analyze` | Flutter's analyzer 3.47.9 (pinned in the `Lint` job) | Dart | the packages' `analysis_options.yaml` | zero findings |
 | HarmonyOS CodeLinter | DevEco Studio's | ArkTS (`harmonyos-cylplaceholder`) | CodeLinter defaults | baseline, **local only** |
 
 ## The gate and the baseline
@@ -78,5 +78,7 @@ by `lint/eslint/package-lock.json` (npm marks ESLint 9.39.1 as no longer support
   CodeLinter (no app project around them).
 - **Android lint** (needs a Gradle build), detekt rules that need types, ktlint (the repository does not use it).
 - **TypeScript types**: ESLint runs without type information; `npm run typecheck` is not part of this gate.
+- **Flutter 3.50**: the `Flutter tests` job runs 3.50.3, whose analyzer reports 39 `deprecated_member_use` (the
+  `material.dart` / `cupertino.dart` imports move to packages) in 26 files. Raising the `Lint` job needs that migration.
 - **Java**: one file (`android/merged/r8-check`); detekt does not read Java.
 - **Ruby, PowerShell**, XML, JSON, WXML / WXSS, Markdown.
