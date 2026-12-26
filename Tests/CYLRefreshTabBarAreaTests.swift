@@ -198,9 +198,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 spin()
                 scrollToEnd(table)
                 XCTAssertGreaterThanOrEqual(table.contentInset.bottom, 300 - resting, "\(name): the app's inset stays")
-                if !never {
-                    XCTAssertEqual(table.contentInset.bottom, 300 + footer.frame.height, accuracy: 0.5, "\(name): footer room")
-                }
+                XCTAssertEqual(table.contentInset.bottom, never ? 300 : 300 + footer.frame.height, accuracy: 0.5,
+                               "\(name): \(never ? "as written" : "footer room")")
                 table.contentInset.bottom = 0
                 spin()
                 scrollToEnd(table)
@@ -296,6 +295,44 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "app \(app) added and taken back")
             table.contentInset.bottom = app
             spin()
+            table.cylFooter = nil
+            XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
+        }
+    }
+
+    // [EN] With inset adjustment off, the automatic footer keeps an app inset as large as the bar exactly, tops a smaller
+    //      one up to the bar, and repeated keyboard cycles, absolute or relative, never grow the inset.
+    // [CN] 关闭 inset 调整时，自动刷新尾原样保持不小于标签栏的应用 inset，把较小的补到标签栏高度；反复弹出收起键盘（绝对赋值或增量
+    //      修改）inset 都不增长。
+    func testTheAutoFooterKeepsAnAppInsetWithoutInsetAdjustment() {
+        for app: CGFloat in [127, 300] {
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            table.contentInsetAdjustmentBehavior = .never
+            spin()
+            scrollToEnd(table)
+            let resting = table.contentInset.bottom
+            assertFooterInTheBarArea(table, tabs, "never, resting")
+            func settle(_ expected: CGFloat, _ name: String) {
+                spin()
+                scrollToEnd(table)
+                XCTAssertEqual(table.contentInset.bottom, expected, accuracy: 0.5, "app \(app): \(name)")
+            }
+            for round in 1...3 {
+                table.contentInset.bottom = app
+                settle(app, "shown \(round)")
+                table.contentInset.bottom = 0
+                settle(resting, "hidden \(round)")
+                table.contentInset.bottom += app
+                settle(resting + app, "added \(round)")
+                table.contentInset.bottom -= app
+                settle(resting, "taken back \(round)")
+            }
+            table.contentInset.bottom -= 10
+            settle(resting, "-= 10 keeps the bar covered")
+            table.contentInset.bottom = app
+            settle(app, "before removal")
             table.cylFooter = nil
             XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }

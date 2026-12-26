@@ -45,6 +45,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     // [EN] `contentInset.bottom` as the footer last wrote it: any other value was written by someone else.
     // [CN] 刷新尾上次写入后的 `contentInset.bottom`：其他值说明是别处写入的。
     private var writtenInset: CGFloat = 0
+    // [EN] Whether the part was last reserved under a tab bar.
+    // [CN] 上次保留时是否位于标签栏上方。
+    private var reservedUnderBar = false
 
     // MARK: - Public properties
 
@@ -184,7 +187,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     open override func isReadyToAutoHide() -> Bool {
         guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return super.isReadyToAutoHide() }
         if state != .idle && state != .noMoreData { return false }
-        let bottom = max(scrollView.cylInsetB - reservedInset, overlap)
+        let bottom = max(scrollView.cylInsetB - reservedPart(in: scrollView), overlap)
         return frame.minY >= scrollView.cylOffsetY + scrollView.bounds.height - bottom - 0.5
     }
 
@@ -196,7 +199,23 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     //      刷新尾在标签栏后面。没有标签栏时仍为 `cylH`。
     private var wantedInset: CGFloat {
         guard let scrollView = scrollView else { return cylH }
-        return roomUnderTabBar(in: scrollView, added: reservedInset) ?? cylH
+        // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered: an app inset as large as
+        //      the bar stays as written.
+        // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。
+        let part = reservedPart(in: scrollView)
+        if scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
+            return max(0, overlap - (scrollView.cylInsetB - part))
+        }
+        return roomUnderTabBar(in: scrollView, added: part) ?? cylH
+    }
+
+    // [EN] With inset adjustment off under a tab bar, the footer's part is in `contentInset.bottom` only while the value is
+    //      the one the footer wrote (or was restored to it); any other value is the app's alone. Elsewhere, what was added.
+    // [CN] 标签栏上方且关闭 inset 调整时，仅当 `contentInset.bottom` 仍是（或恢复为）刷新尾写入的值时才包含它的部分；其他值全部属于
+    //      应用。其他情况下即已加入的量。
+    private func reservedPart(in scrollView: UIScrollView) -> CGFloat {
+        guard reservedUnderBar, scrollView.contentInsetAdjustmentBehavior == .never else { return reservedInset }
+        return abs(scrollView.contentInset.bottom - writtenInset) < 0.5 ? reservedInset : 0
     }
 
     private func updateReservedInset() {
@@ -206,7 +225,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。
         if tabBarOverlap(of: scrollView) != nil { forgetOverwrittenInset(in: scrollView) }
         let wanted = wantedInset
-        if abs(wanted - reservedInset) < 0.5 { return }
+        if abs(wanted - reservedPart(in: scrollView)) < 0.5 { return }
         reserve(wanted, in: scrollView)
         updateAutoHideVisibility()
     }
@@ -217,6 +236,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     // [CN] 别处写入且小于刷新尾已加部分的 `contentInset.bottom` 已覆盖该部分：该部分不存在了。刷新尾加入之前应用已有的负 inset，
     //      写入结果仍是刷新尾自己的值，因此保留。在使用处检查：写入可能在 inset 变化通知到达之前移动 offset。
     private func forgetOverwrittenInset(in scrollView: UIScrollView) {
+        // [EN] `reservedPart` covers this case and keeps the record, so that a later `-=` can restore it.
+        // [CN] 该情况由 `reservedPart` 处理并保留记录，之后的 `-=` 可以恢复它。
+        if reservedUnderBar && scrollView.contentInsetAdjustmentBehavior == .never { return }
         let bottom = scrollView.contentInset.bottom
         if bottom < reservedInset - 0.5, abs(bottom - writtenInset) > 0.5 {
             reservedInset = 0
@@ -230,8 +252,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         let wasUpdating = updatingReservedInset
         updatingReservedInset = true
         forgetOverwrittenInset(in: scrollView)
-        let delta = value - reservedInset
+        let delta = value - reservedPart(in: scrollView)
         reservedInset = value
+        reservedUnderBar = tabBarOverlap(of: scrollView) != nil
         scrollView.cylInsetB += delta
         writtenInset = scrollView.contentInset.bottom
         updatingReservedInset = wasUpdating
@@ -403,7 +426,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             return
         }
         var offset = scrollView.contentOffset
-        let bottomInset = scrollView.cylInsetB - (isHidden ? 0 : reservedInset)
+        let bottomInset = scrollView.cylInsetB - (isHidden ? 0 : reservedPart(in: scrollView))
         let maximumOffset = max(-scrollView.cylInsetT, scrollView.cylContentH + bottomInset - scrollView.cylH)
         // FIX: issue MJRefresh#1610 (page alignment)
         // [EN] The load started with the footer's space showing past the last page, so the offset
