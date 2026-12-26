@@ -115,7 +115,7 @@ unit_tests() {
 }
 
 build_example() {
-  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${GRADLE_DIRS[@]}" :merged-example:assembleDebug)
+  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${GRADLE_DIRS[@]}" :merged-example:assembleDebug :merged-r8-check:assembleRelease)
 }
 
 # The React Native library depends on :merged (io.github.chenyilong:cyl-table-view-place-holder-refresh), which depends on
