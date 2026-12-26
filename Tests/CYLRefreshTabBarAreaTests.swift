@@ -208,34 +208,43 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     // [EN] A container that hides the system bar and draws its own (CYLTabBarController's flat style) is a tab bar too.
     // [CN] 隐藏系统标签栏并自绘的容器（CYLTabBarController 的扁平样式）同样算标签栏。
     func testAReplacementBarCountsAndAHiddenBarDoesNot() {
-        for (back, never, replaced) in [false, true].flatMap({ back in [false, true].flatMap { never in
-            [true, false].map { (back, never, $0) } } }) {
-            let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
-                : CYLRefreshAutoNormalFooter(refreshingBlock: {})
-            (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
-            let name = "back \(back), never \(never), replaced \(replaced)"
-            let (table, tabs) = makeTable(footer: footer, tabBar: true)
-            if never { table.contentInsetAdjustmentBehavior = .never }
-            tabs?.tabBar.isHidden = true
-            if replaced { tabs?.selectedViewController?.additionalSafeAreaInsets.bottom = 49 }
-            table.setNeedsLayout()
-            footer.setNeedsLayout()
-            spin()
-            scrollToEnd(table)
-            guard let page = tabs?.selectedViewController, let window = window else { return XCTFail(name) }
-            let covered = page.view.safeAreaInsets.bottom
-            let own: CGFloat = replaced ? (never ? covered : 0) : (back ? 0 : footer.frame.height)
-            XCTAssertEqual(table.contentInset.bottom, own, accuracy: 0.5, name)
-            if replaced {
-                XCTAssertGreaterThanOrEqual(covered, 49)
-                let barTop = window.bounds.maxY - covered
-                let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
-                XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): the last row ends at the replaced bar's top")
-                XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
-                               "\(name): the footer starts at the replaced bar's top")
+        for back in [false, true] {
+            for never in [false, true] {
+                for autoHide in [false, true] {
+                    assertReplacedBar(back: back, never: never, autoHide: autoHide, replaced: true)
+                    assertReplacedBar(back: back, never: never, autoHide: autoHide, replaced: false)
+                }
             }
-            window.isHidden = true
         }
+    }
+
+    private func assertReplacedBar(back: Bool, never: Bool, autoHide: Bool, replaced: Bool) {
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        let name = "back \(back), never \(never), auto-hide \(autoHide), replaced \(replaced)"
+        let (table, tabs) = makeTable(footer: footer, tabBar: true, autoHide: autoHide)
+        if never { table.contentInsetAdjustmentBehavior = .never }
+        tabs?.tabBar.isHidden = true
+        if replaced { tabs?.selectedViewController?.additionalSafeAreaInsets.bottom = 49 }
+        table.setNeedsLayout()
+        footer.setNeedsLayout()
+        spin()
+        scrollToEnd(table)
+        guard let page = tabs?.selectedViewController, let window = window else { return XCTFail(name) }
+        let covered = page.view.safeAreaInsets.bottom
+        let own: CGFloat = replaced ? (never ? covered : 0) : (back ? 0 : footer.frame.height)
+        XCTAssertEqual(table.contentInset.bottom, own, accuracy: 0.5, name)
+        if replaced {
+            XCTAssertEqual(footer.layer.mask != nil, autoHide, "\(name): hidden exactly when auto-hide is on")
+            XCTAssertGreaterThanOrEqual(covered, 49)
+            let barTop = window.bounds.maxY - covered
+            let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+            XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): the last row ends at the replaced bar's top")
+            XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                           "\(name): the footer starts at the replaced bar's top")
+        }
+        window.isHidden = true
     }
 
     // [EN] Removing the footer at the end of the list gives all of its inset back, also when it had to add the bar's height.
