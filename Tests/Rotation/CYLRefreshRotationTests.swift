@@ -22,6 +22,9 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
 
     private func spin() { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2)) }
 
+    // [EN] The bar the case runs under. [CN] 用例所在的标签栏。
+    private enum Bar { case translucent, opaque, replaced }
+
     func testTheFooterAreaFollowsARealRotation() throws {
         guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
         for back in [false, true] {
@@ -31,8 +34,80 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    func testTheFooterAreaFollowsARotationUnderAnOpaqueBar() throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
+        for back in [false, true] {
+            for never in [false, true] {
+                try rotateOnce(back: back, never: never, bar: .opaque)
+            }
+        }
+    }
+
+    func testTheFooterAreaFollowsARotationUnderAReplacedBar() throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
+        for back in [false, true] {
+            for never in [false, true] {
+                try rotateOnce(back: back, never: never, bar: .replaced)
+            }
+        }
+    }
+
+    func testAnAutoHiddenFooterStaysInTheBarAreaAfterARotation() throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
+        for back in [false, true] {
+            try rotateOnce(back: back, never: false, bar: .translucent, autoHide: true)
+        }
+    }
+
+    // [EN] A rotation while the timed "no more data" hold runs, and after it ends. [CN] 定时的“无更多数据”保持期间旋转，以及结束后。
+    func testATimedNoMoreDataHoldFollowsARotation() throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
+        for never in [false, true] {
+            let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+            footer.noMoreDataDisplayDuration = 40
+            let (scene, window, table, tabs) = try show(footer, never: never, bar: .translucent)
+            let name = "timed hold, never \(never)"
+            rotateScene(scene, window, landscape: true)
+            load(footer)
+            footer.endRefreshingWithNoMoreData()
+            for _ in 0..<20 where footer.state != .noMoreData { spin() }
+            let held = Date()
+            rotateScene(scene, window, landscape: false)
+            XCTAssertLessThan(Date().timeIntervalSince(held), 40, "\(name): still held")
+            assertArea(table, tabs, never, "\(name), rotated while held")
+            RunLoop.current.run(until: held.addingTimeInterval(42))
+            for _ in 0..<5 { spin() }
+            assertArea(table, tabs, never, "\(name), after the hold")
+        }
+    }
+
     @available(iOS 16.0, *)
-    private func rotate(back: Bool, never: Bool) throws {
+    private func rotateOnce(back: Bool, never: Bool, bar: Bar, autoHide: Bool = false) throws {
+        let footer: CYLRefreshFooter
+        if back {
+            footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        } else {
+            let auto = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            auto.isAutomaticallyRefresh = false
+            footer = auto
+        }
+        let (scene, window, table, tabs) = try show(footer, never: never, bar: bar, autoHide: autoHide)
+        let name = "\(bar), auto-hide \(autoHide), back \(back), never \(never)"
+        assertArea(table, tabs, never, "\(name), portrait")
+        rotateScene(scene, window, landscape: true)
+        assertArea(table, tabs, never, "\(name), landscape")
+        rotateScene(scene, window, landscape: false)
+        assertArea(table, tabs, never, "\(name), rotated back")
+        XCTAssertEqual(footer.layer.mask != nil, autoHide, "\(name): hidden exactly when auto-hide is on")
+        load(footer)
+        assertArea(table, tabs, never, "\(name), loading")
+        finish(footer)
+        assertArea(table, tabs, never, "\(name), loaded")
+    }
+
+    @available(iOS 16.0, *)
+    private func show(_ footer: CYLRefreshFooter, never: Bool, bar: Bar, autoHide: Bool = false) throws
+        -> (UIWindowScene, UIWindow, UITableView, UITabBarController) {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let page = UITableViewController(style: .plain)
         page.tableView.dataSource = self
@@ -42,7 +117,25 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
         let tabs = UITabBarController()
         tabs.viewControllers = [page]
-        tabs.tabBar.isTranslucent = true
+        tabs.tabBar.isTranslucent = bar != .opaque
+        if bar == .replaced {
+            tabs.tabBar.isHidden = true
+            page.additionalSafeAreaInsets.bottom = 49
+        }
+        self.window?.isHidden = true
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = tabs
+        self.window = window
+        page.tableView.cylFooter = footer
+        page.tableView.cylAutoHideRefreshFooter = autoHide
+        window.makeKeyAndVisible()
+        spin()
+        rotateScene(scene, window, landscape: false)
+        return (scene, window, page.tableView, tabs)
+    }
+
+    @available(iOS 16.0, *)
+    private func rotate(back: Bool, never: Bool) throws {
         let footer: CYLRefreshFooter
         if back {
             footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
@@ -51,16 +144,8 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
             auto.isAutomaticallyRefresh = false
             footer = auto
         }
-        self.window?.isHidden = true
-        let window = UIWindow(windowScene: scene)
-        window.rootViewController = tabs
-        self.window = window
-        page.tableView.cylFooter = footer
-        window.makeKeyAndVisible()
-        spin()
-        let table: UITableView = page.tableView
+        let (scene, window, table, tabs) = try show(footer, never: never, bar: .translucent)
         let name = "back \(back), never \(never)"
-        rotateScene(scene, window, landscape: false)
         assertArea(table, tabs, never, "\(name), portrait")
         rotateScene(scene, window, landscape: true)
         assertArea(table, tabs, never, "\(name), landscape")
@@ -155,23 +240,31 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
             spin()
         }
         guard let footer = table.cylFooter else { return XCTFail(name, file: file, line: line) }
-        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        guard let page = tabs.selectedViewController, let window = table.window else {
+            return XCTFail(name, file: file, line: line)
+        }
+        // [EN] A replaced bar is where the page's safe area starts. [CN] 自绘标签栏的位置即页面安全区域的起点。
+        let barTop = tabs.tabBar.isHidden ? window.bounds.maxY - page.view.safeAreaInsets.bottom
+            : tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
         let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
         // [EN] The footer's part is what the bar covers and the safe area does not: all of it under `.never`, else the
         //      shortfall iOS 26 can report after rotating back (65 for an 83 pt bar).
         // [CN] 刷新尾的部分 = 标签栏盖住而安全区域没有覆盖的高度：`.never` 下是全部，否则是 iOS 26 转回竖屏后可能少报的部分
         //      （83 报成 65）。
-        let part = max(0, tabs.tabBar.frame.height - (never ? 0 : table.safeAreaInsets.bottom))
-        print("ROTATION \(name): bar=\(tabs.tabBar.frame.height) safe=\(table.safeAreaInsets.bottom) "
-              + "inset=\(table.contentInset.bottom) row=\(lastRow.maxY) barTop=\(barTop)")
-        XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "\(name): the footer's part", file: file, line: line)
-        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row clears the bar", file: file, line: line)
-        // [EN] iOS can also report a safe area taller than the bar (83 for 64, landscape a second time): the list then ends
-        //      that much above the bar.
-        // [CN] iOS 也可能报告比标签栏高的安全区域（再次横屏时 64 报成 83）：列表末尾就高出标签栏这么多。
-        let excess = never ? 0 : max(0, table.safeAreaInsets.bottom - tabs.tabBar.frame.height)
-        XCTAssertEqual(lastRow.maxY, barTop - excess, accuracy: 1, "\(name): no gap above the bar", file: file, line: line)
+        let covered = max(0, table.convert(table.bounds, to: nil).maxY - barTop)
+        let part = max(0, covered - (never ? 0 : table.safeAreaInsets.bottom))
+        let state = "\(name): covered \(covered), safe \(table.safeAreaInsets.bottom), inset \(table.contentInset.bottom), "
+            + "row end \(lastRow.maxY), bar top \(barTop)"
+        XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "\(state): the footer's part", file: file, line: line)
+        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(state): the last row clears the bar", file: file, line: line)
+        // [EN] The one gap left: in landscape UIKit can keep the portrait safe area (83 under a 64 pt bar). The footer adds
+        //      nothing then and the row ends 19 above the bar; subtracting from the system's safe area is not the footer's.
+        // [CN] 仅剩的空隙：横屏时 UIKit 可能保留竖屏安全区域（64 pt 标签栏下仍为 83）。此时刷新尾不占 inset，末行高出标签栏 19；
+        //      刷新尾不从系统安全区域中扣减。
+        let excess = never ? 0 : max(0, table.safeAreaInsets.bottom - covered)
+        XCTAssertLessThanOrEqual(excess, 19, "\(state): the system's extra safe area", file: file, line: line)
+        XCTAssertEqual(barTop - lastRow.maxY, excess, accuracy: 1, "\(state): no gap of the footer's own", file: file, line: line)
         XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, lastRow.maxY, accuracy: 1,
-                       "\(name): the footer follows the last row", file: file, line: line)
+                       "\(state): the footer follows the last row", file: file, line: line)
     }
 }

@@ -51,6 +51,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     private var writtenInset: CGFloat = 0
     private var loadingRestingPart: CGFloat = 0
     private var loadingWritten: CGFloat = 0
+    // [EN] Whether the footer opened an inset for the current load, and whether the app has written over it since.
+    // [CN] 刷新尾是否为本次加载打开过 inset，以及应用之后是否覆盖写入过。
+    private var holdsLoadingInset = false
+    private var appWroteOverLoading = false
     private var updatingRestingInset = false
     // [EN] Second floor state. [CN] 二楼状态。
     private var secondaryArmed = false
@@ -300,6 +304,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
             // [EN] CYLRefreshCheckState. [CN] 即 CYLRefreshCheckState。
             let oldState = state
             if newValue == oldState { return }
+            // [EN] A new load has no inset of its own yet. [CN] 新的加载尚无自己的 inset。
+            if newValue == .refreshing { holdsLoadingInset = false }
             super.state = newValue
 
             // Leaving the held "no more data" state (reset, a new load) gives the bottom inset back first.
@@ -452,32 +458,48 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         lastBottomDelta = bottom - scrollView.cylInsetB
         scrollView.cylInsetB = bottom
         loadingWritten = scrollView.contentInset.bottom
+        holdsLoadingInset = true
+        appWroteOverLoading = false
     }
 
-    // [EN] A rotation during a load or a hold changes what the bar covers: the footer replaces its own part (resting and
-    //      loading). A value the app wrote meanwhile stays as written.
-    // [CN] 加载或保持期间旋转会改变标签栏覆盖高度：刷新尾替换自身部分（静止与加载）。期间应用写入的值保持原样。
+    // [EN] During a load or a hold: a rotation changes what the bar covers, and the footer replaces its own part (resting
+    //      and loading). A value the app writes meanwhile replaces all of it: it gets the rule of a footer at rest (a value
+    //      short of the bar is topped up, a larger one stays as written) and the end of the load takes nothing from it.
+    // [CN] 加载或保持期间：旋转改变标签栏覆盖高度，刷新尾替换自身部分（静止与加载）。期间应用写入的值取代全部自身部分：按静止规则
+    //      处理（未盖住标签栏则补足，更大的值保持原样），加载结束时不从中扣减。
     private func updateLoadingInset(in scrollView: UIScrollView) {
-        guard abs(scrollView.contentInset.bottom - loadingWritten) < 0.5, tabBarOverlap(of: scrollView) != nil else { return }
+        guard holdsLoadingInset, tabBarOverlap(of: scrollView) != nil else { return }
+        if abs(scrollView.contentInset.bottom - loadingWritten) >= 0.5 {
+            appWroteOverLoading = true
+            lastBottomDelta = 0
+            loadingRestingPart = 0
+            restingInset = 0
+            writtenInset = scrollView.contentInset.bottom
+            loadingWritten = writtenInset
+        }
         let own = loadingRestingPart + lastBottomDelta
         let resting = restingPart(in: scrollView, without: own)
-        guard let room = roomUnderTabBar(in: scrollView, added: own - resting) else { return }
-        var added = room
-        let others = scrollView.cylInsetB - own + resting
-        let short = scrollView.contentSize.height - (scrollView.frame.height - scrollViewOriginalInset.top - others)
-        if short < 0 && room > 0 { added -= short }
-        let delta = resting + added - own
-        if abs(delta) < 0.5 && abs(resting - loadingRestingPart) < 0.5 { return }
-        updatingRestingInset = true
-        scrollView.cylInsetB += delta
-        updatingRestingInset = false
-        loadingWritten = scrollView.contentInset.bottom
-        if abs(resting - loadingRestingPart) >= 0.5 {
-            restingInset = resting
-            writtenInset = loadingWritten - added
-            loadingRestingPart = resting
+        var added: CGFloat = 0
+        if !appWroteOverLoading {
+            guard let room = roomUnderTabBar(in: scrollView, added: own - resting) else { return }
+            added = room
+            let others = scrollView.cylInsetB - own + resting
+            let short = scrollView.contentSize.height - (scrollView.frame.height - scrollViewOriginalInset.top - others)
+            if short < 0 && room > 0 { added -= short }
         }
-        lastBottomDelta = added
+        let delta = resting + added - own
+        if abs(delta) >= 0.5 || abs(resting - loadingRestingPart) >= 0.5 {
+            updatingRestingInset = true
+            scrollView.cylInsetB += delta
+            updatingRestingInset = false
+            loadingWritten = scrollView.contentInset.bottom
+            if abs(resting - loadingRestingPart) >= 0.5 {
+                restingInset = resting
+                writtenInset = loadingWritten - added
+                loadingRestingPart = resting
+            }
+            lastBottomDelta = added
+        }
         scrollViewOriginalInset.bottom = scrollView.cylInsetB - added
     }
 

@@ -169,6 +169,65 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "after the hold", file: file, line: line)
     }
 
+    // [EN] An app write during a load or a "no more data" hold: a value the bar is not covered by is topped up, a larger one
+    //      stays as written, and the end of the load takes nothing from it.
+    // [CN] 加载或“无更多数据”保持期间应用写入 inset：未盖住标签栏的值补足，更大的值保持原样，加载结束时不扣减。
+    func testAnAppInsetWrittenDuringALoadOrAHoldKeepsTheLastRowAboveTheBar() {
+        for never in [false, true] {
+            for follows in [false, true] {
+                for value in [CGFloat(0), 200] {
+                    assertWriteDuringLoad(never: never, follows: follows, value: value, inHold: true)
+                    assertWriteDuringLoad(never: never, follows: follows, value: value, inHold: false)
+                }
+            }
+        }
+    }
+
+    private func assertWriteDuringLoad(never: Bool, follows: Bool, value: CGFloat, inHold: Bool) {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        if follows { footer.followsContentWhenNoMoreData = true } else { footer.noMoreDataDisplayDuration = 30 }
+        let name = "never \(never), follows \(follows), value \(value), in hold \(inHold)"
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        if never { table.contentInsetAdjustmentBehavior = .never }
+        footer.setNeedsLayout()
+        spin()
+        scrollToEnd(table)
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        XCTAssertEqual(footer.state, .refreshing, name)
+        spin()
+        if !inHold { table.contentInset.bottom = value }
+        spin()
+        if !inHold { assertRowClearsTheBar(table, tabs, "\(name), loading") }
+        footer.endRefreshingWithNoMoreData()
+        for _ in 0..<20 where footer.state != .noMoreData { spin() }
+        XCTAssertEqual(footer.state, .noMoreData, name)
+        spin()
+        if inHold { table.contentInset.bottom = value }
+        spin()
+        let bar = tabs!.tabBar.frame.height
+        let kept = value == 0 && never ? bar : value
+        XCTAssertEqual(table.contentInset.bottom, kept, accuracy: 0.5, "\(name): held")
+        assertRowClearsTheBar(table, tabs, "\(name), held")
+        footer.resetNoMoreData()
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, kept, accuracy: 0.5, "\(name): after the hold")
+        assertRowClearsTheBar(table, tabs, "\(name), after the hold")
+        table.cylFooter = nil
+        XCTAssertEqual(table.contentInset.bottom, value, accuracy: 0.5, "\(name): removed")
+        window?.isHidden = true
+    }
+
+    private func assertRowClearsTheBar(_ table: UITableView, _ tabs: UITabBarController?, _ name: String,
+                                       file: StaticString = #filePath, line: UInt = #line) {
+        guard let bar = tabs?.tabBar else { return XCTFail(name, file: file, line: line) }
+        scrollToEnd(table)
+        let barTop = bar.convert(bar.bounds, to: nil).minY
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row clears the bar", file: file, line: line)
+    }
+
     // [EN] Limit: an app write equal to the bar height, over the footer's own 83, has the same value as the footer's write.
     // [CN] 限制：覆盖刷新尾自身 83 且等于标签栏高度的应用写入，与刷新尾写入的值相同。
     func testAnAppInsetEqualToTheBarCannotBeToldFromTheFootersWithoutInsetAdjustment() {
@@ -500,6 +559,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 XCTAssertEqual(header.layer.mask != nil, autoHide, "\(name): header hidden exactly when auto-hide is on")
                 scrollToEnd(table)
                 assertFooterInTheBarArea(table, tabs, name)
+                window?.isHidden = true
             }
         }
     }
