@@ -45,6 +45,11 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     private let offsetDriver = CYLRefreshOffsetDriver()
 
     private var holdingNoMoreData = false
+    // [EN] The bottom inset held at rest under a tab bar when the app turns inset adjustment off, and the value written.
+    // [CN] 应用关闭 inset 调整时，静止状态下在标签栏上方保留的底部 inset，以及写入后的值。
+    private var restingInset: CGFloat = 0
+    private var writtenInset: CGFloat = 0
+    private var updatingRestingInset = false
     // [EN] Second floor state. [CN] 二楼状态。
     private var secondaryArmed = false
     private var secondaryClosePending = false
@@ -156,6 +161,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
             // Give back the held-open bottom inset while the scroll view is still known.
             endNoMoreDataHold()
         }
+        if let scrollView = scrollView { reserveAtRest(0, in: scrollView) }
         super.willMove(toSuperview: newSuperview)
 
         scrollViewContentSizeDidChange(nil)
@@ -166,6 +172,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
      */
     open override func scrollViewContentOffsetDidChange(_ change: [AnyHashable: Any]?) {
         super.scrollViewContentOffsetDidChange(change)
+        updateRestingInset()
 
         // 如果正在刷新，直接返回
         if state == .refreshing { return }
@@ -332,14 +339,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                 if let scrollView = scrollView, CYLRefreshOffsetDriver.isNeeded(for: scrollView), fastAnimationDuration > 0 {
                     // FIX: issue #1627 / #1507: see offsetDriver.
                     let from = scrollView.cylOffsetY
-                    var bottom = cylH + scrollViewOriginalInset.bottom
-                    let deltaH = heightForContentBreakView
-                    if deltaH < 0 {
-                        bottom -= deltaH
-                    }
+                    let (bottom, target) = loadingLayout()
                     lastBottomDelta = bottom - scrollView.cylInsetB
                     scrollView.cylInsetB = bottom
-                    pagingRefreshOffset = happenOffsetY + cylH
+                    pagingRefreshOffset = target
                     scrollView.cylOffsetY = from
                     offsetDriver.move(scrollView, from: from, to: pagingRefreshOffset, duration: fastAnimationDuration) {
                         [weak self] in self?.executeRefreshingCallback()
@@ -347,15 +350,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                     return
                 }
                 UIView.animate(withDuration: fastAnimationDuration, animations: {
-                    var bottom = self.cylH + self.scrollViewOriginalInset.bottom
-                    let deltaH = self.heightForContentBreakView
-                    // 如果内容高度小于view的高度
-                    if deltaH < 0 {
-                        bottom -= deltaH
-                    }
+                    let (bottom, target) = self.loadingLayout()
                     self.lastBottomDelta = bottom - (self.scrollView?.cylInsetB ?? 0)
                     self.scrollView?.cylInsetB = bottom
-                    self.pagingRefreshOffset = self.happenOffsetY + self.cylH
+                    self.pagingRefreshOffset = target
                     self.scrollView?.cylOffsetY = self.pagingRefreshOffset
                 }, completion: { _ in
                     self.executeRefreshingCallback()
@@ -366,6 +364,115 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
 
     // MARK: - 刷新结束：归还底部 inset
 
+
+    // MARK: - At rest under a tab bar
+
+    /**
+     * [EN] Once in a window, reserves the tab bar's area when nothing else does.
+     * [CN] 进入窗口后，在没有其他来源时保留标签栏区域。
+     */
+    open override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateRestingInset()
+    }
+
+    /**
+     * [EN] A change of the safe area can mean a tab bar was shown or hidden.
+     * [CN] 安全区域变化可能表示标签栏显示或隐藏。
+     */
+    open override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        updateRestingInset()
+    }
+
+    /**
+     * [EN] An app that writes the bottom inset may have replaced the footer's part: checks again at the next layout.
+     * [CN] 应用写入底部 inset 可能覆盖了刷新尾的部分：下次布局时重新检查。
+     */
+    open override func scrollViewContentInsetDidChange(_ change: [AnyHashable: Any]?) {
+        super.scrollViewContentInsetDidChange(change)
+        if !updatingRestingInset { setNeedsLayout() }
+    }
+
+    /**
+     * [EN] A hidden footer reserves nothing.
+     * [CN] 隐藏的刷新尾不保留任何空间。
+     */
+    open override var isHidden: Bool {
+        get { super.isHidden }
+        set {
+            super.isHidden = newValue
+            updateRestingInset()
+        }
+    }
+
+    /**
+     * [EN] Also checks the tab bar area again (rotation, a tab bar shown or hidden).
+     * [CN] 同时重新判断标签栏区域（旋转、标签栏显示或隐藏）。
+     */
+    open override func placeSubviews() {
+        super.placeSubviews()
+        updateRestingInset()
+    }
+
+    // [EN] With `contentInsetAdjustmentBehavior = .never` the safe area does not keep the last row above the bar, so the
+    //      footer does. Otherwise it reserves nothing at rest. Not while loading or holding: those own the inset.
+    // [CN] `contentInsetAdjustmentBehavior = .never` 时安全区域不会让最后一行停在标签栏上方，由刷新尾保留；其他情况静止时不占 inset。
+    //      加载或保持期间不处理：那时 inset 另有归属。
+    private func updateRestingInset() {
+        guard !updatingRestingInset, state == .idle || state == .noMoreData, !holdingNoMoreData, !isSecondaryOpen,
+              !secondaryClosing, superview === scrollView, let scrollView = scrollView, scrollView.window != nil else { return }
+        let contained = containedRestingInset(in: scrollView)
+        var wanted: CGFloat = 0
+        if !isHidden, scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
+            wanted = max(0, overlap - (scrollView.cylInsetB - contained))
+        }
+        if abs(wanted - contained) < 0.5 { return }
+        reserveAtRest(wanted, in: scrollView)
+        scrollViewOriginalInset.bottom = scrollView.cylInsetB
+        updateAutoHideVisibility()
+    }
+
+    // [EN] The footer's part of the current `contentInset.bottom`: all of what it added while the value is the one it wrote
+    //      (or was restored to it), else none, because the app's value replaced it and stays as written. Nothing is
+    //      forgotten: a `+=` followed by the same `-=` brings the part back.
+    // [CN] 当前 `contentInset.bottom` 中属于刷新尾的部分：值仍是刷新尾写入的值（或恢复为该值）时为其全部加入量，否则为零，因为应用
+    //      的值已覆盖它并保持原样。记录不清除：`+=` 之后再做相同的 `-=`，该部分随之回来。
+    private func containedRestingInset(in scrollView: UIScrollView) -> CGFloat {
+        abs(scrollView.contentInset.bottom - writtenInset) < 0.5 ? restingInset : 0
+    }
+
+    private func reserveAtRest(_ value: CGFloat, in scrollView: UIScrollView) {
+        let delta = value - containedRestingInset(in: scrollView)
+        if delta == 0 { return }
+        updatingRestingInset = true
+        restingInset = value
+        scrollView.cylInsetB += delta
+        writtenInset = scrollView.contentInset.bottom
+        updatingRestingInset = false
+    }
+
+    // [EN] The bottom inset and offset of the loading state. Without a tab bar the footer shows above the content's end;
+    //      under one it stays in the bar's area (the spinner is behind the bar) and the last row stays at the bar's top.
+    // [CN] 加载状态的底部 inset 与 offset。没有标签栏时刷新尾显示在内容末端之后；有标签栏时保持在标签栏区域内（指示器在标签栏后面），
+    //      最后一行仍止于标签栏顶部。
+    private func loadingLayout() -> (bottom: CGFloat, offset: CGFloat) {
+        var room = cylH
+        var bottom = cylH + scrollViewOriginalInset.bottom
+        let underBar = scrollView.flatMap { roomUnderTabBar(in: $0, added: 0) }
+        if let underBar = underBar, let scrollView = scrollView {
+            room = underBar
+            bottom = scrollView.cylInsetB + underBar
+        }
+        let deltaH = heightForContentBreakView
+        if deltaH < 0 && room > 0 {
+            bottom -= deltaH
+        }
+        guard underBar != nil, let scrollView = scrollView else { return (bottom, happenOffsetY + cylH) }
+        // [EN] From the current inset: the one recorded before the first scroll may predate the safe area.
+        // [CN] 按当前 inset 计算：首次滚动前记录的值可能早于安全区域。
+        return (bottom, max(-scrollView.cylInsetT, scrollView.cylContentH - scrollView.cylH + bottom))
+    }
 
     // [EN] YES when a paging scroll view rests between two pages, as UIKit's paging deceleration can leave it after the
     //      footer's refresh animation moved the offset (MJRefresh #1430: the page ended about 0.22 of a page off).

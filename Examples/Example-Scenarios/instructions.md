@@ -44,7 +44,7 @@ belong to the core.
   return from the background; hidden with Reduce Motion). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
   breaks the rule's "hides no content"):** at the end of the Scenarios list the plus circle covers the bottom ~12 pt of
   the last row, about 22 pt wide on each of its last tag and the fold control (measured 2026-11-30). The owner's "leave
-  it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this.
+  it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this. **Decided 2026-12-25 (owner):** "No, only the bar; the button may overlap" (docs/Refresh-Styles.md, "Footer area under a tab bar"), so the overlap is allowed.
 - Tag list pages (`Sources/CYLTagListScreen.swift`) fill the whole screen: the list is pinned to the view's edges and
   the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
   clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's
