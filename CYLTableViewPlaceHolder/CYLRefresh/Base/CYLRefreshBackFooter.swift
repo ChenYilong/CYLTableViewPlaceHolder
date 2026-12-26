@@ -51,8 +51,9 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     private var writtenInset: CGFloat = 0
     private var loadingRestingPart: CGFloat = 0
     private var loadingWritten: CGFloat = 0
-    // [EN] Whether the footer opened an inset for the current load, and whether the app has written over it since.
-    // [CN] 刷新尾是否为本次加载打开过 inset，以及应用之后是否覆盖写入过。
+    // [EN] Whether the footer holds an inset for a load or a hold (cleared when it gives it back), and whether the app
+    //      has written to the inset since.
+    // [CN] 刷新尾是否为加载或保持打开着 inset（归还时清除），以及应用之后是否写入过。
     private var holdsLoadingInset = false
     private var appWroteOverLoading = false
     private var updatingRestingInset = false
@@ -463,23 +464,14 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     }
 
     // [EN] During a load or a hold: a rotation changes what the bar covers, and the footer replaces its own part (resting
-    //      and loading). A value the app writes meanwhile replaces all of it: it gets the rule of a footer at rest (a value
-    //      short of the bar is topped up, a larger one stays as written) and the end of the load takes nothing from it.
-    // [CN] 加载或保持期间：旋转改变标签栏覆盖高度，刷新尾替换自身部分（静止与加载）。期间应用写入的值取代全部自身部分：按静止规则
-    //      处理（未盖住标签栏则补足，更大的值保持原样），加载结束时不从中扣减。
+    //      and loading). After the app writes, the loading part is no longer recomputed and only the rest rule applies.
+    // [CN] 加载或保持期间：旋转改变标签栏覆盖高度，刷新尾替换自身部分（静止与加载）。应用写入后不再重算加载部分，只按静止规则处理。
     private func updateLoadingInset(in scrollView: UIScrollView) {
         guard holdsLoadingInset, tabBarOverlap(of: scrollView) != nil else { return }
-        if abs(scrollView.contentInset.bottom - loadingWritten) >= 0.5 {
-            appWroteOverLoading = true
-            lastBottomDelta = 0
-            loadingRestingPart = 0
-            restingInset = 0
-            writtenInset = scrollView.contentInset.bottom
-            loadingWritten = writtenInset
-        }
+        noteAppWrite(in: scrollView)
         let own = loadingRestingPart + lastBottomDelta
         let resting = restingPart(in: scrollView, without: own)
-        var added: CGFloat = 0
+        var added = lastBottomDelta
         if !appWroteOverLoading {
             guard let room = roomUnderTabBar(in: scrollView, added: own - resting) else { return }
             added = room
@@ -503,13 +495,28 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         scrollViewOriginalInset.bottom = scrollView.cylInsetB - added
     }
 
+    // [EN] An app write during a load or a hold. The loading part stays the footer's to give back, so relative writes
+    //      (`+=`, `-=`) keep their meaning; a value smaller than that part replaced it, the automatic footer's rule
+    //      (`forgetOverwrittenInset`). The record of the resting part is kept, so a value written back restores it.
+    // [CN] 加载或保持期间的应用写入。加载部分仍由刷新尾归还，增量写入（`+=`、`-=`）保持原义；小于该部分的值视为覆盖了它，与自动
+    //      刷新尾规则一致（`forgetOverwrittenInset`）。静止部分的记录保留，写回原值即恢复。
+    private func noteAppWrite(in scrollView: UIScrollView) {
+        let bottom = scrollView.contentInset.bottom
+        guard holdsLoadingInset, tabBarOverlap(of: scrollView) != nil, abs(bottom - loadingWritten) >= 0.5 else { return }
+        appWroteOverLoading = true
+        if bottom < lastBottomDelta - 0.5 { lastBottomDelta = 0 }
+        loadingRestingPart = containedRestingInset(in: scrollView)
+        loadingWritten = bottom
+    }
+
     // [EN] The footer's part of the current `contentInset.bottom`: all of what it added while the value is the one it wrote
     //      (or was restored to it), else none, because the app's value replaced it and stays as written. Nothing is
     //      forgotten: a `+=` followed by the same `-=` brings the part back.
     // [CN] 当前 `contentInset.bottom` 中属于刷新尾的部分：值仍是刷新尾写入的值（或恢复为该值）时为其全部加入量，否则为零，因为应用
     //      的值已覆盖它并保持原样。记录不清除：`+=` 之后再做相同的 `-=`，该部分随之回来。
     private func containedRestingInset(in scrollView: UIScrollView) -> CGFloat {
-        abs(scrollView.contentInset.bottom - writtenInset) < 0.5 ? restingInset : 0
+        let loading = holdsLoadingInset ? lastBottomDelta : 0
+        return abs(scrollView.contentInset.bottom - loading - writtenInset) < 0.5 ? restingInset : 0
     }
 
     private func reserveAtRest(_ value: CGFloat, in scrollView: UIScrollView) {
@@ -578,7 +585,12 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         if let scrollView = scrollView {
             restorePagingOffset = scrollView.isPagingEnabled && !scrollView.isDragging && !scrollView.isDecelerating &&
                 (abs(scrollView.cylOffsetY - pagingRefreshOffset) < 0.001 || isBetweenPages)
+            // [EN] An app write in this run-loop turn has had no layout yet. [CN] 本轮运行循环中的应用写入还未经过布局。
+            noteAppWrite(in: scrollView)
         }
+        // [EN] The inset is given back below. [CN] 下面归还 inset。
+        holdsLoadingInset = false
+        appWroteOverLoading = false
         if !restorePagingOffset, let scrollView = scrollView, CYLRefreshOffsetDriver.isNeeded(for: scrollView), slowAnimationDuration > 0 {
             // FIX: issue #1627 / #1507: see offsetDriver.
             let from = scrollView.cylOffsetY

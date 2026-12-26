@@ -205,7 +205,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         spin()
         if inHold { table.contentInset.bottom = value }
         spin()
-        let bar = tabs!.tabBar.frame.height
+        guard let bar = tabs?.tabBar.frame.height else { window?.isHidden = true; return XCTFail(name) }
         let kept = value == 0 && never ? bar : value
         XCTAssertEqual(table.contentInset.bottom, kept, accuracy: 0.5, "\(name): held")
         assertRowClearsTheBar(table, tabs, "\(name), held")
@@ -216,6 +216,85 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         assertRowClearsTheBar(table, tabs, "\(name), after the hold")
         table.cylFooter = nil
         XCTAssertEqual(table.contentInset.bottom, value, accuracy: 0.5, "\(name): removed")
+        window?.isHidden = true
+    }
+
+    // [EN] Relative writes during a load stay relative: the end of the load still gives the footer's part back, whether a
+    //      layout ran between the write and the end or not.
+    // [CN] 加载中的增量写入保持增量语义：无论写入与结束之间是否布局，加载结束时仍归还刷新尾的部分。
+    func testRelativeAppWritesDuringALoadAreGivenBack() {
+        for sameTurn in [false, true] {
+            // [EN] A keyboard of 300 that closes during the load. [CN] 300 的键盘在加载中收起。
+            assertLoad(never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: 0, removed: 0)
+            assertLoad(never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: nil, removed: 0)
+            // [EN] A keyboard that opens and closes during the load. [CN] 键盘在加载中弹出又收起。
+            for remove in [true, false] {
+                assertLoad(never: true, before: nil, sameTurn: sameTurn, writes: [{ $0 += 300 }, { $0 -= 300 }],
+                           after: nil, removed: 0, hide: !remove)
+            }
+            // [EN] An absolute 0 over a loading part: nothing is taken from it. [CN] 覆盖加载部分的绝对值 0：不从中扣减。
+            assertLoad(never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: 0, removed: 0)
+            assertLoad(never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: nil, removed: 0)
+        }
+    }
+
+    // [EN] The same as a timed "no more data" hold ends. [CN] 定时的“无更多数据”保持结束时同样如此。
+    func testARelativeAppWriteInTheTurnThatEndsAHoldIsGivenBack() {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        footer.noMoreDataDisplayDuration = 30
+        let (table, _) = makeTable(footer: footer, tabBar: true)
+        table.contentInset.bottom = 300
+        spin()
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        footer.endRefreshingWithNoMoreData()
+        for _ in 0..<20 where footer.state != .noMoreData { spin() }
+        spin()
+        table.contentInset.bottom = 0
+        footer.resetNoMoreData()
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+        window?.isHidden = true
+    }
+
+    // [EN] `before` is written at rest, `writes` during the load; `after` nil means the bar's height, the footer's own.
+    // [CN] `before` 在静止时写入，`writes` 在加载中写入；`after` 为 nil 表示标签栏高度（刷新尾自身部分）。
+    private func assertLoad(never: Bool, before: CGFloat?, sameTurn: Bool, writes: [(inout CGFloat) -> Void],
+                            after: CGFloat?, removed: CGFloat, hide: Bool = false) {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        let name = "never \(never), before \(before ?? 0), \(writes.count) writes, same turn \(sameTurn), hide \(hide)"
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        if never { table.contentInsetAdjustmentBehavior = .never }
+        footer.setNeedsLayout()
+        spin()
+        if let before = before { table.contentInset.bottom = before }
+        spin()
+        scrollToEnd(table)
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        for (index, write) in writes.enumerated() {
+            var bottom = table.contentInset.bottom
+            write(&bottom)
+            table.contentInset.bottom = bottom
+            if !sameTurn || index < writes.count - 1 { spin() }
+        }
+        footer.endRefreshing()
+        for _ in 0..<20 where footer.state != .idle { spin() }
+        spin()
+        spin()
+        guard let bar = tabs?.tabBar.frame.height else { window?.isHidden = true; return XCTFail(name) }
+        XCTAssertEqual(table.contentInset.bottom, after ?? bar, accuracy: 0.5, "\(name): after the load")
+        assertRowClearsTheBar(table, tabs, "\(name), after the load")
+        if hide {
+            footer.isHidden = true
+            spin()
+        } else {
+            table.cylFooter = nil
+        }
+        XCTAssertEqual(table.contentInset.bottom, removed, accuracy: 0.5, "\(name): without the footer")
         window?.isHidden = true
     }
 
@@ -239,7 +318,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             table.contentInsetAdjustmentBehavior = .never
             footer.setNeedsLayout()
             spin()
-            let bar = tabs!.tabBar.frame.height
+            guard let bar = tabs?.tabBar.frame.height else { window?.isHidden = true; return XCTFail("back \(back)") }
             XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "back \(back): the footer's part")
             table.contentInset.bottom = bar
             spin()
@@ -574,7 +653,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         spin()
         scrollToEnd(table)
         XCTAssertEqual(table.contentInset.bottom, 16, accuracy: 0.5, "the footer adds nothing")
-        let barTop = tabs!.tabBar.convert(tabs!.tabBar.bounds, to: nil).minY
+        guard let bar = tabs?.tabBar else { window?.isHidden = true; return XCTFail("no tab bar") }
+        let barTop = bar.convert(bar.bounds, to: nil).minY
         let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
         XCTAssertEqual(lastRow.maxY, barTop - 16, accuracy: 1)
     }

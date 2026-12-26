@@ -55,7 +55,9 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
     func testAnAutoHiddenFooterStaysInTheBarAreaAfterARotation() throws {
         guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
         for back in [false, true] {
-            try rotateOnce(back: back, never: false, bar: .translucent, autoHide: true)
+            for never in [false, true] {
+                try rotateOnce(back: back, never: never, bar: .translucent, autoHide: true)
+            }
         }
     }
 
@@ -108,6 +110,25 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         assertArea(table, tabs, never, "\(name), loading")
         finish(footer)
         assertArea(table, tabs, never, "\(name), loaded")
+
+        rotateScene(scene, window, landscape: true)
+        load(footer)
+        rotateScene(scene, window, landscape: false)
+        assertArea(table, tabs, never, "\(name), rotated while loading")
+        finish(footer)
+        assertArea(table, tabs, never, "\(name), loaded after the rotation")
+
+        guard let spring = footer as? CYLRefreshBackFooter else { return }
+        spring.followsContentWhenNoMoreData = true
+        rotateScene(scene, window, landscape: true)
+        load(footer)
+        footer.endRefreshingWithNoMoreData()
+        for _ in 0..<20 where footer.state != .noMoreData { spin() }
+        rotateScene(scene, window, landscape: false)
+        assertArea(table, tabs, never, "\(name), rotated while held")
+        footer.resetNoMoreData()
+        for _ in 0..<5 { spin() }
+        assertArea(table, tabs, never, "\(name), after the hold")
     }
 
     @available(iOS 16.0, *)
@@ -181,6 +202,18 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         }
         finish(footer)
         assertArea(table, tabs, never, "\(name), loaded after several rotations")
+
+        // [EN] A relative write and its undo around a rotation during a load. [CN] 加载中增量写入、旋转、再撤销。
+        load(footer)
+        table.contentInset.bottom += 300
+        spin()
+        rotateScene(scene, window, landscape: true)
+        rotateScene(scene, window, landscape: false)
+        table.contentInset.bottom -= 300
+        spin()
+        assertArea(table, tabs, never, "\(name), loading, after a write and its undo")
+        finish(footer)
+        assertArea(table, tabs, never, "\(name), loaded after a write and its undo")
 
         // [EN] The app writes an inset during a load: it survives the rotation and the end of the load.
         // [CN] 应用在加载中写入 inset：旋转和加载结束后仍保留。
