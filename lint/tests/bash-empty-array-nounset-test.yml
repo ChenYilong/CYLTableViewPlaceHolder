@@ -1,0 +1,28 @@
+id: bash-empty-array-nounset
+valid:
+  - |
+    set -euo pipefail
+    ARGS=()
+    run ${ARGS[@]+"${ARGS[@]}"}
+    echo "${#ARGS[@]}"
+    for one in "${ARGS[@]+"${ARGS[@]}"}"; do echo "$one"; done
+  - |
+    set -euo pipefail
+    DIRS=(-Pa=1)
+    run "${DIRS[@]}"
+  - |
+    set -e
+    ARGS=()
+    run "${ARGS[@]}"
+invalid:
+  - |
+    set -euo pipefail
+    MAVEN_LOCAL=()
+    [[ -n "${RUNNER_TEMP:-}" ]] && MAVEN_LOCAL=(-Dmaven.repo.local="$RUNNER_TEMP")
+    bash ./gradlew --no-daemon "${MAVEN_LOCAL[@]}" test
+  - |
+    set -euo pipefail
+    first=()
+    second=()
+    second+=("$x")
+    run "${second[@]}"

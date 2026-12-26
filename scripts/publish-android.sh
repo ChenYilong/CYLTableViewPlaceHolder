@@ -71,7 +71,7 @@ run() {
 gradle_tasks() {
     local tasks=()
     for module in "${MODULES[@]}"; do tasks+=("$module:$1"); done
-    run "${GRADLE[@]}" "${GRADLE_ARGS[@]}" "${tasks[@]}"
+    run "${GRADLE[@]}" "${GRADLE_ARGS[@]}" "${tasks[@]}"  # ast-grep-ignore: bash-empty-array-nounset -- tasks is filled from MODULES, which always has two entries
 }
 
 GROUP_PATH=io/github/chenyilong

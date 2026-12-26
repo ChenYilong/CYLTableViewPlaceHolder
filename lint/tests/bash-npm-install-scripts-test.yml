@@ -1,0 +1,8 @@
+id: bash-npm-install-scripts
+valid:
+  - npm ci --ignore-scripts && npm test
+  - npm test
+  - npm run typecheck
+invalid:
+  - (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm ci && npm test)
+  - npm install

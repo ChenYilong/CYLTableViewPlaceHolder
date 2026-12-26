@@ -55,6 +55,30 @@ jobs:
       - run: bash scripts/test-ci-docs-only.sh
       - run: bash scripts/test-check-min-version.sh
 
+  # Every language's linters (lint/README.md): pinned tools, fails on any finding above lint/baseline.tsv. The same script
+  # runs locally (`bash scripts/check-lint.sh`); only its ArkTS part needs DevEco Studio and is skipped here.
+  lint:
+    name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit as in android.yml
+        with:
+          node-version: '22'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: '3.50.3' # the version android.yml tests with
+          cache: true
+      - run: bash scripts/check-lint.sh
+
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
   localization:

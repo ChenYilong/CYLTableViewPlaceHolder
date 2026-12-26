@@ -140,6 +140,7 @@
 | [2026-12-11 iOS 示例的 TabBar 少了 Tab：改为 4 个 Tab + 加号，刷新成为“场景”页的入口 (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) | [2026-12-11 The iOS example's tab bar lacks tabs: four tabs and the plus button, Refresh becomes an entry of Scenarios (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) |
 | [2026-12-12 Windows 会话转发的两项 macOS 任务：PR #77 资源检查与发布脚本试运行 (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) | [2026-12-12 Two macOS tasks forwarded by the Windows session: PR #77 resource check and a dry run of the release script (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) |
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
+| [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 
 <!-- docs-navigation:end -->
 
@@ -5106,3 +5107,21 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
+
+Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
+https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/master/docs/Lint-Rules-Research.md, then add lint for all
+platforms of this repository, the way SonarCloud quality profiles and quality gates work. Cover every code language
+involved: Swift, Objective-C, Kotlin/Java (Android), Dart (Flutter), TypeScript/JavaScript (React Native, Mini Program),
+ArkTS (HarmonyOS), Bash scripts, and any other language in the repo." Constraints: draft pull request, no merge, no
+SonarCloud plan or quality gate change, no severity lowered, release jobs unchanged.
+
+- **Score:** 100: every language has a linter in CI with zero open findings and the gate is required. 60: every language
+  has a linter or a stated reason, the gate fails on new findings locally and in CI, own rules are proven on history.
+- **Done:** `lint/`, `scripts/check-lint.sh`, `scripts/lint-tool.sh`, `scripts/lint_gate.py`, CI job `Lint` (`ios.yml`);
+  nine hits of `bash-empty-array-nounset` in four release / CI scripts, none of them a bug: eight suppressed with a
+  reason each (comments only); the one in `ci-build-example.sh` sits on a continuation line, where ast-grep applies no
+  suppression comment, so it uses the guarded expansion (same behaviour).
+- **TODO (score 70):** findings on master stay in `lint/baseline.tsv`; no Objective-C style linter, no Android lint, no
+  ArkTS check in CI, no Ruby / PowerShell linter; whether `Lint` becomes a required check is the owner's decision.
