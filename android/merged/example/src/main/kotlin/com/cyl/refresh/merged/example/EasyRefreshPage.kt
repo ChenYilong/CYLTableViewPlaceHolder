@@ -88,7 +88,7 @@ private class TextRows(private val tap: (Int) -> Unit) : RecyclerView.Adapter<Re
 /**
  * One flutter_easy_refresh page (iOS `CYLEasyRefreshDemoViewController`), by its iOS [method].
  */
-@Suppress("NotifyDataSetChanged", "CyclomaticComplexMethod", "LongMethod")
+@Suppress("NotifyDataSetChanged", "CyclomaticComplexMethod", "LongMethod") // one branch per demo; all rows change
 internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
     val context = requireContext()
     val density = context.resources.displayMetrics.density

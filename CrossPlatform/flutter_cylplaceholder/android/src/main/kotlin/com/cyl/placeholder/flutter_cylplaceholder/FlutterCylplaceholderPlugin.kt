@@ -50,7 +50,7 @@ class FlutterCylplaceholderPlugin : FlutterPlugin, ActivityAware, MethodChannel.
         val bridge = hud ?: CYLPlaceholderHUDBridge(host, host.findViewById<ViewGroup>(android.R.id.content)) { action ->
             hudChannel?.invokeMethod("onAction", action)
         }.also { hud = it }
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val arguments = call.arguments as? Map<String, Any?>
         if (bridge.handle(call.method, arguments)) result.success(null) else result.notImplemented()
     }

@@ -156,7 +156,7 @@ open class WaterDropView(context: Context) : View(context) {
     /**
      * Does nothing; kept from the Java version.
      */
-    @Suppress("UNUSED_PARAMETER")
+    @Suppress("UNUSED_PARAMETER") // the signature is fixed by the caller
     open fun updateCompleteState(offset: Int, maxHeight: Int) {
     }
 

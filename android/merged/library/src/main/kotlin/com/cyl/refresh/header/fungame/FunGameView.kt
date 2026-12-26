@@ -322,7 +322,7 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
 
     @Deprecated("Only called by the layout; use RefreshLayout.setPrimaryColorsId.")
     override fun setPrimaryColors(@ColorInt vararg colors: Int) {
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION") // overrides a deprecated member of the Java-compatible API
         super.setPrimaryColors(*colors)
         if (colors.isNotEmpty()) {
             mMaskViewTop.setTextColor(colors[0])

@@ -64,7 +64,7 @@ open class ArrowDrawable : PaintDrawable() {
  * The base of the classics header and footer: an arrow, a spinner and a title (`ClassicsAbstract`). The setters
  * return [T] for chaining.
  */
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
 abstract class ClassicsAbstract<T : ClassicsAbstract<T>>(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
     SimpleComponent(context, attrs, defStyleAttr), RefreshComponent {
 

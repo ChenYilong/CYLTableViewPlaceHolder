@@ -18,7 +18,7 @@ import io.flutter.plugin.platform.PlatformViewFactory
  */
 class CYLPlaceholderPlatformViewFactory(private val messenger: BinaryMessenger) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val params = args as? Map<String, Any?> ?: emptyMap()
         return CYLPlaceholderPlatformView(context, viewId, messenger, params)
     }

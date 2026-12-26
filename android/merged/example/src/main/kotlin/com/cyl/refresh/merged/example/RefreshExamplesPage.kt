@@ -163,7 +163,7 @@ class RefreshExamplesPage : StackPage() {
         layout.setRefreshContent(list)
         val buttons = ArrayList<Button>()
 
-        @Suppress("NotifyDataSetChanged")
+        @Suppress("NotifyDataSetChanged") // the whole data set changes
         fun reload() = rows.notifyDataSetChanged()
 
         // New data for a pull down.
@@ -463,7 +463,7 @@ private object ExampleImages {
     /**
      * Decodes [asset] into one drawable every 50 ms of the GIF.
      */
-    @Suppress("DEPRECATION")
+    @Suppress("DEPRECATION") // android.graphics.Movie is deprecated; it still decodes the GIF frames
     private fun frames(context: Context, asset: String): List<Drawable> = cache.getOrPut(asset) {
         val movie = context.assets.open(asset).use { Movie.decodeStream(it) } ?: return@getOrPut emptyList()
         val duration = movie.duration().takeIf { it > 0 } ?: 1000
@@ -520,7 +520,7 @@ private class DIYViews(component: CYLRefreshComponent, logo: Boolean, switchAtEn
     val label = TextView(context).apply {
         setTextColor(Color.rgb(255, 128, 0)); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
     }
-    @Suppress("UseSwitchCompatOrMaterialCode")
+    @Suppress("UseSwitchCompatOrMaterialCode") // the example does not depend on AppCompat
     val toggle = Switch(context).apply { isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
     val loading = ProgressBar(context).apply { visibility = View.INVISIBLE }
 

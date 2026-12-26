@@ -100,7 +100,7 @@ internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolea
     val layout = CYLRefreshLayout(context)
     layout.setRefreshContent(grid)
 
-    @Suppress("NotifyDataSetChanged")
+    @Suppress("NotifyDataSetChanged") // the whole data set changes
     fun reload() {
         items.notifyDataSetChanged()
         // Show the footer only when there is something to load after.

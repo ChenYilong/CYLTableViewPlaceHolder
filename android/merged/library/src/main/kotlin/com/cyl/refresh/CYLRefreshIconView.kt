@@ -180,7 +180,7 @@ class CYLRefreshIconView(context: Context) : FrameLayout(context) {
         val size = icon[SIZE] as? FloatArray
         // The inherited iconSizeDp rebuilds the animation view: set only on a change.
         size?.let { CYLSize(it[0], it[1]) }?.takeIf { it != placeholderView.iconSizeDp }?.let { placeholderView.iconSizeDp = it }
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val images = icon[IMAGES] as? List<Drawable>
         val path = icon[ANIMATION_FILE_PATH] as? String
         when {

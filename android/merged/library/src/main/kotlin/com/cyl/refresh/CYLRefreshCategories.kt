@@ -11,7 +11,7 @@ import com.cyl.refresh.merged.R
  * header, the state footers and their subclasses) shows them; any other control keeps them, as iOS does.
  */
 
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
 private val CYLRefreshComponent.storedStateTitles: MutableMap<CYLRefreshState, String>
     get() = (view.view.getTag(R.id.cyl_refresh_state_titles) as? MutableMap<CYLRefreshState, String>)
         ?: mutableMapOf<CYLRefreshState, String>().also { view.view.setTag(R.id.cyl_refresh_state_titles, it) }

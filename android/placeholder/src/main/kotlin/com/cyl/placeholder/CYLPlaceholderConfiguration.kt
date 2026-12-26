@@ -118,7 +118,7 @@ internal fun readConfigurationFile(context: Context, path: String, error: CYLPla
     }.getOrElse { return error.fail("The configuration file cannot be read: ${it.message}") }
     val plist = path.lowercase().endsWith(".plist")
     val parsed = if (plist) CYLPlaceholderConfiguration_fromPropertyList(text) else CYLPlaceholderConfiguration_fromJSON(text)
-    @Suppress("UNCHECKED_CAST")
+    @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
     return parsed as? Map<String, Any?> ?: error.fail(if (plist) "The configuration file is not a property list dictionary." else "The configuration file is not a JSON object.")
 }
 
@@ -231,7 +231,7 @@ fun CYLPlaceholderComponent.Companion.componentWithDictionary(context: Context, 
         }
         "separator" -> CYLPlaceholderComponent.separatorComponentWithText(title ?: configuredText(context, mapOf("textKey" to "CYLPlaceholderScenarioOrSeparator", "text" to "or"), "text", "textKey") ?: "or")
         "item" -> {
-            @Suppress("UNCHECKED_CAST")
+            @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
             val attributes = dictionary["attributes"] as? Map<String, Any?> ?: return error.fail("An item component needs an \"attributes\" dictionary.")
             val resolved = HashMap<String, Any>()
             attributes.forEach { (key, value) -> if (value != null) resolved[key] = if (key == "CYLPlaceholderItemImage" && value is String) drawableId(context, value) else value }
@@ -265,7 +265,7 @@ fun CYLPlaceholderStackView.Companion.fromConfiguration(
     if (list != null) {
         if (list !is List<*> || list.isEmpty()) return error.fail("\"components\" must be a non-empty array.")
         for (entry in list) {
-            @Suppress("UNCHECKED_CAST")
+            @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
             components += CYLPlaceholderComponent.componentWithDictionary(context, entry as? Map<String, Any?>, error) ?: return null
         }
     } else if (scenario != null) {
@@ -276,7 +276,7 @@ fun CYLPlaceholderStackView.Companion.fromConfiguration(
     val overrides = configuration["overrides"]
     if (overrides != null && overrides !is List<*>) return error.fail("\"overrides\" must be an array.")
     for (override in overrides as List<*>? ?: emptyList<Any?>()) {
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
         val fields = override as? Map<String, Any?>
         val index = (fields?.get("index") as? Number)?.toInt()
         if (fields == null || index == null || index < 0 || index >= components.size) return error.fail("Each override needs the \"index\" of an existing component.")
@@ -389,7 +389,7 @@ fun Activity.cyl_applyStatusConfiguration(configuration: Map<String, Any?>?, err
     val barValue = configuration["statusBar"]
     var bar: CYLPlaceholderStatusView? = null
     if (barValue is Map<*, *>) {
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
         bar = CYLPlaceholderStatusView.fromConfiguration(this, barValue as Map<String, Any?>, error) ?: return false
     } else if (barValue != null && !(barValue is Boolean || barValue == "networkUnavailable")) {
         error.fail("\"statusBar\" must be true, \"networkUnavailable\" or a dictionary.")

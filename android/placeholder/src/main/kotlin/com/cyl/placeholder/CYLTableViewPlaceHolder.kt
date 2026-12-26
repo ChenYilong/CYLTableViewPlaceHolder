@@ -190,7 +190,7 @@ fun RecyclerView.cyl_placeholderViewBlock(placeholderViewBlock: CYLTablePlacehol
  * Reloads the list and shows or removes its placeholder (iOS `cyl_reloadData`); an adapter that is a
  * [CYLTableViewPlaceHolderDelegate] gives the placeholder.
  */
-@Suppress("NotifyDataSetChanged")
+@Suppress("NotifyDataSetChanged") // the whole data set changes
 fun RecyclerView.cyl_reloadData() {
     val state = placeholderState()
     state.observe()

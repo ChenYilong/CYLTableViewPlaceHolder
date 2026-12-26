@@ -296,7 +296,7 @@ open class SpinnerStyle protected constructor(
         /**
          * Every style, by index.
          */
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION") // the list keeps the deprecated styles for index parity with the Java version
         @JvmField val values = arrayOf(Translate, Scale, FixedBehind, FixedFront, MatchLayout)
     }
 }

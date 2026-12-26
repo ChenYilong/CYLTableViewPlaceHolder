@@ -99,7 +99,11 @@ object CYLPlaceholderBridge {
      * name was understood.
      */
     @JvmStatic
-    fun updateStackView(view: CYLPlaceholderStackView, name: String, @Suppress("UNUSED_PARAMETER") value: Any?): Boolean = when (name) {
+    fun updateStackView(
+        view: CYLPlaceholderStackView,
+        name: String,
+        @Suppress("UNUSED_PARAMETER") value: Any? // the signature is fixed by the caller
+    ): Boolean = when (name) {
         "restartAnimation" -> { view.restartAnimation(); true }
         else -> false
     }
@@ -134,7 +138,7 @@ class CYLPlaceholderHUDBridge(context: Context, container: ViewGroup, onAction: 
             "showComponents" -> {
                 val entries = arguments?.get("components") as? List<*> ?: return false
                 val components = entries.map { entry ->
-                    @Suppress("UNCHECKED_CAST")
+                    @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
                     CYLPlaceholderComponent.componentWithDictionary(context, entry as? Map<String, Any?>) ?: return false
                 }
                 val names = entries.mapNotNull { ((it as? Map<*, *>)?.get("action") as? String)?.takeIf(String::isNotEmpty) }.toSet()

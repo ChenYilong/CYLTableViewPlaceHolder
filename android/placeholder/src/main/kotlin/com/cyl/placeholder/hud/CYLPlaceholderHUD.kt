@@ -1,6 +1,6 @@
 // CYLPlaceholderHUD: the only HUD kernel, in its own folder (hud/). The package stays com.cyl.placeholder so every caller of
 // CYLPlaceholderHUD keeps compiling (docs/Placeholder-HUD.md).
-@file:Suppress("PackageDirectoryMismatch")
+@file:Suppress("PackageDirectoryMismatch") // the file declares the parent package and lives in its own HUD folder
 
 package com.cyl.placeholder
 

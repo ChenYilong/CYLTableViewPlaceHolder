@@ -1,7 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin, with the pull requests and issue fixes of the Java copy (docs/Android-Port.md). Field and method names and
 // the JVM signatures match the Java version.
-@file:Suppress("MemberVisibilityCanBePrivate", "unused")
+@file:Suppress("MemberVisibilityCanBePrivate", "unused") // public API of the translated library; used by apps
 
 package com.cyl.refresh.layout
 
@@ -1577,7 +1577,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     }
 
     // View's constructor may call these before the fields exist.
-    @Suppress("UNNECESSARY_SAFE_CALL", "USELESS_CAST")
+    @Suppress("UNNECESSARY_SAFE_CALL", "USELESS_CAST") // the Java-compatible signature accepts null from Java callers
     override fun setNestedScrollingEnabled(enabled: Boolean) {
         mEnableNestedScrolling = enabled
         (mNestedChild as NestedScrollingChildHelper?)?.isNestedScrollingEnabled = enabled

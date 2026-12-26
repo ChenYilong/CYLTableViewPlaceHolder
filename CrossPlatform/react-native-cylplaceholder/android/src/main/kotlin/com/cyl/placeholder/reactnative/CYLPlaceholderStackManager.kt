@@ -20,7 +20,7 @@ class CYLPlaceholderStackManager : SimpleViewManager<CYLPlaceholderStackHostView
         CYLPlaceholderStackHostView(context).also { view ->
             view.onAction = { name ->
                 val event = Arguments.createMap().apply { putString("action", name) }
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topAction", event)
             }
         }

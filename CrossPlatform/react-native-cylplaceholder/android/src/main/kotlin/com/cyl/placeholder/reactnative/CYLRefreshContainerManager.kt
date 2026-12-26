@@ -21,19 +21,19 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
     override fun createViewInstance(context: ThemedReactContext): CYLRefreshContainerView =
         CYLRefreshContainerView(context).also { view ->
             view.onRefresh = {
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topRefresh", Arguments.createMap())
             }
             view.onLoadMore = {
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topLoadMore", Arguments.createMap())
             }
             view.onSecondaryOpen = { edge ->
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topSecondaryOpen", secondaryEventBody(edge))
             }
             view.onSecondaryClose = { edge ->
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topSecondaryClose", secondaryEventBody(edge))
             }
         }

@@ -57,11 +57,11 @@ class CYLPlaceholderHUDModule(private val reactContext: ReactApplicationContext)
 
     /** Required by `NativeEventEmitter`. */
     @ReactMethod
-    fun addListener(@Suppress("UNUSED_PARAMETER") eventName: String) = Unit
+    fun addListener(@Suppress("UNUSED_PARAMETER") eventName: String) = Unit // the signature is fixed by the caller
 
     /** Required by `NativeEventEmitter`. */
     @ReactMethod
-    fun removeListeners(@Suppress("UNUSED_PARAMETER") count: Double) = Unit
+    fun removeListeners(@Suppress("UNUSED_PARAMETER") count: Double) = Unit // the signature is fixed by the caller
 
     companion object {
         /** The module name, `NativeModules.CYLPlaceholderHUD`. */
