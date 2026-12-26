@@ -42,6 +42,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     // [CN] 本刷新尾加入的底部 inset：`cylH`；位于标签栏上方时只补标签栏尚未覆盖的部分。
     private var reservedInset: CGFloat = 0
     private var updatingReservedInset = false
+    // [EN] `contentInset.bottom` as the footer last wrote it: any other value was written by someone else.
+    // [CN] 刷新尾上次写入后的 `contentInset.bottom`：其他值说明是别处写入的。
+    private var writtenInset: CGFloat = 0
 
     // MARK: - Public properties
 
@@ -199,37 +202,38 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private func updateReservedInset() {
         guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
-        forgetOverwrittenInset(in: scrollView)
+        // [EN] Without a bar nothing is added again, so this waits for the give-back.
+        // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。
+        if tabBarOverlap(of: scrollView) != nil { forgetOverwrittenInset(in: scrollView) }
         let wanted = wantedInset
         if abs(wanted - reservedInset) < 0.5 { return }
         reserve(wanted, in: scrollView)
         updateAutoHideVisibility()
     }
 
-    // [EN] Under a tab bar, a `contentInset.bottom` smaller than the footer's part means the app has written over it: the
-    //      part is gone. Checked where it is used: the write can move the offset, so the footer may already have added its
-    //      part again before the inset change is reported.
-    // [CN] 位于标签栏上方时，`contentInset.bottom` 小于刷新尾已加的部分，说明应用已覆盖它：该部分不存在了。在使用处检查：写入可能移动
-    //      offset，刷新尾可能在 inset 变化通知到达之前已经重新加入。
+    // [EN] A `contentInset.bottom` that someone else wrote and that is smaller than the footer's part has replaced it: the
+    //      part is gone. A negative inset the app had before the footer added its part is the footer's own write, so it is
+    //      kept. Checked where it is used: a write can move the offset before the inset change is reported.
+    // [CN] 别处写入且小于刷新尾已加部分的 `contentInset.bottom` 已覆盖该部分：该部分不存在了。刷新尾加入之前应用已有的负 inset，
+    //      写入结果仍是刷新尾自己的值，因此保留。在使用处检查：写入可能在 inset 变化通知到达之前移动 offset。
     private func forgetOverwrittenInset(in scrollView: UIScrollView) {
-        if scrollView.contentInset.bottom < reservedInset - 0.5, tabBarOverlap(of: scrollView) != nil {
+        let bottom = scrollView.contentInset.bottom
+        if bottom < reservedInset - 0.5, abs(bottom - writtenInset) > 0.5 {
             reservedInset = 0
         }
     }
 
-    // [EN] Changes the footer's part of the bottom inset to `value`. Giving inset back never takes `contentInset.bottom`
-    //      below zero (the app may have written over the footer's part). The flag keeps the offset and inset changes this
-    //      causes from counting it again.
-    // [CN] 把刷新尾占用的底部 inset 改为 `value`。归还时 `contentInset.bottom` 不会小于零（应用可能已覆盖刷新尾的部分）。
-    //      标志位避免由此引发的 offset、inset 变化重复计算。
+    // [EN] Changes the footer's part of the bottom inset to `value`; a part the app wrote over is not given back. The flag
+    //      keeps the offset and inset changes this causes from counting it again.
+    // [CN] 把刷新尾占用的底部 inset 改为 `value`；已被应用覆盖的部分不再归还。标志位避免由此引发的 offset、inset 变化重复计算。
     private func reserve(_ value: CGFloat, in scrollView: UIScrollView) {
         let wasUpdating = updatingReservedInset
         updatingReservedInset = true
         forgetOverwrittenInset(in: scrollView)
-        var delta = value - reservedInset
-        if delta < 0 { delta = -min(-delta, max(0, scrollView.contentInset.bottom)) }
+        let delta = value - reservedInset
         reservedInset = value
         scrollView.cylInsetB += delta
+        writtenInset = scrollView.contentInset.bottom
         updatingReservedInset = wasUpdating
     }
 
@@ -461,7 +465,6 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 state = .idle
 
                 if let scrollView = scrollView { reserve(0, in: scrollView) }
-                reservedInset = 0
             } else if lastHidden && !newValue {
                 if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
 

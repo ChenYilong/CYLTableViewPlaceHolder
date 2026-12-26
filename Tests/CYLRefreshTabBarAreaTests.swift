@@ -218,6 +218,74 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] Without a tab bar, removing the footer gives back exactly its part: a negative app inset stays, and so does an
+    //      inset the app wrote over the footer's part.
+    // [CN] 没有标签栏时，移除刷新尾只归还它自己的部分：应用的负 inset 保留，应用覆盖刷新尾部分后写入的 inset 也保留。
+    func testWithoutATabBarRemovingTheFooterKeepsTheAppInset() {
+        for before in [true, false] {
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            let (table, _) = makeTable(footer: CYLRefreshAutoNormalFooter(refreshingBlock: {}), tabBar: false)
+            table.cylFooter = nil
+            if before { table.contentInset.bottom = -20 }
+            table.cylFooter = footer
+            spin()
+            if !before { table.contentInset.bottom = 16 }
+            spin()
+            table.cylFooter = nil
+            XCTAssertEqual(table.contentInset.bottom, before ? -20 : 16, accuracy: 0.5, "before \(before)")
+        }
+    }
+
+    // [EN] With inset adjustment off, a spring-back footer keeps the last row at the bar's top, at rest and after a load.
+    // [CN] 关闭 inset 调整时，回弹刷新尾让最后一行停在标签栏顶部，静止和加载后都一样。
+    func testASpringBackFooterReservesTheBarAreaWithoutInsetAdjustment() {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        table.contentInsetAdjustmentBehavior = .never
+        spin()
+        scrollToEnd(table)
+        let resting = table.contentInset.bottom
+        XCTAssertGreaterThan(resting, 0)
+        assertFooterInTheBarArea(table, tabs, "never, at rest")
+        footer.beginRefreshing()
+        spin()
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, loading")
+        footer.endRefreshing()
+        spin()
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, after loading")
+        footer.isHidden = true
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never, hidden")
+        footer.isHidden = false
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, shown again")
+        table.cylFooter = nil
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never, removed")
+    }
+
+    // [EN] Header auto-hide under a tab bar hides the retracted header and leaves the footer's area as it is.
+    // [CN] 标签栏下刷新头自动隐藏：收回的刷新头被隐藏，刷新尾区域不变。
+    func testHeaderAutoHideUnderATabBar() {
+        for autoHide in [true, false] {
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            let header = CYLRefreshNormalHeader(refreshingBlock: {})
+            table.cylHeader = header
+            table.cylAutoHideRefreshHeader = autoHide
+            table.setContentOffset(CGPoint(x: 0, y: -table.adjustedContentInset.top), animated: false)
+            spin()
+            XCTAssertEqual(header.layer.mask != nil, autoHide, "header hidden exactly when auto-hide is on")
+            scrollToEnd(table)
+            assertFooterInTheBarArea(table, tabs, "header auto-hide \(autoHide)")
+        }
+    }
+
     // [EN] A little spacing of the app's own does not bring the footer back above the bar.
     // [CN] 应用自己的少量间距不会让刷新尾回到标签栏上方。
     func testSmallAppSpacingAddsNoFooterHeight() {
