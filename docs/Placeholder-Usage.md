@@ -106,10 +106,22 @@ let view = try CYLPlaceholderView(itemAttributes: item, imageBundle: nil)
 | `GIF` | `CYLAnimatedItem/GIF` (ImageIO) | iOS 15 | GIF animations; without it a GIF shows as a static image |
 
 ```ruby
-# [CN] CYLAnimatedItem pod 尚未发布到 CocoaPods trunk：按 commit 从 CYLTabBarController 仓库引入（Cartfile 固定的最新 commit）。
-# [EN] The CYLAnimatedItem pod is not on the CocoaPods trunk yet: take it from the CYLTabBarController repository by commit (the newest, pinned in the Cartfile).
-pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '<sha>'
-pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
+# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。commit 是 CYLTabBarController 的 1.101.2。
+# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. The commit is CYLTabBarController 1.101.2.
+pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5', :subspecs => ['Core', 'LottieSwift', 'PAG', 'Rive', 'GIF']
+%w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
+  pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+end
+pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+# [CN] Xcode 27 拒绝低于 iOS 15 的 pod target（lottie-ios 13.0、RiveRuntime 14.0、libpag 9.0）。下面这段写在 target 块之外；一个 Podfile 只能有一个 post_install，已有时把循环并进去。
+# [EN] Xcode 27 refuses pod targets below iOS 15 (lottie-ios 13.0, RiveRuntime 14.0, libpag 9.0). Put this outside the target block; a Podfile can have only one post_install, so merge the loop into yours if you have one.
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end
 ```
 
 ### 内置动画资源 / Built-in animation resources
@@ -155,16 +167,22 @@ let loading = try CYLPlaceholderView(itemAttributes: [
 | Lottie 支持 `CYLPlaceholderItemAnimationColors`、`CYLPlaceholderItemAnimationDarkColors` 以及 `CYLPlaceholderItemLottieDarkColors`：字典的键是 Lottie keypath，值为 `UIColor` 或十六进制颜色字符串。深色配置覆盖普通配置，格式专属配置优先。Rive 支持 `CYLPlaceholderItemAnimationColors`、`CYLPlaceholderItemRiveDarkColors`，键为 view model 颜色属性路径；`color` 选项设置浅色颜色。自定义播放器可实现 `setAnimationColors:`；PAG 与 GIF 与 CYLTabBarController 一样不支持颜色覆盖。Lottie keypath 颜色已通过渲染像素测试验证。 | Lottie supports `CYLPlaceholderItemAnimationColors`, `CYLPlaceholderItemAnimationDarkColors` and `CYLPlaceholderItemLottieDarkColors`: the dictionary keys are Lottie keypaths and the values are a `UIColor` or a hexadecimal color string. Dark configuration overrides the normal one, and format-specific configuration takes priority. Rive supports `CYLPlaceholderItemAnimationColors` and `CYLPlaceholderItemRiveDarkColors`, with view model color property paths as keys; the `color` option sets the light color. A custom player can implement `setAnimationColors:`; PAG and GIF, like CYLTabBarController, do not support color overrides. Lottie keypath colors have been verified with a rendered-pixel test. |
 | `itemAttributes` 保留传入的其他键，供将来使用；其他未实现的 TabBar 配置目前不会生效。示例 **Auto → Styles** 底部提供代码和 plist 两种配置演示。布局参考 CYLTabBarController；其 MIT 许可随资源包提供。 | `itemAttributes` keeps the other keys that are passed in, for future use; other TabBar settings that are not implemented have no effect for now. The example **Auto → Styles** shows both the code and the plist configuration at the bottom. The layout follows CYLTabBarController; its MIT license ships with the resource bundle. |
 | 实现通过 method swizzling 拦截 UIKit 方法，影响进程中对应类的方法分发；未启用 block 的列表不安装占位视图。子类覆盖更新方法而不调用 `super`、以及 diffable data source 的内部更新不保证触发检查。示例应用右上角的 **Auto** 可体验两种列表、数据更新及取消功能。不要在同一个列表上同时依赖旧 API 与新 API；启用新 API 会移除旧占位视图。 | The implementation intercepts UIKit methods with method swizzling, which affects the method dispatch of those classes in the process; lists that have not enabled the block do not install a placeholder view. Subclasses that override the update methods without calling `super`, and the internal updates of a diffable data source, are not guaranteed to trigger the check. **Auto** at the top right of the example app lets you try both kinds of list, data updates and cancellation. Do not rely on both the old and the new API on the same list; enabling the new API removes the old placeholder view. |
-| 开发版本可用 CocoaPods 本地路径或 Git 分支集成，例如 `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'`。Carthage 可使用 `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`，以 `carthage update --use-xcframeworks --platform iOS` 构建，将 `CYLTableViewPlaceHolder.xcframework` 链接并嵌入应用；资源 bundle 已包含在 framework 中。 | A development version can be integrated with a CocoaPods local path or a Git branch, for example `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'`. Carthage can use `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`, built with `carthage update --use-xcframeworks --platform iOS`; link and embed `CYLTableViewPlaceHolder.xcframework` in the app; the resource bundle is already included in the framework. |
+| 开发版本可用 CocoaPods 本地路径或 Git 分支集成，例如 `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'`（还要加上下面“第一步”代码块里的 CYLAnimatedItem、CYLBadge、CYLUtils 和 CYLDeallocBlockExecutor 几行，它们不随 :path 引入）。Carthage 可使用 `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`，以 `carthage update --use-xcframeworks --platform iOS` 构建，将 `CYLTableViewPlaceHolder.xcframework` 链接并嵌入应用；资源 bundle 已包含在 framework 中。 | A development version can be integrated with a CocoaPods local path or a Git branch, for example `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'` (also add the CYLAnimatedItem, CYLBadge, CYLUtils and CYLDeallocBlockExecutor lines of the "Step 1" block below; :path does not bring them in). Carthage can use `github "ChenYilong/CYLTableViewPlaceHolder" "<branch-or-commit>"`, built with `carthage update --use-xcframeworks --platform iOS`; link and embed `CYLTableViewPlaceHolder.xcframework` in the app; the resource bundle is already included in the framework. |
 
 ## 第一步：使用 CocoaPods 导入 / Step 1: Install with CocoaPods
 
 | 中文 | English |
 | --- | --- |
-| 在 `Podfile` 中进行如下导入： | Add the following to your `Podfile`: |
+| 在 `Podfile` 中进行如下导入（CocoaPods trunk 只读，停在 1.1.0，所以每个 pod 都从 Git 取）： | Add the following to your `Podfile` (CocoaPods trunk is read-only and stops at 1.1.0, so every pod comes from Git): |
 
 ```ruby
-pod 'CYLTableViewPlaceHolder', '~> 1.1.0'
+# [CN] CocoaPods trunk 自 2026-12-02 只读，停在 1.1.0（旧的、只含 Objective-C 的 pod）：每个 pod 都按 tag 或 commit 从 Git 取。commit 是 CYLTabBarController 的 1.101.2。
+# [EN] CocoaPods trunk has been read-only since 2026-12-02 and stops at 1.1.0 (the old Objective-C-only pod): take every pod from Git by tag or commit. The commit is CYLTabBarController 1.101.2.
+pod 'CYLTableViewPlaceHolder', :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.5'
+%w[CYLAnimatedItem CYLBadge CYLUtils].each do |name|
+  pod name, :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'b10d47028f4a5e19f3ba60a362534cfe3fa86a4b'
+end
+pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
 ```
 
 | 中文 | English |

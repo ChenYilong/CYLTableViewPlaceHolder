@@ -1328,5 +1328,9 @@
  "CYLPlaceholderLoadMoreHost.cyl_placeholderDidChange": {
   "ios": "`CYLPlaceholderController.hideLoadMoreControls()` / `restoreLoadMoreControls()` (internal), called when the automatic or the `cylReloadData` placeholder shows or goes",
   "note": "same behavior: load more is hidden while the placeholder shows and comes back with data; headers stay (issue #8)"
+ },
+ "CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed": {
+  "ios": "`CYLPlaceholderScenarioCatalog` `+componentsForPageLoadFailedWithDetail:`",
+  "note": "Swift `componentsForPageLoadFailed(detail:)`; a static public-off icon with the localized title, the detail as a hint (none when nil or empty) and a filled Retry button (2026-12-25)"
  }
 }

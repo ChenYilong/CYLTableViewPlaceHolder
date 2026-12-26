@@ -20,7 +20,7 @@
 #   rn-ts-tests         the React Native library's TypeScript tests (CrossPlatform/react-native-cylplaceholder): `npm ci
 #                       --ignore-scripts`, then `npm test` (node --test with --experimental-strip-types, so node 22.6 or newer, and the
 #                       renderer tests with the pinned test-only devDependencies react, react-test-renderer and tsx);
-#                       `npm run typecheck` needs React Native's types, so it stays a manual check
+#                       `npm run typecheck` needs React Native's types, so it stays a manual check (the README, "Tests", gives the command and the 27 expected errors)
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
 #                       on PATH (pubspec floor 3.41, not run; known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3 through
 #                       subosito/flutter-action in .github/workflows/android.yml: keep the two in step)
@@ -30,7 +30,8 @@
 #   RUNNER_TEMP           where the clones and logs go; on CI the runner's, locally a fresh short folder under TMPDIR
 #   CYL_MAVEN_REPO_LOCAL  a private Maven local repository for publish and rn-tests; empty on CI (~/.m2), locally
 #                         $RUNNER_TEMP/m2 by default, so stale ~/.m2 artifacts cannot hide a missing version
-#   CYL_TABBAR_COMMIT     a CYLTabBarController commit to use instead of the resolver's newest one; unset on CI. Set it to the
+#   CYL_TABBAR_COMMIT     a CYLTabBarController commit to use instead of the resolver's newest one; set on CI by the temporary pin in
+#                         .github/workflows/android.yml (`env:` at the top), unset locally. Set it to the
 #                         commit a failed GitHub run printed ("CYLTabBarController <sha> ...") to repeat that run locally
 #   JAVA_HOME             JDK 17 like CI (setup-java 17); a JDK 25 fails Kotlin and Robolectric with false errors
 #
@@ -143,7 +144,7 @@ miniprogram_tests() {
   need_node22 miniprogram-tests || return 1
   [[ -d "$TABBAR/Example-Android" ]] || { echo "miniprogram-tests needs the clone-tabbar step first ($TABBAR is missing)" >&2; return 1; }
   local dir="$ROOT/CrossPlatform/wechat-miniprogram-cylplaceholder"
-  (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
+  (cd "$dir" && export CYL_TABBAR_DIR="$TABBAR" && npm run sync-example && npm test)
 }
 
 # [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx; `npm ci --ignore-scripts`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci --ignore-scripts`）。

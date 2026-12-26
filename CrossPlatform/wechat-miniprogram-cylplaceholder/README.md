@@ -204,13 +204,13 @@ Open this folder (`CrossPlatform/wechat-miniprogram-cylplaceholder`) in WeChat D
 points `miniprogramRoot` at `example/miniprogram/` and its `beforeCompile` hook runs `node scripts/sync-example.js`,
 which copies the components (and the `cyl-animated-item` copy they build on) into the example (a mini program cannot
 load files outside its root). Run `npm run sync-example` yourself if the hook is disabled. The script also copies the
-example's Lottie player from a CYLTabBarController checkout: `CYL_TABBAR_DIR`, else `../CYLTabBarController` next to
-this repository, else the repository's `Carthage/Checkouts/CYLTabBarController`. DevTools refuses the committed `touristappid`: put your own
+example's Lottie player from a CYLTabBarController checkout: `CYL_TABBAR_DIR`, else the repository's `Carthage/Checkouts/CYLTabBarController`
+(the pinned checkout that `bash scripts/cyltabbarcontroller-checkout.sh` creates), else `../CYLTabBarController` next to this repository. DevTools refuses the committed `touristappid`: put your own
 AppID in `project.private.config.json` (git-ignored), for example `{ "appid": "wx…" }`.
 
 ## Development
 
-- `npm test`: unit tests (`node --test`; CI uses Node 22; run `npm run sync-example` once first, it creates the git-ignored `example/miniprogram/components` that two tests load), including a check that the scenario list matches the Kotlin enum.
+- `npm test`: unit tests (`node --test`; CI uses Node 22; the repository's CI step `scripts/ci-android-tests.sh miniprogram-tests` refuses a Node older than 22.6; run `npm run sync-example` once first, it creates the git-ignored `example/miniprogram/components` that two tests load; without a CYLTabBarController checkout (see above) it exits with code 1 (`scripts/sync-example.js:65`) but still copies the components the tests load), including a check that the scenario list matches the Kotlin enum.
 - `npm run import-android`: re-imports the icons and strings from `android/placeholder` after they change.
 - `npm run sync-animated-item`: copies CYLTabBarController's `cyl-animated-item` (with `cyl-animation-placeholder`,
   `cyl-dealloc-block-executor`, `cyl-utils`, `cyl-badge` and upstream's model tests as

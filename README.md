@@ -1,6 +1,6 @@
 # CYLTableViewPlaceHolder【一行代码完成“空TableView占位视图”管理 / Empty table view placeholders in one line】
 
-![pod-v1.1.0](https://img.shields.io/badge/pod-v1.1.0-brightgreen.svg)  ![Swift core, Objective-C compatible](https://img.shields.io/badge/core-Swift%20%7C%20Objective--C%20compatible-orange.svg)  ![platform-iOS-15.0+](https://img.shields.io/badge/platform-iOS%2015.0%2B-ff69b4.svg)
+![version](https://img.shields.io/github/v/tag/ChenYilong/CYLTableViewPlaceHolder?label=version&color=brightgreen)  ![Swift core, Objective-C compatible](https://img.shields.io/badge/core-Swift%20%7C%20Objective--C%20compatible-orange.svg)  ![platform-iOS-15.0+](https://img.shields.io/badge/platform-iOS%2015.0%2B-ff69b4.svg)
 
 <!-- bound-classes: CYLPlaceholderView, CYLPlaceholderStackView, CYLPlaceholderHUD, CYLPlaceholderStatusView -->
 
@@ -85,7 +85,7 @@
 | **场景化占位**：`CYLPlaceholderStackView` 用 `CYLPlaceholderScenario` 一行创建“图标 + 标题 + 按钮”的组合（重试、联系客服、去设置等），共 36 个场景，含 8 个权限缺失场景。 | **Scenario placeholders**: `CYLPlaceholderStackView` builds an "icon + title + button" combination from a `CYLPlaceholderScenario` in one line (retry, contact support, open Settings and so on), 36 scenarios in all, 8 of them missing permissions. |
 | **HUD 与状态红条**：`CYLPlaceholderHUD`（SVProgressHUD 风格的加载框）和 `CYLPlaceholderStatusView`（顶部“网络不可用”红条）。 | **HUD and status bar**: `CYLPlaceholderHUD` (an SVProgressHUD-style loading box) and `CYLPlaceholderStatusView` (the red "network unavailable" bar at the top). |
 | **CYLRefresh**：下拉刷新、上拉加载、横向（trailer）刷新，样式与 MJRefresh 对应，另有 GIF 帧图片与 GIF、Lottie、PAG、Rive 图标动画刷新头 / 尾。 | **CYLRefresh**: pull-down refresh, pull-up loading and horizontal (trailer) refresh, with the styles of MJRefresh, plus refresh headers and footers with GIF frame images and GIF, Lottie, PAG and Rive icon animations. |
-| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片；CocoaPods 下安装对应子库即可；SwiftPM 下在依赖里打开对应的 trait（`Lottie`、`Rive`、`PAG`、`SVGA`，默认全部关闭）。**trait 转发已写入 `Package.swift`，尚未在 Xcode 构建验证，也尚无包含它的发布版本**（状态见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)）。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default; with CocoaPods you install the matching subspec, and with SwiftPM you turn on the matching trait in the dependency (`Lottie`, `Rive`, `PAG`, `SVGA`, all off by default). **The trait forwarding is written in `Package.swift`, not yet built in Xcode, and no release carries it yet** (status: [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)). |
+| **动画**：占位图、HUD 与刷新图标可播放 Lottie、PAG、Rive、SVGA 和 GIF；核心默认只显示静态图片；SwiftPM 下在依赖里打开对应的 trait（`Lottie`、`Rive`、`PAG`、`SVGA`，默认全部关闭）。镜像包 `CYLTableViewPlaceHolder-Swift` 的标签 `2.0.1` 到 `2.0.5` 已声明这些 trait（`2.0.0` 没有；`2.0.1` 到 `2.0.4` 于 2026-12-24 查过，`2.0.5` 于 2026-12-26 查过）。**打开 trait 的 Xcode 构建尚未验证**：CI 的构建与测试从不打开 trait（状态见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)）。 | **Animations**: placeholders, the HUD and refresh icons can play Lottie, PAG, Rive, SVGA and GIF; the core shows static images by default; with SwiftPM you turn on the matching trait in the dependency (`Lottie`, `Rive`, `PAG`, `SVGA`, all off by default). The tags `2.0.1` to `2.0.5` of the mirror `CYLTableViewPlaceHolder-Swift` declare these traits (`2.0.0` does not; `2.0.1` to `2.0.4` checked on 2026-12-24, `2.0.5` on 2026-12-26). **An Xcode build with a trait turned on is not verified yet**: the builds and tests of CI never turn a trait on (status: [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)). |
 
 ## 集成后的效果 / The result
 
@@ -99,21 +99,20 @@
 
 | 中文 | English |
 | --- | --- |
-| **Swift Package Manager**：在 Xcode 选 File > Add Package Dependencies，填入 `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`，产品选 `CYLTableViewPlaceHolder`（iOS 15+）；或写进 `Package.swift`（见下）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **Swift Package Manager**: in Xcode choose File > Add Package Dependencies, enter `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git` and pick the product `CYLTableViewPlaceHolder` (iOS 15+); or write it into `Package.swift` (below). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
+| **Swift Package Manager**：在 Xcode 选 File > Add Package Dependencies，填入本库的瘦源码镜像 `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git`，产品选 `CYLTableViewPlaceHolder`（iOS 15+）；或写进 `Package.swift`（见下）。刷新组件 `CYLRefresh` 已内置，无需其他刷新库。 | **Swift Package Manager**: in Xcode choose File > Add Package Dependencies, enter `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git`, the slim source mirror of this library, and pick the product `CYLTableViewPlaceHolder` (iOS 15+); or write it into `Package.swift` (below). The refresh component `CYLRefresh` is included; no other refresh library is needed. |
 | 核心依赖的 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit` 与 `CYLDeallocBlockExecutor` 经镜像包 `CYLTabBarController-Swift` 自动解析，不需要手写 commit。动画引擎（Lottie、PAG、Rive、SVGA、GIF）在 SwiftPM 下的覆盖情况、评分和计划见 [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md)。 | The core's `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit` and `CYLDeallocBlockExecutor` resolve through the mirror package `CYLTabBarController-Swift`; no commit has to be written by hand. Coverage of the animation engines (Lottie, PAG, Rive, SVGA, GIF) under SwiftPM, the score and the plan are in [docs/Swift-Package-Support.md](docs/Swift-Package-Support.md). |
 | **Flutter**：插件 `CrossPlatform/flutter_cylplaceholder` 带 Flutter 的 Swift Package Manager 目录（`ios/cyl_table_view_place_holder/Package.swift`）；**React Native** 保持不变（React Native 还没有 SwiftPM 路径）。 | **Flutter**: the plugin `CrossPlatform/flutter_cylplaceholder` carries Flutter's Swift Package Manager layout (`ios/cyl_table_view_place_holder/Package.swift`); **React Native** stays as it is (React Native has no SwiftPM path yet). |
 
 ```swift
 // [CN] Package.swift 里的依赖（iOS 15+）/ [EN] The dependency in Package.swift (iOS 15+)
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master")
-    // [CN] 需要动画时打开 trait / [EN] To play an animation turn a trait on (Lottie, Rive, PAG, SVGA; default none). Not in the thin mirror's
-    // 2.0.0: available from the first tag cut after this change.
-    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", branch: "master", traits: ["Lottie"])
+    .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5")
+    // [CN] 需要动画时打开 trait / [EN] To play an animation turn a trait on (Lottie, Rive, PAG, SVGA; default none)
+    // .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.5", traits: ["Lottie"])
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
-        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder")
+        .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder-Swift")
     ])
 ]
 ```
@@ -241,7 +240,7 @@ cylSetStatusDisplay(.all, animated: true)
 
 | 中文 | English |
 | --- | --- |
-| 本仓库还包含 Android、HarmonyOS 和微信小程序版本，名称和用法尽量与 iOS 一致。下面只给安装与初始化的最小代码，详细说明在 `docs/`。本仓库没有 Flutter 或 React Native 包。 | This repository also contains Android, HarmonyOS and WeChat Mini Program versions, with names and usage kept as close to iOS as possible. Only the minimal installation and initialization code is given below; the details are in `docs/`. This repository has no Flutter or React Native package. |
+| 本仓库还包含 Android、HarmonyOS 和微信小程序版本，名称和用法尽量与 iOS 一致。下面只给安装与初始化的最小代码，详细说明在 `docs/`。本仓库也包含 Flutter 包（`CrossPlatform/flutter_cylplaceholder`）和 React Native 包（`CrossPlatform/react-native-cylplaceholder`）。 | This repository also contains Android, HarmonyOS and WeChat Mini Program versions, with names and usage kept as close to iOS as possible. Only the minimal installation and initialization code is given below; the details are in `docs/`. It also contains a Flutter package (`CrossPlatform/flutter_cylplaceholder`) and a React Native package (`CrossPlatform/react-native-cylplaceholder`). |
 
 | 平台 | 位置 | 语言 | 详细文档 |
 | --- | --- | --- | --- |
@@ -249,6 +248,8 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md)、[Android-API-Map.md](docs/Android-API-Map.md)、[iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | 微信小程序 | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart（Android 与 iOS 的原生视图） | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript（原生部分：Android 用 Kotlin，iOS 用 Swift 与 Objective-C，HarmonyOS 用 ArkTS） | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 | Platform | Location | Language | Details |
 | --- | --- | --- | --- |
@@ -256,12 +257,33 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md), [Android-API-Map.md](docs/Android-API-Map.md), [iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | WeChat Mini Program | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| Flutter | `CrossPlatform/flutter_cylplaceholder/` | Dart (native views on Android and iOS) | [README](CrossPlatform/flutter_cylplaceholder/README.md) |
+| React Native | `CrossPlatform/react-native-cylplaceholder/` | TypeScript (native halves: Kotlin on Android, Swift and Objective-C on iOS, ArkTS on HarmonyOS) | [README](CrossPlatform/react-native-cylplaceholder/README.md) |
 
 ### Android / Android
 
 | 中文 | English |
 | --- | --- |
-| Kotlin 版：模块 `:placeholder`（占位图与 HUD，包名 `com.cyl.placeholder`）和 `:merged`（CYLRefresh，包名 `com.cyl.refresh.*`），未发布到 Maven Central；在 `android/` 的 Gradle 工程里引用模块，CYLTabBarController 的 Android 模块按 commit 从源码构建。构建示例：`./gradlew :merged-example:assembleDebug`。用法与 iOS 相同：`layout.cyl_header = CYLRefreshNormalHeader(context)`。详见 [Android-Port.md](docs/Android-Port.md)（含构建细节和截图）。 | The Kotlin version: the modules `:placeholder` (placeholder views and the HUD, package `com.cyl.placeholder`) and `:merged` (CYLRefresh, packages `com.cyl.refresh.*`), not published to Maven Central; reference the modules in the Gradle project under `android/`, and CYLTabBarController's Android modules are built from source at a commit. Build the example with `./gradlew :merged-example:assembleDebug`. Usage matches iOS: `layout.cyl_header = CYLRefreshNormalHeader(context)`. See [Android-Port.md](docs/Android-Port.md) (build details and screenshots). |
+| Kotlin 版：模块 `:placeholder`（占位图与 HUD，包名 `com.cyl.placeholder`）和 `:merged`（CYLRefresh，包名 `com.cyl.refresh.*`），已发布到 Maven Central（`io.github.chenyilong:cyl-table-view-place-holder` 与 `-refresh`，版本 1.101.2；`-refresh-rive` 只能从源码构建）；原生应用还需要 JitPack 仓库（见下面第一个代码块）。也可以在 `android/` 的 Gradle 工程里引用模块，CYLTabBarController 的 Android 模块按 commit 从源码构建。构建示例：`./gradlew :merged-example:assembleDebug`。用法与 iOS 相同：`layout.cyl_header = CYLRefreshNormalHeader(context)`。详见 [Android-Port.md](docs/Android-Port.md)（含构建细节和截图）。 | The Kotlin version: the modules `:placeholder` (placeholder views and the HUD, package `com.cyl.placeholder`) and `:merged` (CYLRefresh, packages `com.cyl.refresh.*`), published to Maven Central (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`, version 1.101.2; `-refresh-rive` from source only); a native app also needs the JitPack repository (first code block below). You can also reference the modules in the Gradle project under `android/`, and CYLTabBarController's Android modules are built from source at a commit. Build the example with `./gradlew :merged-example:assembleDebug`. Usage matches iOS: `layout.cyl_header = CYLRefreshNormalHeader(context)`. See [Android-Port.md](docs/Android-Port.md) (build details and screenshots). |
+
+```kotlin
+// [CN] 从 Maven Central 安装。cyl-utils 1.101.1 依赖 com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0，它不在 Maven Central 和 Google，只在 JitPack，所以需要 JitPack 仓库（只限这个组）；Flutter 与 React Native 应用自动带有它
+// [EN] Install from Maven Central. cyl-utils 1.101.1 depends on com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which is not on Maven Central or Google, only on JitPack, so the JitPack repository (limited to this group) is needed; Flutter and React Native apps get it automatically
+// [CN] settings.gradle.kts：把这些仓库并入已有的 dependencyResolutionManagement（Android Studio 工程不接受写在模块里的 repositories） / [EN] settings.gradle.kts: merge these repositories into the existing dependencyResolutionManagement (an Android Studio project rejects repositories in a module)
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
+    }
+}
+
+// [CN] 应用模块的 build.gradle.kts / [EN] build.gradle.kts of the app module
+dependencies {
+    implementation("io.github.chenyilong:cyl-table-view-place-holder:1.101.2")
+    implementation("io.github.chenyilong:cyl-table-view-place-holder-refresh:1.101.2")
+}
+```
 
 ```kotlin
 // [CN] 模块依赖（android/merged/example/build.gradle.kts）

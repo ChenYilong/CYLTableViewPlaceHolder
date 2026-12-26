@@ -36,6 +36,10 @@ ROOT = pathlib.Path(ARGUMENTS[0] if ARGUMENTS else pathlib.Path(__file__).resolv
 LIBRARY = ROOT / 'CYLTableViewPlaceHolder'
 PRIVATE_HEADERS = {'CYLPlaceholderItemAnimationService.h', 'CYLPlaceholderItemAnimationEngine.h'}
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+# A C function declaration: a return type (words, spaces, stars), the name, the parameters and trailing NS_* attributes. Written so that
+# no two neighbouring parts can match the same characters in several ways (the return type ends in a space or star and the name starts
+# a word; each attribute ends at a word boundary), so a long line that does not match fails in linear-ish time, not by backtracking.
+FUNCTION_DECLARATION = re.compile(r'[A-Za-z_][\w\s*]*[\s*][A-Za-z_]\w*\s*\(.*\)\s*(?:NS_\w+\b(?:\([^)]*\))?\s*)*;$')
 
 def objc_declarations(lines):
     """
@@ -121,7 +125,7 @@ def objc_declarations(lines):
             continue
         elif not in_container and re.match(r'(typedef|UIKIT_EXTERN|FOUNDATION_EXPORT|FOUNDATION_EXTERN|extern|static\s+inline|NS_INLINE|CG_INLINE)\b', stripped):
             declaration = stripped
-        elif not in_container and re.match(r'[A-Za-z_][\w\s\*]*\b[A-Za-z_]\w*\s*\(.*\)\s*(NS_\w+(\([^)]*\))?\s*)*;$', stripped):
+        elif not in_container and FUNCTION_DECLARATION.match(stripped):
             declaration = stripped
         if declaration:
             found.append((number, declaration, documented))

@@ -7,6 +7,7 @@
   "files": [
     "src",
     "android",
+    "!android/src/test",
     "ios",
     "harmony",
     "react-native-cylplaceholder.podspec",

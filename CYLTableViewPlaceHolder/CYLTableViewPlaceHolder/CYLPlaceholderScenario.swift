@@ -1167,4 +1167,25 @@ public final class CYLPlaceholderScenarioCatalog: NSObject {
             return []
         }
     }
+
+    /**
+     * [EN] The components of a page that failed to load, with the caller's `detail` under the title, for example the address that
+     *      failed or the error's description (the Android `componentsForPageLoadFailed`): an icon (the static public-off image, no
+     *      animation) with the localized title, `detail` as a hint (left out when nil or empty) and a filled "Retry" button
+     *      running `.retry`. Show them with `CYLPlaceholderStackView`.
+     * [CN] 页面加载失败的组件，标题下是调用方给出的 `detail`，例如失败的地址或错误描述（对应 Android 的 `componentsForPageLoadFailed`）：
+     *      图标（静态的 public-off 图片，没有动画）加本地化标题、`detail` 作为提示（为 nil 或空字符串时不加）和填充样式的“重试”按钮（`.retry`）。
+     *      用 `CYLPlaceholderStackView` 显示。
+     */
+    @objc(componentsForPageLoadFailedWithDetail:)
+    public class func componentsForPageLoadFailed(detail: String?) -> [CYLPlaceholderComponent] {
+        var components = [CYLPlaceholderComponent(bundledAnimation: nil, fallbackStyle: .publicOff,
+            title: CYLScenarioText("CYLPlaceholderScenarioPageLoadFailedTitle", "This page couldn't be loaded"),
+            size: CGSize(width: scenarioIconSide, height: scenarioIconSide), action: nil)]
+        if let detail = detail, !detail.isEmpty {
+            components.append(CYLPlaceholderComponent.hint(text: detail))
+        }
+        components.append(CYLScenarioButton(.retry, .filled))
+        return components
+    }
 }
