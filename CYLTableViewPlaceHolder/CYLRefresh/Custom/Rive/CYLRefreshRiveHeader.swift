@@ -148,9 +148,6 @@ public final class CYLRefreshRiveStyle: NSObject {
         super.init()
     }
 
-    /**
-     * [EN] `pullInput` for a pull of `offset` points. [CN] 拉动 `offset` 点时 `pullInput` 的值。
-     */
     // [EN] YES when the end of a refresh has a part of the animation to wait for. [CN] 刷新结束时是否有动画的结束部分需要等待。
     var playsFinish: Bool { finishTrigger != nil || loadingNumber != nil }
 
@@ -160,6 +157,9 @@ public final class CYLRefreshRiveStyle: NSObject {
         CYLRefreshRiveDrawnTable.fraction(forInput: input, table: drawnTable)
     }
 
+    /**
+     * [EN] `pullInput` for a pull of `offset` points. [CN] 拉动 `offset` 点时 `pullInput` 的值。
+     */
     func pullValue(offset: CGFloat) -> Double {
         let trigger = Double(max(1, triggerOffset))
         let start = trigger * min(max(pullInputStart, 0), 0.99)

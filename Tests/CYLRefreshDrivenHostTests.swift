@@ -50,7 +50,7 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertEqual(host.handle(method: "drive", arguments: ["offset": offset, "dragging": dragging, "startedAtEdge": true]), .success)
     }
 
-    func testCreationParametersChooseTheHeaderOrTheFooter() {
+    func testCreationParametersChooseTheHeaderOrTheFooter() throws {
         XCTAssertEqual(CYLRefreshDrivenHost.Params(nil), CYLRefreshDrivenHost.Params(["footer": false]))
         XCTAssertEqual(CYLRefreshDrivenHost.Params(["footer": "yes"]).footer, false, "only a boolean true counts, as on Android")
         let header = host(nil)
@@ -61,7 +61,7 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertTrue(footer.component is CYLRefreshBackNormalFooter)
         XCTAssertNotNil(footer.layout.footer)
         XCTAssertEqual(footer.layout.footer?.loadsAfterNoMoreData, true, "loadsAfterNoMoreData reached the footer")
-        XCTAssertFalse((host(["footer": true]).component as! CYLRefreshFooter).loadsAfterNoMoreData)
+        XCTAssertFalse((try XCTUnwrap(host(["footer": true]).component as? CYLRefreshFooter)).loadsAfterNoMoreData)
     }
 
     func testTheFooterSitsBelowTheVisibleAreaAndFollowsAResize() {
@@ -73,9 +73,9 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertEqual(footer.frame.minY, 90, accuracy: 0.5, "the footer follows the slot the host resizes")
     }
 
-    func testNoMoreDataIsScrolledIntoViewAndAPullStillMovesPastIt() {
+    func testNoMoreDataIsScrolledIntoViewAndAPullStillMovesPastIt() throws {
         let host = host(["footer": true])
-        let footer = host.component as! CYLRefreshFooter
+        let footer = try XCTUnwrap(host.component as? CYLRefreshFooter)
         _ = host.handle(method: "noMoreData", arguments: ["value": true])
         host.layout.layoutIfNeeded()
         let scrollView = host.layout.subviews.compactMap { $0 as? UIScrollView }.first!
@@ -130,9 +130,9 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         spin(1.5)
     }
 
-    func testTheFooterIsPulledWithANegativeOffsetAndEndsWithNoMoreData() {
+    func testTheFooterIsPulledWithANegativeOffsetAndEndsWithNoMoreData() throws {
         let host = host(["footer": true])
-        let footer = host.component as! CYLRefreshFooter
+        let footer = try XCTUnwrap(host.component as? CYLRefreshFooter)
         drive(host, -(host.component.expandHeight + 10))
         XCTAssertEqual(host.component.phase, .releaseToRefresh)
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
@@ -148,14 +148,14 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertTrue(footer.isNoMoreData)
     }
 
-    func testAFooterPulledAfterNoMoreDataStaysUnarmedUnlessLoadsAfterNoMoreData() {
+    func testAFooterPulledAfterNoMoreDataStaysUnarmedUnlessLoadsAfterNoMoreData() throws {
         let stays = host(["footer": true])
         _ = stays.handle(method: "noMoreData", arguments: ["value": true])
         drive(stays, -(stays.component.expandHeight + 10))
         _ = stays.handle(method: "release", arguments: nil)
         spin()
         XCTAssertFalse(stays.component.isRefreshing)
-        XCTAssertTrue((stays.component as! CYLRefreshFooter).isNoMoreData)
+        XCTAssertTrue((try XCTUnwrap(stays.component as? CYLRefreshFooter)).isNoMoreData)
         events = []
         let loads = host(["footer": true, "loadsAfterNoMoreData": true])
         _ = loads.handle(method: "noMoreData", arguments: ["value": true])
@@ -163,7 +163,7 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         _ = loads.handle(method: "release", arguments: nil)
         waitUntil { loads.component.isRefreshing }
         XCTAssertTrue(loads.component.isRefreshing)
-        XCTAssertFalse((loads.component as! CYLRefreshFooter).isNoMoreData)
+        XCTAssertFalse((try XCTUnwrap(loads.component as? CYLRefreshFooter)).isNoMoreData)
     }
 
     func testBadCallsAnswerWithErrorsOrNotImplemented() {
@@ -384,9 +384,9 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         }
     }
 
-    func testABehindHeaderStaysWholeInTheSlotAtEveryPull() {
+    func testABehindHeaderStaysWholeInTheSlotAtEveryPull() throws {
         let host = slotHost(["expandHeight": 60], height: 60)
-        (host.component as! CYLRefreshHeader).scrollMode = .behind
+        (try XCTUnwrap(host.component as? CYLRefreshHeader)).scrollMode = .behind
         for factor: CGFloat in [0.5, 1, 2, 3] {
             drive(host, 60 * factor)
             let header = headerInSlot(host)
@@ -398,9 +398,9 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         host.container.removeFromSuperview()
     }
 
-    func testAFrontHeaderIsWholeAndItsDrawingBelowItsFrameIsNotClipped() {
+    func testAFrontHeaderIsWholeAndItsDrawingBelowItsFrameIsNotClipped() throws {
         let host = slotHost(["style": "material"], height: 80)
-        XCTAssertEqual((host.component as! CYLRefreshHeader).scrollMode, .front)
+        XCTAssertEqual((try XCTUnwrap(host.component as? CYLRefreshHeader)).scrollMode, .front)
         for factor: CGFloat in [0.5, 1, 2, 3] {
             drive(host, 80 * factor)
             let header = headerInSlot(host)
@@ -426,12 +426,14 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         }
     }
 
-    func testTheScrollModeParameterIsAppliedAndABehindHeaderIsPinned() {
+    func testTheScrollModeParameterIsAppliedAndABehindHeaderIsPinned() throws {
         XCTAssertEqual(CYLRefreshDrivenHost.Params(["scrollMode": "behind"]).scrollMode, .behind)
         XCTAssertNil(CYLRefreshDrivenHost.Params(["scrollMode": "sideways"]).scrollMode)
-        XCTAssertEqual((slotHost(["scrollMode": "stretch"]).component as! CYLRefreshHeader).scrollMode, .stretch)
+        let stretched = slotHost(["scrollMode": "stretch"])
+        XCTAssertEqual((try XCTUnwrap(stretched.component as? CYLRefreshHeader)).scrollMode, .stretch)
         let behind = slotHost(["scrollMode": "behind"])
         drive(behind, 30)
-        XCTAssertEqual((behind.component as! CYLRefreshHeader).scrollMode, .front, "pinned like a front header")
+        let pinned = try XCTUnwrap(behind.component as? CYLRefreshHeader)
+        XCTAssertEqual(pinned.scrollMode, .front, "pinned like a front header")
     }
 }

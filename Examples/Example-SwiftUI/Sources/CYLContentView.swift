@@ -120,6 +120,7 @@ struct CYLContentView: View {
                 }
                 let viewport = scrollView.convert(scrollView.bounds, to: window)
                 let headerFrame = header.convert(header.bounds, to: window)
+                // swiftlint:disable:next is_disjoint - CGRect, not a Set
                 let visible = !headerFrame.intersection(viewport).isEmpty
                     && !header.isHidden && header.alpha > 0
                 refreshStatus = header.isRefreshing && header.superview === scrollView && visible

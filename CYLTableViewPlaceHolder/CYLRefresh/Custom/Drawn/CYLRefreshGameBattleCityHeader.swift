@@ -172,7 +172,8 @@ private final class BattleCityScene: CYLRefreshGamePlayingScene, SKPhysicsContac
             nodeEnemy = enemy
             enemy.name = Self.nameTank
             Self.fill(enemy, with: colorAccent)
-            enemy.position = CGPoint(x: sizeTank / 2 + 5, y: sizeTank * (0.5 + CGFloat(arc4random() % Self.tankRowNum)))
+            let row = CGFloat(UInt32.random(in: 0..<Self.tankRowNum))
+            enemy.position = CGPoint(x: sizeTank / 2 + 5, y: sizeTank * (0.5 + row))
             if let path = pathEnemy?.cgPath {
                 enemy.path = path
                 let body: SKPhysicsBody? = SKPhysicsBody(polygonFrom: path)

@@ -310,7 +310,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [CN] 由点列表（`CGPointFromString` 字符串，每两个点一笔）生成的笔画，带随机偏移。
      */
     @objc(linesFromArray:)
-    public class func linesFromArray(_ array: [String]) -> [CYLRefreshStoreHouseLine] {
+    public static func linesFromArray(_ array: [String]) -> [CYLRefreshStoreHouseLine] {
         var items = [CYLRefreshStoreHouseLine]()
         var i = 0
         while i * 2 + 1 < array.count {
@@ -321,7 +321,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             item.start = startPoint
             item.end = endPoint
             item.middle = CGPoint(x: (item.start.x + item.end.x) / 2, y: (item.start.y + item.end.y) / 2)
-            item.offset = CGFloat(Int(arc4random() % 200) - 100) / 100.0
+            item.offset = CGFloat(Int.random(in: 0..<200) - 100) / 100.0
             items.append(item)
             i += 1
         }
@@ -334,7 +334,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [CN] 用线条字体生成 `str` 的笔画，按 `scale` / 4 缩放，57 点宽的字形之间相隔 `space` 点；没有笔画的字符留出空位。
      */
     @objc(linesFrom:scale:space:)
-    public class func linesFrom(_ str: String, scale: CGFloat, space: Int) -> [CYLRefreshStoreHouseLine] {
+    public static func linesFrom(_ str: String, scale: CGFloat, space: Int) -> [CYLRefreshStoreHouseLine] {
         let scale = scale * 0.25
         var offsetX: CGFloat = 0
         var items = [CYLRefreshStoreHouseLine]()
@@ -348,7 +348,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
                     item.start = CGPoint(x: (offsetX + p.start.x) * scale, y: p.start.y * scale)
                     item.end = CGPoint(x: (offsetX + p.end.x) * scale, y: p.end.y * scale)
                     item.middle = CGPoint(x: (item.start.x + item.end.x) / 2, y: (item.start.y + item.end.y) / 2)
-                    item.offset = CGFloat(Int(arc4random() % 200) - 100) / 100.0
+                    item.offset = CGFloat(Int.random(in: 0..<200) - 100) / 100.0
                     items.append(item)
                 }
             }
@@ -361,7 +361,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [EN] The points of the Akta logo.
      * [CN] Akta 标志的点。
      */
-    @objc public class func arrayAkta() -> [String] {
+    @objc public static func arrayAkta() -> [String] {
         return [
             "{22,0}",
             "{0,30}",
@@ -402,7 +402,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [EN] The points of the StoreHouse logo.
      * [CN] StoreHouse 标志的点。
      */
-    @objc public class func arrayStoreHouse() -> [String] {
+    @objc public static func arrayStoreHouse() -> [String] {
         return [
             "{0,35}",
             "{12,42}",

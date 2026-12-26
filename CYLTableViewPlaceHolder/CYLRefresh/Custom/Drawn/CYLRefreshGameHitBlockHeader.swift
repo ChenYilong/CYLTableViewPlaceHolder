@@ -179,7 +179,7 @@ private final class HitBlockScene: CYLRefreshGamePlayingScene, SKPhysicsContactD
     }
 
     override func start() {
-        let y = (30.0 - CGFloat(arc4random() % 60)) / 100
+        let y = (30.0 - CGFloat(Int.random(in: 0..<60))) / 100
         NSLog("start.y = %@", NSNumber(value: Double(y)))
         nodeBall?.physicsBody?.applyImpulse(CGVector(dx: -0.5, dy: y))
     }

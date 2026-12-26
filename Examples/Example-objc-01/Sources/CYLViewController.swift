@@ -73,9 +73,9 @@ extension CYLViewController: UICollectionViewDelegate, UICollectionViewDataSourc
         let cell: UICollectionViewCell = collectionView.dequeueReusableCell(withReuseIdentifier: "Cell", for: indexPath)
         cell.backgroundColor = UIColor
             .init(
-                red: CGFloat(arc4random_uniform(255))/255.0,
-                green: CGFloat(arc4random_uniform(255))/255.0,
-                blue: CGFloat(arc4random_uniform(255))/255.0,
+                red: CGFloat(Int.random(in: 0..<255))/255.0,
+                green: CGFloat(Int.random(in: 0..<255))/255.0,
+                blue: CGFloat(Int.random(in: 0..<255))/255.0,
                 alpha: 1.0)
         return cell
     }

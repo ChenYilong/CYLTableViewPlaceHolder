@@ -27,7 +27,7 @@ public final class CYLRefreshVectorUtilities: NSObject {
      * [CN] 用元素的描边、填充与不透明度绘制 `path` 的形状图层，frame 为路径边界向外扩展半个描边宽度。
      */
     @objc(newLayerForElement:withPath:)
-    public class func newLayer(for element: CYLRefreshVectorElement, withPath path: CGPath?) -> CALayer {
+    public static func newLayer(for element: CYLRefreshVectorElement, withPath path: CGPath?) -> CALayer {
         let shapeLayer = CAShapeLayer()
         shapeLayer.name = element.identifier
         shapeLayer.setValue(element.identifier, forKey: elementIdentifierKey)

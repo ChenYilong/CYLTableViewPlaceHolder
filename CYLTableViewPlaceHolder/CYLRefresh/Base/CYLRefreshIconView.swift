@@ -226,7 +226,7 @@ open class CYLRefreshIconView: UIView {
     // [CN] 有标题时：在状态属性中加入图标之后的标题，横向排列。
     private func displayAttributes(_ attributes: NSDictionary) -> NSDictionary {
         guard let title = title, !title.isEmpty else { return attributes }
-        let display = attributes.mutableCopy() as! NSMutableDictionary
+        let display = NSMutableDictionary(dictionary: attributes)
         display[CYLPlaceholderItemTitle] = title
         display[CYLPlaceholderItemContentAxis] = "horizontal"
         if let font = titleFont { display[CYLPlaceholderItemTitleFont] = font }
@@ -248,7 +248,7 @@ open class CYLRefreshIconView: UIView {
         guard let attributes = attributes else { return }
         let view: CYLPlaceholderView
         do {
-            view = try CYLPlaceholderView(itemAttributes: displayAttributes(attributes) as! [AnyHashable: Any], imageBundle: nil)
+            view = try CYLPlaceholderView(itemAttributes: displayAttributes(attributes) as Dictionary, imageBundle: nil)
         } catch {
             NSLog("CYLRefresh: icon animation not shown: %@", error.localizedDescription)
             return

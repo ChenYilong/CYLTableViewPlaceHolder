@@ -98,6 +98,7 @@ open class CYLPlaceholderStatusView: UIView {
      */
     public override convenience init(frame: CGRect) {
         // [EN] The network bar's attributes are valid. [CN] 网络提示条的属性总是有效。
+        // swiftlint:disable:next force_try - packaged constant attributes
         try! self.init(frame: frame, itemAttributes: CYLPlaceholderStatusView.networkUnavailableItemAttributes)
     }
 

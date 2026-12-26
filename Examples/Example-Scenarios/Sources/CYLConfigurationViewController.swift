@@ -89,7 +89,7 @@ final class CYLConfigurationViewController: UIViewController {
 
     private func makePlaceholder() throws -> CYLPlaceholderStackView {
         let data = try Data(contentsOf: url)
-        guard url.pathExtension == "json", String(decoding: data, as: UTF8.self).contains("exampleTitleKey") else {
+        guard url.pathExtension == "json", data.range(of: Data("exampleTitleKey".utf8)) != nil else {
             // The core reads the file itself.
             return try CYLPlaceholderStackView(contentsOf: url, actions: actions)
         }

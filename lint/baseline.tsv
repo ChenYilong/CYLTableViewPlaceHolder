@@ -516,7 +516,6 @@ shellcheck	SC2337	CrossPlatform/harmonyos-cylplaceholder/scripts/build.sh	1
 shellcheck	SC2337	scripts/check-min-version.sh	1
 shellcheck	SC2337	scripts/ci-changes.sh	2
 shellcheck	suppression-without-reason	free-ram-macos.sh	1
-swiftlint	block_based_kvo	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshComponent.swift	1
 swiftlint	closure_parameter_position	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1
 swiftlint	cyclomatic_complexity	CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.swift	1
 swiftlint	cyclomatic_complexity	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1
@@ -565,15 +564,7 @@ swiftlint	file_length	Tests/CYLRefreshDrivenHostTests.swift	1
 swiftlint	file_length	Tests/CYLRefreshIconTests.swift	1
 swiftlint	file_length	Tests/CYLRefreshStylesAPITests.swift	1
 swiftlint	file_length	Tests/PlaceholderTests.swift	1
-swiftlint	force_cast	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshIconView.swift	2
-swiftlint	force_cast	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderStackView.swift	1
-swiftlint	force_cast	Examples/Example-Scenarios/Sources/CYLScenarioStyle.swift	2
-swiftlint	force_cast	Examples/Example-Scenarios/Sources/CYLTagListScreen.swift	1
 swiftlint	force_cast	Tests/CYLPlaceholderScenarioTests.swift	2
-swiftlint	force_cast	Tests/CYLRefreshDrivenHostTests.swift	9
-swiftlint	force_cast	Tests/CYLRefreshFastPullTests.swift	1
-swiftlint	force_cast	Tests/PlaceholderTests.swift	2
-swiftlint	force_try	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderStatusView.swift	1
 swiftlint	function_body_length	CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.swift	2
 swiftlint	function_body_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1
 swiftlint	function_body_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshHeader.swift	2
@@ -634,8 +625,6 @@ swiftlint	identifier_name	Tests/CYLRefreshRiveStyleTests.swift	9
 swiftlint	identifier_name	Tests/CYLRefreshStyleFactoryTests.swift	2
 swiftlint	identifier_name	Tests/CYLRefreshStylesAPITests.swift	3
 swiftlint	identifier_name	scripts/free-ram-macos-display.swift	1
-swiftlint	inclusive_language	scripts/free-ram-macos-display.swift	2
-swiftlint	is_disjoint	Examples/Example-SwiftUI/Sources/CYLContentView.swift	1
 swiftlint	large_tuple	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshDrivenLayout.swift	1
 swiftlint	large_tuple	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderView.swift	1
 swiftlint	large_tuple	Examples/Example-Scenarios/Sources/CYLAnimationListViewController.swift	1
@@ -644,11 +633,6 @@ swiftlint	large_tuple	Examples/Example-Scenarios/Sources/CYLScenarioStyle.swift	
 swiftlint	large_tuple	Examples/Example-Scenarios/Sources/CYLScenarioTabBarController.swift	1
 swiftlint	large_tuple	Tests/CYLRefreshReviewDefectTests.swift	1
 swiftlint	large_tuple	Tests/CYLRefreshSecondFloorTests.swift	1
-swiftlint	legacy_random	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/CYLRefreshGameBattleCityHeader.swift	1
-swiftlint	legacy_random	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/CYLRefreshGameHitBlockHeader.swift	1
-swiftlint	legacy_random	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/CYLRefreshTaurusHeader.swift	1
-swiftlint	legacy_random	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/Support/CYLRefreshStoreHousePath.swift	2
-swiftlint	legacy_random	Examples/Example-objc-01/Sources/CYLViewController.swift	3
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.swift	19
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift	2
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshAutoFooter.swift	8
@@ -657,7 +641,7 @@ swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshComponen
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshDrivenLayout.swift	2
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshFooter.swift	5
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshHeader.swift	6
-swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshIconView.swift	4
+swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshIconView.swift	3
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshRiveOptions.swift	6
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshStyleFactory.swift	15
 swiftlint	line_length	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/CYLRefreshBezierCircleHeader.swift	9
@@ -771,15 +755,7 @@ swiftlint	line_length	Tests/CYLTableViewPlaceHolderTests/CYLSwiftPackageRuntimeT
 swiftlint	line_length	Tests/CYLTableViewPlaceHolderTests/CYLSwiftPackageTests.swift	4
 swiftlint	line_length	Tests/PlaceholderTests.swift	13
 swiftlint	line_length	scripts/free-ram-macos-display.swift	4
-swiftlint	optional_data_string_conversion	Examples/Example-Scenarios/Sources/CYLConfigurationViewController.swift	1
-swiftlint	orphaned_doc_comment	CYLTableViewPlaceHolder/CYLRefresh/Custom/Rive/CYLRefreshRiveHeader.swift	1
-swiftlint	static_over_final_class	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/Support/CYLRefreshStoreHousePath.swift	4
-swiftlint	static_over_final_class	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/Support/CYLRefreshValueAnimator.swift	2
-swiftlint	static_over_final_class	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/Support/CYLRefreshVectorUtilities.swift	1
 swiftlint	static_over_final_class	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderScenario.swift	13
-swiftlint	static_over_final_class	Examples/Example-Scenarios/Sources/CYLScenarioStyle.swift	1
-swiftlint	todo	CYLTableViewPlaceHolder/CYLRefresh/Custom/Drawn/Support/CYLRefreshVectorPathsParser.swift	2
-swiftlint	todo	Examples/Example-Scenarios/Sources/CYLRefreshCollectionViewController.swift	1
 swiftlint	trailing_comma	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderScenario.swift	12
 swiftlint	trailing_comma	Tests/CYLPlaceholderScenarioTests.swift	7
 swiftlint	type_body_length	CYLTableViewPlaceHolder/CYLPlaceholderHUD/CYLPlaceholderHUD.swift	1
@@ -813,7 +789,4 @@ swiftlint	type_body_length	Tests/PlaceholderTests.swift	1
 swiftlint	type_name	Examples/Example-Scenarios/Sources/CYLRefreshCollectionViewController.swift	2
 swiftlint	type_name	Examples/Example-Scenarios/Sources/CYLScenarioLocalization.swift	1
 swiftlint	type_name	Examples/Example/CYLPlaceholderExampleLocalization.swift	1
-swiftlint	vertical_parameter_alignment	CYLTableViewPlaceHolder/CYLRefresh/UIScrollView+CYLExtension.swift	2
-swiftlint	vertical_parameter_alignment	CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/UIScrollView+CYLPlaceholder.swift	4
-swiftlint	vertical_parameter_alignment	Tests/PlaceholderTests.swift	2
 swiftlint	vertical_whitespace	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1

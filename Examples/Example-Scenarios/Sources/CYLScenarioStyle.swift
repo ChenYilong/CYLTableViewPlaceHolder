@@ -113,7 +113,7 @@ enum CYLScenarioStyle {
 /// two waves moving across its lower part, so the glass section cards, tags and tail fold control have something to
 /// refract. Core Animation runs the waves (no timer); with Reduce Motion the gradient is still, without waves.
 final class CYLScenarioBackdropView: UIView {
-    override class var layerClass: AnyClass { CAGradientLayer.self }
+    override static var layerClass: AnyClass { CAGradientLayer.self }
 
     private struct Wave {
         let layer = CAShapeLayer()
@@ -142,6 +142,7 @@ final class CYLScenarioBackdropView: UIView {
         isAccessibilityElement = false
         accessibilityElementsHidden = true
         clipsToBounds = true
+        // swiftlint:disable:next force_cast - layerClass above fixes the type
         let gradient = layer as! CAGradientLayer
         gradient.startPoint = CGPoint(x: 0, y: 0)
         gradient.endPoint = CGPoint(x: 1, y: 1)
@@ -160,6 +161,7 @@ final class CYLScenarioBackdropView: UIView {
         let palette = CYLScenarioStyle.palette(for: traitCollection.userInterfaceStyle)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        // swiftlint:disable:next force_cast - layerClass above fixes the type
         (layer as! CAGradientLayer).colors = [palette.start.cgColor, palette.end.cgColor]
         for wave in waves { wave.layer.fillColor = palette[keyPath: wave.color].cgColor }
         CATransaction.commit()

@@ -106,7 +106,7 @@ public final class CYLRefreshValueAnimator: NSObject {
      * [CN] 从 `from` 到 `to` 的新动画器。
      */
     @objc(newWithFrom:to:)
-    public class func newWith(from: CGFloat, to: CGFloat) -> CYLRefreshValueAnimator {
+    public static func newWith(from: CGFloat, to: CGFloat) -> CYLRefreshValueAnimator {
         let animator = CYLRefreshValueAnimator()
         animator.setFrom(from, to: to)
         return animator
@@ -117,7 +117,7 @@ public final class CYLRefreshValueAnimator: NSObject {
      * [CN] 每帧向 `target` 发送 `action`（参数为动画器）的新动画器。
      */
     @objc(newWithTarget:selector:)
-    public class func newWith(target: AnyObject?, selector action: Selector) -> CYLRefreshValueAnimator {
+    public static func newWith(target: AnyObject?, selector action: Selector) -> CYLRefreshValueAnimator {
         let animator = CYLRefreshValueAnimator()
         animator.setTarget(target, selector: action)
         return animator

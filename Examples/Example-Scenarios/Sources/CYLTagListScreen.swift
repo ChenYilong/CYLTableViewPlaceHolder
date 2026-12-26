@@ -163,6 +163,7 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
     /// same object while nothing changes).
     func menuStyleForItem(at indexPath: IndexPath) -> CYLMenuStyle? {
         if let style = itemStyles[indexPath] { return style }
+        // swiftlint:disable:next force_cast - NSCopying returns Any
         let style = tagList.style.copy() as! CYLMenuStyle
         // The lists use selection mode none, so the normal state is the only one drawn.
         // A STATIC colour (the current appearance's value): the core adjusts only explicit static colours under dark

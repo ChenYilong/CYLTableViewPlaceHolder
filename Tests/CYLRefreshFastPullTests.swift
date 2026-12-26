@@ -88,6 +88,7 @@ final class CYLRefreshFastPullTests: XCTestCase {
             for kind in kinds {
                 pullFast({
                     if kind === CYLRefreshStoreHouseHeader.self { return CYLRefreshStoreHouseHeader(string: "CYL") }
+                    // swiftlint:disable:next force_cast - `kind` is a CYLRefreshComponent class
                     let component = (kind as NSObject.Type).init() as! CYLRefreshComponent
                     component.refreshingBlock = {}
                     return component

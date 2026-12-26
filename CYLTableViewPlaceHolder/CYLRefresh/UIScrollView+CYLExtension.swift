@@ -68,8 +68,8 @@ extension UIScrollView {
 
     @objc(cyl_installSideInsetWriter:reader:exceptionGuard:)
     static func cylInstallSideInsetWriter(_ writer: @escaping CYLRefreshSideInsetWriter,
-                                           reader: @escaping CYLRefreshSideInsetWriteReader,
-                                           exceptionGuard: @escaping CYLRefreshExceptionGuard) {
+                                          reader: @escaping CYLRefreshSideInsetWriteReader,
+                                          exceptionGuard: @escaping CYLRefreshExceptionGuard) {
         cylSideInsetWriter = writer
         cylSideInsetWriteReader = reader
         cylRefreshExceptionGuard = exceptionGuard

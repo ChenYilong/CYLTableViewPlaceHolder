@@ -184,6 +184,7 @@ private final class CYLTestDelegate: NSObject, UITableViewDelegate, CYLTableView
  *      的刷新控件：先 `-init`，再设置空的刷新回调。
  */
 private func CYLMakeRefreshComponent(_ kind: CYLRefreshComponent.Type) -> CYLRefreshComponent {
+    // swiftlint:disable:next force_cast - `kind` is a CYLRefreshComponent class
     let component = (kind as NSObject.Type).init() as! CYLRefreshComponent
     component.refreshingBlock = {}
     return component
@@ -982,8 +983,8 @@ final class PlaceholderTests: XCTestCase {
      *      两者都释放时返回 true。
      */
     private func tearDownWhileRefreshing(_ makeComponent: () -> CYLRefreshComponent,
-                                             navigation: UINavigationController,
-                                             zeroDurations: Bool) -> Bool {
+                                         navigation: UINavigationController,
+                                         zeroDurations: Bool) -> Bool {
         weak var weakComponent: CYLRefreshComponent?
         weak var weakTable: UITableView?
         autoreleasepool {
@@ -995,8 +996,7 @@ final class PlaceholderTests: XCTestCase {
             let component = makeComponent()
             component.refreshingBlock = {}
             let isHeader = component is CYLRefreshHeader
-            let header: CYLRefreshHeader = isHeader ? component as! CYLRefreshHeader
-                                                    : CYLRefreshNormalHeader(refreshingBlock: {})
+            let header: CYLRefreshHeader = component as? CYLRefreshHeader ?? CYLRefreshNormalHeader(refreshingBlock: {})
             for each in [header, component] where zeroDurations {
                 each.fastAnimationDuration = 0
                 each.slowAnimationDuration = 0

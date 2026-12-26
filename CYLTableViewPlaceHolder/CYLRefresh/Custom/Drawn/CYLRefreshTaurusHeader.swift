@@ -222,7 +222,7 @@ open class CYLRefreshTaurusHeader: CYLRefreshDrawnHeader {
     }
 
     private func random(_ min: Int, max: Int) -> Int {
-        min + Int(arc4random()) % (max - min + 1)
+        Int.random(in: min...max)
     }
 
     private func drawWinds(_ context: CGContext?, width: CGFloat, height: CGFloat, percent: CGFloat) {

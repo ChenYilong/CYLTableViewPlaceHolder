@@ -1274,6 +1274,7 @@ open class CYLRefreshComponent: UIView {
         pan = nil
     }
 
+    // swiftlint:disable block_based_kvo - subclasses override this entry
     /**
      * [EN] Dispatches the scroll view's changes to the hooks, the scroll observers and the phase report; changes
      *      registered by others go to super.
@@ -1281,6 +1282,7 @@ open class CYLRefreshComponent: UIView {
      */
     open override func observeValue(forKeyPath keyPath: String?, of object: Any?,
                                     change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+    // swiftlint:enable block_based_kvo
         guard context == CYLRefreshComponentKVO.context else {
             super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
             return

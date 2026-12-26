@@ -407,7 +407,7 @@ extension UITableView {
      */
     @objc(cyl_placeholderViewBlock:backToNormalBlock:)
     public func cylPlaceholderViewBlock(_ placeholderViewBlock: CYLTablePlaceholderViewBlock?,
-                                         backToNormalBlock: CYLTablePlaceholderNormalBlock?) {
+                                        backToNormalBlock: CYLTablePlaceholderNormalBlock?) {
         if placeholderViewBlock != nil { cylRemoveLegacyPlaceholder() }
         let provider = placeholderViewBlock.map { block in
             { (view: UIScrollView) -> UIView? in block(unsafeDowncast(view, to: UITableView.self)) }
@@ -505,7 +505,7 @@ extension UITableView {
 
     @objc(cyl_ph_performBatchUpdates:completion:)
     fileprivate dynamic func cylPlaceholderPerformBatchUpdates(_ updates: (@convention(block) () -> Void)?,
-                                                        completion: (@convention(block) (Bool) -> Void)?) {
+                                                               completion: (@convention(block) (Bool) -> Void)?) {
         guard let controller = cylPlaceholderController, controller.provider != nil else {
             cylPlaceholderPerformBatchUpdates(updates, completion: completion)
             return
@@ -558,7 +558,7 @@ extension UICollectionView {
      */
     @objc(cyl_placeholderViewBlock:backToNormalBlock:)
     public func cylPlaceholderViewBlock(_ placeholderViewBlock: CYLCollectionPlaceholderViewBlock?,
-                                         backToNormalBlock: CYLCollectionPlaceholderNormalBlock?) {
+                                        backToNormalBlock: CYLCollectionPlaceholderNormalBlock?) {
         let provider = placeholderViewBlock.map { block in
             { (view: UIScrollView) -> UIView? in block(unsafeDowncast(view, to: UICollectionView.self)) }
         }
@@ -637,7 +637,7 @@ extension UICollectionView {
 
     @objc(cyl_ph_performBatchUpdates:completion:)
     fileprivate dynamic func cylPlaceholderPerformBatchUpdates(_ updates: (@convention(block) () -> Void)?,
-                                                        completion: (@convention(block) (Bool) -> Void)?) {
+                                                               completion: (@convention(block) (Bool) -> Void)?) {
         guard let controller = cylPlaceholderController, controller.provider != nil else {
             cylPlaceholderPerformBatchUpdates(updates, completion: completion)
             return

@@ -146,6 +146,7 @@ open class CYLPlaceholderStackView: UIView {
             }
         } else if scenario != .count {
             for component in CYLPlaceholderScenarioCatalog.components(for: scenario) {
+                // swiftlint:disable:next force_cast - NSCopying returns Any
                 components.append(component.copy() as! CYLPlaceholderComponent)
             }
         } else {
