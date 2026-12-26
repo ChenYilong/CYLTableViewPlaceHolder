@@ -5092,3 +5092,22 @@ Open the pull request ready for review, not merged, and write in its description
 | 评分：`9f0b8502` 为 72；修复后 93（代码评审；尚未构建与测试）。 | Score: 72 at `9f0b8502`; 93 after the fixes (by reading; not built or tested). |
 | 满分 100：规则在代码中全部满足并由 CI 证明。及格 60：评审已发布，缺陷已修复并有测试。 | Full marks (100): the rule fully met in code and proven by CI. Pass (60): review posted, defects fixed with tests. |
 | 结果：修复四处缺陷（移除刷新尾时残留 inset；隐藏标签栏页面之上的页面仍按有标签栏处理；应用自己的底部 inset 使刷新尾失去空间；自绘栏下止于上方的列表失去空间）。本机未构建（负载高）。回弹刷新尾加载时位于标签栏上方一项：协调会话依据所有者验收标准决定改为留在标签栏区域内（指示器在标签栏后面），所有者可否决；已改并加测试。 | Result: four defects fixed (an inset left behind when the footer is removed; a page above one that hides the bar treated as having a bar; the app's own bottom inset leaving the footer no room; a list ending above a replaced bar losing its room). Not built on this machine (load above 40). A spring-back footer sat above the bar while loading: the coordinator decided, from the owner's criterion ("it is the footer area of the cylrefresh component that is being obscured"), that it keeps only the bar's area, spinner behind the bar; changed, with tests; the owner may overrule. |
+
+### 2026-12-26 Publish React Native and Mini Program as 1.110.0 (branch `ChenYilong/publish-react-native-mini`)
+
+- **Status:** TODO (score 90 of 100; waiting for CI on the head that carries this line, the owner's merge and the publish). Missing for 100: CI green, the publish, an app build with the packed React Native package. Reviewed by the advisor, two rounds, findings and replies on the pull request. Pull request #109, not merged; no tag, no publish run. Local: docs navigation and localization steps, React Native TypeScript tests (51 and 2 pass), Mini Program tests (107 pass, 1 skipped), dry run of both packages, install of both packed tarballs. Outside path read: none.
+- **Prompt (coordinator task `task_7c0f2f9d2023`, verbatim):**
+
+```text
+Owner decision, 26 Dec 2026 (ChenYilong/CYLTableViewPlaceHolder): publish the React Native and Mini Program packages as 1.110.0. Their 1.101.2 publish jobs (run 51734459090) failed because CYLTabBarController master's s.version is now 1.110.0 (scripts/check-min-version.sh). Nothing of theirs is on npm. Android 1.101.2, iOS 2.0.5 and Flutter 2.0.5 are public and must not change.
+
+Skills: cyl-git, cyl-docs, cyl-verify, cyl-ci-wait. Branch from current origin/master.
+1. Raise only the React Native and Mini Program packages to 1.110.0, with every text that names their version or the tag rn-1.101.2 as something to use (README, CHANGELOG, docs/Publishing-Platforms.md). The React Native package keeps the Android native dependency 1.101.2; say in the PR if that or anything else (version floor check in CI, peer dependency on cyl-tab-bar-controller-react-native, whose newest npm version is 1.101.2) stands in the way, and prove the install claim you write.
+2. Check, by reading the scripts and workflow, how these two get published after the merge (tag rn-1.110.0 on the merge commit, then publish-platforms.yml by dispatch; platform=all may run the Android job, which the floor could reject). Write the exact commands in the PR description.
+3. Open a pull request into master, run the fitting light checks and wait for CI. Review your diff to 90 or more.
+
+Do not merge, do not create any tag, do not dispatch or approve a publish run. Report: PR link, check state, the publish commands, and risks. No heavy Xcode or Gradle builds while the load average is above 40.
+```
+
+- **Context:** base `origin/master` at `7607bd12`. Pull requests #106, #107 and #108 are open (more than two); this one is opened because the task orders it. #106 (draft) also edits `CHANGELOG.md`, `README.md`, both package READMEs and `docs/Publishing-Platforms.md`.
+- **Rubric:** 100 = both versions and every live text at 1.110.0, install claim proved, publish commands checked against the workflow and the `release` environment policy, CI green, review 90 or more; 60 = both versions and the live texts raised and the pull request open.
