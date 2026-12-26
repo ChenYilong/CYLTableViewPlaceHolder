@@ -89,20 +89,14 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      */
     open override func willMove(toSuperview newSuperview: UIView?) {
         if let oldScrollView = scrollView, !isHidden {
-            // [EN] Giving the inset back can move the offset, which must not add it again while the footer is still attached.
-            // [CN] 归还 inset 可能移动 offset；此时刷新尾尚未移除，不能因此又把 inset 加回去。
-            updatingReservedInset = true
-            oldScrollView.cylInsetB -= reservedInset
-            reservedInset = 0
-            updatingReservedInset = false
+            reserve(0, in: oldScrollView)
         }
         super.willMove(toSuperview: newSuperview)
 
         // 新的父控件
         if let scrollView = scrollView {
             if !isHidden {
-                reservedInset = wantedInset
-                scrollView.cylInsetB += reservedInset
+                reserve(wantedInset, in: scrollView)
             }
 
             // 设置位置
@@ -153,6 +147,15 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     /**
+     * [EN] An app that writes the bottom inset may have replaced the footer's part: checks again at the next layout.
+     * [CN] 应用写入底部 inset 可能覆盖了刷新尾的部分：下次布局时重新检查。
+     */
+    open override func scrollViewContentInsetDidChange(_ change: [AnyHashable: Any]?) {
+        super.scrollViewContentInsetDidChange(change)
+        if !updatingReservedInset { setNeedsLayout() }
+    }
+
+    /**
      * [EN] Also checks the tab bar area again (rotation, a tab bar shown or hidden).
      * [CN] 同时重新判断标签栏区域（旋转、标签栏显示或隐藏）。
      */
@@ -196,13 +199,38 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private func updateReservedInset() {
         guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
+        forgetOverwrittenInset(in: scrollView)
         let wanted = wantedInset
         if abs(wanted - reservedInset) < 0.5 { return }
-        updatingReservedInset = true
-        scrollView.cylInsetB += wanted - reservedInset
-        reservedInset = wanted
-        updatingReservedInset = false
+        reserve(wanted, in: scrollView)
         updateAutoHideVisibility()
+    }
+
+    // [EN] Under a tab bar, a `contentInset.bottom` smaller than the footer's part means the app has written over it: the
+    //      part is gone. Checked where it is used: the write can move the offset, so the footer may already have added its
+    //      part again before the inset change is reported.
+    // [CN] 位于标签栏上方时，`contentInset.bottom` 小于刷新尾已加的部分，说明应用已覆盖它：该部分不存在了。在使用处检查：写入可能移动
+    //      offset，刷新尾可能在 inset 变化通知到达之前已经重新加入。
+    private func forgetOverwrittenInset(in scrollView: UIScrollView) {
+        if scrollView.contentInset.bottom < reservedInset - 0.5, tabBarOverlap(of: scrollView) != nil {
+            reservedInset = 0
+        }
+    }
+
+    // [EN] Changes the footer's part of the bottom inset to `value`. Giving inset back never takes `contentInset.bottom`
+    //      below zero (the app may have written over the footer's part). The flag keeps the offset and inset changes this
+    //      causes from counting it again.
+    // [CN] 把刷新尾占用的底部 inset 改为 `value`。归还时 `contentInset.bottom` 不会小于零（应用可能已覆盖刷新尾的部分）。
+    //      标志位避免由此引发的 offset、inset 变化重复计算。
+    private func reserve(_ value: CGFloat, in scrollView: UIScrollView) {
+        let wasUpdating = updatingReservedInset
+        updatingReservedInset = true
+        forgetOverwrittenInset(in: scrollView)
+        var delta = value - reservedInset
+        if delta < 0 { delta = -min(-delta, max(0, scrollView.contentInset.bottom)) }
+        reservedInset = value
+        scrollView.cylInsetB += delta
+        updatingReservedInset = wasUpdating
     }
 
     /**
@@ -432,11 +460,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             if !lastHidden && newValue {
                 state = .idle
 
-                scrollView?.cylInsetB -= reservedInset
+                if let scrollView = scrollView { reserve(0, in: scrollView) }
                 reservedInset = 0
             } else if lastHidden && !newValue {
-                reservedInset = wantedInset
-                scrollView?.cylInsetB += reservedInset
+                if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
 
                 // 设置位置
                 cylY = (scrollView?.cylContentH ?? 0) + ignoredScrollViewContentInsetBottom

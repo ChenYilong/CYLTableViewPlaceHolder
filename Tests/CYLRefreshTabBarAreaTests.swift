@@ -99,16 +99,19 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         window?.frame = CGRect(x: 0, y: 0, width: size.height, height: size.width)
         spin()
         scrollToEnd(table)
-        // [EN] Resizing the window is not a real rotation: UIKit keeps a safe area taller than the bar it draws, so only
-        //      "the footer adds nothing to the safe area, and the last row clears the bar" is asserted here.
-        // [CN] 改窗口尺寸不等于真实旋转：UIKit 报告的安全区域高于实际绘制的标签栏，因此这里只断言“刷新尾不在安全区域之外再加 inset，
-        //      且最后一行不被标签栏遮住”。
+        // [EN] Resizing the window is not a rotation: UIKit keeps the portrait bar's safe area until the root is attached again.
+        // [CN] 改窗口尺寸不等于旋转：重新挂上根控制器前，UIKit 保留竖屏标签栏的安全区域。
+        window?.rootViewController = nil
+        window?.rootViewController = tabs
+        spin()
+        scrollToEnd(table)
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "landscape: the footer adds nothing")
-        let barTop = tabs!.tabBar.convert(tabs!.tabBar.bounds, to: nil).minY
-        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
-        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "landscape: the last row clears the bar")
+        assertFooterInTheBarArea(table, tabs, "landscape")
         let inset = table.adjustedContentInset.bottom
         footer.isHidden = true
+        spin()
+        XCTAssertTrue(footer.isHidden)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "hidden: the footer adds nothing")
         footer.isHidden = false
         spin()
         XCTAssertEqual(table.adjustedContentInset.bottom, inset, accuracy: 0.5, "hiding and showing keeps the area")
@@ -174,6 +177,45 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         spin()
         scrollToEnd(table)
         XCTAssertEqual(table.contentInset.bottom, 49 + footer.frame.height, accuracy: 0.5)
+    }
+
+    // [EN] An app that sets a bottom inset and then clears it (the keyboard) leaves no negative and no doubled inset.
+    // [CN] 应用设置底部 inset 后又清除（键盘）：不出现负值，也不重复叠加。
+    func testClearingTheAppInsetLeavesTheFooterAreaRight() {
+        for never in [false, true] {
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            let (table, _) = makeTable(footer: footer, tabBar: true)
+            if never {
+                table.contentInsetAdjustmentBehavior = .never
+                spin()
+                scrollToEnd(table)
+            }
+            let resting = table.contentInset.bottom
+            for round in 1...2 {
+                let name = "never \(never), round \(round)"
+                table.contentInset.bottom = 300
+                spin()
+                scrollToEnd(table)
+                XCTAssertGreaterThanOrEqual(table.contentInset.bottom, 300 - resting, "\(name): the app's inset stays")
+                if !never {
+                    XCTAssertEqual(table.contentInset.bottom, 300 + footer.frame.height, accuracy: 0.5, "\(name): footer room")
+                }
+                table.contentInset.bottom = 0
+                spin()
+                scrollToEnd(table)
+                XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "\(name): cleared")
+            }
+            footer.isHidden = true
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never \(never): hidden")
+            footer.isHidden = false
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never \(never): shown again")
+            table.contentInset.bottom = 0
+            table.cylFooter = nil
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never \(never): removed")
+        }
     }
 
     // [EN] A little spacing of the app's own does not bring the footer back above the bar.
