@@ -5180,6 +5180,10 @@ Pull request 109 is now merged (d56bff01). Please, in your workspace for pull re
   - **Task 43, captured:** in the shipped merged example the drawn footers are hidden behind the CYLTabBarController bar (Liquid Glass and flat); with a scratch bottom padding all 8 style footers are fine; Front / Behind / Move apply only to the classic footer. Covered by pull request #107 and the tab bar footer rule. TODO until #107 is merged and seen.
 
 - **Leftovers of #110 (coordinator, 2026-12-26):** tracked as tasks 61 to 66 in the description of #106; the findings are in the entry below.
+- **Rubric:** 100 = master merged without force push, the listed boxes ticked with proof, pending points posted on #106, review at 90 or more, pushed, CI green; 60 = merged, ticked and pushed, CI not finished.
+- **Result:** commits fc789218, e90db7ae, 15164ea7, 4d785d20 (the last merges #110). Ticked 15 to 19 and 23; also, beyond the dispatch, 31 to 35, and added 61 to 66 (leftovers of #110) at the coordinator's request. Task 16 proof: run 51877578934 on e90db7ae, job Unit tests 160389251374, 441 tests, 0 failures. Review 92. Cancelled the superseded iOS run 51902599942 (head 15164ea7).
+- **Not run on this machine:** Xcode, simulator, Gradle and the cross-platform test jobs (load above the limit of 40).
+- **TODO:** iOS run 51907004842 on 4d785d20 still had queued macOS jobs when this was written; the open tasks are the unticked boxes of #106. Score 60 until CI is green.
 
 ### 2026-12-26 Android R8 consumer rules (branch `fix/android-r8-consumer-rules`)
 
