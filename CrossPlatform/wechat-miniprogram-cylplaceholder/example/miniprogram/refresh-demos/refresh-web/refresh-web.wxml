@@ -8,21 +8,20 @@
           <text class="web__lock">🔒</text><text class="web__url">{{url}}</text>
         </view>
         <view class="web__body {{loaded ? '' : 'web__body--loading'}}">
-          <view class="web__repo"><text class="web__owner">CoderMJLee</text> / <text class="web__name">MJRefresh</text></view>
-          <view class="web__about">An easy way to use pull-to-refresh.</view>
-          <view class="web__h1">MJRefresh</view>
-          <view class="web__p">An easy way to use pull-to-refresh and pull-up-to-load on any UIScrollView: UITableView, UICollectionView, UIWebView and WKWebView.</view>
+          <view class="web__repo"><text class="web__owner">ChenYilong</text> / <text class="web__name">CYLTableViewPlaceHolder</text></view>
+          <view class="web__about">Empty table view placeholders in one line.</view>
+          <view class="web__h1">CYLTableViewPlaceHolder</view>
+          <view class="web__p">Placeholders for empty UITableView and UICollectionView, with built-in pull-to-refresh components.</view>
           <view class="web__h2">Contents</view>
-          <view class="web__li">• Getting Started: Features, Installation, Who's using, Classes</view>
-          <view class="web__li">• Comment API: MJRefreshComponent, MJRefreshHeader, MJRefreshFooter, MJRefreshAutoFooter, MJRefreshTrailer</view>
-          <view class="web__li">• Examples: reference, the drop-down refresh, the pull-up load, UICollectionView, WKWebView</view>
+          <view class="web__li">• Overview, Features, The result, Installation, Quick start</view>
+          <view class="web__li">• The HUD and the status bar, Built-in refresh components</view>
+          <view class="web__li">• Platforms, Documentation, Scenarios it fits, Credits and license</view>
           <view class="web__h2">Installation</view>
-          <view class="web__code">pod 'MJRefresh'</view>
+          <view class="web__code">Swift Package Manager: CYLTableViewPlaceHolder</view>
           <view class="web__h2">Example</view>
-          <view class="web__code">self.tableView.mj_header = [MJRefreshNormalHeader headerWithRefreshingTarget:self refreshingAction:@selector(loadNewData)];
-[self.tableView.mj_header beginRefreshing];</view>
+          <view class="web__code">tableView.cyl_reloadData()</view>
           <view class="web__h2">License</view>
-          <view class="web__p">MJRefresh is released under the MIT license.</view>
+          <view class="web__p">CYLTableViewPlaceHolder is released under the MIT license.</view>
           <view wx:if="{{loadedAt}}" class="web__stamp">{{loadedAt}}</view>
         </view>
       </view>

@@ -3,13 +3,13 @@
 // A mini program <web-view> covers the whole page, cannot host a pull-to-refresh header or overlays, and only loads
 // the business domains configured for the AppID (github.com is not one). So this page is native: the navigation bar
 // is hidden (navigationStyle "custom"), a cyl-refresh with the ExampleImagesHeader (GIF frames, auto transparency)
-// wraps a scrollable rendering of the page iOS loads (https://github.com/CoderMJLee/MJRefresh), and a pull "reloads"
+// wraps a scrollable rendering of the page iOS loads (https://github.com/ChenYilong/CYLTableViewPlaceHolder), and a pull "reloads"
 // it: the header ends when the simulated load finishes (didFinish). The warning label and the red back button sit at
 // the bottom right as on iOS. 40 and 41 differ only in the order of chained calls on iOS, so they look the same.
 const { t } = require('../../utils/l10n')
 
 const A = '/assets/animations/'
-const URL = 'https://github.com/CoderMJLee/MJRefresh'
+const URL = 'https://github.com/ChenYilong/CYLTableViewPlaceHolder'
 /** How long the simulated page load takes. */
 const LOAD_TIME = 1200
 const icon = (name, size) => ({ path: A + name, size })
