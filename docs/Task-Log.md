@@ -5106,3 +5106,15 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-26 React Native refresh styles are 0 x 0 (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_f469aa96fe11`, part 2, verbatim):**
+
+```text
+2) React Native: header/footer 0x0 after switching the style chip. Prove the cause first (your requestLayout theory is unverified), then fix and show every style chip draws, with captures; no scratch key remount.
+```
+
+- **Context:** base `origin/master` at `c65fb38a`. Acceptance: 100 = every style chip draws on an emulator without a remount, a test fails without the fix; 60 = the test fails without the fix and passes with it.
+- **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
+- TODO: capture every style chip on an emulator, and check that the posted layout does not repeat without end while a style animates. Score 0 (the shared build lock was busy).

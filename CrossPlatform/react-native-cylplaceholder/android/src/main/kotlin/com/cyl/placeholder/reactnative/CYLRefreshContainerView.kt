@@ -81,6 +81,20 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         installFooter(footer)
     }
 
+    // [EN] React Native's views ignore requestLayout() and only lay out what React itself changes, so a header or footer added
+    //      after the first layout (a style prop changing) stayed 0 x 0: the container measures and lays itself out again.
+    // [CN] React Native 的视图忽略 requestLayout()，只布局 React 自己改动的视图，所以首次布局之后添加的头部或尾部（样式属性改变）
+    //      一直是 0 x 0：这里让容器自己重新测量并布局。
+    // A request made during the posted pass does not repeat without end: layout() clears it, so the next pass has nothing to do.
+    override fun requestLayout() {
+        super.requestLayout()
+        post {
+            if (width == 0 || height == 0) return@post
+            measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+            layout(left, top, right, bottom)
+        }
+    }
+
     private fun installHeader(new: CYLRefreshHeader) {
         header = new
         new.refreshingBlock = { if (askedByJs) askedByJs = false else onRefresh?.invoke() }
