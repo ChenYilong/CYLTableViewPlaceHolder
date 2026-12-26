@@ -208,25 +208,33 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     // [EN] A container that hides the system bar and draws its own (CYLTabBarController's flat style) is a tab bar too.
     // [CN] 隐藏系统标签栏并自绘的容器（CYLTabBarController 的扁平样式）同样算标签栏。
     func testAReplacementBarCountsAndAHiddenBarDoesNot() {
-        for replaced in [true, false] {
-            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
-            footer.isAutomaticallyRefresh = false
+        for (back, never, replaced) in [false, true].flatMap({ back in [false, true].flatMap { never in
+            [true, false].map { (back, never, $0) } } }) {
+            let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+                : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+            let name = "back \(back), never \(never), replaced \(replaced)"
             let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            if never { table.contentInsetAdjustmentBehavior = .never }
             tabs?.tabBar.isHidden = true
             if replaced { tabs?.selectedViewController?.additionalSafeAreaInsets.bottom = 49 }
+            table.setNeedsLayout()
+            footer.setNeedsLayout()
             spin()
             scrollToEnd(table)
-            XCTAssertEqual(table.contentInset.bottom, replaced ? 0 : footer.frame.height, accuracy: 0.5,
-                           "replaced \(replaced)")
-            if replaced, let page = tabs?.selectedViewController, let window = window {
-                XCTAssertGreaterThanOrEqual(page.view.safeAreaInsets.bottom, 49)
-                let barTop = window.bounds.maxY - page.view.safeAreaInsets.bottom
+            guard let page = tabs?.selectedViewController, let window = window else { return XCTFail(name) }
+            let covered = page.view.safeAreaInsets.bottom
+            let own: CGFloat = replaced ? (never ? covered : 0) : (back ? 0 : footer.frame.height)
+            XCTAssertEqual(table.contentInset.bottom, own, accuracy: 0.5, name)
+            if replaced {
+                XCTAssertGreaterThanOrEqual(covered, 49)
+                let barTop = window.bounds.maxY - covered
                 let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
-                XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "the last row ends at the replaced bar's top")
+                XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): the last row ends at the replaced bar's top")
                 XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
-                               "the footer starts at the replaced bar's top")
+                               "\(name): the footer starts at the replaced bar's top")
             }
-            window?.isHidden = true
+            window.isHidden = true
         }
     }
 
@@ -467,18 +475,23 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     // [EN] Header auto-hide under a tab bar hides the retracted header and leaves the footer's area as it is.
     // [CN] 标签栏下刷新头自动隐藏：收回的刷新头被隐藏，刷新尾区域不变。
     func testHeaderAutoHideUnderATabBar() {
-        for autoHide in [true, false] {
-            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
-            footer.isAutomaticallyRefresh = false
-            let (table, tabs) = makeTable(footer: footer, tabBar: true)
-            let header = CYLRefreshNormalHeader(refreshingBlock: {})
-            table.cylHeader = header
-            table.cylAutoHideRefreshHeader = autoHide
-            table.setContentOffset(CGPoint(x: 0, y: -table.adjustedContentInset.top), animated: false)
-            spin()
-            XCTAssertEqual(header.layer.mask != nil, autoHide, "header hidden exactly when auto-hide is on")
-            scrollToEnd(table)
-            assertFooterInTheBarArea(table, tabs, "header auto-hide \(autoHide)")
+        for (back, never) in [(false, false), (false, true), (true, false), (true, true)] {
+            for (translucent, autoHide) in [(true, true), (true, false), (false, true), (false, false)] {
+                let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+                    : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+                (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+                let name = "back \(back), never \(never), translucent \(translucent), header auto-hide \(autoHide)"
+                let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent, toEnd: false)
+                if never { table.contentInsetAdjustmentBehavior = .never }
+                let header = CYLRefreshNormalHeader(refreshingBlock: {})
+                table.cylHeader = header
+                table.cylAutoHideRefreshHeader = autoHide
+                table.setContentOffset(CGPoint(x: 0, y: -table.adjustedContentInset.top), animated: false)
+                spin()
+                XCTAssertEqual(header.layer.mask != nil, autoHide, "\(name): header hidden exactly when auto-hide is on")
+                scrollToEnd(table)
+                assertFooterInTheBarArea(table, tabs, name)
+            }
         }
     }
 

@@ -80,6 +80,42 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         assertArea(table, tabs, never, "\(name), rotated while loading")
         finish(footer)
         assertArea(table, tabs, never, "\(name), loaded after rotating while loading")
+
+        // [EN] Several rotations during one load: the inset does not grow. [CN] 一次加载中多次旋转：inset 不累加。
+        load(footer)
+        for _ in 0..<3 {
+            rotateScene(scene, window, landscape: true)
+            assertArea(table, tabs, never, "\(name), loading, landscape again")
+            rotateScene(scene, window, landscape: false)
+            assertArea(table, tabs, never, "\(name), loading, portrait again")
+        }
+        finish(footer)
+        assertArea(table, tabs, never, "\(name), loaded after several rotations")
+
+        // [EN] The app writes an inset during a load: it survives the rotation and the end of the load.
+        // [CN] 应用在加载中写入 inset：旋转和加载结束后仍保留。
+        guard let spring = footer as? CYLRefreshBackFooter else { return }
+        rotateScene(scene, window, landscape: true)
+        load(footer)
+        table.contentInset.bottom = 200
+        rotateScene(scene, window, landscape: false)
+        XCTAssertEqual(table.contentInset.bottom, 200, accuracy: 0.5, "\(name): the app's value while loading")
+        finish(footer)
+        XCTAssertEqual(table.contentInset.bottom, 200, accuracy: 0.5, "\(name): the app's value after loading")
+
+        // [EN] A rotation while "no more data" is held. [CN] “无更多数据”保持期间旋转。
+        table.contentInset.bottom = 0
+        spring.followsContentWhenNoMoreData = true
+        spin()
+        rotateScene(scene, window, landscape: true)
+        load(footer)
+        footer.endRefreshingWithNoMoreData()
+        for _ in 0..<20 where footer.state != .noMoreData { spin() }
+        rotateScene(scene, window, landscape: false)
+        assertArea(table, tabs, never, "\(name), rotated while held")
+        footer.resetNoMoreData()
+        for _ in 0..<5 { spin() }
+        assertArea(table, tabs, never, "\(name), after the hold")
     }
 
     @available(iOS 16.0, *)
@@ -130,7 +166,11 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
               + "inset=\(table.contentInset.bottom) row=\(lastRow.maxY) barTop=\(barTop)")
         XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "\(name): the footer's part", file: file, line: line)
         XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row clears the bar", file: file, line: line)
-        XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): no gap above the bar", file: file, line: line)
+        // [EN] iOS can also report a safe area taller than the bar (83 for 64, landscape a second time): the list then ends
+        //      that much above the bar.
+        // [CN] iOS 也可能报告比标签栏高的安全区域（再次横屏时 64 报成 83）：列表末尾就高出标签栏这么多。
+        let excess = never ? 0 : max(0, table.safeAreaInsets.bottom - tabs.tabBar.frame.height)
+        XCTAssertEqual(lastRow.maxY, barTop - excess, accuracy: 1, "\(name): no gap above the bar", file: file, line: line)
         XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, lastRow.maxY, accuracy: 1,
                        "\(name): the footer follows the last row", file: file, line: line)
     }

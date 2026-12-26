@@ -96,11 +96,15 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
         window.makeKeyAndVisible()
         spin()
         if when == .inWindow {
-            // [EN] The app's value is what it wrote: the footer may add its part inside the setter.
-            // [CN] 应用的值是它写入的值：刷新尾可能在 setter 内部就加上自己的部分。
+            // [EN] The footer's part before the write comes from the rules, not from the inset, so a wrong part fails here
+            //      and cannot leak into the expected value of a relative write.
+            // [CN] 写入前刷新尾的部分按规则推算，不读取 inset：部分算错时在此失败，也不会进入增量写入的期望值。
+            let barPart: CGFloat = never && bar == .translucent ? (tabs?.tabBar.frame.height ?? 0) : 0
+            let part: CGFloat = bar == .none ? (back ? 0 : 44) : barPart
+            XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "back=\(back) never=\(never) bar=\(bar): part")
             switch write {
             case .set(let value): written = value
-            case .add(let value): written = table.contentInset.bottom + value
+            case .add(let value): written = part + value
             }
             write.apply(to: table)
             spin()

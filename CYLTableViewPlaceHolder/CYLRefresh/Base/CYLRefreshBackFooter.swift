@@ -49,6 +49,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     // [CN] 应用关闭 inset 调整时，静止状态下在标签栏上方保留的底部 inset，以及写入后的值。
     private var restingInset: CGFloat = 0
     private var writtenInset: CGFloat = 0
+    private var loadingRestingPart: CGFloat = 0
+    private var loadingWritten: CGFloat = 0
     private var updatingRestingInset = false
     // [EN] Second floor state. [CN] 二楼状态。
     private var secondaryArmed = false
@@ -340,8 +342,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                     // FIX: issue #1627 / #1507: see offsetDriver.
                     let from = scrollView.cylOffsetY
                     let (bottom, target) = loadingLayout()
-                    lastBottomDelta = bottom - scrollView.cylInsetB
-                    scrollView.cylInsetB = bottom
+                    holdLoadingInset(bottom, in: scrollView)
                     pagingRefreshOffset = target
                     scrollView.cylOffsetY = from
                     offsetDriver.move(scrollView, from: from, to: pagingRefreshOffset, duration: fastAnimationDuration) {
@@ -351,8 +352,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
                 }
                 UIView.animate(withDuration: fastAnimationDuration, animations: {
                     let (bottom, target) = self.loadingLayout()
-                    self.lastBottomDelta = bottom - (self.scrollView?.cylInsetB ?? 0)
-                    self.scrollView?.cylInsetB = bottom
+                    if let scrollView = self.scrollView { self.holdLoadingInset(bottom, in: scrollView) }
                     self.pagingRefreshOffset = target
                     self.scrollView?.cylOffsetY = self.pagingRefreshOffset
                 }, completion: { _ in
@@ -416,24 +416,69 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     }
 
     // [EN] With `contentInsetAdjustmentBehavior = .never` the safe area does not keep the last row above the bar, so the
-    //      footer does. Otherwise it reserves nothing at rest. Not while loading or holding: those own the inset.
-    // [CN] `contentInsetAdjustmentBehavior = .never` 时安全区域不会让最后一行停在标签栏上方，由刷新尾保留；其他情况静止时不占 inset。
-    //      加载或保持期间不处理：那时 inset 另有归属。
+    //      footer does; also when the system's safe area is shorter than the bar (iOS 26 after rotating back to
+    //      portrait). Otherwise it reserves nothing at rest. A load or a hold keeps its own inset up to date too.
+    // [CN] `contentInsetAdjustmentBehavior = .never` 时安全区域不会让最后一行停在标签栏上方，由刷新尾保留；系统安全区域小于标签栏
+    //      （iOS 26 转回竖屏后）时同样如此。其他情况静止时不占 inset。加载或保持期间同样更新自身的 inset。
     private func updateRestingInset() {
-        guard !updatingRestingInset, state == .idle || state == .noMoreData, !holdingNoMoreData, !isSecondaryOpen,
-              !secondaryClosing, superview === scrollView, let scrollView = scrollView, scrollView.window != nil else { return }
-        let contained = containedRestingInset(in: scrollView)
-        var wanted: CGFloat = 0
-        // [EN] Also when the system's safe area is shorter than the bar (iOS 26 after rotating back to portrait).
-        // [CN] 系统安全区域小于标签栏时同样处理（iOS 26 转回竖屏后）。
-        if !isHidden, let overlap = tabBarOverlap(of: scrollView),
-           scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5 {
-            wanted = max(0, overlap - (scrollView.cylInsetB - contained))
+        guard !updatingRestingInset, !isSecondaryOpen, !secondaryClosing, superview === scrollView,
+              let scrollView = scrollView, scrollView.window != nil else { return }
+        if state == .refreshing || holdingNoMoreData {
+            updateLoadingInset(in: scrollView)
+            return
         }
+        guard state == .idle || state == .noMoreData else { return }
+        let contained = containedRestingInset(in: scrollView)
+        let wanted = restingPart(in: scrollView, without: contained)
         if abs(wanted - contained) < 0.5 { return }
         reserveAtRest(wanted, in: scrollView)
         scrollViewOriginalInset.bottom = scrollView.cylInsetB
         updateAutoHideVisibility()
+    }
+
+    // [EN] What the footer has to reserve at rest, `own` being its part of the current inset.
+    // [CN] 静止时刷新尾需要保留的高度，`own` 为当前 inset 中属于它的部分。
+    private func restingPart(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
+        guard !isHidden, let overlap = tabBarOverlap(of: scrollView),
+              scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
+        else { return 0 }
+        return max(0, overlap - (scrollView.cylInsetB - own))
+    }
+
+    // [EN] Opens the loading inset and records it, with the resting part it contains.
+    // [CN] 打开加载 inset，并记录它及其中的静止部分。
+    private func holdLoadingInset(_ bottom: CGFloat, in scrollView: UIScrollView) {
+        loadingRestingPart = containedRestingInset(in: scrollView)
+        lastBottomDelta = bottom - scrollView.cylInsetB
+        scrollView.cylInsetB = bottom
+        loadingWritten = scrollView.contentInset.bottom
+    }
+
+    // [EN] A rotation during a load or a hold changes what the bar covers: the footer replaces its own part (resting and
+    //      loading). A value the app wrote meanwhile stays as written.
+    // [CN] 加载或保持期间旋转会改变标签栏覆盖高度：刷新尾替换自身部分（静止与加载）。期间应用写入的值保持原样。
+    private func updateLoadingInset(in scrollView: UIScrollView) {
+        guard abs(scrollView.contentInset.bottom - loadingWritten) < 0.5, tabBarOverlap(of: scrollView) != nil else { return }
+        let own = loadingRestingPart + lastBottomDelta
+        let resting = restingPart(in: scrollView, without: own)
+        guard let room = roomUnderTabBar(in: scrollView, added: own - resting) else { return }
+        var added = room
+        let others = scrollView.cylInsetB - own + resting
+        let short = scrollView.contentSize.height - (scrollView.frame.height - scrollViewOriginalInset.top - others)
+        if short < 0 && room > 0 { added -= short }
+        let delta = resting + added - own
+        if abs(delta) < 0.5 && abs(resting - loadingRestingPart) < 0.5 { return }
+        updatingRestingInset = true
+        scrollView.cylInsetB += delta
+        updatingRestingInset = false
+        loadingWritten = scrollView.contentInset.bottom
+        if abs(resting - loadingRestingPart) >= 0.5 {
+            restingInset = resting
+            writtenInset = loadingWritten - added
+            loadingRestingPart = resting
+        }
+        lastBottomDelta = added
+        scrollViewOriginalInset.bottom = scrollView.cylInsetB - added
     }
 
     // [EN] The footer's part of the current `contentInset.bottom`: all of what it added while the value is the one it wrote
