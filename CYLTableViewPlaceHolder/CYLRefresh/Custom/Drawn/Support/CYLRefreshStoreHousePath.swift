@@ -4,11 +4,13 @@
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`+linesFromArray:`,
-//      `+linesFrom:scale:space:`, `+arrayAkta`, `+arrayStoreHouse`) and the same glyphs: the letter and digit tables that
+//      `+linesFrom:scale:space:`, `+arrayAkta`, `+arrayStoreHouse`) and the same glyphs: the letter and digit tables
+//      that
 //      `+initialize` built are built once, on first use, as a lazy static; the original maps '-' twice, the second time
 //      to the dot's stroke (its '.' entry used the '-' key), and that is kept. Public only so the module's Objective-C
 //      files can read it (an internal helper of the drawn styles, not API).
-// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API（`+linesFromArray:`、`+linesFrom:scale:space:`、
+// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API（`+linesFromArray:`、
+// `+linesFrom:scale:space:`、
 //      `+arrayAkta`、`+arrayStoreHouse`）与字形均不变：原先由 `+initialize` 构建的字母与数字表改为首次使用时构建一次的惰性静态值；原实现给 '-'
 //      映射了两次，第二次映射为点的笔画（其 '.' 条目用了 '-' 的 key），这一点保持不变。设为 public 只是为了让模块内的 Objective-C 文件读取
 //      （绘制样式的内部辅助类，不是 API）。

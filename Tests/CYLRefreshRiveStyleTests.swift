@@ -2,10 +2,11 @@
 //  CYLRefreshRiveStyleTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The `rive` refresh style without a Rive runtime (RiveRuntime is not part of this test target): the creation parameters
-//       (`CYLRefreshRiveOptions`), the factory's choice of the Rive builder and its fall back to classic with one reason, the Flutter
-//       host and the React Native container reaching it. A fake builder named like the real one (`CYLRefreshRiveBuilder`) stands in
-//       for the `CYLTableViewPlaceHolder/Rive` subspec, so the core's lookup by name is tested too.
+//  [EN] The `rive` refresh style without a Rive runtime (RiveRuntime is not part of this test target): the creation
+//       parameters (`CYLRefreshRiveOptions`), the factory's choice of the Rive builder and its fall back to classic
+//       with one reason, the Flutter host and the React Native container reaching it. A fake builder named like the
+//       real one (`CYLRefreshRiveBuilder`) stands in for the `CYLTableViewPlaceHolder/Rive` subspec, so the core's
+//       lookup by name is tested too.
 //  [CN] 没有 Rive 运行时（本测试目标不含 RiveRuntime）的 `rive` 刷新样式：创建参数（`CYLRefreshRiveOptions`）、工厂对 Rive 构建器的选择
 //       以及退回经典样式时的一条原因、Flutter 宿主与 React Native 容器对它的使用。名称与真实构建器相同的假构建器
 //       （`CYLRefreshRiveBuilder`）代替 `CYLTableViewPlaceHolder/Rive` 子库，所以核心按名称查找也被测试。
@@ -244,7 +245,9 @@ final class CYLRefreshRiveStyleTests: XCTestCase {
         container.loadMoreEnabled = true
         container.layoutIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
-        // [EN] The style arrives before its parameters (props are set in any order): classic first, then the Rive header. [CN] 样式先于参数到达（属性顺序不定）：先是经典，然后换成 Rive 刷新头。
+        // [EN] The style arrives before its parameters (props are set in any order): classic first, then the Rive
+        // header.
+        // [CN] 样式先于参数到达（属性顺序不定）：先是经典，然后换成 Rive 刷新头。
         container.headerStyle = "rive"
         container.footerStyle = "rive"
         XCTAssertFalse(scrollView.cylHeader is FakeRiveHeader)

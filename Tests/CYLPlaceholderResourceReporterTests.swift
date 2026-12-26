@@ -2,8 +2,9 @@
 //  CYLPlaceholderResourceReporterTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  A missing animation resource is named in the red status bar: the reporter (dedup, short names, clearing), the localized
-//  text in every language, the hook in CYLPlaceholderView, and the bar of a view controller (offline text first).
+//  A missing animation resource is named in the red status bar: the reporter (dedup, short names, clearing), the
+//  localized text in every language, the hook in CYLPlaceholderView, and the bar of a view controller (offline text
+//  first).
 //
 
 import XCTest

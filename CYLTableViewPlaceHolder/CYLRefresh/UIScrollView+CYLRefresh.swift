@@ -154,8 +154,8 @@ extension UIScrollView {
     }
 
     /**
-     * [EN] `autoHideRefresh` for the header and the footer at once: setting it sets both; reading it is YES when both hide.
-     *      A value set before a control is attached is applied when it is attached.
+     * [EN] `autoHideRefresh` for the header and the footer at once: setting it sets both; reading it is YES when both
+     *      hide. A value set before a control is attached is applied when it is attached.
      * [CN] 同时设置刷新头与刷新尾的 `autoHideRefresh`：设置时两者一起设置；读取时两者都会隐藏才为 YES。在控件挂上之前设置的值会在挂上时生效。
      */
     @objc(cyl_autoHideRefresh) public dynamic var cylAutoHideRefresh: Bool {
@@ -271,8 +271,8 @@ extension UIScrollView {
                 }
             }
         }
-        // [EN] A phase observer, not endRefreshingCompletionBlock, so a caller's endRefreshingWithCompletionBlock: cannot
-        //      replace it. After the refresh, wait for the retract animation, then put the regular header back.
+        // [EN] A phase observer, not endRefreshingCompletionBlock, so a caller's endRefreshingWithCompletionBlock:
+        //      cannot replace it. After the refresh, wait for the retract animation, then put the regular header back.
         // [CN] 使用阶段观察者而非 endRefreshingCompletionBlock，调用方的 endRefreshingWithCompletionBlock: 不会覆盖它。刷新结束后等待收回动画，
         //      再换回常规刷新头。
         var token: Any?

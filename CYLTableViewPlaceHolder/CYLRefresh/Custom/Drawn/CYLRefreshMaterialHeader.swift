@@ -1,12 +1,12 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshMaterialHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshMaterialHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`colorSchemeColors`,
 //      `progressSize`; the `CYLRefreshMaterialSize` enum stays in `CYLRefreshMaterialHeader.h`) and the same drawing,
-//      colors and timing. The Objective-C float literals (`0.8f`, `1.332f`, the fast-out-slow-in table) keep their float
-//      precision. `shapeLayer` stays readable by key-value coding (the tests read it).
+//      colors and timing. The Objective-C float literals (`0.8f`, `1.332f`, the fast-out-slow-in table) keep their
+//      float precision. `shapeLayer` stays readable by key-value coding (the tests read it).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 8 步），Objective-C API（`colorSchemeColors`、`progressSize`；
 //      `CYLRefreshMaterialSize` 枚举保留在 `CYLRefreshMaterialHeader.h`）以及绘制、颜色与时序均不变。Objective-C 的 float 字面量
 //      （`0.8f`、`1.332f`、快出慢入表）保持 float 精度。`shapeLayer` 仍可通过键值编码读取（测试会读取）。
@@ -90,7 +90,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
     private var maxArrowRadius: CGFloat { 8 * circleSize / 40.0 }
 
     /**
-     * [EN] The spinner's size; changing it sets the header height to twice the circle (Android MaterialProgressDrawable's
+     * [EN] The spinner's size; changing it sets the header height to twice the circle (Android
+     * MaterialProgressDrawable's
      *      `updateSizes`). [CN] 加载圈的尺寸；修改后刷新头高度为圆直径的两倍（对应 Android MaterialProgressDrawable 的 `updateSizes`）。
      */
     @objc open var progressSize: CYLRefreshMaterialSize {
@@ -220,8 +221,9 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
                     clockwise: false)
     }
 
-    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1 is
-    //      0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under 0.3).
+    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1
+    //      is 0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under
+    //      0.3).
     // [CN] origin 圆心点；percent 下拉百分比；begin / end 箭头开始、结束角度（0～1 代表 0～360）；rotate 箭头旋转角度
     //      （0～1 代表 0～360）；scale 箭头缩放比例（小于 0.3 时不绘制箭头）。
     private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat, e end: CGFloat,
@@ -526,8 +528,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
             return 1.0
         }
         // FIX: issue MJRefresh#1615
-        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress test
-        //      (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
+        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress
+        //      test (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
         // [CN] 防御性处理：NaN 既不 >= 1 也不 <= 0，Int(NaN) 会崩溃；按 0 处理。快速下拉压力测试（Tests/CYLRefreshFastPullTests.swift）未以 NaN 走到这里。
         if !(input > 0.0) {
             return 0.0

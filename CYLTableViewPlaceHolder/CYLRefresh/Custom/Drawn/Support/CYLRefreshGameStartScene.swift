@@ -4,9 +4,9 @@
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`colorAccent`,
-//      `colorPrimary`). Its sibling `CYLRefreshGamePlayingScene` is Swift too since step 8 (internal). Public only so the
-//      module's Objective-C files could read it (an internal helper of the drawn styles, not API); since step 8 only Swift
-//      uses it.
+//      `colorPrimary`). Its sibling `CYLRefreshGamePlayingScene` is Swift too since step 8 (internal). Public only so
+//      the module's Objective-C files could read it (an internal helper of the drawn styles, not API); since step 8
+//      only Swift uses it.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变（`colorAccent`、`colorPrimary`）。同类的
 //      `CYLRefreshGamePlayingScene` 自第 8 步起也用 Swift 编写（internal）。设为 public 是为了让模块内的 Objective-C 文件读取（绘制样式的
 //      内部辅助类，不是 API）；自第 8 步起只有 Swift 使用它。

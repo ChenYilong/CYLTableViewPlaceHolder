@@ -4,8 +4,9 @@
 //
 
 // [EN] Makes a refresh header or footer from a style name, for the hosts that choose the look from outside (the Flutter
-//      plugin's creation parameter `style`, the React Native container's `headerStyle` / `footerStyle`; docs/Refresh-Library-Parity.md,
-//      native bridge map, row 6). iOS-only API: Android has no such factory (its Flutter view ignores the key for now).
+//      plugin's creation parameter `style`, the React Native container's `headerStyle` / `footerStyle`;
+//      docs/Refresh-Library-Parity.md, native bridge map, row 6). iOS-only API: Android has no such factory (its
+//      Flutter view ignores the key for now).
 // [CN] 按样式名创建刷新头或刷新尾，供从外部选择外观的宿主使用（Flutter 插件的创建参数 `style`、React Native 容器的
 //      `headerStyle` / `footerStyle`；docs/Refresh-Library-Parity.md，原生桥接表第 6 行）。仅 iOS 的 API：Android 没有这个工厂
 //      （其 Flutter 视图暂时忽略该键）。
@@ -61,19 +62,21 @@ public enum CYLRefreshStyle: String, CaseIterable {
      */
     case taurus
     /**
-     * [EN] A Rive file driven by named state machine inputs (`CYLRefreshRiveOptions`); the classic style when it cannot be made.
+     * [EN] A Rive file driven by named state machine inputs (`CYLRefreshRiveOptions`); the classic style when it cannot
+     * be made.
      * [CN] 由命名状态机输入驱动的 Rive 文件（`CYLRefreshRiveOptions`）；无法创建时为经典样式。
      */
     case rive
 
     /**
-     * [EN] The lower camel case name of the style (the raw value). Android: `key`. [CN] 样式的小驼峰名称（原始值）。对应 Android 的 `key`。
+     * [EN] The lower camel case name of the style (the raw value). Android: `key`.
+     * [CN] 样式的小驼峰名称（原始值）。对应 Android 的 `key`。
      */
     public var key: String { rawValue }
 
     /**
-     * [EN] A new header of this style; `riveOptions` (the `rive...` creation parameters) is read by `rive` only, which makes the classic
-     *      header without a usable one. Android: `newHeader`.
+     * [EN] A new header of this style; `riveOptions` (the `rive...` creation parameters) is read by `rive` only, which
+     *      makes the classic header without a usable one. Android: `newHeader`.
      * [CN] 该样式的新刷新头；`riveOptions`（`rive...` 创建参数）只有 `rive` 会读取，没有可用参数时得到经典刷新头。对应 Android 的 `newHeader`。
      */
     public func newHeader(riveOptions: [String: Any]? = nil) -> CYLRefreshHeader {
@@ -108,8 +111,8 @@ public enum CYLRefreshStyle: String, CaseIterable {
     }
 
     /**
-     * [EN] The style named `key`, or nil for a missing or unknown name (the caller falls back to `classic` and reports it).
-     *      Android: `fromKey`.
+     * [EN] The style named `key`, or nil for a missing or unknown name (the caller falls back to `classic` and reports
+     *      it). Android: `fromKey`.
      * [CN] 名称为 `key` 的样式；名称缺失或未知时为 nil（调用方退回 `classic` 并报告）。对应 Android 的 `fromKey`。
      */
     public static func fromKey(_ key: Any?) -> CYLRefreshStyle? {
@@ -119,8 +122,8 @@ public enum CYLRefreshStyle: String, CaseIterable {
 }
 
 /**
- * [EN] The Objective-C face of `CYLRefreshStyle`, for hosts written in Objective-C (the React Native container): a style
- *      name to a header or footer. A missing or unknown name makes the classic one and is reported through the
+ * [EN] The Objective-C face of `CYLRefreshStyle`, for hosts written in Objective-C (the React Native container): a
+ *      style name to a header or footer. A missing or unknown name makes the classic one and is reported through the
  *      `onUnknownStyle` block, never a crash.
  * [CN] `CYLRefreshStyle` 的 Objective-C 入口，供 Objective-C 宿主（React Native 容器）使用：样式名到刷新头或刷新尾。
  *      缺失或未知的名称得到经典样式，并通过 `onUnknownStyle` 报告，不会崩溃。
@@ -139,15 +142,17 @@ public final class CYLRefreshStyleFactory: NSObject {
     @objc public static let styleNames = CYLRefreshStyle.allCases.map { $0.key }
 
     /**
-     * [EN] The class of the `CYLTableViewPlaceHolder/Rive` subspec that draws the `rive` style, found by name at run time so the core
-     *      links no Rive runtime; nil when the subspec is not installed. A test may set it. Not visible to Objective-C.
+     * [EN] The class of the `CYLTableViewPlaceHolder/Rive` subspec that draws the `rive` style, found by name at run
+     *      time so the core links no Rive runtime; nil when the subspec is not installed. A test may set it. Not
+     *      visible to Objective-C.
      * [CN] 绘制 `rive` 样式的 `CYLTableViewPlaceHolder/Rive` 子库中的类，运行时按名称查找，所以核心不链接 Rive 运行时；没有安装子库时为 nil。
      *      测试可以设置它。Objective-C 不可见。
      */
     public static var riveBuilder: CYLRefreshRiveBuilding.Type? = NSClassFromString("CYLRefreshRiveBuilder") as? CYLRefreshRiveBuilding.Type
 
     /**
-     * [EN] A new header of the named style; `onUnknownStyle` gets the given name (nil when missing) when it is not one of
+     * [EN] A new header of the named style; `onUnknownStyle` gets the given name (nil when missing) when it is not one
+     * of
      *      `styleNames` and the classic header is made. A `rive` header needs options: use `header(style:options:onFallback:)`.
      * [CN] 指定样式的新刷新头；名称不在 `styleNames` 中（缺失时为 nil）时，`onUnknownStyle` 收到该名称，并创建经典刷新头。`rive`
      *      刷新头需要选项：请用 `header(style:options:onFallback:)`。
@@ -167,9 +172,9 @@ public final class CYLRefreshStyleFactory: NSObject {
     }
 
     /**
-     * [EN] A new header of the named style with the `rive...` creation parameters in `options`. `onFallback` gets one reason line
-     *      (an unknown name, or why `rive` could not be made: no `riveFile`, the Rive subspec missing, the file not found or unreadable)
-     *      whenever the classic header is made instead.
+     * [EN] A new header of the named style with the `rive...` creation parameters in `options`. `onFallback` gets one
+     *      reason line (an unknown name, or why `rive` could not be made: no `riveFile`, the Rive subspec missing, the
+     *      file not found or unreadable) whenever the classic header is made instead.
      * [CN] 指定样式的新刷新头，`options` 为 `rive...` 创建参数。退回经典刷新头时，`onFallback` 收到一行原因（名称未知，或 `rive` 无法创建的原因：
      *      没有 `riveFile`、没有 Rive 子库、文件找不到或无法读取）。
      */
@@ -216,8 +221,8 @@ public final class CYLRefreshStyleFactory: NSObject {
         return nil
     }
 
-    // [EN] Names the Rive file to the red status bar's reporter when the file is the reason for the classic fallback (a missing
-    //      runtime is not reported: the static fallback is intended). [CN] Rive 文件是退回经典样式的原因时，把文件名报告给红条。
+    // [EN] Names the Rive file to the red status bar's reporter when the file is the reason for the classic fallback (a
+    //      missing runtime is not reported: the static fallback is intended). [CN] Rive 文件是退回经典样式的原因时，把文件名报告给红条。
     private static func reportMissingRiveFile(_ file: String) {
         let exists = FileManager.default.fileExists(atPath: file)
         guard !exists || !FileManager.default.isReadableFile(atPath: file) else { return }
@@ -226,7 +231,8 @@ public final class CYLRefreshStyleFactory: NSObject {
 
     private static func riveParts(_ options: [String: Any]?, _ onFallback: ((String) -> Void)?) -> (CYLRefreshRiveBuilding.Type, CYLRefreshRiveOptions)? {
         guard let parsed = CYLRefreshRiveOptions(dictionary: options) else {
-            // [EN] Without options the style is only a name (the old entry points): classic, nothing to report. [CN] 没有选项时样式只是个名字（旧入口）：经典样式，无需报告。
+            // [EN] Without options the style is only a name (the old entry points): classic, nothing to report.
+            // [CN] 没有选项时样式只是个名字（旧入口）：经典样式，无需报告。
             if options != nil { onFallback?("rive needs the creation parameter riveFile") }
             return nil
         }

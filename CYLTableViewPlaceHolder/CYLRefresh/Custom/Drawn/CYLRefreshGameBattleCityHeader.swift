@@ -1,6 +1,7 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshGameBattleCityHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from
+//  Header/UIRefreshGameBattleCityHeader.m (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh
+//  prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (the class) and the same
@@ -60,7 +61,8 @@ private final class BattleCityScene: CYLRefreshGamePlayingScene, SKPhysicsContac
         initize()
     }
 
-    // [EN] SKScene's -init calls -initWithSize:, which a Swift subclass must implement; the Objective-C scene inherited it.
+    // [EN] SKScene's -init calls -initWithSize:, which a Swift subclass must implement; the Objective-C scene inherited
+    // it.
     // [CN] SKScene 的 -init 会调用 -initWithSize:，Swift 子类必须实现它；Objective-C 场景直接继承。
     override init(size: CGSize) {
         super.init(size: size)

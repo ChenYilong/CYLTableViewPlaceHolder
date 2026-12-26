@@ -1,5 +1,6 @@
-// Runs only under Swift Package Manager (`xcodebuild test -scheme CYLTableViewPlaceHolder -destination ...` at the repository root
-// through a package consumer, or `swift test` on a destination that has UIKit). The CocoaPods build has its own unit tests.
+// Runs only under Swift Package Manager (`xcodebuild test -scheme CYLTableViewPlaceHolder -destination ...` at the
+// repository root through a package consumer, or `swift test` on a destination that has UIKit). The CocoaPods build has
+// its own unit tests.
 import XCTest
 import UIKit
 import CYLTableViewPlaceHolder
@@ -46,7 +47,8 @@ final class CYLSwiftPackageTests: XCTestCase {
         var animations: [UIView] = []
         func walk(_ view: UIView) {
             if let image = view as? UIImageView, let picture = image.image, picture.size.width > 8, image.bounds.width > 8, !image.isHidden { images.append(image) }
-            // With an animation engine linked (the CYLTabBarController product) the icon is the animation view, and the base class hides the image.
+            // With an animation engine linked (the CYLTabBarController product) the icon is the animation view, and the
+            // base class hides the image.
             if String(describing: type(of: view)).hasSuffix("AnimationView"), !view.isHidden, view.bounds.width > 8,
                !(view.superview.map { String(describing: type(of: $0)).hasSuffix("AnimationView") } ?? false) { animations.append(view) }
             if let label = view as? UILabel, let text = label.text, !text.isEmpty { labels.append(label) }

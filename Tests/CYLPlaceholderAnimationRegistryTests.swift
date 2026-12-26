@@ -99,16 +99,16 @@ final class CYLPlaceholderAnimationRegistryTests: XCTestCase {
         let lottie = CYLPlaceholderView.path(forBundledAnimation: "CYLPlaceholderLoading.json")
         XCTAssertNotNil(lottie)
         XCTAssertEqual(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: lottie ?? ""))?.identifier, "Lottie")
-        // [EN] Lottie is the fallback animator, but only for a Lottie document (CYLTabBarItemAnimationURLMayBeLottie, upstream
-        //      PR #814): a missing or non-Lottie local file has no animator.
+        // [EN] Lottie is the fallback animator, but only for a Lottie document (CYLTabBarItemAnimationURLMayBeLottie,
+        //      upstream PR #814): a missing or non-Lottie local file has no animator.
         // [CN] Lottie 是兜底 animator，但只接收 Lottie 文档（CYLTabBarItemAnimationURLMayBeLottie，上游 PR #814）：缺失或不是 Lottie 的本地
         //      文件没有 animator。
         XCTAssertNil(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: "/a.txt")))
     }
 
     func testTheRegistryReportsEachEngineOfThisBuild() {
-        // [EN] Several engines at once (upstream "multi-engine management"): each subspec registered itself (SVGA too since
-        //      the animation tests add the SVGA subspec, 2026-11-19), nothing is missing and nothing conflicts.
+        // [EN] Several engines at once (upstream "multi-engine management"): each subspec registered itself (SVGA too
+        //      since the animation tests add the SVGA subspec, 2026-11-19), nothing is missing and nothing conflicts.
         // [CN] 同时引入多个引擎（上游“多动效引擎管理”）：每个子库已自行注册（2026-11-19 起动画测试也引入 SVGA 子库），没有缺失，也没有冲突。
         for identifier in ["GIF", "PAG", "Rive", "Lottie", "SVGA"] {
             XCTAssertTrue(CYLTabBarItemAnimatorRegistry.isAnimatorRegistered(withIdentifier: identifier), identifier)
@@ -126,8 +126,8 @@ final class CYLPlaceholderAnimationRegistryTests: XCTestCase {
 
     func testAnUnknownOrMissingFileKeepsTheStaticImage() {
         let image = CYLPlaceholderView.image(for: .noInternet)
-        // [EN] A text file, a broken JSON file and missing files: none plays, the static image stays (display priority; the Lottie
-        //      fallback takes only Lottie documents since upstream PR #814).
+        // [EN] A text file, a broken JSON file and missing files: none plays, the static image stays (display priority;
+        //      the Lottie fallback takes only Lottie documents since upstream PR #814).
         // [CN] 文本文件、损坏的 JSON 文件与缺失的文件：都无法播放，保留静态图片（显示优先级；自上游 PR #814 起 Lottie 兜底只接收 Lottie 文档）。
         let unknown = (NSTemporaryDirectory() as NSString).appendingPathComponent("CYLRegistry-unknown.txt")
         try? "text".write(toFile: unknown, atomically: true, encoding: .utf8)

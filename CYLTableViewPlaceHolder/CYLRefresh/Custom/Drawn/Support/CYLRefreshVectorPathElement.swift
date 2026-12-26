@@ -1,11 +1,11 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/PathElement.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/PathElement.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`+newWith:`,
-//      `pathForShape`), converted with its superclass `CYLRefreshVectorElement`. Public only so the module's Objective-C
-//      files can read it (an internal helper of the drawn styles, not API).
+//      `pathForShape`), converted with its superclass `CYLRefreshVectorElement`. Public only so the module's
+//      Objective-C files can read it (an internal helper of the drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变（`+newWith:`、`pathForShape`），与其父类
 //      `CYLRefreshVectorElement` 一起转换。设为 public 只是为了让模块内的 Objective-C 文件读取（绘制样式的内部辅助类，不是 API）。
 
@@ -54,7 +54,8 @@ open class CYLRefreshVectorPathElement: CYLRefreshVectorElement {
             var command = dataScanner.cylScanCharacters(from: knownCommands)
             foundCmd = command != nil
             if let scanned = command, (scanned as NSString).length > 1 {
-                // Take only one char (it can happen that multiple commands are consecutive, as "ZM" - so we only want to get the "Z")
+                // Take only one char (it can happen that multiple commands are consecutive, as "ZM" - so we only want
+                // to get the "Z")
                 let tooManyChars = (scanned as NSString).length - 1
                 command = (scanned as NSString).substring(to: 1)
                 dataScanner.cylMoveBack(tooManyChars)

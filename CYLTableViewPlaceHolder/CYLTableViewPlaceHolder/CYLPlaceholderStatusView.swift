@@ -28,8 +28,8 @@ private func CYLPlaceholderStatusBackgroundColor() -> UIColor {
     return UIColor { traits in traits.userInterfaceStyle == .dark ? dark : light }
 }
 
-// [EN] ChatKit used gray (about 3:1 on the pink); #555555 keeps the look and reaches 4.9:1 (WCAG AA). Light pink text in
-//      Dark Mode. [CN] ChatKit 使用灰色（在粉红背景上约 3:1）；#555555 保持观感并达到 4.9:1（WCAG AA）。深色模式下为浅粉色文字。
+// [EN] ChatKit used gray (about 3:1 on the pink); #555555 keeps the look and reaches 4.9:1 (WCAG AA). Light pink text
+//      in Dark Mode. [CN] ChatKit 使用灰色（在粉红背景上约 3:1）；#555555 保持观感并达到 4.9:1（WCAG AA）。深色模式下为浅粉色文字。
 private func CYLPlaceholderStatusTextColor() -> UIColor {
     let light = UIColor(white: 0x55 / 255.0, alpha: 1)
     let dark = UIColor(red: 242 / 255.0, green: 208 / 255.0, blue: 208 / 255.0, alpha: 1)
@@ -64,8 +64,8 @@ open class CYLPlaceholderStatusView: UIView {
     @objc public let placeholderView: CYLPlaceholderView
 
     /**
-     * [EN] Runs on a tap, after the delegate. With neither a handler nor a delegate, the bar is plain text for VoiceOver;
-     *      with one, it is a button. [CN] 点击时在代理之后执行。没有处理也没有代理时，状态条对 VoiceOver 是普通文字；有其一时是按钮。
+     * [EN] Runs on a tap, after the delegate. With neither a handler nor a delegate, the bar is plain text for
+     *      VoiceOver; with one, it is a button. [CN] 点击时在代理之后执行。没有处理也没有代理时，状态条对 VoiceOver 是普通文字；有其一时是按钮。
      */
     @objc open var tapHandler: ((CYLPlaceholderStatusView) -> Void)? {
         didSet { updateTapHandling() }
@@ -145,8 +145,9 @@ open class CYLPlaceholderStatusView: UIView {
     }
 
     /**
-     * [EN] Objective-C: `-initWithConfiguration:error:`. It takes any object, as the Objective-C initializer did, so that
-     *      a configuration that is not a dictionary returns the configuration error instead of failing in the Swift bridge.
+     * [EN] Objective-C: `-initWithConfiguration:error:`. It takes any object, as the Objective-C initializer did, so
+     *      that a configuration that is not a dictionary returns the configuration error instead of failing in the
+     *      Swift bridge.
      * [CN] Objective-C：`-initWithConfiguration:error:`。与原 Objective-C 初始化方法一样接受任意对象，配置不是字典时返回配置错误，
      *      而不是在 Swift 桥接时崩溃。
      */

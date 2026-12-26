@@ -59,8 +59,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
     }
 
     // FIX: issue MJRefresh#1595
-    // [EN] A flow layout that pins its section headers keeps the header visible at the top through a whole load more, with
-    //      an auto footer and with a back footer (the back footer's offset moves frame by frame since #1627).
+    // [EN] A flow layout that pins its section headers keeps the header visible at the top through a whole load more,
+    //      with an auto footer and with a back footer (the back footer's offset moves frame by frame since #1627).
     // [CN] 固定 section header 的 flow layout 在整个加载更多过程中保持 header 显示在顶部：auto footer 与 back footer 都是（#1627 起
     //      back footer 的 offset 逐帧移动）。
     func testPinnedFlowLayoutHeaderStaysVisibleThroughLoadMore() {

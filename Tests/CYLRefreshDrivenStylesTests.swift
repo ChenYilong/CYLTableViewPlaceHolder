@@ -2,9 +2,10 @@
 //  CYLRefreshDrivenStylesTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] Every refresh style under `CYLRefreshDrivenLayout`: row 6 of the native bridge map (docs/Refresh-Library-Parity.md).
-//       The drawn headers and footers read the layout's private scroll view through the same KVO as under a finger, so each
-//       one runs a whole refresh fed by `drive(offset:dragging:startedAtEdge:)` and `release()`, follows the offset and draws.
+//  [EN] Every refresh style under `CYLRefreshDrivenLayout`: row 6 of the native bridge map
+//       (docs/Refresh-Library-Parity.md). The drawn headers and footers read the layout's private scroll view through
+//       the same KVO as under a finger, so each one runs a whole refresh fed by `drive(offset:dragging:startedAtEdge:)`
+//       and `release()`, follows the offset and draws.
 //  [CN] `CYLRefreshDrivenLayout` 下的每种刷新样式：原生桥接表第 6 行（docs/Refresh-Library-Parity.md）。手绘刷新头与刷新尾通过与手指
 //       下拉相同的 KVO 读取布局内的私有滚动视图，因此每种样式都由 `drive(offset:dragging:startedAtEdge:)` 与 `release()` 输入、
 //       完成一次完整刷新、跟随偏移并绘制。

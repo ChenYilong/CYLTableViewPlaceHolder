@@ -23,8 +23,9 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
     }
 
     // [EN] The offsets drawn on each frame for at least the given time, and on until the offset is at `target` (limit
-    //      10 s). The header moves collection views with a background view frame by frame (a display link), so a stalled
-    //      main thread, as on a loaded CI runner, can leave the move unfinished when the time is up: its next frame ends it.
+    //      10 s). The header moves collection views with a background view frame by frame (a display link), so a
+    //      stalled main thread, as on a loaded CI runner, can leave the move unfinished when the time is up: its next
+    //      frame ends it.
     // [CN] 至少在给定时长内每帧绘制的 offset，并持续到 offset 到达 `target`（最多 10 秒）。刷新头对带背景视图的 collection view
     //      用 display link 逐帧移动，主线程卡住时（如负载高的 CI 机器）到时间可能还没移完：下一帧才结束。
     private func drawnOffsets(of scrollView: UIScrollView, for seconds: TimeInterval, until target: CGFloat) -> [CGFloat] {
@@ -108,8 +109,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         table.contentOffset.y = -restingTop - 90
         table.layoutIfNeeded()
         header.state = .refreshing
-        // [EN] Wait for the refresh callback instead of a fixed 0.6 s: on the loaded iOS 15 runner of run 47286892281 it had not
-        //      run yet (0 refreshes) when the fixed wait ended. The assertion stays: exactly one refresh.
+        // [EN] Wait for the refresh callback instead of a fixed 0.6 s: on the loaded iOS 15 runner of run 47286892281
+        //      it had not run yet (0 refreshes) when the fixed wait ended. The assertion stays: exactly one refresh.
         // [CN] 等刷新回调，而不是固定 0.6 秒：在 run 47286892281 的高负载 iOS 15 runner 上，固定等待结束时回调还没执行（0 次）。
         //      断言不变：恰好刷新一次。
         let refreshBy = Date().addingTimeInterval(10)
@@ -117,8 +118,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         spin(0.3)
         XCTAssertEqual(refreshes, 1)
         header.endRefreshing()
-        // [EN] A slow runner (the iOS 15 CI simulator) can take seconds to finish the bounce back, so wait for the end state
-        //      instead of a fixed time.
+        // [EN] A slow runner (the iOS 15 CI simulator) can take seconds to finish the bounce back, so wait for the end
+        //      state instead of a fixed time.
         // [CN] 慢的 runner（CI 的 iOS 15 模拟器）回弹可能要几秒，所以等结束状态，不用固定时间。
         let settleBy = Date().addingTimeInterval(10)
         while Date() < settleBy,
@@ -132,8 +133,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
     }
 
     // FIX: issue MJRefresh#920
-    // [EN] UIKit lays the section index out inside the content insets, so the header's refreshing inset moves it by that
-    //      inset (the issue's jump). The front scroll mode adds no inset, and the index stays where it is.
+    // [EN] UIKit lays the section index out inside the content insets, so the header's refreshing inset moves it by
+    //      that inset (the issue's jump). The front scroll mode adds no inset, and the index stays where it is.
     // [CN] UIKit 在 content inset 之内布局 section index，因此刷新头的刷新 inset 会让它移动同样的距离（即 issue 中的跳动）。前置
     //      滚动模式不加 inset，index 保持不动。
     func testSectionIndexMovesWithTheRefreshingInsetAndStaysInFrontMode() {

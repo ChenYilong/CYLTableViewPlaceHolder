@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDropBoxHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDropBoxHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -255,7 +255,8 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
         context.fillPath()
     }
 
-    // [EN] `NSInteger * (float)sin(…)`: the product is a float, as in Objective-C. [CN] `NSInteger * (float)sin(…)`：乘积为 float，与 Objective-C 相同。
+    // [EN] `NSInteger * (float)sin(…)`: the product is a float, as in Objective-C.
+    // [CN] `NSInteger * (float)sin(…)`：乘积为 float，与 Objective-C 相同。
     private static func floatProduct(_ side: Int, _ value: Double) -> CGFloat {
         CGFloat(Float(side) * Float(value))
     }

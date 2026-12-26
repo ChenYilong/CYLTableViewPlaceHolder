@@ -5,22 +5,25 @@
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
 
-// [EN] The automatic placeholder (`cyl_placeholderViewBlock:` for UITableView and UICollectionView), the keyboard tracker
-//      that keeps placeholders above the keyboard, and `UIScrollView (CYLPlaceholderVisibility)`. Swift since 2026-11-19
-//      with the same Objective-C API (selectors, the swizzled `cyl_ph_*` selectors). What Swift cannot express stays in
+// [EN] The automatic placeholder (`cyl_placeholderViewBlock:` for UITableView and UICollectionView), the keyboard
+//      tracker that keeps placeholders above the keyboard, and `UIScrollView (CYLPlaceholderVisibility)`. Swift since
+//      2026-11-19 with the same Objective-C API (selectors, the swizzled `cyl_ph_*` selectors). What Swift cannot
+//      express stays in
 //      `UIScrollView+CYLPlaceholderSupport.m` (docs/Swift-Migration.md, rule 6): `+load`, which calls
-//      `cylPlaceholderInstallAutomaticPlaceholder(exceptionGuard:)` below, and the `@try` / `@finally` that keeps the batch depth
-//      right when a batch update throws an Objective-C exception. The block types stay in the public headers.
+//      `cylPlaceholderInstallAutomaticPlaceholder(exceptionGuard:)` below, and the `@try` / `@finally` that keeps the
+//      batch depth right when a batch update throws an Objective-C exception. The block types stay in the public
+//      headers.
 // [CN] 自动占位图（UITableView 与 UICollectionView 的 `cyl_placeholderViewBlock:`）、让占位图保持在键盘上方的键盘跟踪，以及
 //      `UIScrollView (CYLPlaceholderVisibility)`。自 2026-11-19 起用 Swift 编写，Objective-C API 不变（选择器、被交换的 `cyl_ph_*` 选择器）。
 //      Swift 无法表达的部分保留在 `UIScrollView+CYLPlaceholderSupport.m` 中（docs/Swift-Migration.md 第 6 条）：`+load`（调用下面的
-//      `cylPlaceholderInstallAutomaticPlaceholder(exceptionGuard:)`），以及批量更新抛出 Objective-C 异常时保证批量深度正确的 `@try` / `@finally`。
-//      block 类型保留在公开头文件中。
+//      `cylPlaceholderInstallAutomaticPlaceholder(exceptionGuard:)`），以及批量更新抛出 Objective-C 异常时保证批量深度正确的 `@try` /
+//      `@finally`。 block 类型保留在公开头文件中。
 
 import UIKit
 import ObjectiveC
 
-// [EN] Runs the first block, then the second even when the first throws an Objective-C exception (`@try` / `@finally` in
+// [EN] Runs the first block, then the second even when the first throws an Objective-C exception (`@try` / `@finally`
+// in
 //      `UIScrollView+CYLPlaceholderSupport.m`; Swift cannot catch Objective-C exceptions).
 // [CN] 执行第一个 block，然后执行第二个，即使第一个抛出 Objective-C 异常（`UIScrollView+CYLPlaceholderSupport.m` 中的 `@try` /
 //      `@finally`；Swift 无法捕获 Objective-C 异常）。
@@ -35,7 +38,8 @@ private enum CYLPlaceholderKey {
 
 // MARK: - Visible area (top bar, home indicator, keyboard)
 
-// [EN] The keyboard tracker, shared by both placeholder paths (`cyl_placeholderViewBlock:` and the legacy `cylReloadData`).
+// [EN] The keyboard tracker, shared by both placeholder paths (`cyl_placeholderViewBlock:` and the legacy
+// `cylReloadData`).
 // [CN] 键盘跟踪，两条占位图路径（`cyl_placeholderViewBlock:` 与旧的 `cylReloadData`）共用。
 enum CYLPlaceholderVisibleArea {
 
@@ -62,8 +66,9 @@ enum CYLPlaceholderVisibleArea {
         }
     }()
 
-    // [EN] Starts tracking the keyboard's frame once; also started from `+load`, so a placeholder that first appears while
-    //      the keyboard is already up (a search with no results) knows where it is (CYLSearchViewController's report).
+    // [EN] Starts tracking the keyboard's frame once; also started from `+load`, so a placeholder that first appears
+    //      while the keyboard is already up (a search with no results) knows where it is (CYLSearchViewController's
+    //      report).
     // [CN] 开始跟踪键盘 frame，只执行一次；`+load` 中也会启动，使在键盘已显示时才首次出现的占位图（无结果的搜索）也知道键盘位置
     //      （CYLSearchViewController 报告）。
     static func startTrackingKeyboard() {
@@ -71,8 +76,8 @@ enum CYLPlaceholderVisibleArea {
     }
 
     // [EN] How much of the scroll view a placeholder leaves free: at the bottom, the part the keyboard covers, so the
-    //      placeholder is centered above the keyboard (reported by CYLSearchViewController: "No results found" sat under
-    //      the keyboard). The top and the bottom inset keep the placement they always had.
+    //      placeholder is centered above the keyboard (reported by CYLSearchViewController: "No results found" sat
+    //      under the keyboard). The top and the bottom inset keep the placement they always had.
     // [CN] 占位图在滚动视图中留出的距离：底部为键盘遮住的部分，使占位图在键盘上方居中（CYLSearchViewController 报告：“No results
     //      found” 被键盘遮住）。顶部与底部内边距保持原有的位置。
     static func insets(for scrollView: UIScrollView) -> UIEdgeInsets {
@@ -114,7 +119,8 @@ final class CYLPlaceholderController: NSObject {
     // [CN] 占位图显示期间由本控制器隐藏的刷新尾与 trailer（占位图移除时重新显示）。
     private let hiddenLoadMoreControls = NSHashTable<UIView>.weakObjects()
 
-    // [EN] Set from `+load` (`UIScrollView+CYLPlaceholderSupport.m`). [CN] 由 `+load` 设置（`UIScrollView+CYLPlaceholderSupport.m`）。
+    // [EN] Set from `+load` (`UIScrollView+CYLPlaceholderSupport.m`).
+    // [CN] 由 `+load` 设置（`UIScrollView+CYLPlaceholderSupport.m`）。
     static var exceptionGuard: CYLPlaceholderExceptionGuard?
 
     override init() {
@@ -194,7 +200,8 @@ final class CYLPlaceholderController: NSObject {
     }
 
     // [EN] The load-more controls (footers and trailers of CYLRefresh or MJRefresh): an empty list has nothing more to
-    //      load, and with a zero content size a footer would sit at the top, over the placeholder. Headers stay (issue #8).
+    //      load, and with a zero content size a footer would sit at the top, over the placeholder. Headers stay (issue
+    //      #8).
     // [CN] 加载更多类控件（CYLRefresh 或 MJRefresh 的刷新尾与 trailer）：空列表没有更多可加载；内容高度为 0 时刷新尾会
     //      跑到顶部、压在占位图上。刷新头保留（issue #8）。
     private static let loadMoreClasses: [AnyClass] =
@@ -305,7 +312,8 @@ final class CYLPlaceholderController: NSObject {
 
 // MARK: - Installation (called from +load)
 
-// [EN] Exchanges each original with its replacement; adds the replacement as the original when only a superclass had it.
+// [EN] Exchanges each original with its replacement; adds the replacement as the original when only a superclass had
+// it.
 // [CN] 交换原方法与替换方法；原方法只在父类中实现时，把替换实现添加为原方法。
 private func cylPlaceholderSwizzle(_ cls: AnyClass, _ pairs: [(original: Selector, replacement: Selector)]) {
     for pair in pairs {
@@ -360,8 +368,8 @@ extension UIScrollView {
         ])
     }()
 
-    // [EN] The one entry point of `+load` (`UIScrollView+CYLPlaceholderSupport.m`, which declares this selector): keeps the
-    //      exception guard, starts tracking the keyboard, and swizzles UITableView and UICollectionView once.
+    // [EN] The one entry point of `+load` (`UIScrollView+CYLPlaceholderSupport.m`, which declares this selector): keeps
+    //      the exception guard, starts tracking the keyboard, and swizzles UITableView and UICollectionView once.
     // [CN] `+load` 的唯一入口（`UIScrollView+CYLPlaceholderSupport.m` 声明了该选择器）：保存异常 guard，开始跟踪键盘，并只交换一次
     //      UITableView 与 UICollectionView 的方法。
     @objc(cyl_ph_installAutomaticPlaceholderWithExceptionGuard:)
@@ -393,8 +401,8 @@ extension UITableView {
     }
 
     /**
-     * [EN] Like `cylPlaceholderViewBlock(_:)`, and also sets the block called when the placeholder is removed (the table
-     *      view has content again); nil for both turns the automatic placeholder off.
+     * [EN] Like `cylPlaceholderViewBlock(_:)`, and also sets the block called when the placeholder is removed (the
+     *      table view has content again); nil for both turns the automatic placeholder off.
      * [CN] 与 `cylPlaceholderViewBlock(_:)` 相同，并设置占位图被移除（表格视图重新有内容）时调用的 block；两者都为 nil 时关闭自动占位图。
      */
     @objc(cyl_placeholderViewBlock:backToNormalBlock:)
@@ -412,8 +420,8 @@ extension UITableView {
 
     // MARK: Replacements (swizzled with the originals; calling one calls the original)
 
-    // [EN] Index sets and index path arrays stay Objective-C objects (`NSIndexSet?`, `NSArray?`), so the original receives
-    //      exactly what the caller passed, nil included. [CN] 索引集合与索引路径数组保持为 Objective-C 对象（`NSIndexSet?`、
+    // [EN] Index sets and index path arrays stay Objective-C objects (`NSIndexSet?`, `NSArray?`), so the original
+    //      receives exactly what the caller passed, nil included. [CN] 索引集合与索引路径数组保持为 Objective-C 对象（`NSIndexSet?`、
     //      `NSArray?`），原方法收到的正是调用方传入的值，包括 nil。
 
     @objc fileprivate dynamic func cylPlaceholderReloadData() {
@@ -672,9 +680,9 @@ extension UIScrollView {
     }
 
     /**
-     * [EN] The placeholder shown for this list now, or nil: the view of `cylPlaceholderViewBlock(_:)` (or of the delegate
-     *      API, `cylReloadData`) while the list is empty. Updates are applied on the next run loop turn, so read it after
-     *      the reload has been laid out. The same as Android's `RecyclerView.cylPlaceholderView`.
+     * [EN] The placeholder shown for this list now, or nil: the view of `cylPlaceholderViewBlock(_:)` (or of the
+     *      delegate API, `cylReloadData`) while the list is empty. Updates are applied on the next run loop turn, so
+     *      read it after the reload has been laid out. The same as Android's `RecyclerView.cylPlaceholderView`.
      * [CN] 当前为该列表显示的占位图，没有则为 nil：列表为空时 `cylPlaceholderViewBlock(_:)`（或委托接口 `cylReloadData`）提供的视图。
      *      更新在下一次 run loop 应用，请在刷新布局后读取。与 Android 的 `RecyclerView.cylPlaceholderView` 相同。
      */

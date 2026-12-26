@@ -2,7 +2,8 @@
 //  CYLPlaceholderLottiePlaybackTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] Lottie plays through CYLTabBarController's animation engine and its Lottie animator (the LottieSwift subspec brings
+//  [EN] Lottie plays through CYLTabBarController's animation engine and its Lottie animator (the LottieSwift subspec
+//  brings
 //       `CYLAnimatedItem/LottieSwift`); the animation view is its `CYLCompatibleLOTAnimationView`, read
 //       here through key-value coding only.
 //  [CN] Lottie 通过 CYLTabBarController 的动画引擎及其 Lottie animator 播放（LottieSwift 子库带入
@@ -43,10 +44,10 @@ private func CYLRenderedCenterColor(_ view: UIView) -> UIColor {
  */
 private let CYLTestTimeout: TimeInterval = 30
 
-/// [EN] Spins the main run loop until `condition` holds or `timeout` passes, and returns whether it held. Used instead of
-///      a fixed delay or an NSPredicate expectation: on a loaded CI runner the display link can tick late, and an
-///      NSPredicate expectation was seen evaluating its predicate only once. [CN] 旋转主 run loop，直到 `condition`
-///      成立或超时，并返回是否成立；用来代替固定延时或 NSPredicate 期望（后者在 CI 上只计算过一次谓词）。
+/// [EN] Spins the main run loop until `condition` holds or `timeout` passes, and returns whether it held. Used instead
+///      of a fixed delay or an NSPredicate expectation: on a loaded CI runner the display link can tick late, and an
+///      NSPredicate expectation was seen evaluating its predicate only once. [CN] 旋转主 run loop，直到 `condition` 成立或超时，并返回
+///      是否成立；用来代替固定延时或 NSPredicate 期望（后者在 CI 上只计算过一次谓词）。
 private func CYLSpinUntil(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
     let deadline = Date().addingTimeInterval(timeout)
     while !condition() {
@@ -82,8 +83,8 @@ private func CYLBool(_ view: UIView?, _ key: String) -> Bool {
 final class CYLPlaceholderLottiePlaybackTests: XCTestCase {
 
     func testTheLottieAnimatorIsRegistered() {
-        // [EN] A real Lottie document: since upstream PR #814 the Lottie animator takes only files it can play, so a missing
-        //      "/a.json" has no animator.
+        // [EN] A real Lottie document: since upstream PR #814 the Lottie animator takes only files it can play, so a
+        //      missing "/a.json" has no animator.
         // [CN] 真实的 Lottie 文档：自上游 PR #814 起，Lottie animator 只接收它能播放的文件，缺失的 "/a.json" 没有 animator。
         let lottie = CYLPlaceholderView.path(forBundledAnimation: "CYLPlaceholderLoading.json")
         XCTAssertNotNil(lottie)
@@ -176,7 +177,8 @@ final class CYLPlaceholderLottiePlaybackTests: XCTestCase {
         XCTAssertEqual(lottie?.frame.width ?? 0, 80, accuracy: 0.1)
         if !UIAccessibility.isReduceMotionEnabled {
             XCTAssertTrue(CYLBool(lottie, "isAnimationPlaying"))
-            // [EN] Poll for the first moved frame, not a fixed delay: a loaded CI runner can tick late (2026-11-20, SVGA).
+            // [EN] Poll for the first moved frame, not a fixed delay: a loaded CI runner can tick late (2026-11-20,
+            // SVGA).
             // [CN] 轮询第一帧的移动，而不是固定延时：负载高的 CI 会晚到（2026-11-20，SVGA 测试）。
             _ = CYLSpinUntil(timeout: 60) { CYLDouble(lottie, "realtimeAnimationProgress") > 0 }
             XCTAssertGreaterThan(CYLDouble(lottie, "realtimeAnimationProgress"), 0)
@@ -196,8 +198,9 @@ final class CYLPlaceholderLottiePlaybackTests: XCTestCase {
             placeholder.playPlaceholderAnimation()
             XCTAssertTrue(CYLBool(lottie, "isAnimationPlaying"))
             // A one-shot animation that finished replays from progress 0 (the examples' "Play all" with the loop off).
-            // Polled at speed 1, not sampled once after a fixed wait: a slow runner can deliver a single late sample after
-            // the replay already ended on its last frame (seen: 0.99999 at speed 2). Without a replay the progress stays at 1.
+            // Polled at speed 1, not sampled once after a fixed wait: a slow runner can deliver a single late sample
+            // after the replay already ended on its last frame (seen: 0.99999 at speed 2). Without a replay the
+            // progress stays at 1.
             placeholder.animationRepeatCount = 1
             XCTAssertTrue(placeholder.setPlaceholderAnimationSpeed(1))
             placeholder.showPlaceholderAnimationLastFrame()

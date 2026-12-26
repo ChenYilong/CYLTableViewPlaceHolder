@@ -5,8 +5,8 @@
 #endif
 
 #if SWIFT_PACKAGE
-// CYLRefreshMaterialHeader.h cannot sit in the C target (it imports headers that need the generated Swift header), so its enum is
-// declared here, with the same raw values (the CocoaPods build uses the Objective-C declaration).
+// CYLRefreshMaterialHeader.h cannot sit in the C target (it imports headers that need the generated Swift header), so
+// its enum is declared here, with the same raw values (the CocoaPods build uses the Objective-C declaration).
 /**
  * [EN] The Material spinner's size (Android MaterialProgressDrawable's `DEFAULT` and `LARGE`).
  * [CN] Material 加载圈的尺寸（对应 Android MaterialProgressDrawable 的 `DEFAULT` 与 `LARGE`）。
@@ -28,8 +28,8 @@
 #if SWIFT_PACKAGE
 import UIKit
 
-// Block typedefs of the Objective-C headers that mention Swift classes: a C target cannot see those classes, so SwiftPM declares
-// the typealiases here (the CocoaPods build takes them from the headers).
+// Block typedefs of the Objective-C headers that mention Swift classes: a C target cannot see those classes, so SwiftPM
+// declares the typealiases here (the CocoaPods build takes them from the headers).
 /**
  * [EN] Runs on the main thread when a component's action is performed.
  * [CN] 组件的操作被执行时在主线程运行。
@@ -47,8 +47,8 @@ public typealias CYLRefreshComponentHandler = (CYLRefreshComponent) -> Void
 public typealias CYLPlaceholderStatusViewTapHandler = (CYLPlaceholderStatusView) -> Void
 
 /**
- * [EN] The icon animation requirements of a refresh control (CYLRefreshIconView.h declares them for the CocoaPods build; the protocol
- *      mentions the Swift class `CYLRefreshIconView`, so SwiftPM declares it in Swift).
+ * [EN] The icon animation requirements of a refresh control (CYLRefreshIconView.h declares them for the CocoaPods
+ *      build; the protocol mentions the Swift class `CYLRefreshIconView`, so SwiftPM declares it in Swift).
  * [CN] 刷新控件对图标动画的要求（CocoaPods 构建由 CYLRefreshIconView.h 声明；协议提到 Swift 类 `CYLRefreshIconView`，所以 SwiftPM 在 Swift 中声明）。
  */
 @objc public protocol CYLRefreshIconAnimating: NSObjectProtocol {
@@ -63,7 +63,8 @@ public typealias CYLPlaceholderStatusViewTapHandler = (CYLPlaceholderStatusView)
     static var bundledIconAnimationFileNames: [String] { get }
 }
 
-// The three C functions of CYLPlaceholderLocalizationSupport.m, which calls a Swift class and so cannot be part of the C target.
+// The three C functions of CYLPlaceholderLocalizationSupport.m, which calls a Swift class and so cannot be part of the
+// C target.
 private let cylSPMPlaceholderBundle: Bundle? = {
     guard let url = Bundle.module.url(forResource: "CYLTableViewPlaceHolder", withExtension: "bundle") else {
         NSLog("CYLTableViewPlaceHolder: placeholder resource bundle not found.")
@@ -73,14 +74,16 @@ private let cylSPMPlaceholderBundle: Bundle? = {
 }()
 
 /**
- * [EN] The core resource bundle, CYLTableViewPlaceHolder.bundle (placeholder icons and animations, the refresh arrows, the core strings); nil, with a log, when the app does not ship it.
+ * [EN] The core resource bundle, CYLTableViewPlaceHolder.bundle (placeholder icons and animations, the refresh arrows,
+ * the core strings); nil, with a log, when the app does not ship it.
  * [CN] 核心资源 bundle CYLTableViewPlaceHolder.bundle（占位图标与动画、刷新箭头、核心字符串）；应用没有携带时为 nil，并打印日志。
  */
 @_cdecl("CYLPlaceholderResourceBundle")
 public func cylSPMResourceBundle() -> Bundle? { cylSPMPlaceholderBundle }
 
 /**
- * [EN] The URL of a file inside the core resource bundle; nil for an empty, absolute or `..` path, or when the file does not exist.
+ * [EN] The URL of a file inside the core resource bundle; nil for an empty, absolute or `..` path, or when the file
+ * does not exist.
  * [CN] 核心资源 bundle 内文件的 URL；路径为空、为绝对路径或含 `..`，或文件不存在时为 nil。
  */
 @_cdecl("CYLPlaceholderResourceURLForPath")
@@ -102,8 +105,8 @@ public func cylSPMLocalizedString(_ key: String, _ fallback: String?) -> String 
 #endif
 
 #if SWIFT_PACKAGE
-// CYLPlaceholderNetworkMonitor.h attaches the notification name to the Swift class with NS_SWIFT_NAME; a C target cannot extend a
-// Swift class, so SwiftPM does it here. The same for CYLPlaceholderLocalization.
+// CYLPlaceholderNetworkMonitor.h attaches the notification name to the Swift class with NS_SWIFT_NAME; a C target
+// cannot extend a Swift class, so SwiftPM does it here. The same for CYLPlaceholderLocalization.
 extension CYLPlaceholderNetworkMonitor {
     /**
      * [EN] Posted on the main queue when `networkStatus` changes; `object` is the monitor.

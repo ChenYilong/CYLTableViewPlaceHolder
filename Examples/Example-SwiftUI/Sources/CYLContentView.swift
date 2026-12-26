@@ -44,8 +44,8 @@ struct CYLContentView: View {
                 }
             }
             .accessibilityIdentifier("songList")
-            // An open range: the closed list (.v13 … .v26) never called the closure on iOS 27, so no refresh control was
-            // installed and every #1628 check failed (2026-11-22, Xcode 27.2, iOS 27.2 simulator).
+            // An open range: the closed list (.v13 … .v26) never called the closure on iOS 27, so no refresh control
+            // was installed and every #1628 check failed (2026-11-22, Xcode 27.2, iOS 27.2 simulator).
             .introspect(.scrollView, on: .iOS(.v13...)) { scrollView in
                 scrollReference.scrollView = scrollView
                 if reproducesOriginalIssue {
@@ -73,8 +73,8 @@ struct CYLContentView: View {
         func updateUIView(_ uiView: CYLRefreshBackNormalFooter, context: Context) {}
     }
 
-    // The core placeholder (an icon and a text from the core bundle) in SwiftUI: proves the resource bundle and the localized
-    // strings load when the library comes through Swift Package Manager.
+    // The core placeholder (an icon and a text from the core bundle) in SwiftUI: proves the resource bundle and the
+    // localized strings load when the library comes through Swift Package Manager.
     private struct CYLRepresentedPlaceholder: UIViewRepresentable {
         func makeUIView(context _: Context) -> CYLPlaceholderStackView {
             CYLPlaceholderStackView(scenario: .networkUnavailable, actions: nil)

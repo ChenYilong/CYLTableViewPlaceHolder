@@ -16,10 +16,10 @@ import XCTest
 /**
  * Upper bound for condition-based waits. UIView animation completions, even for 0-second
  * animations, have stalled for over 5 s on loaded CI runners; waits still end as soon as the
- * expectation is fulfilled, so a generous bound costs nothing when tests pass. 30 s was not enough once: on the macOS 26
- * runner (Xcode 26.6, iOS 26.6 simulator) testHeaderKeepsItsRefreshingInsetWhenTheInsetIsResetDuringARefresh took 65 s,
- * because the main thread was starved for tens of seconds (CI run 44587370593, 2026-11-19); every later assertion of that
- * test passed, so the completion was late, not lost.
+ * expectation is fulfilled, so a generous bound costs nothing when tests pass. 30 s was not enough once: on the macOS
+ * 26 runner (Xcode 26.6, iOS 26.6 simulator) testHeaderKeepsItsRefreshingInsetWhenTheInsetIsResetDuringARefresh took 65
+ * s, because the main thread was starved for tens of seconds (CI run 44587370593, 2026-11-19); every later assertion of
+ * that test passed, so the completion was late, not lost.
  */
 private let CYLTestTimeout: TimeInterval = 120
 
@@ -271,7 +271,8 @@ final class PlaceholderTests: XCTestCase {
         window.addSubview(table)
         table.cylReloadData()
         XCTAssertEqual(source.view!.frame.height, 480, accuracy: 0.1, "no keyboard: the whole table")
-        // [EN] A 200-point keyboard at the bottom of the screen (CYLSearchViewController's report). [CN] 屏幕底部 200 点高的键盘。
+        // [EN] A 200-point keyboard at the bottom of the screen (CYLSearchViewController's report).
+        // [CN] 屏幕底部 200 点高的键盘。
         let keyboard = window.convert(CGRect(x: 0, y: 280, width: 320, height: 200), to: window.screen.coordinateSpace)
         NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
                                         userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: keyboard)])
@@ -284,8 +285,8 @@ final class PlaceholderTests: XCTestCase {
     }
 
     func testPlaceholderShownWhileTheKeyboardIsUpEndsAtTheKeyboard() {
-        // [EN] CYLSearchViewController's search: the keyboard is up before the first empty result, and the table has a top
-        //      bar inset. [CN] CYLSearchViewController 的搜索：键盘在第一次空结果之前已显示，表格有顶部栏内边距。
+        // [EN] CYLSearchViewController's search: the keyboard is up before the first empty result, and the table has a
+        //      top bar inset. [CN] CYLSearchViewController 的搜索：键盘在第一次空结果之前已显示，表格有顶部栏内边距。
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.addSubview(table)
         table.contentInset = UIEdgeInsets(top: 100, left: 0, bottom: 0, right: 0)
@@ -565,8 +566,9 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: issue MJRefresh#1628
-    // [EN] SwiftUI's ScrollView resets the inset and the offset when its data changes during a refresh; the header adds its
-    //      refreshing inset again on the new original inset and stays visible, and ending the refresh returns to that inset.
+    // [EN] SwiftUI's ScrollView resets the inset and the offset when its data changes during a refresh; the header adds
+    //      its refreshing inset again on the new original inset and stays visible, and ending the refresh returns to
+    //      that inset.
     // [CN] 刷新期间 SwiftUI 的 ScrollView 在数据变化时重置 inset 和 offset；刷新头在新的原始 inset 上重新加上刷新 inset 并保持可见，
     //      结束刷新后回到该 inset。
     func testHeaderKeepsItsRefreshingInsetWhenTheInsetIsResetDuringARefresh() {
@@ -914,9 +916,9 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: issue MJRefresh#1630
-    // [EN] A controller torn down while its table's header and footer refresh, after the footer moved to another table and
-    //      back, 100 times: no "not registered as an observer" exception, and the table, the header and the footer are
-    //      released.
+    // [EN] A controller torn down while its table's header and footer refresh, after the footer moved to another table
+    //      and back, 100 times: no "not registered as an observer" exception, and the table, the header and the footer
+    //      are released.
     // [CN] 控制器在表格的刷新头和刷新尾正在刷新时销毁（刷新尾先移到另一个表格再移回），重复 100 次：不抛出“未注册为观察者”的异常，
     //      表格、刷新头和刷新尾都被释放。
     func testControllerTeardownWhileRefreshingReleasesWithoutObserverExceptions() {
@@ -945,7 +947,8 @@ final class PlaceholderTests: XCTestCase {
                 table.cylFooter = footer
                 navigation.pushViewController(controller, animated: false)
                 controller.view.layoutIfNeeded()
-                // [EN] An observer exception (XCTAssertNoThrow in the Objective-C test) now ends the run, which fails as well.
+                // [EN] An observer exception (XCTAssertNoThrow in the Objective-C test) now ends the run, which fails
+                // as well.
                 // [CN] 观察者异常（Objective-C 测试中的 XCTAssertNoThrow）现在会终止测试运行，同样算作失败。
                 other.addSubview(footer)
                 table.addSubview(footer)
@@ -957,7 +960,8 @@ final class PlaceholderTests: XCTestCase {
                 navigation.popViewController(animated: false)
                 table.removeFromSuperview()
             }
-            // [EN] Let the queued start, animation and layout work run after the teardown; then the table and header are released.
+            // [EN] Let the queued start, animation and layout work run after the teardown; then the table and header
+            // are released.
             // [CN] 让排队的开始、动画与布局任务在销毁后执行；之后表格和刷新头被释放。
             let deadline = Date(timeIntervalSinceNow: CYLTestTimeout)
             while (weakTable != nil || weakHeader != nil || weakFooter != nil) && deadline.timeIntervalSinceNow > 0 {
@@ -971,8 +975,9 @@ final class PlaceholderTests: XCTestCase {
     }
 
     /**
-     * [EN] Tears down a controller whose table refreshes with `component` (a footer, a trailer or a header) and waits, at
-     *      most CYLTestTimeout, for the table and the component to be released. Returns true when both were released.
+     * [EN] Tears down a controller whose table refreshes with `component` (a footer, a trailer or a header) and waits,
+     *      at most CYLTestTimeout, for the table and the component to be released. Returns true when both were
+     *      released.
      * [CN] 销毁一个控制器，其表格正在用 `component`（刷新尾、trailer 或刷新头）刷新，并最多等待 CYLTestTimeout，直到表格与该控件都被释放。
      *      两者都释放时返回 true。
      */
@@ -1010,7 +1015,8 @@ final class PlaceholderTests: XCTestCase {
             }
             header.beginRefreshing()
             component.beginRefreshing()
-            // [EN] Let the refresh start and its animations, timers and display links run. [CN] 让刷新开始，并让其动画、定时器与 display link 运行。
+            // [EN] Let the refresh start and its animations, timers and display links run.
+            // [CN] 让刷新开始，并让其动画、定时器与 display link 运行。
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
             weakComponent = component
             weakTable = table
@@ -1025,8 +1031,8 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: issue MJRefresh#1630
-    // [EN] Every footer kind and both trailers (with icon images where the kind takes them, and a drawn footer hosting the
-    //      StoreHouse style, which runs a timer), torn down while refreshing, with zero and with default animation
+    // [EN] Every footer kind and both trailers (with icon images where the kind takes them, and a drawn footer hosting
+    //      the StoreHouse style, which runs a timer), torn down while refreshing, with zero and with default animation
     //      durations: the table and the footer are released.
     // [CN] 每种刷新尾和两种 trailer（支持图标图片的设置图片，另加一个内嵌 StoreHouse 样式、会运行定时器的手绘刷新尾），在刷新中销毁，动画时长为 0
     //      与默认值各一次：表格和刷新尾都被释放。
@@ -1066,8 +1072,9 @@ final class PlaceholderTests: XCTestCase {
         window.isHidden = true
     }
 
-    // [EN] Every header kind torn down while refreshing is released. The StoreHouse header was not: its loading timer was a
-    //      target-action NSTimer, which retains the header, and it was invalidated only on a tick after the refresh ended.
+    // [EN] Every header kind torn down while refreshing is released. The StoreHouse header was not: its loading timer
+    //      was a target-action NSTimer, which retains the header, and it was invalidated only on a tick after the
+    //      refresh ended.
     // [CN] 每种刷新头在刷新中销毁后都被释放。StoreHouse 刷新头此前不会：其加载定时器是强持有刷新头的 target-action NSTimer，只在刷新结束后的某次
     //      触发时才失效。
     func testEveryHeaderKindIsReleasedAfterTeardownWhileRefreshing() {
@@ -1093,8 +1100,8 @@ final class PlaceholderTests: XCTestCase {
         window.isHidden = true
     }
 
-    // [EN] An endless value animator (repeatCount INFINITY) stops once its weak target is released, so its display link and
-    //      the animator itself are released instead of ticking for ever.
+    // [EN] An endless value animator (repeatCount INFINITY) stops once its weak target is released, so its display link
+    //      and the animator itself are released instead of ticking for ever.
     // [CN] 无限重复（repeatCount INFINITY）的数值动画器在其弱引用 target 释放后停止，使 display link 与动画器本身被释放，而不是永远空转。
     func testEndlessValueAnimatorStopsWhenItsTargetIsReleased() {
         weak var weakAnimator: CYLRefreshValueAnimator?
@@ -1115,9 +1122,9 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: MJRefresh PR #1444 (device rotation)
-    // [EN] The system part of the top inset changes while the header refreshes (a rotation changes the bars' height and the
-    //      safe area; here additionalSafeAreaInsets), then the user scrolls and the refresh ends: the header works from the
-    //      new system inset, never adds more than its own height, and gives back exactly what it added.
+    // [EN] The system part of the top inset changes while the header refreshes (a rotation changes the bars' height and
+    //      the safe area; here additionalSafeAreaInsets), then the user scrolls and the refresh ends: the header works
+    //      from the new system inset, never adds more than its own height, and gives back exactly what it added.
     // [CN] 刷新头刷新期间顶部 inset 的系统部分发生变化（旋转会改变栏高与安全区；这里用 additionalSafeAreaInsets 模拟），随后用户滚动、刷新
     //      结束：刷新头以新的系统 inset 为准，增加的量不超过自身高度，结束时恰好归还所增加的量。
     func testSystemInsetChangeDuringRefreshRestoresTheContentInset() {
@@ -1145,7 +1152,8 @@ final class PlaceholderTests: XCTestCase {
         XCTAssertEqual(header.state, .refreshing)
         XCTAssertEqual(table.contentInset.top, header.cylH, accuracy: 0.5)
 
-        // [EN] "Rotate": the system inset shrinks from 100 to 30 + the safe area. [CN] “旋转”：系统 inset 从 100 缩小到 30 + 安全区。
+        // [EN] "Rotate": the system inset shrinks from 100 to 30 + the safe area.
+        // [CN] “旋转”：系统 inset 从 100 缩小到 30 + 安全区。
         controller.additionalSafeAreaInsets = UIEdgeInsets(top: 30, left: 0, bottom: 0, right: 0)
         controller.view.layoutIfNeeded()
         let newSystemTop = table.adjustedContentInset.top - table.contentInset.top
@@ -1167,9 +1175,9 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: issue MJRefresh#1483
-    // [EN] While the header refreshes, the user drags on to the end and the back footer starts loading too; the header ends
-    //      first, then the footer. Both insets come back to what they were (with and without isCollectionViewAnimationBug),
-    //      so repeated refreshes do not move the content.
+    // [EN] While the header refreshes, the user drags on to the end and the back footer starts loading too; the header
+    //      ends first, then the footer. Both insets come back to what they were (with and without
+    //      isCollectionViewAnimationBug), so repeated refreshes do not move the content.
     // [CN] 刷新头刷新期间，用户继续拖到底部，返回式刷新尾也开始加载；刷新头先结束，刷新尾后结束。两个 inset 都恢复原值（开启与关闭
     //      isCollectionViewAnimationBug 都如此），反复刷新不会移动内容。
     func testHeaderEndingWhileTheFooterLoadsRestoresBothInsets() {
@@ -1457,8 +1465,8 @@ final class PlaceholderTests: XCTestCase {
     }
 
     // FIX: issue MJRefresh#1623
-    // [EN] autoTriggerTimes: one drag triggers the automatic trailer once (default 1); moving back and forth in the same
-    //      drag does not load again, and the next drag (pan began) may trigger once more.
+    // [EN] autoTriggerTimes: one drag triggers the automatic trailer once (default 1); moving back and forth in the
+    //      same drag does not load again, and the next drag (pan began) may trigger once more.
     // [CN] autoTriggerTimes：一次拖动只自动触发一次 trailer（默认 1）；同一次拖动中来回移动不会再次加载，下一次拖动（手势开始）可以再触发一次。
     func testAutomaticTrailerTriggersOncePerDrag() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
@@ -2015,8 +2023,8 @@ final class PlaceholderTests: XCTestCase {
     }
 
     func testPagingBackFooterReturnsToItsPageWhenLeftBetweenPages() {
-        // MJRefresh #1430: UIKit's paging deceleration left the table about 0.22 of a page off the page boundary after the
-        // footer's refresh, so the restore (which needed the refresh's exact offset) was skipped.
+        // MJRefresh #1430: UIKit's paging deceleration left the table about 0.22 of a page off the page boundary after
+        // the footer's refresh, so the restore (which needed the refresh's exact offset) was skipped.
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.rootViewController = UIViewController()
         let scrollView = CYLTestPagingScrollView(frame: window.bounds)

@@ -4,8 +4,8 @@
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`image`,
-//      `-parserPaths:`, `-parserColors:`, `-setVectorImage:`). Public only so the module's Objective-C files can read it
-//      (an internal helper of the drawn styles, not API).
+//      `-parserPaths:`, `-parserColors:`, `-setVectorImage:`). Public only so the module's Objective-C files can read
+//      it (an internal helper of the drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变（`image`、`-parserPaths:`、
 //      `-parserColors:`、`-setVectorImage:`）。设为 public 只是为了让模块内的 Objective-C 文件读取（绘制样式的内部辅助类，不是 API）。
 

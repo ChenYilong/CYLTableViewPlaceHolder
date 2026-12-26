@@ -128,7 +128,8 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
         (.move, .easyScrollMove), (.stretch, .easyScrollStretch), (.front, .easyScrollFront), (.behind, .easyScrollBehind)
     ]
 
-    /// Scroll modes: a classic header and footer over 30 rows; the first four rows are the modes, a tap makes one the header's.
+    /// Scroll modes: a classic header and footer over 30 rows; the first four rows are the modes, a tap makes one the
+    /// header's.
     private func setUpScrollMode() {
         header = CYLRefreshNormalHeader.attach(to: tableView, target: self, action: #selector(refreshScrollMode))
         footer = CYLRefreshBackNormalFooter.attach(to: tableView, target: self, action: #selector(loadScrollMode))

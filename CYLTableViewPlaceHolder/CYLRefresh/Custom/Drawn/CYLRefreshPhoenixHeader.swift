@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshPhoenixHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshPhoenixHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 //  Created by Teeyun on 2020/9/15.
 //  Copyright © 2020 Teeyun. All rights reserved.
@@ -166,7 +166,8 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
         }
     }
 
-    // [EN] Every frame of the refreshing animator (selector `animatorRunning:`). [CN] 刷新动画器的每一帧（选择器 `animatorRunning:`）。
+    // [EN] Every frame of the refreshing animator (selector `animatorRunning:`).
+    // [CN] 刷新动画器的每一帧（选择器 `animatorRunning:`）。
     @objc(animatorRunning:)
     private func animatorRunning(_ animator: CYLRefreshValueAnimator) {
         if animator === animatorRefreshing {

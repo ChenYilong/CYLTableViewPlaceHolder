@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshWaveSwipeHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshWaveSwipeHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`waveShadowRadius`,
@@ -68,8 +68,8 @@ private let fastOutSlowValues: [Float] = [
 ]
 
 /**
- * [EN] A wave pulled down from the top, with a spinner in its drop (after WaveSwipeRefreshLayout); floats in front of the
- *      content.
+ * [EN] A wave pulled down from the top, with a spinner in its drop (after WaveSwipeRefreshLayout); floats in front of
+ *      the content.
  * [CN] 从顶部拉下的波浪，水滴中带加载圈（参考 WaveSwipeRefreshLayout）；浮在内容前面。
  */
 @objc(CYLRefreshWaveSwipeHeader)
@@ -147,7 +147,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
     }
 
     /**
-     * [EN] The color of the wave's and the drop's shadow; default black at 30% (Android WaveView's `setShadow(radius, color)`).
+     * [EN] The color of the wave's and the drop's shadow; default black at 30% (Android WaveView's
+     * `setShadow(radius, color)`).
      * [CN] 波浪与水滴阴影的颜色；默认 30% 的黑色（对应 Android WaveView 的 `setShadow(radius, color)`）。
      */
     @objc open var waveShadowColor: UIColor {
@@ -262,8 +263,9 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
         arrowLayer?.path = arrowPath
     }
 
-    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1 is
-    //      0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under 0.3).
+    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1
+    //      is 0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under
+    //      0.3).
     // [CN] origin 圆心点；percent 下拉百分比；begin / end 箭头开始、结束角度（0～1 代表 0～360）；rotate 箭头旋转角度
     //      （0～1 代表 0～360）；scale 箭头缩放比例（小于 0.3 时不绘制箭头）。
     private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat, e end: CGFloat,
@@ -663,7 +665,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
     }
 
     /**
-     * [EN] An animator ended: forgets it; after the finishing shrink, the refreshing spin starts while still refreshing.
+     * [EN] An animator ended: forgets it; after the finishing shrink, the refreshing spin starts while still
+     * refreshing.
      * [CN] 动画器结束：释放它；结束收缩后，若仍在刷新则开始刷新旋转。
      */
     public func onAnimationEnd(_ animator: CYLRefreshValueAnimator) {
@@ -783,8 +786,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
             return 1.0
         }
         // FIX: issue MJRefresh#1615
-        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress test
-        //      (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
+        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress
+        //      test (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
         // [CN] 防御性处理：NaN 既不 >= 1 也不 <= 0，Int(NaN) 会崩溃；按 0 处理。快速下拉压力测试（Tests/CYLRefreshFastPullTests.swift）未以 NaN 走到这里。
         if !(input > 0.0) {
             return 0.0

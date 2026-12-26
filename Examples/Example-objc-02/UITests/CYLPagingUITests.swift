@@ -149,7 +149,8 @@ final class CYLPagingUITests: XCTestCase {
         XCTAssertTrue(tops.contains { abs($0.1) <= 2 }, "\(step): no page is aligned to the table top: \(tops)")
     }
 
-    /// Prints the table and page frames and saves a screenshot (see scripts/ci-build-example.sh), to locate #1430's offset.
+    /// Prints the table and page frames and saves a screenshot (see scripts/ci-build-example.sh), to locate #1430's
+    /// offset.
     private func log(_ step: String, _ table: XCUIElement, _ page: XCUIElement) {
         print("CYLPAGING \(step) table=\(table.frame) page-7=\(page.exists ? page.frame : .zero) hittable=\(page.exists && page.isHittable)")
         let screenshot = XCUIScreen.main.screenshot()

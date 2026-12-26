@@ -8,15 +8,15 @@ import CYLTabBarController
 import CYLTableViewPlaceHolder
 
 /// The navigation controller of every tab. UIKit asks a navigation controller with a visible bar for its own status bar
-/// style, not for the top screen's; the tag-list screens decide their style (`CYLTagListScreenViewController`), so the top
-/// screen is consulted here (without it the light gradient page showed a white clock, tested 2026-11-26). A screen that sets
-/// nothing keeps the system's pick.
+/// style, not for the top screen's; the tag-list screens decide their style (`CYLTagListScreenViewController`), so the
+/// top screen is consulted here (without it the light gradient page showed a white clock, tested 2026-11-26). A screen
+/// that sets nothing keeps the system's pick.
 final class CYLScenarioNavigationController: UINavigationController {
     override var childForStatusBarStyle: UIViewController? { topViewController }
 }
 
-/// Four tabs and a plus button with a page of its own (five view controllers, the most an iPhone's tab bar shows: a sixth
-/// moves the last tabs into UIKit's More), modeled on CYLTabBarController's Objective-C demo and created the
+/// Four tabs and a plus button with a page of its own (five view controllers, the most an iPhone's tab bar shows: a
+/// sixth moves the last tabs into UIKit's More), modeled on CYLTabBarController's Objective-C demo and created the
 /// examples' default way ("Integrating CYLTabBarController in the examples"): the tabs, their titles and images and the
 /// plus button come from `CYLScenarioExample.bundle/TabBar/tabbar.json`, the pages from `CYLTabBarPageRegistry`.
 final class CYLScenarioTabBarController: CYLTabBarController {
@@ -84,8 +84,8 @@ final class CYLScenarioTabBarController: CYLTabBarController {
     }
 
     /// What the configuration file cannot hold: the plus button's localized accessibility label and its identifier
-    /// (its teal image is the asset `CYLScenarioPlusButton`, named in the file). The tab bar creates the button while it
-    /// lays out, so this runs again until the button exists.
+    /// (its teal image is the asset `CYLScenarioPlusButton`, named in the file). The tab bar creates the button while
+    /// it lays out, so this runs again until the button exists.
     private func labelPlusButton() {
         guard let plusButton = CYLPlusButton(forOwner: self) ?? CYLPlusButton(forTabBarContext: context) else { return }
         guard plusButton.accessibilityIdentifier != "plusButton" else { return }

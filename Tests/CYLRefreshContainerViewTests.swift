@@ -4,7 +4,8 @@
 //
 //  [EN] The iOS half of the React Native `CYLRefreshContainer` (CrossPlatform/react-native-cylplaceholder/ios/
 //       CYLRefreshContainerView.m) without a React Native runtime: a plain UIScrollView child, the props as Android's
-//       CYLRefreshContainerView takes them (refreshing, enabled, loadMoreEnabled, loadingMore, noMoreData) and the two events.
+//       CYLRefreshContainerView takes them (refreshing, enabled, loadMoreEnabled, loadingMore, noMoreData) and the two
+//       events.
 //  [CN] React Native `CYLRefreshContainer` 的 iOS 一侧，不需要 React Native 运行时：子视图是普通 UIScrollView，属性与 Android 的
 //       CYLRefreshContainerView 相同（refreshing、enabled、loadMoreEnabled、loadingMore、noMoreData），以及两个事件。
 //
@@ -30,8 +31,9 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    // [EN] Polls for a state an animation completion produces: the refreshing block runs in the completion of the 0.25 s inset
-    //      animation, so a fixed spin races it on a busy CI runner (the iOS 15 job). The assertions after it report a timeout.
+    // [EN] Polls for a state an animation completion produces: the refreshing block runs in the completion of the 0.25
+    //      s inset animation, so a fixed spin races it on a busy CI runner (the iOS 15 job). The assertions after it
+    //      report a timeout.
     // [CN] 轮询由动画完成产生的状态：刷新块在 0.25 秒 inset 动画完成时运行，固定时长的 spin 在繁忙的 CI 机器上会与之竞争（iOS 15 任务）。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
@@ -44,7 +46,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         component?.refreshingBlock = { container?(); counter() }
     }
 
-    /// A container with a scroll view one wrapper deep, as React Native builds it (RCTScrollView > RCTCustomScrollView).
+    /// A container with a scroll view one wrapper deep, as React Native builds it (RCTScrollView >
+    /// RCTCustomScrollView).
     private func container(attach: Bool = true) -> (CYLRefreshContainerView, UIScrollView) {
         let container = CYLRefreshContainerView(frame: window.bounds)
         container.onRefresh = { [unowned self] _ in refreshEvents += 1 }
@@ -118,7 +121,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         var blockRuns = 0
         countRuns(of: scrollView.cylHeader) { blockRuns += 1 }
         container.refreshing = true
-        // The block runs once the inset animation completes; JavaScript must not be told (the flag holds until JavaScript ends it).
+        // The block runs once the inset animation completes; JavaScript must not be told (the flag holds until
+        // JavaScript ends it).
         waitUntil { blockRuns == 1 }
         XCTAssertTrue(scrollView.cylHeader?.isRefreshing == true)
         XCTAssertEqual(refreshEvents, 0, "a value JavaScript set does not call onRefresh back")
@@ -128,8 +132,9 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         XCTAssertEqual(refreshEvents, 0)
     }
 
-    // [EN] JavaScript sets `refreshing` true, then false before the begin's block runs (it runs in the completion of the 0.25 s
-    //      inset animation, after the end): the late block must not report onRefresh, and a later pull by the user still does.
+    // [EN] JavaScript sets `refreshing` true, then false before the begin's block runs (it runs in the completion of
+    //      the 0.25 s inset animation, after the end): the late block must not report onRefresh, and a later pull by
+    //      the user still does.
     // [CN] JavaScript 先把 `refreshing` 设为 true，在开始的刷新块运行前又设为 false（刷新块在 0.25 秒 inset 动画完成时运行，晚于结束）：
     //      迟到的刷新块不能回调 onRefresh，之后用户的下拉仍要回调。
     func testRefreshingTrueThenFalseBeforeTheBlockRunsDoesNotCallOnRefresh() {
@@ -183,7 +188,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         XCTAssertFalse(scrollView.cylFooter?.isRefreshing == true)
     }
 
-    // [EN] The same for `loadingMore`: true then false before the footer's block runs. [CN] `loadingMore` 同理：在刷新尾的刷新块运行前先 true 后 false。
+    // [EN] The same for `loadingMore`: true then false before the footer's block runs.
+    // [CN] `loadingMore` 同理：在刷新尾的刷新块运行前先 true 后 false。
     func testLoadingMoreTrueThenFalseBeforeTheBlockRunsDoesNotCallOnLoadMore() {
         let (container, scrollView) = container()
         container.loadMoreEnabled = true
@@ -199,8 +205,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         XCTAssertEqual(loadMoreEvents, 1, "a load started by the user afterwards is still reported")
     }
 
-    // [EN] The second floor set from JavaScript and set back quickly (inside the open or close animation): no floor event may reach
-    //      JavaScript, and the floor ends in the state JavaScript asked for last.
+    // [EN] The second floor set from JavaScript and set back quickly (inside the open or close animation): no floor
+    //      event may reach JavaScript, and the floor ends in the state JavaScript asked for last.
     // [CN] JavaScript 设置二楼后很快又改回（在打开或关闭动画内）：二楼事件不能回调 JavaScript，二楼最终处于 JavaScript 最后要求的状态。
     private func floorEvents(of container: CYLRefreshContainerView) -> () -> (opened: Int, closed: Int) {
         var opened = 0, closed = 0
@@ -242,7 +248,8 @@ final class CYLRefreshContainerViewTests: XCTestCase {
         container.footerSecondaryOpen = true
         container.footerSecondaryOpen = false
         let footer = scrollView.cylFooter as? CYLRefreshBackFooter
-        // [EN] Poll, as the header's test does: on a busy runner the close completion came later than a fixed 1 s spin (CI 2026-12-09, 34.8 s test).
+        // [EN] Poll, as the header's test does: on a busy runner the close completion came later than a fixed 1 s spin
+        // (CI 2026-12-09, 34.8 s test).
         // [CN] 与头部的测试一样轮询：繁忙的机器上关闭动画的完成晚于固定 1 秒的 spin（CI 2026-12-09，该测试耗时 34.8 秒）。
         waitUntil { footer?.isSecondaryOpen == false && footer?.phase == .idle }
         spin(0.5)

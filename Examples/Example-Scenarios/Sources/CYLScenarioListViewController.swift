@@ -3,8 +3,8 @@
 //  Example-Scenarios
 //
 //  The entry page: the Refresh examples' entry, then every scenario of `CYLPlaceholderScenarioCatalog`, the README
-//  screenshots first, then the business cases. Names, components and texts all come from the core; the example only lists them. The language button sits
-//  at the top of this page.
+//  screenshots first, then the business cases. Names, components and texts all come from the core; the example only
+//  lists them. The language button sits at the top of this page.
 //
 
 import UIKit
@@ -78,9 +78,9 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
         return result
     }
 
-    /// MJRefresh's example layer in Swift on the CYLRefresh API, plus GIF, Lottie, PAG and Rive icons. An entry of this page
-    /// instead of a fifth tab: with the plus button's page that was a sixth view controller, and UIKit put Feed and Refresh
-    /// into More.
+    /// MJRefresh's example layer in Swift on the CYLRefresh API, plus GIF, Lottie, PAG and Rive icons. An entry of this
+    /// page instead of a fifth tab: with the plus button's page that was a sixth view controller, and UIKit put Feed
+    /// and Refresh into More.
     private func makeRefreshSection() -> CYLTagSection {
         let title = CYLScenarioLocalizedString(.tabRefresh)
         // The component's name is an identifier and is not translated.

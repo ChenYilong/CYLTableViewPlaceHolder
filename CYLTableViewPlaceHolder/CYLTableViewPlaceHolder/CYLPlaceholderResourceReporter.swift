@@ -5,10 +5,10 @@
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
 
-// [EN] Turns "an animation resource is missing" reports into the text of the red status bar (docs/Status-Bar.md, "Missing
-//      resource"). Foundation and UIKit only. The animation engine of CYLTabBarController has no missing-resource callback
-//      yet, so the core detects missing files where it resolves the animation path and reports them here; an engine
-//      callback `onResourceMissing(resource, reason)` can report to the same object later.
+// [EN] Turns "an animation resource is missing" reports into the text of the red status bar (docs/Status-Bar.md,
+//      "Missing resource"). Foundation and UIKit only. The animation engine of CYLTabBarController has no
+//      missing-resource callback yet, so the core detects missing files where it resolves the animation path and
+//      reports them here; an engine callback `onResourceMissing(resource, reason)` can report to the same object later.
 // [CN] 把“动画资源缺失”的报告变成红色状态条的文字（docs/Status-Bar.md“资源缺失”）。只依赖 Foundation 与 UIKit。CYLTabBarController 的动画
 //      引擎目前没有资源缺失回调，所以核心在解析动画路径的地方检测缺失的文件并报告到这里；以后引擎的 `onResourceMissing(resource, reason)`
 //      回调可以报告给同一个对象。
@@ -41,8 +41,9 @@ public final class CYLPlaceholderResourceReporter: NSObject {
     private var entries = [Entry]()
 
     /**
-     * [EN] The guard of the red bar's logic: `true` only in a debug build (`#if DEBUG`, decided when the app is built), so a
-     *      release build reports nothing and the core skips its file checks for it. Set it to force either value (tests).
+     * [EN] The guard of the red bar's logic: `true` only in a debug build (`#if DEBUG`, decided when the app is built),
+     *      so a release build reports nothing and the core skips its file checks for it. Set it to force either value
+     *      (tests).
      * [CN] 红条逻辑的守卫：只在调试构建中为 `true`（`#if DEBUG`，构建时确定），发布构建不报告，核心也不做文件检查；可手动设置（测试）。
      */
     @objc public static var isEnabled: Bool = {
@@ -70,8 +71,8 @@ public final class CYLPlaceholderResourceReporter: NSObject {
     @objc public var onResourceMissing: ((String, String) -> Void)?
 
     /**
-     * The resource as the bar names it: the last path segment (`asset:Folder/home.pag` is `home.pag`), so that reports of
-     * the core and of the engine for one file become one entry.
+     * The resource as the bar names it: the last path segment (`asset:Folder/home.pag` is `home.pag`), so that reports
+     * of the core and of the engine for one file become one entry.
      */
     @objc(shortNameOfResource:)
     public static func shortName(of resource: String) -> String {
@@ -170,8 +171,8 @@ public final class CYLPlaceholderResourceReporter: NSObject {
 
     /**
      * The red bar's text for the resources a page shows, localized: one resource reads `Missing resource: x (reason)`,
-     * several read `Missing resources: first +N more`. `view` is the page's view; its own views and views that are not on
-     * any screen yet count, other pages' views do not. A nil `view` counts every entry. nil when nothing is missing.
+     * several read `Missing resources: first +N more`. `view` is the page's view; its own views and views that are not
+     * on any screen yet count, other pages' views do not. A nil `view` counts every entry. nil when nothing is missing.
      */
     @objc(textVisibleInView:)
     public func text(visibleIn view: UIView?) -> String? {

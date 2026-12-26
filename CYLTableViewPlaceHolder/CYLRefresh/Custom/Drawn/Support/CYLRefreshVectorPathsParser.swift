@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/PathsParser.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/PathsParser.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 //  References:
 //  http://www.w3.org/TR/2011/REC-SVG11-20110816/paths.html#PathDataBNF
@@ -8,11 +8,11 @@
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7). Internal: its only caller is
-//      `CYLRefreshVectorPathElement` (Swift), and its API passes a C struct (`CYLRefreshCurve`) and a mutable path, which
-//      the Objective-C header declared; both are Swift types now and `CYLRefreshVectorPathsParser.h` is gone. The parsing
-//      is the same: the same grammar, the same `CGPath` commands and the same reflected control points. The two debug
-//      switches of the header (`CYLREFRESH_VERBOSE_PARSE_SVG`, `CYLREFRESH_DEBUG_PATH_CREATION`) were 0 and only guarded
-//      logging that was never compiled in.
+//      `CYLRefreshVectorPathElement` (Swift), and its API passes a C struct (`CYLRefreshCurve`) and a mutable path,
+//      which the Objective-C header declared; both are Swift types now and `CYLRefreshVectorPathsParser.h` is gone. The
+//      parsing is the same: the same grammar, the same `CGPath` commands and the same reflected control points. The two
+//      debug switches of the header (`CYLREFRESH_VERBOSE_PARSE_SVG`, `CYLREFRESH_DEBUG_PATH_CREATION`) were 0 and only
+//      guarded logging that was never compiled in.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步）。internal：唯一调用方是 `CYLRefreshVectorPathElement`（Swift），
 //      其 API 传递 C 结构体（`CYLRefreshCurve`）与可变路径，这些原先由 Objective-C 头文件声明；现在都是 Swift 类型，
 //      `CYLRefreshVectorPathsParser.h` 已删除。解析逻辑不变：相同的语法、相同的 `CGPath` 命令与相同的反射控制点。头文件中的两个调试开关
@@ -22,7 +22,8 @@ import UIKit
 
 // MARK: - The NSScanner calls of the Objective-C parser
 
-// [EN] The parser calls the same `NSScanner` methods as the Objective-C parser did (`scanCharactersFromSet:intoString:`,
+// [EN] The parser calls the same `NSScanner` methods as the Objective-C parser did
+// (`scanCharactersFromSet:intoString:`,
 //      `scanUpToCharactersFromSet:intoString:`, `scanString:intoString:`, `scanDouble:`, `scanLocation`) on every iOS
 //      version, so it reads numbers and commands exactly as before. They are called through the runtime: their Swift
 //      spellings are deprecated from iOS 13 (the library supports iOS 12), and the iOS 13 replacements are other
@@ -64,7 +65,8 @@ extension Scanner {
         return function(self, selector, string as NSString, nil).boolValue
     }
 
-    // [EN] `-scanDouble:` (CGFloat is double on every supported device). [CN] `-scanDouble:`（所有支持的设备上 CGFloat 都是 double）。
+    // [EN] `-scanDouble:` (CGFloat is double on every supported device).
+    // [CN] `-scanDouble:`（所有支持的设备上 CGFloat 都是 double）。
     func cylScanDouble() -> Double? {
         let selector = NSSelectorFromString("scanDouble:")
         let function = unsafeBitCast(method(for: selector), to: CYLScanDoubleIMP.self)
@@ -121,7 +123,8 @@ enum CYLRefreshVectorPathsParser {
     }
 
     static func readWhitespace(_ scanner: Scanner) {
-        // [EN] The original drains an autorelease pool here: Apple's scanCharactersFromSet makes many temporary objects.
+        // [EN] The original drains an autorelease pool here: Apple's scanCharactersFromSet makes many temporary
+        // objects.
         // [CN] 原实现在这里使用自动释放池：Apple 的 scanCharactersFromSet 会产生大量临时对象。
         autoreleasepool {
             _ = scanner.cylScanCharacters(from: whitespace)
@@ -142,9 +145,10 @@ enum CYLRefreshVectorPathsParser {
         readWhitespace(scanner)
         while !scanner.isAtEnd {
             readWhitespace(scanner)
-            // [EN] Not reached with CYLRefreshVectorPathElement: it gives this parser one command per scanner, and the moveto argument
-            //      sequence reads every coordinate pair to the end. A later relative "m" is its own command, and the element passes the
-            //      last point as its origin, as the SVG grammar requires (the upstream FIXME asked for that; 2026-11-27).
+            // [EN] Not reached with CYLRefreshVectorPathElement: it gives this parser one command per scanner, and the
+            //      moveto argument sequence reads every coordinate pair to the end. A later relative "m" is its own
+            //      command, and the element passes the last point as its origin, as the SVG grammar requires (the
+            //      upstream FIXME asked for that; 2026-11-27).
             // [CN] 经由 CYLRefreshVectorPathElement 调用时不会执行到这里：它为每个命令单独创建 scanner，moveto 参数序列会读完全部坐标对。
             //      之后的相对 "m" 是独立命令，元素会把上一个点作为它的起点，符合 SVG 语法（即上游 FIXME 想要的行为；2026-11-27）。
             lastCurve = readMovetoDrawto(scanner, path: path, relativeTo: origin, isRelative: isRelative)
@@ -243,7 +247,8 @@ enum CYLRefreshVectorPathsParser {
     }
 
     // quadratic-bezier-curveto-argument-sequence:
-    //   quadratic-bezier-curveto-argument | quadratic-bezier-curveto-argument comma-wsp? quadratic-bezier-curveto-argument-sequence
+    //   quadratic-bezier-curveto-argument | quadratic-bezier-curveto-argument comma-wsp?
+    //   quadratic-bezier-curveto-argument-sequence
     static func readQuadraticCurvetoArgumentSequence(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint,
                                                      isRelative: Bool) -> CYLRefreshCurve {
         var curve = readQuadraticCurvetoArgument(scanner, path: path, relativeTo: origin)

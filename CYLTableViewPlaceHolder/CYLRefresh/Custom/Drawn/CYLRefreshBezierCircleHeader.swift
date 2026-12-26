@@ -1,6 +1,7 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierCircleHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from
+//  Header/UIRefreshBezierCircleHeader.m (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh
+//  prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -18,7 +19,8 @@ import UIKit
 open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimatorDelegate {
 
     private static let targetDegree = 270
-    // [EN] `0.8f` promoted to double, as the Objective-C expressions computed it. [CN] 提升为 double 的 `0.8f`，与 Objective-C 表达式相同。
+    // [EN] `0.8f` promoted to double, as the Objective-C expressions computed it.
+    // [CN] 提升为 double 的 `0.8f`，与 Objective-C 表达式相同。
     private static let pointEightF = CGFloat(Float(0.8))
 
     private var springRatio: CGFloat = 0

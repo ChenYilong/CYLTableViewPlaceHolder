@@ -3,8 +3,8 @@
 //  Example-Scenarios
 //
 //  The demo's one place for its look (docs/instructions/examples.md, "Liquid Glass first, a flat switch, and the page
-//  gradient"): Liquid Glass or flat for the tag lists and the tab bar together, switched at the top of the first tab, and
-//  the two-color gradient behind the tab pages, pale in light mode and deep in dark mode.
+//  gradient"): Liquid Glass or flat for the tag lists and the tab bar together, switched at the top of the first tab,
+//  and the two-color gradient behind the tab pages, pale in light mode and deep in dark mode.
 //
 
 import UIKit
@@ -118,7 +118,8 @@ final class CYLScenarioBackdropView: UIView {
     private struct Wave {
         let layer = CAShapeLayer()
         let color: KeyPath<CYLScenarioStyle.Palette, UIColor>
-        /// Where the wave's middle line is, as a part of the height. Kept low: the title and status bar stay on the dark end.
+        /// Where the wave's middle line is, as a part of the height. Kept low: the title and status bar stay on the
+        /// dark end.
         let level: CGFloat
         let amplitude: CGFloat
         /// The wavelength as a part of the width.

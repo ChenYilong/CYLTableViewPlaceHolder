@@ -295,8 +295,8 @@ private func CYLPlaceholderAnimationContentMode(_ options: NSDictionary?) -> UIV
 // [EN] `fileURL` with the animation `options` in its fragment, in the format of CYLTabBarController's
 //      `CYLTabBarAnimationURLWithOptions()` ("name=value&…", sorted, percent-encoded), which its animators read (the
 //      Rive artboard, state machine…). `contentMode` and `animationSpeed` are applied by the view, not written.
-// [CN] 把动画 `options` 写入 `fileURL` 的 fragment，格式与 CYLTabBarController 的 `CYLTabBarAnimationURLWithOptions()` 相同（「名称=值&…」，
-//      排序并百分号编码），由其 animator 读取（Rive 画板、状态机等）。`contentMode` 与 `animationSpeed` 由视图应用，不写入。
+// [CN] 把动画 `options` 写入 `fileURL` 的 fragment，格式与 CYLTabBarController 的 `CYLTabBarAnimationURLWithOptions()` 相同（「名称=值
+//      &…」，排序并百分号编码），由其 animator 读取（Rive 画板、状态机等）。`contentMode` 与 `animationSpeed` 由视图应用，不写入。
 private func CYLPlaceholderAnimationURLWithOptions(_ fileURL: URL, _ options: NSDictionary) -> URL {
     if options.count == 0 { return fileURL }
     var allowed = CharacterSet.urlQueryAllowed
@@ -418,7 +418,8 @@ private func CYLPlaceholderAnimationFileURL(_ url: URL) -> URL {
 
 // MARK: - Factories registered with registerAnimationFactory(_:forFileExtension:)
 
-// [EN] The options in `url`'s fragment, as `CYLPlaceholderAnimationURLWithOptions()` writes them. [CN] `url` fragment 中的选项。
+// [EN] The options in `url`'s fragment, as `CYLPlaceholderAnimationURLWithOptions()` writes them.
+// [CN] `url` fragment 中的选项。
 private func CYLPlaceholderAnimationOptionsFromURL(_ url: URL) -> [String: Any] {
     let fragment = NSURLComponents(url: url, resolvingAgainstBaseURL: true)?.percentEncodedFragment ?? ""
     var options = [String: Any]()
@@ -539,8 +540,8 @@ final class CYLPlaceholderFactoryAnimator: NSObject, CYLTabBarItemAnimator {
             NSLog("CYLTableViewPlaceHolder: animation could not be loaded: %@.", error?.localizedDescription ?? "factory returned no view")
             return nil
         }
-        // [EN] A late failure or the end of loading goes back through the engine to the base class, which shows the static
-        //      image (or the placeholder) until the animation is ready and again after it fails.
+        // [EN] A late failure or the end of loading goes back through the engine to the base class, which shows the
+        //      static image (or the placeholder) until the animation is ready and again after it fails.
         // [CN] 迟到的失败或加载完成经由引擎通知基类：动画就绪前以及失败后，基类显示静态图片（或占位图）。
         view.errorHandler = { [weak view] backendError in
             NSLog("CYLTableViewPlaceHolder: animation failed: %@.", backendError.localizedDescription)
@@ -584,8 +585,9 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     @objc open var textLabel: UILabel { titleLabel }
 
     /**
-     * [EN] Deprecated: use `badgeValue` and `badgeAttributes` (CYLBadge). nil hides the badge, an empty string shows a dot.
-     *      Setting it styles the badge with `CYLPlaceholderBadgeAppearance` and keeps a number as written (CYLBadge hides "0").
+     * [EN] Deprecated: use `badgeValue` and `badgeAttributes` (CYLBadge). nil hides the badge, an empty string shows a
+     *      dot. Setting it styles the badge with `CYLPlaceholderBadgeAppearance` and keeps a number as written
+     *      (CYLBadge hides "0").
      * [CN] 已弃用：请使用 `badgeValue` 与 `badgeAttributes`（CYLBadge）。nil 隐藏角标，空字符串显示红点。通过它设置时按
      *      `CYLPlaceholderBadgeAppearance` 设置样式，数字按原样显示（"0" 会被 CYLBadge 隐藏）。
      */
@@ -721,10 +723,11 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Original item attributes. An animation file (GIF, Lottie, PAG, Rive, SVGA…) plays when the view enters a window,
-     *      through CYLTabBarController's animation engine and the animator of its type: add the matching subspec of this
-     *      pod (or CYLTabBarController's `CYLAnimatedItem<Type>`). The Core subspec alone has no engine and shows the
-     *      static image. The icon keeps the animation's size (`CYLPlaceholderItemAnimationSize`) whatever stands in for it.
+     * [EN] Original item attributes. An animation file (GIF, Lottie, PAG, Rive, SVGA…) plays when the view enters a
+     *      window, through CYLTabBarController's animation engine and the animator of its type: add the matching
+     *      subspec of this pod (or CYLTabBarController's `CYLAnimatedItem<Type>`). The Core subspec alone has no engine
+     *      and shows the static image. The icon keeps the animation's size (`CYLPlaceholderItemAnimationSize`) whatever
+     *      stands in for it.
      * [CN] 原始 item 属性。动画文件（GIF、Lottie、PAG、Rive、SVGA……）在视图进入窗口时，通过 CYLTabBarController 的动画引擎及对应类型的
      *      animator 播放：需加入本 pod 对应的子库（或 CYLTabBarController 的 `CYLAnimatedItem<Type>`）。只有 Core 子库时没有引擎，显示静态图片。
      *      无论用什么代替动画，图标都保持动画尺寸（`CYLPlaceholderItemAnimationSize`）。
@@ -734,16 +737,17 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     // [EN] The short name this view reported as missing, if any. [CN] 本视图报告为缺失的资源短名（如有）。
     private var reportedResource: String?
 
-    // [EN] `onResourceMissing(resource, reason)` is declared by `CYLAnimatedItemView` (CYLTabBarController d0aadcd7), which
-    //      calls it for the item's own failures; this view also calls it for the missing file it reports to the red status
-    //      bar (`CYLPlaceholderResourceReporter`, docs/Status-Bar.md), with the short name and `file not found` / `unreadable`.
+    // [EN] `onResourceMissing(resource, reason)` is declared by `CYLAnimatedItemView` (CYLTabBarController d0aadcd7),
+    //      which calls it for the item's own failures; this view also calls it for the missing file it reports to the
+    //      red status bar (`CYLPlaceholderResourceReporter`, docs/Status-Bar.md), with the short name and
+    //      `file not found` / `unreadable`.
     // [CN] `onResourceMissing(resource, reason)` 由 `CYLAnimatedItemView` 声明（CYLTabBarController d0aadcd7），引擎在条目自身失败时调用；
     //      本视图在向红色状态栏报告缺失文件时也调用它（短名与 `file not found` / `unreadable`）。
 
     /**
-     * NO (the default): the view fills the frame it is given and centers its content, as before. YES: it also reports its
-     * content size as `intrinsicContentSize`, so a UIStackView or Auto Layout can size it. CYLPlaceholderStackView sets it
-     * on its components.
+     * NO (the default): the view fills the frame it is given and centers its content, as before. YES: it also reports
+     * its content size as `intrinsicContentSize`, so a UIStackView or Auto Layout can size it. CYLPlaceholderStackView
+     * sets it on its components.
      */
     @objc open var reportsContentSize = false {
         didSet { invalidateIntrinsicContentSize() }
@@ -827,10 +831,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     //      （CYLTabBarController d0aadcd7）；本视图只转发该开关。
 
     /**
-     * How many times the animation plays each time it starts: 0 loops until stopped (`animationLoops`), N plays N times.
-     * Defaults to 1, or to `CYLPlaceholderItemAnimationRepeatCount`. Players that loop or report their progress (Lottie,
-     * PAG) support every value; others (GIF, Rive, SVGA) play as their file defines. Reduce Motion still stops the
-     * animation.
+     * How many times the animation plays each time it starts: 0 loops until stopped (`animationLoops`), N plays N
+     * times. Defaults to 1, or to `CYLPlaceholderItemAnimationRepeatCount`. Players that loop or report their progress
+     * (Lottie, PAG) support every value; others (GIF, Rive, SVGA) play as their file defines. Reduce Motion still stops
+     * the animation.
      */
     @objc open var animationRepeatCount: Int {
         get { storedAnimationRepeatCount }
@@ -843,15 +847,16 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Whether the animation loops. A value set directly is kept: it is the same as `animationRepeatCount` 0 (true) or
-     *      1 (false), so a reload of the item's attributes does not undo it.
+     * [EN] Whether the animation loops. A value set directly is kept: it is the same as `animationRepeatCount` 0 (true)
+     *      or 1 (false), so a reload of the item's attributes does not undo it.
      * [CN] 动画是否循环。直接设置的值会被保留：等同于把 `animationRepeatCount` 设为 0（true）或 1（false），因此重新加载 item 属性不会撤销它。
      */
     open override var animationLoops: Bool {
         get { super.animationLoops }
         set {
             super.animationLoops = newValue
-            // [EN] Only a change of kind (loop or not) writes the count; a count N > 1 stays. [CN] 只有类型变化（循环与否）才写入次数；N > 1 保持不变。
+            // [EN] Only a change of kind (loop or not) writes the count; a count N > 1 stays.
+            // [CN] 只有类型变化（循环与否）才写入次数；N > 1 保持不变。
             if (storedAnimationRepeatCount == 0) != newValue {
                 storedAnimationRepeatCount = newValue ? 0 : 1
                 updateAnimationPlayback()
@@ -1024,7 +1029,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             attributes[name] = value
         }
         if let frames = attributes[CYLPlaceholderItemImages], attributes[CYLPlaceholderItemImage] == nil {
-            // [EN] Image frames (Android's IMAGES and DURATION) become one animated image; Reduce Motion keeps the first.
+            // [EN] Image frames (Android's IMAGES and DURATION) become one animated image; Reduce Motion keeps the
+            // first.
             // [CN] 图片帧（Android 的 IMAGES 与 DURATION）合成为一张动图；“减弱动态效果”时只保留第一帧。
             let failure = CYLPlaceholderConfigurationFailure("Item images must be a non-empty array of images, with a non-negative duration.")
             let frameArray = frames as? NSArray
@@ -1377,8 +1383,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     // MARK: Static image
 
     func imageViewDidSetImage(_ image: UIImage?) {
-        // [EN] The base class shows `image`, `selectedImage` or its placeholder in `imageView`; any other image was set by
-        //      this class or the app, and becomes the base class's static image, so the base class keeps showing it.
+        // [EN] The base class shows `image`, `selectedImage` or its placeholder in `imageView`; any other image was set
+        //      by this class or the app, and becomes the base class's static image, so the base class keeps showing it.
         // [CN] 基类在 `imageView` 中显示 `image`、`selectedImage` 或占位图；其他图片由本类或应用设置，成为基类的静态图片，基类会继续显示它。
         if syncingImage || image === self.image { return }
         if let image = image, image === selectedImage || image === placeholderImage { return }
@@ -1505,8 +1511,9 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
 
     // MARK: Badge
 
-    // [EN] The badge is drawn only by CYLBadge, through the item's `badgeValue` / `badgeAttributes` and the style properties
-    //      of `badgeAnchorView`. [CN] 角标只由 CYLBadge 绘制：通过 item 的 `badgeValue` / `badgeAttributes` 与 `badgeAnchorView` 的样式属性。
+    // [EN] The badge is drawn only by CYLBadge, through the item's `badgeValue` / `badgeAttributes` and the style
+    //      properties of `badgeAnchorView`. [CN] 角标只由 CYLBadge 绘制：通过 item 的 `badgeValue` / `badgeAttributes` 与
+    //      `badgeAnchorView` 的样式属性。
     private func setPlaceholderBadge(_ value: String?) {
         if badgeValue == value { return }
         let showsChange = (badgeValue == nil) != (value == nil)
@@ -1521,7 +1528,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         }
         badgeValue = value
         if value == nil {
-            // [EN] CYLBadge ignores nil in its value setter, so hide any existing badge and remove its accessibility element.
+            // [EN] CYLBadge ignores nil in its value setter, so hide any existing badge and remove its accessibility
+            // element.
             // [CN] CYLBadge 的值 setter 忽略 nil，因此隐藏已有角标并从无障碍树中移除其元素。
             badgeAnchorView.cyl_clearBadge()
         }
@@ -1854,8 +1862,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         return (CYLPlaceholderAnimationURLWithOptions(fileURL, options), size, options, resource)
     }
 
-    // [EN] Color overrides for the current appearance: `CYLPlaceholderItemAnimationColors`, plus the dark colors in Dark
-    //      Mode. [CN] 当前外观下的颜色覆盖：`CYLPlaceholderItemAnimationColors`，深色模式下再加上深色颜色。
+    // [EN] Color overrides for the current appearance: `CYLPlaceholderItemAnimationColors`, plus the dark colors in
+    //      Dark Mode. [CN] 当前外观下的颜色覆盖：`CYLPlaceholderItemAnimationColors`，深色模式下再加上深色颜色。
     private func animationColorOverrides(for attributes: [String: Any], url: URL) -> [String: UIColor] {
         var animationColors = [String: UIColor]()
         var colorSources = [Any]()
@@ -1910,9 +1918,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         let animation = animationURL(from: attributes)
         animationContentMode = CYLPlaceholderAnimationContentMode(animation?.options)
         animationColors = animation.map { animationColorOverrides(for: attributes, url: $0.url) }
-        // [EN] The `animationSpeed` option is the per-item form of CYLTabBarController's `tabBarItemAnimationSpeed`; a speed
-        //      set later with setPlaceholderAnimationSpeed(_:) wins.
-        // [CN] `animationSpeed` 选项是 CYLTabBarController `tabBarItemAnimationSpeed` 的单项形式；之后用 setPlaceholderAnimationSpeed(_:) 设置的速度优先。
+        // [EN] The `animationSpeed` option is the per-item form of CYLTabBarController's `tabBarItemAnimationSpeed`; a
+        //      speed set later with setPlaceholderAnimationSpeed(_:) wins.
+        // [CN] `animationSpeed` 选项是 CYLTabBarController `tabBarItemAnimationSpeed` 的单项形式；之后用
+        // setPlaceholderAnimationSpeed(_:) 设置的速度优先。
         let speedOption = animation?.options["animationSpeed"]
         let speed = (speedOption as? NSNumber)?.doubleValue ?? (speedOption as? NSString)?.doubleValue ?? .nan
         let validSpeed = speedOption != nil && speed.isFinite && speed > 0
@@ -1922,7 +1931,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         super.animationLoops = animationRepeatCount == 0
         itemAnimationSize = animation?.size ?? .zero
         preservingIconVisibility {
-            // [EN] Clear first, so the new size applies and the file is always loaded again (a trait change, a new file).
+            // [EN] Clear first, so the new size applies and the file is always loaded again (a trait change, a new
+            // file).
             // [CN] 先清空，使新尺寸生效并总是重新加载文件（外观变化、新文件）。
             self.animationURL = nil
             if let animation = animation {
@@ -1935,11 +1945,12 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     // [EN] Names a missing or unreadable animation file to the reporter (the red status bar); the engine swallows that
-    //      error. A resource that loads, changes or goes away clears its entry. Without the runtime a static image shows,
-    //      which is intended, so that is not reported. [CN] 把缺失或不可读的动画文件报告给红色状态条（引擎会吞掉这个错误）；
-    //      资源加载成功、更换或消失时清除其条目。没有运行时则显示静态图片（预期行为），不报告。
+    //      error. A resource that loads, changes or goes away clears its entry. Without the runtime a static image
+    //      shows, which is intended, so that is not reported. [CN] 把缺失或不可读的动画文件报告给红色状态条（引擎会吞掉这个错误）；资源加载成功、更换或消失时清除其条目。没
+    //      有运行时则显示静态图片（预期行为），不报告。
     private func reportMissingResource(of url: URL?, named resource: String?) {
-        // [EN] Debug builds only (CYLPlaceholderResourceReporter.isEnabled, `#if DEBUG`): no file checks in a release build.
+        // [EN] Debug builds only (CYLPlaceholderResourceReporter.isEnabled, `#if DEBUG`): no file checks in a release
+        // build.
         guard CYLPlaceholderResourceReporter.isEnabled else { return }
         var missing: (name: String, reason: String)?
         if let url = url, let resource = resource {
@@ -1967,8 +1978,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Builds the animation view again, keeping an icon the caller hid hidden, then applies the item's content mode,
-     *      colors and playback policy.
+     * [EN] Builds the animation view again, keeping an icon the caller hid hidden, then applies the item's content
+     *      mode, colors and playback policy.
      * [CN] 重新创建动画视图（保持调用方隐藏的图标仍隐藏），再应用 item 的缩放方式、颜色与播放策略。
      */
     open override func reloadAnimation() {
@@ -2037,9 +2048,9 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         return CGSize(width: 24, height: 24)
     }
 
-    // [EN] YES when the item attributes configure an animation file: its size is then the icon's, whatever shows in it (the
-    //      animation, or the static image or placeholder standing in for it, aspect fit), so the layout is the same with or
-    //      without an animation engine.
+    // [EN] YES when the item attributes configure an animation file: its size is then the icon's, whatever shows in it
+    //      (the animation, or the static image or placeholder standing in for it, aspect fit), so the layout is the
+    //      same with or without an animation engine.
     // [CN] item 属性配置了动画文件时为 YES：此时图标尺寸即动画尺寸，无论其中显示的是动画，还是代替它的静态图片或占位图（等比缩放），因此有无动画引擎布局都相同。
     private var reservesAnimationBox: Bool {
         itemAnimationSize.width > 0 && itemAnimationSize.height > 0
@@ -2062,8 +2073,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
                                         options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil).size
     }
 
-    // The item's content (image or animation, gap, title with its chrome) measured for a width, shared by the layout and
-    // the intrinsic content size so the two cannot disagree.
+    // The item's content (image or animation, gap, title with its chrome) measured for a width, shared by the layout
+    // and the intrinsic content size so the two cannot disagree.
     private func itemSize(forWidth width: CGFloat) -> CGSize {
         let showAnimation = showsAnimationView
         let hasImage = (imageView.image != nil && !imageView.isHidden) || showAnimation
@@ -2091,15 +2102,15 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         return CGSize(width: max(imageSize.width, titleWidth), height: height)
     }
 
-    // [EN] The margin used for a bounds width: `contentMargin`, reduced when the view is too narrow for the content plus
-    //      both margins. A refresh icon of 30 points left a zero-width item before, so its animation kept its first frame,
-    //      starting at the icon's center, and covered the text beside it.
+    // [EN] The margin used for a bounds width: `contentMargin`, reduced when the view is too narrow for the content
+    //      plus both margins. A refresh icon of 30 points left a zero-width item before, so its animation kept its
+    //      first frame, starting at the icon's center, and covered the text beside it.
     // [CN] 某个宽度下实际使用的边距：`contentMargin`，视图放不下内容加两侧边距时缩小。之前 30 点的刷新图标会得到零宽度的 item，动画停留在
     //      初始 frame（从图标中心开始），盖住旁边的文字。
     private func effectiveMargin(forWidth width: CGFloat) -> CGFloat {
         let margin = max(0, contentMargin)
-        // [EN] Text wraps to the space inside the margins; only content that cannot shrink (an image or animation) wider
-        //      than that space takes margin away. [CN] 文字在边距内换行；只有无法缩小且超出该空间的内容（图片或动画）才会占用边距。
+        // [EN] Text wraps to the space inside the margins; only content that cannot shrink (an image or animation)
+        //      wider than that space takes margin away. [CN] 文字在边距内换行；只有无法缩小且超出该空间的内容（图片或动画）才会占用边距。
         let content = ceil(itemSize(forWidth: max(0, width - 2 * margin)).width)
         if content <= width - 2 * margin { return margin }
         return max(0, (width - content) / 2)
@@ -2170,8 +2181,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         let imageView = self.imageView
         let titleLabel = self.titleLabel
         let animationView = self.animationView
-        // [EN] The base class hides the image view under a ready animation, which is the same flag as a caller hiding the
-        //      icon, so the layout must not read it as "no icon" and hide the animation too.
+        // [EN] The base class hides the image view under a ready animation, which is the same flag as a caller hiding
+        //      the icon, so the layout must not read it as "no icon" and hide the animation too.
         // [CN] 基类会在就绪的动画下隐藏图片视图，这与调用方隐藏图标是同一个属性，因此布局不能把它当作“没有图标”而把动画也隐藏。
         let imageHiddenByCaller = imageView.isHidden && !animationCoversImage
         // [EN] Set once per pass: hiding and showing it again within a layout asks for another layout, without end.
@@ -2282,8 +2293,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         titleBackgroundView?.isHidden = true
     }
 
-    // [EN] This view lays the icon out itself, so it also places the badge's anchor: on the icon, or on the title when no
-    //      icon shows. CYLBadge puts the badge at the anchor's top trailing corner.
+    // [EN] This view lays the icon out itself, so it also places the badge's anchor: on the icon, or on the title when
+    //      no icon shows. CYLBadge puts the badge at the anchor's top trailing corner.
     // [CN] 本视图自行布局图标，因此也负责放置角标锚点：图标上；没有图标时在标题上。CYLBadge 把角标放在锚点的右上角。
     private func layoutBadgeAnchor(onImage showsImage: Bool) {
         guard badgeValue != nil else { return }
@@ -2309,8 +2320,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             "json": ("Lottie", ["animationSpeed", "contentMode"]),
             // PAG options: loopMode, etc.
             "pag": ("PAG", ["contentMode"]),
-            // Rive options: artboard, stateMachine, active, trigger, input, triggerInput, animation, legacy, duration, color,
-            // numberInput, values (CYLAnimatedItem's CYLTabBarAnimationOptionRive* keys).
+            // Rive options: artboard, stateMachine, active, trigger, input, triggerInput, animation, legacy, duration,
+            // color, numberInput, values (CYLAnimatedItem's CYLTabBarAnimationOptionRive* keys).
             "riv": ("Rive", ["artboard", "stateMachine", "active", "trigger", "input", "triggerInput", "animation", "legacy",
                              "color", "duration", "numberInput", "values"]),
             // GIF options: contentMode
@@ -2366,10 +2377,11 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private var ownedIconColor: UIColor?
 
     /**
-     * [EN] The engine tints a single-color animation in the icon color through the player's `applyColors` with `**.Color` (and removes it
-     *      with nil), the same call that carries the item's color overrides (`CYLPlaceholderItemAnimationColors`), and the last call wins
-     *      (since CYLTabBarController 3c6a4d2 the tint pass runs on every state, trait and tint change). So the overrides, which are the
-     *      item's own explicit colors, are applied again after each pass this view can see.
+     * [EN] The engine tints a single-color animation in the icon color through the player's `applyColors` with
+     *      `**.Color` (and removes it with nil), the same call that carries the item's color overrides
+     *      (`CYLPlaceholderItemAnimationColors`), and the last call wins (since CYLTabBarController 3c6a4d2 the tint
+     *      pass runs on every state, trait and tint change). So the overrides, which are the item's own explicit
+     *      colors, are applied again after each pass this view can see.
      * [CN] 引擎通过播放器的 `applyColors`（`**.Color`；nil 表示移除）用图标颜色为单色动画着色，与承载条目颜色覆盖
      *      （`CYLPlaceholderItemAnimationColors`）的是同一个调用，且以最后一次为准（自 CYLTabBarController 3c6a4d2 起，每次状态、trait 与 tint
      *      变化都会执行着色）。所以作为条目自己显式颜色的覆盖，在本视图能看到的每次着色之后重新应用。
@@ -2379,16 +2391,17 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         reapplyAnimationColors()
     }
 
-    // [EN] The engine's pass on state, appearance, tint and trait changes and when the animation view loads. [CN] 引擎在状态、外观、tint、trait 变化以及动画视图加载时的执行入口。
+    // [EN] The engine's pass on state, appearance, tint and trait changes and when the animation view loads.
+    // [CN] 引擎在状态、外观、tint、trait 变化以及动画视图加载时的执行入口。
     open override func applyItemAppearance() {
         super.applyItemAppearance()
         reapplyAnimationColors()
     }
 
     /**
-     * [EN] The color overrides to give the player now. A built-in line icon is painted whole (some of its files have two
-     *      colors) in the icon color this view owns, else in its gray; resolved at each pass, so a dynamic color follows
-     *      Dark Mode. The item's explicit animation colors win.
+     * [EN] The color overrides to give the player now. A built-in line icon is painted whole (some of its files have
+     *      two colors) in the icon color this view owns, else in its gray; resolved at each pass, so a dynamic color
+     *      follows Dark Mode. The item's explicit animation colors win.
      * [CN] 当前要交给播放器的颜色覆盖。内置线条图标整体着色（部分文件有两种颜色）：使用本视图拥有的图标颜色，否则使用其灰色；
      *      每次着色时解析，因此动态颜色跟随深色模式。条目显式的动画颜色优先。
      */
@@ -2407,8 +2420,9 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Sets the icon color this view owns. The engine paints the icon again on every state or trait change, so the color
-     *      goes to it as the subclass level (`applyIconTintColor(_:)`). nil forgets it: the engine's built-in color applies,
+     * [EN] Sets the icon color this view owns. The engine paints the icon again on every state or trait change, so the
+     *      color goes to it as the subclass level (`applyIconTintColor(_:)`). nil forgets it: the engine's built-in
+     *      color applies,
      *      `UIColor.label` (black in light, white in dark appearance) when normal and the `tintColor` when selected.
      * [CN] 设置本视图拥有的图标颜色。引擎在每次状态或 trait 变化时重新着色，所以颜色以子类层（`applyIconTintColor(_:)`）交给引擎。
      *      nil 表示忘记该颜色：使用引擎内置颜色，普通状态为 `UIColor.label`（浅色下黑、深色下白），选中状态为 `tintColor`。
@@ -2419,7 +2433,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     /**
-     * [EN] Shows the animation again in place of the still image after its end. The engine's own helper is private; switching
+     * [EN] Shows the animation again in place of the still image after its end. The engine's own helper is private;
+     * switching
      *      `showsImageWhenAnimationEnds` off and on again does the same through its public API.
      * [CN] 重新显示动画，替换结束后显示的静态图。引擎自己的方法是私有的；关闭再打开 `showsImageWhenAnimationEnds` 通过其公开接口达到同样效果。
      */
@@ -2451,8 +2466,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
      * [CN] 与 `playPlaceholderAnimation()` 相同：引擎的播放器都从进度 0 开始播放。
      */
     open override func restartAnimation() {
-        // [EN] The base class's restartAnimation() raises animationRestartToken; this override does not call super (the placeholder
-        //      has its own playback policy), so it raises the token itself and hosts still see the restart.
+        // [EN] The base class's restartAnimation() raises animationRestartToken; this override does not call super (the
+        //      placeholder has its own playback policy), so it raises the token itself and hosts still see the restart.
         // [CN] 父类的 restartAnimation() 会增加 animationRestartToken；这里不调用 super（占位图有自己的播放策略），所以自己增加，宿主仍能看到重新播放。
         noteAnimationRestart()
         playPlaceholderAnimation()
@@ -2508,8 +2523,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         #endif
     }
 
-    // [EN] Plays while the view is on screen, visible, not stopped and Reduce Motion is off; otherwise shows the resting
-    //      frame, the last frame or the seek position. The base class plays.
+    // [EN] Plays while the view is on screen, visible, not stopped and Reduce Motion is off; otherwise shows the
+    //      resting frame, the last frame or the seek position. The base class plays.
     // [CN] 视图在屏幕上、可见、未停止且未开启“减弱动态效果”时播放；否则显示静止帧、最后一帧或定位的位置。由基类播放。
     private func updateAnimationPlayback() {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
@@ -2539,9 +2554,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     // FIX: with Reduce Motion the Success icon was blank: its animation rests on an empty first frame.
-    // [EN] An animation that ends in its still image (`showsImageWhenAnimationEnds`, not looping) shows that image while
-    //      Reduce Motion keeps it from playing: the state it would end in. An explicit stop, last frame or seek still shows
-    //      the animation. Called after every playback update and every layout (the base class shows the animation again).
+    // [EN] An animation that ends in its still image (`showsImageWhenAnimationEnds`, not looping) shows that image
+    //      while Reduce Motion keeps it from playing: the state it would end in. An explicit stop, last frame or seek
+    //      still shows the animation. Called after every playback update and every layout (the base class shows the
+    //      animation again).
     // [CN] 结束后显示静态图的动画（`showsImageWhenAnimationEnds` 且不循环）在“减弱动态效果”阻止播放时直接显示该图片，即它结束时的
     //      状态。显式停止、最后一帧或定位仍显示动画。每次播放状态更新和布局后调用（基类会重新显示动画）。
     private func updateStillImageForReducedMotion() {
@@ -2640,14 +2656,15 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         updateTapAccessibility()
     }
 
-    // [EN] `UIControlEventTouchUpInside` (sent by the base class's tracking or by the touches below) runs the tap event.
+    // [EN] `UIControlEventTouchUpInside` (sent by the base class's tracking or by the touches below) runs the tap
+    // event.
     // [CN] `UIControlEventTouchUpInside`（由基类的跟踪或下面的触摸处理发送）执行点击事件。
     @objc private func handleTouchUpInside() {
         performTap()
     }
 
-    // [EN] YES when the control handles touches: a tap event, or the base class's delegate or drag. Otherwise touches pass
-    //      through, as they did before the placeholder became a control.
+    // [EN] YES when the control handles touches: a tap event, or the base class's delegate or drag. Otherwise touches
+    //      pass through, as they did before the placeholder became a control.
     // [CN] 控件是否处理触摸：有点击事件，或设置了基类的代理或拖拽。否则触摸穿透，与占位图成为控件之前相同。
     private var handlesTouches: Bool {
         isTapInteractive || delegate != nil || isDragEnabled
@@ -2697,9 +2714,9 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     // [EN] A tap-interactive placeholder tracks its own touches (highlight, slop) and sends
-    //      `UIControlEventTouchUpInside`, so the base class's delegate hears the tap as well. Without a tap event the base
-    //      class (UIControl) tracks them when it has a delegate or a drag; otherwise they go up the responder chain as
-    //      before.
+    //      `UIControlEventTouchUpInside`, so the base class's delegate hears the tap as well. Without a tap event the
+    //      base class (UIControl) tracks them when it has a delegate or a drag; otherwise they go up the responder
+    //      chain as before.
     // [CN] 可点击的占位图自己跟踪触摸（高亮、容差）并发送 `UIControlEventTouchUpInside`，基类的代理也会收到点击。没有点击事件时，若有代理或拖拽则由基类
     //      （UIControl）跟踪；否则与以前一样沿响应链传递。
     open override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {

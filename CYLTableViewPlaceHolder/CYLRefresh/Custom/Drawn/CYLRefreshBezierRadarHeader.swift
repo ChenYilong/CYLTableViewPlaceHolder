@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierRadarHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierRadarHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API and the same drawing,
@@ -17,7 +17,8 @@ import UIKit
 @objc(CYLRefreshBezierRadarHeader)
 open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimatorDelegate {
 
-    // [EN] `1.9f` promoted to double, as the Objective-C expression computed it. [CN] 提升为 double 的 `1.9f`，与 Objective-C 表达式相同。
+    // [EN] `1.9f` promoted to double, as the Objective-C expression computed it.
+    // [CN] 提升为 double 的 `1.9f`，与 Objective-C 表达式相同。
     private static let onePointNineF = CGFloat(Float(1.9))
 
     private var wavePulling = false
@@ -42,7 +43,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
     private var animatorRadarAnimator: CYLRefreshValueAnimator?
     private var animatorRippleRadius: CYLRefreshValueAnimator?
 
-    // [EN] `(NSInteger)value` without the trap of a non-finite or huge value (0 then). [CN] 即 `(NSInteger)value`，非有限值或过大的值不陷入崩溃（得 0）。
+    // [EN] `(NSInteger)value` without the trap of a non-finite or huge value (0 then).
+    // [CN] 即 `(NSInteger)value`，非有限值或过大的值不陷入崩溃（得 0）。
     private static func truncated(_ value: CGFloat) -> Int {
         value.isFinite && abs(value) < 9.0e15 ? Int(value) : 0
     }

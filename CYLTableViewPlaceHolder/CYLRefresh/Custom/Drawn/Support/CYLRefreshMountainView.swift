@@ -8,7 +8,8 @@
 //      (`CYLREFRESH_SCREEN_WIDTH`, `CYLREFRESH_RATIO_X`, `CYLREFRESH_RATIO_Y`) stay there. Public only so the module's
 //      Objective-C files can read it (an internal helper of the drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变（`colorAccent`、`colorPrimary`、
-//      `-onScrollingWithOffset:percent:`）；`CYLRefreshMountainView.h` 中的宏（`CYLREFRESH_SCREEN_WIDTH`、`CYLREFRESH_RATIO_X`、
+//      `-onScrollingWithOffset:percent:`）；`CYLRefreshMountainView.h` 中的宏（`CYLREFRESH_SCREEN_WIDTH`、
+//      `CYLREFRESH_RATIO_X`、
 //      `CYLREFRESH_RATIO_Y`）保留在原处。设为 public 只是为了让模块内的 Objective-C 文件读取（绘制样式的内部辅助类，不是 API）。
 
 import UIKit
@@ -86,8 +87,8 @@ open class CYLRefreshMountainView: UIView {
                 alpha: CGFloat(Float((argb & 0xFF000000) >> 24)) / 255.0)
     }
 
-    // [EN] The red, green, blue and alpha components the original read with `CGColorGetComponents`. A grayscale color has
-    //      two components (white, alpha), past which the original read beyond the array; it is read as gray here.
+    // [EN] The red, green, blue and alpha components the original read with `CGColorGetComponents`. A grayscale color
+    //      has two components (white, alpha), past which the original read beyond the array; it is read as gray here.
     // [CN] 原实现用 `CGColorGetComponents` 读取的红、绿、蓝与透明度分量。灰度颜色只有两个分量（白、透明度），原实现会越界读取；这里按灰色读取。
     private static func components(of color: UIColor) -> [CGFloat] {
         let components = color.cgColor.components ?? []

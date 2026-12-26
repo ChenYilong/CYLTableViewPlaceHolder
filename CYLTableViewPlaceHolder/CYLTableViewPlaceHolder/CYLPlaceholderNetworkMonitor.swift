@@ -12,8 +12,8 @@
 //      Swift since 2026-11-19 with the same Objective-C API; the status enum, the notification constant and the block
 //      type stay in `CYLPlaceholderNetworkMonitor.h` / `CYLPlaceholderNetworkMonitorSupport.m`.
 // [CN] 检测逻辑参照 AVIMWebSocketWrapper 的 startNotifyReachability / isReachable（LeanCloud，随 CYLChatKit 提供）与
-//      AFNetworkReachabilityManager 的状态（AFNetworking，MIT）；SCNetworkReachability 调用改为 NWPathMonitor。自 2026-11-19 起用 Swift
-//      编写，Objective-C API 不变；状态枚举、通知常量与回调类型保留在 `CYLPlaceholderNetworkMonitor.h` /
+//      AFNetworkReachabilityManager 的状态（AFNetworking，MIT）；SCNetworkReachability 调用改为 NWPathMonitor。自 2026-11-19 起用
+//      Swift 编写，Objective-C API 不变；状态枚举、通知常量与回调类型保留在 `CYLPlaceholderNetworkMonitor.h` /
 //      `CYLPlaceholderNetworkMonitorSupport.m` 中。
 //
 // [EN] Lessons from Sentry's move off SCNetworkReachability (getsentry/sentry-cocoa#5440, fixed by #6019 in
@@ -37,14 +37,16 @@ import Foundation
 import Network
 
 /**
- * [EN] Watches whether the device has a network path (see `CYLPlaceholderNetworkMonitor.h`). Use it from the main thread.
+ * [EN] Watches whether the device has a network path (see `CYLPlaceholderNetworkMonitor.h`). Use it from the main
+ * thread.
  * [CN] 监测设备是否有可用的网络路径（见 `CYLPlaceholderNetworkMonitor.h`）。请在主线程使用。
  */
 @objc(CYLPlaceholderNetworkMonitor)
 open class CYLPlaceholderNetworkMonitor: NSObject {
 
     /**
-     * [EN] The shared monitor, as `+[LCNetworkReachabilityManager manager]` gave CYLChatKit one; it starts on first use of
+     * [EN] The shared monitor, as `+[LCNetworkReachabilityManager manager]` gave CYLChatKit one; it starts on first use
+     * of
      *      `startMonitoring`. [CN] 共享的监测器，对应 CYLChatKit 中的 `+[LCNetworkReachabilityManager manager]`；调用 `startMonitoring` 后开始。
      */
     @objc(sharedMonitor) public static let shared = CYLPlaceholderNetworkMonitor()
@@ -55,8 +57,8 @@ open class CYLPlaceholderNetworkMonitor: NSObject {
     @objc public private(set) dynamic var networkStatus: CYLPlaceholderNetworkStatus = .unknown
 
     /**
-     * [EN] NO only when the status is `NotReachable`, as `-[AVIMWebSocketWrapper isReachable]`; an unknown status counts as
-     *      reachable. [CN] 只有状态为不可达时为 NO，与 `-[AVIMWebSocketWrapper isReachable]` 相同；未知状态视为可达。
+     * [EN] NO only when the status is `NotReachable`, as `-[AVIMWebSocketWrapper isReachable]`; an unknown status
+     *      counts as reachable. [CN] 只有状态为不可达时为 NO，与 `-[AVIMWebSocketWrapper isReachable]` 相同；未知状态视为可达。
      */
     @objc(reachable) public var isReachable: Bool {
         @objc(isReachable) get { networkStatus != .notReachable }
@@ -142,8 +144,8 @@ open class CYLPlaceholderNetworkMonitor: NSObject {
     }
 
     /**
-     * [EN] The block run on every change, as `-setReachabilityStatusChangeBlock:`; nil removes it. Notifications are posted
-     *      too. [CN] 每次状态变化时执行的回调，对应 `-setReachabilityStatusChangeBlock:`；nil 表示移除。同时也会发送通知。
+     * [EN] The block run on every change, as `-setReachabilityStatusChangeBlock:`; nil removes it. Notifications are
+     *      posted too. [CN] 每次状态变化时执行的回调，对应 `-setReachabilityStatusChangeBlock:`；nil 表示移除。同时也会发送通知。
      */
     @objc(setNetworkStatusChangeBlock:)
     open func setNetworkStatusChangeBlock(_ block: CYLPlaceholderNetworkStatusBlock?) {

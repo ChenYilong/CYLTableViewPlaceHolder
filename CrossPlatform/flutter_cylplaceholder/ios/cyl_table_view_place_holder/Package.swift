@@ -1,6 +1,7 @@
 // swift-tools-version: 5.9
-// Flutter's Swift Package Manager layout for plugins (docs.flutter.dev, "Swift Package Manager for plugin authors"): the
-// sources live in Sources/cyl_table_view_place_holder, the podspec points at the same files, so CocoaPods and SwiftPM build one copy.
+// Flutter's Swift Package Manager layout for plugins (docs.flutter.dev, "Swift Package Manager for plugin authors"):
+// the sources live in Sources/cyl_table_view_place_holder, the podspec points at the same files, so CocoaPods and
+// SwiftPM build one copy.
 import PackageDescription
 
 let package = Package(
@@ -14,8 +15,9 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // The native library through SwiftPM, from the thin source mirror (docs/Swift-Package-Support.md), not the whole repository.
-        // The mirror has the tags 2.0.0 to 2.0.4 and has engine traits since 2.0.1, all off by default, so no animation engine here.
+        // The native library through SwiftPM, from the thin source mirror (docs/Swift-Package-Support.md), not the
+        // whole repository. The mirror has the tags 2.0.0 to 2.0.4 and has engine traits since 2.0.1, all off by
+        // default, so no animation engine here.
         .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0")
     ],
     targets: [

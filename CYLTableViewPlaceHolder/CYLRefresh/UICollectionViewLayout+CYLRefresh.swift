@@ -9,8 +9,9 @@
 //  Copyright © 2021 小码哥. All rights reserved.
 //
 
-// [EN] Keeps a collection view's footer in place after batch updates, in Swift since 2026-11-19 (docs/Swift-Migration.md,
-//      step 6). `+load` stays in `UICollectionViewLayout+CYLRefreshSupport.m` (Swift has none, rule 6) and calls
+// [EN] Keeps a collection view's footer in place after batch updates, in Swift since 2026-11-19
+//      (docs/Swift-Migration.md, step 6). `+load` stays in `UICollectionViewLayout+CYLRefreshSupport.m` (Swift has
+//      none, rule 6) and calls
 //      `cylInstallFooterUpdateFix()` below, which exchanges `finalizeCollectionViewUpdates` once, as
 //      `CYLRefreshExchangeImplementations` did.
 // [CN] 批量更新后让集合视图的刷新尾保持正确位置，自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 6 步）。`+load` 保留在
@@ -31,8 +32,8 @@ extension UICollectionViewLayout {
         guard let newMethod = class_getInstanceMethod(cls, newSelector) else { return }
         let originalMethod = class_getInstanceMethod(cls, originalSelector)
         if class_addMethod(cls, originalSelector, method_getImplementation(newMethod), method_getTypeEncoding(newMethod)) {
-            // [EN] The original was not implemented here: the replacement gets the original's implementation, or an empty
-            //      one. [CN] 原方法不在本类中实现：替换方法获得原实现，没有时为空实现。
+            // [EN] The original was not implemented here: the replacement gets the original's implementation, or an
+            //      empty one. [CN] 原方法不在本类中实现：替换方法获得原实现，没有时为空实现。
             let emptyBlock: @convention(block) (AnyObject) -> Void = { _ in }
             let implementation = originalMethod.map { method_getImplementation($0) }
                 ?? imp_implementationWithBlock(emptyBlock)

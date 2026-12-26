@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshTaurusHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshTaurusHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -277,13 +277,15 @@ open class CYLRefreshTaurusHeader: CYLRefreshDrawnHeader {
     private func drawWind(_ context: CGContext?, y: CGFloat, x xOffset: CGFloat, width: CGFloat) {
         // We should multiply current animation time with this coefficient for taking all screen width in time.
         // Removing slowing of animation with dividing on SLOW_DOWN_ANIMATION_COEFFICIENT.
-        // And we should don't forget about distance that should "fly" line that depend on screen of device and x offset.
+        // And we should don't forget about distance that should "fly" line that depend on screen of device and x
+        // offset.
         let timeSpan = 1.0 * CGFloat(Self.loadingAnimationCoefficient) / CGFloat(Self.slowDownAnimationCoefficient)
         let cof = (width + xOffset) / timeSpan
         var time = loadingAnimationTime
 
-        // [EN] The loading clock runs backwards in the reverse half of the animation; mirroring the time makes the wind lines keep
-        //      flying the same way, as on a restart (upstream Taurus behaviour, kept on purpose; was marked HACK there).
+        // [EN] The loading clock runs backwards in the reverse half of the animation; mirroring the time makes the wind
+        //      lines keep flying the same way, as on a restart (upstream Taurus behaviour, kept on purpose; was marked
+        //      HACK there).
         // [CN] 动画反向的一半里加载时间会倒退；把时间镜像后风线仍朝同一方向飞，相当于重新开始（上游 Taurus 的行为，有意保留；上游标为 HACK）。
         if lastAnimationTime - loadingAnimationTime > 0 {
             inverseDirection = true

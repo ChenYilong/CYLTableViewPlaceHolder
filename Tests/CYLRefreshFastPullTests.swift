@@ -27,9 +27,10 @@ final class CYLFastPullCustomHeader: CYLRefreshHeader {
 }
 
 // FIX: issue MJRefresh#1615
-// [EN] The issue crashed in -observeValueForKeyPath: when a custom header was pulled quickly; it has no stack trace. These
-//      tests pull every header kind as fast as code can: offsets jump far past the header in one step, pulling percents
-//      are NaN, infinite and negative, the frame height is 0, and the header is removed in the middle of a refresh.
+// [EN] The issue crashed in -observeValueForKeyPath: when a custom header was pulled quickly; it has no stack trace.
+//      These tests pull every header kind as fast as code can: offsets jump far past the header in one step, pulling
+//      percents are NaN, infinite and negative, the frame height is 0, and the header is removed in the middle of a
+//      refresh.
 // [CN] 该 issue 在快速下拉自定义刷新头时崩溃于 -observeValueForKeyPath:，没有堆栈。这些测试以代码能做到的最快速度下拉每种刷新头：
 //      offset 一步跳过刷新头很远，pullingPercent 为 NaN、无穷大和负数，frame 高度为 0，并在刷新中途移除刷新头。
 final class CYLRefreshFastPullTests: XCTestCase {

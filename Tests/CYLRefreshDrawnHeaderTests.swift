@@ -2,10 +2,10 @@
 //  CYLRefreshDrawnHeaderTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The hand-drawn headers of the CYLRefresh styles (CYLRefresh/Custom/Drawn, third-party refresh code, MIT): each one
-//       runs a whole refresh in a window and draws; the base reports the CYLRefresh styles' status order; inset handling
-//       survives mode switches. Swift since 2026-11-20 (docs/Swift-Migration.md, step 13); the variadic `-inStatus:` is
-//       checked from Objective-C in `Tests/CYLObjectiveCAPISmokeTests.m`.
+//  [EN] The hand-drawn headers of the CYLRefresh styles (CYLRefresh/Custom/Drawn, third-party refresh code, MIT): each
+//       one runs a whole refresh in a window and draws; the base reports the CYLRefresh styles' status order; inset
+//       handling survives mode switches. Swift since 2026-11-20 (docs/Swift-Migration.md, step 13); the variadic
+//       `-inStatus:` is checked from Objective-C in `Tests/CYLObjectiveCAPISmokeTests.m`.
 //  [CN] CYLRefresh styles 的手绘刷新头（CYLRefresh/Custom/Drawn，第三方刷新代码，MIT）：每个都在窗口中完成一次刷新并绘制；基类按 CYLRefresh
 //       styles 的顺序报告状态；切换模式后仍正确处理 inset。自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 13 步）；可变参数的
 //       `-inStatus:` 在 `Tests/CYLObjectiveCAPISmokeTests.m` 中从 Objective-C 检查。
@@ -79,8 +79,8 @@ final class CYLRefreshDrawnHeaderTests: XCTestCase {
     }
 
     /**
-     * [EN] Runs the main run loop until `condition` holds or `timeout` passes; a slow CI machine needs longer than a fixed
-     *      wait. [CN] 运行主循环，直到 `condition` 成立或超过 `timeout`；CI 机器较慢时，固定时长的等待不够。
+     * [EN] Runs the main run loop until `condition` holds or `timeout` passes; a slow CI machine needs longer than a
+     *      fixed wait. [CN] 运行主循环，直到 `condition` 成立或超过 `timeout`；CI 机器较慢时，固定时长的等待不够。
      */
     @discardableResult
     private func spin(until condition: () -> Bool, timeout: TimeInterval) -> Bool {
@@ -107,7 +107,8 @@ final class CYLRefreshDrawnHeaderTests: XCTestCase {
             !t.m11.isFinite || !t.m22.isFinite || !t.m41.isFinite || !t.m42.isFinite ||
             !layer.cornerRadius.isFinite || !layer.shadowRadius.isFinite
         if let shape = layer as? CAShapeLayer {
-            // [EN] An empty path's box is CGRectNull (infinite origin): not an error. [CN] 空路径的边界是 CGRectNull（原点无穷大）：不算错误。
+            // [EN] An empty path's box is CGRectNull (infinite origin): not an error.
+            // [CN] 空路径的边界是 CGRectNull（原点无穷大）：不算错误。
             var box = shape.path?.boundingBoxOfPath ?? .zero
             if box.isNull { box = .zero }
             bad = bad || !box.origin.x.isFinite || !box.origin.y.isFinite || !box.size.width.isFinite ||
@@ -318,8 +319,8 @@ final class CYLRefreshDrawnHeaderTests: XCTestCase {
             XCTAssertTrue(footer.stateLabel?.isHidden ?? false, "\(cls): no text while loading")
 
             footer.endRefreshing()
-            // [EN] The footer turns idle after its style's finishing delay; busy CI runners stretch that (a 5 s wait failed
-            //      for CYLRefreshMaterialFooter on 5a8a601 while the test took 25 s), so wait up to 15 s.
+            // [EN] The footer turns idle after its style's finishing delay; busy CI runners stretch that (a 5 s wait
+            //      failed for CYLRefreshMaterialFooter on 5a8a601 while the test took 25 s), so wait up to 15 s.
             // [CN] footer 在样式的结束延时后回到空闲；CI 负载高时会变慢（5a8a601 上 5 秒等待失败，整个测试用时 25 秒），因此最多等 15 秒。
             let idle = spin(until: { footer.state == .idle }, timeout: 15)
             XCTAssertTrue(idle, "\(cls) still in state \(footer.state.rawValue) (style status \(footer.style?.status.rawValue ?? -1), finishing "

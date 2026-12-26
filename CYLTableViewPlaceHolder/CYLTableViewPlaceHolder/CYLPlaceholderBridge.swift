@@ -1,7 +1,8 @@
 import UIKit
 
 /*
- * [EN] The map-driven entry points the Flutter and React Native iOS halves call, with the same names and keys as the Android
+ * [EN] The map-driven entry points the Flutter and React Native iOS halves call, with the same names and keys as the
+ * Android
  *      `com.cyl.placeholder.bridge` (docs/Refresh-Library-Parity.md, "Native bridge map"). A host passes plain dictionaries and
  *      strings; the views and the HUD are the real ones of this module, so there is no second implementation behind the bridges.
  * [CN] Flutter 与 React Native 的 iOS 一侧调用的、以字典驱动的入口，名称与键和 Android 的 `com.cyl.placeholder.bridge` 相同
@@ -14,9 +15,10 @@ import UIKit
  */
 public enum CYLPlaceholderBridge {
     /**
-     * [EN] A placeholder view from an item dictionary (the `CYLPlaceholderItem*` keys of `docs/Placeholder-Scenarios.md`), or nil
-     *      when it is invalid. The optional keys "animationLoops" (a boolean) and "animationSpeed" (a number above 0) are applied too.
-     *      As on Android, the style may be a name ("wifiOff") as well as a number, a message that is text (not a
+     * [EN] A placeholder view from an item dictionary (the `CYLPlaceholderItem*` keys of
+     *      `docs/Placeholder-Scenarios.md`), or nil when it is invalid. The optional keys "animationLoops" (a boolean)
+     *      and "animationSpeed" (a number above 0) are applied too. As on Android, the style may be a name ("wifiOff")
+     *      as well as a number, a message that is text (not a
      *      `CYLPlaceholderMessage` number) becomes the title, or a second line under it, and an animation file may be named by
      *      "asset:<file name>" (a file of the app's bundle or a bundled animation) instead of a full path.
      * [CN] 由条目字典（`docs/Placeholder-Scenarios.md` 的 `CYLPlaceholderItem*` 键）创建占位视图，字典无效时为 nil；
@@ -36,7 +38,8 @@ public enum CYLPlaceholderBridge {
         return view
     }
 
-    // [EN] Turns the forms a host sends (style names, message text, "asset:" animation names) into the keys the item initializer reads.
+    // [EN] Turns the forms a host sends (style names, message text, "asset:" animation names) into the keys the item
+    // initializer reads.
     // [CN] 把宿主传来的形式（样式名称、文字 message、"asset:" 动画名）转换为条目初始化器读取的键。
     static func normalizeItemAttributes(_ attributes: inout [String: Any]) {
         if let name = attributes[CYLPlaceholderItemStyle] as? String, let style = CYLScenarioStyle(from: name) {
@@ -63,8 +66,9 @@ public enum CYLPlaceholderBridge {
     }
 
     /**
-     * [EN] Applies one live update to a placeholder view: "animationLoops" (a boolean), "animationSpeed" (a number above 0) or
-     *      "restartAnimation" (any value, plays again from the start). Returns whether the name and the value were understood.
+     * [EN] Applies one live update to a placeholder view: "animationLoops" (a boolean), "animationSpeed" (a number
+     *      above 0) or "restartAnimation" (any value, plays again from the start). Returns whether the name and the
+     *      value were understood.
      * [CN] 对占位视图做一次实时更新："animationLoops"（布尔）、"animationSpeed"（大于 0 的数）或 "restartAnimation"
      *      （任意值，从头重播）。返回名称与值是否被理解。
      */
@@ -99,8 +103,8 @@ public enum CYLPlaceholderBridge {
     }
 
     /**
-     * [EN] Applies one live update to a stack: "restartAnimation" plays every animation again from the start. Returns whether
-     *      the name was understood.
+     * [EN] Applies one live update to a stack: "restartAnimation" plays every animation again from the start. Returns
+     *      whether the name was understood.
      * [CN] 对堆叠视图做一次实时更新："restartAnimation" 让所有动画从头重播。返回名称是否被理解。
      */
     @discardableResult
@@ -119,8 +123,8 @@ public enum CYLPlaceholderBridge {
         }
         if let name = configuration["backgroundAction"] as? String, !name.isEmpty { names.insert(name) }
         var handlers: [CYLPlaceholderAction: CYLPlaceholderActionHandler] = [:]
-        // [EN] Keyed as the components key their action (`action(named:)`): a catalog name such as "retry" is the catalog constant, so
-        //      the handler is found when the button is tapped, and the given name comes back.
+        // [EN] Keyed as the components key their action (`action(named:)`): a catalog name such as "retry" is the
+        //      catalog constant, so the handler is found when the button is tapped, and the given name comes back.
         // [CN] 键与组件解析动作的方式一致（`action(named:)`）：“retry” 等目录名称对应目录常量，点按按钮时才能找到处理器，回传的仍是给定名称。
         for name in names { handlers[CYLPlaceholderScenarioCatalog.action(named: name)] = { _, _ in onAction(name) } }
         return handlers
@@ -128,8 +132,8 @@ public enum CYLPlaceholderBridge {
 }
 
 /**
- * [EN] Drives a `CYLPlaceholderHUD` from method names and argument dictionaries, the way a method channel or a React Native
- *      module delivers them. The HUD lays itself over `container`, the host's content view.
+ * [EN] Drives a `CYLPlaceholderHUD` from method names and argument dictionaries, the way a method channel or a React
+ *      Native module delivers them. The HUD lays itself over `container`, the host's content view.
  * [CN] 以方法名与参数字典驱动 `CYLPlaceholderHUD`，与方法通道或 React Native 模块的传递方式一致；HUD 覆盖在宿主内容视图 `container` 上。
  */
 public final class CYLPlaceholderHUDBridge {
@@ -141,7 +145,8 @@ public final class CYLPlaceholderHUDBridge {
     private let onAction: (String) -> Void
 
     /**
-     * [EN] A bridge whose HUD lays itself over `container`; `onAction` receives the name of every button action that is tapped.
+     * [EN] A bridge whose HUD lays itself over `container`; `onAction` receives the name of every button action that is
+     * tapped.
      * [CN] HUD 覆盖在 `container` 上的桥接；`onAction` 接收每个被点按的按钮动作名。
      */
     public init(container: UIView, onAction: @escaping (String) -> Void = { _ in }) {

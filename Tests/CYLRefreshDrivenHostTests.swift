@@ -2,9 +2,10 @@
 //  CYLRefreshDrivenHostTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The Flutter-free core of the Flutter iOS refresh view (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/
-//       CYLRefreshDrivenHost.swift): creation parameters, the channel contract of Android's CYLRefreshPlatformView (drive,
-//       release, finishRefresh, noMoreData), and the events it sends back.
+//  [EN] The Flutter-free core of the Flutter iOS refresh view
+//       (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/
+//       CYLRefreshDrivenHost.swift): creation parameters, the channel contract of Android's CYLRefreshPlatformView
+//       (drive, release, finishRefresh, noMoreData), and the events it sends back.
 //  [CN] Flutter iOS 刷新视图中不依赖 Flutter 的部分：创建参数、与 Android CYLRefreshPlatformView 相同的通道约定
 //       （drive、release、finishRefresh、noMoreData）以及回传的事件。
 //
@@ -28,8 +29,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions after it
-    //      report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
+    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions
+    //      after it report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
         return cylWait(timeout: timeout, until: condition)
@@ -281,15 +282,16 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         }
     }
 
-    /// Every footer style in the Flutter slot: drawn while pulled up and while loading in the held slot (the Flutter example's
-    /// Delivery footer was blank while loading). [CN] 每种刷新尾在 Flutter 槽位中：上拉时与加载中（保持的槽位）都有绘制
-    /// （Flutter 示例中 Delivery 刷新尾加载时是空白）。
+    /// Every footer style in the Flutter slot: drawn while pulled up and while loading in the held slot (the Flutter
+    /// example's Delivery footer was blank while loading). [CN] 每种刷新尾在 Flutter 槽位中：上拉时与加载中（保持的槽位）都有绘制（Flutter 示例中
+    /// Delivery 刷新尾加载时是空白）。
     func testEveryFooterStyleDrawsMidPullAndWhileLoadingInTheHeldSlot() {
         for style in CYLRefreshStyle.allCases {
             // Dart sends no expandHeight: its slot is 100 points, the native open height is the style's own.
             let host = slotHost(["style": style.key, "footer": true], height: 100)
-            // The Cupertino footer is an auto footer: it draws nothing until it loads (a system spinner, which a layer render
-            // does not capture), so its pixels are checked only while loading, by where the footer sits in the slot.
+            // The Cupertino footer is an auto footer: it draws nothing until it loads (a system spinner, which a layer
+            // render does not capture), so its pixels are checked only while loading, by where the footer sits in the
+            // slot.
             let isCupertino = style == .cupertino
             drive(host, -50)
             host.container.layoutIfNeeded()
@@ -312,7 +314,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     func testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull() {
-        // [EN] Dart slides the Material view (front mode, one open height tall) down itself; a deep pull must not draw it above the clip.
+        // [EN] Dart slides the Material view (front mode, one open height tall) down itself; a deep pull must not draw
+        // it above the clip.
         // [CN] Dart 自己下移 Material 视图（前置模式，高度为一个展开高度）；深度下拉不能把它画到裁剪区之上。
         let host = slotHost(["style": "material"], height: 80)
         for pull: CGFloat in [50, 120, 200, 300] {
@@ -320,10 +323,11 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
             // [EN] Counted over the layout: the host does not clip a front header (CYLRefreshDrivenHost.updateSlot,
-            //      "the container does not clip"), and the circle drops below the 80-point container at a deep pull. From the
-            //      header's formula (circle 40 points, centre y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))) its top is at about 5, 35,
-            //      60 and 81 points for these pulls, so at 300 it is wholly below the container. Counting the container at
-            //      300 gave 0 on the iOS 17.5 simulator (macOS 27, Xcode 27.2) and passed on GitHub's runner.
+            //      "the container does not clip"), and the circle drops below the 80-point container at a deep pull.
+            //      From the header's formula (circle 40 points, centre y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))) its
+            //      top is at about 5, 35, 60 and 81 points for these pulls, so at 300 it is wholly below the container.
+            //      Counting the container at 300 gave 0 on the iOS 17.5 simulator (macOS 27, Xcode 27.2) and passed on
+            //      GitHub's runner.
             // [CN] 在布局范围内统计：宿主不裁剪前置刷新头（CYLRefreshDrivenHost.updateSlot，“容器不裁剪”），深度下拉时圆圈
             //      落到 80 点高的容器之下。按刷新头的公式（圆 40 点，圆心 y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))），这些下拉量
             //      对应的圆顶约在 5、35、60、81 点，所以 300 时整个圆在容器之下。在 iOS 17.5 模拟器（macOS 27、Xcode 27.2）上
@@ -337,7 +341,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     func testAStretchedViewThatChangesHeightWithThePullKeepsTheIndicatorVisibleWhileRefreshing() {
-        // [EN] Dart sizes the drawn styles' view to the pull, with no expandHeight parameter: the view's height is never the open height.
+        // [EN] Dart sizes the drawn styles' view to the pull, with no expandHeight parameter: the view's height is
+        // never the open height.
         // [CN] Dart 把手绘样式的视图高度设为下拉量，且不带 expandHeight 参数：视图高度不是展开高度。
         for style in ["bezierRadar", "phoenix", "classic"] {
             let host = slotHost(["style": style], height: 40)

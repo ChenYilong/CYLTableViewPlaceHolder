@@ -41,8 +41,8 @@ open class CYLRefreshBackNormalFooter: CYLRefreshBackStateFooter {
      */
     @objc open var arrowView: UIImageView {
         if let arrowView = storedArrowView { return arrowView }
-        // [EN] System image view: MJRefresh's original arrow, kept unchanged by the owner's decision (the arrow controls keep
-        //      MJRefresh's arrow logic and rotation), so CYLPlaceholderView is not used here.
+        // [EN] System image view: MJRefresh's original arrow, kept unchanged by the owner's decision (the arrow
+        //      controls keep MJRefresh's arrow logic and rotation), so CYLPlaceholderView is not used here.
         // [CN] 系统图片视图：MJRefresh 原有的箭头，按维护者决定保持原样（箭头控件保留 MJRefresh 的箭头逻辑与旋转），因此这里不使用 CYLPlaceholderView。
         let arrowView = UIImageView(image: Bundle.cylArrowImage())
         addSubview(arrowView)
@@ -202,7 +202,8 @@ open class CYLRefreshBackNormalFooter: CYLRefreshBackStateFooter {
 
     // MARK: - No more data image
 
-    // [EN] Shows noMoreDataImage beside the text only in the no-more-data state (one implementation in CYLRefreshFooter).
+    // [EN] Shows noMoreDataImage beside the text only in the no-more-data state (one implementation in
+    // CYLRefreshFooter).
     // [CN] 仅在无更多数据状态时，在文字旁显示 noMoreDataImage（CYLRefreshFooter 中的统一实现）。
     private func updateNoMoreDataImage() {
         updateNoMoreDataImage(noMoreDataImage)

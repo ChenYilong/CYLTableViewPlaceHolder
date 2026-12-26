@@ -4,9 +4,9 @@
 //
 //  The SVGA twin of the Rive scene styles (Task-Log "SVGA animations, every Rive demo copied 1:1"; Android
 //  SVGASceneHeader.kt): an SVGA scene of scripts/make_svga_scenes.py drawn by the core's CYLPlaceholderView (the
-//  CYLAnimatedItem engine and SVGAPlayerLite, CYLTableViewPlaceHolder/SVGA). Like CYLRefreshRiveHeader it stretches with
-//  the pull and keeps the art laid out in at least `sceneHeight` points at the bottom. SVGA has no state machine, so the
-//  pull scrubs the scene (seeking, CYLTabBarController 28a9609d) and refreshing loops it.
+//  CYLAnimatedItem engine and SVGAPlayerLite, CYLTableViewPlaceHolder/SVGA). Like CYLRefreshRiveHeader it stretches
+//  with the pull and keeps the art laid out in at least `sceneHeight` points at the bottom. SVGA has no state machine,
+//  so the pull scrubs the scene (seeking, CYLTabBarController 28a9609d) and refreshing loops it.
 //
 
 import UIKit

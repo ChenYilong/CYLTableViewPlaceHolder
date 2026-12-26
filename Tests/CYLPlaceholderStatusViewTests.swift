@@ -308,10 +308,10 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
     }
 
     func testConfigurationsThatAreNotDictionariesReturnTheConfigurationError() {
-        // [EN] A configuration read from JSON is `id`: an array or a string returns nil / NO with the configuration error, as
-        //      the Objective-C code did, instead of crashing in the Swift bridge (regression of the Swift port a3c02c1).
-        //      Swift's typed API cannot pass them, so the Objective-C entry points (hidden from Swift) are called by
-        //      their selectors; Tests/CYLObjectiveCAPISmokeTests.m calls them from Objective-C too.
+        // [EN] A configuration read from JSON is `id`: an array or a string returns nil / NO with the configuration
+        //      error, as the Objective-C code did, instead of crashing in the Swift bridge (regression of the Swift
+        //      port a3c02c1). Swift's typed API cannot pass them, so the Objective-C entry points (hidden from Swift)
+        //      are called by their selectors; Tests/CYLObjectiveCAPISmokeTests.m calls them from Objective-C too.
         // [CN] 从 JSON 读取的配置是 `id`：数组或字符串返回 nil / NO 与配置错误，与原 Objective-C 代码一致，而不是在 Swift 桥接时崩溃
         //      （Swift 迁移 a3c02c1 的回归）。Swift 的类型化 API 无法传入它们，因此按选择器调用对 Swift 隐藏的 Objective-C 入口；
         //      Tests/CYLObjectiveCAPISmokeTests.m 也从 Objective-C 调用它们。

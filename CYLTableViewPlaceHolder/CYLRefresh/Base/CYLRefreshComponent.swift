@@ -8,13 +8,14 @@
 //
 
 // [EN] Swift since 2026-11-20 (docs/Swift-Migration.md, step 12), with the same Objective-C API: the class name, every
-//      selector (properties with `is…` getters keep them), the Swift spellings Swift imported from the Objective-C header,
-//      the overridable members `open` with the same selectors. It owns the KVO of the scroll view (`contentOffset`,
+//      selector (properties with `is…` getters keep them), the Swift spellings Swift imported from the Objective-C
+//      header, the overridable members `open` with the same selectors. It owns the KVO of the scroll view
+//      (`contentOffset`,
 //      `contentSize`, `contentInset` and the pan gesture's `state`, registered with a private context on attach and
 //      removed once on detach and in `deinit`), the state machine, the callbacks, the phases, the styles options, the
-//      icon plumbing (`CYLRefreshIconLayout`), the state titles (`CYLRefreshStateTitles`) and the chaining setters. What
-//      Swift cannot declare stays Objective-C (rule 6): the enums and block types in `CYLRefreshComponent.h`, and the
-//      variadic `-isInPhases:` (`CYLRefreshComponent+CYLPhaseList.h`, `CYLRefreshComponentSupport.m`).
+//      icon plumbing (`CYLRefreshIconLayout`), the state titles (`CYLRefreshStateTitles`) and the chaining setters.
+//      What Swift cannot declare stays Objective-C (rule 6): the enums and block types in `CYLRefreshComponent.h`, and
+//      the variadic `-isInPhases:` (`CYLRefreshComponent+CYLPhaseList.h`, `CYLRefreshComponentSupport.m`).
 // [CN] 自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 12 步），Objective-C API 不变：类名、所有选择器（带 `is…` getter 的属性保持
 //      不变）、Swift 从 Objective-C 头文件导入的写法、可重写成员为 `open` 且选择器不变。它负责滚动视图的 KVO（`contentOffset`、`contentSize`、
 //      `contentInset` 与拖动手势的 `state`，挂上时以私有 context 注册，离开时与 `deinit` 中只移除一次）、状态机、回调、阶段、styles 选项、
@@ -77,7 +78,8 @@ open class CYLRefreshComponent: UIView {
     private var targetActions: [CYLRefreshTargetAction] = []
     // [EN] YES while the control holds after the refresh ends (finishDuration). [CN] 刷新结束后停留期间为 YES。
     private var finishing = false
-    // [EN] Counts the holds, so a hold that ended early is not ended a second time by its timer. [CN] 对停留计数，提前结束的停留不会被其定时器再次结束。
+    // [EN] Counts the holds, so a hold that ended early is not ended a second time by its timer.
+    // [CN] 对停留计数，提前结束的停留不会被其定时器再次结束。
     private var finishingGeneration = 0
     // [EN] The phase last reported to -phaseDidChangeFrom:to: (0 until the first report, as the Objective-C ivar).
     // [CN] 上次通知 -phaseDidChangeFrom:to: 的阶段（首次通知前为 0，与 Objective-C 实例变量相同）。
@@ -85,7 +87,8 @@ open class CYLRefreshComponent: UIView {
     // [EN] Observers added with -addPhaseObserver: / -addScrollObserver:, by token. [CN] 按标识保存的阶段 / 滚动观察者。
     private var phaseObservers: [NSUUID: (CYLRefreshComponent, CYLRefreshPhase, CYLRefreshPhase) -> Void] = [:]
     private var scrollObservers: [NSUUID: (CYLRefreshComponent, CGFloat, CGFloat, Bool) -> Void] = [:]
-    // [EN] YES while -beginRefreshingAnimationOnly holds the callbacks back. [CN] -beginRefreshingAnimationOnly 不调用回调期间为 YES。
+    // [EN] YES while -beginRefreshingAnimationOnly holds the callbacks back.
+    // [CN] -beginRefreshingAnimationOnly 不调用回调期间为 YES。
     private var skipsCallbacks = false
     // [EN] YES once CYLRefreshConfig.defaultInitializer ran for this control. [CN] 已为本控件运行 defaultInitializer 后为 YES。
     private var initializedByConfig = false
@@ -346,10 +349,10 @@ open class CYLRefreshComponent: UIView {
     }
 
     /**
-     * [EN] Mutual exclusion with the other refresh components of the same scroll view (header, footer, trailer). Default
-     *      NO: they run independently, except that a header refresh already holds back the automatic footer. YES: while
-     *      another component is refreshing, this one does not start; the pull is dropped and `blockedByOtherRefreshBlock`
-     *      runs. Set it on both components for a two-way exclusion.
+     * [EN] Mutual exclusion with the other refresh components of the same scroll view (header, footer, trailer).
+     *      Default NO: they run independently, except that a header refresh already holds back the automatic footer.
+     *      YES: while another component is refreshing, this one does not start; the pull is dropped and
+     *      `blockedByOtherRefreshBlock` runs. Set it on both components for a two-way exclusion.
      * [CN] 与同一滚动视图上的其他刷新控件（刷新头、加载尾、trailer）互斥。默认 NO：各自独立（刷新头刷新时仍会挡住自动加载尾）。
      *      YES：其他控件刷新期间本控件不开始，放弃本次拉动并调用 `blockedByOtherRefreshBlock`。两个控件都设置即双向互斥。
      */
@@ -412,9 +415,10 @@ open class CYLRefreshComponent: UIView {
     }
 
     /**
-     * [EN] In a collection view whose layout flips horizontally in the opposite layout direction, these views are flipped
-     *      back. Empty by default.
-     * [CN] 当在 CollectionView 中使用 CollectionViewLayout 中的 flipsHorizontallyInOppositeLayoutDirection 时, 会反向 View 内容. 这里列出的 view 会被自动反向回来.
+     * [EN] In a collection view whose layout flips horizontally in the opposite layout direction, these views are
+     *      flipped back. Empty by default.
+     * [CN] 当在 CollectionView 中使用 CollectionViewLayout 中的 flipsHorizontallyInOppositeLayoutDirection 时, 会反向 View 内容. 这里列
+     * 出的 view 会被自动反向回来.
      */
     @objc open var flipsHorizontallyInOppositeLayoutDirectionViews: [UIView] {
         []
@@ -422,7 +426,8 @@ open class CYLRefreshComponent: UIView {
 
     /**
      * [EN] Views flipped back in addition to `flipsHorizontallyInOppositeLayoutDirectionViews`. Empty by default.
-     * [CN] 当在 CollectionView 中使用 CollectionViewLayout 中的 flipsHorizontallyInOppositeLayoutDirection 时, 会反向 View 内容. 这里列出的 view 会被自动反向回来. 默认为空
+     * [CN] 当在 CollectionView 中使用 CollectionViewLayout 中的 flipsHorizontallyInOppositeLayoutDirection 时, 会反向 View 内容. 这里列
+     * 出的 view 会被自动反向回来. 默认为空
      */
     @objc open var additionalFlipsViews: [UIView] {
         []
@@ -756,8 +761,8 @@ open class CYLRefreshComponent: UIView {
         reportPhaseChange()
     }
 
-    // [EN] Ends the hold of `endRefreshing(success:)` now, as its timer would later: a control whose end animation reached its
-    //      end (CYLRefreshRiveHeader) retracts at that moment. Does nothing when no hold is running.
+    // [EN] Ends the hold of `endRefreshing(success:)` now, as its timer would later: a control whose end animation
+    //      reached its end (CYLRefreshRiveHeader) retracts at that moment. Does nothing when no hold is running.
     // [CN] 立即结束 `endRefreshing(success:)` 的停留（其定时器稍后也会这样做）：结束动画播放完毕的控件（CYLRefreshRiveHeader）在此刻收回。
     //      没有停留时什么也不做。
     func endFinishingHold() {
@@ -880,12 +885,14 @@ open class CYLRefreshComponent: UIView {
     /**
      * [EN] When a pull may arm the control; default `CYLRefreshTriggerModeAnywhere` (flutter_easy_refresh's
      *      `IndicatorTriggerMode`). Headers and back footers.
-     * [CN] 拉动何时可以触发控件；默认 `CYLRefreshTriggerModeAnywhere`（对应 flutter_easy_refresh 的 `IndicatorTriggerMode`）。适用于刷新头与返回式刷新尾。
+     * [CN] 拉动何时可以触发控件；默认 `CYLRefreshTriggerModeAnywhere`（对应 flutter_easy_refresh 的 `IndicatorTriggerMode`）。适用于刷新头与返回式刷新
+     * 尾。
      */
     @objc open var triggerMode: CYLRefreshTriggerMode = .anywhere
 
     /**
-     * [EN] A light haptic tap when the pull crosses the trigger point (flutter_easy_refresh's `hapticFeedback`). Default NO.
+     * [EN] A light haptic tap when the pull crosses the trigger point (flutter_easy_refresh's `hapticFeedback`).
+     * Default NO.
      * [CN] 拉动越过触发点时轻触反馈（对应 flutter_easy_refresh 的 `hapticFeedback`）。默认 NO。
      */
     @objc open var hapticFeedback = false
@@ -905,9 +912,9 @@ open class CYLRefreshComponent: UIView {
     @objc open var notifiesWhenHidden = false
 
     /**
-     * [EN] Calls `observer` on every phase change, with the old and the new phase (flutter_easy_refresh's `listenable`).
-     *      A plain `CYLRefreshHeader` draws nothing, so with an observer it is a listener header (`ListenerHeader`).
-     *      Returns a token for `removePhaseObserver:` (a nil observer is not added).
+     * [EN] Calls `observer` on every phase change, with the old and the new phase (flutter_easy_refresh's
+     *      `listenable`). A plain `CYLRefreshHeader` draws nothing, so with an observer it is a listener header
+     *      (`ListenerHeader`). Returns a token for `removePhaseObserver:` (a nil observer is not added).
      * [CN] 每次阶段变化时调用 `observer`，参数为旧阶段与新阶段（对应 flutter_easy_refresh 的 `listenable`）。普通的 `CYLRefreshHeader`
      *      不绘制任何内容，加上观察者就是监听刷新头（`ListenerHeader`）。返回用于 `removePhaseObserver:` 的标识（nil 不会被添加）。
      */
@@ -944,7 +951,8 @@ open class CYLRefreshComponent: UIView {
     }
 
     /**
-     * [EN] Starts refreshing after `delay` seconds, as `beginRefreshing` does (CYLRefreshLayout's `autoRefresh(delayed)` /
+     * [EN] Starts refreshing after `delay` seconds, as `beginRefreshing` does (CYLRefreshLayout's
+     * `autoRefresh(delayed)` /
      *      `autoLoadMore(delayed)`). The control is not retained for the delay.
      * [CN] `delay` 秒后开始刷新，与 `beginRefreshing` 相同（对应 CYLRefreshLayout 的 `autoRefresh(delayed)` /
      *      `autoLoadMore(delayed)`）。等待期间不持有控件。
@@ -1066,8 +1074,9 @@ open class CYLRefreshComponent: UIView {
     @objc open var dragRate: CGFloat = 0
 
     /**
-     * [EN] The animation curve of the bounce back when a refresh ends; default 0 (`UIViewAnimationOptionCurveEaseInOut`)
-     *      (CYLRefreshLayout's `setReboundInterpolator`). Headers and back footers.
+     * [EN] The animation curve of the bounce back when a refresh ends; default 0
+     *      (`UIViewAnimationOptionCurveEaseInOut`) (CYLRefreshLayout's `setReboundInterpolator`). Headers and back
+     *      footers.
      * [CN] 刷新结束后回弹的动画曲线；默认 0（`UIViewAnimationOptionCurveEaseInOut`）（对应 CYLRefreshLayout 的
      *      `setReboundInterpolator`）。适用于刷新头与返回式刷新尾。
      */
@@ -1189,8 +1198,8 @@ open class CYLRefreshComponent: UIView {
     var startsRefreshingWithoutAnimation = false
 
     /**
-     * [EN] A refresh started before the control was on screen starts once it is in a window (on the next main-queue turn,
-     *      without retaining the control).
+     * [EN] A refresh started before the control was on screen starts once it is in a window (on the next main-queue
+     *      turn, without retaining the control).
      * [CN] 控件上屏前开始的刷新，在其进入窗口后开始（在下一次主队列循环中，不持有控件）。
      */
     open override func didMoveToWindow() {
@@ -1248,7 +1257,8 @@ open class CYLRefreshComponent: UIView {
         NotificationCenter.default.removeObserver(self, name: .CYLRefreshDidChangeLanguage, object: CYLRefreshConfig.default)
     }
 
-    // [EN] Removes the KVO registrations, each once: a scroll view already released (weak, nil) has dropped them itself.
+    // [EN] Removes the KVO registrations, each once: a scroll view already released (weak, nil) has dropped them
+    // itself.
     // [CN] 移除 KVO 注册，每个只移除一次：已释放的滚动视图（弱引用为 nil）已自行丢弃这些注册。
     private func stopObservingScrollView() {
         let context = CYLRefreshComponentKVO.context
@@ -1468,7 +1478,8 @@ open class CYLRefreshComponent: UIView {
         }
     }
 
-    // [EN] Returns YES, after dropping the pull and telling the caller, when this start must wait for another component.
+    // [EN] Returns YES, after dropping the pull and telling the caller, when this start must wait for another
+    // component.
     // [CN] 本次开始必须等待其他控件时，放弃拉动并通知调用方后返回 YES。
     private func holdsBackStartForOtherRefresh() -> Bool {
         if !isExclusiveWithOtherRefresh || isRefreshing || !otherComponentIsRefreshing() { return false }
@@ -1635,17 +1646,19 @@ extension CYLRefreshComponent {
     }
 
     /**
-     * [EN] MJRefresh's image sequences (`setAnimationImages:` / `setImages:`) as the icon of a state, drawn by the icon's
-     *      CYLPlaceholderView like any other icon: several images play as one animated image of `duration` seconds; the
-     *      idle state shows one frame, chosen by `cyl_showIconImageFrameOf:pullingPercent:`. The idle state, when it has
-     *      no icon yet, gets the first image as a still frame. With Reduce Motion on, the first image stays still.
+     * [EN] MJRefresh's image sequences (`setAnimationImages:` / `setImages:`) as the icon of a state, drawn by the
+     *      icon's CYLPlaceholderView like any other icon: several images play as one animated image of `duration`
+     *      seconds; the idle state shows one frame, chosen by `cyl_showIconImageFrameOf:pullingPercent:`. The idle
+     *      state, when it has no icon yet, gets the first image as a still frame. With Reduce Motion on, the first
+     *      image stays still.
      * [CN] MJRefresh 的图片序列（`setAnimationImages:` / `setImages:`）作为某个状态的图标，与其他图标一样由图标的 CYLPlaceholderView
      *      绘制：多张图片作为一张时长 `duration` 秒的动画图片播放；空闲状态只显示一帧，由 `cyl_showIconImageFrameOf:pullingPercent:`
      *      选择。空闲状态尚无图标时，以第一张图片作为静止帧。开启“减弱动态效果”时，第一张图片保持静止。
      */
     @objc(cyl_setIconImages:duration:forState:)
     open func setIconImages(_ images: [UIImage], duration: TimeInterval, for state: CYLRefreshState) {
-        // [EN] Checked through NSArray: an Objective-C array may hold something else. [CN] 通过 NSArray 检查：Objective-C 数组可能含有其他对象。
+        // [EN] Checked through NSArray: an Objective-C array may hold something else.
+        // [CN] 通过 NSArray 检查：Objective-C 数组可能含有其他对象。
         guard let first = (images as NSArray).firstObject as? UIImage else { return }
         if state != .idle && refreshIconView.animationAttributes(for: .idle) == nil {
             refreshIconView.setAnimationAttributes([CYLPlaceholderItemImage: first], for: .idle)

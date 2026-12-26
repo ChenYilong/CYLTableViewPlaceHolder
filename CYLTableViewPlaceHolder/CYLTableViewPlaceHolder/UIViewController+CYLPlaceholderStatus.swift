@@ -281,9 +281,9 @@ extension UIViewController {
     }
 
     /**
-     * [EN] The table or collection view whose placeholder `cylStatusDisplay` shows or hides; by default the controller's
-     *      view when it is a scroll view (a UITableViewController). [CN] 由 `cylStatusDisplay` 控制占位图显示的列表；默认是控制器的
-     *      view（如果它是滚动视图，如 UITableViewController）。
+     * [EN] The table or collection view whose placeholder `cylStatusDisplay` shows or hides; by default the
+     *      controller's view when it is a scroll view (a UITableViewController). [CN] 由 `cylStatusDisplay` 控制占位图显示的列表；默
+     *      认是控制器的 view（如果它是滚动视图，如 UITableViewController）。
      */
     @objc(cyl_placeholderScrollView) public var cylPlaceholderScrollView: UIScrollView? {
         get { cylStatusPresenter.placeholderScrollView }
@@ -319,8 +319,9 @@ extension UIViewController {
     }
 
     /**
-     * [EN] YES: starts the shared network monitor and adds the bar while the network is not reachable, removing it when it
-     *      comes back (the placeholder option is kept as it is). NO (the default) leaves the bar to `cylStatusDisplay`.
+     * [EN] YES: starts the shared network monitor and adds the bar while the network is not reachable, removing it when
+     *      it comes back (the placeholder option is kept as it is). NO (the default) leaves the bar to
+     *      `cylStatusDisplay`.
      * [CN] YES：启动共享的网络监测，网络不可达时添加状态条，恢复后移除（占位图选项保持不变）。NO（默认）由 `cylStatusDisplay` 决定。
      */
     @objc(cyl_showsStatusViewWhenOffline) public var cylShowsStatusViewWhenOffline: Bool {
@@ -329,10 +330,11 @@ extension UIViewController {
     }
 
     /**
-     * [EN] YES: the red bar names the animation resources of this page that are missing (`CYLPlaceholderResourceReporter`,
-     *      docs/Status-Bar.md): `Missing resource: x (file not found)`, or `Missing resources: x +N more`. The bar's own text
-     *      comes back when nothing is missing; while the network is offline (`cylShowsStatusViewWhenOffline`) the offline
-     *      text wins. NO (the default) shows nothing. [CN] YES：红条显示本页缺失的动画资源。
+     * [EN] YES: the red bar names the animation resources of this page that are missing
+     *      (`CYLPlaceholderResourceReporter`, docs/Status-Bar.md): `Missing resource: x (file not found)`, or
+     *      `Missing resources: x +N more`. The bar's own text comes back when nothing is missing; while the network is
+     *      offline (`cylShowsStatusViewWhenOffline`) the offline text wins. NO (the default) shows nothing. [CN] YES：红条
+     *      显示本页缺失的动画资源。
      */
     @objc(cyl_showsMissingResources) public var cylShowsMissingResources: Bool {
         get { cylStatusPresenter.showsMissingResources }
@@ -400,8 +402,9 @@ extension UIViewController {
     }
 
     /**
-     * [EN] Objective-C: `-cyl_applyStatusConfiguration:error:`. It takes any object, as the Objective-C method did, so that
-     *      a configuration that is not a dictionary returns the configuration error instead of failing in the Swift bridge.
+     * [EN] Objective-C: `-cyl_applyStatusConfiguration:error:`. It takes any object, as the Objective-C method did, so
+     *      that a configuration that is not a dictionary returns the configuration error instead of failing in the
+     *      Swift bridge.
      * [CN] Objective-C：`-cyl_applyStatusConfiguration:error:`。与原 Objective-C 方法一样接受任意对象，配置不是字典时返回配置错误，
      *      而不是在 Swift 桥接时崩溃。
      */

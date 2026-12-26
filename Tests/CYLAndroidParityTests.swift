@@ -154,8 +154,8 @@ final class CYLAndroidParityTests: XCTestCase {
         XCTAssertFalse(view.setAnimationFile("Missing.json"), "a missing file keeps the icon")
         XCTAssertNil(view.itemAttributes[CYLPlaceholderItemAnimationFilePath])
         #if CYL_ANIMATION_ENGINE_AVAILABLE
-        // [EN] Animations play through CYLTabBarController's engine: with no animator for GIF (the test build has the engine
-        //      and no animation library) the icon is kept; with one registered, the file replaces it.
+        // [EN] Animations play through CYLTabBarController's engine: with no animator for GIF (the test build has the
+        //      engine and no animation library) the icon is kept; with one registered, the file replaces it.
         // [CN] 动画通过 CYLTabBarController 的引擎播放：没有 GIF 的 animator 时（测试工程有引擎、没有动画库）保留图标；注册之后文件代替图标。
         XCTAssertFalse(view.setAnimationFile("CYLRefreshArrows.gif"))
         XCTAssertNil(view.itemAttributes[CYLPlaceholderItemAnimationFilePath])

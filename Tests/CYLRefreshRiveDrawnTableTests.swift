@@ -2,9 +2,10 @@
 //  CYLRefreshRiveDrawnTableTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The drawn-height table of the `rive` style (docs/Refresh-Library-Parity.md, "Rive drawn-height table", `riveDrawnTable`): linear
-//       interpolation, the ends of the range, an empty table, malformed pairs and the option parsing. RiveRuntime is not part of this
-//       test target, so the pure helper `CYLRefreshRiveDrawnTable` is tested, not the clip of the Rive view.
+//  [EN] The drawn-height table of the `rive` style (docs/Refresh-Library-Parity.md, "Rive drawn-height table",
+//       `riveDrawnTable`): linear interpolation, the ends of the range, an empty table, malformed pairs and the option
+//       parsing. RiveRuntime is not part of this test target, so the pure helper `CYLRefreshRiveDrawnTable` is tested,
+//       not the clip of the Rive view.
 //  [CN] `rive` 样式的已绘制高度表（`riveDrawnTable`）：线性插值、范围两端、空表、格式错误的数对与选项解析。测试目标不含 RiveRuntime，
 //       所以测试的是纯辅助函数 `CYLRefreshRiveDrawnTable`，而不是 Rive 视图的裁剪。
 //

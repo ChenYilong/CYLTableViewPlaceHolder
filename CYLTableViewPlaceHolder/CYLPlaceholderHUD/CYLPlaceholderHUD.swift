@@ -85,8 +85,8 @@ open class CYLPlaceholderHUD: UIView {
     private var topBarEnding = false
     // [EN] YES once the bar is full and the HUD may fade. [CN] 进度条已填满、HUD 可以淡出时为 YES。
     private var topBarFilled = false
-    // [EN] The completions of dismissals asked for while the bar fills; they run after the fade, or at once when the end is
-    //      cancelled. [CN] 进度条填满期间收到的关闭请求的完成回调；淡出后调用，结束被取消时立即调用。
+    // [EN] The completions of dismissals asked for while the bar fills; they run after the fade, or at once when the
+    //      end is cancelled. [CN] 进度条填满期间收到的关闭请求的完成回调；淡出后调用，结束被取消时立即调用。
     private var topBarEndCompletions: [CYLPlaceholderHUDDismissCompletion] = []
 
     // MARK: - Creating
@@ -123,7 +123,8 @@ open class CYLPlaceholderHUD: UIView {
      */
     @available(*, unavailable)
     public override convenience init(frame: CGRect) {
-        // [EN] Also reached by `-init` (UIView's `-init` calls `-initWithFrame:`). [CN] `-init` 也会走到这里（UIView 的 `-init` 调用 `-initWithFrame:`）。
+        // [EN] Also reached by `-init` (UIView's `-init` calls `-initWithFrame:`).
+        // [CN] `-init` 也会走到这里（UIView 的 `-init` 调用 `-initWithFrame:`）。
         self.init(containerView: nil)
     }
 
@@ -138,9 +139,9 @@ open class CYLPlaceholderHUD: UIView {
     // MARK: - Content
 
     /**
-     * [EN] The packaged icon and title in the box, rebuilt for every new state; nil while hidden. In a loading, progress
-     *      or result state it is the box itself (background, corner radius and size), with no stack view around it; while
-     *      components are shown it is the first component of `placeholderView`.
+     * [EN] The packaged icon and title in the box, rebuilt for every new state; nil while hidden. In a loading,
+     *      progress or result state it is the box itself (background, corner radius and size), with no stack view
+     *      around it; while components are shown it is the first component of `placeholderView`.
      * [CN] 方框中的图标与标题（已封装的 CYLPlaceholderView），每次切换状态时重建；隐藏时为 nil。加载、进度与结果状态中它就是
      *      方框本身（背景、圆角、尺寸），外面没有组件栈；显示组件时为 `placeholderView` 的第一个组件。
      */
@@ -170,8 +171,8 @@ open class CYLPlaceholderHUD: UIView {
     @nonobjc public var actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?
 
     /**
-     * [EN] Objective-C: `actions`, an `NSDictionary` of actions to blocks. Swift cannot represent a dictionary of blocks in
-     *      an Objective-C signature, so each block is converted here.
+     * [EN] Objective-C: `actions`, an `NSDictionary` of actions to blocks. Swift cannot represent a dictionary of
+     *      blocks in an Objective-C signature, so each block is converted here.
      * [CN] Objective-C：`actions`，动作到 block 的 `NSDictionary`。Swift 无法在 Objective-C 签名中表示 block 字典，因此在这里逐个
      *      转换 block。
      */
@@ -341,7 +342,8 @@ open class CYLPlaceholderHUD: UIView {
     @objc public var successAnimationFileName: String? = "CYLRefreshDoneCircle.json"
 
     /**
-     * [EN] The image of the Success state (a checkmark by default; nil resets it). [CN] Success 状态的图片（默认对勾；设为 nil 恢复默认）。
+     * [EN] The image of the Success state (a checkmark by default; nil resets it).
+     * [CN] Success 状态的图片（默认对勾；设为 nil 恢复默认）。
      */
     @objc public var successImage: UIImage! {
         get { storedSuccessImage ?? symbol("checkmark", fallback: .info) }
@@ -366,8 +368,9 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     /**
-     * [EN] Where `show(progress:)` shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge
-     *      of the container (`.topBar`). The bar is drawn in the HUD's tint color, or in `foregroundColor` with
+     * [EN] Where `show(progress:)` shows (`progressStyle`): inside the box (the default), or as a thin bar along the
+     *      top edge of the container (`.topBar`). The bar is drawn in the HUD's tint color, or in `foregroundColor`
+     *      with
      *      `.custom`; it shows no status text (the status is its accessibility label). When the progress reaches 1, or the HUD
      *      is dismissed, the bar fills to the end and then fades out. A progress of 1 while nothing is shown shows nothing.
      *      With the default `maskType` touches reach the views behind. An indeterminate `show()` still shows the box.
@@ -479,8 +482,8 @@ open class CYLPlaceholderHUD: UIView {
                 return
             }
             self.progress = determinate ? min(max(progress, 0), 1) : 0
-            // [EN] Progress scrubs `progressAnimationFileName` when set; otherwise the loading animation keeps looping and
-            //      the title carries the percentage. Only the icon and title component is used, no extra view.
+            // [EN] Progress scrubs `progressAnimationFileName` when set; otherwise the loading animation keeps looping
+            //      and the title carries the percentage. Only the icon and title component is used, no extra view.
             // [CN] 设置了 `progressAnimationFileName` 时按进度定位该动画；否则循环播放加载动画，由标题显示百分比。
             //      只使用图标与标题组件，不添加其他视图。
             var file = self.loadingAnimationFileName
@@ -504,8 +507,8 @@ open class CYLPlaceholderHUD: UIView {
             view.textLabel.isHidden = (title ?? "").isEmpty
             view.accessibilityLabel = status
             view.invalidateIntrinsicContentSize()
-            // [EN] Only the label: `updateProgress` already moved the bar, and a second move would cancel its animation. [CN]
-            //      只更新标签：进度条已由 `updateProgress` 移动，再移动一次会取消它的动画。
+            // [EN] Only the label: `updateProgress` already moved the bar, and a second move would cancel its
+            //      animation. [CN] 只更新标签：进度条已由 `updateProgress` 移动，再移动一次会取消它的动画。
             self.syncTopBar(moveBar: false)
             self.layoutBox()
             // [EN] A top bar is silent. [CN] 顶部进度条不出声。
@@ -575,8 +578,8 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     /**
-     * [EN] A scenario's components in the box (for example `CYLPlaceholderScenario.hud` or `.uploading`); it stays until
-     *      dismissed. [CN] 在方框中显示某个场景的组件（例如 `CYLPlaceholderScenario.hud`、`.uploading`）；直到关闭才消失。
+     * [EN] A scenario's components in the box (for example `CYLPlaceholderScenario.hud` or `.uploading`); it stays
+     *      until dismissed. [CN] 在方框中显示某个场景的组件（例如 `CYLPlaceholderScenario.hud`、`.uploading`）；直到关闭才消失。
      */
     @nonobjc
     public func show(scenario: CYLPlaceholderScenario, actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
@@ -615,8 +618,8 @@ open class CYLPlaceholderHUD: UIView {
 
     // MARK: - Building the content
 
-    // [EN] An icon component: a bundled animation (when given and present), else `image`, else `style`, with the status.
-    //      The HUD sets the repeat count itself: 0 (loop) for loading and progress, 1 for results.
+    // [EN] An icon component: a bundled animation (when given and present), else `image`, else `style`, with the
+    //      status. The HUD sets the repeat count itself: 0 (loop) for loading and progress, 1 for results.
     // [CN] 图标组件：内置动画（给出且存在时），否则 `image`，否则 `style`，并带上状态文字。重复次数由 HUD 自己设置：加载与进度为 0（循环），
     //      结果为 1。
     private func iconComponent(animation fileName: String?, image: UIImage?, style: CYLPlaceholderStyle, status: String?,
@@ -628,8 +631,9 @@ open class CYLPlaceholderHUD: UIView {
         let base = CYLPlaceholderComponent(bundledAnimation: file, fallbackStyle: style, title: status,
                                            size: animationSize, action: nil)
         var attributes = base.attributes
-        // [EN] The state's own image is the static picture even when an animation file is set: the animation covers it while the
-        //      engine plays, and without an engine (the Flutter and React Native plugins) it is all that shows. Keeping the
+        // [EN] The state's own image is the static picture even when an animation file is set: the animation covers it
+        //      while the engine plays, and without an engine (the Flutter and React Native plugins) it is all that
+        //      shows. Keeping the
         //      `fallbackStyle` (info) here made the Success HUD show the info glyph (2026-11-24).
         // [CN] 即使设置了动画文件，状态自己的图片也是静态图：引擎播放时动画覆盖它，没有引擎（Flutter 与 React Native 插件）时只显示它。
         //      此处保留 `fallbackStyle`（info）曾让 Success HUD 显示 info 图标（2026-11-24）。
@@ -713,8 +717,8 @@ open class CYLPlaceholderHUD: UIView {
         container.bringSubviewToFront(self)
         frame = container.bounds
         layoutBox()
-        // [EN] Now that the HUD is in the hierarchy and has its frame: the bar's width and the inherited tint color. [CN]
-        //      HUD 已在视图层级中并有了 frame：此时才有进度条宽度与继承的 tintColor。
+        // [EN] Now that the HUD is in the hierarchy and has its frame: the bar's width and the inherited tint color.
+        //      [CN] HUD 已在视图层级中并有了 frame：此时才有进度条宽度与继承的 tintColor。
         if topBarShown { syncTopBar(); topBarView.layoutIfNeeded() }
 
         if delay > 0 {
@@ -770,7 +774,8 @@ open class CYLPlaceholderHUD: UIView {
     }
 
     private func announce() {
-        // [EN] A top bar is silent: a page load must not announce or move VoiceOver focus. [CN] 顶部进度条不出声：加载网页不能播报，也不能移动 VoiceOver 焦点。
+        // [EN] A top bar is silent: a page load must not announce or move VoiceOver focus.
+        // [CN] 顶部进度条不出声：加载网页不能播报，也不能移动 VoiceOver 焦点。
         if topBarShown { return }
         if let status = status, !status.isEmpty { UIAccessibility.post(notification: .announcement, argument: status) }
         UIAccessibility.post(notification: .layoutChanged, argument: contentView)
@@ -828,8 +833,8 @@ open class CYLPlaceholderHUD: UIView {
 
     // MARK: - Top bar
 
-    // [EN] A determinate progress as a top bar: the same present / grace time / fade path as the box, with the box hidden.
-    //      A progress of 1 ends the bar (it fills, then the HUD fades); with nothing shown it shows nothing.
+    // [EN] A determinate progress as a top bar: the same present / grace time / fade path as the box, with the box
+    //      hidden. A progress of 1 ends the bar (it fills, then the HUD fades); with nothing shown it shows nothing.
     // [CN] 以顶部进度条显示确定进度：与方框相同的显示、宽限时间与淡入淡出流程，只是方框隐藏。进度 1 结束进度条
     //      （先填满，再淡出 HUD）；没有显示任何内容时不显示任何东西。
     private func showTopBar(progress: CGFloat, status: String?) {
@@ -855,7 +860,8 @@ open class CYLPlaceholderHUD: UIView {
         present([component], state: .progress, status: status, dismissAfter: 0)
     }
 
-    // [EN] Puts the bar and the box in line with the state: the bar is a child while a top bar shows, the box is hidden.
+    // [EN] Puts the bar and the box in line with the state: the bar is a child while a top bar shows, the box is
+    // hidden.
     // [CN] 让进度条与方框符合当前状态：显示顶部进度条时进度条是子视图，方框隐藏。
     private func syncTopBar(moveBar: Bool = true) {
         hudView.isHidden = topBarShown
@@ -869,7 +875,8 @@ open class CYLPlaceholderHUD: UIView {
             ? CYLPlaceholderLocalizedStringForKey("CYLPlaceholderLoadingText", "Loading") : storedStatus
         topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
         layoutTopBar()
-        // [EN] Not while the bar fills for its end or the HUD fades: an appearance change must not snap it back. [CN] 进度条填满
+        // [EN] Not while the bar fills for its end or the HUD fades: an appearance change must not snap it back.
+        // [CN] 进度条填满
         //      结束或 HUD 淡出期间不移动：外观变化不能让它跳回去。
         if moveBar && !topBarEnding && !topBarFilled { topBarView.setFraction(progress, animated: presented) }
     }
@@ -1039,7 +1046,8 @@ open class CYLPlaceholderHUD: UIView {
      */
     @objc(displayDurationForString:)
     public func displayDuration(for string: String?) -> TimeInterval {
-        // [EN] `length` counts UTF-16 units, as the Objective-C version did. [CN] `length` 按 UTF-16 单元计数，与 Objective-C 版本相同。
+        // [EN] `length` counts UTF-16 units, as the Objective-C version did.
+        // [CN] `length` 按 UTF-16 单元计数，与 Objective-C 版本相同。
         let duration = TimeInterval((string as NSString?)?.length ?? 0) * 0.06 + 0.5
         return min(max(duration, minimumDismissTimeInterval), maximumDismissTimeInterval)
     }
@@ -1314,9 +1322,9 @@ final class CYLPlaceholderHUDTopBarView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
-    // [EN] Moves the bar to `value`. A move back, or with Reduce Motion, jumps. `completion` runs when the move is over, or
-    //      at once when it was cancelled by a newer move. [CN] 把进度条移动到 `value`；后退或开启“减弱动态效果”时直接跳转。
-    //      移动结束时调用 `completion`；被更新的移动取消时立即调用。
+    // [EN] Moves the bar to `value`. A move back, or with Reduce Motion, jumps. `completion` runs when the move is
+    //      over, or at once when it was cancelled by a newer move. [CN] 把进度条移动到 `value`；后退或开启“减弱动态效果”时直接跳转。移动结束时调用
+    //      `completion`；被更新的移动取消时立即调用。
     func setFraction(_ value: CGFloat, animated: Bool, duration: TimeInterval = 0.15, completion: (() -> Void)? = nil) {
         let target = min(max(value, 0), 1)
         // [EN] The same value again leaves a running move alone. [CN] 同一个值再次设置时，不打断正在进行的移动。

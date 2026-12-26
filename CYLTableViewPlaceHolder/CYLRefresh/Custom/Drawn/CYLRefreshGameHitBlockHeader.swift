@@ -1,6 +1,7 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshGameHitBlockHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from
+//  Header/UIRefreshGameHitBlockHeader.m (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh
+//  prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (the class) and the same
@@ -46,7 +47,8 @@ private final class HitBlockScene: CYLRefreshGamePlayingScene, SKPhysicsContactD
         initize()
     }
 
-    // [EN] SKScene's -init calls -initWithSize:, which a Swift subclass must implement; the Objective-C scene inherited it.
+    // [EN] SKScene's -init calls -initWithSize:, which a Swift subclass must implement; the Objective-C scene inherited
+    // it.
     // [CN] SKScene 的 -init 会调用 -initWithSize:，Swift 子类必须实现它；Objective-C 场景直接继承。
     override init(size: CGSize) {
         super.init(size: size)
@@ -99,7 +101,8 @@ private final class HitBlockScene: CYLRefreshGamePlayingScene, SKPhysicsContactD
         addChild(ball)
     }
 
-    // [EN] Colors a sprite through key-value coding, so a nil color reaches SpriteKit as the Objective-C message sent it.
+    // [EN] Colors a sprite through key-value coding, so a nil color reaches SpriteKit as the Objective-C message sent
+    // it.
     // [CN] 通过键值编码为精灵着色，使 nil 颜色与 Objective-C 消息一样传给 SpriteKit。
     private static func color(_ node: SKSpriteNode?, with color: UIColor?) {
         node?.setValue(color, forKey: "color")

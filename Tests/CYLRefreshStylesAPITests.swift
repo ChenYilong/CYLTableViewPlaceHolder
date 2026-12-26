@@ -2,8 +2,8 @@
 //  CYLRefreshStylesAPITests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] CYLRefresh styles API on CYLRefresh: attach / addTarget, triggerRate, finishDuration with a result, phases, scroll
-//       modes, theme colors and the subclass hooks (docs/Refresh-Library-Parity.md). Swift since 2026-11-20
+//  [EN] CYLRefresh styles API on CYLRefresh: attach / addTarget, triggerRate, finishDuration with a result, phases,
+//       scroll modes, theme colors and the subclass hooks (docs/Refresh-Library-Parity.md). Swift since 2026-11-20
 //       (docs/Swift-Migration.md, step 13); the variadic `-isInPhases:` is checked from Objective-C in
 //       `Tests/CYLObjectiveCAPISmokeTests.m`.
 //  [CN] CYLRefresh 上的 CYLRefresh styles API：attach / addTarget、triggerRate、带结果的 finishDuration、阶段、滚动模式、主题色与子类钩子
@@ -41,8 +41,8 @@ private func numbers(_ phases: CYLRefreshPhase...) -> [NSNumber] {
 }
 
 /**
- * [EN] CYLRefresh styles API on CYLRefresh: attach / addTarget, triggerRate, finishDuration with a result, phases, scroll
- *      modes, theme colors and the subclass hooks (docs/Refresh-Library-Parity.md).
+ * [EN] CYLRefresh styles API on CYLRefresh: attach / addTarget, triggerRate, finishDuration with a result, phases,
+ *      scroll modes, theme colors and the subclass hooks (docs/Refresh-Library-Parity.md).
  * [CN] CYLRefresh 上的 CYLRefresh styles API（docs/Refresh-Library-Parity.md）。
  */
 final class CYLRefreshStylesAPITests: XCTestCase {
@@ -307,8 +307,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         _ = header.addPhaseObserver { _, _, phase in phases.append(phase) }
         header.secondaryOpenedBlock = { opened = true }
         header.secondaryClosedBlock = { closed = true }
-        // [EN] Poll for the end of each animation instead of a fixed 0.7 s: a busy CI runner stretched the close (4eaed77:
-        //      still SecondaryClosing after 0.7 s while the test took 35 s).
+        // [EN] Poll for the end of each animation instead of a fixed 0.7 s: a busy CI runner stretched the close
+        //      (4eaed77: still SecondaryClosing after 0.7 s while the test took 35 s).
         // [CN] 轮询动画结束，而不是固定等待 0.7 秒：CI 机器繁忙时关闭动画变慢（4eaed77：0.7 秒后仍为 SecondaryClosing，测试用时 35 秒）。
         header.openSecondary()
         XCTAssertTrue(header.isSecondaryOpen)
@@ -350,8 +350,9 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         var opened = false, closed = false
         footer.secondaryOpenedBlock = { opened = true }
         footer.secondaryClosedBlock = { closed = true }
-        // [EN] Poll for the end of each animation instead of a fixed 0.7 s: a busy CI runner stretched the open (a56ea22:
-        //      the opened block had not run after 0.7 s while the test took 10 s), as for the header in CYLRefreshSmartAPITests.
+        // [EN] Poll for the end of each animation instead of a fixed 0.7 s: a busy CI runner stretched the open
+        //      (a56ea22: the opened block had not run after 0.7 s while the test took 10 s), as for the header in
+        //      CYLRefreshSmartAPITests.
         // [CN] 轮询动画结束，而不是固定等待 0.7 秒：CI 机器繁忙时打开动画变慢（a56ea22：0.7 秒后 opened 回调尚未执行，测试用时 10 秒），与
         //      CYLRefreshSmartAPITests 中的刷新头相同。
         footer.openSecondary()
@@ -553,9 +554,9 @@ final class CYLRefreshStylesAPITests: XCTestCase {
     }
 
     /**
-     * [EN] flutter_easy_refresh #631: a mouse wheel moves the offset without a drag and without overscroll; the auto footer
-     *      must still load when the bottom is reached. [CN] flutter_easy_refresh #631：鼠标滚轮移动偏移时没有拖动、也不越界；
-     *      到达底部时自动加载尾仍须加载。
+     * [EN] flutter_easy_refresh #631: a mouse wheel moves the offset without a drag and without overscroll; the auto
+     *      footer must still load when the bottom is reached. [CN] flutter_easy_refresh #631：鼠标滚轮移动偏移时没有拖动、也不越界；到达底部时自动
+     *      加载尾仍须加载。
      */
     func testAutoFooterLoadsWhenWheelReachesBottom() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
@@ -592,7 +593,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         window.isHidden = false
         window.addSubview(scrollView)
         // [EN] Polled, not fixed waits (0.6 s, then 1.5 s): on a slow runner the refresh had not called back yet when
-        //      endRefreshing ran, so the regular header's block never ran (714d4fc: refreshes == 0, the test took 24 s).
+        //      endRefreshing ran, so the regular header's block never ran (714d4fc: refreshes == 0, the test took 24
+        //      s).
         // [CN] 轮询而非固定等待（0.6 秒、1.5 秒）：在慢速 runner 上 endRefreshing 执行时刷新尚未回调，常规刷新头的 block 从未执行
         //      （714d4fc：refreshes == 0，测试耗时 24 秒）。
         cylWait { refreshes > 0 }
@@ -626,12 +628,13 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         }
         page.tableView.cylBeginRefreshing(startHeader: start)
         nav.pushViewController(page, animated: true)
-        // [EN] Poll instead of a fixed 3 s: on a loaded CI runner the animated push and the first refresh can take longer
-        //      (the fixed wait failed once on CI while every other test passed).
+        // [EN] Poll instead of a fixed 3 s: on a loaded CI runner the animated push and the first refresh can take
+        //      longer (the fixed wait failed once on CI while every other test passed).
         // [CN] 轮询而不是固定等待 3 秒：CI 机器繁忙时动画 push 与首次刷新可能更久（固定等待曾在 CI 上失败一次，其他测试都通过）。
-        //      The iOS 12 simulator on CI can stall a single run-loop pass for a minute (203b0c1: the test took 75 s with a
-        //      15 s limit and stopped with the start header in the window but still WillRefresh, its promotion block queued
-        //      by -didMoveToWindow not yet run). So wait up to 60 s, and drain the queue once more after the deadline.
+        //      The iOS 12 simulator on CI can stall a single run-loop pass for a minute (203b0c1: the test took 75 s
+        //      with a 15 s limit and stopped with the start header in the window but still WillRefresh, its promotion
+        //      block queued by -didMoveToWindow not yet run). So wait up to 60 s, and drain the queue once more after
+        //      the deadline.
         // [CN] CI 上的 iOS 12 模拟器可能让一次 run loop 卡住一分钟（203b0c1：限时 15 秒，测试用时 75 秒，结束时起始刷新头已在窗口中但仍为
         //      WillRefresh，-didMoveToWindow 排队的切换尚未执行）。因此最多等 60 秒，并在超时后再处理一次队列。
         let done = { log.contains("refresh") && page.tableView.cylHeader === regular }
@@ -643,8 +646,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         while !done() && drain.timeIntervalSinceNow > 0 {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
         }
-        // [EN] The messages carry the phase log and the start header's state, so a failure shows where it stopped (waiting
-        //      for a window, never refreshing, or refreshing without the callback).
+        // [EN] The messages carry the phase log and the start header's state, so a failure shows where it stopped
+        //      (waiting for a window, never refreshing, or refreshing without the callback).
         // [CN] 失败信息包含阶段日志与起始刷新头的状态，便于看出停在哪一步（等待窗口、未开始刷新、或刷新了但没有回调）。
         let where_ = "log \(log), start state \(start.state.rawValue), in window \(start.window != nil ? 1 : 0), header \(page.tableView.cylHeader === start ? "start" : "other")"
         XCTAssertTrue(log.contains("refresh"), "the start header calls the regular header's target-action (\(where_))")

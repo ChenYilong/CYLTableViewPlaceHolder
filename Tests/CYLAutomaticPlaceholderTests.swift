@@ -782,7 +782,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         animator.identifier = "CYLTestGIF"
         animator.fileExtensions = ["gif"]
         animator.priority = CYLTabBarItemAnimatorPriority(rawValue: 2000)
-        // [EN] The class method `+registerAnimator:` forwards to the shared registry; Swift sees only the instance method.
+        // [EN] The class method `+registerAnimator:` forwards to the shared registry; Swift sees only the instance
+        // method.
         // [CN] 类方法 `+registerAnimator:` 转发给共享注册表；Swift 只能看到实例方法。
         CYLTabBarItemAnimatorRegistry.shared().register(animator)
         let path = CYLPlaceholderView.path(forBundledAnimation: "CYLRefreshArrows.gif")

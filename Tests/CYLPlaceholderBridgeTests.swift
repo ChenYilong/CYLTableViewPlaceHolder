@@ -2,9 +2,9 @@
 //  CYLPlaceholderBridgeTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] CYLPlaceholderBridge and CYLPlaceholderHUDBridge, the dictionary entry points the Flutter and React Native iOS halves
-//       call (hand-off #10 of docs/Refresh-Library-Parity.md): the item and configuration keys, the live updates and every HUD
-//       method name, with the same names and keys as the Android bridge.
+//  [EN] CYLPlaceholderBridge and CYLPlaceholderHUDBridge, the dictionary entry points the Flutter and React Native iOS
+//       halves call (hand-off #10 of docs/Refresh-Library-Parity.md): the item and configuration keys, the live updates
+//       and every HUD method name, with the same names and keys as the Android bridge.
 //  [CN] CYLPlaceholderBridge 与 CYLPlaceholderHUDBridge：Flutter 与 React Native 的 iOS 一侧调用的字典入口（
 //       docs/Refresh-Library-Parity.md 交接 #10）：条目与配置的键、实时更新以及每个 HUD 方法名，名称与键均与 Android 桥接相同。
 //
@@ -122,8 +122,9 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         ]
     }
 
-    // [EN] restartAnimation() overrides the base class without super, so it raises animationRestartToken itself (docs sweep 2026-12-09,
-    //      Task-Log 2026-11-27 "All-platform API score review", step 3). [CN] restartAnimation() 重写父类且不调用 super，因此自己增加 animationRestartToken。
+    // [EN] restartAnimation() overrides the base class without super, so it raises animationRestartToken itself (docs
+    //      sweep 2026-12-09, Task-Log 2026-11-27 "All-platform API score review", step 3). [CN] restartAnimation() 重写父类
+    //      且不调用 super，因此自己增加 animationRestartToken。
     func testRestartAnimationRaisesTheRestartTokenOncePerCall() throws {
         let view = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemTitle: "Hi"]))
         let before = view.animationRestartToken
@@ -161,7 +162,8 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
     }
 
     func testACatalogActionNameComesBackAsGiven() throws {
-        // "retry" and "contactSupport" are catalog names: the component holds the catalog constant, and the handler must be keyed by it.
+        // "retry" and "contactSupport" are catalog names: the component holds the catalog constant, and the handler
+        // must be keyed by it.
         var received: [String] = []
         let configuration: [String: Any] = ["components": [
             ["type": "button", "title": "Retry", "action": "retry"],

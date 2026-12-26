@@ -2,9 +2,9 @@
 //  CYLRefreshIconTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The animated icon of MJRefresh's animated images (CYLRefreshIconAnimating): the GIF header and footers keep their
-//       images until an icon animation is set; then the icon takes the GIF view's place with its layout and plays by a
-//       fixed policy. The arrow and spinner controls keep their arrow and spinner. Swift since 2026-11-20
+//  [EN] The animated icon of MJRefresh's animated images (CYLRefreshIconAnimating): the GIF header and footers keep
+//       their images until an icon animation is set; then the icon takes the GIF view's place with its layout and plays
+//       by a fixed policy. The arrow and spinner controls keep their arrow and spinner. Swift since 2026-11-20
 //       (docs/Swift-Migration.md, step 13).
 //  [CN] MJRefresh 动画图片的动画图标（CYLRefreshIconAnimating）：GIF 刷新头与刷新尾在设置图标动画之前保留图片；之后图标以其布局取代 GIF
 //       视图，并按固定策略播放。箭头与菊花控件保留箭头与菊花。自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 13 步）。

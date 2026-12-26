@@ -97,7 +97,8 @@ final class CYLSectionsUITests: XCTestCase {
         XCTAssertTrue(!firstRow.exists || firstRow.frame.maxY <= restTop + 1, "\(step): the content is scrolled up")
     }
 
-    /// Saves a screenshot to CYL_SCREENSHOT_DIR (set by scripts/ci-build-example.sh through TEST_RUNNER_) and attaches it.
+    /// Saves a screenshot to CYL_SCREENSHOT_DIR (set by scripts/ci-build-example.sh through TEST_RUNNER_) and attaches
+    /// it.
     private func saveScreenshot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)

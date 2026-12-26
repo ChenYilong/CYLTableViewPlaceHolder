@@ -4,11 +4,12 @@
 //
 //  [EN] The iOS halves of the React Native `CYLPlaceholderStack` view and `CYLPlaceholderHUD` module
 //       (CrossPlatform/react-native-cylplaceholder/ios) without a React Native runtime: the props as Android's
-//       CYLPlaceholderStackManager takes them (components, scenario, backgroundAction, restartToken), the `onAction` body, and the
-//       HUD `call(method, arguments)` dispatch to CYLPlaceholderHUDBridge.
-//  [CN] React Native `CYLPlaceholderStack` 视图与 `CYLPlaceholderHUD` 模块的 iOS 一侧（CrossPlatform/react-native-cylplaceholder/ios），
-//       不需要 React Native 运行时：属性与 Android 的 CYLPlaceholderStackManager 相同（components、scenario、backgroundAction、
-//       restartToken）、`onAction` 的内容，以及 HUD `call(method, arguments)` 到 CYLPlaceholderHUDBridge 的分发。
+//       CYLPlaceholderStackManager takes them (components, scenario, backgroundAction, restartToken), the `onAction`
+//       body, and the HUD `call(method, arguments)` dispatch to CYLPlaceholderHUDBridge.
+//  [CN] React Native `CYLPlaceholderStack` 视图与 `CYLPlaceholderHUD` 模块的 iOS 一侧
+//       （CrossPlatform/react-native-cylplaceholder/ios），不需要 React Native 运行时：属性与 Android 的 CYLPlaceholderStackManager 相
+//       同（components、scenario、backgroundAction、 restartToken）、`onAction` 的内容，以及 HUD `call(method, arguments)` 到
+//       CYLPlaceholderHUDBridge 的分发。
 //
 
 import XCTest
