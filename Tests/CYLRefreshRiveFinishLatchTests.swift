@@ -84,7 +84,8 @@ final class CYLRefreshRiveFinishLatchTests: XCTestCase {
         XCTAssertEqual(header.phase, .refreshing)
     }
 
-    private func refreshing(timeout: CGFloat, playsFinish: Bool = true) -> (CYLRefreshDrivenLayout, LatchedFinishingHeader) {
+    private func refreshing(timeout: CGFloat, playsFinish: Bool = true) -> (CYLRefreshDrivenLayout,
+        LatchedFinishingHeader) {
         let layout = CYLRefreshDrivenLayout(frame: window.bounds)
         window.addSubview(layout)
         let header = LatchedFinishingHeader(refreshingBlock: {})
@@ -157,7 +158,8 @@ final class CYLRefreshRiveFinishLatchTests: XCTestCase {
         header.riveStopped()
         XCTAssertNotEqual(header.phase, .finishing)
         XCTAssertFalse(header.isArmed)
-        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3), "retracts without waiting for the 5 s timeout")
+        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3),
+                      "retracts without waiting for the 5 s timeout")
         header.riveStopped()
         XCTAssertEqual(header.state, .idle, "the late second report changes nothing")
         layout.removeFromSuperview()

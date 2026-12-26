@@ -39,7 +39,8 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { rows }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "c", for: indexPath)
     }
 
@@ -86,8 +87,10 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
             table.layoutIfNeeded()
             spin(0.1)
             XCTAssertEqual(header.state, .idle)
-            XCTAssertEqual(table.contentInset.top, 0, accuracy: 0.5, "inset restored (ends mid-move: \(endsDuringTheStartMove))")
-            XCTAssertEqual(table.contentOffset.y, 0, accuracy: 0.5, "back at the top (ends mid-move: \(endsDuringTheStartMove))")
+            XCTAssertEqual(table.contentInset.top, 0, accuracy: 0.5,
+                           "inset restored (ends mid-move: \(endsDuringTheStartMove))")
+            XCTAssertEqual(table.contentOffset.y, 0, accuracy: 0.5,
+                           "back at the top (ends mid-move: \(endsDuringTheStartMove))")
         }
         XCTAssertEqual(completions, 2)
         window.isHidden = true

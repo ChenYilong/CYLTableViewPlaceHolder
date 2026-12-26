@@ -146,6 +146,7 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
         XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "松开立即刷新")
         config.languageCode = "zh-Hant"
         CYLPlaceholderLocalization.language = "zh-Hans"
-        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新", "the refresh's own language wins")
+        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新",
+                       "the refresh's own language wins")
     }
 }

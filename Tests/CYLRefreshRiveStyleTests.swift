@@ -40,7 +40,8 @@ final class CYLRefreshRiveStyleTests: XCTestCase {
 
     private var savedBuilder: CYLRefreshRiveBuilding.Type?
     private var window: UIWindow!
-    private let bow: [String: Any] = ["riveFile": "Bow", "riveStateMachine": "numberSimulation", "rivePullInput": "pull"]
+    private let bow: [String: Any] = ["riveFile": "Bow", "riveStateMachine": "numberSimulation",
+                                      "rivePullInput": "pull"]
 
     override func setUp() {
         super.setUp()
@@ -89,7 +90,8 @@ final class CYLRefreshRiveStyleTests: XCTestCase {
     }
 
     func testOptionsReadTypedValuesAndKeepOnlyRiveKeys() {
-        let options = CYLRefreshRiveOptions(dictionary: ["riveFile": "Bow.riv", "riveStateMachine": "m", "riveTriggerOffset": 200,
+        let options = CYLRefreshRiveOptions(dictionary: ["riveFile": "Bow.riv", "riveStateMachine": "m",
+                                                         "riveTriggerOffset": 200,
                                                          "riveFitsWidth": true, "riveEmpty": "", "style": "rive", "footer": true, "riveBad": Double.nan])!
         XCTAssertEqual(options.file, "Bow.riv")
         XCTAssertEqual(options.string("riveStateMachine"), "m")
@@ -133,7 +135,8 @@ final class CYLRefreshRiveStyleTests: XCTestCase {
 
     func testTheCoreFindsTheBuilderByItsName() {
         XCTAssertTrue(NSClassFromString("CYLRefreshRiveBuilder") is CYLRefreshRiveBuilding.Type)
-        XCTAssertTrue(savedBuilder === FakeRiveBuilder.self, "the default lookup found the class named CYLRefreshRiveBuilder")
+        XCTAssertTrue(savedBuilder === FakeRiveBuilder.self,
+                      "the default lookup found the class named CYLRefreshRiveBuilder")
     }
 
     func testTheRiveStyleMakesTheBuildersHeaderAndFooterFromTheOptions() {

@@ -88,7 +88,8 @@ final class CYLPlaceholderLottiePlaybackTests: XCTestCase {
         // [CN] 真实的 Lottie 文档：自上游 PR #814 起，Lottie animator 只接收它能播放的文件，缺失的 "/a.json" 没有 animator。
         let lottie = CYLPlaceholderView.path(forBundledAnimation: "CYLPlaceholderLoading.json")
         XCTAssertNotNil(lottie)
-        XCTAssertEqual(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: lottie ?? ""))?.identifier, "Lottie")
+        XCTAssertEqual(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: lottie ?? ""))?.identifier,
+                       "Lottie")
         XCTAssertNil(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: "/a.json")))
     }
 
@@ -213,7 +214,8 @@ final class CYLPlaceholderLottiePlaybackTests: XCTestCase {
                 RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.01))
                 lowestProgress = min(lowestProgress, CYLDouble(lottie, "realtimeAnimationProgress"))
             }
-            XCTAssertLessThan(lowestProgress, 0.9, "the 1 s animation restarted at 0, it did not stay on its last frame")
+            XCTAssertLessThan(lowestProgress, 0.9,
+                              "the 1 s animation restarted at 0, it did not stay on its last frame")
         }
         placeholder.removeFromSuperview()
         XCTAssertFalse(CYLBool(lottie, "isAnimationPlaying"))

@@ -18,8 +18,10 @@ func onlineDisplays() -> [CGDirectDisplayID] {
 typealias SetBrightness = @convention(c) (CGDirectDisplayID, Float) -> Int32
 typealias GetBrightness = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
 let services = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW)
-let setBrightness = services.flatMap { dlsym($0, "DisplayServicesSetBrightness") }.map { unsafeBitCast($0, to: SetBrightness.self) }
-let getBrightness = services.flatMap { dlsym($0, "DisplayServicesGetBrightness") }.map { unsafeBitCast($0, to: GetBrightness.self) }
+let setBrightness = services.flatMap { dlsym($0, "DisplayServicesSetBrightness") }.map { unsafeBitCast($0,
+    to: SetBrightness.self) }
+let getBrightness = services.flatMap { dlsym($0, "DisplayServicesGetBrightness") }.map { unsafeBitCast($0,
+    to: GetBrightness.self) }
 
 func brightness(_ display: CGDirectDisplayID) -> Float? {
     var value: Float = 0

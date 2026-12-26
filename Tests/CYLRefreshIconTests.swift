@@ -111,7 +111,8 @@ final class CYLRefreshIconTests: XCTestCase {
         let header = CYLRefreshGifHeader(refreshingBlock: {})
         XCTAssertTrue(header.gifView === header.animationView, "gifView is the animation view")
         XCTAssertTrue(header.setImages(images, for: .refreshing) === header)
-        XCTAssertEqual(header.frame.size.height, 120, accuracy: 0.5, "setImages: grows the control like setAnimationImages:")
+        XCTAssertEqual(header.frame.size.height, 120, accuracy: 0.5,
+                       "setImages: grows the control like setAnimationImages:")
 
         let autoFooter = CYLRefreshAutoGifFooter(refreshingBlock: {})
         XCTAssertTrue(autoFooter.gifView === autoFooter.animationView)
@@ -152,10 +153,12 @@ final class CYLRefreshIconTests: XCTestCase {
         XCTAssertTrue(header.gifView.isHidden, "the image view stays for compatibility, hidden")
         let view = header.iconView.placeholderView
         XCTAssertTrue(view?.imageView.image === frames.first, "idle: a still frame")
-        XCTAssertTrue(view?.textLabel.text?.hasPrefix(header.stateLabel?.text ?? "") ?? false, "the state text is in the same view")
+        XCTAssertTrue(view?.textLabel.text?.hasPrefix(header.stateLabel?.text ?? "") ?? false,
+                      "the state text is in the same view")
         XCTAssertEqual(header.iconView.iconSize.width, 40, accuracy: 0.01, "the icon has the image's size")
         header.pullingPercent = 0.6
-        XCTAssertTrue(header.iconView.placeholderView?.imageView.image === frames[2], "pulling picks the frame, as in MJRefresh")
+        XCTAssertTrue(header.iconView.placeholderView?.imageView.image === frames[2],
+                      "pulling picks the frame, as in MJRefresh")
         header.state = .refreshing
         layOut(header)
         let playing = header.iconView.placeholderView?.imageView.image
@@ -298,11 +301,13 @@ final class CYLRefreshIconTests: XCTestCase {
         header.pullingPercent = 0.5
         header.pullingPercent = 0
         // [EN] A different icon per state is swapped in. [CN] 每个状态可以使用不同的图标。
-        header.setIconAnimation(bundled: "CYLPlaceholderRefresh.json", size: CGSize(width: 30, height: 30), for: .pulling)
+        header.setIconAnimation(bundled: "CYLPlaceholderRefresh.json", size: CGSize(width: 30, height: 30),
+                                for: .pulling)
         header.state = .pulling
         XCTAssertFalse(header.iconView.placeholderView === icon)
         header.state = .idle
-        XCTAssertEqual(header.iconView.placeholderView?.itemAttributes[CYLPlaceholderItemAnimationFilePath] as? String, loading,
+        XCTAssertEqual(header.iconView.placeholderView?.itemAttributes[CYLPlaceholderItemAnimationFilePath] as? String,
+                       loading,
                        "other states fall back to the idle icon")
         XCTAssertNotNil(header.iconView.animationAttributes(for: .pulling))
         XCTAssertNil(header.iconView.animationAttributes(for: .refreshing))
@@ -326,7 +331,8 @@ final class CYLRefreshIconTests: XCTestCase {
         iconView.animationSpeed = 2
         XCTAssertEqual(iconView.animationSpeed, 2)
         // [EN] A new icon for another state keeps the speed. [CN] 其他状态的新图标保持该速度。
-        header.setIconAnimation(bundled: "CYLPlaceholderRefresh.json", size: CGSize(width: 30, height: 30), for: .pulling)
+        header.setIconAnimation(bundled: "CYLPlaceholderRefresh.json", size: CGSize(width: 30, height: 30),
+                                for: .pulling)
         header.state = .pulling
         if let lottie = iconView.placeholderView?.animationView {
             XCTAssertEqual((lottie.value(forKey: "animationSpeed") as? NSNumber)?.doubleValue ?? 0, 2, accuracy: 0.01)
@@ -338,7 +344,8 @@ final class CYLRefreshIconTests: XCTestCase {
 
     func testAnimationFootersShowTheIconWhenTheirImagesWouldShow() {
         let autoFooter = CYLRefreshAutoAnimationFooter(refreshingBlock: {})
-        autoFooter.setIconAnimation(bundled: "CYLRefreshSpinnerRing.json", size: CGSize(width: 24, height: 24), for: .idle)
+        autoFooter.setIconAnimation(bundled: "CYLRefreshSpinnerRing.json", size: CGSize(width: 24, height: 24),
+                                    for: .idle)
         layOut(autoFooter)
         XCTAssertTrue(autoFooter.iconView.isHidden, "an auto GIF footer shows its images only while loading")
         autoFooter.state = .refreshing
@@ -350,7 +357,8 @@ final class CYLRefreshIconTests: XCTestCase {
         XCTAssertTrue(autoFooter.iconView.isHidden)
 
         let backFooter = CYLRefreshBackAnimationFooter(refreshingBlock: {})
-        backFooter.setIconAnimation(bundled: "CYLRefreshPullArrow.json", size: CGSize(width: 24, height: 24), for: .idle)
+        backFooter.setIconAnimation(bundled: "CYLRefreshPullArrow.json", size: CGSize(width: 24, height: 24),
+                                    for: .idle)
         layOut(backFooter)
         XCTAssertFalse(backFooter.iconView.isHidden)
         XCTAssertTrue(backFooter.animationView.isHidden)

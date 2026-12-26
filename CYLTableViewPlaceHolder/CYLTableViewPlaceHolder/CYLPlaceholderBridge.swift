@@ -60,7 +60,8 @@ public enum CYLPlaceholderBridge {
         }
         if let path = attributes[CYLPlaceholderItemAnimationFilePath] as? String, path.hasPrefix("asset:") {
             let name = String(path.dropFirst(6))
-            let resolved = Bundle.main.path(forResource: name, ofType: nil) ?? CYLPlaceholderView.path(forBundledAnimation: name)
+            let resolved = Bundle.main.path(forResource: name,
+                                            ofType: nil) ?? CYLPlaceholderView.path(forBundledAnimation: name)
             attributes[CYLPlaceholderItemAnimationFilePath] = resolved
         }
     }
@@ -80,7 +81,8 @@ public enum CYLPlaceholderBridge {
             view.animationLoops = loops
             return true
         case "animationSpeed":
-            guard let speed = value as? NSNumber, speed.doubleValue.isFinite, speed.doubleValue > 0 else { return false }
+            guard let speed = value as? NSNumber, speed.doubleValue.isFinite,
+                speed.doubleValue > 0 else { return false }
             view.animationSpeed = CGFloat(speed.doubleValue)
             return true
         case "restartAnimation":
@@ -98,7 +100,8 @@ public enum CYLPlaceholderBridge {
      * [CN] 由配置字典（`docs/Placeholder-Scenarios.md` 的 "scenario" 或 "components"，组件可带 "animationLoops" 与
      *      "animationSpeed"）创建占位堆叠视图，无效时为 nil；`onAction` 接收每个被点按的按钮动作名。
      */
-    public static func stackView(configuration: [String: Any], onAction: @escaping (String) -> Void) -> CYLPlaceholderStackView? {
+    public static func stackView(configuration: [String: Any],
+                                 onAction: @escaping (String) -> Void) -> CYLPlaceholderStackView? {
         try? CYLPlaceholderStackView(configuration: configuration, actions: actionHandlers(configuration, onAction))
     }
 
@@ -178,12 +181,14 @@ public final class CYLPlaceholderHUDBridge {
             guard let entries = arguments?["components"] as? [Any] else { return false }
             var components: [CYLPlaceholderComponent] = []
             for entry in entries {
-                guard let dictionary = entry as? [String: Any], let component = try? CYLPlaceholderComponent(dictionary: dictionary) else {
+                guard let dictionary = entry as? [String: Any],
+                    let component = try? CYLPlaceholderComponent(dictionary: dictionary) else {
                     return false
                 }
                 components.append(component)
             }
-            hud.show(components: components, actions: CYLPlaceholderBridge.actionHandlers(["components": entries], onAction))
+            hud.show(components: components,
+                     actions: CYLPlaceholderBridge.actionHandlers(["components": entries], onAction))
         case "popActivity": hud.popActivity()
         case "dismiss": hud.dismiss()
         case "dismissWithDelay": hud.dismiss(withDelay: (arguments?["delay"] as? NSNumber)?.doubleValue ?? 0)

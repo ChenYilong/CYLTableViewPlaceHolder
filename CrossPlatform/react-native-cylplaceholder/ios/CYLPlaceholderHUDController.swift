@@ -65,7 +65,8 @@ public final class CYLPlaceholderHUDController: NSObject {
         let windows = (scenes.filter { $0.activationState == .foregroundActive } + scenes).flatMap { $0.windows }
         guard let window = windows.first(where: { $0.isKeyWindow }) ?? windows.first else { return nil }
         var controller = window.rootViewController
-        while let presented = controller?.presentedViewController, !presented.isBeingDismissed { controller = presented }
+        while let presented = controller?.presentedViewController,
+            !presented.isBeingDismissed { controller = presented }
         return controller?.view
     }
 }

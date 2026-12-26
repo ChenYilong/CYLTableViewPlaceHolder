@@ -81,7 +81,8 @@ final class CYLCollectionAnimationUITests: XCTestCase {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.5))
             }
             let refreshEnd = Date().addingTimeInterval(90)
-            while (app.navigationBars["Header refreshing"].exists || app.navigationBars["Footer refreshing"].exists) && Date() < refreshEnd {
+            while (app.navigationBars["Header refreshing"].exists || app.navigationBars["Footer refreshing"].exists)
+                && Date() < refreshEnd {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.5))
             }
             XCTAssertFalse(app.navigationBars["Header refreshing"].exists, "refresh \(index): the header refresh ended")

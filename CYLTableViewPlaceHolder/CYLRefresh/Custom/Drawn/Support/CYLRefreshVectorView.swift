@@ -149,7 +149,8 @@ open class CYLRefreshVectorView: UIView {
         context.saveGState()
         let sizeImage = image.size
         let sizeCanvas = bounds.size
-        context.translateBy(x: sizeCanvas.width / 2 - sizeImage.width / 2, y: sizeCanvas.height / 2 - sizeImage.height / 2)
+        context.translateBy(x: sizeCanvas.width / 2 - sizeImage.width / 2,
+                            y: sizeCanvas.height / 2 - sizeImage.height / 2)
         image.render(in: context)
         context.restoreGState()
     }

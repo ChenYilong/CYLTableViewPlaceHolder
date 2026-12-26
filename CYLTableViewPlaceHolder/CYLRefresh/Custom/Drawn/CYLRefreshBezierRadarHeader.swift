@@ -74,7 +74,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
     /**
      * [EN] Pulls the wave and the dots down with the drag. [CN] 随拖动拉下波浪与圆点。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         if isDragging || wavePulling {
             wavePulling = true
@@ -273,7 +274,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
         context.fillPath()
 
         context.beginPath()
-        context.addArc(center: center, radius: radius + circle, startAngle: 3 * .pi / 2, endAngle: sweepEnd, clockwise: false)
+        context.addArc(center: center, radius: radius + circle, startAngle: 3 * .pi / 2, endAngle: sweepEnd,
+                       clockwise: false)
         // 绘制路
         context.drawPath(using: .stroke)
     }
@@ -298,7 +300,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
         let top = CGFloat(waveTop)
         context.move(to: CGPoint(x: 0, y: 0))
         context.addLine(to: CGPoint(x: 0, y: top))
-        context.addQuadCurve(to: CGPoint(x: width, y: top), control: CGPoint(x: width / 2, y: top + CGFloat(waveHeight)))
+        context.addQuadCurve(to: CGPoint(x: width, y: top),
+                             control: CGPoint(x: width / 2, y: top + CGFloat(waveHeight)))
         context.addLine(to: CGPoint(x: width, y: 0))
         context.closePath()
 

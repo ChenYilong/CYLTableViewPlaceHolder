@@ -21,7 +21,8 @@ private let placeholderHUDStackMargin: CGFloat = 16
 
 // [EN] `CYLPlaceholderActionHandler` as the Objective-C block it is (Swift imports the typedef as a closure).
 // [CN] `CYLPlaceholderActionHandler` 的 Objective-C block 形式（Swift 把该 typedef 导入为闭包）。
-private typealias CYLPlaceholderHUDActionBlock = @convention(block) (CYLPlaceholderStackView, CYLPlaceholderAction) -> Void
+private typealias CYLPlaceholderHUDActionBlock = @convention(block) (CYLPlaceholderStackView,
+    CYLPlaceholderAction) -> Void
 
 // [EN] Runs `block` on the main thread, now when already there. [CN] 在主线程执行 `block`；已在主线程时立即执行。
 private func CYLPlaceholderHUDOnMain(_ block: @escaping () -> Void) {
@@ -487,9 +488,11 @@ open class CYLPlaceholderHUD: UIView {
             // [CN] 设置了 `progressAnimationFileName` 时按进度定位该动画；否则循环播放加载动画，由标题显示百分比。
             //      只使用图标与标题组件，不添加其他视图。
             var file = self.loadingAnimationFileName
-            if determinate, let progressFile = self.progressAnimationFileName, !progressFile.isEmpty { file = progressFile }
+            if determinate, let progressFile = self.progressAnimationFileName,
+                !progressFile.isEmpty { file = progressFile }
             let component = self.iconComponent(animation: file, image: nil, style: .hourglass,
-                                               status: self.title(for: status, determinate: determinate), repeatCount: 0)
+                                               status: self.title(for: status,
+                                                   determinate: determinate), repeatCount: 0)
             self.present([component], state: state, status: status, dismissAfter: 0)
         }
     }
@@ -512,7 +515,8 @@ open class CYLPlaceholderHUD: UIView {
             self.syncTopBar(moveBar: false)
             self.layoutBox()
             // [EN] A top bar is silent. [CN] 顶部进度条不出声。
-            if !self.topBarShown, let status = status, !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
+            if !self.topBarShown, let status = status,
+                !status.isEmpty { UIAccessibility.post(notification: .layoutChanged, argument: view) }
         }
     }
 
@@ -557,7 +561,8 @@ open class CYLPlaceholderHUD: UIView {
             // [EN] A result ends every activity, as in SVProgressHUD. [CN] 结果会结束所有活动，与 SVProgressHUD 相同。
             self.activityCount = 0
             let file = state == .success ? self.successAnimationFileName : nil
-            let component = self.iconComponent(animation: file, image: image, style: .info, status: status, repeatCount: 1)
+            let component = self.iconComponent(animation: file, image: image, style: .info, status: status,
+                                               repeatCount: 1)
             self.present([component], state: state, status: status, dismissAfter: self.displayDuration(for: status))
             self.playHaptics(for: state)
         }
@@ -568,7 +573,8 @@ open class CYLPlaceholderHUD: UIView {
      *      dismissed. [CN] 在方框中显示任意组件（图标、标题、提示、按钮）及其动作处理；直到关闭才消失。
      */
     @nonobjc
-    public func show(components: [CYLPlaceholderComponent], actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
+    public func show(components: [CYLPlaceholderComponent],
+                     actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
         CYLPlaceholderHUDOnMain {
             self.activityCount += 1
             var merged = self.actions ?? [:]
@@ -622,7 +628,8 @@ open class CYLPlaceholderHUD: UIView {
     //      status. The HUD sets the repeat count itself: 0 (loop) for loading and progress, 1 for results.
     // [CN] 图标组件：内置动画（给出且存在时），否则 `image`，否则 `style`，并带上状态文字。重复次数由 HUD 自己设置：加载与进度为 0（循环），
     //      结果为 1。
-    private func iconComponent(animation fileName: String?, image: UIImage?, style: CYLPlaceholderStyle, status: String?,
+    private func iconComponent(animation fileName: String?, image: UIImage?, style: CYLPlaceholderStyle,
+                               status: String?,
                                repeatCount: Int) -> CYLPlaceholderComponent {
         var file: String?
         if let fileName = fileName, !fileName.isEmpty, CYLPlaceholderView.path(forBundledAnimation: fileName) != nil {
@@ -688,7 +695,8 @@ open class CYLPlaceholderHUD: UIView {
             let component = components.first
             let view: CYLPlaceholderView
             do {
-                view = try CYLPlaceholderView(itemAttributes: component?.attributes ?? [:], imageBundle: component?.imageBundle)
+                view = try CYLPlaceholderView(itemAttributes: component?.attributes ?? [:],
+                                              imageBundle: component?.imageBundle)
             } catch {
                 NSLog("CYLTableViewPlaceHolder: HUD content not shown: %@", error.localizedDescription)
                 view = CYLPlaceholderView(frame: .zero)
@@ -873,7 +881,8 @@ open class CYLPlaceholderHUD: UIView {
         //      “加载中”（与 Android 相同），使进度条始终有标签。
         topBarView.accessibilityLabel = (storedStatus ?? "").isEmpty
             ? CYLPlaceholderLocalizedStringForKey("CYLPlaceholderLoadingText", "Loading") : storedStatus
-        topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)), number: .percent)
+        topBarView.accessibilityValue = NumberFormatter.localizedString(from: NSNumber(value: Double(progress)),
+            number: .percent)
         layoutTopBar()
         // [EN] Not while the bar fills for its end or the HUD fades: an appearance change must not snap it back.
         // [CN] 进度条填满
@@ -974,7 +983,8 @@ open class CYLPlaceholderHUD: UIView {
             generation += 1
             let ending = generation
             topBarEnding = true
-            topBarView.setFraction(1, animated: true, duration: CYLPlaceholderHUDTopBarView.fillDuration) { [weak self] in
+            topBarView.setFraction(1, animated: true,
+                                   duration: CYLPlaceholderHUDTopBarView.fillDuration) { [weak self] in
                 guard let self = self else { return }
                 let completions = self.topBarEndCompletions
                 self.topBarEndCompletions = []
@@ -1337,7 +1347,8 @@ final class CYLPlaceholderHUDTopBarView: UIView {
             completion?()
             return
         }
-        UIView.animate(withDuration: duration, delay: 0, options: [.beginFromCurrentState, .curveLinear, .allowUserInteraction],
+        UIView.animate(withDuration: duration, delay: 0,
+                       options: [.beginFromCurrentState, .curveLinear, .allowUserInteraction],
                        animations: { self.layoutFill() }, completion: { _ in completion?() })
     }
 

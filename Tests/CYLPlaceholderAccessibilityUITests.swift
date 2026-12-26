@@ -26,7 +26,8 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
     }
 
     private func waitForElement(_ element: XCUIElement, selected: Bool) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == %@", NSNumber(value: selected)),
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "selected == %@",
+            NSNumber(value: selected)),
                                                     object: element)
         return XCTWaiter.wait(for: [expectation], timeout: CYLTestTimeout) == .completed
     }
@@ -61,7 +62,8 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
                       "the tap reached the button, the element is still selected: \(element.debugDescription)")
 
         self.element("clear").tap()
-        let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Synced"), object: element)
+        let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Synced"),
+                                                object: element)
         XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: CYLTestTimeout), .completed)
     }
 
@@ -72,7 +74,8 @@ final class CYLPlaceholderAccessibilityUITests: XCTestCase {
         XCTAssertTrue(element("groupTitle").exists)
         element("clear").tap()
         // The accessibility tree refreshes asynchronously after the badge view is removed.
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == NO"), object: element("groupBadge"))
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == NO"),
+                                             object: element("groupBadge"))
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: CYLTestTimeout), .completed)
     }
 

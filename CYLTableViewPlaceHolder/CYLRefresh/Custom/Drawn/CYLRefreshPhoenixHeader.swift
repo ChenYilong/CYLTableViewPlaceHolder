@@ -140,7 +140,8 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
     /**
      * [EN] Turns the sun with the pull and redraws. [CN] 随下拉转动太阳，并重绘。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         rotate = percent
         setNeedsDisplay()

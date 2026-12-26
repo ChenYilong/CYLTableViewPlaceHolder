@@ -109,7 +109,8 @@ open class CYLRefreshTaurusHeader: CYLRefreshDrawnHeader {
     /**
      * [EN] Redraws with the pull. [CN] 随下拉重绘。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         setNeedsDisplay()
     }

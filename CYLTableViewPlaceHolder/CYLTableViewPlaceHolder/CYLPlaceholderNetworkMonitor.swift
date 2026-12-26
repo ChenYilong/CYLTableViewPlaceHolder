@@ -200,7 +200,8 @@ open class CYLPlaceholderNetworkMonitor: NSObject {
         // [EN] Low Data Mode and expensive paths change without the status; observers hear those too.
         // [CN] 低数据模式与昂贵网络可能在状态不变时变化；观察者同样会收到。
         if statusChanged || costChanged {
-            NotificationCenter.default.post(name: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: self)
+            NotificationCenter.default.post(name: CYLPlaceholderNetworkMonitor.statusDidChangeNotification,
+                                            object: self)
         }
     }
 }

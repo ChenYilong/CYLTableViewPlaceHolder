@@ -43,7 +43,8 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
         var sections: [Section] = engines.compactMap { engine in
             let files = names.filter { ($0 as NSString).pathExtension == engine.fileExtension }
             guard !files.isEmpty else { return nil }
-            let title = CYLAnimationListViewController.engineTitle(identifier: engine.identifier, subspec: engine.subspec)
+            let title = CYLAnimationListViewController.engineTitle(identifier: engine.identifier,
+                subspec: engine.subspec)
             return Section(title: title, fileNames: files, folder: nil)
         }
         // The example's own animations: no placeholder meaning (a mascot, a scene, widget demos), so they live in the
@@ -53,7 +54,8 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
                 .filter { ["json", "pag", "riv", "svga", "gif"].contains(($0 as NSString).pathExtension) }
                 .sorted()
             if !files.isEmpty {
-                sections.append(Section(title: "CYLScenarioExample.bundle/Animations", fileNames: files, folder: folder))
+                sections.append(Section(title: "CYLScenarioExample.bundle/Animations", fileNames: files,
+                                        folder: folder))
             }
         }
         return sections
@@ -92,7 +94,8 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
                 let path = self.path(of: name, in: group)
                 let bytes = path.flatMap { try? FileManager.default.attributesOfItem(atPath: $0)[.size] as? NSNumber }
                 return CYLTagEntry(title: name,
-                                   subtitle: ByteCountFormatter.string(fromByteCount: bytes?.int64Value ?? 0, countStyle: .file)) { [weak self] in
+                                   subtitle: ByteCountFormatter.string(fromByteCount: bytes?.int64Value ?? 0,
+                                       countStyle: .file)) { [weak self] in
                     self?.open(name, in: group)
                 }
             })
@@ -107,7 +110,8 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
             navigationController?.pushViewController(CYLRiveRoomsViewController(path: examplePath), animated: true)
             return
         }
-        navigationController?.pushViewController(CYLAnimationDetailViewController(fileName: name, examplePath: examplePath),
+        navigationController?.pushViewController(CYLAnimationDetailViewController(fileName: name,
+            examplePath: examplePath),
                                                  animated: true)
     }
 
@@ -194,7 +198,8 @@ final class CYLAnimationDetailViewController: UIViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: CYLScenarioLocalizedString(.actionReplay),
                                                             style: .plain, target: self, action: #selector(replay))
         let title = (fileName as NSString).deletingPathExtension
-            .replacingOccurrences(of: "CYLPlaceholder", with: "").replacingOccurrences(of: "CYLScenarioExample", with: "")
+            .replacingOccurrences(of: "CYLPlaceholder", with: "").replacingOccurrences(of: "CYLScenarioExample",
+                with: "")
         let component: CYLPlaceholderComponent
         if let examplePath = examplePath {
             // A file outside the core bundle: the item attributes name its path; the old Rive files need `legacy`.

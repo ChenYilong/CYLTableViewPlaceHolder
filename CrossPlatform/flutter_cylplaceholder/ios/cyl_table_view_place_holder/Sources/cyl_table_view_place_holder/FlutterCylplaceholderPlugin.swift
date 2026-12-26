@@ -24,9 +24,12 @@ public final class FlutterCylplaceholderPlugin: NSObject, FlutterPlugin {
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let messenger = registrar.messenger()
-        registrar.register(CYLPlaceholderPlatformViewFactory(messenger: messenger), withId: CYLPlaceholderPlatformViewFactory.viewType)
-        registrar.register(CYLPlaceholderStackPlatformViewFactory(messenger: messenger), withId: CYLPlaceholderStackPlatformViewFactory.viewType)
-        registrar.register(CYLRefreshPlatformViewFactory(messenger: messenger), withId: CYLRefreshPlatformViewFactory.viewType)
+        registrar.register(CYLPlaceholderPlatformViewFactory(messenger: messenger),
+                           withId: CYLPlaceholderPlatformViewFactory.viewType)
+        registrar.register(CYLPlaceholderStackPlatformViewFactory(messenger: messenger),
+                           withId: CYLPlaceholderStackPlatformViewFactory.viewType)
+        registrar.register(CYLRefreshPlatformViewFactory(messenger: messenger),
+                           withId: CYLRefreshPlatformViewFactory.viewType)
         let channel = FlutterMethodChannel(name: hudChannelName, binaryMessenger: messenger)
         let plugin = FlutterCylplaceholderPlugin(channel: channel)
         registrar.addMethodCallDelegate(plugin, channel: channel)

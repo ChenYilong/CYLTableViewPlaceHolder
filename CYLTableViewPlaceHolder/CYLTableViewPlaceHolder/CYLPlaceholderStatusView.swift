@@ -78,7 +78,8 @@ open class CYLPlaceholderStatusView: UIView {
         var attributes = [String: Any]()
         attributes[CYLPlaceholderItemTitle] = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderStatusNetworkUnavailable",
                                                                                   "Network unavailable, Check network")
-        if let icon = UIImage(named: "CYLPlaceholderStatusFail", in: CYLPlaceholderResourceBundle(), compatibleWith: nil) {
+        if let icon = UIImage(named: "CYLPlaceholderStatusFail", in: CYLPlaceholderResourceBundle(),
+                              compatibleWith: nil) {
             attributes[CYLPlaceholderItemImage] = icon
         }
         let inset = placeholderStatusIconInset
@@ -117,7 +118,8 @@ open class CYLPlaceholderStatusView: UIView {
             if attributes[CYLPlaceholderItemImageInsets] == nil { merged.removeValue(forKey: CYLPlaceholderItemImageInsets) }
         }
         merged[CYLPlaceholderItemContentAxis] = "horizontal"
-        try self.init(frame: CGRect(x: 0, y: 0, width: 0, height: CYLPlaceholderStatusViewHight), itemAttributes: merged)
+        try self.init(frame: CGRect(x: 0, y: 0, width: 0, height: CYLPlaceholderStatusViewHight),
+                      itemAttributes: merged)
     }
 
     /**
@@ -140,7 +142,8 @@ open class CYLPlaceholderStatusView: UIView {
             if let attribute = keys[key] { attributes[attribute] = value }
         }
         var text = configuration["text"] as? String
-        if let textKey = configuration["textKey"] as? String { text = CYLPlaceholderLocalizedStringForKey(textKey, text) }
+        if let textKey = configuration["textKey"] as? String { text = CYLPlaceholderLocalizedStringForKey(textKey,
+            text) }
         if let text = text { attributes[CYLPlaceholderItemTitle] = text }
         try self.init(itemAttributes: attributes)
     }

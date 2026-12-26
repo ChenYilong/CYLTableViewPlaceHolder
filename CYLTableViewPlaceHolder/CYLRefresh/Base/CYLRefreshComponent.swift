@@ -1254,7 +1254,8 @@ open class CYLRefreshComponent: UIView {
      */
     @objc open func removeObservers() {
         stopObservingScrollView()
-        NotificationCenter.default.removeObserver(self, name: .CYLRefreshDidChangeLanguage, object: CYLRefreshConfig.default)
+        NotificationCenter.default.removeObserver(self, name: .CYLRefreshDidChangeLanguage,
+                                                  object: CYLRefreshConfig.default)
     }
 
     // [EN] Removes the KVO registrations, each once: a scroll view already released (weak, nil) has dropped them
@@ -1526,7 +1527,8 @@ open class CYLRefreshComponent: UIView {
             didDragHorizontally(withOffset: dx, percent: pullingPercent)
         }
         if let pinned = pinnedView { pinned.transform = CGAffineTransform(translationX: 0, y: sign * pulled) }
-        if let translation = translationView { translation.transform = CGAffineTransform(translationX: 0, y: -sign * pulled) }
+        if let translation = translationView { translation.transform = CGAffineTransform(translationX: 0,
+            y: -sign * pulled) }
     }
 
     // [EN] Applies `colorAccent` to every label, image view and spinner inside the control.

@@ -69,11 +69,14 @@ open class CYLRefreshVectorPathElement: CYLRefreshVectorElement {
                     let parser = CYLRefreshVectorPathsParser.self
                     switch command {
                     case "m":
-                        lastCurve = parser.readMovetoDrawToCmdGroups(cmdScanner, path: path, relativeTo: lastCurve.p, isRelative: true)
+                        lastCurve = parser.readMovetoDrawToCmdGroups(cmdScanner, path: path, relativeTo: lastCurve.p,
+                            isRelative: true)
                     case "M":
-                        lastCurve = parser.readMovetoDrawToCmdGroups(cmdScanner, path: path, relativeTo: .zero, isRelative: false)
+                        lastCurve = parser.readMovetoDrawToCmdGroups(cmdScanner, path: path, relativeTo: .zero,
+                            isRelative: false)
                     case "l":
-                        lastCurve = parser.readLineToCmd(cmdScanner, path: path, relativeTo: lastCurve.p, isRelative: true)
+                        lastCurve = parser.readLineToCmd(cmdScanner, path: path, relativeTo: lastCurve.p,
+                                                         isRelative: true)
                     case "L":
                         lastCurve = parser.readLineToCmd(cmdScanner, path: path, relativeTo: .zero, isRelative: false)
                     case "v":
@@ -85,7 +88,8 @@ open class CYLRefreshVectorPathElement: CYLRefreshVectorElement {
                     case "H":
                         lastCurve = parser.readHorizontalLineToCmd(cmdScanner, path: path, relativeTo: .zero)
                     case "c":
-                        lastCurve = parser.readCurveToCmd(cmdScanner, path: path, relativeTo: lastCurve.p, isRelative: true)
+                        lastCurve = parser.readCurveToCmd(cmdScanner, path: path, relativeTo: lastCurve.p,
+                                                          isRelative: true)
                     case "C":
                         lastCurve = parser.readCurveToCmd(cmdScanner, path: path, relativeTo: .zero, isRelative: false)
                     case "s":
@@ -95,19 +99,24 @@ open class CYLRefreshVectorPathElement: CYLRefreshVectorElement {
                         lastCurve = parser.readSmoothCurveToCmd(cmdScanner, path: path, relativeTo: .zero,
                                                                 withPrevCurve: lastCurve, isRelative: false)
                     case "q":
-                        lastCurve = parser.readQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: lastCurve.p, isRelative: true)
+                        lastCurve = parser.readQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: lastCurve.p,
+                            isRelative: true)
                     case "Q":
-                        lastCurve = parser.readQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: .zero, isRelative: false)
+                        lastCurve = parser.readQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: .zero,
+                            isRelative: false)
                     case "t":
-                        lastCurve = parser.readSmoothQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: lastCurve.p,
+                        lastCurve = parser.readSmoothQuadraticCurveToCmd(cmdScanner, path: path,
+                            relativeTo: lastCurve.p,
                                                                          withPrevCurve: lastCurve)
                     case "T":
                         lastCurve = parser.readSmoothQuadraticCurveToCmd(cmdScanner, path: path, relativeTo: .zero,
                                                                          withPrevCurve: lastCurve)
                     case "a":
-                        lastCurve = parser.readEllipticalArcArguments(cmdScanner, path: path, relativeTo: lastCurve.p, isRelative: true)
+                        lastCurve = parser.readEllipticalArcArguments(cmdScanner, path: path, relativeTo: lastCurve.p,
+                            isRelative: true)
                     case "A":
-                        lastCurve = parser.readEllipticalArcArguments(cmdScanner, path: path, relativeTo: .zero, isRelative: false)
+                        lastCurve = parser.readEllipticalArcArguments(cmdScanner, path: path, relativeTo: .zero,
+                            isRelative: false)
                     default:
                         // unsupported command
                         break

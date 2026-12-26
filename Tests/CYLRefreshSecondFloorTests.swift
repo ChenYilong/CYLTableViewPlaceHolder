@@ -50,7 +50,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
 
     // MARK: - CYLRefreshDrivenLayout
 
-    private func drivenHeader(trigger: CGFloat = 120, dimension: CGFloat = 200) -> (CYLRefreshDrivenLayout, CYLRefreshHeader) {
+    private func drivenHeader(trigger: CGFloat = 120, dimension: CGFloat = 200) -> (CYLRefreshDrivenLayout,
+        CYLRefreshHeader) {
         let layout = CYLRefreshDrivenLayout(frame: window.bounds)
         window.addSubview(layout)
         let header = CYLRefreshNormalHeader(refreshingBlock: {})
@@ -100,7 +101,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         XCTAssertEqual(header.phase, .secondaryOpen)
         waitUntil { opened == 1 }
         layout.drive(offset: 0, dragging: false)
-        XCTAssertEqual(drivenScrollView(of: layout)?.contentOffset.y ?? 0, -200, accuracy: 1, "the open floor holds the content, whatever pull is fed")
+        XCTAssertEqual(drivenScrollView(of: layout)?.contentOffset.y ?? 0, -200, accuracy: 1,
+                       "the open floor holds the content, whatever pull is fed")
         XCTAssertEqual(opened, 1, "a second openSecondary is a silent no-op")
         layout.closeSecondary()
         waitUntil { closed == 1 && !layout.isSecondaryOpen }
@@ -149,11 +151,13 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
     private func names(_ name: String) -> Int { events.filter { $0.name == name }.count }
 
     func testHostReadsTheSecondFloorCreationParametersAndIgnoresBadValues() {
-        let params = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": 120, "secondaryDimension": 300.5, "secondaryCloseTriggerOffset": 60])
+        let params = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": 120, "secondaryDimension": 300.5,
+                                                  "secondaryCloseTriggerOffset": 60])
         XCTAssertEqual(params.secondaryTriggerOffset, 120)
         XCTAssertEqual(params.secondaryDimension, 300.5)
         XCTAssertEqual(params.secondaryCloseTriggerOffset, 60)
-        let bad = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": -5, "secondaryDimension": Double.nan, "secondaryCloseTriggerOffset": "60"])
+        let bad = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": -5, "secondaryDimension": Double.nan,
+                                               "secondaryCloseTriggerOffset": "60"])
         XCTAssertEqual(bad.secondaryTriggerOffset, 0)
         XCTAssertEqual(bad.secondaryDimension, 0)
         XCTAssertEqual(bad.secondaryCloseTriggerOffset, 0)
@@ -162,7 +166,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         XCTAssertEqual(header.layout.header?.secondaryDimension ?? 0, 300, accuracy: 0.01)
         XCTAssertEqual(header.layout.header?.secondaryCloseTriggerOffset ?? 0, 60, accuracy: 0.01)
         let plain = host(nil)
-        XCTAssertEqual(plain.layout.header?.secondaryTriggerOffset ?? -1, 0, accuracy: 0.01, "no parameter, no second floor")
+        XCTAssertEqual(plain.layout.header?.secondaryTriggerOffset ?? -1, 0, accuracy: 0.01,
+                       "no parameter, no second floor")
     }
 
     func testHostOpenSecondaryAndCloseSecondaryMirrorDartAndSendTheInformationalEvents() {
@@ -172,7 +177,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         waitUntil { names("onSecondaryOpened") == 1 }
         XCTAssertEqual(names("onSecondaryOpened"), 1)
         XCTAssertTrue(events.contains { $0.name == "onPhase" && $0.arguments?["phase"] as? String == "secondaryOpen" })
-        XCTAssertEqual(host.handle(method: "openSecondary", arguments: nil), .success, "open on an open floor is a no-op, not an error")
+        XCTAssertEqual(host.handle(method: "openSecondary", arguments: nil), .success,
+                       "open on an open floor is a no-op, not an error")
         spin(0.2)
         XCTAssertEqual(names("onSecondaryOpened"), 1)
         XCTAssertEqual(host.handle(method: "closeSecondary", arguments: nil), .success)
@@ -186,7 +192,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
 
     func testHostAPullPastTheTriggerReportsSecondaryArmedAndTheReleaseOpensTheFloor() {
         let host = host(["secondaryTriggerOffset": 100])
-        XCTAssertEqual(host.handle(method: "drive", arguments: ["offset": 110.0, "dragging": true, "startedAtEdge": true]), .success)
+        XCTAssertEqual(host.handle(method: "drive",
+                                   arguments: ["offset": 110.0, "dragging": true, "startedAtEdge": true]), .success)
         XCTAssertTrue(events.contains { $0.name == "onPhase" && $0.arguments?["phase"] as? String == "secondaryArmed" })
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
         waitUntil { names("onSecondaryOpened") == 1 }

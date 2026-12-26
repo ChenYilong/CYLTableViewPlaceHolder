@@ -161,7 +161,8 @@ final class CYLPlaceholderResourceReporterTests: XCTestCase {
         cylWait(timeout: 5) { controller.cylStatusView.superview == nil }
         XCTAssertNil(controller.cylStatusView.superview, "cleared when the resource loads")
         XCTAssertEqual(controller.additionalSafeAreaInsets.top, 0, accuracy: 0.01)
-        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network", "the bar's own text is back")
+        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network",
+                       "the bar's own text is back")
         controller.cylShowsStatusViewWhenOffline = false
         shared.stopMonitoring()
     }

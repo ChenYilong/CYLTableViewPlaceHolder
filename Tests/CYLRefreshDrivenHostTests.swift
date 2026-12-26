@@ -47,12 +47,15 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     private func drive(_ host: CYLRefreshDrivenHost, _ offset: Double, dragging: Bool = true) {
-        XCTAssertEqual(host.handle(method: "drive", arguments: ["offset": offset, "dragging": dragging, "startedAtEdge": true]), .success)
+        XCTAssertEqual(host.handle(method: "drive",
+                                   arguments: ["offset": offset, "dragging": dragging,
+                                               "startedAtEdge": true]), .success)
     }
 
     func testCreationParametersChooseTheHeaderOrTheFooter() throws {
         XCTAssertEqual(CYLRefreshDrivenHost.Params(nil), CYLRefreshDrivenHost.Params(["footer": false]))
-        XCTAssertEqual(CYLRefreshDrivenHost.Params(["footer": "yes"]).footer, false, "only a boolean true counts, as on Android")
+        XCTAssertEqual(CYLRefreshDrivenHost.Params(["footer": "yes"]).footer, false,
+                       "only a boolean true counts, as on Android")
         let header = host(nil)
         XCTAssertTrue(header.component is CYLRefreshNormalHeader)
         XCTAssertNotNil(header.layout.header)
@@ -79,7 +82,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         _ = host.handle(method: "noMoreData", arguments: ["value": true])
         host.layout.layoutIfNeeded()
         let scrollView = host.layout.subviews.compactMap { $0 as? UIScrollView }.first!
-        XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height, accuracy: 0.5, "the label is inside the visible area at rest")
+        XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height, accuracy: 0.5,
+                       "the label is inside the visible area at rest")
         drive(host, -(footer.frame.height + 30))
         XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height + 30, accuracy: 0.5)
         _ = host.handle(method: "noMoreData", arguments: ["value": false])
@@ -112,7 +116,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         events = []
         XCTAssertEqual(host.handle(method: "finishRefresh", arguments: ["success": true]), .success)
         waitUntil { events.compactMap { $0.arguments?["phase"] as? String }.last == "idle" }
-        XCTAssertEqual(events.compactMap { $0.arguments?["phase"] as? String }.last, "idle", "the header retracts and reports idle")
+        XCTAssertEqual(events.compactMap { $0.arguments?["phase"] as? String }.last, "idle",
+                       "the header retracts and reports idle")
         XCTAssertEqual(host.component.phase, .idle)
     }
 
@@ -168,9 +173,12 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
 
     func testBadCallsAnswerWithErrorsOrNotImplemented() {
         let header = host(nil)
-        XCTAssertEqual(header.handle(method: "drive", arguments: ["dragging": true]), .error(code: "bad_arguments", message: "drive needs an offset."))
-        XCTAssertEqual(header.handle(method: "drive", arguments: nil), .error(code: "bad_arguments", message: "drive needs an offset."))
-        XCTAssertEqual(header.handle(method: "noMoreData", arguments: ["value": true]), .error(code: "not_a_footer", message: "noMoreData needs a footer view."))
+        XCTAssertEqual(header.handle(method: "drive", arguments: ["dragging": true]),
+                       .error(code: "bad_arguments", message: "drive needs an offset."))
+        XCTAssertEqual(header.handle(method: "drive", arguments: nil),
+                       .error(code: "bad_arguments", message: "drive needs an offset."))
+        XCTAssertEqual(header.handle(method: "noMoreData", arguments: ["value": true]),
+                       .error(code: "not_a_footer", message: "noMoreData needs a footer view."))
         XCTAssertEqual(header.handle(method: "nope", arguments: nil), .notImplemented)
     }
 
@@ -192,7 +200,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     private func slotHost(_ params: [String: Any]?, height: CGFloat = 60) -> CYLRefreshDrivenHost {
-        let host = CYLRefreshDrivenHost(frame: CGRect(x: 0, y: 0, width: 320, height: height), params: params) { _, _ in }
+        let host = CYLRefreshDrivenHost(frame: CGRect(x: 0, y: 0, width: 320, height: height),
+                                        params: params) { _, _ in }
         window.addSubview(host.container)
         host.container.layoutIfNeeded()
         spin(0.1)
@@ -233,7 +242,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         let inSlot = label.map { host.container.convert($0.bounds, from: $0) }
         XCTAssertNotNil(inSlot)
         let slot = CGRect(x: 0, y: 35, width: 320, height: 25)
-        XCTAssertTrue(inSlot.map { $0.intersects(slot) } ?? false, "the title is inside the 25 points Dart shows: \(String(describing: inSlot))")
+        XCTAssertTrue(inSlot.map { $0.intersects(slot) } ?? false,
+                      "the title is inside the 25 points Dart shows: \(String(describing: inSlot))")
     }
 
     func testARefreshingClassicHeaderShowsItsTitleInTheHeldSlot() {
@@ -241,13 +251,15 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         drive(host, 300)
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
         spin(0.8)
-        XCTAssertEqual(host.layout.frame.height, 60, accuracy: 0.5, "the held slot is the open height, not the overpull")
+        XCTAssertEqual(host.layout.frame.height, 60, accuracy: 0.5,
+                       "the held slot is the open height, not the overpull")
         XCTAssertTrue(host.component.isRefreshing)
         host.container.layoutIfNeeded()
         let labels = host.component.subviews.compactMap { $0 as? UILabel }.filter { ($0.text ?? "").count > 0 }
         let report = labels.map { "\($0.text ?? "") hidden=\($0.isHidden) alpha=\($0.alpha) frame=\(host.container.convert($0.bounds, from: $0))" }
         XCTAssertFalse(labels.isEmpty, "a title label exists")
-        let shown = labels.contains { !$0.isHidden && $0.alpha > 0.5 && host.container.bounds.intersects(host.container.convert($0.bounds, from: $0)) }
+        let shown = labels.contains { !$0.isHidden && $0.alpha > 0.5
+            && host.container.bounds.intersects(host.container.convert($0.bounds, from: $0)) }
         XCTAssertTrue(shown, "layout=\(host.layout.frame) header=\(host.component.frame) alpha=\(host.component.alpha) labels=\(report)")
     }
 
@@ -255,8 +267,10 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     private func drawnPixels(_ view: UIView, rows: Int? = nil) -> Int {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        let image = UIGraphicsImageRenderer(size: view.bounds.size, format: format).image { view.layer.render(in: $0.cgContext) }
-        guard let cg = image.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
+        let image = UIGraphicsImageRenderer(size: view.bounds.size,
+                                            format: format).image { view.layer.render(in: $0.cgContext) }
+        guard let cg = image.cgImage, let data = cg.dataProvider?.data,
+            let bytes = CFDataGetBytePtr(data) else { return 0 }
         let step = cg.bitsPerPixel / 8
         var count = 0
         let limit = rows.map { min(CFDataGetLength(data), $0 * cg.bytesPerRow) } ?? CFDataGetLength(data)
@@ -296,18 +310,21 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             drive(host, -50)
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
-            if !isCupertino { XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style.key) footer draws mid-pull") }
+            if !isCupertino { XCTAssertGreaterThan(drawnPixels(host.container), 0,
+                                                   "\(style.key) footer draws mid-pull") }
             drive(host, -300)
             XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
             spin(0.8)
             host.container.layoutIfNeeded()
             XCTAssertTrue(host.component.isRefreshing, style.key)
-            let inSlot = host.container.convert(host.component.bounds, from: host.component).intersection(host.container.bounds)
+            let inSlot = host.container.convert(host.component.bounds,
+                                                from: host.component).intersection(host.container.bounds)
             XCTAssertGreaterThanOrEqual(inSlot.height, min(host.component.expandHeight, 100) - 1, "\(style.key) footer sits in the held slot: footer=\(host.container.convert(host.component.bounds, from: host.component)) container=\(host.container.bounds)")
             if !isCupertino {
                 XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style.key) footer draws while loading")
                 // Count the pixels of the first rows only: a stretched style fills the whole slot with its background.
-                XCTAssertGreaterThan(drawnPixels(host.container, rows: 20), 0, "\(style.key) footer fills the top of its slot while loading")
+                XCTAssertGreaterThan(drawnPixels(host.container, rows: 20), 0,
+                                     "\(style.key) footer fills the top of its slot while loading")
             }
             host.container.removeFromSuperview()
         }
@@ -332,9 +349,11 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             //      落到 80 点高的容器之下。按刷新头的公式（圆 40 点，圆心 y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))），这些下拉量
             //      对应的圆顶约在 5、35、60、81 点，所以 300 时整个圆在容器之下。在 iOS 17.5 模拟器（macOS 27、Xcode 27.2）上
             //      只统计容器时 300 得到 0，而 GitHub 的运行器通过。
-            XCTAssertGreaterThan(drawnPixels(host.layout), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            XCTAssertGreaterThan(drawnPixels(host.layout), 0,
+                                 "material draws at a pull of \(pull): layout=\(host.layout.frame)")
             // [EN] Up to 200 the circle is still inside the container, as before. [CN] 200 以内圆仍在容器内，与之前相同。
-            if pull <= 200 { XCTAssertGreaterThan(drawnPixels(host.container), 0, "material draws inside the slot at a pull of \(pull)") }
+            if pull <= 200 { XCTAssertGreaterThan(drawnPixels(host.container), 0,
+                                                  "material draws inside the slot at a pull of \(pull)") }
             XCTAssertGreaterThanOrEqual(host.layout.frame.minY, 0, "never above the clip at a pull of \(pull)")
         }
         host.container.removeFromSuperview()
@@ -355,7 +374,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             host.container.frame.size.height = open
             host.container.layoutIfNeeded()
             XCTAssertTrue(host.component.isRefreshing, style)
-            XCTAssertEqual(host.component.expandHeight, open, accuracy: 0.5, "\(style): the view's height never becomes the open height")
+            XCTAssertEqual(host.component.expandHeight, open, accuracy: 0.5,
+                           "\(style): the view's height never becomes the open height")
             XCTAssertEqual(host.layout.frame.height, open, accuracy: 0.5, "\(style): the held slot")
             XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style) draws while refreshing")
             host.container.removeFromSuperview()
@@ -377,7 +397,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
                 drive(host, 60 * factor)
                 let header = headerInSlot(host)
                 XCTAssertEqual(header.height, 60, accuracy: 0.5, "\(style) at \(factor)x: intrinsic height")
-                XCTAssertEqual(header.maxY, 60, accuracy: 0.5, "\(style) at \(factor)x: anchored at the slot edge: \(header)")
+                XCTAssertEqual(header.maxY, 60, accuracy: 0.5,
+                               "\(style) at \(factor)x: anchored at the slot edge: \(header)")
                 XCTAssertGreaterThanOrEqual(header.minY, -0.5, "\(style) at \(factor)x: not above the view")
             }
             host.container.removeFromSuperview()
@@ -390,10 +411,13 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         for factor: CGFloat in [0.5, 1, 2, 3] {
             drive(host, 60 * factor)
             let header = headerInSlot(host)
-            XCTAssertEqual(header.minY, 0, accuracy: 0.5, "behind at \(factor)x: at the top of the view, not lifted off it: \(header)")
+            XCTAssertEqual(header.minY, 0, accuracy: 0.5,
+                           "behind at \(factor)x: at the top of the view, not lifted off it: \(header)")
             XCTAssertEqual(header.height, 60, accuracy: 0.5, "behind at \(factor)x: intrinsic height")
-            XCTAssertLessThanOrEqual(host.layout.frame.minY, 0.5, "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
-            XCTAssertGreaterThanOrEqual(host.layout.frame.maxY, 59.5, "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
+            XCTAssertLessThanOrEqual(host.layout.frame.minY, 0.5,
+                                     "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
+            XCTAssertGreaterThanOrEqual(host.layout.frame.maxY, 59.5,
+                                        "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
         }
         host.container.removeFromSuperview()
     }
@@ -405,8 +429,10 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             drive(host, 80 * factor)
             let header = headerInSlot(host)
             XCTAssertEqual(header.minY, 0, accuracy: 0.5, "front at \(factor)x: \(header)")
-            XCTAssertEqual(header.height, host.component.expandHeight, accuracy: 0.5, "front at \(factor)x: intrinsic height")
-            XCTAssertGreaterThanOrEqual(host.layout.frame.height, header.height - 0.5, "front at \(factor)x: the layout is never shorter than the header")
+            XCTAssertEqual(header.height, host.component.expandHeight, accuracy: 0.5,
+                           "front at \(factor)x: intrinsic height")
+            XCTAssertGreaterThanOrEqual(host.layout.frame.height, header.height - 0.5,
+                                        "front at \(factor)x: the layout is never shorter than the header")
             XCTAssertFalse(host.container.clipsToBounds, "front at \(factor)x: the circle drops below the header's frame at a deep pull and must not be cut at the view's edge")
         }
         host.container.removeFromSuperview()

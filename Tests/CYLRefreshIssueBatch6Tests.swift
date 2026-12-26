@@ -14,7 +14,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { rows }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "c", for: indexPath)
     }
 
@@ -28,7 +29,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
     //      frame ends it.
     // [CN] 至少在给定时长内每帧绘制的 offset，并持续到 offset 到达 `target`（最多 10 秒）。刷新头对带背景视图的 collection view
     //      用 display link 逐帧移动，主线程卡住时（如负载高的 CI 机器）到时间可能还没移完：下一帧才结束。
-    private func drawnOffsets(of scrollView: UIScrollView, for seconds: TimeInterval, until target: CGFloat) -> [CGFloat] {
+    private func drawnOffsets(of scrollView: UIScrollView, for seconds: TimeInterval,
+                              until target: CGFloat) -> [CGFloat] {
         var offsets: [CGFloat] = []
         let start = Date()
         while Date().timeIntervalSince(start) < seconds ||
@@ -73,7 +75,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
             header.state = .refreshing
             let start = drawnOffsets(of: collection, for: 0.5, until: -20 - header.frame.height)
             XCTAssertTrue(isMonotonic(start), "background \(withBackground): one way into refreshing \(start)")
-            XCTAssertEqual(collection.contentOffset.y, -20 - header.frame.height, accuracy: 0.5, "background \(withBackground) \(start)")
+            XCTAssertEqual(collection.contentOffset.y, -20 - header.frame.height, accuracy: 0.5,
+                           "background \(withBackground) \(start)")
             header.endRefreshing()
             let end = drawnOffsets(of: collection, for: 0.8, until: -20)
             XCTAssertTrue(isMonotonic(end), "background \(withBackground): one way back \(end)")
@@ -213,7 +216,8 @@ final class CYLRefreshIssueBatch6Tests: XCTestCase, UITableViewDataSource, UICol
         XCTAssertEqual(pushed.header.state, .refreshing)
         XCTAssertFalse(offsets.isEmpty)
         let target = -table.adjustedContentInset.top
-        XCTAssertEqual(offsets.first ?? 0, target, accuracy: 0.5, "the first drawn frame is already in place \(offsets.prefix(5))")
+        XCTAssertEqual(offsets.first ?? 0, target, accuracy: 0.5,
+                       "the first drawn frame is already in place \(offsets.prefix(5))")
         XCTAssertEqual(table.contentOffset.y, target, accuracy: 0.5)
         XCTAssertEqual(pushed.refreshes, 1, "the refreshing block still runs")
         window.isHidden = true

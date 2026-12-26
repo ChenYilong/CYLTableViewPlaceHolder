@@ -48,10 +48,12 @@ final class CYLRefreshDrivenStylesTests: XCTestCase {
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
             view.layer.render(in: context.cgContext)
         }
-        guard let cg = image.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
+        guard let cg = image.cgImage, let data = cg.dataProvider?.data,
+            let bytes = CFDataGetBytePtr(data) else { return 0 }
         let bytesPerPixel = cg.bitsPerPixel / 8
         var count = 0
-        for index in stride(from: 0, to: CFDataGetLength(data) - 3, by: bytesPerPixel) where bytes[index + 3] > 0 { count += 1 }
+        for index in stride(from: 0, to: CFDataGetLength(data) - 3,
+                            by: bytesPerPixel) where bytes[index + 3] > 0 { count += 1 }
         return count
     }
 
@@ -106,7 +108,8 @@ final class CYLRefreshDrivenStylesTests: XCTestCase {
             header.endRefreshing()
             XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 8), "\(style.name) ends idle")
             XCTAssertEqual(phases.first, .pullToRefresh, style.name)
-            XCTAssertTrue(phases.contains(.releaseToRefresh) && phases.contains(.refreshing), "\(style.name): \(phases)")
+            XCTAssertTrue(phases.contains(.releaseToRefresh) && phases.contains(.refreshing),
+                          "\(style.name): \(phases)")
             layout.removeFromSuperview()
         }
     }

@@ -37,7 +37,8 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
 
     private func components() -> [Any] {
         [
-            ["type": "icon", "style": "cloudOff", "title": "Something went wrong", "animationLoops": true, "animationSpeed": 2],
+            ["type": "icon", "style": "cloudOff", "title": "Something went wrong", "animationLoops": true,
+             "animationSpeed": 2],
             ["type": "hint", "title": "Check your connection"],
             ["type": "button", "title": "Retry", "action": "retry"],
             ["type": "button", "title": "Contact support", "action": "support", "buttonStyle": "outlined"]
@@ -143,7 +144,8 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
 
     // MARK: - HUD controller
 
-    private func makeController(onAction: @escaping (String) -> Void = { _ in }) -> (CYLPlaceholderHUDController, UIView) {
+    private func makeController(onAction: @escaping (String) -> Void = { _ in }) -> (CYLPlaceholderHUDController,
+        UIView) {
         let content = UIView(frame: window.bounds)
         window.addSubview(content)
         let controller = CYLPlaceholderHUDController(container: { [unowned content] in content }, onAction: onAction)

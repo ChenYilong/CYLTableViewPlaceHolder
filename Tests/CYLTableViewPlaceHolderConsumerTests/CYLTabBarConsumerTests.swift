@@ -14,7 +14,8 @@ final class CYLTabBarConsumerTests: XCTestCase {
         CYLPlaceholderLocalization.language = "en"
         defer { CYLPlaceholderLocalization.language = nil }
         let tabBarController = CYLTabBarController()
-        XCTAssertTrue((tabBarController as AnyObject) is UITabBarController, "CYLTabBarController is a UITabBarController")
+        XCTAssertTrue((tabBarController as AnyObject) is UITabBarController,
+                      "CYLTabBarController is a UITabBarController")
         let page = UIViewController()
         let placeholder = CYLPlaceholderStackView(scenario: .networkUnavailable, actions: nil)
         page.view.addSubview(placeholder)

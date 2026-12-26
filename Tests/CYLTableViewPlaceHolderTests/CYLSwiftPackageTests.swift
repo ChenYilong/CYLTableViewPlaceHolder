@@ -15,10 +15,12 @@ final class CYLSwiftPackageTests: XCTestCase {
     func testBundleKeepsLanguageFolders() throws {
         let bundle = try XCTUnwrap(CYLPlaceholderResourceBundle())
         for language in ["en", "zh-Hans", "ja"] {
-            XCTAssertNotNil(bundle.path(forResource: language, ofType: "lproj"), "\(language).lproj missing in the bundle")
+            XCTAssertNotNil(bundle.path(forResource: language, ofType: "lproj"),
+                            "\(language).lproj missing in the bundle")
         }
         CYLPlaceholderLocalization.language = "zh-Hans"
-        XCTAssertEqual(CYLPlaceholderLocalization.localizedString(forKey: "CYLPlaceholderEmptyText", fallback: "FALLBACK"), "暂无内容")
+        XCTAssertEqual(CYLPlaceholderLocalization.localizedString(forKey: "CYLPlaceholderEmptyText",
+            fallback: "FALLBACK"), "暂无内容")
     }
 
     /// A placeholder shows its image and its text (the image and the strings come from the bundle).
@@ -46,11 +48,13 @@ final class CYLSwiftPackageTests: XCTestCase {
         var labels: [UILabel] = []
         var animations: [UIView] = []
         func walk(_ view: UIView) {
-            if let image = view as? UIImageView, let picture = image.image, picture.size.width > 8, image.bounds.width > 8, !image.isHidden { images.append(image) }
+            if let image = view as? UIImageView, let picture = image.image, picture.size.width > 8,
+                image.bounds.width > 8, !image.isHidden { images.append(image) }
             // With an animation engine linked (the CYLTabBarController product) the icon is the animation view, and the
             // base class hides the image.
             if String(describing: type(of: view)).hasSuffix("AnimationView"), !view.isHidden, view.bounds.width > 8,
-               !(view.superview.map { String(describing: type(of: $0)).hasSuffix("AnimationView") } ?? false) { animations.append(view) }
+               !(view.superview.map { String(describing: type(of: $0)).hasSuffix("AnimationView") }
+                 ?? false) { animations.append(view) }
             if let label = view as? UILabel, let text = label.text, !text.isEmpty { labels.append(label) }
             view.subviews.forEach(walk)
         }

@@ -65,7 +65,8 @@ final class CYLPlaceholderAnimationRegistryTests: XCTestCase {
 
     private func gifURL() -> URL {
         let data = NSMutableData()
-        let destination = CGImageDestinationCreateWithData(data as CFMutableData, "com.compuserve.gif" as CFString, 2, nil)!
+        let destination = CGImageDestinationCreateWithData(data as CFMutableData, "com.compuserve.gif" as CFString, 2,
+                                                           nil)!
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20))
         for color in [UIColor.red, UIColor.blue] {
             let image = renderer.image { _ in
@@ -98,7 +99,8 @@ final class CYLPlaceholderAnimationRegistryTests: XCTestCase {
         // [CN] 真实的 Lottie 文档：Lottie animator 只接收它能播放的文件（上游 PR #814）。
         let lottie = CYLPlaceholderView.path(forBundledAnimation: "CYLPlaceholderLoading.json")
         XCTAssertNotNil(lottie)
-        XCTAssertEqual(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: lottie ?? ""))?.identifier, "Lottie")
+        XCTAssertEqual(CYLTabBarItemAnimatorRegistry.animator(for: URL(fileURLWithPath: lottie ?? ""))?.identifier,
+                       "Lottie")
         // [EN] Lottie is the fallback animator, but only for a Lottie document (CYLTabBarItemAnimationURLMayBeLottie,
         //      upstream PR #814): a missing or non-Lottie local file has no animator.
         // [CN] Lottie 是兜底 animator，但只接收 Lottie 文档（CYLTabBarItemAnimationURLMayBeLottie，上游 PR #814）：缺失或不是 Lottie 的本地

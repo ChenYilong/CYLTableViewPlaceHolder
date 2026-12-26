@@ -218,7 +218,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
      * [EN] A header drawn by `style`; nil when the file cannot be read. [CN] 由 `style` 绘制的刷新头；文件无法读取时为 nil。
      */
     @objc public convenience init?(style: CYLRefreshRiveStyle) {
-        guard let data = try? Data(contentsOf: style.fileURL), let file = try? RiveFile(data: data, loadCdn: false) else {
+        guard let data = try? Data(contentsOf: style.fileURL),
+            let file = try? RiveFile(data: data, loadCdn: false) else {
             return nil
         }
         self.init(frame: .zero)
@@ -240,10 +241,12 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         let fit: RiveFit = style.fitsWidth ? .fitWidth : .cover
         let viewModel: CYLRiveStopReportingViewModel
         if style.stateMachineName != nil {
-            viewModel = CYLRiveStopReportingViewModel(model, stateMachineName: style.stateMachineName, fit: fit, alignment: .center,
+            viewModel = CYLRiveStopReportingViewModel(model, stateMachineName: style.stateMachineName, fit: fit,
+                                                      alignment: .center,
                                       autoPlay: true, artboardName: style.artboardName)
         } else {
-            viewModel = CYLRiveStopReportingViewModel(model, animationName: style.idleAnimation ?? style.pullAnimation, fit: fit,
+            viewModel = CYLRiveStopReportingViewModel(model, animationName: style.idleAnimation ?? style.pullAnimation,
+                                                      fit: fit,
                                       alignment: .center, autoPlay: style.idleAnimation != nil, artboardName: style.artboardName)
         }
         self.viewModel = viewModel
@@ -417,7 +420,9 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         let started = Date()
         let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-            let outOfView = CYLRefreshRiveRetract.isOutOfView(modelHeight: self.bounds.height, shownHeight: self.layer.presentation()?.bounds.height ?? 0,
+            let outOfView = CYLRefreshRiveRetract.isOutOfView(modelHeight: self.bounds.height,
+                                                              shownHeight: self.layer.presentation()?.bounds.height
+                                                              ?? 0,
                                                               elapsed: Date().timeIntervalSince(started), limit: 3)
             if outOfView || self.window == nil { self.endRetract() }
         }
@@ -458,7 +463,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         stopLoadingNumber()
         loadingStart = Date()
         let timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            guard let self = self, let style = self.riveStyle, let input = style.loadingNumber, let start = self.loadingStart else { return }
+            guard let self = self, let style = self.riveStyle, let input = style.loadingNumber,
+                let start = self.loadingStart else { return }
             let fraction = min(Date().timeIntervalSince(start) / max(0.01, style.loadingNumberDuration), 1)
             self.viewModel?.setInput(input, value: fraction * style.loadingNumberMaximum)
         }

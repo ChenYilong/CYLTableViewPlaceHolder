@@ -44,7 +44,8 @@ extension UIScrollView {
             }
             // 存储新的
             objc_setAssociatedObject(self, CYLRefreshKey.header, newValue, .OBJC_ASSOCIATION_RETAIN)
-            if let header = newValue, let autoHide = objc_getAssociatedObject(self, CYLRefreshKey.autoHideHeader) as? NSNumber {
+            if let header = newValue,
+                let autoHide = objc_getAssociatedObject(self, CYLRefreshKey.autoHideHeader) as? NSNumber {
                 header.autoHideRefresh = autoHide.boolValue
             }
         }
@@ -65,7 +66,8 @@ extension UIScrollView {
             }
             // 存储新的
             objc_setAssociatedObject(self, CYLRefreshKey.footer, newValue, .OBJC_ASSOCIATION_RETAIN)
-            if let footer = newValue, let autoHide = objc_getAssociatedObject(self, CYLRefreshKey.autoHideFooter) as? NSNumber {
+            if let footer = newValue,
+                let autoHide = objc_getAssociatedObject(self, CYLRefreshKey.autoHideFooter) as? NSNumber {
                 footer.autoHideRefresh = autoHide.boolValue
             }
         }

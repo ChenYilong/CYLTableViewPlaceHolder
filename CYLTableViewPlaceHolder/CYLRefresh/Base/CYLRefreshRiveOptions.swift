@@ -73,7 +73,8 @@ public final class CYLRefreshRiveOptions: NSObject {
      *      `riveFile` 时为 nil。
      */
     @objc public init?(dictionary: [String: Any]?) {
-        guard let dictionary = dictionary, let file = dictionary[Self.fileKey] as? String, !file.isEmpty else { return nil }
+        guard let dictionary = dictionary, let file = dictionary[Self.fileKey] as? String,
+            !file.isEmpty else { return nil }
         self.file = file
         values = dictionary.filter { $0.key.hasPrefix("rive") }
         super.init()
@@ -125,11 +126,13 @@ public final class CYLRefreshRiveOptions: NSObject {
         // frameworks.
         // [CN] Flutter 应用的资源在内嵌的 App.framework 里，它可能不在已加载的 framework 列表中。
         let flutterApp = Bundle.main.privateFrameworksURL.flatMap { Bundle(url: $0.appendingPathComponent("App.framework")) }
-        let searched = bundles ?? ([Bundle.main] + [flutterApp].compactMap { $0 } + Bundle.allBundles + Bundle.allFrameworks)
+        let searched = bundles
+            ?? ([Bundle.main] + [flutterApp].compactMap { $0 } + Bundle.allBundles + Bundle.allFrameworks)
         for bundle in searched {
             for root in roots {
                 let directory = [root, folder].filter { !$0.isEmpty }.joined(separator: "/")
-                if let url = bundle.url(forResource: base, withExtension: "riv", subdirectory: directory.isEmpty ? nil : directory) {
+                if let url = bundle.url(forResource: base, withExtension: "riv",
+                                        subdirectory: directory.isEmpty ? nil : directory) {
                     return url
                 }
             }
@@ -243,7 +246,8 @@ enum CYLRefreshRiveRetract {
     //      under half a point (the model height is already 0 when the retract animation starts), or `elapsed` passed
     //      `limit` seconds.
     // [CN] 收回中的刷新头是否已离开视野：模型高度与呈现高度中较大者不足半点（收回动画开始时模型高度已是 0），或 `elapsed` 超过 `limit` 秒。
-    static func isOutOfView(modelHeight: CGFloat, shownHeight: CGFloat, elapsed: TimeInterval, limit: TimeInterval) -> Bool {
+    static func isOutOfView(modelHeight: CGFloat, shownHeight: CGFloat, elapsed: TimeInterval,
+                            limit: TimeInterval) -> Bool {
         max(modelHeight, shownHeight) < 0.5 || elapsed > limit
     }
 }

@@ -132,7 +132,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
             var inset = scrollView.contentInset
             inset.top += addedInset
             scrollView.contentInset = inset
-            scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y - addedInset)
+            scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x,
+                                               y: scrollView.contentOffset.y - addedInset)
         } else if !attach && addedInset > 0 {
             var inset = scrollView.contentInset
             inset.top -= addedInset
@@ -148,7 +149,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
         super.scrollViewContentOffsetDidChange(change)
         let height = expandHeight + dragOffset
         if abs(frame.size.height - height) > 0.25 || abs(frame.origin.y + height) > 0.25 {
-            frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width, height: height)
+            frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width,
+                           height: height)
         }
     }
 
@@ -159,7 +161,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
     open override func placeSubviews() {
         super.placeSubviews()
         let height = expandHeight + dragOffset
-        frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width, height: height)
+        frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width,
+                       height: height)
     }
 
     /**

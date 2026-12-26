@@ -160,7 +160,8 @@ final class CYLRiveRoomsViewController: UIViewController {
         loopTimer?.invalidate()
         loopTimer = nil
         guard loopSwitch.isOn else { return }
-        loopTimer = Timer.scheduledTimer(withTimeInterval: CYLRiveRoomsViewController.loopSeconds, repeats: true) { [weak self] _ in
+        loopTimer = Timer.scheduledTimer(withTimeInterval: CYLRiveRoomsViewController.loopSeconds,
+                                         repeats: true) { [weak self] _ in
             guard let self = self else { return }
             let rooms = CYLRiveRoomsViewController.rooms
             let index = rooms.firstIndex(of: self.current) ?? 0

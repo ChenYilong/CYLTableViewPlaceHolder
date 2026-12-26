@@ -42,7 +42,8 @@ final class CYLRefreshPlatformView: NSObject, FlutterPlatformView {
     private let host: CYLRefreshDrivenHost
 
     init(frame: CGRect, viewId: Int64, messenger: FlutterBinaryMessenger, params: [String: Any]?) {
-        let channel = FlutterMethodChannel(name: "\(CYLRefreshPlatformViewFactory.viewType)/\(viewId)", binaryMessenger: messenger)
+        let channel = FlutterMethodChannel(name: "\(CYLRefreshPlatformViewFactory.viewType)/\(viewId)",
+                                           binaryMessenger: messenger)
         self.channel = channel
         host = CYLRefreshDrivenHost(frame: frame, params: params) { event, arguments in
             channel.invokeMethod(event, arguments: arguments)

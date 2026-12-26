@@ -131,7 +131,8 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
      * [EN] Fades the box while over-pulled and redraws.
      * [CN] 过度下拉时让包裹变淡，并重绘。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
 
         if status != .refreshing {
@@ -189,7 +190,8 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
         let heightBox = imageBox.size.height
         let heightExpand = expandHeight
         let centerY = height - heightExpand / 2 + shake
-        let centerYBox = centerY + (heightExpand / 2 - heightBox) - min(heightExpand / 2 - heightBox, appreciation * 100)
+        let centerYBox = centerY + (heightExpand / 2 - heightBox) - min(heightExpand / 2 - heightBox,
+            appreciation * 100)
         imageBox.move(to: CGPoint(x: width / 2 - widthBox / 2, y: centerYBox - heightBox / 4))
         imageBox.render(in: context)
     }

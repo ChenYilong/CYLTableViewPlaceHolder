@@ -24,7 +24,8 @@ final class CYLPlaceholderPlatformViewFactory: NSObject, FlutterPlatformViewFact
     }
 
     func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
-        CYLPlaceholderPlatformView(frame: frame, viewId: viewId, messenger: messenger, params: args as? [String: Any] ?? [:])
+        CYLPlaceholderPlatformView(frame: frame, viewId: viewId, messenger: messenger,
+                                   params: args as? [String: Any] ?? [:])
     }
 }
 
@@ -43,7 +44,8 @@ final class CYLPlaceholderPlatformView: NSObject, FlutterPlatformView {
     private let placeholder: CYLPlaceholderView?
 
     init(frame: CGRect, viewId: Int64, messenger: FlutterBinaryMessenger, params: [String: Any]) {
-        channel = FlutterMethodChannel(name: "\(CYLPlaceholderPlatformViewFactory.viewType)/\(viewId)", binaryMessenger: messenger)
+        channel = FlutterMethodChannel(name: "\(CYLPlaceholderPlatformViewFactory.viewType)/\(viewId)",
+                                       binaryMessenger: messenger)
         container = UIView(frame: frame)
         var item = params
         item["tappable"] = nil

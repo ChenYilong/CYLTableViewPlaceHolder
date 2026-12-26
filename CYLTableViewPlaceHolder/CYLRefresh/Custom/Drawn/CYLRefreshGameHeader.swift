@@ -128,7 +128,8 @@ open class CYLRefreshGameHeader: CYLRefreshDrawnHeader {
      * [EN] Ends a refresh that was asked to end while the user was still playing, once the drag stops.
      * [CN] 用户仍在游戏时被要求结束的刷新，在拖动停止后结束。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         if isRefreshing {
             if !isDragging && requestFinish {

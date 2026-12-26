@@ -95,7 +95,8 @@ private final class CYLTestCollectionSource: NSObject, UICollectionViewDataSourc
         40
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
     }
 }
@@ -1066,7 +1067,8 @@ final class PlaceholderTests: XCTestCase {
                     }
                     return footer
                 }, navigation: navigation, zeroDurations: zero)
-                XCTAssertTrue(released, "\(NSStringFromClass(kind)) (zero durations: \(NSNumber(value: zero))) is still alive")
+                XCTAssertTrue(released,
+                              "\(NSStringFromClass(kind)) (zero durations: \(NSNumber(value: zero))) is still alive")
             }
         }
         window.isHidden = true
@@ -1216,8 +1218,10 @@ final class PlaceholderTests: XCTestCase {
                 footer.endRefreshing()
                 spinUntil { footer.state == .idle }
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
-                XCTAssertEqual(collection.contentInset.top, initial.top, accuracy: 0.5, "bug path \(NSNumber(value: animationBug)), round \(round)")
-                XCTAssertEqual(collection.contentInset.bottom, initial.bottom, accuracy: 0.5, "bug path \(NSNumber(value: animationBug)), round \(round)")
+                XCTAssertEqual(collection.contentInset.top, initial.top, accuracy: 0.5,
+                               "bug path \(NSNumber(value: animationBug)), round \(round)")
+                XCTAssertEqual(collection.contentInset.bottom, initial.bottom, accuracy: 0.5,
+                               "bug path \(NSNumber(value: animationBug)), round \(round)")
             }
             window.isHidden = true
         }
@@ -1253,11 +1257,13 @@ final class PlaceholderTests: XCTestCase {
                 collection.contentOffset = CGPoint(x: 0, y: -30 - 80)
                 spinUntil { header.state == .refreshing && collection.isUserInteractionEnabled }
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
-                XCTAssertEqual(collection.contentInset.top, 30 + header.cylH, accuracy: 0.5, "bug path \(NSNumber(value: animationBug)), round \(round)")
+                XCTAssertEqual(collection.contentInset.top, 30 + header.cylH, accuracy: 0.5,
+                               "bug path \(NSNumber(value: animationBug)), round \(round)")
                 header.endRefreshing()
                 spinUntil { header.state == .idle && collection.isUserInteractionEnabled }
                 RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
-                XCTAssertEqual(collection.contentInset.top, 30, accuracy: 0.5, "bug path \(NSNumber(value: animationBug)), round \(round)")
+                XCTAssertEqual(collection.contentInset.top, 30, accuracy: 0.5,
+                               "bug path \(NSNumber(value: animationBug)), round \(round)")
             }
             window.isHidden = true
         }

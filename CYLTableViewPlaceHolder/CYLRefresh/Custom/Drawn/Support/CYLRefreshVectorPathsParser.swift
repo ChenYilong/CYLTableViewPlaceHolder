@@ -186,7 +186,8 @@ enum CYLRefreshVectorPathsParser {
         if scanner.isAtEnd {
             return .point(coord)
         }
-        return readLinetoArgumentSequence(scanner, path: path, relativeTo: isRelative ? coord : origin, isRelative: isRelative)
+        return readLinetoArgumentSequence(scanner, path: path, relativeTo: isRelative ? coord : origin,
+                                          isRelative: isRelative)
     }
 
     // coordinate-pair: coordinate comma-wsp? coordinate
@@ -249,7 +250,8 @@ enum CYLRefreshVectorPathsParser {
     // quadratic-bezier-curveto-argument-sequence:
     //   quadratic-bezier-curveto-argument | quadratic-bezier-curveto-argument comma-wsp?
     //   quadratic-bezier-curveto-argument-sequence
-    static func readQuadraticCurvetoArgumentSequence(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint,
+    static func readQuadraticCurvetoArgumentSequence(_ scanner: Scanner, path: CGMutablePath,
+                                                     relativeTo origin: CGPoint,
                                                      isRelative: Bool) -> CYLRefreshCurve {
         var curve = readQuadraticCurvetoArgument(scanner, path: path, relativeTo: origin)
         while !scanner.isAtEnd {
@@ -281,17 +283,21 @@ enum CYLRefreshVectorPathsParser {
             return prevCurve
         }
         readWhitespace(scanner)
-        return readSmoothQuadraticCurvetoArgumentSequence(scanner, path: path, relativeTo: origin, withPrevCurve: prevCurve)
+        return readSmoothQuadraticCurvetoArgumentSequence(scanner, path: path, relativeTo: origin,
+                                                          withPrevCurve: prevCurve)
     }
 
     // smooth-quadratic-bezier-curveto-argument-sequence:
     //   smooth-quadratic-bezier-curveto-argument
     //   | smooth-quadratic-bezier-curveto-argument comma-wsp? smooth-quadratic-bezier-curveto-argument-sequence
-    static func readSmoothQuadraticCurvetoArgumentSequence(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint,
+    static func readSmoothQuadraticCurvetoArgumentSequence(_ scanner: Scanner, path: CGMutablePath,
+                                                           relativeTo origin: CGPoint,
                                                            withPrevCurve prevCurve: CYLRefreshCurve) -> CYLRefreshCurve {
-        var curve = readSmoothQuadraticCurvetoArgument(scanner, path: path, relativeTo: origin, withPrevCurve: prevCurve)
+        var curve = readSmoothQuadraticCurvetoArgument(scanner, path: path, relativeTo: origin,
+                                                       withPrevCurve: prevCurve)
         if !scanner.isAtEnd {
-            curve = readSmoothQuadraticCurvetoArgumentSequence(scanner, path: path, relativeTo: curve.p, withPrevCurve: curve)
+            curve = readSmoothQuadraticCurvetoArgumentSequence(scanner, path: path, relativeTo: curve.p,
+                                                               withPrevCurve: curve)
         }
         return curve
     }
@@ -333,7 +339,8 @@ enum CYLRefreshVectorPathsParser {
     }
 
     // curveto-argument: coordinate-pair comma-wsp? coordinate-pair comma-wsp? coordinate-pair
-    static func readCurvetoArgument(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint) -> CYLRefreshCurve {
+    static func readCurvetoArgument(_ scanner: Scanner, path: CGMutablePath,
+                                    relativeTo origin: CGPoint) -> CYLRefreshCurve {
         var c1 = readCoordinatePair(scanner)
         c1.x += origin.x
         c1.y += origin.y
@@ -403,7 +410,8 @@ enum CYLRefreshVectorPathsParser {
     }
 
     // vertical-lineto: ( "V" | "v" ) wsp* vertical-lineto-argument-sequence
-    static func readVerticalLineToCmd(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint) -> CYLRefreshCurve {
+    static func readVerticalLineToCmd(_ scanner: Scanner, path: CGMutablePath,
+                                      relativeTo origin: CGPoint) -> CYLRefreshCurve {
         let ok = scanner.cylScanCharacters(from: CharacterSet(charactersIn: "Vv")) != nil
         assert(ok, "failed to scan vertical line to command")
         if !ok { return .point(origin) }
@@ -423,7 +431,8 @@ enum CYLRefreshVectorPathsParser {
     }
 
     // horizontal-lineto: ( "H" | "h" ) wsp* horizontal-lineto-argument-sequence
-    static func readHorizontalLineToCmd(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint) -> CYLRefreshCurve {
+    static func readHorizontalLineToCmd(_ scanner: Scanner, path: CGMutablePath,
+                                        relativeTo origin: CGPoint) -> CYLRefreshCurve {
         guard scanner.cylScanCharacters(from: CharacterSet(charactersIn: "Hh")) != nil else {
             assertionFailure("failed to scan horizontal line to command")
             return .point(origin)
@@ -432,7 +441,8 @@ enum CYLRefreshVectorPathsParser {
         return readHorizontalLinetoArgumentSequence(scanner, path: path, relativeTo: origin)
     }
 
-    static func readCloseCommand(_ scanner: Scanner, path: CGMutablePath, relativeTo origin: CGPoint) -> CYLRefreshCurve {
+    static func readCloseCommand(_ scanner: Scanner, path: CGMutablePath,
+                                 relativeTo origin: CGPoint) -> CYLRefreshCurve {
         guard scanner.cylScanCharacters(from: CharacterSet(charactersIn: "Zz")) != nil else {
             assertionFailure("failed to scan close command")
             return .point(origin)

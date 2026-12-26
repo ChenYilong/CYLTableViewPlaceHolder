@@ -475,11 +475,13 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         let pan = scrollView.panGestureRecognizer
         // [EN] A push past the close trigger closes the floor when the finger lifts, even at rest (no deceleration
         //      means no later offset change to notice it). [CN] 上推超过关闭触发距离后，手指抬起（即使静止，没有减速就没有后续偏移变化）即关闭二楼。
-        if (pan.state == .ended || pan.state == .cancelled) && isSecondaryOpen && secondaryClosePending && !secondaryClosing {
+        if (pan.state == .ended || pan.state == .cancelled) && isSecondaryOpen && secondaryClosePending
+            && !secondaryClosing {
             closeSecondary()
             return
         }
-        if pan.state == .ended && secondaryVelocity > 0 && secondaryTriggerOffset > 0 && !isSecondaryOpen && !isRefreshing {
+        if pan.state == .ended && secondaryVelocity > 0 && secondaryTriggerOffset > 0 && !isSecondaryOpen
+            && !isRefreshing {
             // [EN] A fast release past the refresh trigger opens the second floor. [CN] 越过刷新触发点后快速松手即打开二楼。
             let velocity = pan.velocity(in: scrollView).y
             let pulled = -(scrollView.cylOffsetY + scrollViewOriginalInset.top)
@@ -808,7 +810,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             let from = scrollView.cylOffsetY
             setRefreshingInsetTop(scrollView.cylInsetT + insetTDelta)
             scrollView.cylOffsetY = from
-            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions, animations: {
+            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions,
+                           animations: {
                 self.endRefreshingAnimationBeginAction?()
                 if self.isAutomaticallyChangeAlpha { self.alpha = 0.0 }
             })
@@ -825,7 +828,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         // 默认使用 UIViewAnimation 动画
         if !isCollectionViewAnimationBug {
             // 恢复inset和offset
-            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions, animations: {
+            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions,
+                           animations: {
                 self.setRefreshingInsetTop((self.scrollView?.cylInsetT ?? 0) + self.insetTDelta)
 
                 self.endRefreshingAnimationBeginAction?()
@@ -895,7 +899,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         }
         addedRefreshingInset = true
         // FIX: MJRefresh #1568: see CYLRefreshOffsetDriver.isNeeded(for:).
-        if !isCollectionViewAnimationBug, !startsRefreshingWithoutAnimation, fastAnimationDuration > 0, let scrollView = scrollView,
+        if !isCollectionViewAnimationBug, !startsRefreshingWithoutAnimation, fastAnimationDuration > 0,
+            let scrollView = scrollView,
            CYLRefreshOffsetDriver.isNeeded(for: scrollView), scrollView.panGestureRecognizer.state != .cancelled {
             let top = scrollViewOriginalInset.top + expandHeight
             insetTDelta = scrollViewOriginalInset.top - top

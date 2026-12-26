@@ -117,8 +117,11 @@ let package = Package(
         ),
         // Tests of the SwiftPM build: the bundle (.lproj inside it) and a placeholder that shows its image and text.
         // The variadic Objective-C categories, called from Objective-C.
-        .testTarget(name: "CYLTableViewPlaceHolderObjCTests", dependencies: ["CYLTableViewPlaceHolder", "CYLTableViewPlaceHolderObjC"], path: "Tests/CYLTableViewPlaceHolderObjCTests"),
-        .testTarget(name: "CYLTableViewPlaceHolderTests", dependencies: ["CYLTableViewPlaceHolder"], path: "Tests/CYLTableViewPlaceHolderTests"),
+        .testTarget(name: "CYLTableViewPlaceHolderObjCTests",
+                    dependencies: ["CYLTableViewPlaceHolder",
+                                   "CYLTableViewPlaceHolderObjC"], path: "Tests/CYLTableViewPlaceHolderObjCTests"),
+        .testTarget(name: "CYLTableViewPlaceHolderTests", dependencies: ["CYLTableViewPlaceHolder"],
+                    path: "Tests/CYLTableViewPlaceHolderTests"),
         // Regression guard: the tab bar product and this package in one graph (one CYLTabBarController, one
         // CYLDeallocBlockExecutor).
         .testTarget(

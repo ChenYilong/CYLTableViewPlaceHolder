@@ -22,7 +22,8 @@ final class CYLScenarioNavigationController: UINavigationController {
 final class CYLScenarioTabBarController: CYLTabBarController {
 
     /// The configuration file, inside the example's own bundle.
-    static let configurationPath = CYLScenarioExampleBundle()?.path(forResource: "tabbar", ofType: "json", inDirectory: "TabBar")
+    static let configurationPath = CYLScenarioExampleBundle()?.path(forResource: "tabbar", ofType: "json",
+        inDirectory: "TabBar")
 
     /// The page of each `CYLTabBarItemPageIdentifier` of the file, with the title key of its navigation bar.
     private static let pages: [(identifier: String, title: CYLScenarioL10n, make: () -> UIViewController)] = [

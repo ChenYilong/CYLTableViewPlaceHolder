@@ -169,14 +169,16 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         formatter.dateFormat = "yyyy"
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
         header.lastUpdatedTimeFormatter = formatter
-        XCTAssertTrue(header.lastUpdatedTimeString?.hasSuffix("1970") ?? false, "\(String(describing: header.lastUpdatedTimeString))")
+        XCTAssertTrue(header.lastUpdatedTimeString?.hasSuffix("1970") ?? false,
+                      "\(String(describing: header.lastUpdatedTimeString))")
         header.lastUpdatedTime = nil
         XCTAssertNil(header.lastUpdatedTime)
 
         header.titleTimeSpacing = 6
         header.setNeedsLayout()
         header.layoutIfNeeded()
-        XCTAssertEqual((header.lastUpdatedTimeLabel?.frame.minY ?? 0) - (header.stateLabel?.frame.maxY ?? 0), 6, accuracy: 0.5)
+        XCTAssertEqual((header.lastUpdatedTimeLabel?.frame.minY ?? 0) - (header.stateLabel?.frame.maxY ?? 0), 6,
+                       accuracy: 0.5)
 
         let footer = CYLRefreshBackNormalFooter.attach(to: scrollView)
         XCTAssertFalse(footer.isNoMoreData)
@@ -315,9 +317,11 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         XCTAssertEqual(header.phase, .secondaryOpen)
         waitUntil { opened && abs(scrollView.adjustedContentInset.top - (top + 300)) <= 0.5 }
         XCTAssertTrue(opened)
-        XCTAssertEqual(scrollView.adjustedContentInset.top, top + 300, accuracy: 0.5, "the content moved down by the floor")
+        XCTAssertEqual(scrollView.adjustedContentInset.top, top + 300, accuracy: 0.5,
+                       "the content moved down by the floor")
         XCTAssertNil(header.layer.mask, "not auto-hidden while the floor is open")
-        XCTAssertGreaterThan(scrollView.subviews.firstIndex(of: floor) ?? NSNotFound, scrollView.subviews.firstIndex(of: header) ?? NSNotFound,
+        XCTAssertGreaterThan(scrollView.subviews.firstIndex(of: floor) ?? NSNotFound,
+                             scrollView.subviews.firstIndex(of: header) ?? NSNotFound,
                              "the open floor is in front of the header")
 
         header.closeSecondary()
@@ -326,7 +330,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         XCTAssertTrue(closed, "closed (phases \(phases.map { $0.rawValue }))")
         XCTAssertFalse(header.isSecondaryOpen)
         XCTAssertEqual(scrollView.adjustedContentInset.top, top, accuracy: 0.5, "the inset is back")
-        XCTAssertLessThan(scrollView.subviews.firstIndex(of: floor) ?? NSNotFound, scrollView.subviews.firstIndex(of: header) ?? NSNotFound,
+        XCTAssertLessThan(scrollView.subviews.firstIndex(of: floor) ?? NSNotFound,
+                          scrollView.subviews.firstIndex(of: header) ?? NSNotFound,
                           "closed: behind the header again")
         XCTAssertTrue(phases.contains(.secondaryOpen))
         XCTAssertEqual(phases.last, .idle)
@@ -387,7 +392,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         XCTAssertTrue(header.isRefreshing, "force starts the refresh")
         XCTAssertTrue(header.isExclusiveWithOtherRefresh, "the option is restored")
         XCTAssertEqual(header.fastAnimationDuration, fast, accuracy: 0.001, "the duration is restored")
-        XCTAssertEqual(scrollView.contentOffset.y, -(scrollView.adjustedContentInset.top), accuracy: 1, "back at rest after the overshoot")
+        XCTAssertEqual(scrollView.contentOffset.y, -(scrollView.adjustedContentInset.top), accuracy: 1,
+                       "back at rest after the overshoot")
         footer.endRefreshing()
 
         // succeededImage takes the icon's place while the header holds after success.
@@ -449,7 +455,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
             footer.layoutIfNeeded()
             XCTAssertNotNil(find(), "\(cls)")
             XCTAssertFalse(find()?.isHidden ?? true, "\(cls): shown with no more data")
-            XCTAssertLessThan(find()?.center.x ?? .greatestFiniteMagnitude, footer.cylW * 0.5, "\(cls): before the text")
+            XCTAssertLessThan(find()?.center.x ?? .greatestFiniteMagnitude, footer.cylW * 0.5,
+                              "\(cls): before the text")
             footer.resetNoMoreData()
             XCTAssertTrue(find()?.isHidden ?? false, "\(cls): hidden again")
             scrollView.cylFooter = nil
@@ -459,7 +466,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         back.layoutIfNeeded()
         // [EN] The idle back-footer arrow is turned by almost pi, so its frame-set size carries float error.
         // [CN] 空闲时返回式尾的箭头旋转了接近 π，按 frame 设置的尺寸有浮点误差。
-        XCTAssertEqual(back.arrowView.bounds.size.width, 30, accuracy: 0.01, NSCoder.string(for: back.arrowView.bounds.size))
+        XCTAssertEqual(back.arrowView.bounds.size.width, 30, accuracy: 0.01,
+                       NSCoder.string(for: back.arrowView.bounds.size))
         XCTAssertEqual(back.arrowView.bounds.size.height, 20, accuracy: 0.01)
         let header = CYLRefreshNormalHeader.attach(to: scrollView)
         header.iconSize = CGSize(width: 24, height: 24)
@@ -621,7 +629,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         let target = CYLStartHeaderTarget()
         target.log = log
         target.scrollView = page.tableView
-        let regular = CYLRefreshNormalHeader.attach(to: page.tableView, target: target, action: #selector(CYLStartHeaderTarget.refresh))
+        let regular = CYLRefreshNormalHeader.attach(to: page.tableView, target: target,
+                                                    action: #selector(CYLStartHeaderTarget.refresh))
         let start = CYLRefreshCupertinoHeader()
         _ = start.addPhaseObserver { _, old, phase in
             log.add("start \(old.rawValue)>\(phase.rawValue)")
@@ -651,7 +660,8 @@ final class CYLRefreshStylesAPITests: XCTestCase {
         // [CN] 失败信息包含阶段日志与起始刷新头的状态，便于看出停在哪一步（等待窗口、未开始刷新、或刷新了但没有回调）。
         let where_ = "log \(log), start state \(start.state.rawValue), in window \(start.window != nil ? 1 : 0), header \(page.tableView.cylHeader === start ? "start" : "other")"
         XCTAssertTrue(log.contains("refresh"), "the start header calls the regular header's target-action (\(where_))")
-        XCTAssertTrue(page.tableView.cylHeader === regular, "the regular header is back after the first refresh (\(where_))")
+        XCTAssertTrue(page.tableView.cylHeader === regular,
+                      "the regular header is back after the first refresh (\(where_))")
         window.isHidden = true
     }
 

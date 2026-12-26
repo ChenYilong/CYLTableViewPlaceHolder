@@ -162,7 +162,8 @@ private final class CYLPlaceholderStatusPresenter: NSObject {
             if animated {
                 removeInset()
                 UIView.animate(withDuration: 0.25, animations: { bar.alpha = 0 }, completion: { _ in
-                    if !self.effectiveDisplay.contains(.statusBar) && self.missingResourceText == nil { self.detachBar() }
+                    if !self.effectiveDisplay.contains(.statusBar)
+                        && self.missingResourceText == nil { self.detachBar() }
                 })
             } else {
                 detachBar()

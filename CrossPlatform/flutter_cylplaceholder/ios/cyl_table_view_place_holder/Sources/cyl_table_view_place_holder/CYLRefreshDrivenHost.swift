@@ -64,7 +64,8 @@ final class CYLRefreshDrivenHost {
 
         init(_ dictionary: [String: Any]?) {
             func length(_ key: String) -> CGFloat {
-                guard let value = (dictionary?[key] as? NSNumber)?.doubleValue, value.isFinite, value > 0 else { return 0 }
+                guard let value = (dictionary?[key] as? NSNumber)?.doubleValue, value.isFinite,
+                    value > 0 else { return 0 }
                 return CGFloat(value)
             }
             secondaryTriggerOffset = length("secondaryTriggerOffset")
@@ -73,7 +74,8 @@ final class CYLRefreshDrivenHost {
             footer = dictionary?["footer"] as? Bool == true
             style = dictionary?["style"] as? String
             riveParameters = (dictionary ?? [:]).filter { $0.key.hasPrefix("rive") } as NSDictionary
-            if let height = (dictionary?["expandHeight"] as? NSNumber)?.doubleValue, height.isFinite, height > 0 { expandHeight = CGFloat(height) }
+            if let height = (dictionary?["expandHeight"] as? NSNumber)?.doubleValue, height.isFinite,
+                height > 0 { expandHeight = CGFloat(height) }
             switch dictionary?["scrollMode"] as? String {
             case "front": scrollMode = .front
             case "behind": scrollMode = .behind
@@ -124,7 +126,8 @@ final class CYLRefreshDrivenHost {
             component = header
         }
         if self.params.secondaryTriggerOffset > 0 {
-            layout.configureSecondary(triggerOffset: self.params.secondaryTriggerOffset, dimension: self.params.secondaryDimension,
+            layout.configureSecondary(triggerOffset: self.params.secondaryTriggerOffset,
+                                      dimension: self.params.secondaryDimension,
                                       closeTriggerOffset: self.params.secondaryCloseTriggerOffset)
         }
         // Informational events, as the contract says: Dart is the authority and never answers them with a call.
@@ -227,7 +230,8 @@ final class CYLRefreshDrivenHost {
             lastOffset = CGFloat(offset)
             lastDragging = arguments?["dragging"] as? Bool == true
             updateSlot()
-            layout.drive(offset: lastOffset, dragging: lastDragging, startedAtEdge: arguments?["startedAtEdge"] as? Bool != false)
+            layout.drive(offset: lastOffset, dragging: lastDragging,
+                         startedAtEdge: arguments?["startedAtEdge"] as? Bool != false)
         case "release":
             layout.release()
             // A pull past the open height that starts a refresh settles at the open height (the header holds its inset,
@@ -248,7 +252,8 @@ final class CYLRefreshDrivenHost {
             }
             updateSlot()
         case "noMoreData":
-            guard let footer = footer else { return .error(code: "not_a_footer", message: "noMoreData needs a footer view.") }
+            guard let footer = footer else { return .error(code: "not_a_footer",
+                                                           message: "noMoreData needs a footer view.") }
             if arguments?["value"] as? Bool == true { footer.noticeNoMoreData() } else { footer.resetNoMoreData() }
             // The footer shows "no more data" only in a scrolled layout: feed the last pull again so the layout scrolls
             // to it.

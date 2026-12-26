@@ -96,7 +96,8 @@ open class CYLRefreshGameStartScene: SKScene {
             super.size = newValue
             nodeTitle.position = CGPoint(x: newValue.width / 2, y: newValue.height / 2 + 5)
             nodeDetail.position = CGPoint(x: newValue.width / 2, y: newValue.height / 2 - 15)
-            nodeFrame.path = CGPath(rect: CGRect(x: 0, y: 0, width: newValue.width, height: newValue.height), transform: nil)
+            nodeFrame.path = CGPath(rect: CGRect(x: 0, y: 0, width: newValue.width, height: newValue.height),
+                                    transform: nil)
         }
     }
 }

@@ -24,7 +24,8 @@ final class CYLPlaceholderStackPlatformViewFactory: NSObject, FlutterPlatformVie
     }
 
     func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
-        CYLPlaceholderStackPlatformView(frame: frame, viewId: viewId, messenger: messenger, params: args as? [String: Any] ?? [:])
+        CYLPlaceholderStackPlatformView(frame: frame, viewId: viewId, messenger: messenger,
+                                        params: args as? [String: Any] ?? [:])
     }
 }
 
@@ -44,7 +45,8 @@ final class CYLPlaceholderStackPlatformView: NSObject, FlutterPlatformView {
     private let stack: CYLPlaceholderStackView?
 
     init(frame: CGRect, viewId: Int64, messenger: FlutterBinaryMessenger, params: [String: Any]) {
-        let channel = FlutterMethodChannel(name: "\(CYLPlaceholderStackPlatformViewFactory.viewType)/\(viewId)", binaryMessenger: messenger)
+        let channel = FlutterMethodChannel(name: "\(CYLPlaceholderStackPlatformViewFactory.viewType)/\(viewId)",
+                                           binaryMessenger: messenger)
         self.channel = channel
         container = UIView(frame: frame)
         // [EN] The identifier tells the native stack from the Dart fallback in a UI dump.

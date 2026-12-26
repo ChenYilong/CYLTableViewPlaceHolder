@@ -110,7 +110,8 @@ final class CYLRefreshRiveFinishTests: XCTestCase {
         XCTAssertEqual(header.phase, .finishing)
         header.finishAnimationDidEnd()
         XCTAssertNotEqual(header.phase, .finishing)
-        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3), "retracts without waiting for the 5 s timeout")
+        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3),
+                      "retracts without waiting for the 5 s timeout")
         layout.removeFromSuperview()
     }
 

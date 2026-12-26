@@ -123,7 +123,8 @@ final class CYLPagingUITests: XCTestCase {
             return
         }
         table.swipeUp()
-        XCTAssertTrue(completed.waitForExistence(timeout: 8), "the automatic footer loaded after a swipe on the last page")
+        XCTAssertTrue(completed.waitForExistence(timeout: 8),
+                      "the automatic footer loaded after a swipe on the last page")
     }
 
     /// Waits up to `timeout` seconds for `element` to start at `table`'s top edge (2 pt accuracy); the caller asserts.
@@ -140,7 +141,8 @@ final class CYLPagingUITests: XCTestCase {
 
     /// One of the pages in `range` starts exactly at the table's top edge (paging alignment).
     @MainActor
-    private func assertAlignedPage(app: XCUIApplication, table: XCUIElement, among range: ClosedRange<Int>, step: String) {
+    private func assertAlignedPage(app: XCUIApplication, table: XCUIElement, among range: ClosedRange<Int>,
+                                   step: String) {
         let tops = range.compactMap { index -> (Int, CGFloat)? in
             let cell = app.cells["page-\(index)"]
             return cell.exists ? (index, cell.frame.minY - table.frame.minY) : nil
@@ -158,7 +160,8 @@ final class CYLPagingUITests: XCTestCase {
         attachment.name = step
         attachment.lifetime = .keepAlways
         add(attachment)
-        guard let directory = ProcessInfo.processInfo.environment["CYL_SCREENSHOT_DIR"], !directory.isEmpty else { return }
+        guard let directory = ProcessInfo.processInfo.environment["CYL_SCREENSHOT_DIR"],
+            !directory.isEmpty else { return }
         let url = URL(fileURLWithPath: directory).appendingPathComponent("ExampleObjC02-paging-\(step).png")
         try? screenshot.pngRepresentation.write(to: url)
     }

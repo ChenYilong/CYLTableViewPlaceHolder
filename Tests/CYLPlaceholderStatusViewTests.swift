@@ -54,7 +54,8 @@ private func CYLObjectiveCInit(_ cls: AnyClass, _ selectorName: String, _ argume
     let result: Unmanaged<AnyObject>?
     switch arguments.count {
     case 1: result = unsafeBitCast(initializer, to: Init1.self)(allocated, selector, arguments[0], &thrown)
-    default: result = unsafeBitCast(initializer, to: Init2.self)(allocated, selector, arguments[0], arguments[1], &thrown)
+    default: result = unsafeBitCast(initializer, to: Init2.self)(allocated, selector, arguments[0], arguments[1],
+        &thrown)
     }
     error = thrown
     return result?.takeRetainedValue()
@@ -66,10 +67,12 @@ private func CYLObjectiveCInit(_ cls: AnyClass, _ selectorName: String, _ argume
  */
 private func CYLApplyObjectiveCStatusConfiguration(_ controller: UIViewController, _ configuration: AnyObject,
                                                    _ error: inout NSError?) -> Bool {
-    typealias Apply = @convention(c) (AnyObject, Selector, AnyObject, AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
+    typealias Apply = @convention(c) (AnyObject, Selector, AnyObject,
+                                      AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
     let selector = NSSelectorFromString("cyl_applyStatusConfiguration:error:")
     var thrown: NSError?
-    let applied = unsafeBitCast(controller.method(for: selector), to: Apply.self)(controller, selector, configuration, &thrown)
+    let applied = unsafeBitCast(controller.method(for: selector), to: Apply.self)(controller, selector, configuration,
+        &thrown)
     error = thrown
     return applied
 }
@@ -227,7 +230,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         XCTAssertEqual(custom?.superview, controller.view, "replaced in place")
         XCTAssertNil(bar.superview)
         controller.cylStatusView = nil
-        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network", "nil restores the network bar")
+        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network",
+                       "nil restores the network bar")
         controller.cylStatusDisplay = []
         XCTAssertTrue(controller.tableView.cylPlaceholderHidden)
         XCTAssertNil(controller.cylStatusView.superview)
@@ -259,7 +263,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         XCTAssertEqual(CYLPlaceholderNetworkStatus.reachableViaWiFi.rawValue, 2)
         var changes = 0
         monitor.setNetworkStatusChangeBlock { _ in changes += 1 }
-        expectation(forNotification: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: monitor, handler: nil)
+        expectation(forNotification: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: monitor,
+                    handler: nil)
         CYLSetNetworkStatus(monitor, .notReachable, constrained: false, expensive: false)
         waitForExpectations(timeout: 1, handler: nil)
         XCTAssertFalse(monitor.isReachable)
@@ -319,7 +324,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         let configurations: [AnyObject] = [[["text": "Server busy"]] as NSArray, "statusBar" as NSString]
         for configuration in configurations {
             var error: NSError?
-            XCTAssertNil(CYLObjectiveCInit(CYLPlaceholderStatusView.self, "initWithConfiguration:error:", [configuration], &error),
+            XCTAssertNil(CYLObjectiveCInit(CYLPlaceholderStatusView.self, "initWithConfiguration:error:",
+                                           [configuration], &error),
                          "\(configuration)")
             XCTAssertEqual(error?.domain, CYLPlaceholderConfigurationErrorDomain)
             XCTAssertEqual(error?.code, CYLPlaceholderConfigurationError.Code.statusView.rawValue)

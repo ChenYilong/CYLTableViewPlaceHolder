@@ -36,7 +36,8 @@ final class CYLRefreshStylesDemoViewController: UITableViewController, CYLRefres
     /// The control's own colors, restored by "Default theme".
     private var defaultAccent: UIColor?
     private var defaultPrimary: UIColor?
-    private var savedAppearance: (standard: UINavigationBarAppearance, scrollEdge: UINavigationBarAppearance?, tint: UIColor?)?
+    private var savedAppearance: (standard: UINavigationBarAppearance, scrollEdge: UINavigationBarAppearance?,
+                                  tint: UIColor?)?
 
     init() {
         super.init(style: .grouped)

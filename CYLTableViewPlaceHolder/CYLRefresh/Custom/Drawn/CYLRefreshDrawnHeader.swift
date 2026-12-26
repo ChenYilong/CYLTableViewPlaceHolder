@@ -247,7 +247,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
      * [CN] 每次滚动时调用，参数为 `dragOffset`、`dragPercent` 与是否在拖动；会调用 `onScrollingWithOffset:…`。
      */
     @objc(scrollView:didScroll:percent:drag:)
-    open func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                         drag isDragging: Bool) {
         onScrolling(withOffset: offset, percent: percent, drag: isDragging)
     }
 

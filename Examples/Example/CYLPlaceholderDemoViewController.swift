@@ -231,7 +231,8 @@ final class CYLPlaceholderDemoViewController: UIViewController, UITableViewDataS
         collectionView.backgroundColor = .white
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.dataSource = self
-        collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: CYLPlaceholderDemoViewController.cellIdentifier)
+        collectionView.register(UICollectionViewCell.self,
+                                forCellWithReuseIdentifier: CYLPlaceholderDemoViewController.cellIdentifier)
         return collectionView
     }()
 
@@ -332,7 +333,8 @@ final class CYLPlaceholderDemoViewController: UIViewController, UITableViewDataS
         count
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: Self.cellIdentifier, for: indexPath)
         cell.backgroundColor = .lightGray
         // Each square is one element that reads its item number, like the table rows.

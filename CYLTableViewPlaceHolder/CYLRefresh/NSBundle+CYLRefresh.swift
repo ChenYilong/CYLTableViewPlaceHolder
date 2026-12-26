@@ -108,7 +108,8 @@ extension Bundle {
             // [EN] The configured language, else the core's `CYLPlaceholderLocalization.language` (one language switch
             //      for the placeholder and the refresh texts), else the preferred one.
             // [CN] 配置的语言，否则为核心的 `CYLPlaceholderLocalization.language`（占位图与刷新文案共用一个语言开关），否则为首选语言。
-            let language = config.languageCode ?? CYLPlaceholderLocalization.language ?? NSLocale.preferredLanguages.first
+            let language = config.languageCode ?? CYLPlaceholderLocalization.language
+                ?? NSLocale.preferredLanguages.first
             // 首先优先使用公共配置中的 i18nBundle, 如果为空则使用 mainBundle
             let bundle = config.i18nBundle ?? Bundle.main
             // 按语言选取语言包; 检查语言包, 如果没有查找到, 则默认使用 mainBundle

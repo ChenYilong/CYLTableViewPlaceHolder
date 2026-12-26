@@ -40,7 +40,8 @@ extension UITableView {
 
     // [EN] `isScrollEnabled` before the placeholder appeared. [CN] 占位图出现之前的 `isScrollEnabled`。
     @objc(scrollWasEnabled) var cylScrollWasEnabled: Bool {
-        get { (objc_getAssociatedObject(self, CYLLegacyPlaceholderKey.scrollWasEnabled) as? NSNumber)?.boolValue ?? false }
+        get { (objc_getAssociatedObject(self,
+                                        CYLLegacyPlaceholderKey.scrollWasEnabled) as? NSNumber)?.boolValue ?? false }
         set {
             objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.scrollWasEnabled, NSNumber(value: newValue),
                                      .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -74,7 +75,8 @@ extension UITableView {
             return table
         }
         let table = NSHashTable<UIView>.weakObjects()
-        objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.hiddenLoadMoreControls, table, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.hiddenLoadMoreControls, table,
+                                 .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return table
     }
 

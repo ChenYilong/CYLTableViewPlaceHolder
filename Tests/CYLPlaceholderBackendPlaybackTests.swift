@@ -111,7 +111,8 @@ final class CYLPlaceholderBackendPlaybackTests: XCTestCase {
         expectation(for: NSPredicate { _, _ in placeholder.isAnimationReady }, evaluatedWith: placeholder, handler: nil)
         waitForExpectations(timeout: CYLTestTimeout, handler: nil)
         // [EN] Seek (the pull scrubs a scene), speed (the examples' slider), loop (refreshing). [CN] 定位、倍速、循环。
-        XCTAssertTrue(placeholder.setPlaceholderAnimationProgress(0.5), "the SVGA view seeks (CYLTabBarController 28a9609d)")
+        XCTAssertTrue(placeholder.setPlaceholderAnimationProgress(0.5),
+                      "the SVGA view seeks (CYLTabBarController 28a9609d)")
         XCTAssertTrue(placeholder.setPlaceholderAnimationProgress(0))
         XCTAssertTrue(placeholder.setPlaceholderAnimationSpeed(2), "the SVGA view changes its rate")
         placeholder.animationRepeatCount = 0
@@ -166,7 +167,8 @@ final class CYLPlaceholderBackendPlaybackTests: XCTestCase {
         // [EN] A corrupted file: the animator reports the failure, the base class drops the animation and shows the
         // image.
         // [CN] 损坏的文件：animator 报告失败，基类移除动画并显示图片。
-        expectation(for: NSPredicate { _, _ in placeholder.animationView == nil }, evaluatedWith: placeholder, handler: nil)
+        expectation(for: NSPredicate { _, _ in placeholder.animationView == nil }, evaluatedWith: placeholder,
+                    handler: nil)
         waitForExpectations(timeout: CYLTestTimeout, handler: nil)
         XCTAssertFalse(placeholder.imageView.layer.isHidden)
         XCTAssertEqual(placeholder.imageView.image, image)

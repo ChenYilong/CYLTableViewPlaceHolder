@@ -31,7 +31,8 @@ extension UICollectionViewLayout {
         let newSelector = #selector(UICollectionViewLayout.cylFinalizeCollectionViewUpdates)
         guard let newMethod = class_getInstanceMethod(cls, newSelector) else { return }
         let originalMethod = class_getInstanceMethod(cls, originalSelector)
-        if class_addMethod(cls, originalSelector, method_getImplementation(newMethod), method_getTypeEncoding(newMethod)) {
+        if class_addMethod(cls, originalSelector, method_getImplementation(newMethod),
+                           method_getTypeEncoding(newMethod)) {
             // [EN] The original was not implemented here: the replacement gets the original's implementation, or an
             //      empty one. [CN] 原方法不在本类中实现：替换方法获得原实现，没有时为空实现。
             let emptyBlock: @convention(block) (AnyObject) -> Void = { _ in }

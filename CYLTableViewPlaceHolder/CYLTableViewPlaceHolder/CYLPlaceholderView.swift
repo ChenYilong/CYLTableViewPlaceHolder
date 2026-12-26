@@ -264,7 +264,8 @@ private func CYLPlaceholderInsets(_ value: Any?) -> UIEdgeInsets? {
         return insets
     }
     guard let numbers = CYLPlaceholderNumbers(value, [["top"], ["left"], ["bottom"], ["right"]]) else { return nil }
-    return UIEdgeInsets(top: CGFloat(numbers[0]), left: CGFloat(numbers[1]), bottom: CGFloat(numbers[2]), right: CGFloat(numbers[3]))
+    return UIEdgeInsets(top: CGFloat(numbers[0]), left: CGFloat(numbers[1]), bottom: CGFloat(numbers[2]),
+                        right: CGFloat(numbers[3]))
 }
 
 // The `contentMode` animation option, as a number or a UIViewContentMode case name; aspect fit by default.
@@ -537,7 +538,8 @@ final class CYLPlaceholderFactoryAnimator: NSObject, CYLTabBarItemAnimator {
         var error: NSError?
         guard let view = factory(CYLPlaceholderAnimationFileURL(url), size, contentMode,
                                  CYLPlaceholderAnimationOptionsFromURL(url), &error) else {
-            NSLog("CYLTableViewPlaceHolder: animation could not be loaded: %@.", error?.localizedDescription ?? "factory returned no view")
+            NSLog("CYLTableViewPlaceHolder: animation could not be loaded: %@.",
+                  error?.localizedDescription ?? "factory returned no view")
             return nil
         }
         // [EN] A late failure or the end of loading goes back through the engine to the base class, which shows the
@@ -1038,7 +1040,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             guard let count = frameArray?.count, count > 0, list.count == count else { throw failure }
             var durationNumber = 0.0
             if let duration = attributes[CYLPlaceholderItemAnimationDuration] {
-                guard let number = (duration as? NSNumber)?.doubleValue, number.isFinite, number >= 0 else { throw failure }
+                guard let number = (duration as? NSNumber)?.doubleValue, number.isFinite,
+                    number >= 0 else { throw failure }
                 durationNumber = number
             }
             let seconds = durationNumber > 0 ? durationNumber : Double(list.count) * 0.1
@@ -1183,7 +1186,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             titleContentInsets = parsed
         }
         let hasTitleChrome = titleBackgroundImage != nil || colors[CYLPlaceholderItemTitleBackgroundColor] != nil ||
-            colors[CYLPlaceholderItemTitleBorderColor] != nil || titleChromeNumbers[0] > 0 || titleChromeNumbers[1] > 0 ||
+            colors[CYLPlaceholderItemTitleBorderColor] != nil || titleChromeNumbers[0] > 0
+                || titleChromeNumbers[1] > 0 ||
             titleChromeNumbers[2] > 0 || titleContentInsets != .zero
         let interactionValue = attributes[CYLPlaceholderItemInteractionEnabled]
         if interactionValue != nil && !(interactionValue is NSNumber) {
@@ -1295,7 +1299,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private func placeholderSetUp() {
         // [EN] See CYLPlaceholderItemImageView: relayout and the static image follow values set on the subviews.
         // [CN] 见 CYLPlaceholderItemImageView：子视图上设置的值会触发重新布局并同步静态图片。
-        if object_getClass(imageView) == UIImageView.self { object_setClass(imageView, CYLPlaceholderItemImageView.self) }
+        if object_getClass(imageView) == UIImageView.self { object_setClass(imageView,
+            CYLPlaceholderItemImageView.self) }
         if object_getClass(titleLabel) == UILabel.self { object_setClass(titleLabel, CYLPlaceholderItemLabel.self) }
         // [EN] The base class makes every item a button for VoiceOver with the identifier "CYLAnimatedItemView" and its
         //      label hidden. A placeholder is not an element by default, its label reads on its own, and a tap event
@@ -1361,7 +1366,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
      */
     @discardableResult
     @objc(registerAnimationFactory:forFileExtension:)
-    open class func registerAnimationFactory(_ factory: CYLPlaceholderAnimationFactory?, forFileExtension fileExtension: String) -> Bool {
+    open class func registerAnimationFactory(_ factory: CYLPlaceholderAnimationFactory?,
+                                             forFileExtension fileExtension: String) -> Bool {
         let invalid = CharacterSet.alphanumerics.inverted
         if fileExtension.isEmpty || (fileExtension as NSString).rangeOfCharacter(from: invalid).location != NSNotFound {
             NSLog("CYLTableViewPlaceHolder: invalid animation extension.")
@@ -1369,7 +1375,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         }
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         if let factory = factory {
-            CYLTabBarItemAnimatorRegistry.registerAnimator(CYLPlaceholderFactoryAnimator(fileExtension: fileExtension, factory: factory))
+            CYLTabBarItemAnimatorRegistry.registerAnimator(CYLPlaceholderFactoryAnimator(fileExtension: fileExtension,
+                factory: factory))
         } else {
             CYLTabBarItemAnimatorRegistry.unregisterAnimator(withIdentifier: CYLPlaceholderFactoryAnimator.identifier(forFileExtension: fileExtension))
         }
@@ -1565,7 +1572,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         if let color = appearance.backgroundColor { attributes[CYLBadgeAttributeKey.color] = color }
         if let color = appearance.textColor { attributes[CYLBadgeAttributeKey.textColor] = color }
         if let font = appearance.font { attributes[CYLBadgeAttributeKey.font] = scaledBadgeFont(font) }
-        if animated && appearance.animatesChanges && appearance.animationDuration > 0 && !UIAccessibility.isReduceMotionEnabled {
+        if animated && appearance.animatesChanges && appearance.animationDuration > 0
+            && !UIAccessibility.isReduceMotionEnabled {
             let pop = CABasicAnimation(keyPath: "transform.scale")
             pop.fromValue = 0.6
             pop.toValue = 1
@@ -1580,7 +1588,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     private func scaledBadgeFont(_ font: UIFont) -> UIFont {
         // [EN] Fixed system fonts carry a usage name in the same attribute; only real text styles scale.
         // [CN] 固定字号的系统字体在同一属性中带有用途名；只有真正的文字样式才缩放。
-        guard let style = font.fontDescriptor.object(forKey: .textStyle) as? String, style.hasPrefix("UICTFontTextStyle") else {
+        guard let style = font.fontDescriptor.object(forKey: .textStyle) as? String,
+            style.hasPrefix("UICTFontTextStyle") else {
             return font
         }
         var descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: UIFont.TextStyle(rawValue: style),
@@ -1733,7 +1742,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             if isSelected {
                 // Keep the normal snapshot current, so deselecting shows the latest appearance.
                 let snapshot = normalSnapshot(for: key)
-                if CYLPlaceholderSameValue(snapshot, appearanceNormalValues[key]) && (normal != nil || key != "titleFont") {
+                if CYLPlaceholderSameValue(snapshot,
+                                           appearanceNormalValues[key]) && (normal != nil || key != "titleFont") {
                     setNormalSnapshot(normal, for: key)
                     appearanceNormalValues[key] = normal ?? NSNull()
                 }
@@ -1770,7 +1780,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     @objc(setAnimationFile:)
     open func setAnimationFile(_ path: String) -> Bool {
         if path.isEmpty { return false }
-        let resolved = (path as NSString).isAbsolutePath ? path : (CYLPlaceholderView.path(forBundledAnimation: path) ?? path)
+        let resolved = (path as NSString).isAbsolutePath ? path : (CYLPlaceholderView.path(forBundledAnimation: path)
+            ?? path)
         if !FileManager.default.fileExists(atPath: resolved) {
             applyResourceReport((path, "file not found"))
             return false
@@ -1800,7 +1811,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     // [EN] The animation file of the item attributes (the engine-specific keys first, then the generic ones), with its
     //      size and options; nil when there is none or it is invalid.
     // [CN] item 属性中的动画文件（先看各引擎专用的 key，再看通用 key）及其尺寸与选项；没有或无效时返回 nil。
-    private func animationURL(from attributes: [String: Any]) -> (url: URL, size: CGSize, options: NSDictionary, resource: String)? {
+    private func animationURL(from attributes: [String: Any]) -> (url: URL, size: CGSize, options: NSDictionary,
+        resource: String)? {
         let sources = [
             [CYLPlaceholderTypeKey.gifURL, CYLPlaceholderTypeKey.gifFilePath, CYLPlaceholderTypeKey.gifSize],
             [CYLPlaceholderTypeKey.lottieURL, CYLPlaceholderTypeKey.lottieFilePath, CYLPlaceholderTypeKey.lottieSize],
@@ -1892,13 +1904,15 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             let pairs = [
                 [CYLPlaceholderTypeKey.gifURL, CYLPlaceholderTypeKey.gifFilePath, CYLPlaceholderTypeKey.gifDarkURL,
                  CYLPlaceholderTypeKey.gifDarkFilePath],
-                [CYLPlaceholderTypeKey.lottieURL, CYLPlaceholderTypeKey.lottieFilePath, CYLPlaceholderTypeKey.lottieDarkURL,
+                [CYLPlaceholderTypeKey.lottieURL, CYLPlaceholderTypeKey.lottieFilePath,
+                 CYLPlaceholderTypeKey.lottieDarkURL,
                  CYLPlaceholderTypeKey.lottieDarkFilePath],
                 [CYLPlaceholderTypeKey.pagURL, CYLPlaceholderTypeKey.pagFilePath, CYLPlaceholderTypeKey.pagDarkURL,
                  CYLPlaceholderTypeKey.pagDarkFilePath],
                 [CYLPlaceholderTypeKey.riveURL, CYLPlaceholderTypeKey.riveFilePath, CYLPlaceholderTypeKey.riveDarkURL,
                  CYLPlaceholderTypeKey.riveDarkFilePath],
-                [CYLPlaceholderItemAnimationURL, CYLPlaceholderItemAnimationFilePath, CYLPlaceholderItemAnimationDarkURL,
+                [CYLPlaceholderItemAnimationURL, CYLPlaceholderItemAnimationFilePath,
+                 CYLPlaceholderItemAnimationDarkURL,
                  CYLPlaceholderItemAnimationDarkFilePath]
             ]
             for keys in pairs {
@@ -2090,10 +2104,13 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             let icon = hasImage ? CGSize(width: max(0, imageSize.width - imageInsets.left - imageInsets.right),
                                          height: max(0, imageSize.height - imageInsets.top - imageInsets.bottom)) : .zero
             let gap = hasImage && hasTitle ? placeholderHorizontalSpacing : 0
-            let measured = hasTitle ? textSize(text, width: max(0, width - icon.width - gap), font: textLabel.font) : .zero
-            return CGSize(width: icon.width + gap + ceil(measured.width), height: max(icon.height, ceil(measured.height)))
+            let measured = hasTitle ? textSize(text, width: max(0, width - icon.width - gap),
+                                               font: textLabel.font) : .zero
+            return CGSize(width: icon.width + gap + ceil(measured.width),
+                          height: max(icon.height, ceil(measured.height)))
         }
-        var height = imageSize.height + (hasImage && hasTitle ? 24 : 0) + ceil(titleSize.height) + (hasImage && hasTitle ? 2 : 0)
+        var height = imageSize.height + (hasImage && hasTitle ? 24 : 0) + ceil(titleSize.height) + (hasImage
+            && hasTitle ? 2 : 0)
         var titleWidth: CGFloat = 0
         if hasTitle {
             height += insets.top + insets.bottom
@@ -2230,8 +2247,10 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
         if let chromeView = titleBackgroundView {
             chromeView.isHidden = !isShowTitleLabel
             if isShowTitleLabel {
-                let chromeWidth = min(itemWidth, max(titleLabelWidth + titleInsets.left + titleInsets.right, titleMinimumWidth))
-                let chrome = CGRect(x: titleLabel.frame.midX - chromeWidth / 2, y: titleLabel.frame.minY - titleInsets.top,
+                let chromeWidth = min(itemWidth,
+                                      max(titleLabelWidth + titleInsets.left + titleInsets.right, titleMinimumWidth))
+                let chrome = CGRect(x: titleLabel.frame.midX - chromeWidth / 2,
+                                    y: titleLabel.frame.minY - titleInsets.top,
                                     width: chromeWidth, height: titleLabelHeight + titleInsets.top + titleInsets.bottom)
                 chromeView.frame = chrome
                 chromeView.layer.cornerRadius = min(max(0, titleCornerRadius), chrome.height / 2)
@@ -2260,7 +2279,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
     }
 
     // [EN] The icon at the leading edge, then the title; both centered vertically. [CN] 图标在前缘，标题在后，二者垂直居中。
-    private func layoutHorizontally(in item: CGRect, iconBox box: CGSize, showingImage showImage: Bool, title showTitle: Bool) {
+    private func layoutHorizontally(in item: CGRect, iconBox box: CGSize, showingImage showImage: Bool,
+                                    title showTitle: Bool) {
         let width = item.width
         let height = item.height
         var imageSize = CGSize.zero
@@ -2275,7 +2295,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             titleHeight = ceil(textSize(titleLabel.text ?? "", width: titleWidth, font: titleLabel.font).height)
         }
         let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
-        var imageFrame = CGRect(x: 0, y: (height - imageSize.height) / 2, width: imageSize.width, height: imageSize.height)
+        var imageFrame = CGRect(x: 0, y: (height - imageSize.height) / 2, width: imageSize.width,
+                                height: imageSize.height)
         var titleFrame = CGRect(x: titleX, y: (height - titleHeight) / 2, width: titleWidth, height: titleHeight)
         if rightToLeft {
             imageFrame.origin.x = width - imageFrame.maxX
@@ -2322,7 +2343,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             "pag": ("PAG", ["contentMode"]),
             // Rive options: artboard, stateMachine, active, trigger, input, triggerInput, animation, legacy, duration,
             // color, numberInput, values (CYLAnimatedItem's CYLTabBarAnimationOptionRive* keys).
-            "riv": ("Rive", ["artboard", "stateMachine", "active", "trigger", "input", "triggerInput", "animation", "legacy",
+            "riv": ("Rive", ["artboard", "stateMachine", "active", "trigger", "input", "triggerInput", "animation",
+                             "legacy",
                              "color", "duration", "numberInput", "values"]),
             // GIF options: contentMode
             "gif": ("GIF", ["contentMode"])
@@ -2540,7 +2562,8 @@ open class CYLPlaceholderView: CYLAnimatedItemView {
             // [CN] 重播从进度 0 开始；其他更新（可见性、重复次数）继续播放。
             // [EN] Not `super.restartAnimation()`: it calls `self.playAnimation()`, which this class routes back here.
             // [CN] 不用 `super.restartAnimation()`：它调用 `self.playAnimation()`，本类又会转回这里。
-            if animationRestartPending && player.responds(to: #selector(setter: CYLTabBarItemAnimationPlayer.progress)) {
+            if animationRestartPending
+                && player.responds(to: #selector(setter: CYLTabBarItemAnimationPlayer.progress)) {
                 (player as? NSObject)?.setValue(CGFloat(0), forKey: "progress")
             }
             animationRestartPending = false

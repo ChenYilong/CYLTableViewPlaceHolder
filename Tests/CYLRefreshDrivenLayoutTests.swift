@@ -31,7 +31,8 @@ final class CYLRefreshDrivenLayoutTests: XCTestCase {
         return cylWait(timeout: timeout, until: condition)
     }
 
-    private func driven(_ header: CYLRefreshHeader = CYLRefreshHeader(refreshingBlock: {})) -> (CYLRefreshDrivenLayout, CYLRefreshHeader) {
+    private func driven(_ header: CYLRefreshHeader = CYLRefreshHeader(refreshingBlock: {})) -> (CYLRefreshDrivenLayout,
+        CYLRefreshHeader) {
         let layout = CYLRefreshDrivenLayout(frame: window.bounds)
         window.addSubview(layout)
         layout.header = header

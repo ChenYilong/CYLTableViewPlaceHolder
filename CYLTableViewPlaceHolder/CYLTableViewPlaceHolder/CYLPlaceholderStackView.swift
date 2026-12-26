@@ -108,7 +108,8 @@ open class CYLPlaceholderStackView: UIView {
      * [CN] 场景的组件，以及其动作的处理（例如 `CYLPlaceholderActionRetry` 与 `CYLPlaceholderActionContactSupport`）。没有处理的动作什么也不做。
      */
     @nonobjc
-    public convenience init(scenario: CYLPlaceholderScenario, actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
+    public convenience init(scenario: CYLPlaceholderScenario,
+                            actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
         self.init(components: CYLPlaceholderScenarioCatalog.components(for: scenario), actions: actions)
         self.scenario = scenario
         backgroundAction = CYLPlaceholderScenarioCatalog.backgroundAction(for: scenario)
@@ -123,7 +124,8 @@ open class CYLPlaceholderStackView: UIView {
      *      "backgroundAction"（动作名，"" 表示无）。处理来自 `actions`，以动作为键。配置无效时抛出错误。
      */
     @nonobjc
-    public convenience init(configuration: [String: Any], actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) throws {
+    public convenience init(configuration: [String: Any],
+                            actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) throws {
         var scenario = CYLPlaceholderScenario.count
         if let scenarioName = configuration["scenario"] {
             if let name = scenarioName as? String { scenario = CYLPlaceholderScenarioCatalog.scenario(named: name) }

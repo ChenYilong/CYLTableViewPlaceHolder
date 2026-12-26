@@ -69,7 +69,8 @@ extension CYLViewController: UICollectionViewDelegate, UICollectionViewDataSourc
         50
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell: UICollectionViewCell = collectionView.dequeueReusableCell(withReuseIdentifier: "Cell", for: indexPath)
         cell.backgroundColor = UIColor
             .init(
@@ -80,7 +81,8 @@ extension CYLViewController: UICollectionViewDelegate, UICollectionViewDataSourc
         return cell
     }
 
-    func collectionView(_ collectionView: UICollectionView, layout: UICollectionViewFlowLayout, preferredSizeForItemAt indexPath: IndexPath) -> CGSize {
+    func collectionView(_ collectionView: UICollectionView, layout: UICollectionViewFlowLayout,
+                        preferredSizeForItemAt indexPath: IndexPath) -> CGSize {
         .init(width: collectionView.frame.width, height: 40)
     }
 }

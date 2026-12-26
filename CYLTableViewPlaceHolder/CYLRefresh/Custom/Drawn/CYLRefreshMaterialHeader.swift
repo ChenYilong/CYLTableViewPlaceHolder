@@ -226,7 +226,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
     //      0.3).
     // [CN] origin 圆心点；percent 下拉百分比；begin / end 箭头开始、结束角度（0～1 代表 0～360）；rotate 箭头旋转角度
     //      （0～1 代表 0～360）；scale 箭头缩放比例（小于 0.3 时不绘制箭头）。
-    private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat, e end: CGFloat,
+    private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat,
+                                e end: CGFloat,
                                 r rotate: CGFloat, s scale: CGFloat) {
         guard percent > 0 else { return }
         // Add the arrow shape
@@ -244,7 +245,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
         tf = tf.translatedBy(x: origin.x, y: origin.y)
         tf = tf.rotated(by: rotateAdjust + rotate * 2 * .pi)
         tf = tf.translatedBy(x: -origin.x, y: -origin.y)
-        path.addArc(center: origin, radius: arrowBigRadius, startAngle: angleAdjust, endAngle: 3 * .pi / 2, clockwise: false,
+        path.addArc(center: origin, radius: arrowBigRadius, startAngle: angleAdjust, endAngle: 3 * .pi / 2,
+                    clockwise: false,
                     transform: tf)
 
         if scale > 0.3 {
@@ -256,7 +258,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
             tf = tf.translatedBy(x: -centerX, y: -centerY)
 
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius - arrowSize), transform: tf)
-            path.addLine(to: CGPoint(x: origin.x + (2 * arrowSize), y: origin.y - arrowBigRadius + (arrowSize / 2)), transform: tf)
+            path.addLine(to: CGPoint(x: origin.x + (2 * arrowSize), y: origin.y - arrowBigRadius + (arrowSize / 2)),
+                         transform: tf)
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius + (2 * arrowSize)), transform: tf)
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius + arrowSize), transform: tf)
 
@@ -265,7 +268,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
             tf = tf.translatedBy(x: -centerX, y: -centerY)
         }
 
-        path.addArc(center: origin, radius: arrowSmallRadius, startAngle: 3 * .pi / 2, endAngle: angleAdjust, clockwise: true,
+        path.addArc(center: origin, radius: arrowSmallRadius, startAngle: 3 * .pi / 2, endAngle: angleAdjust,
+                    clockwise: true,
                     transform: tf)
         path.closeSubpath()
     }
@@ -351,17 +355,20 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
         morph(shapeLayer, keyPath: "path", to: toPath, from: shapeLayer?.path, duration: 0.15, function: function)
         shapeLayer?.path = toPath
 
-        morph(shapeLayer, keyPath: "shadowPath", to: toPath, from: shapeLayer?.shadowPath, duration: 0.15, function: function)
+        morph(shapeLayer, keyPath: "shadowPath", to: toPath, from: shapeLayer?.shadowPath, duration: 0.15,
+              function: function)
         shapeLayer?.shadowPath = toPath
 
         let arrowPath = CGMutablePath()
-        buildArrowPath(arrowPath, origin: origin, p: 1, b: aniStartTrim, e: aniEndTrim, r: aniRotation, s: aniArrowScale)
+        buildArrowPath(arrowPath, origin: origin, p: 1, b: aniStartTrim, e: aniEndTrim, r: aniRotation,
+                       s: aniArrowScale)
         morph(arrowLayer, keyPath: "path", to: arrowPath, from: arrowLayer?.path, duration: 0.15, function: function)
         arrowLayer?.path = arrowPath
 
         let highlightPath = CGMutablePath()
         buildHighlightPath(highlightPath, origin: origin, radius: radius)
-        morph(highlightLayer, keyPath: "path", to: highlightPath, from: highlightLayer?.path, duration: 0.15, function: function)
+        morph(highlightLayer, keyPath: "path", to: highlightPath, from: highlightLayer?.path, duration: 0.15,
+              function: function)
         highlightLayer?.path = highlightPath
 
         self.origin = origin
@@ -399,7 +406,8 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
         buildCirclePath(toPath, origin: origin, radius: radius)
 
         let function = CAMediaTimingFunction(name: .easeOut)
-        morph(shapeLayer, keyPath: "path", to: toPath, from: shapeLayer?.path, duration: finishDuration, function: function)
+        morph(shapeLayer, keyPath: "path", to: toPath, from: shapeLayer?.path, duration: finishDuration,
+              function: function)
         morph(shapeLayer, keyPath: "shadowPath", to: toPath, from: shapeLayer?.shadowPath, duration: finishDuration,
               function: function)
 

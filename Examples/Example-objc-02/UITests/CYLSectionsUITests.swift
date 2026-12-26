@@ -53,12 +53,14 @@ final class CYLSectionsUITests: XCTestCase {
         let lower = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
         let upper = table.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         upper.press(forDuration: 0.1, thenDragTo: lower)
-        XCTAssertTrue(app.navigationBars["Header refreshing"].exists, "the rotation and the drag happen during the refresh")
+        XCTAssertTrue(app.navigationBars["Header refreshing"].exists,
+                      "the rotation and the drag happen during the refresh")
         saveScreenshot("1444-2-landscape-refreshing")
         XCTAssertTrue(app.navigationBars["Header completed 1"].waitForExistence(timeout: 45))
         sleep(2)
         saveScreenshot("1444-3-landscape-after-refresh")
-        XCTAssertEqual(section.frame.minY, landscapeY, accuracy: 2, "landscape: the content rests where it does without a refresh")
+        XCTAssertEqual(section.frame.minY, landscapeY, accuracy: 2,
+                       "landscape: the content rests where it does without a refresh")
         XCUIDevice.shared.orientation = .portrait
         sleep(2)
         saveScreenshot("1444-4-portrait-after-refresh")
@@ -89,7 +91,8 @@ final class CYLSectionsUITests: XCTestCase {
         guard let pinned = tops.filter({ $0 >= restTop - 40 }).min() else {
             return XCTFail("\(step): no section header near the top: \(tops)")
         }
-        XCTAssertLessThanOrEqual(pinned, restTop + 1, "\(step): the floating section header pins at the content's top edge")
+        XCTAssertLessThanOrEqual(pinned, restTop + 1,
+                                 "\(step): the floating section header pins at the content's top edge")
         XCTAssertGreaterThanOrEqual(pinned, restTop - 33, "\(step): pinned header within one header height")
         // `isHittable` raises "Failed to determine hittability" once the cell is fully off screen (no activation
         // point), so check the frame: the first row is gone or lies above the content's top edge.

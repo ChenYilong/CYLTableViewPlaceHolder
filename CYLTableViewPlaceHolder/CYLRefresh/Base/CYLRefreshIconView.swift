@@ -144,7 +144,8 @@ open class CYLRefreshIconView: UIView {
 
     // [EN] `doubleValue` of an object that answers it, else nil. [CN] 对象响应 `doubleValue` 时返回其值，否则为 nil。
     private static func doubleValue(of object: Any?) -> CGFloat? {
-        guard let object = object as? NSObject, object.responds(to: #selector(getter: NSNumber.doubleValue)) else { return nil }
+        guard let object = object as? NSObject,
+            object.responds(to: #selector(getter: NSNumber.doubleValue)) else { return nil }
         return (object.value(forKey: "doubleValue") as? NSNumber).map { CGFloat($0.doubleValue) }
     }
 
@@ -413,7 +414,8 @@ open class CYLRefreshIconView: UIView {
         }
         // [EN] The scenario builder adds the options a bundled file needs (Rive state machines, line icon colors).
         // [CN] 由场景组件构建方法补充内置文件需要的选项（Rive 状态机、线条图标颜色）。
-        let component = CYLPlaceholderComponent(bundledAnimation: fileName, fallbackStyle: .refresh, title: nil, size: size,
+        let component = CYLPlaceholderComponent(bundledAnimation: fileName, fallbackStyle: .refresh, title: nil,
+                                                size: size,
                                                 action: nil)
         // [EN] Without the scenario's default repeat count (0, loop): the refresh policy and `loopsWhilePlaying`
         // decide.

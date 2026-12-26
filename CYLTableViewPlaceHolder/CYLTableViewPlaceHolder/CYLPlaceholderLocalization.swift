@@ -56,7 +56,8 @@ public final class CYLPlaceholderLocalization: NSObject {
             storedLanguage = value
             lock.unlock()
             let post = {
-                NotificationCenter.default.post(name: CYLPlaceholderLocalization.languageDidChangeNotification, object: nil)
+                NotificationCenter.default.post(name: CYLPlaceholderLocalization.languageDidChangeNotification,
+                                                object: nil)
                 // [EN] The refresh texts follow this language while `CYLRefreshConfig.default.languageCode` is nil:
                 //      drop their cached bundles and tell the refresh controls to read their texts again.
                 // [CN] `CYLRefreshConfig.default.languageCode` 为 nil 时刷新文案跟随这里的语言：清除其语言包缓存并通知刷新控件重新读取文案。
@@ -125,7 +126,8 @@ public final class CYLPlaceholderLocalization: NSObject {
             // [CN] 明确的书写系统优先于地区："zh-Hans-HK" 是在香港使用的简体中文。
             let parts = lower.components(separatedBy: CharacterSet(charactersIn: "-_"))
             if parts.contains("hans") { return "zh-Hans" }
-            let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk") || parts.contains("mo")
+            let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk")
+                || parts.contains("mo")
             return traditional ? "zh-Hant" : "zh-Hans"
         }
         let base = lower.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? lower

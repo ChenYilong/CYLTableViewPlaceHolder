@@ -14,7 +14,8 @@ import XCTest
 
 final class CYLRefreshRiveDrawnTableTests: XCTestCase {
 
-    private let bow: [[Double]] = [[30, 0], [31.8, 0.14], [35.9, 0.43], [39.8, 0.66], [43.6, 0.82], [47.3, 0.94], [50, 1]]
+    private let bow: [[Double]] = [[30, 0], [31.8, 0.14], [35.9, 0.43], [39.8, 0.66], [43.6, 0.82], [47.3, 0.94],
+                                   [50, 1]]
 
     private func fraction(_ input: Double, _ table: [[Double]]? = nil) -> Double {
         CYLRefreshRiveDrawnTable.fraction(forInput: input, table: table ?? bow)
@@ -103,8 +104,11 @@ final class CYLRefreshRiveDrawnTableTests: XCTestCase {
 
     func testSlackIsContinuousWhereTheFractionReachesOne() {
         let table: [[Double]] = [[30, 0], [50, 1]]
-        let below = CYLRefreshRiveDrawnTable.slack(headerHeight: 180, fraction: CYLRefreshRiveDrawnTable.fraction(forInput: 49.9, table: table))
-        let at = CYLRefreshRiveDrawnTable.slack(headerHeight: 180, fraction: CYLRefreshRiveDrawnTable.fraction(forInput: 50, table: table))
+        let below = CYLRefreshRiveDrawnTable.slack(headerHeight: 180,
+                                                   fraction: CYLRefreshRiveDrawnTable.fraction(forInput: 49.9,
+                                                   table: table))
+        let at = CYLRefreshRiveDrawnTable.slack(headerHeight: 180,
+                                                fraction: CYLRefreshRiveDrawnTable.fraction(forInput: 50, table: table))
         XCTAssertEqual(at, 0, accuracy: 0.0001)
         XCTAssertLessThan(below, 1)
     }

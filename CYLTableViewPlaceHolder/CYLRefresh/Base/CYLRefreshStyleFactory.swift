@@ -179,12 +179,14 @@ public final class CYLRefreshStyleFactory: NSObject {
      *      没有 `riveFile`、没有 Rive 子库、文件找不到或无法读取）。
      */
     @objc(headerWithStyle:options:onFallback:)
-    public static func header(style: String?, options: [String: Any]?, onFallback: ((String) -> Void)?) -> CYLRefreshHeader {
+    public static func header(style: String?, options: [String: Any]?,
+                              onFallback: ((String) -> Void)?) -> CYLRefreshHeader {
         guard let known = CYLRefreshStyle.fromKey(style) else {
             onFallback?("unknown refresh style \(style ?? "(missing)")")
             return CYLRefreshStyle.classic.newHeader()
         }
-        if known == .rive { return riveHeader(options: options, onFallback: onFallback) ?? CYLRefreshStyle.classic.newHeader() }
+        if known == .rive { return riveHeader(options: options,
+                                              onFallback: onFallback) ?? CYLRefreshStyle.classic.newHeader() }
         return known.newHeader()
     }
 
@@ -194,12 +196,14 @@ public final class CYLRefreshStyleFactory: NSObject {
      * [CN] 指定样式的新刷新尾，`options` 为 `rive...` 创建参数；`onFallback` 同 `header(style:options:onFallback:)`。
      */
     @objc(footerWithStyle:options:onFallback:)
-    public static func footer(style: String?, options: [String: Any]?, onFallback: ((String) -> Void)?) -> CYLRefreshFooter {
+    public static func footer(style: String?, options: [String: Any]?,
+                              onFallback: ((String) -> Void)?) -> CYLRefreshFooter {
         guard let known = CYLRefreshStyle.fromKey(style) else {
             onFallback?("unknown refresh style \(style ?? "(missing)")")
             return CYLRefreshStyle.classic.newFooter()
         }
-        if known == .rive { return riveFooter(options: options, onFallback: onFallback) ?? CYLRefreshStyle.classic.newFooter() }
+        if known == .rive { return riveFooter(options: options,
+                                              onFallback: onFallback) ?? CYLRefreshStyle.classic.newFooter() }
         return known.newFooter()
     }
 
@@ -226,10 +230,13 @@ public final class CYLRefreshStyleFactory: NSObject {
     private static func reportMissingRiveFile(_ file: String) {
         let exists = FileManager.default.fileExists(atPath: file)
         guard !exists || !FileManager.default.isReadableFile(atPath: file) else { return }
-        CYLPlaceholderResourceReporter.shared.report(resource: file, reason: exists ? "unreadable" : "file not found", source: nil)
+        CYLPlaceholderResourceReporter.shared.report(resource: file, reason: exists ? "unreadable" : "file not found",
+                                                     source: nil)
     }
 
-    private static func riveParts(_ options: [String: Any]?, _ onFallback: ((String) -> Void)?) -> (CYLRefreshRiveBuilding.Type, CYLRefreshRiveOptions)? {
+    private static func riveParts(_ options: [String: Any]?,
+                                  _ onFallback: ((String) -> Void)?) -> (CYLRefreshRiveBuilding.Type,
+                                  CYLRefreshRiveOptions)? {
         guard let parsed = CYLRefreshRiveOptions(dictionary: options) else {
             // [EN] Without options the style is only a name (the old entry points): classic, nothing to report.
             // [CN] 没有选项时样式只是个名字（旧入口）：经典样式，无需报告。

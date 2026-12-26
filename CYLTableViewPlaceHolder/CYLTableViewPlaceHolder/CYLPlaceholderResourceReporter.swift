@@ -187,10 +187,12 @@ public final class CYLPlaceholderResourceReporter: NSObject {
         }
         guard let first = visible.first else { return nil }
         if visible.count == 1 {
-            let format = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderResourceMissing", "Missing resource: %@ (%@)")
+            let format = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderResourceMissing",
+                                                             "Missing resource: %@ (%@)")
             return String(format: format, first.name, first.reason)
         }
-        let format = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderResourcesMissing", "Missing resources: %1$@ +%2$ld more")
+        let format = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderResourcesMissing",
+                                                         "Missing resources: %1$@ +%2$ld more")
         return String(format: format, first.name, visible.count - 1)
     }
 

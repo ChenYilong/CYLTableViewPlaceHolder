@@ -178,7 +178,8 @@ final class CYLPlaceholderController: NSObject {
         if existing == nil {
             let created = CYLPlaceholderController()
             created.scrollView = scrollView
-            objc_setAssociatedObject(scrollView, CYLPlaceholderKey.controller, created, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            objc_setAssociatedObject(scrollView, CYLPlaceholderKey.controller, created,
+                                     .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             existing = created
         }
         guard let controller = existing else { return }
@@ -205,7 +206,8 @@ final class CYLPlaceholderController: NSObject {
     // [CN] 加载更多类控件（CYLRefresh 或 MJRefresh 的刷新尾与 trailer）：空列表没有更多可加载；内容高度为 0 时刷新尾会
     //      跑到顶部、压在占位图上。刷新头保留（issue #8）。
     private static let loadMoreClasses: [AnyClass] =
-        ["CYLRefreshFooter", "CYLRefreshTrailer", "MJRefreshFooter", "MJRefreshTrailer"].compactMap { NSClassFromString($0) }
+        ["CYLRefreshFooter", "CYLRefreshTrailer", "MJRefreshFooter",
+         "MJRefreshTrailer"].compactMap { NSClassFromString($0) }
 
     static func isLoadMoreControl(_ view: UIView) -> Bool {
         loadMoreClasses.contains { view.isKind(of: $0) }
@@ -260,7 +262,8 @@ final class CYLPlaceholderController: NSObject {
         }
         guard let collection = scrollView as? UICollectionView, let source = collection.dataSource else { return false }
         let sections = source.numberOfSections?(in: collection) ?? 1
-        for section in 0..<max(sections, 0) where source.collectionView(collection, numberOfItemsInSection: section) > 0 {
+        for section in 0..<max(sections, 0) where source.collectionView(collection,
+            numberOfItemsInSection: section) > 0 {
             return false
         }
         return true
@@ -320,7 +323,8 @@ private func cylPlaceholderSwizzle(_ cls: AnyClass, _ pairs: [(original: Selecto
         guard let oldMethod = class_getInstanceMethod(cls, pair.original),
               let newMethod = class_getInstanceMethod(cls, pair.replacement) else { continue }
         if class_addMethod(cls, pair.original, method_getImplementation(newMethod), method_getTypeEncoding(newMethod)) {
-            class_replaceMethod(cls, pair.replacement, method_getImplementation(oldMethod), method_getTypeEncoding(oldMethod))
+            class_replaceMethod(cls, pair.replacement, method_getImplementation(oldMethod),
+                                method_getTypeEncoding(oldMethod))
         } else {
             method_exchangeImplementations(oldMethod, newMethod)
         }
@@ -337,24 +341,33 @@ extension UIScrollView {
             (#selector(setter: UITableView.dataSource), #selector(UITableView.cylPlaceholderSetDataSource(_:))),
             (#selector(UITableView.beginUpdates), #selector(UITableView.cylPlaceholderBeginUpdates)),
             (#selector(UITableView.endUpdates), #selector(UITableView.cylPlaceholderEndUpdates)),
-            (#selector(UITableView.insertSections(_:with:)), #selector(UITableView.cylPlaceholderInsertSections(_:with:))),
-            (#selector(UITableView.deleteSections(_:with:)), #selector(UITableView.cylPlaceholderDeleteSections(_:with:))),
-            (#selector(UITableView.reloadSections(_:with:)), #selector(UITableView.cylPlaceholderReloadSections(_:with:))),
-            (#selector(UITableView.moveSection(_:toSection:)), #selector(UITableView.cylPlaceholderMoveSection(_:toSection:))),
+            (#selector(UITableView.insertSections(_:with:)),
+             #selector(UITableView.cylPlaceholderInsertSections(_:with:))),
+            (#selector(UITableView.deleteSections(_:with:)),
+             #selector(UITableView.cylPlaceholderDeleteSections(_:with:))),
+            (#selector(UITableView.reloadSections(_:with:)),
+             #selector(UITableView.cylPlaceholderReloadSections(_:with:))),
+            (#selector(UITableView.moveSection(_:toSection:)),
+             #selector(UITableView.cylPlaceholderMoveSection(_:toSection:))),
             (#selector(UITableView.insertRows(at:with:)), #selector(UITableView.cylPlaceholderInsertRows(at:with:))),
             (#selector(UITableView.deleteRows(at:with:)), #selector(UITableView.cylPlaceholderDeleteRows(at:with:))),
             (#selector(UITableView.reloadRows(at:with:)), #selector(UITableView.cylPlaceholderReloadRows(at:with:))),
             (#selector(UITableView.moveRow(at:to:)), #selector(UITableView.cylPlaceholderMoveRow(at:to:))),
             (#selector(UITableView.performBatchUpdates(_:completion:)),
              #selector(UITableView.cylPlaceholderPerformBatchUpdates(_:completion:))),
-            (NSSelectorFromString("reconfigureRowsAtIndexPaths:"), #selector(UITableView.cylPlaceholderReconfigureRows(at:)))
+            (NSSelectorFromString("reconfigureRowsAtIndexPaths:"),
+             #selector(UITableView.cylPlaceholderReconfigureRows(at:)))
         ])
         cylPlaceholderSwizzle(UICollectionView.self, [
             (#selector(UICollectionView.reloadData), #selector(UICollectionView.cylPlaceholderReloadData)),
-            (#selector(setter: UICollectionView.dataSource), #selector(UICollectionView.cylPlaceholderSetDataSource(_:))),
-            (#selector(UICollectionView.insertSections(_:)), #selector(UICollectionView.cylPlaceholderInsertSections(_:))),
-            (#selector(UICollectionView.deleteSections(_:)), #selector(UICollectionView.cylPlaceholderDeleteSections(_:))),
-            (#selector(UICollectionView.reloadSections(_:)), #selector(UICollectionView.cylPlaceholderReloadSections(_:))),
+            (#selector(setter: UICollectionView.dataSource),
+             #selector(UICollectionView.cylPlaceholderSetDataSource(_:))),
+            (#selector(UICollectionView.insertSections(_:)),
+             #selector(UICollectionView.cylPlaceholderInsertSections(_:))),
+            (#selector(UICollectionView.deleteSections(_:)),
+             #selector(UICollectionView.cylPlaceholderDeleteSections(_:))),
+            (#selector(UICollectionView.reloadSections(_:)),
+             #selector(UICollectionView.cylPlaceholderReloadSections(_:))),
             (#selector(UICollectionView.moveSection(_:toSection:)),
              #selector(UICollectionView.cylPlaceholderMoveSection(_:toSection:))),
             (#selector(UICollectionView.insertItems(at:)), #selector(UICollectionView.cylPlaceholderInsertItems(at:))),
@@ -450,19 +463,22 @@ extension UITableView {
     }
 
     @objc(cyl_ph_insertSections:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderInsertSections(_ sections: NSIndexSet?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderInsertSections(_ sections: NSIndexSet?,
+                                                          with animation: UITableView.RowAnimation) {
         cylPlaceholderInsertSections(sections, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
 
     @objc(cyl_ph_deleteSections:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderDeleteSections(_ sections: NSIndexSet?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderDeleteSections(_ sections: NSIndexSet?,
+                                                          with animation: UITableView.RowAnimation) {
         cylPlaceholderDeleteSections(sections, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
 
     @objc(cyl_ph_reloadSections:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderReloadSections(_ sections: NSIndexSet?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderReloadSections(_ sections: NSIndexSet?,
+                                                          with animation: UITableView.RowAnimation) {
         cylPlaceholderReloadSections(sections, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
@@ -474,19 +490,22 @@ extension UITableView {
     }
 
     @objc(cyl_ph_insertRowsAtIndexPaths:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderInsertRows(at indexPaths: NSArray?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderInsertRows(at indexPaths: NSArray?,
+                                                      with animation: UITableView.RowAnimation) {
         cylPlaceholderInsertRows(at: indexPaths, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
 
     @objc(cyl_ph_deleteRowsAtIndexPaths:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderDeleteRows(at indexPaths: NSArray?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderDeleteRows(at indexPaths: NSArray?,
+                                                      with animation: UITableView.RowAnimation) {
         cylPlaceholderDeleteRows(at: indexPaths, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
 
     @objc(cyl_ph_reloadRowsAtIndexPaths:withRowAnimation:)
-    fileprivate dynamic func cylPlaceholderReloadRows(at indexPaths: NSArray?, with animation: UITableView.RowAnimation) {
+    fileprivate dynamic func cylPlaceholderReloadRows(at indexPaths: NSArray?,
+                                                      with animation: UITableView.RowAnimation) {
         cylPlaceholderReloadRows(at: indexPaths, with: animation)
         cylPlaceholderController?.scheduleUpdate()
     }
