@@ -397,6 +397,12 @@ export struct CYLRefreshComponentView {
     return this.model() as CYLRefreshComponentModel;
   }
 
+  /** The icon's file when an Image draws it (GIF, SVG, still pictures), else null. */
+  private imageIconPath(): string | null {
+    const icon = this.shown().cyl_iconView.current;
+    return icon !== null && icon.engine() === CYLRefreshIconEngine.Image ? icon.filePath : null;
+  }
+
   @Builder
   sideIcon() {
     if (cylSideImage(this.shown()) !== null) {
@@ -471,9 +477,8 @@ export struct CYLRefreshComponentView {
       } else if (this.shown().cyl_iconView.placeholderView !== null) {
         // Lottie, PAG, Rive: the library's animation view, driven by the icon's playback policy.
         CYLPlaceholderAnimationContent({ view: this.shown().cyl_iconView.placeholderView as CYLPlaceholderAnimationContentView })
-      } else if (this.shown().cyl_iconView.current !== null && this.shown().cyl_iconView.current.filePath !== null &&
-        this.shown().cyl_iconView.current.engine() === CYLRefreshIconEngine.Image) {
-        Image(CYLRefreshBundle.animationSource(this.shown().cyl_iconView.current.filePath as string))
+      } else if (this.imageIconPath() !== null) {
+        Image(CYLRefreshBundle.animationSource(this.imageIconPath() as string))
           .width(this.shown().cyl_iconView.iconSize.width)
           .height(this.shown().cyl_iconView.iconSize.height)
           .objectFit(ImageFit.Contain)
