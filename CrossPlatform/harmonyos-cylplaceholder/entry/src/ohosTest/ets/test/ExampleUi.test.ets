@@ -140,7 +140,7 @@ export default function exampleUiTest() {
       // The back footer's area is the bar: at rest at the end its text sits inside the bar, under the last row.
       const footer = await (await find(driver,
         ['上拉可以加载更多', 'Pull up to load more', '正在加载更多的数据...', 'Loading...'])).getBounds();
-      expect(footer.top >= bar.top - 1).assertTrue();
+      expect(bar.top - 2 <= footer.top && footer.top < bar.bottom).assertTrue();
     });
 
     it('opensAScenario', 0, async () => {

@@ -936,7 +936,7 @@ export struct CYLRefreshContainer {
           .height(this.footerSecondaryHeight())
           // The footer's top, so the second floor moves with it above the overlay; never above the view's top.
           .position({ x: 0, y: Math.max(0,
-            CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom, 0, this.bottomOverlayInset)) })
+            CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom, 0, this.bottomOverlayInset, this.atEnd)) })
           .zIndex((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryOpen ? 3 : 0)
         }
       }
