@@ -5117,4 +5117,5 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 
 - **Context:** base `origin/master` at `c65fb38a`. Acceptance: 100 = every style chip draws on an emulator without a remount, a test fails without the fix; 60 = the test fails without the fix and passes with it.
 - **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
-- TODO: capture every style chip on an emulator, and check that the posted layout does not repeat without end while a style animates. Score 0 (the shared build lock was busy).
+- **Proof (2026-12-27, `d71dbab1`, API 37 x86_64 emulator, release build):** all nine chips draw a header and a footer without a remount (`rive` is classic there, the example has no `:merged-rive`); captures on the Windows machine: `android-rn-pr111-headers-`, `-footers-` and `-drawn-footers-d71dbab1-20261227.png`. At rest the app renders 0 frames in 5 s at 0 % CPU. 36 Android tests pass; without the override the two new ones fail. Score 90.
+- TODO: the drawn footers (bezier radar and circle, delivery, phoenix, taurus) show only a clipped strip, as they did with a remount on `7607bd12`; cause not investigated. Score 0.
