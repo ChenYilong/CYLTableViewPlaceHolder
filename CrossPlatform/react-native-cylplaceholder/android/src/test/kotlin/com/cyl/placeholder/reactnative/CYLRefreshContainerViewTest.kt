@@ -82,24 +82,19 @@ class CYLRefreshContainerViewTest {
     fun aLayoutRequestedDuringTheContainersOwnPassDoesNotRepeatWithoutEnd() {
         val parent = ReactLikeParent(activity)
         val view = CYLRefreshContainerView(activity)
-        var passes = 0
-        // Content that asks the container for a layout each time it is laid out; the limit keeps a repeat from hanging the test.
-        view.addView(object : ScrollView(activity) {
-            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-                super.onLayout(changed, l, t, r, b)
-                if (++passes < 50) view.requestLayout()
-            }
-        })
+        view.addView(ScrollView(activity))
         parent.addView(view)
         activity.setContentView(parent)
         idle(100)
         parent.frozen = true
-        passes = 0
+        // Asks for a layout each time the container is laid out; the limit keeps a repeat from hanging the test.
+        var passes = 0
+        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> if (++passes < 50) view.requestLayout() }
 
         view.requestLayout()
         idle(100)
 
-        assertTrue("$passes layout passes", passes in 1..2)
+        assertEquals(1, passes)
     }
 
     @Test

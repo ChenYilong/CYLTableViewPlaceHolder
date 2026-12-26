@@ -85,20 +85,12 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
     //      after the first layout (a style prop changing) stayed 0 x 0: the container measures and lays itself out again.
     // [CN] React Native 的视图忽略 requestLayout()，只布局 React 自己改动的视图，所以首次布局之后添加的头部或尾部（样式属性改变）
     //      一直是 0 x 0：这里让容器自己重新测量并布局。
-    // [EN] One pass at a time: a request while one is waiting or running adds none, so the pass cannot post itself without end.
-    // [CN] 同一时间只有一次布局：等待或执行期间的请求不再新增，因此布局不会无休止地重新投递自己。
-    private var layoutPosted = false
-
     override fun requestLayout() {
         super.requestLayout()
-        if (layoutPosted) return
-        layoutPosted = true
         post {
-            if (width > 0 && height > 0) {
-                measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
-                layout(left, top, right, bottom)
-            }
-            layoutPosted = false
+            if (width == 0 || height == 0) return@post
+            measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+            layout(left, top, right, bottom)
         }
     }
 
