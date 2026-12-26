@@ -8,7 +8,6 @@ arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyo
 arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyos-cylplaceholder/entry/src/main/ets/pages/ScenariosTab.ets	1
 arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyos-cylplaceholder/entry/src/main/ets/pages/SupportPage.ets	1
 arkts	@performance/bad-deep-clone-check	CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/ets/CYLPlaceholderCompatibleLottieSupport.ets	1
-arkts	@performance/hp-arkts-no-use-any-export-other	CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/Index.ets	22
 arkts	@performance/hp-arkui-use-local-var-to-replace-state-var	CrossPlatform/harmonyos-cylplaceholder/entry/src/main/ets/pages/RefreshIconDemoPage.ets	1
 arkts	@performance/monitor-invisible-area-in-image-animation	CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/ets/refresh/CYLRefreshView.ets	2
 detekt	ComplexCondition	android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/ExampleStyle.kt	1
