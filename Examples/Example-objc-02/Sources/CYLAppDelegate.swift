@@ -21,7 +21,8 @@ class CYLAppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+        let configuration = UISceneConfiguration(name: "Default Configuration",
+                                                 sessionRole: connectingSceneSession.role)
         configuration.delegateClass = CYLSceneDelegate.self
         return configuration
     }

@@ -10,8 +10,9 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * The Android half of flutter_cylplaceholder: it registers the platform view factories of the native `CYLPlaceholderView`, `CYLPlaceholderStackView` and the refresh header (`CYLRefreshDrivenLayout`) and the
- * method channel that drives the native `CYLPlaceholderHUD`. Everything they show is the native component of this repository
+ * The Android half of flutter_cylplaceholder: it registers the platform view factories of the native
+ * `CYLPlaceholderView`, `CYLPlaceholderStackView` and the refresh header (`CYLRefreshDrivenLayout`) and the method
+ * channel that drives the native `CYLPlaceholderHUD`. Everything they show is the native component of this repository
  * (`com.cyl.placeholder`), reached through `com.cyl.placeholder.bridge`; there is no second implementation here.
  */
 class FlutterCylplaceholderPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler {
@@ -50,7 +51,7 @@ class FlutterCylplaceholderPlugin : FlutterPlugin, ActivityAware, MethodChannel.
         val bridge = hud ?: CYLPlaceholderHUDBridge(host, host.findViewById<ViewGroup>(android.R.id.content)) { action ->
             hudChannel?.invokeMethod("onAction", action)
         }.also { hud = it }
-        @Suppress("UNCHECKED_CAST")
+        @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val arguments = call.arguments as? Map<String, Any?>
         if (bridge.handle(call.method, arguments)) result.success(null) else result.notImplemented()
     }

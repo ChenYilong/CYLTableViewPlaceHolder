@@ -95,7 +95,7 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
         floor.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.centerXAnchor.constraint(equalTo: floor.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: floor.centerYAnchor),
+            stack.centerYAnchor.constraint(equalTo: floor.centerYAnchor)
         ])
         normal.secondaryView = floor
         header = normal
@@ -125,10 +125,12 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
     /// paging_page.dart: a server of 45 items, 10 per page, 2 seconds per request; refresh on start.
     /// The four scroll modes of a header, in the order of `CYLRefreshScrollMode`, with their names.
     private static let scrollModes: [(mode: CYLRefreshScrollMode, name: CYLScenarioL10n)] = [
-        (.move, .easyScrollMove), (.stretch, .easyScrollStretch), (.front, .easyScrollFront), (.behind, .easyScrollBehind),
+        (.move, .easyScrollMove), (.stretch, .easyScrollStretch), (.front, .easyScrollFront), (.behind,
+            .easyScrollBehind)
     ]
 
-    /// Scroll modes: a classic header and footer over 30 rows; the first four rows are the modes, a tap makes one the header's.
+    /// Scroll modes: a classic header and footer over 30 rows; the first four rows are the modes, a tap makes one the
+    /// header's.
     private func setUpScrollMode() {
         header = CYLRefreshNormalHeader.attach(to: tableView, target: self, action: #selector(refreshScrollMode))
         footer = CYLRefreshBackNormalFooter.attach(to: tableView, target: self, action: #selector(loadScrollMode))
@@ -171,7 +173,8 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
             }
         }
         paging.itemsDidChange = { [weak self] paging in
-            self?.rows = (paging.items as? [Int] ?? []).map { String(format: CYLScenarioLocalizedString(.refreshStyleTestDataRow), $0) }
+            self?.rows = (paging.items as? [Int]
+                          ?? []).map { String(format: CYLScenarioLocalizedString(.refreshStyleTestDataRow), $0) }
             self?.tableView.reloadData()
         }
         self.paging = paging
@@ -201,7 +204,8 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
         tableView.reloadData()
         DispatchQueue.main.async { [weak self] in
             guard let self = self, !self.rows.isEmpty else { return }
-            self.tableView.scrollToRow(at: IndexPath(row: self.rows.count - 1, section: 0), at: .bottom, animated: false)
+            self.tableView.scrollToRow(at: IndexPath(row: self.rows.count - 1, section: 0), at: .bottom,
+                                       animated: false)
         }
     }
 
@@ -235,7 +239,7 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
             String(format: CYLScenarioLocalizedString(.easyRefreshCount), refreshCount),
             String(format: CYLScenarioLocalizedString(.easyLoadCount), loadCount),
             CYLScenarioLocalizedString(headerOnEdge ? .easyHeaderOnEdge : .easyHeaderAnywhere),
-            CYLScenarioLocalizedString(footerOnEdge ? .easyFooterOnEdge : .easyFooterAnywhere),
+            CYLScenarioLocalizedString(footerOnEdge ? .easyFooterOnEdge : .easyFooterAnywhere)
         ] + (0..<count).map { String(format: CYLScenarioLocalizedString(.refreshStyleTestDataRow), $0 + 1) }
         tableView.reloadData()
     }
@@ -296,7 +300,8 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             guard let self = self else { return }
             let first = max(1, self.earliestMessage - 10)
-            let added = (first..<self.earliestMessage).map { String(format: CYLScenarioLocalizedString(.easyMessageRow), $0) }
+            let added = (first..<self.earliestMessage).map { String(format: CYLScenarioLocalizedString(.easyMessageRow),
+                $0) }
             self.earliestMessage = first
             // Keep the visible messages in place: add the height of the new rows to the offset.
             let before = self.tableView.contentSize.height
@@ -305,7 +310,8 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
             self.tableView.layoutIfNeeded()
             let offset = self.tableView.contentOffset
             self.tableView.cylHeader?.endRefreshing()
-            self.tableView.contentOffset = CGPoint(x: offset.x, y: offset.y + self.tableView.contentSize.height - before)
+            self.tableView.contentOffset = CGPoint(x: offset.x,
+                                                   y: offset.y + self.tableView.contentSize.height - before)
             if first == 1 { self.header?.isHidden = true }
         }
     }

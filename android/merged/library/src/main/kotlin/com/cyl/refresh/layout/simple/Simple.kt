@@ -45,7 +45,8 @@ open class SimpleBoundaryDecider : ScrollBoundaryDecider {
         boundary?.canRefresh(content) ?: CYLRefreshUtil.canRefresh(content, mActionEvent)
 
     override fun canLoadMore(content: View): Boolean =
-        boundary?.canLoadMore(content) ?: CYLRefreshUtil.canLoadMore(content, mActionEvent, mEnableLoadMoreWhenContentNotFull)
+        boundary?.canLoadMore(content)
+            ?: CYLRefreshUtil.canLoadMore(content, mActionEvent, mEnableLoadMoreWhenContentNotFull)
 }
 
 /**
@@ -90,9 +91,17 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
     protected constructor(wrappedView: View, wrappedInternal: RefreshComponent?) : super(wrappedView.context, null, 0) {
         mWrappedView = wrappedView
         mWrappedInternal = wrappedInternal
-        if (this is RefreshFooter && wrappedInternal is RefreshHeader && wrappedInternal.spinnerStyle == SpinnerStyle.MatchLayout) {
+        if (
+            this is RefreshFooter
+                && wrappedInternal is RefreshHeader
+                && wrappedInternal.spinnerStyle == SpinnerStyle.MatchLayout
+        ) {
             wrappedInternal.view.scaleY = -1f
-        } else if (this is RefreshHeader && wrappedInternal is RefreshFooter && wrappedInternal.spinnerStyle == SpinnerStyle.MatchLayout) {
+        } else if (
+            this is RefreshHeader
+                && wrappedInternal is RefreshFooter
+                && wrappedInternal.spinnerStyle == SpinnerStyle.MatchLayout
+        ) {
             wrappedInternal.view.scaleY = -1f
         }
     }
@@ -100,7 +109,9 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
     /**
      * A component drawn by a subclass.
      */
-    protected constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr)
+    protected constructor(
+        context: Context, attrs: AttributeSet?, defStyleAttr: Int
+    ) : super(context, attrs, defStyleAttr)
 
     override fun equals(other: Any?): Boolean {
         if (!super.equals(other)) {
@@ -117,7 +128,8 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
     private val wrapped: RefreshComponent?
         get() = mWrappedInternal?.takeIf { it !== this }
 
-    override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int = wrapped?.onFinish(refreshLayout, success) ?: 0
+    override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int =
+        wrapped?.onFinish(refreshLayout, success) ?: 0
 
     override fun onAutoRefresh(isAutoRefresh: Boolean) {
         mIsAutoRefresh = isAutoRefresh
@@ -197,7 +209,8 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
     /**
      * Passes no-more-data to a wrapped footer; false when there is none.
      */
-    open fun setNoMoreData(noMoreData: Boolean): Boolean = (mWrappedInternal as? RefreshFooter)?.setNoMoreData(noMoreData) == true
+    open fun setNoMoreData(noMoreData: Boolean): Boolean = (mWrappedInternal as? RefreshFooter)
+        ?.setNoMoreData(noMoreData) == true
 
     override fun autoOpen(duration: Int, dragRate: Float, animationOnly: Boolean): Boolean = false
 }
@@ -206,15 +219,25 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
  * An [OnMultiListener] whose methods do nothing; override the ones needed (`SimpleMultiListener`).
  */
 open class SimpleMultiListener : OnMultiListener {
-    override fun onHeaderMoving(header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int) {}
-    override fun onHeaderReleased(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {}
-    override fun onHeaderStartAnimator(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {}
-    override fun onHeaderFinish(header: RefreshHeader?, success: Boolean) {}
-    override fun onFooterMoving(footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {}
-    override fun onFooterReleased(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {}
-    override fun onFooterStartAnimator(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {}
-    override fun onFooterFinish(footer: RefreshFooter?, success: Boolean) {}
-    override fun onRefresh(refreshLayout: RefreshLayout) {}
-    override fun onLoadMore(refreshLayout: RefreshLayout) {}
-    override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {}
+    override fun onHeaderMoving(
+        header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int
+    ) { /* not needed */ }
+    override fun onHeaderReleased(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) { /* not needed */ }
+    override fun onHeaderStartAnimator(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {
+        // not needed
+    }
+    override fun onHeaderFinish(header: RefreshHeader?, success: Boolean) { /* not needed */ }
+    override fun onFooterMoving(
+        footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int
+    ) { /* not needed */ }
+    override fun onFooterReleased(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) { /* not needed */ }
+    override fun onFooterStartAnimator(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {
+        // not needed
+    }
+    override fun onFooterFinish(footer: RefreshFooter?, success: Boolean) { /* not needed */ }
+    override fun onRefresh(refreshLayout: RefreshLayout) { /* not needed */ }
+    override fun onLoadMore(refreshLayout: RefreshLayout) { /* not needed */ }
+    override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {
+        // not needed
+    }
 }

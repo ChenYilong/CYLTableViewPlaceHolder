@@ -38,10 +38,9 @@ function resolveLanguage(tag) {
 /** The system language of the WeChat client, or English outside a mini program (unit tests). */
 function systemLanguage() {
   try {
-    // eslint-disable-next-line no-undef
     const info = typeof wx !== 'undefined' && (wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync())
     return resolveLanguage(info && info.language)
-  } catch (e) {
+  } catch {
     return 'en'
   }
 }

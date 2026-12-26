@@ -48,7 +48,8 @@ final class CYLFeedViewController: UITableViewController {
         }
         header.setIconAnimation(bundled: "CYLRefreshPullArrow.json", size: CGSize(width: 28, height: 28), for: .idle)
         header.setIconAnimation(bundled: "CYLRefreshClockwise.json", size: CGSize(width: 28, height: 28), for: .pulling)
-        header.setIconAnimation(bundled: "CYLPlaceholderProgress.pag", size: CGSize(width: 32, height: 32), for: .refreshing)
+        header.setIconAnimation(bundled: "CYLPlaceholderProgress.pag", size: CGSize(width: 32, height: 32),
+                                for: .refreshing)
         tableView.cylHeader = header
         let footer = CYLRefreshAutoAnimationFooter { [weak self] in
             self?.loadMore()
@@ -74,7 +75,7 @@ final class CYLFeedViewController: UITableViewController {
             return CYLPlaceholderStackView(scenario: .loading, actions: nil)
         case .failed:
             return CYLPlaceholderStackView(scenario: .retryButton, actions: [
-                .retry: { [weak self] _, _ in self?.loadFirstPage() },
+                .retry: { [weak self] _, _ in self?.loadFirstPage() }
             ])
         }
     }

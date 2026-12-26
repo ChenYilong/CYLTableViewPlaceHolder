@@ -192,6 +192,7 @@ function parse(configuration, language) {
   for (const override of overrides || []) {
     const index = override && typeof override === 'object' ? override.index : undefined
     if (!Number.isInteger(index) || index < 0 || index >= components.length) fail('Each override needs the "index" of an existing component.')
+    // eslint-disable-next-line no-unused-vars -- `_` takes "index" out of the fields that are applied
     const { index: _, ...fields } = override
     applyConfiguration(components[index], fields)
   }
@@ -270,7 +271,6 @@ function parsePlist(text) {
 function readConfigurationFile(path) {
   let text
   try {
-    // eslint-disable-next-line no-undef
     text = wx.getFileSystemManager().readFileSync(path.replace(/^\//, ''), 'utf8')
   } catch (e) {
     fail('The configuration file cannot be read: ' + (e && (e.errMsg || e.message)))
@@ -289,7 +289,7 @@ function readConfigurationFile(path) {
 function parseJSON(text) {
   try {
     return JSON.parse(text)
-  } catch (e) {
+  } catch {
     return fail('The configuration file is not a JSON object.')
   }
 }

@@ -2,9 +2,10 @@
 //  CYLRefreshRiveRetractTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The retract rules of the `rive` style (docs/Refresh-Library-Parity.md, "Rive drawn-height table", the end black): which styles keep their art
-//       while the header retracts after a refresh, and when the retracting header counts as out of view. RiveRuntime is not part of this test target,
-//       so the pure helper `CYLRefreshRiveRetract` is tested, not the Rive view.
+//  [EN] The retract rules of the `rive` style (docs/Refresh-Library-Parity.md, "Rive drawn-height table", the end
+//       black): which styles keep their art while the header retracts after a refresh, and when the retracting header
+//       counts as out of view. RiveRuntime is not part of this test target, so the pure helper `CYLRefreshRiveRetract`
+//       is tested, not the Rive view.
 //  [CN] `rive` 样式的收回规则：哪些样式在刷新后刷新头收回期间保持画面，以及收回中的刷新头何时算离开视野。测试目标不含 RiveRuntime，
 //       所以测试的是纯辅助函数 `CYLRefreshRiveRetract`，而不是 Rive 视图。
 //

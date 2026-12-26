@@ -1,12 +1,13 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/ValueAnimator.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/ValueAnimator.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API: the class, the selectors
-//      (`+newWithFrom:to:`, `+newWithTarget:selector:`, `-setFrom:to:`, ...), the delegate protocol and the two enums with
-//      their Objective-C case names (`AnimatorInterpolatorLinear`, `AnimatorRepeatModeReverse`, ...). The drawn styles
-//      (Objective-C) get them from the generated Swift header through the umbrella header; the block typedef
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API: the class, the
+//      selectors (`+newWithFrom:to:`, `+newWithTarget:selector:`, `-setFrom:to:`, ...), the delegate protocol and the
+//      two enums with their Objective-C case names (`AnimatorInterpolatorLinear`, `AnimatorRepeatModeReverse`, ...).
+//      The drawn styles (Objective-C) get them from the generated Swift header through the umbrella header; the block
+//      typedef
 //      `CYLRefreshAnimatorInterpolatorBlock` stays in `CYLRefreshValueAnimator.h`. Public only so the module's
 //      Objective-C files can read it (an internal helper of the drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变：类、选择器（`+newWithFrom:to:`、
@@ -105,7 +106,7 @@ public final class CYLRefreshValueAnimator: NSObject {
      * [CN] 从 `from` 到 `to` 的新动画器。
      */
     @objc(newWithFrom:to:)
-    public class func newWith(from: CGFloat, to: CGFloat) -> CYLRefreshValueAnimator {
+    public static func newWith(from: CGFloat, to: CGFloat) -> CYLRefreshValueAnimator {
         let animator = CYLRefreshValueAnimator()
         animator.setFrom(from, to: to)
         return animator
@@ -116,7 +117,7 @@ public final class CYLRefreshValueAnimator: NSObject {
      * [CN] 每帧向 `target` 发送 `action`（参数为动画器）的新动画器。
      */
     @objc(newWithTarget:selector:)
-    public class func newWith(target: AnyObject?, selector action: Selector) -> CYLRefreshValueAnimator {
+    public static func newWith(target: AnyObject?, selector action: Selector) -> CYLRefreshValueAnimator {
         let animator = CYLRefreshValueAnimator()
         animator.setTarget(target, selector: action)
         return animator
@@ -312,9 +313,9 @@ public final class CYLRefreshValueAnimator: NSObject {
     }
 
     @objc private func step(_ link: CADisplayLink) {
-        // [EN] The display link retains the animator, and an endless animator (repeatCount INFINITY) never stops by itself:
-        //      once its owner (target and delegate, both weak) is released, stop, so the link and the animator are released
-        //      instead of ticking every frame for the rest of the app's life.
+        // [EN] The display link retains the animator, and an endless animator (repeatCount INFINITY) never stops by
+        //      itself: once its owner (target and delegate, both weak) is released, stop, so the link and the animator
+        //      are released instead of ticking every frame for the rest of the app's life.
         // [CN] display link 强持有动画器，无限重复（repeatCount INFINITY）的动画器不会自己停止：其拥有者（target 与 delegate，都是弱引用）
         //      释放后就停止，使 display link 与动画器被释放，而不是在应用余下的生命周期里每帧空转。
         if hasOwner && target == nil && delegate == nil {

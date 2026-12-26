@@ -8,8 +8,8 @@
 
 // [EN] The legacy delegate API (`cylReloadData` with `CYLTableViewPlaceHolderDelegate`), in Swift since 2026-11-19 with
 //      the same selectors: `cylReloadData`, and the internal `placeHolderView` (read through key-value coding by
-//      `-[UIScrollView cyl_placeholderView]`) and `cylRemoveLegacyPlaceholder` (called by the automatic placeholder). The
-//      keyboard tracker and the controller it calls are in `UIScrollView+CYLPlaceholder.swift`.
+//      `-[UIScrollView cyl_placeholderView]`) and `cylRemoveLegacyPlaceholder` (called by the automatic placeholder).
+//      The keyboard tracker and the controller it calls are in `UIScrollView+CYLPlaceholder.swift`.
 // [CN] 旧的委托接口（`cylReloadData` 与 `CYLTableViewPlaceHolderDelegate`），自 2026-11-19 起用 Swift 编写，选择器不变：`cylReloadData`，
 //      以及内部的 `placeHolderView`（`-[UIScrollView cyl_placeholderView]` 通过键值编码读取）与 `cylRemoveLegacyPlaceholder`（自动占位图调用）。
 //      其调用的键盘跟踪与控制器在 `UIScrollView+CYLPlaceholder.swift` 中。
@@ -40,7 +40,8 @@ extension UITableView {
 
     // [EN] `isScrollEnabled` before the placeholder appeared. [CN] 占位图出现之前的 `isScrollEnabled`。
     @objc(scrollWasEnabled) var cylScrollWasEnabled: Bool {
-        get { (objc_getAssociatedObject(self, CYLLegacyPlaceholderKey.scrollWasEnabled) as? NSNumber)?.boolValue ?? false }
+        get { (objc_getAssociatedObject(self,
+                                        CYLLegacyPlaceholderKey.scrollWasEnabled) as? NSNumber)?.boolValue ?? false }
         set {
             objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.scrollWasEnabled, NSNumber(value: newValue),
                                      .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -66,14 +67,16 @@ extension UITableView {
         cylRestoreLegacyLoadMoreControls()
     }
 
-    // [EN] The footers and trailers hidden while this placeholder shows (see `CYLPlaceholderController.isLoadMoreControl`).
+    // [EN] The footers and trailers hidden while this placeholder shows (see
+    // `CYLPlaceholderController.isLoadMoreControl`).
     // [CN] 本占位图显示期间隐藏的刷新尾与 trailer（见 `CYLPlaceholderController.isLoadMoreControl`）。
     private var cylLegacyHiddenLoadMoreControls: NSHashTable<UIView> {
         if let table = objc_getAssociatedObject(self, CYLLegacyPlaceholderKey.hiddenLoadMoreControls) as? NSHashTable<UIView> {
             return table
         }
         let table = NSHashTable<UIView>.weakObjects()
-        objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.hiddenLoadMoreControls, table, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(self, CYLLegacyPlaceholderKey.hiddenLoadMoreControls, table,
+                                 .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return table
     }
 
@@ -88,9 +91,9 @@ extension UITableView {
         let fullHeight = bounds.size.height
         var height = fullHeight
         if insets.bottom > 0 {
-            // [EN] With the keyboard up the placeholder must end at the keyboard: in content coordinates y = 0 is below the
-            //      top bar (`adjustedContentInset.top`), so that height comes off too. Without the keyboard it keeps the
-            //      table's full height, as before.
+            // [EN] With the keyboard up the placeholder must end at the keyboard: in content coordinates y = 0 is below
+            //      the top bar (`adjustedContentInset.top`), so that height comes off too. Without the keyboard it
+            //      keeps the table's full height, as before.
             // [CN] 键盘显示时占位图必须止于键盘：内容坐标中 y = 0 在顶部栏（`adjustedContentInset.top`）下方，因此也要减去这段高度。
             //      没有键盘时保持表格的完整高度，与之前相同。
             height -= max(0, adjustedContentInset.top) + insets.bottom
@@ -113,8 +116,8 @@ extension UITableView {
 
     // [EN] The first of the table, its delegate and its data source that responds to the selector. As in Objective-C,
     //      responding is enough: an object that implements the methods without declaring the protocol keeps working, so
-    //      the object is reinterpreted as the protocol instead of cast with `as?` (an Objective-C protocol existential is
-    //      the object pointer itself).
+    //      the object is reinterpreted as the protocol instead of cast with `as?` (an Objective-C protocol existential
+    //      is the object pointer itself).
     // [CN] 表格、其 delegate、其 dataSource 中第一个响应该选择器的对象。与 Objective-C 相同，只要求能响应：实现了方法但未声明遵循协议的对象
     //      仍然可用，因此按协议类型重新解释该对象，而不是用 `as?` 转换（Objective-C 协议的存在类型就是对象指针本身）。
     private func cylPlaceholderProvider(responding selector: Selector) -> CYLTableViewPlaceHolderDelegate? {
@@ -182,8 +185,8 @@ extension UITableView {
             layoutIfNeeded()
             if let frame = provider.frameForPlaceHolderView?(in: self) { view.frame = frame }
         } else {
-            // [EN] The table's size, minus the part the keyboard covers; it follows the keyboard while shown (no custom frame
-            //      from the provider).
+            // [EN] The table's size, minus the part the keyboard covers; it follows the keyboard while shown (no custom
+            //      frame from the provider).
             // [CN] 表格的尺寸减去键盘遮住的部分；显示期间跟随键盘（提供者未给出自定义 frame 时）。
             cylFramePlaceholderInVisibleArea(view)
             view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import com.cyl.refresh.merged.R
@@ -158,8 +159,10 @@ open class StoreHouseHeader @JvmOverloads constructor(context: Context, attrs: A
         mDropHeight = ta.getDimensionPixelOffset(R.styleable.StoreHouseHeader_shhDropHeight, mDropHeight)
         mEnableFadeAnimation = ta.getBoolean(R.styleable.StoreHouseHeader_shhEnableFadeAnimation, mEnableFadeAnimation)
         when {
-            ta.hasValue(R.styleable.StoreHouseHeader_shhText) -> initWithString(ta.getString(R.styleable.StoreHouseHeader_shhText) ?: "")
-            ta.hasValue(R.styleable.StoreHouseHeader_srlText) -> initWithString(ta.getString(R.styleable.StoreHouseHeader_srlText) ?: "")
+            ta.hasValue(R.styleable.StoreHouseHeader_shhText) ->
+                initWithString(ta.getString(R.styleable.StoreHouseHeader_shhText) ?: "")
+            ta.hasValue(R.styleable.StoreHouseHeader_srlText) ->
+                initWithString(ta.getString(R.styleable.StoreHouseHeader_srlText) ?: "")
             else -> initWithString("StoreHouse")
         }
         ta.recycle()
@@ -202,7 +205,8 @@ open class StoreHouseHeader @JvmOverloads constructor(context: Context, attrs: A
                     canvas.translate(offsetX, offsetY)
                     item.setAlpha(mBarDarkAlpha)
                 } else {
-                    val realProgress = if (progress <= startPadding) 0f else min(1f, (progress - startPadding) / mInternalAnimationFactor)
+                    val realProgress = if (progress <= startPadding) 0f
+                        else min(1f, (progress - startPadding) / mInternalAnimationFactor)
                     offsetX += item.translationX * (1 - realProgress)
                     offsetY += -mDropHeight * (1 - realProgress)
                     mMatrix.reset()

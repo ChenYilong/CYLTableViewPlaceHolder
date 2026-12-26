@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.waterdrop
 
 import android.animation.ValueAnimator
@@ -145,7 +146,8 @@ open class WaterDropView(context: Context) : View(context) {
     /**
      * The bounce back: both radii grow back and the lower circle rises into the upper one.
      */
-    open fun createAnimator(): ValueAnimator = ValueAnimator.ofFloat(1f, 0.001f).setDuration(BACK_ANIM_DURATION.toLong()).apply {
+    open fun createAnimator(): ValueAnimator =
+        ValueAnimator.ofFloat(1f, 0.001f).setDuration(BACK_ANIM_DURATION.toLong()).apply {
         interpolator = DecelerateInterpolator()
         addUpdateListener { animator ->
             updateCompleteState(animator.animatedValue as Float)
@@ -156,7 +158,7 @@ open class WaterDropView(context: Context) : View(context) {
     /**
      * Does nothing; kept from the Java version.
      */
-    @Suppress("UNUSED_PARAMETER")
+    @Suppress("UNUSED_PARAMETER") // the signature is fixed by the caller
     open fun updateCompleteState(offset: Int, maxHeight: Int) {
     }
 

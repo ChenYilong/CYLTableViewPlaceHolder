@@ -44,7 +44,8 @@ final class CYLRefreshConsolidationTests: XCTestCase {
         backFooter.setAnimationImages([tall, tall], for: .refreshing)
         for control in [header, autoFooter, backFooter] as [CYLRefreshComponent] {
             XCTAssertEqual(control.animationImages(for: .refreshing)?.count ?? 0, 2, "\(type(of: control))")
-            XCTAssertGreaterThanOrEqual(control.bounds.size.height, 90, "grows to the tallest image: \(type(of: control))")
+            XCTAssertGreaterThanOrEqual(control.bounds.size.height, 90,
+                                        "grows to the tallest image: \(type(of: control))")
             XCTAssertTrue(control.usesRefreshIconView, "the images become the icon: \(type(of: control))")
         }
     }
@@ -53,7 +54,7 @@ final class CYLRefreshConsolidationTests: XCTestCase {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 12)).image { _ in }
         let footers: [CYLRefreshFooter] = [
             CYLRefreshAutoNormalFooter(refreshingBlock: {}),
-            CYLRefreshBackNormalFooter(refreshingBlock: {}),
+            CYLRefreshBackNormalFooter(refreshingBlock: {})
         ]
         for footer in footers {
             footer.frame = CGRect(x: 0, y: 0, width: 320, height: 44)

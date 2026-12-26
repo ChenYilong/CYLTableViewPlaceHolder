@@ -60,11 +60,12 @@ private class MainTextRows(val text: (Context, Int) -> String) : RecyclerView.Ad
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(
         TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = parent.context.dp(48f)
-            setPadding(parent.context.dp(16f), 0, parent.context.dp(16f), 0)
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            minHeight = parent.context.dp(ROW_MIN_HEIGHT_DP)
+            setPadding(parent.context.dp(ROW_PADDING_DP), 0, parent.context.dp(ROW_PADDING_DP), 0)
+            layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         },
     ) {}
 
@@ -79,10 +80,12 @@ private class MainTextRows(val text: (Context, Int) -> String) : RecyclerView.Ad
 private class GridRows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     var count = 0
     override fun getItemCount() = count
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(View(parent.context).apply {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        object : RecyclerView.ViewHolder(View(parent.context).apply {
         val c = parent.context
         setBackgroundColor(Color.LTGRAY)
-        layoutParams = RecyclerView.LayoutParams(c.dp(100f), c.dp(100f)).apply { setMargins(c.dp(10f), c.dp(10f), c.dp(10f), c.dp(10f)) }
+        layoutParams = RecyclerView.LayoutParams(c.dp(100f), c.dp(100f))
+            .apply { setMargins(c.dp(10f), c.dp(10f), c.dp(10f), c.dp(10f)) }
     }) {}
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         holder.itemView.contentDescription = holder.itemView.context.t(R.string.ex_format_item, position + 1)
@@ -92,7 +95,8 @@ private class GridRows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 /**
  * The main screen's rows; as the list's placeholder delegate it picks one of two custom placeholders at random.
  */
-private class RandomRows(val makePlaceholder: () -> View) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), CYLTableViewPlaceHolderDelegate {
+private class RandomRows(val makePlaceholder: () -> View) : RecyclerView.Adapter<RecyclerView.ViewHolder>(),
+CYLTableViewPlaceHolderDelegate {
     val values = ArrayList<Int>()
     private val rows = MainTextRows { context, position -> context.t(R.string.ex_format_random_data, values[position]) }
 
@@ -123,7 +127,7 @@ private fun xtNetReloader(context: Context, reload: () -> Unit): View = FrameLay
         }, LinearLayout.LayoutParams(context.dp(200f), context.dp(150f)))
         addView(TextView(context).apply {
             text = context.t(R.string.ex_net_reloader_message)
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(Color.DKGRAY)
             gravity = Gravity.CENTER
@@ -137,19 +141,24 @@ private fun xtNetReloader(context: Context, reload: () -> Unit): View = FrameLay
             minWidth = context.dp(100f)
             minHeight = context.dp(30f)
             setPadding(context.dp(8f), 0, context.dp(8f), 0)
-            background = GradientDrawable().apply { cornerRadius = context.dp(5f).toFloat(); setStroke(context.dp(1f), Color.DKGRAY) }
+            background = GradientDrawable()
+                .apply { cornerRadius = context.dp(5f).toFloat(); setStroke(context.dp(1f), Color.DKGRAY) }
             isClickable = true
             isFocusable = true
             tag = "netReloaderReload"
             accessibilityDelegate = object : View.AccessibilityDelegate() {
-                override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View, info: android.view.accessibility.AccessibilityNodeInfo
+                ) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = Button::class.java.name
                 }
             }
             setOnClickListener { reload() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(10f) })
-    }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = context.dp(10f) })
+    },
+    FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 }
 
 /**
@@ -175,7 +184,8 @@ private fun weChatStylePlaceHolder(context: Context, reload: () -> Unit): View =
             setTextColor(Color.GRAY)
             gravity = Gravity.CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(10f) })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = context.dp(10f) })
     }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
     contentDescription = label
     tag = "weChatPlaceholder"
@@ -202,17 +212,21 @@ internal fun StackPage.mainExampleScreen(): View {
     val header = CYLRefreshNormalHeader(context)
     val beginRefreshing = { header.beginRefreshing() }
     val rows = RandomRows {
-        if (Random.nextBoolean()) xtNetReloader(context, beginRefreshing) else weChatStylePlaceHolder(context, beginRefreshing)
+        if (Random.nextBoolean()) xtNetReloader(context, beginRefreshing)
+            else weChatStylePlaceHolder(context, beginRefreshing)
     }
     list.adapter = rows
     val frame = FrameLayout(context).apply {
         setBackgroundColor(Color.YELLOW)
-        addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(
+            list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
     layout.setRefreshContent(frame)
     layout.cyl_header = header
     header.refreshingBlock = {
-        if (rows.values.isNotEmpty()) rows.values.clear() else repeat(5) { rows.values.add(0, Random.nextInt(1_000_000)) }
+        if (rows.values.isNotEmpty()) rows.values.clear()
+            else repeat(5) { rows.values.add(0, Random.nextInt(1_000_000)) }
         // A one-second fake request, then reload and end refreshing.
         mainLater(1000) {
             rows.notifyDataSetChanged()
@@ -221,7 +235,9 @@ internal fun StackPage.mainExampleScreen(): View {
         }
     }
     list.post { header.beginRefreshing() }
-    val auto = Button(context).apply { text = context.t(R.string.ex_action_auto); tag = "mainExampleAuto"; setOnClickListener { push(automaticPage()) } }
+    val auto = Button(context).apply {
+        text = context.t(R.string.ex_action_auto); tag = "mainExampleAuto"; setOnClickListener { push(automaticPage()) }
+    }
     return page(context, bar(context, "CYLTableViewPlaceHolder", auto), layout)
 }
 
@@ -242,14 +258,20 @@ private fun StackPage.automaticPage(): View {
         visibility = View.GONE
     }
     fun framed(list: RecyclerView) = FrameLayout(context).apply {
-        addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(
+            list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
     val tableFrame = framed(table)
     val gridFrame = framed(grid).apply { visibility = View.GONE }
     var enabled = true
     fun enable() {
-        table.cyl_placeholderViewBlock { CYLPlaceholderView(context, CYLPlaceholderStyle.Empty, CYLPlaceholderMessage.Empty) }
-        grid.cyl_placeholderViewBlock { CYLPlaceholderView(context, CYLPlaceholderStyle.Empty, CYLPlaceholderMessage.Empty) }
+        table.cyl_placeholderViewBlock {
+            CYLPlaceholderView(context, CYLPlaceholderStyle.Empty, CYLPlaceholderMessage.Empty)
+        }
+        grid.cyl_placeholderViewBlock {
+            CYLPlaceholderView(context, CYLPlaceholderStyle.Empty, CYLPlaceholderMessage.Empty)
+        }
     }
     enable()
     fun reloadBoth() {
@@ -260,7 +282,10 @@ private fun StackPage.automaticPage(): View {
         orientation = RadioGroup.HORIZONTAL
         contentDescription = context.t(R.string.ex_mode_label)
         listOf(R.string.ex_mode_table, R.string.ex_mode_collection).forEachIndexed { i, title ->
-            addView(RadioButton(context).apply { id = 400 + i; text = context.t(title) }, RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(
+                RadioButton(context).apply { id = 400 + i; text = context.t(title) },
+                RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
         }
         check(400)
         setOnCheckedChangeListener { _, id ->
@@ -274,7 +299,10 @@ private fun StackPage.automaticPage(): View {
     }
     val buttons = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        addView(Button(context).apply { text = context.t(R.string.ex_action_styles); setOnClickListener { push(stylesPage()) } })
+        addView(
+            Button(context)
+                .apply { text = context.t(R.string.ex_action_styles); setOnClickListener { push(stylesPage()) } }
+        )
         addView(Button(context).apply {
             text = context.t(R.string.ex_action_disable)
             setOnClickListener {
@@ -316,8 +344,12 @@ private fun StackPage.stylesPage(): View {
     val context = requireContext()
     // The bundled image name is a technical identifier and stays as it is.
     val styles = CYLPlaceholderStyle.values().map { style ->
-        MenuItem(CYLPlaceholderView.imageNameForStyle(style), null, null) { push(messagesPage(style, customImage = false)) }
-    } + MenuItem(context.t(R.string.ex_style_custom_image), null, null) { push(messagesPage(CYLPlaceholderStyle.Empty, customImage = true)) }
+        MenuItem(
+            CYLPlaceholderView.imageNameForStyle(style), null, null
+        ) { push(messagesPage(style, customImage = false)) }
+    } + MenuItem(
+        context.t(R.string.ex_style_custom_image), null, null
+    ) { push(messagesPage(CYLPlaceholderStyle.Empty, customImage = true)) }
     val flatDesign = listOf(
         MenuItem(context.t(R.string.ex_style_flat_design_code), null, null) { flatDesignItem(fromFile = false) },
         MenuItem(context.t(R.string.ex_style_flat_design_plist), null, null) { flatDesignItem(fromFile = true) },
@@ -328,7 +360,8 @@ private fun StackPage.stylesPage(): View {
         R.string.ex_style_badge_text to (CYLPlaceholderBadgeStyle.Text to context.t(R.string.ex_badge_new)),
     ).map { (title, badge) ->
         MenuItem(context.t(title), null, null) {
-            val placeholder = CYLPlaceholderView(context, CYLPlaceholderStyle.NotificationsOff, CYLPlaceholderMessage.NoNotifications)
+            val placeholder =
+                CYLPlaceholderView(context, CYLPlaceholderStyle.NotificationsOff, CYLPlaceholderMessage.NoNotifications)
             placeholder.showBadgeWithStyle(badge.first, badge.second)
             push(page(context, bar(context, context.t(R.string.ex_title_badge_preview)), placeholder))
         }
@@ -399,5 +432,8 @@ private fun StackPage.messagesPage(style: CYLPlaceholderStyle, customImage: Bool
             .setPositiveButton(context.t(R.string.ex_action_preview)) { _, _ -> preview(field.text.toString(), null) }
             .show()
     }
-    return page(context, bar(context, context.t(R.string.ex_title_choose_message)), tagMenu(context, listOf(MenuSection(context.t(R.string.ex_title_choose_message), messages))))
+    return page(
+        context, bar(context, context.t(R.string.ex_title_choose_message)),
+        tagMenu(context, listOf(MenuSection(context.t(R.string.ex_title_choose_message), messages)))
+    )
 }

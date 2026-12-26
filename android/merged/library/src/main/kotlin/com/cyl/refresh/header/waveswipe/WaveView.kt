@@ -13,7 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Translated to Kotlin from CYLRefreshLayout (the third-party refresh package (LICENSE.refresh-third-party.txt), Apache-2.0).
+// Translated to Kotlin from CYLRefreshLayout (the third-party refresh package (LICENSE.refresh-third-party.txt),
+// Apache-2.0).
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.waveswipe
 
 import android.animation.Animator
@@ -187,7 +189,9 @@ open class WaveView(context: Context) : View(context), ViewTreeObserver.OnPreDra
         val vertex = mDropVertexAnimator.animatedValue as Float
         mDropTangentPath.moveTo(circleCenterX, vertex)
         // The circle's tangent points (p1, q) and (p2, q), from the quadratic formula.
-        val q = (mDropCircleRadius.toDouble().pow(2) + circleCenterY * vertex - circleCenterY.toDouble().pow(2)) / (vertex - circleCenterY)
+        val q = (
+            mDropCircleRadius.toDouble().pow(2) + circleCenterY * vertex - circleCenterY.toDouble().pow(2)
+        ) / (vertex - circleCenterY)
         val b = -2.0 * mWidth / 2
         val c = (q - circleCenterY).pow(2) + circleCenterX.toDouble().pow(2) - mDropCircleRadius.toDouble().pow(2)
         val p1 = (-b + sqrt(b * b - 4 * c)) / 2
@@ -243,7 +247,8 @@ open class WaveView(context: Context) : View(context), ViewTreeObserver.OnPreDra
         mIsManualRefreshing = true
         mDropCircleAnimator = ValueAnimator.ofFloat(mMaxDropHeight.toFloat(), mMaxDropHeight.toFloat())
         mDropCircleAnimator.start()
-        mDropVertexAnimator = ValueAnimator.ofFloat(mMaxDropHeight - mDropCircleRadius, mMaxDropHeight - mDropCircleRadius)
+        mDropVertexAnimator =
+            ValueAnimator.ofFloat(mMaxDropHeight - mDropCircleRadius, mMaxDropHeight - mDropCircleRadius)
         mDropVertexAnimator.start()
         mCurrentCircleCenterY = mMaxDropHeight.toFloat()
         postInvalidate()

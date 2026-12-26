@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.animation.ValueAnimator
@@ -260,8 +261,12 @@ open class BezierCircleHeader @JvmOverloads constructor(context: Context, attrs:
             if (mFinishRatio < 0.3) {
                 canvas.drawCircle(viewWidth / 2f, mBollY, mBollRadius, mFrontPaint)
                 val outerR = (mBollRadius + mOuterPaint.strokeWidth * 2 * (1 + mFinishRatio / 0.3f)).toInt()
-                mOuterPaint.color = ColorUtils.setAlphaComponent(beforeColor, (0xff * (1 - mFinishRatio / 0.3f)).toInt())
-                canvas.drawArc(RectF(viewWidth / 2f - outerR, mBollY - outerR, viewWidth / 2f + outerR, mBollY + outerR), 0f, 360f, false, mOuterPaint)
+                mOuterPaint.color =
+                    ColorUtils.setAlphaComponent(beforeColor, (0xff * (1 - mFinishRatio / 0.3f)).toInt())
+                canvas.drawArc(
+                    RectF(viewWidth / 2f - outerR, mBollY - outerR, viewWidth / 2f + outerR, mBollY + outerR), 0f, 360f,
+                    false, mOuterPaint
+                )
             }
             mOuterPaint.color = beforeColor
             if (mFinishRatio >= 0.3 && mFinishRatio < 0.7) {

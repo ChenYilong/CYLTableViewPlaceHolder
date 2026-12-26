@@ -1,13 +1,14 @@
 import UIKit
-// [EN] The pod imports the core as a module; the unit tests compile this file into the core's own module (there is no React
-//      Native there), where the import would be circular.
+// [EN] The pod imports the core as a module; the unit tests compile this file into the core's own module (there is no
+//      React Native there), where the import would be circular.
 // [CN] pod 以模块方式导入核心；单元测试把本文件编译进核心自己的模块（那里没有 React Native），此时导入会循环。
 #if canImport(React)
 import CYLTableViewPlaceHolder
 #endif
 
 /**
- * [EN] The host view of the native `CYLPlaceholderStackView` in React Native ("CYLPlaceholderStack"), the iOS side of Android's
+ * [EN] The host view of the native `CYLPlaceholderStackView` in React Native ("CYLPlaceholderStack"), the iOS side of
+ * Android's
  *      `CYLPlaceholderStackHostView`. It owns one stack, built through `CYLPlaceholderBridge.stackView` from the configuration
  *      dictionary (the `components` of `docs/Placeholder-Scenarios.md`, or a `scenario` name when there are none) and
  *      `backgroundAction`; `onAction` receives `["action": name]` for every tapped button or background action, the name as
@@ -20,7 +21,8 @@ import CYLTableViewPlaceHolder
 @objc(CYLPlaceholderStackHostView)
 public final class CYLPlaceholderStackHostView: UIView {
     /**
-     * [EN] Called with `["action": name]` when a button, an icon or the background of the stack is tapped (`RCTDirectEventBlock`).
+     * [EN] Called with `["action": name]` when a button, an icon or the background of the stack is tapped
+     * (`RCTDirectEventBlock`).
      * [CN] 点按堆叠视图的按钮、图标或背景时以 `["action": name]` 调用（即 `RCTDirectEventBlock`）。
      */
     @objc public var onAction: (([AnyHashable: Any]) -> Void)?
@@ -50,8 +52,9 @@ public final class CYLPlaceholderStackHostView: UIView {
     }
 
     /**
-     * [EN] The `restartToken` prop: a value above the last one plays every animation again from the start. The first value is
-     *      the baseline (nothing restarts at creation, while no stack exists yet); a lower or equal value does nothing.
+     * [EN] The `restartToken` prop: a value above the last one plays every animation again from the start. The first
+     *      value is the baseline (nothing restarts at creation, while no stack exists yet); a lower or equal value does
+     *      nothing.
      * [CN] `restartToken` 属性：大于上一个值时，所有动画从头重播。第一个值只是基线（创建时还没有堆叠视图，不重播）；
      *      更小或相等的值什么也不做。
      */
@@ -68,7 +71,8 @@ public final class CYLPlaceholderStackHostView: UIView {
     @objc public private(set) var stack: CYLPlaceholderStackView?
 
     /**
-     * [EN] How many times the animations were restarted (the command and the `restartToken` rule), for the tests and for logs.
+     * [EN] How many times the animations were restarted (the command and the `restartToken` rule), for the tests and
+     * for logs.
      * [CN] 动画被重播的次数（命令与 `restartToken` 规则），供测试与日志使用。
      */
     @objc public private(set) var restartCount = 0
@@ -91,8 +95,8 @@ public final class CYLPlaceholderStackHostView: UIView {
     }
 
     /**
-     * [EN] Rebuilds the stack when a configuration prop changed since the last call (layout calls it after each update batch).
-     *      Returns whether a native stack is shown.
+     * [EN] Rebuilds the stack when a configuration prop changed since the last call (layout calls it after each update
+     *      batch). Returns whether a native stack is shown.
      * [CN] 自上次调用以来配置属性有变化时重建堆叠视图（布局在每批更新后调用）。返回是否显示原生堆叠视图。
      */
     @discardableResult
@@ -109,7 +113,8 @@ public final class CYLPlaceholderStackHostView: UIView {
         }
         if let action = backgroundAction, !action.isEmpty { configuration["backgroundAction"] = action }
         if configuration.isEmpty { return false }
-        // [EN] The identifier tells the native stack from the TypeScript fallback in a UI dump (the Flutter plugin uses the same one).
+        // [EN] The identifier tells the native stack from the TypeScript fallback in a UI dump (the Flutter plugin uses
+        // the same one).
         // [CN] 该标识符便于在界面树里区分原生堆叠视图与 TypeScript 回退（Flutter 插件使用同一个）。
         configuration["accessibilityIdentifier"] = "cyl.native.placeholderStack"
         guard let built = CYLPlaceholderBridge.stackView(configuration: configuration, onAction: { [weak self] name in

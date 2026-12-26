@@ -123,9 +123,11 @@ open class ClassicsHeader @JvmOverloads constructor(context: Context, attrs: Att
         val lpArrow = arrowView.layoutParams as RelativeLayout.LayoutParams
         val lpProgress = progressView.layoutParams as RelativeLayout.LayoutParams
         (updateView.layoutParams as? ViewGroup.MarginLayoutParams)?.let {
-            it.topMargin = ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlTextTimeMarginTop, CYLRefreshUtil.dp2px(0f))
+            it.topMargin =
+                ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlTextTimeMarginTop, CYLRefreshUtil.dp2px(0f))
         }
-        lpProgress.rightMargin = ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlDrawableMarginRight, CYLRefreshUtil.dp2px(20f))
+        lpProgress.rightMargin =
+            ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlDrawableMarginRight, CYLRefreshUtil.dp2px(20f))
         lpArrow.rightMargin = lpProgress.rightMargin
         lpArrow.width = ta.getLayoutDimension(R.styleable.ClassicsHeader_srlDrawableArrowSize, lpArrow.width)
         lpArrow.height = ta.getLayoutDimension(R.styleable.ClassicsHeader_srlDrawableArrowSize, lpArrow.height)
@@ -137,7 +139,8 @@ open class ClassicsHeader @JvmOverloads constructor(context: Context, attrs: Att
         lpProgress.height = ta.getLayoutDimension(R.styleable.ClassicsHeader_srlDrawableSize, lpProgress.height)
         mFinishDuration = ta.getInt(R.styleable.ClassicsHeader_srlFinishDuration, mFinishDuration)
         mEnableLastTime = ta.getBoolean(R.styleable.ClassicsHeader_srlEnableLastTime, mEnableLastTime)
-        mSpinnerStyle = SpinnerStyle.values[ta.getInt(R.styleable.ClassicsHeader_srlClassicsSpinnerStyle, mSpinnerStyle!!.ordinal)]
+        mSpinnerStyle =
+            SpinnerStyle.values[ta.getInt(R.styleable.ClassicsHeader_srlClassicsSpinnerStyle, mSpinnerStyle!!.ordinal)]
         if (ta.hasValue(R.styleable.ClassicsHeader_srlDrawableArrow)) {
             arrowView.setImageDrawable(ta.getDrawable(R.styleable.ClassicsHeader_srlDrawableArrow))
         } else if (arrowView.drawable == null) {
@@ -151,21 +154,43 @@ open class ClassicsHeader @JvmOverloads constructor(context: Context, attrs: Att
             progressView.setImageDrawable(mProgressDrawable)
         }
         if (ta.hasValue(R.styleable.ClassicsHeader_srlTextSizeTitle)) {
-            titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlTextSizeTitle, CYLRefreshUtil.dp2px(16f)).toFloat())
+            titleText.setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                ta.getDimensionPixelSize(
+                    R.styleable.ClassicsHeader_srlTextSizeTitle, CYLRefreshUtil.dp2px(16f)
+                ).toFloat()
+            )
         }
         if (ta.hasValue(R.styleable.ClassicsHeader_srlTextSizeTime)) {
-            updateView.setTextSize(TypedValue.COMPLEX_UNIT_PX, ta.getDimensionPixelSize(R.styleable.ClassicsHeader_srlTextSizeTime, CYLRefreshUtil.dp2px(12f)).toFloat())
+            updateView.setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                ta.getDimensionPixelSize(
+                    R.styleable.ClassicsHeader_srlTextSizeTime, CYLRefreshUtil.dp2px(12f)
+                ).toFloat()
+            )
         }
-        if (ta.hasValue(R.styleable.ClassicsHeader_srlPrimaryColor)) super.setPrimaryColor(ta.getColor(R.styleable.ClassicsHeader_srlPrimaryColor, 0))
-        if (ta.hasValue(R.styleable.ClassicsHeader_srlAccentColor)) setAccentColor(ta.getColor(R.styleable.ClassicsHeader_srlAccentColor, 0))
-        mTextPulling = text(ta, R.styleable.ClassicsHeader_srlTextPulling, REFRESH_HEADER_PULLING, R.string.srl_header_pulling)
-        mTextLoading = text(ta, R.styleable.ClassicsHeader_srlTextLoading, REFRESH_HEADER_LOADING, R.string.srl_header_loading)
-        mTextRelease = text(ta, R.styleable.ClassicsHeader_srlTextRelease, REFRESH_HEADER_RELEASE, R.string.srl_header_release)
-        mTextFinish = text(ta, R.styleable.ClassicsHeader_srlTextFinish, REFRESH_HEADER_FINISH, R.string.srl_header_finish)
-        mTextFailed = text(ta, R.styleable.ClassicsHeader_srlTextFailed, REFRESH_HEADER_FAILED, R.string.srl_header_failed)
-        mTextSecondary = text(ta, R.styleable.ClassicsHeader_srlTextSecondary, REFRESH_HEADER_SECONDARY, R.string.srl_header_secondary)
-        mTextRefreshing = text(ta, R.styleable.ClassicsHeader_srlTextRefreshing, REFRESH_HEADER_REFRESHING, R.string.srl_header_refreshing)
-        mTextUpdate = text(ta, R.styleable.ClassicsHeader_srlTextUpdate, REFRESH_HEADER_UPDATE, R.string.srl_header_update)
+        if (ta.hasValue(R.styleable.ClassicsHeader_srlPrimaryColor))
+            super.setPrimaryColor(ta.getColor(R.styleable.ClassicsHeader_srlPrimaryColor, 0))
+        if (ta.hasValue(R.styleable.ClassicsHeader_srlAccentColor))
+            setAccentColor(ta.getColor(R.styleable.ClassicsHeader_srlAccentColor, 0))
+        mTextPulling =
+            text(ta, R.styleable.ClassicsHeader_srlTextPulling, REFRESH_HEADER_PULLING, R.string.srl_header_pulling)
+        mTextLoading =
+            text(ta, R.styleable.ClassicsHeader_srlTextLoading, REFRESH_HEADER_LOADING, R.string.srl_header_loading)
+        mTextRelease =
+            text(ta, R.styleable.ClassicsHeader_srlTextRelease, REFRESH_HEADER_RELEASE, R.string.srl_header_release)
+        mTextFinish =
+            text(ta, R.styleable.ClassicsHeader_srlTextFinish, REFRESH_HEADER_FINISH, R.string.srl_header_finish)
+        mTextFailed =
+            text(ta, R.styleable.ClassicsHeader_srlTextFailed, REFRESH_HEADER_FAILED, R.string.srl_header_failed)
+        mTextSecondary = text(
+            ta, R.styleable.ClassicsHeader_srlTextSecondary, REFRESH_HEADER_SECONDARY, R.string.srl_header_secondary
+        )
+        mTextRefreshing = text(
+            ta, R.styleable.ClassicsHeader_srlTextRefreshing, REFRESH_HEADER_REFRESHING, R.string.srl_header_refreshing
+        )
+        mTextUpdate =
+            text(ta, R.styleable.ClassicsHeader_srlTextUpdate, REFRESH_HEADER_UPDATE, R.string.srl_header_update)
         mLastUpdateFormat = safeDateFormat(mTextUpdate)
         ta.recycle()
         progressView.animate().interpolator = null

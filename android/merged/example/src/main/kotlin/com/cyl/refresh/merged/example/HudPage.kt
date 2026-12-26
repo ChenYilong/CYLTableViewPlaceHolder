@@ -32,12 +32,16 @@ internal fun ScenariosPage.hudPage(): View {
     val hud = CYLPlaceholderHUD.sharedHUD(frame).apply { minimumDismissTimeInterval = 1.5 }
     val handler = Handler(Looper.getMainLooper())
     val styles = listOf(
-        CYLPlaceholderHUDStyle.Automatic to R.string.merged_hud_style_automatic, CYLPlaceholderHUDStyle.Light to R.string.merged_hud_style_light,
-        CYLPlaceholderHUDStyle.Dark to R.string.merged_hud_style_dark, CYLPlaceholderHUDStyle.Custom to R.string.merged_hud_style_custom,
+        CYLPlaceholderHUDStyle.Automatic to R.string.merged_hud_style_automatic,
+        CYLPlaceholderHUDStyle.Light to R.string.merged_hud_style_light,
+        CYLPlaceholderHUDStyle.Dark to R.string.merged_hud_style_dark,
+        CYLPlaceholderHUDStyle.Custom to R.string.merged_hud_style_custom,
     )
     val masks = listOf(
-        CYLPlaceholderHUDMaskType.None to R.string.merged_hud_mask_none, CYLPlaceholderHUDMaskType.Clear to R.string.merged_hud_mask_clear,
-        CYLPlaceholderHUDMaskType.Black to R.string.merged_hud_mask_black, CYLPlaceholderHUDMaskType.Gradient to R.string.merged_hud_mask_gradient,
+        CYLPlaceholderHUDMaskType.None to R.string.merged_hud_mask_none,
+        CYLPlaceholderHUDMaskType.Clear to R.string.merged_hud_mask_clear,
+        CYLPlaceholderHUDMaskType.Black to R.string.merged_hud_mask_black,
+        CYLPlaceholderHUDMaskType.Gradient to R.string.merged_hud_mask_gradient,
         CYLPlaceholderHUDMaskType.Custom to R.string.merged_hud_style_custom,
     )
     val animations = CYLPlaceholderScenarioCatalog.animationFileNamesForScenario(CYLPlaceholderScenario.HUD)
@@ -98,21 +102,40 @@ internal fun ScenariosPage.hudPage(): View {
     fun pageLoadFailedPage(): View {
         val retried = android.widget.TextView(context)
         val stack = CYLPlaceholderStackView(
-            context, CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "https://example.com/missing-page"),
-            mapOf(CYLPlaceholderAction.Retry to { action: String -> retried.text = context.t(R.string.merged_format_action_tapped, action) }),
+            context,
+            CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "https://example.com/missing-page"),
+            mapOf(
+                CYLPlaceholderAction.Retry to { action: String ->
+                    retried.text = context.t(R.string.merged_format_action_tapped, action)
+                }
+            ),
         )
         val body = FrameLayout(context).apply {
             tag = "pageLoadFailedDemo"
-            addView(stack, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(retried, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL))
+            addView(
+                stack,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            addView(
+                retried,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
+                )
+            )
         }
         return page(context, bar(context, context.t(R.string.merged_hud_show_page_load_failed)), body)
     }
     fun showComponents() {
         val cancel = "cancel"
         val components = CYLPlaceholderScenarioCatalog.componentsForScenario(context, CYLPlaceholderScenario.HUD) +
-            CYLPlaceholderComponent.buttonComponentWithTitle(context.t(R.string.merged_hud_cancel), CYLPlaceholderButtonStyle.Outlined, cancel)
-        hud.showComponents(components, mapOf(cancel to { _: String -> hud.showInfoWithStatus(context.t(R.string.merged_hud_cancelled)) }))
+            CYLPlaceholderComponent.buttonComponentWithTitle(
+                context.t(R.string.merged_hud_cancel), CYLPlaceholderButtonStyle.Outlined, cancel
+            )
+        hud.showComponents(
+            components,
+            mapOf(cancel to { _: String -> hud.showInfoWithStatus(context.t(R.string.merged_hud_cancelled)) })
+        )
     }
 
     fun add(id: String, title: Int, value: (() -> String?)? = null, action: () -> Unit) {
@@ -127,18 +150,28 @@ internal fun ScenariosPage.hudPage(): View {
 
     column.addView(header(context, context.t(R.string.merged_hud_section_show)))
     add("show", R.string.merged_hud_show) { hud.show(); hud.dismissWithDelay(2.0) }
-    add("status", R.string.merged_hud_show_status) { hud.showWithStatus(context.t(R.string.merged_hud_status_loading)); hud.dismissWithDelay(2.0) }
+    add(
+        "status", R.string.merged_hud_show_status
+    ) { hud.showWithStatus(context.t(R.string.merged_hud_status_loading)); hud.dismissWithDelay(2.0) }
     add("progress", R.string.merged_hud_show_progress) { showProgress() }
     add("topbar", R.string.merged_hud_show_top_bar) { showTopBarProgress() }
     add("pageloadfailed", R.string.merged_hud_show_page_load_failed) { push(pageLoadFailedPage()) }
-    add("success", R.string.merged_hud_show_success) { hud.showSuccessWithStatus(context.t(R.string.merged_hud_status_saved)) }
-    add("error", R.string.merged_hud_show_error) { hud.showErrorWithStatus(context.t(R.string.merged_hud_status_failed)) }
+    add(
+        "success", R.string.merged_hud_show_success
+    ) { hud.showSuccessWithStatus(context.t(R.string.merged_hud_status_saved)) }
+    add(
+        "error", R.string.merged_hud_show_error
+    ) { hud.showErrorWithStatus(context.t(R.string.merged_hud_status_failed)) }
     add("info", R.string.merged_hud_show_info) { hud.showInfoWithStatus(context.t(R.string.merged_hud_status_info)) }
     add("image", R.string.merged_hud_show_image) {
-        CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Cloud)?.let { hud.showImage(it, context.t(R.string.merged_hud_status_image)) }
+        CYLPlaceholderView.imageForStyle(
+            context, CYLPlaceholderStyle.Cloud
+        )?.let { hud.showImage(it, context.t(R.string.merged_hud_status_image)) }
     }
     add("components", R.string.merged_hud_show_components) { showComponents() }
-    add("scenario", R.string.merged_hud_show_scenario) { hud.showScenario(CYLPlaceholderScenario.Uploading, null); hud.dismissWithDelay(2.0) }
+    add(
+        "scenario", R.string.merged_hud_show_scenario
+    ) { hud.showScenario(CYLPlaceholderScenario.Uploading, null); hud.dismissWithDelay(2.0) }
     add("pop", R.string.merged_hud_pop_activity) {
         repeat(3) { hud.showWithStatus(context.t(R.string.merged_hud_status_loading)) }
         listOf(1000L, 2000L, 3000L).forEach { handler.postDelayed({ hud.popActivity() }, it) }
@@ -176,7 +209,10 @@ internal fun ScenariosPage.hudPage(): View {
     column.addView(header(context, context.t(R.string.merged_hud_section_lifecycle)))
     add("lifecycle", R.string.merged_hud_lifecycle) { push(hudLifecyclePage()) }
 
-    frame.addView(ScrollView(context).apply { addView(column) }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    frame.addView(
+        ScrollView(context).apply { addView(column) },
+        FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    )
     frame.tag = "hudDemo"
     frame.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
         override fun onViewAttachedToWindow(v: View) = Unit

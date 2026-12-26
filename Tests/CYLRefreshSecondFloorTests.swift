@@ -2,12 +2,13 @@
 //  CYLRefreshSecondFloorTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The second floor (row 7 of docs/Refresh-Library-Parity.md, "Row 7 and 8 native contract") on the three iOS surfaces that
-//       carry it: `CYLRefreshDrivenLayout` (driven mode), the Flutter iOS host (`CYLRefreshDrivenHost`: creation parameters,
+//  [EN] The second floor (row 7 of docs/Refresh-Library-Parity.md, "Row 7 and 8 native contract") on the three iOS
+//       surfaces that carry it: `CYLRefreshDrivenLayout` (driven mode), the Flutter iOS host (`CYLRefreshDrivenHost`:
+//       creation parameters,
 //       `openSecondary` / `closeSecondary`, `onSecondaryOpened` / `onSecondaryClosed`) and the React Native container
 //       (`CYLRefreshContainerView`: `secondaryTriggerOffset`, `secondaryDimension`, `secondaryCloseTriggerOffset`,
-//       `secondaryOpen`, `onSecondaryOpen` / `onSecondaryClose`, the child with the floor's nativeID). Written without a
-//       compiler on 2026-11-24: the batch run is the first build.
+//       `secondaryOpen`, `onSecondaryOpen` / `onSecondaryClose`, the child with the floor's nativeID). Written without
+//       a compiler on 2026-11-24: the batch run is the first build.
 //  [CN] 二楼（docs/Refresh-Library-Parity.md 第 7 行，“Row 7 and 8 native contract”）在 iOS 三个承载面上的行为：
 //       `CYLRefreshDrivenLayout`（驱动模式）、Flutter iOS 宿主（`CYLRefreshDrivenHost`）、React Native 容器
 //       （`CYLRefreshContainerView`）。2026-11-24 在没有编译器的情况下写成：批量运行是第一次构建。
@@ -36,7 +37,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    // [EN] Polls for the end of an animation, as testSecondFloorOpensAndCloses does (a busy CI runner stretches animations).
+    // [EN] Polls for the end of an animation, as testSecondFloorOpensAndCloses does (a busy CI runner stretches
+    // animations).
     // [CN] 轮询动画结束，与 testSecondFloorOpensAndCloses 相同（繁忙的 CI 机器会拉长动画）。
     private func waitUntil(_ condition: () -> Bool) {
         cylWait(timeout: 15, until: condition)
@@ -48,7 +50,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
 
     // MARK: - CYLRefreshDrivenLayout
 
-    private func drivenHeader(trigger: CGFloat = 120, dimension: CGFloat = 200) -> (CYLRefreshDrivenLayout, CYLRefreshHeader) {
+    private func drivenHeader(trigger: CGFloat = 120, dimension: CGFloat = 200) -> (CYLRefreshDrivenLayout,
+        CYLRefreshHeader) {
         let layout = CYLRefreshDrivenLayout(frame: window.bounds)
         window.addSubview(layout)
         let header = CYLRefreshNormalHeader(refreshingBlock: {})
@@ -98,7 +101,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         XCTAssertEqual(header.phase, .secondaryOpen)
         waitUntil { opened == 1 }
         layout.drive(offset: 0, dragging: false)
-        XCTAssertEqual(drivenScrollView(of: layout)?.contentOffset.y ?? 0, -200, accuracy: 1, "the open floor holds the content, whatever pull is fed")
+        XCTAssertEqual(drivenScrollView(of: layout)?.contentOffset.y ?? 0, -200, accuracy: 1,
+                       "the open floor holds the content, whatever pull is fed")
         XCTAssertEqual(opened, 1, "a second openSecondary is a silent no-op")
         layout.closeSecondary()
         waitUntil { closed == 1 && !layout.isSecondaryOpen }
@@ -147,11 +151,13 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
     private func names(_ name: String) -> Int { events.filter { $0.name == name }.count }
 
     func testHostReadsTheSecondFloorCreationParametersAndIgnoresBadValues() {
-        let params = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": 120, "secondaryDimension": 300.5, "secondaryCloseTriggerOffset": 60])
+        let params = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": 120, "secondaryDimension": 300.5,
+                                                  "secondaryCloseTriggerOffset": 60])
         XCTAssertEqual(params.secondaryTriggerOffset, 120)
         XCTAssertEqual(params.secondaryDimension, 300.5)
         XCTAssertEqual(params.secondaryCloseTriggerOffset, 60)
-        let bad = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": -5, "secondaryDimension": Double.nan, "secondaryCloseTriggerOffset": "60"])
+        let bad = CYLRefreshDrivenHost.Params(["secondaryTriggerOffset": -5, "secondaryDimension": Double.nan,
+                                               "secondaryCloseTriggerOffset": "60"])
         XCTAssertEqual(bad.secondaryTriggerOffset, 0)
         XCTAssertEqual(bad.secondaryDimension, 0)
         XCTAssertEqual(bad.secondaryCloseTriggerOffset, 0)
@@ -160,7 +166,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         XCTAssertEqual(header.layout.header?.secondaryDimension ?? 0, 300, accuracy: 0.01)
         XCTAssertEqual(header.layout.header?.secondaryCloseTriggerOffset ?? 0, 60, accuracy: 0.01)
         let plain = host(nil)
-        XCTAssertEqual(plain.layout.header?.secondaryTriggerOffset ?? -1, 0, accuracy: 0.01, "no parameter, no second floor")
+        XCTAssertEqual(plain.layout.header?.secondaryTriggerOffset ?? -1, 0, accuracy: 0.01,
+                       "no parameter, no second floor")
     }
 
     func testHostOpenSecondaryAndCloseSecondaryMirrorDartAndSendTheInformationalEvents() {
@@ -170,7 +177,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         waitUntil { names("onSecondaryOpened") == 1 }
         XCTAssertEqual(names("onSecondaryOpened"), 1)
         XCTAssertTrue(events.contains { $0.name == "onPhase" && $0.arguments?["phase"] as? String == "secondaryOpen" })
-        XCTAssertEqual(host.handle(method: "openSecondary", arguments: nil), .success, "open on an open floor is a no-op, not an error")
+        XCTAssertEqual(host.handle(method: "openSecondary", arguments: nil), .success,
+                       "open on an open floor is a no-op, not an error")
         spin(0.2)
         XCTAssertEqual(names("onSecondaryOpened"), 1)
         XCTAssertEqual(host.handle(method: "closeSecondary", arguments: nil), .success)
@@ -184,7 +192,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
 
     func testHostAPullPastTheTriggerReportsSecondaryArmedAndTheReleaseOpensTheFloor() {
         let host = host(["secondaryTriggerOffset": 100])
-        XCTAssertEqual(host.handle(method: "drive", arguments: ["offset": 110.0, "dragging": true, "startedAtEdge": true]), .success)
+        XCTAssertEqual(host.handle(method: "drive",
+                                   arguments: ["offset": 110.0, "dragging": true, "startedAtEdge": true]), .success)
         XCTAssertTrue(events.contains { $0.name == "onPhase" && $0.arguments?["phase"] as? String == "secondaryArmed" })
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
         waitUntil { names("onSecondaryOpened") == 1 }
@@ -274,10 +283,10 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         override var panGestureRecognizer: UIPanGestureRecognizer { fakePan }
     }
 
-    /// A push that ends with the finger still (no deceleration, so no further offset change) must still close the floor: the
-    /// close was only checked on an offset change after the release, so a release at rest left it open (React Native example,
-    /// axe swipe). [CN] 手指静止抬起（没有减速，也就没有后续偏移变化）的上推也必须关闭二楼：此前只在松手之后的偏移变化时检查，
-    /// 静止松手就一直打开（React Native 示例，axe 滑动）。
+    /// A push that ends with the finger still (no deceleration, so no further offset change) must still close the
+    /// floor: the close was only checked on an offset change after the release, so a release at rest left it open
+    /// (React Native example, axe swipe). [CN] 手指静止抬起（没有减速，也就没有后续偏移变化）的上推也必须关闭二楼：此前只在松手之后的偏移变化时检查，静止松手就一直打开（React
+    /// Native 示例，axe 滑动）。
     func testAPushPastTheCloseTriggerClosesTheFloorWhenTheFingerLiftsAtRest() {
         let scrollView = FingerScrollView(frame: window.bounds)
         scrollView.contentSize = CGSize(width: 320, height: 3000)

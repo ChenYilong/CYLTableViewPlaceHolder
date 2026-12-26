@@ -54,7 +54,8 @@ private func CYLObjectiveCInit(_ cls: AnyClass, _ selectorName: String, _ argume
     let result: Unmanaged<AnyObject>?
     switch arguments.count {
     case 1: result = unsafeBitCast(initializer, to: Init1.self)(allocated, selector, arguments[0], &thrown)
-    default: result = unsafeBitCast(initializer, to: Init2.self)(allocated, selector, arguments[0], arguments[1], &thrown)
+    default: result = unsafeBitCast(initializer, to: Init2.self)(allocated, selector, arguments[0], arguments[1],
+        &thrown)
     }
     error = thrown
     return result?.takeRetainedValue()
@@ -66,10 +67,12 @@ private func CYLObjectiveCInit(_ cls: AnyClass, _ selectorName: String, _ argume
  */
 private func CYLApplyObjectiveCStatusConfiguration(_ controller: UIViewController, _ configuration: AnyObject,
                                                    _ error: inout NSError?) -> Bool {
-    typealias Apply = @convention(c) (AnyObject, Selector, AnyObject, AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
+    typealias Apply = @convention(c) (AnyObject, Selector, AnyObject,
+                                      AutoreleasingUnsafeMutablePointer<NSError?>?) -> Bool
     let selector = NSSelectorFromString("cyl_applyStatusConfiguration:error:")
     var thrown: NSError?
-    let applied = unsafeBitCast(controller.method(for: selector), to: Apply.self)(controller, selector, configuration, &thrown)
+    let applied = unsafeBitCast(controller.method(for: selector), to: Apply.self)(controller, selector, configuration,
+        &thrown)
     error = thrown
     return applied
 }
@@ -161,7 +164,7 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         let bar = captureError(&error) {
             try CYLPlaceholderStatusView(itemAttributes: [
                 CYLPlaceholderItemTitle: "Offline mode",
-                CYLPlaceholderItemBackgroundColor: UIColor.orange,
+                CYLPlaceholderItemBackgroundColor: UIColor.orange
             ])
         }
         XCTAssertNotNil(bar, "\(String(describing: error))")
@@ -227,7 +230,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         XCTAssertEqual(custom?.superview, controller.view, "replaced in place")
         XCTAssertNil(bar.superview)
         controller.cylStatusView = nil
-        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network", "nil restores the network bar")
+        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network",
+                       "nil restores the network bar")
         controller.cylStatusDisplay = []
         XCTAssertTrue(controller.tableView.cylPlaceholderHidden)
         XCTAssertNil(controller.cylStatusView.superview)
@@ -259,7 +263,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         XCTAssertEqual(CYLPlaceholderNetworkStatus.reachableViaWiFi.rawValue, 2)
         var changes = 0
         monitor.setNetworkStatusChangeBlock { _ in changes += 1 }
-        expectation(forNotification: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: monitor, handler: nil)
+        expectation(forNotification: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: monitor,
+                    handler: nil)
         CYLSetNetworkStatus(monitor, .notReachable, constrained: false, expensive: false)
         waitForExpectations(timeout: 1, handler: nil)
         XCTAssertFalse(monitor.isReachable)
@@ -308,10 +313,10 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
     }
 
     func testConfigurationsThatAreNotDictionariesReturnTheConfigurationError() {
-        // [EN] A configuration read from JSON is `id`: an array or a string returns nil / NO with the configuration error, as
-        //      the Objective-C code did, instead of crashing in the Swift bridge (regression of the Swift port a3c02c1).
-        //      Swift's typed API cannot pass them, so the Objective-C entry points (hidden from Swift) are called by
-        //      their selectors; Tests/CYLObjectiveCAPISmokeTests.m calls them from Objective-C too.
+        // [EN] A configuration read from JSON is `id`: an array or a string returns nil / NO with the configuration
+        //      error, as the Objective-C code did, instead of crashing in the Swift bridge (regression of the Swift
+        //      port a3c02c1). Swift's typed API cannot pass them, so the Objective-C entry points (hidden from Swift)
+        //      are called by their selectors; Tests/CYLObjectiveCAPISmokeTests.m calls them from Objective-C too.
         // [CN] 从 JSON 读取的配置是 `id`：数组或字符串返回 nil / NO 与配置错误，与原 Objective-C 代码一致，而不是在 Swift 桥接时崩溃
         //      （Swift 迁移 a3c02c1 的回归）。Swift 的类型化 API 无法传入它们，因此按选择器调用对 Swift 隐藏的 Objective-C 入口；
         //      Tests/CYLObjectiveCAPISmokeTests.m 也从 Objective-C 调用它们。
@@ -319,7 +324,8 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         let configurations: [AnyObject] = [[["text": "Server busy"]] as NSArray, "statusBar" as NSString]
         for configuration in configurations {
             var error: NSError?
-            XCTAssertNil(CYLObjectiveCInit(CYLPlaceholderStatusView.self, "initWithConfiguration:error:", [configuration], &error),
+            XCTAssertNil(CYLObjectiveCInit(CYLPlaceholderStatusView.self, "initWithConfiguration:error:",
+                                           [configuration], &error),
                          "\(configuration)")
             XCTAssertEqual(error?.domain, CYLPlaceholderConfigurationErrorDomain)
             XCTAssertEqual(error?.code, CYLPlaceholderConfigurationError.Code.statusView.rawValue)

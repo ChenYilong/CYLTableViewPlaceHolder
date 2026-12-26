@@ -135,7 +135,8 @@ class CYLRefreshPaging(
             if (refreshing) {
                 header?.endRefreshingWithSuccess(error == null)
                 if (error == null) {
-                    if (isNoMore) footer?.noticeNoMoreData() else if (resetsFooterAfterRefresh) footer?.resetNoMoreData()
+                    if (isNoMore) footer?.noticeNoMoreData()
+                        else if (resetsFooterAfterRefresh) footer?.resetNoMoreData()
                 }
             } else if (error == null && isNoMore) {
                 footer?.endRefreshingWithNoMoreData()

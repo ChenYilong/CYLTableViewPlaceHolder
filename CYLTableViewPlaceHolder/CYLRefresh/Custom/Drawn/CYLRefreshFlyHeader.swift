@@ -1,9 +1,10 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshFlyHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshFlyHeader.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`mountainView`, `flyView`,
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`mountainView`,
+// `flyView`,
 //      `floatView`) and the same drawing, colors and timing.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 8 步），Objective-C API（`mountainView`、`flyView`、`floatView`）
 //      以及绘制、颜色与时序均不变。
@@ -131,7 +132,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
             var inset = scrollView.contentInset
             inset.top += addedInset
             scrollView.contentInset = inset
-            scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y - addedInset)
+            scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x,
+                                               y: scrollView.contentOffset.y - addedInset)
         } else if !attach && addedInset > 0 {
             var inset = scrollView.contentInset
             inset.top -= addedInset
@@ -147,7 +149,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
         super.scrollViewContentOffsetDidChange(change)
         let height = expandHeight + dragOffset
         if abs(frame.size.height - height) > 0.25 || abs(frame.origin.y + height) > 0.25 {
-            frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width, height: height)
+            frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width,
+                           height: height)
         }
     }
 
@@ -158,7 +161,8 @@ open class CYLRefreshFlyHeader: CYLRefreshDrawnHeader, CAAnimationDelegate {
     open override func placeSubviews() {
         super.placeSubviews()
         let height = expandHeight + dragOffset
-        frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width, height: height)
+        frame = CGRect(x: frame.origin.x, y: -height - ignoredScrollViewContentInsetTop, width: frame.size.width,
+                       height: height)
     }
 
     /**

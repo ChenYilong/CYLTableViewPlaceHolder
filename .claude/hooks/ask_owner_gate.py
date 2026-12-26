@@ -68,7 +68,7 @@ def self_test():
     for name, message, active, want in cases:
         got = decide({"last_assistant_message": message, "stop_hook_active": active}) is not None
         failed += got != want
-        print("%-24s block=%-5s (want %s)%s" % (name, got, want, "" if got == want else "  FAILED"))
+        print("{:<24} block={!s:<5} (want {}){}".format(name, got, want, "" if got == want else "  FAILED"))
     return 1 if failed else 0
 
 
@@ -78,8 +78,8 @@ def main():
     try:
         # The input is UTF-8; the interpreter's default encoding is not on every system (gbk on Chinese Windows).
         reason = decide(json.loads(sys.stdin.buffer.read().decode("utf-8")))
-    except Exception as error:  # fail open: never trap a session because the hook broke
-        sys.stderr.write("ask-owner hook skipped: %s\n" % error)
+    except Exception as error:  # noqa: BLE001 - fail open: never trap a session because the hook broke
+        sys.stderr.write(f"ask-owner hook skipped: {error}\n")
         return 1
     if reason:
         print(json.dumps({"decision": "block", "reason": reason}))

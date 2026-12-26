@@ -44,7 +44,7 @@ final class CYLScenarioDetailViewController: UITableViewController {
         navigationItem.rightBarButtonItems = [
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionClear), style: .plain, target: self,
                             action: #selector(clear)),
-            interactionItem(),
+            interactionItem()
         ]
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
             self?.makePlaceholder()
@@ -93,7 +93,7 @@ final class CYLScenarioDetailViewController: UITableViewController {
             .chooseManually: { [weak self] _, _ in
                 self?.cylShowFeedback(CYLScenarioLocalizedString(.feedbackChooseManually))
             },
-            .done: { [weak self] _, _ in self?.navigationController?.popViewController(animated: true) },
+            .done: { [weak self] _, _ in self?.navigationController?.popViewController(animated: true) }
         ])
     }
 
@@ -114,7 +114,6 @@ final class CYLScenarioDetailViewController: UITableViewController {
         rows = 0
         tableView.reloadData()
     }
-
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         rows
@@ -142,7 +141,7 @@ final class CYLSupportViewController: UIViewController {
             CYLPlaceholderComponent(bundledAnimation: "CYLPlaceholderContactSupport.json", fallbackStyle: .help,
                                     title: CYLScenarioLocalizedString(.supportTitle),
                                     size: CGSize(width: 120, height: 120), action: nil),
-            CYLPlaceholderComponent.hint(text: CYLScenarioLocalizedString(.supportText)),
+            CYLPlaceholderComponent.hint(text: CYLScenarioLocalizedString(.supportText))
         ], actions: nil)
         // `hintLabel` (Android's `CYLPlaceholderStackView.hintLabel`) reaches the hint's label: the support text wraps
         // over as many lines as it needs.

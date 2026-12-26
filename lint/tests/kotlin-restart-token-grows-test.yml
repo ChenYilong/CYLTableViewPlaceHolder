@@ -1,0 +1,15 @@
+id: kotlin-restart-token-grows
+valid:
+  - |
+    fun setRestartToken(value: Int) {
+        if (value > restartToken && stack != null) restartAnimation()
+    }
+  - |
+    fun f(value: Int) {
+        if (value != other) restartAnimation()
+    }
+invalid:
+  - |
+    fun setRestartToken(value: Int) {
+        if (value != restartToken && stack != null) restartAnimation()
+    }

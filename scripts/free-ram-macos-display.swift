@@ -18,8 +18,10 @@ func onlineDisplays() -> [CGDirectDisplayID] {
 typealias SetBrightness = @convention(c) (CGDirectDisplayID, Float) -> Int32
 typealias GetBrightness = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
 let services = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_NOW)
-let setBrightness = services.flatMap { dlsym($0, "DisplayServicesSetBrightness") }.map { unsafeBitCast($0, to: SetBrightness.self) }
-let getBrightness = services.flatMap { dlsym($0, "DisplayServicesGetBrightness") }.map { unsafeBitCast($0, to: GetBrightness.self) }
+let setBrightness = services.flatMap { dlsym($0, "DisplayServicesSetBrightness") }.map { unsafeBitCast($0,
+    to: SetBrightness.self) }
+let getBrightness = services.flatMap { dlsym($0, "DisplayServicesGetBrightness") }.map { unsafeBitCast($0,
+    to: GetBrightness.self) }
 
 func brightness(_ display: CGDirectDisplayID) -> Float? {
     var value: Float = 0
@@ -29,17 +31,17 @@ func brightness(_ display: CGDirectDisplayID) -> Float? {
 
 func describe(_ display: CGDirectDisplayID) -> String {
     let kind = CGDisplayIsBuiltin(display) != 0 ? "built-in" : "external"
-    let master = CGDisplayMirrorsDisplay(display)
-    let mirror = master == kCGNullDirectDisplay ? "" : ", mirrors \(master)"
+    let mirrorSource = CGDisplayMirrorsDisplay(display)
+    let mirror = mirrorSource == kCGNullDirectDisplay ? "" : ", mirrors \(mirrorSource)"
     let level = brightness(display).map { String(format: "brightness %.2f", $0) } ?? "brightness not readable"
     return "display \(display) (\(kind)\(display == CGMainDisplayID() ? ", main" : "")\(mirror)), \(level)"
 }
 
-func configureMirroring(_ master: (CGDirectDisplayID) -> CGDirectDisplayID?) -> Bool {
+func configureMirroring(_ mirrorSource: (CGDirectDisplayID) -> CGDirectDisplayID?) -> Bool {
     var config: CGDisplayConfigRef?
     guard CGBeginDisplayConfiguration(&config) == .success, let config else { return false }
     for display in onlineDisplays() {
-        if let target = master(display) {
+        if let target = mirrorSource(display) {
             CGConfigureDisplayMirrorOfDisplay(config, display, target)
         }
     }

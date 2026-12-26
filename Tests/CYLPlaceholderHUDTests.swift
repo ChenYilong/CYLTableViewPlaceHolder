@@ -51,7 +51,8 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertEqual(CYLPlaceholderScenarioCatalog.scenario(named: "HUD"), scenario)
         let icon = CYLPlaceholderScenarioCatalog.components(for: scenario).first
         let file = ((icon?.attributes[CYLPlaceholderItemAnimationFilePath] as? String) as NSString?)?.lastPathComponent
-        XCTAssertTrue(file?.hasPrefix("CYLRefresh") ?? false, "the HUD reuses the refresh animations: \(String(describing: file))")
+        XCTAssertTrue(file?.hasPrefix("CYLRefresh") ?? false,
+                      "the HUD reuses the refresh animations: \(String(describing: file))")
         XCTAssertEqual(icon?.animationRepeatCount, 0, "loops by default, unlike a refresh icon that follows the pull")
         XCTAssertEqual(icon?.attributes[CYLPlaceholderItemTitle] as? String, "Loading…")
         let names = CYLPlaceholderScenarioCatalog.animationFileNames(for: scenario)
@@ -267,12 +268,14 @@ final class CYLPlaceholderHUDTests: XCTestCase {
 
     func testTheSuccessHUDShowsTheCheckmarkNotTheInfoGlyphWhileTheAnimationFileIsSet() {
         let hud = makeHUD()
-        XCTAssertNotNil(CYLPlaceholderView.path(forBundledAnimation: hud.successAnimationFileName ?? ""), "the default success animation is bundled")
+        XCTAssertNotNil(CYLPlaceholderView.path(forBundledAnimation: hud.successAnimationFileName ?? ""),
+                        "the default success animation is bundled")
         func png(_ image: UIImage?) -> Data? { image?.withRenderingMode(.alwaysOriginal).pngData() }
         hud.showSuccess(status: nil)
         let success = png(hud.contentView?.imageView.image)
         XCTAssertNotNil(success)
-        XCTAssertEqual(success, png(hud.successImage), "the static picture under the success animation is the checkmark")
+        XCTAssertEqual(success, png(hud.successImage),
+                       "the static picture under the success animation is the checkmark")
         XCTAssertNotEqual(success, png(hud.infoImage), "not the info glyph")
         hud.showInfo(status: nil)
         XCTAssertEqual(png(hud.contentView?.imageView.image), png(hud.infoImage))
@@ -312,7 +315,8 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertNotNil(bar)
         XCTAssertTrue(hud.isVisible)
         XCTAssertTrue(hud.hudView.isHidden, "no box")
-        XCTAssertEqual(bar?.frame, CGRect(x: 0, y: 0, width: container.bounds.width, height: 3), "3 points, at the top edge")
+        XCTAssertEqual(bar?.frame, CGRect(x: 0, y: 0, width: container.bounds.width, height: 3),
+                       "3 points, at the top edge")
         XCTAssertEqual(filledWidth(of: bar), container.bounds.width * 0.5, accuracy: 0.5)
         XCTAssertEqual(bar?.accessibilityLabel, "Loading page", "the status is the accessibility label")
         XCTAssertNotNil(bar?.accessibilityValue, "VoiceOver reads the percentage")
@@ -339,7 +343,8 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertEqual(topBar(of: hud), bar, "the same bar is updated in place")
         XCTAssertEqual(filledWidth(of: bar), width * 0.75, accuracy: 0.5)
         hud.show(progress: 0.1)
-        XCTAssertEqual(filledWidth(of: bar), width * 0.1, accuracy: 0.5, "a lower value (a new load) moves the bar back")
+        XCTAssertEqual(filledWidth(of: bar), width * 0.1, accuracy: 0.5,
+                       "a lower value (a new load) moves the bar back")
         hud.show(progress: 7)
         let deadline = Date().addingTimeInterval(3)
         while hud.isVisible && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.02)) }
@@ -356,7 +361,8 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         let fill = topBar(of: hud)?.subviews.first
         XCTAssertNotNil(fill)
         hud.show(progress: 0.75, status: "Loading page")
-        XCTAssertFalse(fill?.layer.animationKeys()?.isEmpty ?? true, "the move to 75 percent is animated, and a status update does not cancel it")
+        XCTAssertFalse(fill?.layer.animationKeys()?.isEmpty ?? true,
+                       "the move to 75 percent is animated, and a status update does not cancel it")
         RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         XCTAssertEqual(filledWidth(of: topBar(of: hud)), container.bounds.width * 0.75, accuracy: 0.5)
         hud.dismiss()
@@ -465,7 +471,8 @@ final class CYLPlaceholderHUDTests: XCTestCase {
         XCTAssertFalse(hud.hudView.isHidden, "the box shows the error")
         XCTAssertEqual(hud.state, .error)
         hud.layoutIfNeeded()
-        XCTAssertNotNil(hud.hitTest(CGPoint(x: hud.hudView.center.x, y: hud.hudView.center.y), with: nil), "and it can be touched")
+        XCTAssertNotNil(hud.hitTest(CGPoint(x: hud.hudView.center.x, y: hud.hudView.center.y), with: nil),
+                        "and it can be touched")
         hud.dismiss()
     }
 

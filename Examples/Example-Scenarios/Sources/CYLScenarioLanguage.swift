@@ -24,7 +24,7 @@ enum CYLScenarioLanguage {
             "ja": "日本語",
             "ko": "한국어",
             "ru": "Русский",
-            "uk": "Українська",
+            "uk": "Українська"
         ]
         return names[language] ?? language
     }

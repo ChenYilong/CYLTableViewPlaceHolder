@@ -376,7 +376,8 @@ func CYLScenarioLocalizationSelfCheck() -> (lookups: Int, problems: [String]) {
 }
 
 /// Shown instead of the demo when the app starts with `-localizationCheck`: runs
-/// `CYLScenarioLocalizationSelfCheck()`, prints `CYL_LOCALIZATION_CHECK PASS <lookups>` (or `FAIL` and each problem) for
+/// `CYLScenarioLocalizationSelfCheck()`, prints `CYL_LOCALIZATION_CHECK PASS <lookups>` (or `FAIL` and each problem)
+/// for
 /// `xcrun simctl launch --console`, shows the result in a label (accessibility identifier `CYLLocalizationCheckResult`)
 /// for UI tests, and with `-exitAfterLocalizationCheck` exits with status 0 or 1 once printed.
 final class CYLScenarioLocalizationCheckViewController: UIViewController {
@@ -398,7 +399,7 @@ final class CYLScenarioLocalizationCheckViewController: UIViewController {
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
             label.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
         if ProcessInfo.processInfo.arguments.contains("-exitAfterLocalizationCheck") {
             exit(passed ? 0 : 1)

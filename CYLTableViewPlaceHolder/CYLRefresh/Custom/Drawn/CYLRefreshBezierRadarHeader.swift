@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierRadarHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierRadarHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API and the same drawing,
@@ -17,7 +17,8 @@ import UIKit
 @objc(CYLRefreshBezierRadarHeader)
 open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimatorDelegate {
 
-    // [EN] `1.9f` promoted to double, as the Objective-C expression computed it. [CN] 提升为 double 的 `1.9f`，与 Objective-C 表达式相同。
+    // [EN] `1.9f` promoted to double, as the Objective-C expression computed it.
+    // [CN] 提升为 double 的 `1.9f`，与 Objective-C 表达式相同。
     private static let onePointNineF = CGFloat(Float(1.9))
 
     private var wavePulling = false
@@ -42,7 +43,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
     private var animatorRadarAnimator: CYLRefreshValueAnimator?
     private var animatorRippleRadius: CYLRefreshValueAnimator?
 
-    // [EN] `(NSInteger)value` without the trap of a non-finite or huge value (0 then). [CN] 即 `(NSInteger)value`，非有限值或过大的值不陷入崩溃（得 0）。
+    // [EN] `(NSInteger)value` without the trap of a non-finite or huge value (0 then).
+    // [CN] 即 `(NSInteger)value`，非有限值或过大的值不陷入崩溃（得 0）。
     private static func truncated(_ value: CGFloat) -> Int {
         value.isFinite && abs(value) < 9.0e15 ? Int(value) : 0
     }
@@ -72,7 +74,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
     /**
      * [EN] Pulls the wave and the dots down with the drag. [CN] 随拖动拉下波浪与圆点。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         if isDragging || wavePulling {
             wavePulling = true
@@ -109,7 +112,7 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
             animatorWave.setFromToPoints([
                 NSNumber(value: waveHeight), NSNumber(value: 0),
                 NSNumber(value: Double(waveHeight) * -0.5), NSNumber(value: 0),
-                NSNumber(value: Double(waveHeight) * -0.2), NSNumber(value: 0),
+                NSNumber(value: Double(waveHeight) * -0.2), NSNumber(value: 0)
             ])
             animatorWave.duration = durationNormal * 3.6
             animatorWave.interpolator = .decelerate
@@ -271,7 +274,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
         context.fillPath()
 
         context.beginPath()
-        context.addArc(center: center, radius: radius + circle, startAngle: 3 * .pi / 2, endAngle: sweepEnd, clockwise: false)
+        context.addArc(center: center, radius: radius + circle, startAngle: 3 * .pi / 2, endAngle: sweepEnd,
+                       clockwise: false)
         // 绘制路
         context.drawPath(using: .stroke)
     }
@@ -296,7 +300,8 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
         let top = CGFloat(waveTop)
         context.move(to: CGPoint(x: 0, y: 0))
         context.addLine(to: CGPoint(x: 0, y: top))
-        context.addQuadCurve(to: CGPoint(x: width, y: top), control: CGPoint(x: width / 2, y: top + CGFloat(waveHeight)))
+        context.addQuadCurve(to: CGPoint(x: width, y: top),
+                             control: CGPoint(x: width / 2, y: top + CGFloat(waveHeight)))
         context.addLine(to: CGPoint(x: width, y: 0))
         context.closePath()
 

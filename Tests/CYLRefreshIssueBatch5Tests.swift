@@ -39,7 +39,8 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { rows }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "c", for: indexPath)
     }
 
@@ -86,8 +87,10 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
             table.layoutIfNeeded()
             spin(0.1)
             XCTAssertEqual(header.state, .idle)
-            XCTAssertEqual(table.contentInset.top, 0, accuracy: 0.5, "inset restored (ends mid-move: \(endsDuringTheStartMove))")
-            XCTAssertEqual(table.contentOffset.y, 0, accuracy: 0.5, "back at the top (ends mid-move: \(endsDuringTheStartMove))")
+            XCTAssertEqual(table.contentInset.top, 0, accuracy: 0.5,
+                           "inset restored (ends mid-move: \(endsDuringTheStartMove))")
+            XCTAssertEqual(table.contentOffset.y, 0, accuracy: 0.5,
+                           "back at the top (ends mid-move: \(endsDuringTheStartMove))")
         }
         XCTAssertEqual(completions, 2)
         window.isHidden = true
@@ -161,7 +164,8 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
                 table.fakeDragging = false
                 table.contentOffset.y = maxOffset + footer.frame.height + 9
                 // The block runs when the footer's animation completes: on a slow CI simulator that took longer than a
-                // fixed 0.5 s (iOS 15 runtime, run 46333040218). Wait for it, then 0.5 s more so a second run would show.
+                // fixed 0.5 s (iOS 15 runtime, run 46333040218). Wait for it, then 0.5 s more so a second run would
+                // show.
                 cylWait(timeout: 10) { loads > 0 }
                 spin(0.5)
                 XCTAssertEqual(footer.state, .refreshing, "\(size) paging \(paging): refreshing")
@@ -208,8 +212,8 @@ final class CYLRefreshIssueBatch5Tests: XCTestCase, UITableViewDataSource, UITab
     }
 
     // FIX: issue MJRefresh#1146
-    // [EN] Self-sizing rows with a poor estimate: when loading ends with new rows, the read row stays where reloadData left
-    //      it, in a plain table (offset driver) and a grouped one (animated inset).
+    // [EN] Self-sizing rows with a poor estimate: when loading ends with new rows, the read row stays where reloadData
+    //      left it, in a plain table (offset driver) and a grouped one (animated inset).
     // [CN] 预估值偏差较大的自适应行高：加载出新行并结束时，正在看的行停在 reloadData 后的位置，plain 表格（offset driver）与 grouped
     //      表格（动画 inset）均如此。
     func testSelfSizingRowsKeepTheReadRowInPlaceWhenLoadingEnds() {

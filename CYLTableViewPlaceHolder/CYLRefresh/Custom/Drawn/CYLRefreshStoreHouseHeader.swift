@@ -1,13 +1,13 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshStoreHouseHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshStoreHouseHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`lineWidth`,
 //      `enableReverseFlash`, `enableFadeAnimation`, `+newWithString:…`, `-initLinesWithString:…`,
-//      `-initLinesWithArray:…`; the former NS_SWIFT_NAME spellings `init(string:…)` and `setLines(…)` are the Swift names)
-//      and the same drawing, colors and timing. The 2026-11-19 leak fix is kept: the loading timer holds the header weakly
-//      and is invalidated when the header goes away.
+//      `-initLinesWithArray:…`; the former NS_SWIFT_NAME spellings `init(string:…)` and `setLines(…)` are the Swift
+//      names) and the same drawing, colors and timing. The 2026-11-19 leak fix is kept: the loading timer holds the
+//      header weakly and is invalidated when the header goes away.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 8 步），Objective-C API（`lineWidth`、`enableReverseFlash`、
 //      `enableFadeAnimation`、`+newWithString:…`、`-initLinesWithString:…`、`-initLinesWithArray:…`；原 NS_SWIFT_NAME 的
 //      `init(string:…)` 与 `setLines(…)` 即 Swift 名称）以及绘制、颜色与时序均不变。保留 2026-11-19 的泄漏修复：加载定时器弱引用
@@ -16,7 +16,8 @@
 import UIKit
 
 /**
- * [EN] Text drawn as line segments that gather while pulling and flash while refreshing (after CRefreshLayout StoreHouse).
+ * [EN] Text drawn as line segments that gather while pulling and flash while refreshing (after CRefreshLayout
+ * StoreHouse).
  * [CN] 由线段组成的文字，下拉时聚拢，刷新时闪烁（参考 CRefreshLayout StoreHouse）。
  */
 @objc(CYLRefreshStoreHouseHeader)
@@ -233,9 +234,10 @@ open class CYLRefreshStoreHouseHeader: CYLRefreshDrawnHeader {
         animator.repeatCount = .infinity
         animator.start()
 
-        // [EN] A block timer holding the header weakly: a target-action timer retains its target, and the run loop retains a
-        //      repeating timer until it is invalidated, which happened only on the next tick after the refresh ended. A
-        //      header torn down while refreshing (its controller closed) therefore stayed alive, ticking, for ever.
+        // [EN] A block timer holding the header weakly: a target-action timer retains its target, and the run loop
+        //      retains a repeating timer until it is invalidated, which happened only on the next tick after the
+        //      refresh ended. A header torn down while refreshing (its controller closed) therefore stayed alive,
+        //      ticking, for ever.
         // [CN] 用弱引用刷新头的 block 定时器：target-action 定时器强持有 target，run loop 又持有重复定时器直到它失效，而失效只发生在刷新结束后的
         //      下一次触发。刷新中被销毁的刷新头（控制器已关闭）因此永远不会释放，并一直触发。
         timerLoading?.invalidate()
@@ -251,8 +253,8 @@ open class CYLRefreshStoreHouseHeader: CYLRefreshDrawnHeader {
     }
 
     /**
-     * [EN] After a successful refresh, fades the segments out for three times `finishDuration`; returns `finishDuration`
-     *      (0 after a failure).
+     * [EN] After a successful refresh, fades the segments out for three times `finishDuration`; returns
+     *      `finishDuration` (0 after a failure).
      * [CN] 刷新成功后用 `finishDuration` 的三倍时长淡出线段；返回 `finishDuration`（失败时为 0）。
      */
     open override func onRefreshFinishing(_ success: Bool) -> CGFloat {
@@ -367,8 +369,9 @@ open class CYLRefreshStoreHouseHeader: CYLRefreshDrawnHeader {
                 line.alpha = isRefreshing ? line.alpha : CGFloat(Self.darkAlpha)
                 line.transform = .identity
             } else if progress == 0 {
-                // [EN] Fixed from CYLRefresh styles, which set `self.transform` here: the whole header moved sideways by the
-                //      last segment's offset and stayed narrower than the screen. Each segment starts off-screen instead.
+                // [EN] Fixed from CYLRefresh styles, which set `self.transform` here: the whole header moved sideways
+                //      by the last segment's offset and stayed narrower than the screen. Each segment starts off-screen
+                //      instead.
                 // [CN] 修正 CYLRefresh styles 的错误：原代码在这里设置 `self.transform`，整个刷新头按最后一条线段的偏移横向移动，看起来比屏幕窄。
                 //      现改为每条线段从屏幕外开始。
                 line.transform = CGAffineTransform(translationX: line.offset * width, y: -expandHeight)

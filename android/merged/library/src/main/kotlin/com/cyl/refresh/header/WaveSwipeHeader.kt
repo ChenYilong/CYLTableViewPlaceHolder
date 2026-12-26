@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import com.cyl.refresh.merged.R
@@ -94,8 +95,10 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         val ta = context.obtainStyledAttributes(attrs, R.styleable.WaveSwipeHeader)
         var primaryColor = ta.getColor(R.styleable.WaveSwipeHeader_srlPrimaryColor, 0)
         var accentColor = ta.getColor(R.styleable.WaveSwipeHeader_srlAccentColor, 0)
-        if (ta.hasValue(R.styleable.WaveSwipeHeader_wshPrimaryColor)) primaryColor = ta.getColor(R.styleable.WaveSwipeHeader_wshPrimaryColor, 0)
-        if (ta.hasValue(R.styleable.WaveSwipeHeader_wshAccentColor)) accentColor = ta.getColor(R.styleable.WaveSwipeHeader_wshAccentColor, 0)
+        if (ta.hasValue(R.styleable.WaveSwipeHeader_wshPrimaryColor))
+            primaryColor = ta.getColor(R.styleable.WaveSwipeHeader_wshPrimaryColor, 0)
+        if (ta.hasValue(R.styleable.WaveSwipeHeader_wshAccentColor))
+            accentColor = ta.getColor(R.styleable.WaveSwipeHeader_wshAccentColor, 0)
         if (primaryColor != 0) mWaveView.setWaveColor(primaryColor)
         mProgress.setColorSchemeColors(if (accentColor != 0) accentColor else 0xffffffff.toInt())
         if (ta.hasValue(R.styleable.WaveSwipeHeader_srlShadowRadius)) {
@@ -118,7 +121,9 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         super.setMeasuredDimension(getSize(widthMeasureSpec), getSize(heightMeasureSpec))
         val spec = makeMeasureSpec(mProgress.intrinsicWidth, EXACTLY)
         mCircleView.measure(spec, spec)
-        mWaveView.measure(makeMeasureSpec(getSize(widthMeasureSpec), EXACTLY), makeMeasureSpec(getSize(heightMeasureSpec), EXACTLY))
+        mWaveView.measure(
+            makeMeasureSpec(getSize(widthMeasureSpec), EXACTLY), makeMeasureSpec(getSize(heightMeasureSpec), EXACTLY)
+        )
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -127,7 +132,8 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         val circleWidth = mCircleView.measuredWidth
         val circleHeight = mCircleView.measuredHeight
         mCircleView.layout((thisWidth - circleWidth) / 2, -circleHeight, (thisWidth + circleWidth) / 2, 0)
-        if (isInEditMode) onMoving(true, 0.99f, CYLRefreshUtil.dp2px(99f), CYLRefreshUtil.dp2px(100f), CYLRefreshUtil.dp2px(100f))
+        if (isInEditMode)
+            onMoving(true, 0.99f, CYLRefreshUtil.dp2px(99f), CYLRefreshUtil.dp2px(100f), CYLRefreshUtil.dp2px(100f))
     }
 
     /**
@@ -190,7 +196,9 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         ValueAnimator.ofFloat(0f, 0f).apply {
             duration = 500
             interpolator = AccelerateDecelerateInterpolator()
-            addUpdateListener { mCircleView.translationY = mWaveView.getCurrentCircleCenterY() + mCircleView.height / 2f }
+            addUpdateListener {
+                mCircleView.translationY = mWaveView.getCurrentCircleCenterY() + mCircleView.height / 2f
+            }
             start()
         }
     }
@@ -226,8 +234,8 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         }
         scaleDownAnimation.duration = 200
         circleView.setAnimationListener(object : Animation.AnimationListener {
-            override fun onAnimationStart(animation: Animation?) {}
-            override fun onAnimationRepeat(animation: Animation?) {}
+            override fun onAnimationStart(animation: Animation?) { /* not needed */ }
+            override fun onAnimationRepeat(animation: Animation?) { /* not needed */ }
             override fun onAnimationEnd(animation: Animation?) {
                 mProgress.stop()
                 mProgress.alpha = 0xff

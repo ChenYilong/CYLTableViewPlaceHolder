@@ -32,14 +32,14 @@ ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__)
 SKIP = {'.git', 'Pods', 'build', 'DerivedData', 'node_modules', 'Carthage', '.classifymenu'}
 ENTRY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
 FORMAT = re.compile(r'%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSp]')
-MACRO = re.compile(r'^\s*#define\s+\w+L10n\w+\s+@"([^"]+)"', re.M)
-SWIFT_ENUM = re.compile(r'^\s*enum\s+\w+L10n\b[^{]*\{(.*?)^\}', re.M | re.S)
-SWIFT_CASE = re.compile(r'^\s*case\s+\w+\s*=\s*"([^"]+)"', re.M)
-SWIFT_NAMED_CASE = re.compile(r'^\s*case\s+(\w+)\s*=\s*"([^"]+)"', re.M)
-SWIFT_ENUM_NAME = re.compile(r'^\s*enum\s+(\w+L10n)\b', re.M)
+MACRO = re.compile(r'^\s*#define\s+\w+L10n\w+\s+@"([^"]+)"', re.MULTILINE)
+SWIFT_ENUM = re.compile(r'^\s*enum\s+\w+L10n\b[^{]*\{(.*?)^\}', re.MULTILINE | re.DOTALL)
+SWIFT_CASE = re.compile(r'^\s*case\s+\w+\s*=\s*"([^"]+)"', re.MULTILINE)
+SWIFT_NAMED_CASE = re.compile(r'^\s*case\s+(\w+)\s*=\s*"([^"]+)"', re.MULTILINE)
+SWIFT_ENUM_NAME = re.compile(r'^\s*enum\s+(\w+L10n)\b', re.MULTILINE)
 CORE_BUNDLE = 'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle'
-LOOKUP_MACRO = re.compile(r'^\s*#define\s+(\w+LocalizedString)\s*\(', re.M)
-LOOKUP_FUNC = re.compile(r'^\s*(?:public\s+|internal\s+)?func\s+(\w+LocalizedString)\s*\(', re.M)
+LOOKUP_MACRO = re.compile(r'^\s*#define\s+(\w+LocalizedString)\s*\(', re.MULTILINE)
+LOOKUP_FUNC = re.compile(r'^\s*(?:public\s+|internal\s+)?func\s+(\w+LocalizedString)\s*\(', re.MULTILINE)
 problems = []
 
 
@@ -48,7 +48,7 @@ def visible(path):
 
 
 def parse(path):
-    text = re.sub(r'/\*.*?\*/', '', path.read_text(encoding='utf-8'), flags=re.S)
+    text = re.sub(r'/\*.*?\*/', '', path.read_text(encoding='utf-8'), flags=re.DOTALL)
     entries = []
     for number, line in enumerate(text.splitlines(), 1):
         if not line.strip() or line.strip().startswith('//'):
@@ -95,7 +95,7 @@ def check_example_usage(bundle, source, table, reference):
         return 0
     cases = {name: key for body in SWIFT_ENUM.findall(text) for name, key in SWIFT_NAMED_CASE.findall(body)}
     prefix = lookup.group(1)[:-len('LocalizedString')]
-    uses = re.compile(r'\b(?:%sLocalized(?:String|Format)\(\s*\.(\w+)|%s\.(\w+))' % (re.escape(prefix), re.escape(enum.group(1))))
+    uses = re.compile(rf'\b(?:{re.escape(prefix)}Localized(?:String|Format)\(\s*\.(\w+)|{re.escape(enum.group(1))}\.(\w+))')
     used = {}
     root = example_root(bundle)
     for path in sorted(p for p in root.rglob('*') if p.suffix in {'.swift', '.m'} and visible(p) and p.is_file()):

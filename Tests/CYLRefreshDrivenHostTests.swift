@@ -2,9 +2,10 @@
 //  CYLRefreshDrivenHostTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The Flutter-free core of the Flutter iOS refresh view (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/
-//       CYLRefreshDrivenHost.swift): creation parameters, the channel contract of Android's CYLRefreshPlatformView (drive,
-//       release, finishRefresh, noMoreData), and the events it sends back.
+//  [EN] The Flutter-free core of the Flutter iOS refresh view
+//       (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/Sources/cyl_table_view_place_holder/
+//       CYLRefreshDrivenHost.swift): creation parameters, the channel contract of Android's CYLRefreshPlatformView
+//       (drive, release, finishRefresh, noMoreData), and the events it sends back.
 //  [CN] Flutter iOS 刷新视图中不依赖 Flutter 的部分：创建参数、与 Android CYLRefreshPlatformView 相同的通道约定
 //       （drive、release、finishRefresh、noMoreData）以及回传的事件。
 //
@@ -28,8 +29,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions after it
-    //      report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
+    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions
+    //      after it report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
         return cylWait(timeout: timeout, until: condition)
@@ -46,12 +47,15 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     private func drive(_ host: CYLRefreshDrivenHost, _ offset: Double, dragging: Bool = true) {
-        XCTAssertEqual(host.handle(method: "drive", arguments: ["offset": offset, "dragging": dragging, "startedAtEdge": true]), .success)
+        XCTAssertEqual(host.handle(method: "drive",
+                                   arguments: ["offset": offset, "dragging": dragging,
+                                               "startedAtEdge": true]), .success)
     }
 
-    func testCreationParametersChooseTheHeaderOrTheFooter() {
+    func testCreationParametersChooseTheHeaderOrTheFooter() throws {
         XCTAssertEqual(CYLRefreshDrivenHost.Params(nil), CYLRefreshDrivenHost.Params(["footer": false]))
-        XCTAssertEqual(CYLRefreshDrivenHost.Params(["footer": "yes"]).footer, false, "only a boolean true counts, as on Android")
+        XCTAssertEqual(CYLRefreshDrivenHost.Params(["footer": "yes"]).footer, false,
+                       "only a boolean true counts, as on Android")
         let header = host(nil)
         XCTAssertTrue(header.component is CYLRefreshNormalHeader)
         XCTAssertNotNil(header.layout.header)
@@ -60,7 +64,7 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertTrue(footer.component is CYLRefreshBackNormalFooter)
         XCTAssertNotNil(footer.layout.footer)
         XCTAssertEqual(footer.layout.footer?.loadsAfterNoMoreData, true, "loadsAfterNoMoreData reached the footer")
-        XCTAssertFalse((host(["footer": true]).component as! CYLRefreshFooter).loadsAfterNoMoreData)
+        XCTAssertFalse((try XCTUnwrap(host(["footer": true]).component as? CYLRefreshFooter)).loadsAfterNoMoreData)
     }
 
     func testTheFooterSitsBelowTheVisibleAreaAndFollowsAResize() {
@@ -72,13 +76,14 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertEqual(footer.frame.minY, 90, accuracy: 0.5, "the footer follows the slot the host resizes")
     }
 
-    func testNoMoreDataIsScrolledIntoViewAndAPullStillMovesPastIt() {
+    func testNoMoreDataIsScrolledIntoViewAndAPullStillMovesPastIt() throws {
         let host = host(["footer": true])
-        let footer = host.component as! CYLRefreshFooter
+        let footer = try XCTUnwrap(host.component as? CYLRefreshFooter)
         _ = host.handle(method: "noMoreData", arguments: ["value": true])
         host.layout.layoutIfNeeded()
         let scrollView = host.layout.subviews.compactMap { $0 as? UIScrollView }.first!
-        XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height, accuracy: 0.5, "the label is inside the visible area at rest")
+        XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height, accuracy: 0.5,
+                       "the label is inside the visible area at rest")
         drive(host, -(footer.frame.height + 30))
         XCTAssertEqual(scrollView.contentOffset.y, footer.frame.height + 30, accuracy: 0.5)
         _ = host.handle(method: "noMoreData", arguments: ["value": false])
@@ -111,7 +116,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         events = []
         XCTAssertEqual(host.handle(method: "finishRefresh", arguments: ["success": true]), .success)
         waitUntil { events.compactMap { $0.arguments?["phase"] as? String }.last == "idle" }
-        XCTAssertEqual(events.compactMap { $0.arguments?["phase"] as? String }.last, "idle", "the header retracts and reports idle")
+        XCTAssertEqual(events.compactMap { $0.arguments?["phase"] as? String }.last, "idle",
+                       "the header retracts and reports idle")
         XCTAssertEqual(host.component.phase, .idle)
     }
 
@@ -129,9 +135,9 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         spin(1.5)
     }
 
-    func testTheFooterIsPulledWithANegativeOffsetAndEndsWithNoMoreData() {
+    func testTheFooterIsPulledWithANegativeOffsetAndEndsWithNoMoreData() throws {
         let host = host(["footer": true])
-        let footer = host.component as! CYLRefreshFooter
+        let footer = try XCTUnwrap(host.component as? CYLRefreshFooter)
         drive(host, -(host.component.expandHeight + 10))
         XCTAssertEqual(host.component.phase, .releaseToRefresh)
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
@@ -147,14 +153,14 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         XCTAssertTrue(footer.isNoMoreData)
     }
 
-    func testAFooterPulledAfterNoMoreDataStaysUnarmedUnlessLoadsAfterNoMoreData() {
+    func testAFooterPulledAfterNoMoreDataStaysUnarmedUnlessLoadsAfterNoMoreData() throws {
         let stays = host(["footer": true])
         _ = stays.handle(method: "noMoreData", arguments: ["value": true])
         drive(stays, -(stays.component.expandHeight + 10))
         _ = stays.handle(method: "release", arguments: nil)
         spin()
         XCTAssertFalse(stays.component.isRefreshing)
-        XCTAssertTrue((stays.component as! CYLRefreshFooter).isNoMoreData)
+        XCTAssertTrue((try XCTUnwrap(stays.component as? CYLRefreshFooter)).isNoMoreData)
         events = []
         let loads = host(["footer": true, "loadsAfterNoMoreData": true])
         _ = loads.handle(method: "noMoreData", arguments: ["value": true])
@@ -162,14 +168,17 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         _ = loads.handle(method: "release", arguments: nil)
         waitUntil { loads.component.isRefreshing }
         XCTAssertTrue(loads.component.isRefreshing)
-        XCTAssertFalse((loads.component as! CYLRefreshFooter).isNoMoreData)
+        XCTAssertFalse((try XCTUnwrap(loads.component as? CYLRefreshFooter)).isNoMoreData)
     }
 
     func testBadCallsAnswerWithErrorsOrNotImplemented() {
         let header = host(nil)
-        XCTAssertEqual(header.handle(method: "drive", arguments: ["dragging": true]), .error(code: "bad_arguments", message: "drive needs an offset."))
-        XCTAssertEqual(header.handle(method: "drive", arguments: nil), .error(code: "bad_arguments", message: "drive needs an offset."))
-        XCTAssertEqual(header.handle(method: "noMoreData", arguments: ["value": true]), .error(code: "not_a_footer", message: "noMoreData needs a footer view."))
+        XCTAssertEqual(header.handle(method: "drive", arguments: ["dragging": true]),
+                       .error(code: "bad_arguments", message: "drive needs an offset."))
+        XCTAssertEqual(header.handle(method: "drive", arguments: nil),
+                       .error(code: "bad_arguments", message: "drive needs an offset."))
+        XCTAssertEqual(header.handle(method: "noMoreData", arguments: ["value": true]),
+                       .error(code: "not_a_footer", message: "noMoreData needs a footer view."))
         XCTAssertEqual(header.handle(method: "nope", arguments: nil), .notImplemented)
     }
 
@@ -191,7 +200,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     }
 
     private func slotHost(_ params: [String: Any]?, height: CGFloat = 60) -> CYLRefreshDrivenHost {
-        let host = CYLRefreshDrivenHost(frame: CGRect(x: 0, y: 0, width: 320, height: height), params: params) { _, _ in }
+        let host = CYLRefreshDrivenHost(frame: CGRect(x: 0, y: 0, width: 320, height: height),
+                                        params: params) { _, _ in }
         window.addSubview(host.container)
         host.container.layoutIfNeeded()
         spin(0.1)
@@ -232,7 +242,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         let inSlot = label.map { host.container.convert($0.bounds, from: $0) }
         XCTAssertNotNil(inSlot)
         let slot = CGRect(x: 0, y: 35, width: 320, height: 25)
-        XCTAssertTrue(inSlot.map { $0.intersects(slot) } ?? false, "the title is inside the 25 points Dart shows: \(String(describing: inSlot))")
+        XCTAssertTrue(inSlot.map { $0.intersects(slot) } ?? false,
+                      "the title is inside the 25 points Dart shows: \(String(describing: inSlot))")
     }
 
     func testARefreshingClassicHeaderShowsItsTitleInTheHeldSlot() {
@@ -240,13 +251,15 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         drive(host, 300)
         XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
         spin(0.8)
-        XCTAssertEqual(host.layout.frame.height, 60, accuracy: 0.5, "the held slot is the open height, not the overpull")
+        XCTAssertEqual(host.layout.frame.height, 60, accuracy: 0.5,
+                       "the held slot is the open height, not the overpull")
         XCTAssertTrue(host.component.isRefreshing)
         host.container.layoutIfNeeded()
         let labels = host.component.subviews.compactMap { $0 as? UILabel }.filter { ($0.text ?? "").count > 0 }
         let report = labels.map { "\($0.text ?? "") hidden=\($0.isHidden) alpha=\($0.alpha) frame=\(host.container.convert($0.bounds, from: $0))" }
         XCTAssertFalse(labels.isEmpty, "a title label exists")
-        let shown = labels.contains { !$0.isHidden && $0.alpha > 0.5 && host.container.bounds.intersects(host.container.convert($0.bounds, from: $0)) }
+        let shown = labels.contains { !$0.isHidden && $0.alpha > 0.5
+            && host.container.bounds.intersects(host.container.convert($0.bounds, from: $0)) }
         XCTAssertTrue(shown, "layout=\(host.layout.frame) header=\(host.component.frame) alpha=\(host.component.alpha) labels=\(report)")
     }
 
@@ -254,8 +267,10 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
     private func drawnPixels(_ view: UIView, rows: Int? = nil) -> Int {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        let image = UIGraphicsImageRenderer(size: view.bounds.size, format: format).image { view.layer.render(in: $0.cgContext) }
-        guard let cg = image.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
+        let image = UIGraphicsImageRenderer(size: view.bounds.size,
+                                            format: format).image { view.layer.render(in: $0.cgContext) }
+        guard let cg = image.cgImage, let data = cg.dataProvider?.data,
+            let bytes = CFDataGetBytePtr(data) else { return 0 }
         let step = cg.bitsPerPixel / 8
         var count = 0
         let limit = rows.map { min(CFDataGetLength(data), $0 * cg.bytesPerRow) } ?? CFDataGetLength(data)
@@ -281,38 +296,43 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         }
     }
 
-    /// Every footer style in the Flutter slot: drawn while pulled up and while loading in the held slot (the Flutter example's
-    /// Delivery footer was blank while loading). [CN] 每种刷新尾在 Flutter 槽位中：上拉时与加载中（保持的槽位）都有绘制
-    /// （Flutter 示例中 Delivery 刷新尾加载时是空白）。
+    /// Every footer style in the Flutter slot: drawn while pulled up and while loading in the held slot (the Flutter
+    /// example's Delivery footer was blank while loading). [CN] 每种刷新尾在 Flutter 槽位中：上拉时与加载中（保持的槽位）都有绘制（Flutter 示例中
+    /// Delivery 刷新尾加载时是空白）。
     func testEveryFooterStyleDrawsMidPullAndWhileLoadingInTheHeldSlot() {
         for style in CYLRefreshStyle.allCases {
             // Dart sends no expandHeight: its slot is 100 points, the native open height is the style's own.
             let host = slotHost(["style": style.key, "footer": true], height: 100)
-            // The Cupertino footer is an auto footer: it draws nothing until it loads (a system spinner, which a layer render
-            // does not capture), so its pixels are checked only while loading, by where the footer sits in the slot.
+            // The Cupertino footer is an auto footer: it draws nothing until it loads (a system spinner, which a layer
+            // render does not capture), so its pixels are checked only while loading, by where the footer sits in the
+            // slot.
             let isCupertino = style == .cupertino
             drive(host, -50)
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
-            if !isCupertino { XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style.key) footer draws mid-pull") }
+            if !isCupertino { XCTAssertGreaterThan(drawnPixels(host.container), 0,
+                                                   "\(style.key) footer draws mid-pull") }
             drive(host, -300)
             XCTAssertEqual(host.handle(method: "release", arguments: nil), .success)
             spin(0.8)
             host.container.layoutIfNeeded()
             XCTAssertTrue(host.component.isRefreshing, style.key)
-            let inSlot = host.container.convert(host.component.bounds, from: host.component).intersection(host.container.bounds)
+            let inSlot = host.container.convert(host.component.bounds,
+                                                from: host.component).intersection(host.container.bounds)
             XCTAssertGreaterThanOrEqual(inSlot.height, min(host.component.expandHeight, 100) - 1, "\(style.key) footer sits in the held slot: footer=\(host.container.convert(host.component.bounds, from: host.component)) container=\(host.container.bounds)")
             if !isCupertino {
                 XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style.key) footer draws while loading")
                 // Count the pixels of the first rows only: a stretched style fills the whole slot with its background.
-                XCTAssertGreaterThan(drawnPixels(host.container, rows: 20), 0, "\(style.key) footer fills the top of its slot while loading")
+                XCTAssertGreaterThan(drawnPixels(host.container, rows: 20), 0,
+                                     "\(style.key) footer fills the top of its slot while loading")
             }
             host.container.removeFromSuperview()
         }
     }
 
     func testAFrontHeaderDrawsInItsOpenHeightViewAtALargePull() {
-        // [EN] Dart slides the Material view (front mode, one open height tall) down itself; a deep pull must not draw it above the clip.
+        // [EN] Dart slides the Material view (front mode, one open height tall) down itself; a deep pull must not draw
+        // it above the clip.
         // [CN] Dart 自己下移 Material 视图（前置模式，高度为一个展开高度）；深度下拉不能把它画到裁剪区之上。
         let host = slotHost(["style": "material"], height: 80)
         for pull: CGFloat in [50, 120, 200, 300] {
@@ -320,24 +340,28 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             host.container.layoutIfNeeded()
             host.component.layer.displayIfNeeded()
             // [EN] Counted over the layout: the host does not clip a front header (CYLRefreshDrivenHost.updateSlot,
-            //      "the container does not clip"), and the circle drops below the 80-point container at a deep pull. From the
-            //      header's formula (circle 40 points, centre y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))) its top is at about 5, 35,
-            //      60 and 81 points for these pulls, so at 300 it is wholly below the container. Counting the container at
-            //      300 gave 0 on the iOS 17.5 simulator (macOS 27, Xcode 27.2) and passed on GitHub's runner.
+            //      "the container does not clip"), and the circle drops below the 80-point container at a deep pull.
+            //      From the header's formula (circle 40 points, centre y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))) its
+            //      top is at about 5, 35, 60 and 81 points for these pulls, so at 300 it is wholly below the container.
+            //      Counting the container at 300 gave 0 on the iOS 17.5 simulator (macOS 27, Xcode 27.2) and passed on
+            //      GitHub's runner.
             // [CN] 在布局范围内统计：宿主不裁剪前置刷新头（CYLRefreshDrivenHost.updateSlot，“容器不裁剪”），深度下拉时圆圈
             //      落到 80 点高的容器之下。按刷新头的公式（圆 40 点，圆心 y = 20 + 120 * (1 - 8^(-(pull - 40) / 480))），这些下拉量
             //      对应的圆顶约在 5、35、60、81 点，所以 300 时整个圆在容器之下。在 iOS 17.5 模拟器（macOS 27、Xcode 27.2）上
             //      只统计容器时 300 得到 0，而 GitHub 的运行器通过。
-            XCTAssertGreaterThan(drawnPixels(host.layout), 0, "material draws at a pull of \(pull): layout=\(host.layout.frame)")
+            XCTAssertGreaterThan(drawnPixels(host.layout), 0,
+                                 "material draws at a pull of \(pull): layout=\(host.layout.frame)")
             // [EN] Up to 200 the circle is still inside the container, as before. [CN] 200 以内圆仍在容器内，与之前相同。
-            if pull <= 200 { XCTAssertGreaterThan(drawnPixels(host.container), 0, "material draws inside the slot at a pull of \(pull)") }
+            if pull <= 200 { XCTAssertGreaterThan(drawnPixels(host.container), 0,
+                                                  "material draws inside the slot at a pull of \(pull)") }
             XCTAssertGreaterThanOrEqual(host.layout.frame.minY, 0, "never above the clip at a pull of \(pull)")
         }
         host.container.removeFromSuperview()
     }
 
     func testAStretchedViewThatChangesHeightWithThePullKeepsTheIndicatorVisibleWhileRefreshing() {
-        // [EN] Dart sizes the drawn styles' view to the pull, with no expandHeight parameter: the view's height is never the open height.
+        // [EN] Dart sizes the drawn styles' view to the pull, with no expandHeight parameter: the view's height is
+        // never the open height.
         // [CN] Dart 把手绘样式的视图高度设为下拉量，且不带 expandHeight 参数：视图高度不是展开高度。
         for style in ["bezierRadar", "phoenix", "classic"] {
             let host = slotHost(["style": style], height: 40)
@@ -350,7 +374,8 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
             host.container.frame.size.height = open
             host.container.layoutIfNeeded()
             XCTAssertTrue(host.component.isRefreshing, style)
-            XCTAssertEqual(host.component.expandHeight, open, accuracy: 0.5, "\(style): the view's height never becomes the open height")
+            XCTAssertEqual(host.component.expandHeight, open, accuracy: 0.5,
+                           "\(style): the view's height never becomes the open height")
             XCTAssertEqual(host.layout.frame.height, open, accuracy: 0.5, "\(style): the held slot")
             XCTAssertGreaterThan(drawnPixels(host.container), 0, "\(style) draws while refreshing")
             host.container.removeFromSuperview()
@@ -372,36 +397,42 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
                 drive(host, 60 * factor)
                 let header = headerInSlot(host)
                 XCTAssertEqual(header.height, 60, accuracy: 0.5, "\(style) at \(factor)x: intrinsic height")
-                XCTAssertEqual(header.maxY, 60, accuracy: 0.5, "\(style) at \(factor)x: anchored at the slot edge: \(header)")
+                XCTAssertEqual(header.maxY, 60, accuracy: 0.5,
+                               "\(style) at \(factor)x: anchored at the slot edge: \(header)")
                 XCTAssertGreaterThanOrEqual(header.minY, -0.5, "\(style) at \(factor)x: not above the view")
             }
             host.container.removeFromSuperview()
         }
     }
 
-    func testABehindHeaderStaysWholeInTheSlotAtEveryPull() {
+    func testABehindHeaderStaysWholeInTheSlotAtEveryPull() throws {
         let host = slotHost(["expandHeight": 60], height: 60)
-        (host.component as! CYLRefreshHeader).scrollMode = .behind
+        (try XCTUnwrap(host.component as? CYLRefreshHeader)).scrollMode = .behind
         for factor: CGFloat in [0.5, 1, 2, 3] {
             drive(host, 60 * factor)
             let header = headerInSlot(host)
-            XCTAssertEqual(header.minY, 0, accuracy: 0.5, "behind at \(factor)x: at the top of the view, not lifted off it: \(header)")
+            XCTAssertEqual(header.minY, 0, accuracy: 0.5,
+                           "behind at \(factor)x: at the top of the view, not lifted off it: \(header)")
             XCTAssertEqual(header.height, 60, accuracy: 0.5, "behind at \(factor)x: intrinsic height")
-            XCTAssertLessThanOrEqual(host.layout.frame.minY, 0.5, "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
-            XCTAssertGreaterThanOrEqual(host.layout.frame.maxY, 59.5, "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
+            XCTAssertLessThanOrEqual(host.layout.frame.minY, 0.5,
+                                     "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
+            XCTAssertGreaterThanOrEqual(host.layout.frame.maxY, 59.5,
+                                        "behind at \(factor)x: the layout covers the header: \(host.layout.frame)")
         }
         host.container.removeFromSuperview()
     }
 
-    func testAFrontHeaderIsWholeAndItsDrawingBelowItsFrameIsNotClipped() {
+    func testAFrontHeaderIsWholeAndItsDrawingBelowItsFrameIsNotClipped() throws {
         let host = slotHost(["style": "material"], height: 80)
-        XCTAssertEqual((host.component as! CYLRefreshHeader).scrollMode, .front)
+        XCTAssertEqual((try XCTUnwrap(host.component as? CYLRefreshHeader)).scrollMode, .front)
         for factor: CGFloat in [0.5, 1, 2, 3] {
             drive(host, 80 * factor)
             let header = headerInSlot(host)
             XCTAssertEqual(header.minY, 0, accuracy: 0.5, "front at \(factor)x: \(header)")
-            XCTAssertEqual(header.height, host.component.expandHeight, accuracy: 0.5, "front at \(factor)x: intrinsic height")
-            XCTAssertGreaterThanOrEqual(host.layout.frame.height, header.height - 0.5, "front at \(factor)x: the layout is never shorter than the header")
+            XCTAssertEqual(header.height, host.component.expandHeight, accuracy: 0.5,
+                           "front at \(factor)x: intrinsic height")
+            XCTAssertGreaterThanOrEqual(host.layout.frame.height, header.height - 0.5,
+                                        "front at \(factor)x: the layout is never shorter than the header")
             XCTAssertFalse(host.container.clipsToBounds, "front at \(factor)x: the circle drops below the header's frame at a deep pull and must not be cut at the view's edge")
         }
         host.container.removeFromSuperview()
@@ -421,12 +452,14 @@ final class CYLRefreshDrivenHostTests: XCTestCase {
         }
     }
 
-    func testTheScrollModeParameterIsAppliedAndABehindHeaderIsPinned() {
+    func testTheScrollModeParameterIsAppliedAndABehindHeaderIsPinned() throws {
         XCTAssertEqual(CYLRefreshDrivenHost.Params(["scrollMode": "behind"]).scrollMode, .behind)
         XCTAssertNil(CYLRefreshDrivenHost.Params(["scrollMode": "sideways"]).scrollMode)
-        XCTAssertEqual((slotHost(["scrollMode": "stretch"]).component as! CYLRefreshHeader).scrollMode, .stretch)
+        let stretched = slotHost(["scrollMode": "stretch"])
+        XCTAssertEqual((try XCTUnwrap(stretched.component as? CYLRefreshHeader)).scrollMode, .stretch)
         let behind = slotHost(["scrollMode": "behind"])
         drive(behind, 30)
-        XCTAssertEqual((behind.component as! CYLRefreshHeader).scrollMode, .front, "pinned like a front header")
+        let pinned = try XCTUnwrap(behind.component as? CYLRefreshHeader)
+        XCTAssertEqual(pinned.scrollMode, .front, "pinned like a front header")
     }
 }

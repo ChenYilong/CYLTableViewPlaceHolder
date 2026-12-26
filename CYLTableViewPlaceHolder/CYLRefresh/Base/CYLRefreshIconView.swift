@@ -5,16 +5,18 @@
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API: the class name, the
 //      selectors and the former `NS_SWIFT_NAME` spellings as the Swift names (`setAnimationAttributes(_:for:)`,
-//      `animationAttributes(for:)`, `update(for:)`, `update(pullingPercent:)`), the properties, `-replayAnimation`, and the
-//      class members of the former `CYLRefreshIconView (CYLRefreshIconAttributes)` category. The playback policy is the one
-//      the header describes, with the 2026-11-19 speed / loop / replay API; bundled icons keep their attributes without
-//      the scenario repeat count. The `CYLRefreshIconAnimating` protocol stays in `CYLRefreshIconView.h`; the
-//      `CYLRefreshComponent (CYLRefreshIconLayout)` methods are a Swift extension in `CYLRefreshComponent.swift` (step 12).
+//      `animationAttributes(for:)`, `update(for:)`, `update(pullingPercent:)`), the properties, `-replayAnimation`, and
+//      the class members of the former `CYLRefreshIconView (CYLRefreshIconAttributes)` category. The playback policy is
+//      the one the header describes, with the 2026-11-19 speed / loop / replay API; bundled icons keep their attributes
+//      without the scenario repeat count. The `CYLRefreshIconAnimating` protocol stays in `CYLRefreshIconView.h`; the
+//      `CYLRefreshComponent (CYLRefreshIconLayout)` methods are a Swift extension in `CYLRefreshComponent.swift` (step
+//      12).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变：类名、选择器、原 `NS_SWIFT_NAME` 写法作为
-//      Swift 名称（`setAnimationAttributes(_:for:)`、`animationAttributes(for:)`、`update(for:)`、`update(pullingPercent:)`）、各属性、
+//      Swift 名称（`setAnimationAttributes(_:for:)`、`animationAttributes(for:)`、`update(for:)`、`update(pullingPercent:)`）、
+//      各属性、
 //      `-replayAnimation`，以及原 `CYLRefreshIconView (CYLRefreshIconAttributes)` 分类的类成员。播放策略与头文件所述相同，包括 2026-11-19
-//      的速度 / 循环 / 重播 API；内置图标保留其属性，但去掉场景的播放次数。`CYLRefreshIconAnimating` 协议保留在 `CYLRefreshIconView.h`；`CYLRefreshComponent
-//      (CYLRefreshIconLayout)` 的方法是 `CYLRefreshComponent.swift` 中的 Swift 扩展（第 12 步）。
+//      的速度 / 循环 / 重播 API；内置图标保留其属性，但去掉场景的播放次数。`CYLRefreshIconAnimating` 协议保留在 `CYLRefreshIconView.h`；
+//      `CYLRefreshComponent (CYLRefreshIconLayout)` 的方法是 `CYLRefreshComponent.swift` 中的 Swift 扩展（第 12 步）。
 
 import UIKit
 
@@ -48,8 +50,8 @@ open class CYLRefreshIconView: UIView {
     @objc public private(set) var placeholderView: CYLPlaceholderView?
 
     /**
-     * [EN] YES (the default): while the idle control is pulled, the animation follows the pulling percent when the engine
-     *      can seek. NO: it plays instead.
+     * [EN] YES (the default): while the idle control is pulled, the animation follows the pulling percent when the
+     *      engine can seek. NO: it plays instead.
      * [CN] YES（默认）：空闲状态下拖动时，可定位的动画跟随下拉百分比；NO：改为播放。
      */
     @objc public var scrubsWhilePulling = true
@@ -115,8 +117,8 @@ open class CYLRefreshIconView: UIView {
     @objc public var hasAnimations: Bool { stateAttributes.count > 0 }
 
     /**
-     * [EN] The size the control lays the icon out at: `CYLPlaceholderItemAnimationSize` of the current state's attributes,
-     *      else the size of an image icon, else 30 x 30.
+     * [EN] The size the control lays the icon out at: `CYLPlaceholderItemAnimationSize` of the current state's
+     *      attributes, else the size of an image icon, else 30 x 30.
      * [CN] 控件布局图标使用的尺寸：当前状态属性中的 `CYLPlaceholderItemAnimationSize`，否则为图片图标的尺寸，再否则为 30 × 30。
      */
     @objc public var iconSize: CGSize {
@@ -142,7 +144,8 @@ open class CYLRefreshIconView: UIView {
 
     // [EN] `doubleValue` of an object that answers it, else nil. [CN] 对象响应 `doubleValue` 时返回其值，否则为 nil。
     private static func doubleValue(of object: Any?) -> CGFloat? {
-        guard let object = object as? NSObject, object.responds(to: #selector(getter: NSNumber.doubleValue)) else { return nil }
+        guard let object = object as? NSObject,
+            object.responds(to: #selector(getter: NSNumber.doubleValue)) else { return nil }
         return (object.value(forKey: "doubleValue") as? NSNumber).map { CGFloat($0.doubleValue) }
     }
 
@@ -224,7 +227,7 @@ open class CYLRefreshIconView: UIView {
     // [CN] 有标题时：在状态属性中加入图标之后的标题，横向排列。
     private func displayAttributes(_ attributes: NSDictionary) -> NSDictionary {
         guard let title = title, !title.isEmpty else { return attributes }
-        let display = attributes.mutableCopy() as! NSMutableDictionary
+        let display = NSMutableDictionary(dictionary: attributes)
         display[CYLPlaceholderItemTitle] = title
         display[CYLPlaceholderItemContentAxis] = "horizontal"
         if let font = titleFont { display[CYLPlaceholderItemTitleFont] = font }
@@ -246,7 +249,7 @@ open class CYLRefreshIconView: UIView {
         guard let attributes = attributes else { return }
         let view: CYLPlaceholderView
         do {
-            view = try CYLPlaceholderView(itemAttributes: displayAttributes(attributes) as! [AnyHashable: Any], imageBundle: nil)
+            view = try CYLPlaceholderView(itemAttributes: displayAttributes(attributes) as Dictionary, imageBundle: nil)
         } catch {
             NSLog("CYLRefresh: icon animation not shown: %@", error.localizedDescription)
             return
@@ -255,7 +258,8 @@ open class CYLRefreshIconView: UIView {
         // [CN] 在播放策略开始播放前保持停止；否则进入 window 时会自动播放。
         view.stopPlaceholderAnimation()
         view.backgroundColor = .clear
-        // [EN] The icon fills its own frame: the component's 16-point placeholder margins left no room in a 30-point icon.
+        // [EN] The icon fills its own frame: the component's 16-point placeholder margins left no room in a 30-point
+        // icon.
         // [CN] 图标铺满自身 frame：组件默认的 16 点占位图边距在 30 点的图标里没有空间。
         view.contentMargin = 0
         view.reportsContentSize = true
@@ -330,8 +334,8 @@ open class CYLRefreshIconView: UIView {
     private var storedAnimationSpeed: CGFloat = 1
 
     /**
-     * [EN] The playback rate of the icon's animation, 1 by default, applied live and kept when the icon changes with the
-     *      state (the examples' speed slider, docs/Example-Animation-Playback.md; Android and HarmonyOS
+     * [EN] The playback rate of the icon's animation, 1 by default, applied live and kept when the icon changes with
+     *      the state (the examples' speed slider, docs/Example-Animation-Playback.md; Android and HarmonyOS
      *      `animationSpeed`). Engines without a playback speed (PAG on iOS) ignore it. Values that are not positive and
      *      finite are ignored.
      * [CN] 图标动画的播放速率，默认 1，实时生效，图标随状态切换时保持（示例的倍速滑块）。没有播放速度的引擎（iOS 上的 PAG）忽略它。
@@ -349,9 +353,9 @@ open class CYLRefreshIconView: UIView {
     private var storedLoopsWhilePlaying = true
 
     /**
-     * [EN] YES (the default): the icon loops while it plays (pulling, refreshing); NO plays it once and rests on its last
-     *      frame (the examples' loop switch; Android and HarmonyOS `loopsWhilePlaying`). Applied live. An animation whose
-     *      attributes name `CYLPlaceholderItemAnimationRepeatCount` keeps that count.
+     * [EN] YES (the default): the icon loops while it plays (pulling, refreshing); NO plays it once and rests on its
+     *      last frame (the examples' loop switch; Android and HarmonyOS `loopsWhilePlaying`). Applied live. An
+     *      animation whose attributes name `CYLPlaceholderItemAnimationRepeatCount` keeps that count.
      * [CN] YES（默认）：播放时（下拉、刷新中）循环；NO：播放一次并停在最后一帧（示例的循环开关）。实时生效。属性中指定了
      *      `CYLPlaceholderItemAnimationRepeatCount` 的动画保持该次数。
      */
@@ -365,8 +369,8 @@ open class CYLRefreshIconView: UIView {
     }
 
     /**
-     * [EN] Restarts the shown icon from its first frame with the current speed and loop setting (the examples' Play all;
-     *      Android and HarmonyOS `replayAnimation()`). Does nothing without an icon.
+     * [EN] Restarts the shown icon from its first frame with the current speed and loop setting (the examples' Play
+     *      all; Android and HarmonyOS `replayAnimation()`). Does nothing without an icon.
      * [CN] 以当前速度与循环设置从第一帧重新播放当前图标（示例的“全部播放”）。没有图标时不做任何事。
      */
     @objc public func replayAnimation() {
@@ -393,13 +397,13 @@ open class CYLRefreshIconView: UIView {
         if filePath.isEmpty { return nil }
         return [
             CYLPlaceholderItemAnimationFilePath: filePath,
-            CYLPlaceholderItemAnimationSize: [NSNumber(value: Double(size.width)), NSNumber(value: Double(size.height))],
+            CYLPlaceholderItemAnimationSize: [NSNumber(value: Double(size.width)), NSNumber(value: Double(size.height))]
         ]
     }
 
     /**
-     * [EN] The item attributes of a core-bundle animation at `size`, with the options it needs (Rive state machines, line
-     *      icon colors); nil when the file is missing.
+     * [EN] The item attributes of a core-bundle animation at `size`, with the options it needs (Rive state machines,
+     *      line icon colors); nil when the file is missing.
      * [CN] 核心 bundle 动画在 `size` 大小下的 item 属性，带上所需选项；文件不存在时为 nil。
      */
     @objc(attributesForBundledAnimation:size:)
@@ -410,9 +414,11 @@ open class CYLRefreshIconView: UIView {
         }
         // [EN] The scenario builder adds the options a bundled file needs (Rive state machines, line icon colors).
         // [CN] 由场景组件构建方法补充内置文件需要的选项（Rive 状态机、线条图标颜色）。
-        let component = CYLPlaceholderComponent(bundledAnimation: fileName, fallbackStyle: .refresh, title: nil, size: size,
+        let component = CYLPlaceholderComponent(bundledAnimation: fileName, fallbackStyle: .refresh, title: nil,
+                                                size: size,
                                                 action: nil)
-        // [EN] Without the scenario's default repeat count (0, loop): the refresh policy and `loopsWhilePlaying` decide.
+        // [EN] Without the scenario's default repeat count (0, loop): the refresh policy and `loopsWhilePlaying`
+        // decide.
         // [CN] 去掉场景默认的播放次数（0，循环）：由刷新播放策略与 `loopsWhilePlaying` 决定。
         var attributes = component.attributes
         attributes.removeValue(forKey: CYLPlaceholderItemAnimationRepeatCount)
@@ -420,13 +426,13 @@ open class CYLRefreshIconView: UIView {
     }
 
     /**
-     * [EN] The refresh icon animations of the core bundle (see `CYLRefreshIconAnimating`): the `CYLRefresh*` files and the
-     *      placeholder animations that also suit a refresh control.
+     * [EN] The refresh icon animations of the core bundle (see `CYLRefreshIconAnimating`): the `CYLRefresh*` files and
+     *      the placeholder animations that also suit a refresh control.
      * [CN] 核心 bundle 中的刷新图标动画（见 `CYLRefreshIconAnimating`）：`CYLRefresh*` 文件与同样适合刷新控件的占位动画。
      */
     @objc public class var bundledAnimationFileNames: [String] {
-        // [EN] The two placeholder animations whose content is also a refresh state: turning arrows and a ring that fills
-        //      while pulling. Other placeholder files (scenes, hands, play arrows) are not refresh icons.
+        // [EN] The two placeholder animations whose content is also a refresh state: turning arrows and a ring that
+        //      fills while pulling. Other placeholder files (scenes, hands, play arrows) are not refresh icons.
         // [CN] 内容同样表示刷新状态的两个占位动画：旋转箭头，以及随下拉填满的圆环。其他占位文件（场景、手势、播放箭头）不是刷新图标。
         let placeholderNames: Set<String> = ["CYLPlaceholderRefresh.json", "CYLPlaceholderProgress.pag"]
         return CYLPlaceholderView.bundledAnimationFileNames().filter {

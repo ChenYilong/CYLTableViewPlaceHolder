@@ -27,11 +27,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
 #      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
 #      "docs/assets/<file>" in a sheet file mean that folder.
-from cyl_assets import assets_dir, resolve  # noqa: E402
+from cyl_assets import assets_dir, resolve
 
 ASSETS = assets_dir(ROOT)
 LEGACY = os.path.join(ROOT, "docs", "assets", "screenshot-legacy.txt")
-IMAGE = re.compile(r"\.(png|jpe?g)$", re.I)
+IMAGE = re.compile(r"\.(png|jpe?g)$", re.IGNORECASE)
 ORIGINAL = re.compile(r"^(ios|android|harmonyos|wechat-miniprogram|flutter|react-native)-[a-z0-9._-]+-[0-9a-f]{7,40}-\d{8}"
                       r"\.(png|jpe?g)$")
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
@@ -61,7 +61,7 @@ def sheet_meta(name):
 
 def main():
     if not os.path.isdir(ASSETS):
-        raise SystemExit("error: %s not found: clone https://github.com/ChenYilong/ChenYilong next to this repository or set CYL_ASSETS_DIR to its CYLTableViewPlaceHolder/docs/assets folder" % ASSETS)
+        raise SystemExit(f"error: {ASSETS} not found: clone https://github.com/ChenYilong/ChenYilong next to this repository or set CYL_ASSETS_DIR to its CYLTableViewPlaceHolder/docs/assets folder")
     old = legacy()
     files = images()
     if "--legacy" in sys.argv:
@@ -80,31 +80,30 @@ def main():
         header = meta.get("header", {})
         missing = [k for k in HEADER_KEYS if not str(header.get(k, "")).strip()]
         if missing:
-            errors.append("%s: header lacks %s" % (name, ", ".join(missing)))
+            errors.append("{}: header lacks {}".format(name, ", ".join(missing)))
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(header.get("date", ""))):
-            errors.append("%s: header date is not YYYY-MM-DD" % name)
+            errors.append(f"{name}: header date is not YYYY-MM-DD")
         if not meta.get("footer"):
-            errors.append("%s: no footer" % name)
+            errors.append(f"{name}: no footer")
         captions = meta.get("captions", [])
         originals = meta.get("originals", [])
         if not originals or not captions or not all(str(c).strip() for c in captions):
-            errors.append("%s: every panel needs a caption" % name)
+            errors.append(f"{name}: every panel needs a caption")
         for original in originals:
             base = os.path.basename(original)
             used.add(base)
             if not os.path.exists(resolve(ROOT, original)):
-                errors.append("%s: original %s is missing" % (name, original))
+                errors.append(f"{name}: original {original} is missing")
     for name in files:
         if name in old or name in sheets:
             continue
         if name not in used:
-            errors.append("%s: neither a sheet made by scripts/screenshot_sheet.py nor an original one uses" % name)
+            errors.append(f"{name}: neither a sheet made by scripts/screenshot_sheet.py nor an original one uses")
         elif not ORIGINAL.match(name):
-            errors.append("%s: an original is named <platform>-...-<commit>-<yyyymmdd>.<png|jpg|jpeg>" % name)
+            errors.append(f"{name}: an original is named <platform>-...-<commit>-<yyyymmdd>.<png|jpg|jpeg>")
     for error in errors:
         print("error: " + error)
-    print("%d screenshot(s) checked, %d sheet(s), %d legacy" % (len(files) - len(old & set(files)), len(sheets),
-                                                                 len(old & set(files))))
+    print(f"{len(files) - len(old & set(files)):d} screenshot(s) checked, {len(sheets):d} sheet(s), {len(old & set(files)):d} legacy")
     return 1 if errors else 0
 
 

@@ -11,8 +11,8 @@ import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 /**
- * Drives one [CYLPlaceholderHUDBridge] over an activity's content view, from method names and argument maps. Kept apart from
- * the module so the Android unit tests cover it without a React context.
+ * Drives one [CYLPlaceholderHUDBridge] over an activity's content view, from method names and argument maps. Kept apart
+ * from the module so the Android unit tests cover it without a React context.
  */
 class CYLPlaceholderHUDController(private val activity: () -> Activity?, private val onAction: (String) -> Unit) {
     private var bridge: CYLPlaceholderHUDBridge? = null
@@ -22,8 +22,8 @@ class CYLPlaceholderHUDController(private val activity: () -> Activity?, private
     val hud: com.cyl.placeholder.CYLPlaceholderHUD? get() = bridge?.hud
 
     /**
-     * Runs [method] on the HUD of the current activity (a new HUD when the activity changed). False when there is no activity
-     * or the method or its arguments are not known.
+     * Runs [method] on the HUD of the current activity (a new HUD when the activity changed). False when there is no
+     * activity or the method or its arguments are not known.
      */
     fun handle(method: String, arguments: Map<String, Any?>?): Boolean {
         val host = activity() ?: return false
@@ -38,10 +38,13 @@ class CYLPlaceholderHUDController(private val activity: () -> Activity?, private
 }
 
 /**
- * The React Native native module "CYLPlaceholderHUD": `call(method, arguments)` runs a [CYLPlaceholderHUDBridge] method on the
- * UI thread; a tapped button of `showComponents` comes back as the event "CYLPlaceholderHUDAction" (the action name).
+ * The React Native native module "CYLPlaceholderHUD": `call(method, arguments)` runs a [CYLPlaceholderHUDBridge] method
+ * on the UI thread; a tapped button of `showComponents` comes back as the event "CYLPlaceholderHUDAction" (the action
+ * name).
  */
-class CYLPlaceholderHUDModule(private val reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
+class CYLPlaceholderHUDModule(
+    private val reactContext: ReactApplicationContext
+) : ReactContextBaseJavaModule(reactContext) {
     private val controller = CYLPlaceholderHUDController({ reactContext.currentActivity }) { name ->
         reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_ACTION, name)
     }
@@ -57,11 +60,11 @@ class CYLPlaceholderHUDModule(private val reactContext: ReactApplicationContext)
 
     /** Required by `NativeEventEmitter`. */
     @ReactMethod
-    fun addListener(@Suppress("UNUSED_PARAMETER") eventName: String) = Unit
+    fun addListener(@Suppress("UNUSED_PARAMETER") eventName: String) = Unit // the signature is fixed by the caller
 
     /** Required by `NativeEventEmitter`. */
     @ReactMethod
-    fun removeListeners(@Suppress("UNUSED_PARAMETER") count: Double) = Unit
+    fun removeListeners(@Suppress("UNUSED_PARAMETER") count: Double) = Unit // the signature is fixed by the caller
 
     companion object {
         /** The module name, `NativeModules.CYLPlaceholderHUD`. */

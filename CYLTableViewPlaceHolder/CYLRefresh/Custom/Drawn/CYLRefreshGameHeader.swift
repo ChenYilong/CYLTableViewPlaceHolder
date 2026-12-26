@@ -1,10 +1,10 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Game/UIRefreshGameHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Game/UIRefreshGameHeader.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (the class; no members of
-//      its own) and the same scenes, colors and timing. The private `-newPlayingScene` hook is the internal
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (the class; no members
+//      of its own) and the same scenes, colors and timing. The private `-newPlayingScene` hook is the internal
 //      `makePlayingScene()`, overridden by the two games.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 8 步），Objective-C API（该类本身，没有自己的成员）以及场景、颜色与时序
 //      均不变。私有的 `-newPlayingScene` 钩子改为 internal 的 `makePlayingScene()`，由两个游戏重写。
@@ -128,7 +128,8 @@ open class CYLRefreshGameHeader: CYLRefreshDrawnHeader {
      * [EN] Ends a refresh that was asked to end while the user was still playing, once the drag stops.
      * [CN] 用户仍在游戏时被要求结束的刷新，在拖动停止后结束。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         if isRefreshing {
             if !isDragging && requestFinish {

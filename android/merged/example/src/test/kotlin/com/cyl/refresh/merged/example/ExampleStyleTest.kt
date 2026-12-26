@@ -13,7 +13,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The example's one style place: the switch's two looks, the light and dark backgrounds and the waves' seamless loop. */
+/**
+ * The example's one style place: the switch's two looks, the light and dark backgrounds and the waves' seamless loop.
+ */
 @RunWith(RobolectricTestRunner::class)
 class ExampleStyleTest {
 
@@ -38,8 +40,12 @@ class ExampleStyleTest {
 
     @Test
     fun theBackgroundIsPaleInLightModeAndDeepInDarkModeWithoutForcingEither() {
-        assertEquals(ExampleStyle.LIGHT, ExampleStyle.palette(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_NO }))
-        assertEquals(ExampleStyle.DARK, ExampleStyle.palette(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES }))
+        assertEquals(
+            ExampleStyle.LIGHT, ExampleStyle.palette(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_NO })
+        )
+        assertEquals(
+            ExampleStyle.DARK, ExampleStyle.palette(Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES })
+        )
         assertEquals(0xFFA6FEE7.toInt(), ExampleStyle.LIGHT.start)
         assertEquals(0xFFB8B8CA.toInt(), ExampleStyle.LIGHT.end)
         assertEquals(0xFF00033F.toInt(), ExampleStyle.DARK.start)

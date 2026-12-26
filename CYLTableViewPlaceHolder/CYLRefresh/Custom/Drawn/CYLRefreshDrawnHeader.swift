@@ -8,9 +8,10 @@
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API (class name, selectors,
 //      the former `NS_SWIFT_NAME` spellings as the Swift names, the overridable hooks `open`). The variadic
-//      `-inStatus:` cannot be `@objc` in Swift: it stays an Objective-C category (`CYLRefreshDrawnHeader+CYLStatusList.h`,
-//      `CYLRefreshDrawnHeaderSupport.m`), and Swift uses `isIn(statuses:)`. The driven mode that `CYLRefreshDrawnFooter`
-//      uses is internal.
+//      `-inStatus:` cannot be `@objc` in Swift: it stays an Objective-C category
+//      (`CYLRefreshDrawnHeader+CYLStatusList.h`,
+//      `CYLRefreshDrawnHeaderSupport.m`), and Swift uses `isIn(statuses:)`. The driven mode that
+//      `CYLRefreshDrawnFooter` uses is internal.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 9 步），Objective-C API 不变（类名、选择器、原 `NS_SWIFT_NAME`
 //      写法作为 Swift 名称、可重写的钩子为 `open`）。可变参数的 `-inStatus:` 在 Swift 中不能标为 `@objc`：它保留为 Objective-C 分类
 //      （`CYLRefreshDrawnHeader+CYLStatusList.h`、`CYLRefreshDrawnHeaderSupport.m`），Swift 使用 `isIn(statuses:)`。
@@ -36,7 +37,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
     // [EN] Driven by a CYLRefreshDrawnFooter: the values below replace the scroll view's.
     // [CN] 由 CYLRefreshDrawnFooter 驱动：下列值代替滚动视图的值。
     private var driven = false
-    // [EN] The footer that hosts this header (its hold is the one that matters when driven). [CN] 内嵌此刷新头的刷新尾（被驱动时起作用的停留属于它）。
+    // [EN] The footer that hosts this header (its hold is the one that matters when driven).
+    // [CN] 内嵌此刷新头的刷新尾（被驱动时起作用的停留属于它）。
     private weak var drivenHost: CYLRefreshComponent?
     private var drivenOffset: CGFloat = 0
     private var drivenSuccess = false
@@ -245,7 +247,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
      * [CN] 每次滚动时调用，参数为 `dragOffset`、`dragPercent` 与是否在拖动；会调用 `onScrollingWithOffset:…`。
      */
     @objc(scrollView:didScroll:percent:drag:)
-    open func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                         drag isDragging: Bool) {
         onScrolling(withOffset: offset, percent: percent, drag: isDragging)
     }
 
@@ -256,7 +259,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
     open func onScrolling(withOffset offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {}
 
     /**
-     * [EN] The user released past the trigger point (or `beginRefreshing` was called). [CN] 用户越过触发点松手（或调用了 `beginRefreshing`）。
+     * [EN] The user released past the trigger point (or `beginRefreshing` was called).
+     * [CN] 用户越过触发点松手（或调用了 `beginRefreshing`）。
      */
     @objc open func onStartAnimationWhenRealeasing() {}
 
@@ -272,7 +276,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
     open func onRefreshFinished(_ success: Bool) {}
 
     /**
-     * [EN] Seconds to stay open after the refresh ends; `finishDuration` by default. [CN] 刷新结束后停留的秒数；默认为 `finishDuration`。
+     * [EN] Seconds to stay open after the refresh ends; `finishDuration` by default.
+     * [CN] 刷新结束后停留的秒数；默认为 `finishDuration`。
      */
     @objc(onRefreshFinishing:)
     open func onRefreshFinishing(_ success: Bool) -> CGFloat {
@@ -328,7 +333,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
     }
 
     /**
-     * [EN] `endRefreshingWithSuccess:`, under the CYLRefresh styles' name. [CN] 即 `endRefreshingWithSuccess:`（CYLRefresh styles 的名字）。
+     * [EN] `endRefreshingWithSuccess:`, under the CYLRefresh styles' name.
+     * [CN] 即 `endRefreshingWithSuccess:`（CYLRefresh styles 的名字）。
      */
     @objc(finishRefreshWithSuccess:)
     open func finishRefresh(withSuccess success: Bool) {
@@ -386,8 +392,8 @@ open class CYLRefreshDrawnHeader: CYLRefreshHeader {
         setNeedsDisplay()
     }
 
-    // [EN] The style's end animation reached its end: retract now instead of when `onRefreshFinishing:` runs out (that time is only
-    //      the longest hold). [CN] 样式的结束动画已播放完毕：立即收回，而不是等 `onRefreshFinishing:` 的时间用完（该时间只是最长停留）。
+    // [EN] The style's end animation reached its end: retract now instead of when `onRefreshFinishing:` runs out (that
+    //      time is only the longest hold). [CN] 样式的结束动画已播放完毕：立即收回，而不是等 `onRefreshFinishing:` 的时间用完（该时间只是最长停留）。
     func finishAnimationDidEnd() {
         (drivenHost ?? self).endFinishingHold()
     }

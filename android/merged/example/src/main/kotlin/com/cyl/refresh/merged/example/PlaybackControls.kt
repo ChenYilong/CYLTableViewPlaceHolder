@@ -10,6 +10,9 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 
+/** The width kept for the speed value, so that the slider does not move. */
+private const val SPEED_LABEL_WIDTH_DP = 48
+
 /**
  * The example's playback controls (docs/Example-Animation-Playback.md): "Play all" from the first frame, a speed
  * slider of 12 steps of 0.25x (0.25x to 3x, 1x at the start) and a loop switch (on: for ever; off: once). The page
@@ -22,14 +25,15 @@ internal fun playbackControls(
     onLoop: (Boolean) -> Unit,
 ): View {
     val density = context.resources.displayMetrics.density
-    val padding = (16 * density).toInt()
+    val padding = (ROW_PADDING_DP * density).toInt()
     val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(padding, 0, padding, 0) }
     column.addView(Button(context).apply {
         text = context.t(R.string.merged_playback_play_all)
         tag = "playback-play-all"
         setOnClickListener { onPlayAll() }
     })
-    val speedValue = TextView(context).apply { minWidth = (48 * density).toInt(); gravity = Gravity.END }
+    val speedValue = TextView(context)
+        .apply { minWidth = (SPEED_LABEL_WIDTH_DP * density).toInt(); gravity = Gravity.END }
     val speedLabel = context.t(R.string.merged_playback_speed)
     fun showSpeed(speed: Float) {
         speedValue.text = "${if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()}×"
@@ -37,7 +41,10 @@ internal fun playbackControls(
     }
     column.addView(LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        addView(TextView(context).apply { text = speedLabel; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+        addView(
+            TextView(context)
+                .apply { text = speedLabel; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        )
         addView(SeekBar(context).apply {
             tag = "playback-speed"
             max = PLAYBACK_SPEED_STEPS - 1

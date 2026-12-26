@@ -1,0 +1,11 @@
+id: bash-npm-install-scripts
+language: bash
+severity: error
+message: 'npm ci / npm install without --ignore-scripts runs the install scripts of every dependency.'
+note: 'Add --ignore-scripts. History: 59916a29 (SonarCloud shell:S6505 failed the gate).'
+files: ['**/*.sh']
+rule:
+  kind: command
+  regex: '^npm\s+(ci|install|i)(\s|$)'
+  not:
+    regex: '(\s)--ignore-scripts(\s|$)'

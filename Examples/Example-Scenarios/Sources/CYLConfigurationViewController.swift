@@ -49,14 +49,15 @@ final class CYLConfigurationViewController: UIViewController {
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionShowFile), style: .plain, target: self,
                             action: #selector(showFile)),
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionReplay), style: .plain, target: self,
-                            action: #selector(reload)),
+                            action: #selector(reload))
         ]
         reload()
     }
 
     /// Every action a configuration can name, each confirming the tap.
     private var actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler] {
-        let names: [CYLPlaceholderAction] = [.retry, .contactSupport, .openSettings, .goShopping, .done, .chooseManually]
+        let names: [CYLPlaceholderAction] = [.retry, .contactSupport, .openSettings, .goShopping, .done,
+                                             .chooseManually]
         var handlers: [CYLPlaceholderAction: CYLPlaceholderActionHandler] = [:]
         for action in names {
             handlers[action] = { [weak self] _, action in
@@ -89,7 +90,7 @@ final class CYLConfigurationViewController: UIViewController {
 
     private func makePlaceholder() throws -> CYLPlaceholderStackView {
         let data = try Data(contentsOf: url)
-        guard url.pathExtension == "json", String(decoding: data, as: UTF8.self).contains("exampleTitleKey") else {
+        guard url.pathExtension == "json", data.range(of: Data("exampleTitleKey".utf8)) != nil else {
             // The core reads the file itself.
             return try CYLPlaceholderStackView(contentsOf: url, actions: actions)
         }
@@ -106,7 +107,8 @@ final class CYLConfigurationViewController: UIViewController {
             return array.map(resolvingExampleTexts)
         }
         guard var dictionary = value as? [String: Any] else { return value }
-        if let key = dictionary.removeValue(forKey: "exampleTitleKey") as? String, let l10n = CYLScenarioL10n(rawValue: key) {
+        if let key = dictionary.removeValue(forKey: "exampleTitleKey") as? String,
+            let l10n = CYLScenarioL10n(rawValue: key) {
             dictionary["title"] = CYLScenarioLocalizedString(l10n)
         }
         return dictionary.mapValues(resolvingExampleTexts)

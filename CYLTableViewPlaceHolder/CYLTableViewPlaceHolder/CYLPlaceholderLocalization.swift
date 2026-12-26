@@ -8,7 +8,8 @@
 // [EN] The core layer's language selection, in Swift since 2026-11-19 with the same Objective-C API (class name,
 //      selectors, Swift spellings). The notification constant, the C functions (`CYLPlaceholderLocalizedStringForKey`,
 //      `CYLPlaceholderResourceBundle`, `CYLPlaceholderResourceURLForPath`) and the lookup macros stay in
-//      `CYLPlaceholderLocalization.h` / `CYLPlaceholderLocalizationSupport.m`: Swift cannot declare a C symbol or a macro.
+//      `CYLPlaceholderLocalization.h` / `CYLPlaceholderLocalizationSupport.m`: Swift cannot declare a C symbol or a
+//      macro.
 // [CN] 核心层的语言选择，自 2026-11-19 起用 Swift 编写，Objective-C API（类名、选择器、Swift 写法）不变。通知常量、C 函数
 //      （`CYLPlaceholderLocalizedStringForKey`、`CYLPlaceholderResourceBundle`、`CYLPlaceholderResourceURLForPath`）与查找宏保留在
 //      `CYLPlaceholderLocalization.h` / `CYLPlaceholderLocalizationSupport.m` 中：Swift 无法声明 C 符号或宏。
@@ -55,9 +56,10 @@ public final class CYLPlaceholderLocalization: NSObject {
             storedLanguage = value
             lock.unlock()
             let post = {
-                NotificationCenter.default.post(name: CYLPlaceholderLocalization.languageDidChangeNotification, object: nil)
-                // [EN] The refresh texts follow this language while `CYLRefreshConfig.default.languageCode` is nil: drop their
-                //      cached bundles and tell the refresh controls to read their texts again.
+                NotificationCenter.default.post(name: CYLPlaceholderLocalization.languageDidChangeNotification,
+                                                object: nil)
+                // [EN] The refresh texts follow this language while `CYLRefreshConfig.default.languageCode` is nil:
+                //      drop their cached bundles and tell the refresh controls to read their texts again.
                 // [CN] `CYLRefreshConfig.default.languageCode` 为 nil 时刷新文案跟随这里的语言：清除其语言包缓存并通知刷新控件重新读取文案。
                 let refresh = CYLRefreshConfig.default
                 if refresh.languageCode == nil {
@@ -104,12 +106,14 @@ public final class CYLPlaceholderLocalization: NSObject {
         return localizedBundle.localizedString(forKey: key, value: defaultValue, table: nil)
     }
 
-    // [EN] Not instantiable, as `NS_UNAVAILABLE` made it in Objective-C. [CN] 不可实例化，与 Objective-C 中的 `NS_UNAVAILABLE` 相同。
+    // [EN] Not instantiable, as `NS_UNAVAILABLE` made it in Objective-C.
+    // [CN] 不可实例化，与 Objective-C 中的 `NS_UNAVAILABLE` 相同。
     private override init() {
         super.init()
     }
 
-    // [EN] A supported language for a requested identifier: itself, its script variant for Chinese, or its base language.
+    // [EN] A supported language for a requested identifier: itself, its script variant for Chinese, or its base
+    // language.
     // [CN] 请求的语言标识对应的受支持语言：其本身、中文的书写变体，或其基础语言。
     private static func supportedLanguage(forIdentifier identifier: String) -> String? {
         let supported = supportedLanguages
@@ -122,7 +126,8 @@ public final class CYLPlaceholderLocalization: NSObject {
             // [CN] 明确的书写系统优先于地区："zh-Hans-HK" 是在香港使用的简体中文。
             let parts = lower.components(separatedBy: CharacterSet(charactersIn: "-_"))
             if parts.contains("hans") { return "zh-Hans" }
-            let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk") || parts.contains("mo")
+            let traditional = parts.contains("hant") || parts.contains("tw") || parts.contains("hk")
+                || parts.contains("mo")
             return traditional ? "zh-Hant" : "zh-Hans"
         }
         let base = lower.components(separatedBy: CharacterSet(charactersIn: "-_")).first ?? lower

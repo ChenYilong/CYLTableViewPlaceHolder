@@ -59,7 +59,8 @@ private class ColorItems(private val colors: List<Int>, private val open: (Int) 
         }
         val item = position - 1
         view.setBackgroundColor(colors[item])
-        view.contentDescription = view.context.t(if (item % 2 == 1) R.string.merged_mj_push else R.string.merged_mj_modal)
+        view.contentDescription =
+            view.context.t(if (item % 2 == 1) R.string.merged_mj_push else R.string.merged_mj_modal)
         view.setOnClickListener { open(item) }
     }
 
@@ -73,7 +74,9 @@ private class ColorItems(private val colors: List<Int>, private val open: (Int) 
  * Pull down and up on a collection (iOS `CYLRefreshCollectionViewController.example31`); [pinHeader] is
  * MJPinHeaderCollectionViewController, whose header pinning is a TODO in MJRefresh too, so both pages look the same.
  */
-internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolean, animatedIcons: Boolean = false, openTest: () -> Unit): View {
+internal fun RefreshExamplesPage.collectionPage(
+    title: String, pinHeader: Boolean, animatedIcons: Boolean = false, openTest: () -> Unit
+): View {
     val context = requireContext()
     val density = context.resources.displayMetrics.density
     val gap = (20 * density).toInt()
@@ -100,7 +103,7 @@ internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolea
     val layout = CYLRefreshLayout(context)
     layout.setRefreshContent(grid)
 
-    @Suppress("NotifyDataSetChanged")
+    @Suppress("NotifyDataSetChanged") // the whole data set changes
     fun reload() {
         items.notifyDataSetChanged()
         // Show the footer only when there is something to load after.
@@ -108,14 +111,17 @@ internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolea
     }
 
     // Pull down: ten fake items, the refresh ends 2 seconds later.
-    // example32: animated icons (Lottie arrows while pulling, a gradient spinner while refreshing, a GIF in the footer).
+    // example32: animated icons (Lottie arrows while pulling, a gradient spinner while refreshing, a GIF in the
+    // footer).
     val header = if (animatedIcons) CYLRefreshAnimationHeader(context).apply {
         setIconAnimationFilePath("asset:Animations/CYLRefreshCounterClockwise.json", 28f, 28f, CYLRefreshState.Idle)
-        setIconAnimationFilePath("asset:Animations/CYLRefreshGradientSpinner.json", 32f, 32f, CYLRefreshState.Refreshing)
+        setIconAnimationFilePath(
+            "asset:Animations/CYLRefreshGradientSpinner.json", 32f, 32f, CYLRefreshState.Refreshing
+        )
     } else CYLRefreshNormalHeader(context)
     header.refreshingBlock = {
         repeat(10) { colors.add(0, randomColor()) }
-        later(2000) { reload(); header.endRefreshing() }
+        later(DEMO_LOAD_MILLIS) { reload(); header.endRefreshing() }
     }
     layout.cyl_header = header
     // Pull up: five more.
@@ -124,7 +130,7 @@ internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolea
     } else CYLRefreshBackNormalFooter(context)
     footer.refreshingBlock = {
         repeat(5) { colors += randomColor() }
-        later(2000) { reload(); footer.endRefreshing() }
+        later(DEMO_LOAD_MILLIS) { reload(); footer.endRefreshing() }
     }
     footer.setAnimationDisabled()
     footer.cyl_autoChangeTransparency(true)
@@ -150,12 +156,15 @@ internal fun RefreshExamplesPage.horizontalCollectionPage(title: String, openTes
 
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
                 object : RecyclerView.ViewHolder(View(parent.context).apply {
-                    layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    layoutParams = RecyclerView.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                    )
                 }) {}
 
             override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
                 holder.itemView.setBackgroundColor(colors[position])
-                holder.itemView.contentDescription = context.t(if (position % 2 == 1) R.string.merged_mj_push else R.string.merged_mj_modal)
+                holder.itemView.contentDescription =
+                    context.t(if (position % 2 == 1) R.string.merged_mj_push else R.string.merged_mj_modal)
                 holder.itemView.setOnClickListener { openTest() }
             }
         }
