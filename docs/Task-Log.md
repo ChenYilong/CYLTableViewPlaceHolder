@@ -5117,4 +5117,6 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 
 - **Context:** base `origin/master` at `c65fb38a`; seen with the native half forced off. Acceptance: 100 = the icon, title, hint and button show on an emulator; 60 = the cause is shown and the layout engine gives the rows their height.
 - **Cause:** the fallback stack has `flex: 1` (flex basis 0), and the HUD panel takes its height from its content, so the stack is only as tall as its padding. Computed with `yoga-layout` 3.1.0 (the engine React Native uses) with stand-in text sizes: panel 48 and button 20 with `flex: 1`, panel 205 and button 39 with `flex: 0`.
-- TODO: capture the panel on an emulator. Score 0 (the shared build lock was busy).
+- **Proof (2026-12-27, `08f2e6d6`, API 37 x86_64 emulator, release build):** reproduced with a scratch app and the native half removed (not committed). Icon, title, hint and "OK" show and "OK" runs its action: `android-rn-pr112-hud-components-08f2e6d6-20261227.png`; before: `android-rn-nonative-hud-Components-7607bd12-20261226.png` (both on the Windows machine). Score 100 for the blank button.
+- TODO: the stack no longer shrinks, so a component list taller than the panel's 80 % maximum would overflow it. Score 0; verify with a long list.
+- TODO: no regression test for the panel's height. Score 0.
