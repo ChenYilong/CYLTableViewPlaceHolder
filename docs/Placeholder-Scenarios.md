@@ -151,7 +151,7 @@ val errorPage = CYLPlaceholderStackView(context, components, mapOf(CYLPlaceholde
 | 平台 / Platform | `PageLoadFailed` 与带说明文字的工厂方法 / `PageLoadFailed` and the factory with a detail |
 | --- | --- |
 | Android | 已完成（单元测试；模拟器截图 TODO） / done (unit tests; emulator screenshot TODO) |
-| iOS | 代码与测试已写（2026-12-25），尚未构建；模拟器截图 TODO / code and test written (2026-12-25), not built yet; simulator screenshot TODO |
+| iOS | 代码与测试已写（2026-12-25），库代码已在 CI 构建（运行 51741294180，`692cbc6d`），新测试尚未看到运行；模拟器截图 TODO / code and test written (2026-12-25), the library built by CI (run 51741294180 on `692cbc6d`), the new test not yet seen run; simulator screenshot TODO |
 | HarmonyOS | 已完成（单元测试；模拟器已查看，2026-12-13） / done (unit tests; seen on the emulator, 2026-12-13) |
 | Flutter | TODO |
 | React Native | TODO |
