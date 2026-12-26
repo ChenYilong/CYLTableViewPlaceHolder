@@ -75,6 +75,11 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
             rotateScene(scene, window, landscape: false)
             XCTAssertLessThan(Date().timeIntervalSince(held), 40, "\(name): still held")
             assertArea(table, tabs, never, "\(name), rotated while held")
+            // [EN] The app writes 0 during the hold, with the short safe area where the system reports one (iPhone Air).
+            // [CN] 保持期间应用写入 0，系统报告较小安全区域时（iPhone Air）同样成立。
+            table.contentInset.bottom = 0
+            spin()
+            assertArea(table, tabs, never, "\(name), app wrote 0 while held")
             RunLoop.current.run(until: held.addingTimeInterval(42))
             for _ in 0..<5 { spin() }
             assertArea(table, tabs, never, "\(name), after the hold")
