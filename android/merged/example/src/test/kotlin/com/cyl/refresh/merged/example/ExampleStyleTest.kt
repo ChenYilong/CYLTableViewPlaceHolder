@@ -13,7 +13,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The example's one style place: the switch's two looks, the light and dark backgrounds and the waves' seamless loop. */
+/**
+ * The example's one style place: the switch's two looks, the light and dark backgrounds and the waves' seamless loop.
+ */
 @RunWith(RobolectricTestRunner::class)
 class ExampleStyleTest {
 

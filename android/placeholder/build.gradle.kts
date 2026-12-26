@@ -38,8 +38,8 @@ android {
     }
 }
 
-// [EN] The version of CYLTabBarController's CYLAnimatedItem module, for the published POM: -PcylAnimatedItemVersion, else
-//      the podspec s.version of the CYLTabBarController checkout that is built, found as an included build (this
+// [EN] The version of CYLTabBarController's CYLAnimatedItem module, for the published POM: -PcylAnimatedItemVersion,
+//      else the podspec s.version of the CYLTabBarController checkout that is built, found as an included build (this
 //      repository's settings.gradle.kts) or as a :cylanimateditem subproject (CYLSearchViewController's android/merged
 //      includes it that way). When none is found the dependency stays unversioned (the build substitutes it anyway).
 // [CN] CYLTabBarController 的 CYLAnimatedItem 模块版本（用于发布的 POM）：-PcylAnimatedItemVersion，否则取所构建的
@@ -55,8 +55,8 @@ val cylAnimatedItemVersion: String? = providers.gradleProperty("cylAnimatedItemV
 }
 
 dependencies {
-    // CYLPlaceholderView subclasses CYLAnimatedItemView, CYLTabBarController's animated icon + title view, and plays its
-    // animations through that module's engine (docs/Animated-Item.md of CYLTabBarController). Built from source by
+    // CYLPlaceholderView subclasses CYLAnimatedItemView, CYLTabBarController's animated icon + title view, and plays
+    // its animations through that module's engine (docs/Animated-Item.md of CYLTabBarController). Built from source by
     // commit: settings.gradle.kts substitutes the coordinate with the included build's :cylanimateditem. The engine
     // reaches Lottie, libpag and rive-android by reflection, so this module depends on no animation library: the app
     // adds the libraries it wants to animate, otherwise the static image shows.
@@ -79,7 +79,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
 }
 
-// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle 10.
+// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle
+// 10.
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
@@ -147,9 +148,9 @@ afterEvaluate {
     }
 }
 
-// [EN] Maven Central (scripts/publish-android.sh, as CYLTabBarController's): the bundle is built from the root project's
-//      build/staging-deploy; the publication is signed with SIGNING_KEY / SIGNING_PASSWORD (an ASCII-armored key) or gpg
-//      (-Psigning.gnupg.keyName), and unsigned without a key (local builds, publishToMavenLocal).
+// [EN] Maven Central (scripts/publish-android.sh, as CYLTabBarController's): the bundle is built from the root
+//      project's build/staging-deploy; the publication is signed with SIGNING_KEY / SIGNING_PASSWORD (an ASCII-armored
+//      key) or gpg (-Psigning.gnupg.keyName), and unsigned without a key (local builds, publishToMavenLocal).
 // [CN] Maven Central（scripts/publish-android.sh，同 CYLTabBarController）：上传包由根工程 build/staging-deploy 生成；用
 //      SIGNING_KEY / SIGNING_PASSWORD（ASCII 私钥）或 gpg（-Psigning.gnupg.keyName）签名，没有私钥时不签名（本地构建）。
 afterEvaluate {

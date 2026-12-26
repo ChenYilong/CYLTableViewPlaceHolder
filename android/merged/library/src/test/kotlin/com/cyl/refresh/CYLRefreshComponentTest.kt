@@ -646,8 +646,8 @@ class CYLRefreshComponentTest {
         val decider = field.get(layout) as ScrollBoundaryDecider
         fun touch(action: Int, y: Float, at: Long) =
             layout.dispatchTouchEvent(MotionEvent.obtain(1000L, 1000L + at, action, 200f, y, 0))
-        // The finger goes down in the middle of the page, the page scrolls back to its top, the finger keeps moving down:
-        // no pull.
+        // The finger goes down in the middle of the page, the page scrolls back to its top, the finger keeps moving
+        // down: no pull.
         scrolled = true
         touch(MotionEvent.ACTION_DOWN, 100f, 0)
         scrolled = false
@@ -833,7 +833,10 @@ class CYLRefreshComponentTest {
         assertTrue(floor.openOnReleaseIfPulledFar())
     }
 
-    /** iOS exclusiveWithOtherRefresh off: a refresh asked during a load is not refused (here: the load ends, then it starts). */
+    /**
+     * iOS exclusiveWithOtherRefresh off: a refresh asked during a load is not refused (here: the load ends, then it
+     * starts).
+     */
     @Test
     fun nonExclusiveRefreshIsNotRefused() {
         val layout = show(layout())

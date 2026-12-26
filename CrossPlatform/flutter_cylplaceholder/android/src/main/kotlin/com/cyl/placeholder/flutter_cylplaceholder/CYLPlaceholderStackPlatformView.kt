@@ -13,8 +13,10 @@ import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
 /**
- * Creates the platform view of the native `CYLPlaceholderStackView`. The creation parameters are the configuration map of
- * `docs/Placeholder-Scenarios.md` ("components", optional "backgroundAction"), which `CYLPlaceholderBridge.stackView` reads.
+ * Creates the platform view of the native `CYLPlaceholderStackView`. The creation parameters are the configuration map
+ * of
+ * `docs/Placeholder-Scenarios.md` ("components", optional "backgroundAction"), which `CYLPlaceholderBridge.stackView`
+ * reads.
  */
 class CYLPlaceholderStackPlatformViewFactory(private val messenger: BinaryMessenger) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
@@ -30,9 +32,9 @@ class CYLPlaceholderStackPlatformViewFactory(private val messenger: BinaryMessen
 }
 
 /**
- * One native placeholder stack in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderStackView/<id>` carries
- * "update" from Dart (a name and a value, applied by [CYLPlaceholderBridge.updateStackView]) and "onAction" back (the name of
- * the tapped button or background action).
+ * One native placeholder stack in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderStackView/<id>`
+ * carries "update" from Dart (a name and a value, applied by [CYLPlaceholderBridge.updateStackView]) and "onAction"
+ * back (the name of the tapped button or background action).
  */
 class CYLPlaceholderStackPlatformView(context: Context, viewId: Int, messenger: BinaryMessenger, params: Map<String, Any?>) : PlatformView, MethodChannel.MethodCallHandler {
     private val channel = MethodChannel(messenger, "${CYLPlaceholderStackPlatformViewFactory.VIEW_TYPE}/$viewId")

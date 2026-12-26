@@ -11,9 +11,12 @@ import com.facebook.react.uimanager.events.RCTEventEmitter
 
 /**
  * The React Native view manager of [CYLRefreshContainerView] ("CYLRefreshContainer"): props `refreshing`, `enabled`,
- * `loadingMore`, `noMoreData`, `loadMoreEnabled`, `loadsAfterNoMoreData`, `headerStyle` / `footerStyle` with `headerRive` / `footerRive`
- * (the `rive` style's parameters) and the second floor's `secondaryTriggerOffset`, `secondaryDimension`,
- * `secondaryCloseTriggerOffset` and `secondaryOpen` (the footer's: `footerSecondary...`, child nativeID `cyl.refresh.secondary.footer`), the direct events `onRefresh`, `onLoadMore`, `onSecondaryOpen` and `onSecondaryClose`.
+ * `loadingMore`, `noMoreData`, `loadMoreEnabled`, `loadsAfterNoMoreData`, `headerStyle` / `footerStyle` with
+ * `headerRive` / `footerRive` (the `rive` style's parameters) and the second floor's `secondaryTriggerOffset`,
+ * `secondaryDimension`,
+ * `secondaryCloseTriggerOffset` and `secondaryOpen` (the footer's: `footerSecondary...`, child nativeID
+ * `cyl.refresh.secondary.footer`), the direct events `onRefresh`, `onLoadMore`, `onSecondaryOpen` and
+ * `onSecondaryClose`.
  */
 class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
     override fun getName(): String = NAME
@@ -129,7 +132,8 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
     fun setSecondaryOpen(view: CYLRefreshContainerView, open: Boolean) = view.setSecondaryOpenFromJs(open)
 
     /**
-     * The `footerSecondaryTriggerOffset` prop (dp, default 0: no footer second floor; needs a back footer style, as iOS).
+     * The `footerSecondaryTriggerOffset` prop (dp, default 0: no footer second floor; needs a back footer style, as
+     * iOS).
      */
     @ReactProp(name = "footerSecondaryTriggerOffset", defaultFloat = 0f)
     fun setFooterSecondaryTriggerOffset(view: CYLRefreshContainerView, offset: Float) = view.setFooterSecondaryTriggerOffset(offset)
@@ -152,7 +156,8 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
     @ReactProp(name = "footerSecondaryOpen")
     fun setFooterSecondaryOpen(view: CYLRefreshContainerView, open: Boolean) = view.setFooterSecondaryOpenFromJs(open)
 
-    // The floor's content (nativeID "cyl.refresh.secondary") is a child for React Native but not for the layout, see the view.
+    // The floor's content (nativeID "cyl.refresh.secondary") is a child for React Native but not for the layout, see
+    // the view.
     override fun addView(parent: CYLRefreshContainerView, child: android.view.View, index: Int) = parent.addReactChild(child, index)
 
     override fun getChildCount(parent: CYLRefreshContainerView): Int = parent.reactChildCount
@@ -171,8 +176,8 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
 
     companion object {
         /**
-         * The body of `onSecondaryOpen` / `onSecondaryClose`: the footer's floor says `{edge: 'footer'}`; the header's body stays empty
-         * (JavaScript reads a missing edge as the header).
+         * The body of `onSecondaryOpen` / `onSecondaryClose`: the footer's floor says `{edge: 'footer'}`; the header's
+         * body stays empty (JavaScript reads a missing edge as the header).
          */
         internal fun secondaryEventBody(edge: String): com.facebook.react.bridge.WritableMap =
             Arguments.createMap().also { if (edge == CYLRefreshContainerView.EDGE_FOOTER) it.putString("edge", edge) }

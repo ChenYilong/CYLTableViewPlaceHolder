@@ -21,8 +21,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.max
 
 /**
- * The iOS `CYLRefreshComponent` on Android (docs/Android-API-Map.md): the API both a header and a footer share, with the
- * iOS names, on top of CYLRefreshLayout. On iOS a component is attached to a scroll view; on Android it is attached
+ * The iOS `CYLRefreshComponent` on Android (docs/Android-API-Map.md): the API both a header and a footer share, with
+ * the iOS names, on top of CYLRefreshLayout. On iOS a component is attached to a scroll view; on Android it is attached
  * to the [CYLRefreshLayout] that wraps the content ([attach], or `refreshLayout.cyl_header` / `cyl_footer`), and
  * [view] is the CYLRefreshLayout header or footer it shows.
  */
@@ -381,9 +381,9 @@ abstract class CYLRefreshComponent internal constructor(
 
     /**
      * Where a pull may start (`triggerMode`): [CYLRefreshTriggerMode.Anywhere] (default) also lets a drag that started
-     * in the middle of the list carry on into the pull; [CYLRefreshTriggerMode.OnEdge] only a drag that started at the edge.
-     * The start is read at the touch down from the scrolling view under the finger, whatever its type (a RecyclerView, a
-     * ScrollView, a WebView...).
+     * in the middle of the list carry on into the pull; [CYLRefreshTriggerMode.OnEdge] only a drag that started at the
+     * edge. The start is read at the touch down from the scrolling view under the finger, whatever its type (a
+     * RecyclerView, a ScrollView, a WebView...).
      */
     var triggerMode: CYLRefreshTriggerMode = CYLRefreshTriggerMode.Anywhere
         set(value) {
@@ -650,8 +650,8 @@ open class CYLRefreshHeader(view: RefreshHeader) : CYLRefreshComponent(view) {
     var secondaryCloseTriggerOffset: Float by floor::closeTriggerOffset
 
     /**
-     * A release at least this fast (dp per second), past the refresh trigger, opens the second floor (`secondaryVelocity`), as on
-     * iOS.
+     * A release at least this fast (dp per second), past the refresh trigger, opens the second floor
+     * (`secondaryVelocity`), as on iOS.
      */
     var secondaryVelocity: Float by floor::velocity
 

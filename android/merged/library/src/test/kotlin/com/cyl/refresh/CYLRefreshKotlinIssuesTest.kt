@@ -622,7 +622,8 @@ class CYLRefreshKotlinIssuesTest {
                 object : androidx.recyclerview.widget.RecyclerView.ViewHolder(View(parent.context).apply {
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100)
                 }) {}
-            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
+            // The rows are blank: nothing to bind.
+            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit
         }
     }
 
@@ -996,7 +997,8 @@ class CYLRefreshKotlinIssuesTest {
                     object : androidx.recyclerview.widget.RecyclerView.ViewHolder((if (viewType == 1) inner else View(parent.context)).apply {
                         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300)
                     }) {}
-                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
+                // The rows are blank: nothing to bind.
+                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit
             }
         }
         return outer to inner

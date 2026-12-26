@@ -48,7 +48,8 @@ class CYLPlaceholderConfigurationTest {
 
     @Test
     fun anIconComponentPlaysItsNamedAnimationLikeIOS() {
-        // The "animation" key was validated and then dropped; as on iOS (bundledAnimationParts) it now plays over the style's image.
+        // The "animation" key was validated and then dropped; as on iOS (bundledAnimationParts) it now plays over the
+        // style's image.
         val icon = CYLPlaceholderComponent.componentWithDictionary(context, mapOf("style" to "Error", "animation" to "CYLPlaceholderLoadFailed.json", "title" to "Failed", "repeatCount" to "loop"))!!
         assertTrue(icon.usesItemAttributes)
         assertEquals("asset:CYLPlaceholderAnimations/CYLPlaceholderLoadFailed.json", icon.attributes["CYLPlaceholderItemAnimationFilePath"])

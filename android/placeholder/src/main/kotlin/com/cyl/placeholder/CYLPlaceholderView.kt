@@ -219,8 +219,8 @@ class CYLPlaceholderBadgeAppearance {
     var cornerRadius: Float = -1f
 
     /**
-     * The text's insets, in dp: top, left, bottom, right. Not applied since the badge is drawn by CYLBadge, which has one
-     * margin for both directions (its default stays).
+     * The text's insets, in dp: top, left, bottom, right. Not applied since the badge is drawn by CYLBadge, which has
+     * one margin for both directions (its default stays).
      */
     var contentInsets: FloatArray = floatArrayOf(1f, 5f, 1f, 5f)
 
@@ -312,7 +312,8 @@ private class CYLPlaceholderFactoryAnimator(extension: String, private val facto
     override fun animationViewWithURL(context: Context, url: String, size: CYLSize, contentMode: ImageView.ScaleType): View? {
         val player = factory(context, url) ?: return null
         player.view.setTag(R.id.cyl_placeholder_factory_player, player)
-        // [EN] A file the app's player cannot load is listed in the status bar; it leaves the list when the player is ready.
+        // [EN] A file the app's player cannot load is listed in the status bar; it leaves the list when the player is
+        // ready.
         val activity = CYLPlaceholderResourceMonitor.activityOf(context)
         val failed = player.errorHandler
         player.errorHandler = { error ->
@@ -550,10 +551,10 @@ class CYLPlaceholderView @JvmOverloads constructor(
     }
 
     /**
-     * The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). CYLBadge (`:cylbadge`) draws it on the icon
-     * with its rules: a number above 99 shows "99+", a number of 0 or less shows no badge, and "new" / "NEW" are localized.
-     * Named `placeholderBadgeValue` here because the engine's `CYLAnimatedItemView` has a final `badgeValue` of its own, which would
-     * otherwise be hidden.
+     * The badge's value: null for none, "" for a dot, else the text (iOS `badgeValue`). CYLBadge (`:cylbadge`) draws it
+     * on the icon with its rules: a number above 99 shows "99+", a number of 0 or less shows no badge, and "new" /
+     * "NEW" are localized. Named `placeholderBadgeValue` here because the engine's `CYLAnimatedItemView` has a final
+     * `badgeValue` of its own, which would otherwise be hidden.
      */
     var placeholderBadgeValue: String? = null
         set(value) {
@@ -593,7 +594,10 @@ class CYLPlaceholderView @JvmOverloads constructor(
         )
     }
 
-    /** Moves the badge's center from CYLBadge's place at the icon's top trailing corner (top left right to left, x mirrored), in dp, x and y (`badgeCenterOffset`). */
+    /**
+     * Moves the badge's center from CYLBadge's place at the icon's top trailing corner (top left right to left, x
+     * mirrored), in dp, x and y (`badgeCenterOffset`).
+     */
     var badgeCenterOffset: FloatArray = floatArrayOf(0f, 0f)
         set(value) { field = value; iconView.cylBadgeCenterOffset = CYLOffset(value[0], value[1]) }
 
@@ -662,8 +666,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         internal set
 
     init {
-        // [EN] The item base class defaults `drivesAnimationPlayback` to true (CYLTabBarController 82b85e064), which would
-        //      let `selectedState` (-> isSelected) start or restart the player; this view's playback belongs to its own state.
+        // [EN] The item base class defaults `drivesAnimationPlayback` to true (CYLTabBarController 82b85e064), which
+        //      would let `selectedState` (-> isSelected) start or restart the player; this view's playback belongs to
+        // its own state.
         drivesAnimationPlayback = false
         axis = CYLAnimatedItemAxis.Vertical
         spacingDp = TITLE_SPACING
@@ -717,7 +722,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         defaultTitleTypeface?.let { titleView.typeface = it }
         if (tintsIcon) ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(icon)) else ImageViewCompat.setImageTintList(iconView, null)
-        // [EN] The engine paints a one-color image or animation itself, over the tint list, so it gets the color too (iOS
+        // [EN] The engine paints a one-color image or animation itself, over the tint list, so it gets the color too
+        // (iOS
         //      `applyIconTintColor(_:)`). A built-in line icon without a color is gray, selected too. null leaves an
         //      untinted illustration to the engine.
         // [CN] 引擎会自己给单色图片或动画着色（盖过 tint），所以颜色也要交给它（iOS `applyIconTintColor(_:)`）。没有设置颜色的
@@ -751,8 +757,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
         // [EN] Off by default in CYLBadge; it mirrors the horizontal offset too. [CN] CYLBadge 默认关闭；横向偏移也随之镜像。
         iconView.cylBadgeState.mirrorsInRightToLeft = true
         iconView.cylShowBadgeValue(if (style == CYLPlaceholderBadgeStyle.Dot) "" else value.orEmpty(), CYLEnums.CYLBadgeAnimationType.None)
-        // [EN] The badge is part of the placeholder's spoken description (accessibilityText): what CYLBadge shows, "" for a
-        //      dot, nothing when CYLBadge shows none (a number of 0 or less).
+        // [EN] The badge is part of the placeholder's spoken description (accessibilityText): what CYLBadge shows, ""
+        //      for a dot, nothing when CYLBadge shows none (a number of 0 or less).
         badgeText = badgeLabel?.let { it.text.orEmpty() }
         updateAccessibility()
     }
@@ -829,8 +835,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
     fun setAnimationFile(path: String): Boolean {
         // [EN] The display priority is the inherited one (docs/Animated-Item.md of CYLTabBarController): the animation
         //      when it can play, else the static image, else the component's placeholder; `animationURL` is kept.
-        // [EN] A file that is not there is listed in the status bar at the top of the page (CYLPlaceholderResourceMonitor);
-        //      a file that is there but has no animator (no runtime) is the engine's report, not this one.
+        // [EN] A file that is not there is listed in the status bar at the top of the page
+        //      (CYLPlaceholderResourceMonitor); a file that is there but has no animator (no runtime) is the engine's
+        // report, not this one.
         val activity = CYLPlaceholderResourceMonitor.activityOf(context)
         val missing = isMissingFile(path)
         if (missing) CYLPlaceholderResourceMonitor.report(activity, path, "file not found")
@@ -848,8 +855,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
         return true
     }
 
-    // Whether an "asset:" name or an absolute / file: path does not exist; other strings (a URL, an app's own name for its
-    // factory) are not checked.
+    // Whether an "asset:" name or an absolute / file: path does not exist; other strings (a URL, an app's own name for
+    // its factory) are not checked.
     private fun isMissingFile(path: String): Boolean {
         val bare = path.substringBefore('#').substringBefore('?')
         val asset = when {
@@ -958,7 +965,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         frames?.stop()
     }
 
-    /** Shows the animation's last frame (`showPlaceholderAnimationLastFrame`): the inherited `showAnimationLastFrame()`. */
+    /**
+     * Shows the animation's last frame (`showPlaceholderAnimationLastFrame`): the inherited `showAnimationLastFrame()`.
+     */
     fun showPlaceholderAnimationLastFrame() {
         wantsToPlay = false
         removeCallbacks(gifLoop)
@@ -966,7 +975,10 @@ class CYLPlaceholderView @JvmOverloads constructor(
         frames?.let { it.stop(); it.selectDrawable(it.numberOfFrames - 1) }
     }
 
-    /** Moves the animation, or the image sequence while it is not playing, to [progress], 0 to 1 (`setPlaceholderAnimationProgress:`). */
+    /**
+     * Moves the animation, or the image sequence while it is not playing, to [progress], 0 to 1
+     * (`setPlaceholderAnimationProgress:`).
+     */
     fun setPlaceholderAnimationProgress(progress: Float) {
         animationPlayer?.progress = progress.coerceIn(0f, 1f)
         frames?.let { sequence ->
@@ -993,8 +1005,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         private val factoryAnimators = HashMap<String, CYLPlaceholderFactoryAnimator>()
 
         /**
-         * Plays files ending in [extension] ("json", "pag", "riv", "gif") with [factory] (`registerAnimationFactory:forFileExtension:`):
-         * the factory becomes an animator of the CYLAnimatedItem engine, looked up before the engine's own; null removes it.
+         * Plays files ending in [extension] ("json", "pag", "riv", "gif") with [factory]
+         * (`registerAnimationFactory:forFileExtension:`): the factory becomes an animator of the CYLAnimatedItem
+         * engine, looked up before the engine's own; null removes it.
          */
         @JvmStatic
         fun registerAnimationFactory(factory: CYLPlaceholderAnimationFactory?, extension: String) {

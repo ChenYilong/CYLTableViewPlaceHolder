@@ -39,7 +39,8 @@ interface CYLTableViewPlaceHolderDelegate {
     fun makePlaceHolderView(): View
 
     /**
-     * Whether the empty list still scrolls, so a pull to refresh works on it (`enableScrollWhenPlaceHolderViewShowing`).
+     * Whether the empty list still scrolls, so a pull to refresh works on it
+     * (`enableScrollWhenPlaceHolderViewShowing`).
      */
     fun enableScrollWhenPlaceHolderViewShowing(): Boolean = false
 

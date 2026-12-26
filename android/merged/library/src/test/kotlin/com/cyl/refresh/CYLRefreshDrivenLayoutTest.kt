@@ -142,8 +142,8 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun theHeaderViewDrawsFromTheDrivenPhase() {
-        // The spike (CYLRefreshDrivenModeSpikeTest) found the classic header's text follows the layout's state callbacks;
-        // the driven layout calls them, so the text now changes with the pull.
+        // The spike (CYLRefreshDrivenModeSpikeTest) found the classic header's text follows the layout's state
+        // callbacks; the driven layout calls them, so the text now changes with the pull.
         val (layout, header) = driven()
         val rest = texts(header.view.view)
         layout.drive(header.expandHeight + 5, dragging = true)
@@ -156,8 +156,8 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun anAttachedDrivenLayoutShowsNoEmptyContentWarning() {
-        // The base layout draws an orange warning text when it has no content view; the host's content is Flutter's, so the
-        // driven layout supplies an empty content of its own and no child shows the warning.
+        // The base layout draws an orange warning text when it has no content view; the host's content is Flutter's, so
+        // the driven layout supplies an empty content of its own and no child shows the warning.
         val (layout, _) = driven()
         assertTrue(layout.isAttachedToWindow)
         val warning = activity.getString(com.cyl.refresh.merged.R.string.srl_content_empty)
@@ -273,7 +273,8 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(10, loud.dragOffset)
     }
 
-    // The footer's visible band inside the layout, before the next frame (a Translate footer rests below the layout until pulled).
+    // The footer's visible band inside the layout, before the next frame (a Translate footer rests below the layout
+    // until pulled).
     private fun visibleFooterBand(layout: CYLRefreshDrivenLayout, footer: CYLRefreshFooter): Pair<Float, Float> {
         layout.viewTreeObserver.dispatchOnPreDraw()
         val view = footer.view.view
@@ -283,7 +284,8 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun noMoreDataFooterStaysInsideTheLayoutAtRest() {
-        // Flutter keeps the footer's space open after "no more data", but the footer rested below the layout: no label showed.
+        // Flutter keeps the footer's space open after "no more data", but the footer rested below the layout: no label
+        // showed.
         val (layout, footer) = drivenFooter()
         layout.drive(-80, dragging = true)
         layout.release()

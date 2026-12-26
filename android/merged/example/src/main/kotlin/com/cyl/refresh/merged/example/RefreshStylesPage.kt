@@ -36,9 +36,10 @@ import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
 
 /*
- * The demo of CYLRefresh styles (the third-party refresh package (LICENSE.refresh-third-party.txt), CYLRefreshStylesDemo, MIT; by SCWANG),
- * translated from the iOS example's Swift (`CYLRefreshStylesDemoViewController.swift`) to Kotlin on this project's
- * Android API. The theme colors the page's own bar, as iOS colors the navigation bar.
+ * The demo of CYLRefresh styles (the third-party refresh package (LICENSE.refresh-third-party.txt),
+ * CYLRefreshStylesDemo, MIT; by SCWANG), translated from the iOS example's Swift
+ * (`CYLRefreshStylesDemoViewController.swift`) to Kotlin on this project's Android API. The theme colors the page's own
+ * bar, as iOS colors the navigation bar.
  */
 
 /**
@@ -70,7 +71,8 @@ internal val refreshStyles = listOf(
 /**
  * The SVGA twins of the Rive styles (Task-Log "SVGA animations, every Rive demo copied 1:1"): this repository's own
  * scenes of the same subjects (scripts/make_svga_scenes.py), drawn by the CYLAnimatedItem engine in SVGASceneHeader,
- * which stretches like the Rive header; SVGA has no state machine, so the pull scrubs the scene and refreshing loops it.
+ * which stretches like the Rive header; SVGA has no state machine, so the pull scrubs the scene and refreshing loops
+ * it.
  */
 private fun svgaScene(method: String): String? = when (method) {
     "styleSvgaBow" -> "Bow"

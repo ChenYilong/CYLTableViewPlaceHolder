@@ -252,7 +252,8 @@ open class CYLRefreshFlyHeader(context: Context) : CYLRefreshDrawnHeader(FlyRefr
         layout.setRefreshContent(frame)
         column.addView(mountainView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, sceneHeight))
         column.addView(original, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        // The button sits on the scene's bottom edge, a quarter of its size from the left (iOS FLOAT_VIEW_SIZE * 3 / 4).
+        // The button sits on the scene's bottom edge, a quarter of its size from the left (iOS FLOAT_VIEW_SIZE * 3 /
+        // 4).
         val buttonParams = FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.START).apply {
             leftMargin = size / 4
             topMargin = sceneHeight - size / 2

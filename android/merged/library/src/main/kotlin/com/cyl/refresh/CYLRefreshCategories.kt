@@ -46,7 +46,8 @@ fun CYLRefreshComponent.cyl_setAnimationImages(images: List<Drawable>, duration:
 
 /**
  * One of the placeholder's bundled animation files, [name] in its `CYLPlaceholderAnimations` assets (the iOS
- * CYLTableViewPlaceHolder.bundle), as the icon of [state], [width] × [height] dp (`cyl_setBundledIconAnimation:size:forState:`).
+ * CYLTableViewPlaceHolder.bundle), as the icon of [state], [width] × [height] dp
+ * (`cyl_setBundledIconAnimation:size:forState:`).
  */
 fun CYLRefreshComponent.cyl_setBundledIconAnimation(name: String, width: Float, height: Float, state: CYLRefreshState) =
     cyl_setIconAnimationAttributes(

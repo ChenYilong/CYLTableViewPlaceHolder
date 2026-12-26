@@ -14,9 +14,9 @@ import com.cyl.placeholder.CYLPlaceholderScenarioCatalog
 
 /*
  * The map-driven entry points the Flutter and React Native Android halves call (docs/Refresh-Library-Parity.md, "Native
- * bridge map"). A host passes plain maps and strings (what a method channel or a React Native prop carries); the views and the
- * HUD are the real ones of this module, so there is no second implementation behind the bridges. No Flutter or React Native class
- * is used here, so the Android unit tests cover it.
+ * bridge map"). A host passes plain maps and strings (what a method channel or a React Native prop carries); the views
+ * and the HUD are the real ones of this module, so there is no second implementation behind the bridges. No Flutter or
+ * React Native class is used here, so the Android unit tests cover it.
  */
 
 /**
@@ -24,10 +24,10 @@ import com.cyl.placeholder.CYLPlaceholderScenarioCatalog
  */
 object CYLPlaceholderBridge {
     /**
-     * A placeholder view from an item map (the `CYLPlaceholderItem*` keys of `docs/Placeholder-Scenarios.md`), or null when the
-     * map is invalid. The optional keys "animationLoops" (a boolean) and "animationSpeed" (a number above 0) are applied too.
-     * As on iOS, the iOS values of the title and color keys ("CYLTabBarItemTitle", …; what Dart sends) are read, and a
-     * message that is not a message name becomes the title, or a second line under it.
+     * A placeholder view from an item map (the `CYLPlaceholderItem*` keys of `docs/Placeholder-Scenarios.md`), or null
+     * when the map is invalid. The optional keys "animationLoops" (a boolean) and "animationSpeed" (a number above 0)
+     * are applied too. As on iOS, the iOS values of the title and color keys ("CYLTabBarItemTitle", …; what Dart sends)
+     * are read, and a message that is not a message name becomes the title, or a second line under it.
      */
     @JvmStatic
     fun placeholderView(context: Context, params: Map<String, Any?>): CYLPlaceholderView? {
@@ -37,7 +37,8 @@ object CYLPlaceholderBridge {
         return view
     }
 
-    // [EN] The iOS values of these item keys differ from their names; an explicit Android key wins over the iOS value. [CN] 这些条目键在 iOS 上的取值与键名不同；同时给出时以 Android 键为准。
+    // [EN] The iOS values of these item keys differ from their names; an explicit Android key wins over the iOS value.
+    // [CN] 这些条目键在 iOS 上的取值与键名不同；同时给出时以 Android 键为准。
     private val iosKeys = mapOf(
         "CYLTabBarItemTitle" to "CYLPlaceholderItemTitle",
         "CYLTabBarItemTitleColor" to "CYLPlaceholderItemTitleColor",
@@ -66,8 +67,9 @@ object CYLPlaceholderBridge {
     }
 
     /**
-     * Applies one live update to a placeholder view: "animationLoops" (a boolean), "animationSpeed" (a number above 0) or
-     * "restartAnimation" (any value, plays again from the start). Returns whether the name and the value were understood.
+     * Applies one live update to a placeholder view: "animationLoops" (a boolean), "animationSpeed" (a number above 0)
+     * or "restartAnimation" (any value, plays again from the start). Returns whether the name and the value were
+     * understood.
      */
     @JvmStatic
     fun updatePlaceholderView(view: CYLPlaceholderView, name: String, value: Any?): Boolean = when (name) {
@@ -78,9 +80,9 @@ object CYLPlaceholderBridge {
     }
 
     /**
-     * A placeholder stack from a configuration map (the "scenario" or "components" of `docs/Placeholder-Scenarios.md`, whose
-     * components may carry "animationLoops" and "animationSpeed"), or null when it is invalid. [onAction] receives the name of
-     * every button action that is tapped.
+     * A placeholder stack from a configuration map (the "scenario" or "components" of `docs/Placeholder-Scenarios.md`,
+     * whose components may carry "animationLoops" and "animationSpeed"), or null when it is invalid. [onAction]
+     * receives the name of every button action that is tapped.
      */
     @JvmStatic
     fun stackView(context: Context, configuration: Map<String, Any?>, onAction: (String) -> Unit): CYLPlaceholderStackView? {
@@ -89,14 +91,16 @@ object CYLPlaceholderBridge {
             ((entry as? Map<*, *>)?.get("action") as? String)?.takeIf { it.isNotEmpty() }?.let(names::add)
         }
         (configuration["backgroundAction"] as? String)?.takeIf { it.isNotEmpty() }?.let(names::add)
-        // [EN] A catalog name ("retry") is stored by the component as its constant, so the handler is keyed by that constant. [CN] 目录名称（"retry"）在组件中以常量保存，处理器按该常量登记。
+        // [EN] A catalog name ("retry") is stored by the component as its constant, so the handler is keyed by that
+        // constant.
+        // [CN] 目录名称（"retry"）在组件中以常量保存，处理器按该常量登记。
         val actions: Map<String, (String) -> Unit> = names.associate { name -> CYLPlaceholderScenarioCatalog.actionNamed(name) to { _: String -> onAction(name) } }
         return CYLPlaceholderStackView.fromConfiguration(context, configuration, actions)
     }
 
     /**
-     * Applies one live update to a stack: "restartAnimation" plays every animation again from the start. Returns whether the
-     * name was understood.
+     * Applies one live update to a stack: "restartAnimation" plays every animation again from the start. Returns
+     * whether the name was understood.
      */
     @JvmStatic
     fun updateStackView(
@@ -110,8 +114,8 @@ object CYLPlaceholderBridge {
 }
 
 /**
- * Drives a [CYLPlaceholderHUD] from method names and argument maps, the way a method channel or a React Native module delivers
- * them. The HUD lays itself over [container], the host's content view.
+ * Drives a [CYLPlaceholderHUD] from method names and argument maps, the way a method channel or a React Native module
+ * delivers them. The HUD lays itself over [container], the host's content view.
  */
 class CYLPlaceholderHUDBridge(context: Context, container: ViewGroup, onAction: (String) -> Unit = {}) {
     /** The HUD that is driven. */
@@ -121,9 +125,10 @@ class CYLPlaceholderHUDBridge(context: Context, container: ViewGroup, onAction: 
     private val onAction: (String) -> Unit = onAction
 
     /**
-     * Runs [method] with [arguments]: "show", "showWithStatus" ("status"), "showProgress" ("progress", "status"), "setStatus",
-     * "showInfoWithStatus", "showSuccessWithStatus", "showErrorWithStatus" ("status"), "showComponents" ("components": the component maps of the configuration),
-     * "popActivity", "dismiss" and "dismissWithDelay" ("delay" in seconds). Returns whether the method is known.
+     * Runs [method] with [arguments]: "show", "showWithStatus" ("status"), "showProgress" ("progress", "status"),
+     * "setStatus", "showInfoWithStatus", "showSuccessWithStatus", "showErrorWithStatus" ("status"), "showComponents"
+     * ("components": the component maps of the configuration), "popActivity", "dismiss" and "dismissWithDelay" ("delay"
+     * in seconds). Returns whether the method is known.
      */
     fun handle(method: String, arguments: Map<String, Any?>?): Boolean {
         val status = arguments?.get("status") as? String

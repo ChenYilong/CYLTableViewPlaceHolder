@@ -239,8 +239,9 @@ class CYLPlaceholderViewTest {
     }
 
     // TODO(PR #824): re-add `aPlaceholderViewDoesNotLetTheItemBaseClassDrivePlayback` (a new CYLPlaceholderView reports
-    // drivesAnimationPlayback == false) together with the explicit `drivesAnimationPlayback = false` in the view's init, once
-    // CYLTabBarController 82b85e064 is in every commit the CI resolver can pick (docs/Task-Log.md, 2026-11-24).
+    // drivesAnimationPlayback == false) together with the explicit `drivesAnimationPlayback = false` in the view's
+    // init, once CYLTabBarController 82b85e064 is in every commit the CI resolver can pick (docs/Task-Log.md,
+    // 2026-11-24).
 
     @Test
     fun aSelectionChangeDoesNotStartOrRestartThePlayer() {

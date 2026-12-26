@@ -189,8 +189,8 @@ private fun applyConfiguration(component: CYLPlaceholderComponent, map: Map<Stri
  * A component from a configuration dictionary (iOS `+[CYLPlaceholderComponent componentWithDictionary:error:]`):
  * "type" ("icon", "hint", "button", "separator" or "item"), "title" / "titleKey", "action", and the fields of
  * "icon" (style, size, animation), "button" (buttonStyle) and "item" (attributes); every type takes
- * "interactionEnabled", "highlightStyle", "repeatCount", "animationLoops", "animationSpeed", "spacingBefore" and "accessibilityIdentifier". Null, with the
- * reason given to [error], when a value is invalid.
+ * "interactionEnabled", "highlightStyle", "repeatCount", "animationLoops", "animationSpeed", "spacingBefore" and
+ * "accessibilityIdentifier". Null, with the reason given to [error], when a value is invalid.
  */
 fun CYLPlaceholderComponent.Companion.componentWithDictionary(context: Context, dictionary: Map<String, Any?>?, error: CYLPlaceholderConfigurationErrorHandler? = null): CYLPlaceholderComponent? {
     if (dictionary == null) return error.fail("A component must be a dictionary.")
@@ -244,10 +244,10 @@ fun CYLPlaceholderComponent.Companion.componentWithDictionary(context: Context, 
 }
 
 /**
- * A placeholder from a configuration dictionary (iOS `-[CYLPlaceholderStackView initWithConfiguration:actions:error:]`):
- * "scenario" (a name), "components" (component dictionaries, replacing the scenario's), "overrides" (dictionaries
- * with an "index" and component fields) and "backgroundAction" (an action name, or "" for none). Handlers come from
- * [actions], keyed by action.
+ * A placeholder from a configuration dictionary (iOS `-[CYLPlaceholderStackView
+ * initWithConfiguration:actions:error:]`): "scenario" (a name), "components" (component dictionaries, replacing the
+ * scenario's), "overrides" (dictionaries with an "index" and component fields) and "backgroundAction" (an action name,
+ * or "" for none). Handlers come from [actions], keyed by action.
  */
 fun CYLPlaceholderStackView.Companion.fromConfiguration(
     context: Context,
@@ -331,9 +331,10 @@ fun CYLPlaceholderStatusView.Companion.fromConfiguration(context: Context, confi
  * "CYLPlaceholderItemStyle" / "CYLPlaceholderItemMessage" (the built-in icon / text when no image / title is set),
  * "CYLPlaceholderItemImagePositionAdjustment" / "CYLPlaceholderItemTitlePositionAdjustment" ([x, y] in dp), the colors
  * "CYLPlaceholderItemTitleColor", "CYLPlaceholderItemIconColor", "CYLPlaceholderItemBackgroundColor" and their
- * "CYLPlaceholderItemSelected…" variants (a color int or "#RRGGBB"), "CYLPlaceholderItemTitleFontSize" (sp, Android takes
- * no UIFont), an animation file ("CYLPlaceholderItemAnimationFilePath" or the Lottie / PAG / Rive / GIF file keys, played
- * by CYLTabBarController's CYLAnimatedItem engine when the app adds the animation library), "CYLPlaceholderItemAnimationRepeatCount", "CYLPlaceholderItemInteractionEnabled",
+ * "CYLPlaceholderItemSelected…" variants (a color int or "#RRGGBB"), "CYLPlaceholderItemTitleFontSize" (sp, Android
+ * takes no UIFont), an animation file ("CYLPlaceholderItemAnimationFilePath" or the Lottie / PAG / Rive / GIF file
+ * keys, played by CYLTabBarController's CYLAnimatedItem engine when the app adds the animation library),
+ * "CYLPlaceholderItemAnimationRepeatCount", "CYLPlaceholderItemInteractionEnabled",
  * "CYLPlaceholderItemTapHighlightStyle" ("dim", "shrink", "none"), "CYLPlaceholderItemAccessibilityIdentifier" (the
  * view's tag) and "CYLPlaceholderItemAccessibilityLabel". Every key is kept in [CYLPlaceholderView.itemAttributes].
  * There is no image bundle: names are drawable resources.
@@ -349,8 +350,8 @@ fun CYLPlaceholderView.Companion.fromItemAttributes(context: Context, attributes
         is String -> drawableId(context, value).takeIf { it != 0 }?.let { ContextCompat.getDrawable(context, it) } ?: return error.fail("The image $value was not found.")
         else -> return error.fail("CYLPlaceholderItemImage must be a drawable, a resource or a name.")
     }
-    // "CYLPlaceholderItemStyle" and "CYLPlaceholderItemMessage" give the built-in icon and text when no image or title is
-    // set: the iOS raw value (an Int), the name ("warning") or the enum.
+    // "CYLPlaceholderItemStyle" and "CYLPlaceholderItemMessage" give the built-in icon and text when no image or title
+    // is set: the iOS raw value (an Int), the name ("warning") or the enum.
     val style: CYLPlaceholderStyle? = when (val value = attributes["CYLPlaceholderItemStyle"]) {
         null -> null
         is CYLPlaceholderStyle -> value
@@ -379,10 +380,10 @@ fun CYLPlaceholderView.Companion.fromItemContentsOfURL(context: Context, path: S
 
 /**
  * Applies a status configuration (iOS `-[UIViewController cyl_applyStatusConfiguration:error:`): "statusBar" (true or
- * "networkUnavailable" for the network banner, or a dictionary for [CYLPlaceholderStatusView.Companion.fromConfiguration]),
- * "display" ("statusAndPlaceholder", "status", "placeholder" or "none"; by default "statusAndPlaceholder" when
- * "statusBar" is given, else "placeholder") and "showsWhenOffline". False, with nothing changed, when a value is
- * invalid.
+ * "networkUnavailable" for the network banner, or a dictionary for
+ * [CYLPlaceholderStatusView.Companion.fromConfiguration]), "display" ("statusAndPlaceholder", "status", "placeholder"
+ * or "none"; by default "statusAndPlaceholder" when "statusBar" is given, else "placeholder") and "showsWhenOffline".
+ * False, with nothing changed, when a value is invalid.
  */
 fun Activity.cyl_applyStatusConfiguration(configuration: Map<String, Any?>?, error: CYLPlaceholderConfigurationErrorHandler? = null): Boolean {
     if (configuration == null) { error.fail("The configuration must be a dictionary."); return false }

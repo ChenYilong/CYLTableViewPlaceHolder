@@ -84,7 +84,8 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
         }
         network = Button(this).apply { tag = "statusFollowNetwork"; text = t(R.string.merged_status_follow_network); setOnClickListener { toggleNetwork() } }
         val files = Button(this).apply { text = t(R.string.merged_action_show_file); setOnClickListener { showFiles(this) } }
-        // [EN] An animation file that is not in the assets: the red bar names it ("Missing resource: ... (file not found)").
+        // [EN] An animation file that is not in the assets: the red bar names it ("Missing resource: ... (file not
+        // found)").
         val missing = Button(this).apply {
             tag = "statusMissingResource"
             text = t(R.string.merged_status_missing_resource)
@@ -108,8 +109,9 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
             addView(bottom)
         }
         setContentView(root)
-        // [EN] Edge-to-edge (targetSdk 35): the content frame starts at the screen top, under the status and action bars,
-        // where the bar would be clipped; push the frame below them so the bar sits directly under the action bar.
+        // [EN] Edge-to-edge (targetSdk 35): the content frame starts at the screen top, under the status and action
+        // bars, where the bar would be clipped; push the frame below them so the bar sits directly under the action
+        // bar.
         val content = findViewById<ViewGroup>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
             view.setPadding(0, insets.getInsets(WindowInsetsCompat.Type.statusBars()).top, 0, 0)

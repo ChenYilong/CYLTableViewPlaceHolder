@@ -53,7 +53,9 @@ object ExampleStyle {
     /** Pale in light mode. */
     val LIGHT = Palette(LIGHT_START, LIGHT_END, thin(LIGHT_START, 0.55f), thin(LIGHT_END, 0.45f))
 
-    /** Deep in dark mode: the gradient ends a third of the way from the background to the foreground color (#005769). */
+    /**
+     * Deep in dark mode: the gradient ends a third of the way from the background to the foreground color (#005769).
+     */
     val DARK = Palette(TERMINAL_BACKGROUND, 0xFF005769.toInt(), thin(TERMINAL_FOREGROUND, 0.16f), thin(TERMINAL_BACKGROUND, 0.35f))
 
     private fun isNight(configuration: Configuration) =
@@ -71,8 +73,8 @@ object ExampleStyle {
 }
 
 /**
- * One wave of the backdrop: [level] is its middle line as a part of the height, [length] its wavelength as a part of the
- * width, [period] the milliseconds it takes to move by one wavelength; [upper] picks the palette's wave color.
+ * One wave of the backdrop: [level] is its middle line as a part of the height, [length] its wavelength as a part of
+ * the width, [period] the milliseconds it takes to move by one wavelength; [upper] picks the palette's wave color.
  */
 data class Wave(val upper: Boolean, val level: Float, val amplitudeDp: Float, val length: Float, val period: Long, val movesRight: Boolean) {
 
@@ -84,9 +86,10 @@ data class Wave(val upper: Boolean, val level: Float, val amplitudeDp: Float, va
 }
 
 /**
- * The page background of the tab pages: the two-color diagonal gradient of the current appearance with two waves moving across its lower part, so
- * the glass cards and tags have something to refract. A [ValueAnimator] runs each wave, only while the view is shown;
- * when the system's animations are off (Android's Reduce Motion) the gradient is still, without waves.
+ * The page background of the tab pages: the two-color diagonal gradient of the current appearance with two waves moving
+ * across its lower part, so the glass cards and tags have something to refract. A [ValueAnimator] runs each wave, only
+ * while the view is shown; when the system's animations are off (Android's Reduce Motion) the gradient is still,
+ * without waves.
  */
 class BackdropView(context: Context) : View(context) {
 

@@ -1,5 +1,5 @@
-// CYLPlaceholderHUD: the only HUD kernel, in its own folder (hud/). The package stays com.cyl.placeholder so every caller of
-// CYLPlaceholderHUD keeps compiling (docs/Placeholder-HUD.md).
+// CYLPlaceholderHUD: the only HUD kernel, in its own folder (hud/). The package stays com.cyl.placeholder so every
+// caller of CYLPlaceholderHUD keeps compiling (docs/Placeholder-HUD.md).
 @file:Suppress("PackageDirectoryMismatch") // the file declares the parent package and lives in its own HUD folder
 
 package com.cyl.placeholder
@@ -58,8 +58,8 @@ enum class CYLPlaceholderHUDMaskType {
 }
 
 /**
- * Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far; the other platforms are tracked
- * in docs/Placeholder-HUD.md).
+ * Where a progress shows (`CYLPlaceholderHUDProgressStyle`; Android and HarmonyOS so far; the other platforms are
+ * tracked in docs/Placeholder-HUD.md).
  */
 enum class CYLPlaceholderHUDProgressStyle {
     /**
@@ -170,10 +170,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     /**
      * Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge
-     * of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). The top bar is drawn in the theme's accent color, or in
-     * [foregroundColor] with [CYLPlaceholderHUDStyle.Custom]; it shows no status text (the status is its accessibility
-     * label). When the progress reaches 1, or the HUD is dismissed, the bar fills to the end and then fades out. A
-     * progress of 1 while nothing is shown shows nothing. With the default [maskType] touches reach the content.
+     * of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). The top bar is drawn in the theme's accent color, or
+     * in [foregroundColor] with [CYLPlaceholderHUDStyle.Custom]; it shows no status text (the status is its
+     * accessibility label). When the progress reaches 1, or the HUD is dismissed, the bar fills to the end and then
+     * fades out. A progress of 1 while nothing is shown shows nothing. With the default [maskType] touches reach the
+     * content.
      */
     var progressStyle: CYLPlaceholderHUDProgressStyle = CYLPlaceholderHUDProgressStyle.Box
 
@@ -366,10 +367,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 iconSizeDp = com.cyl.animateditem.CYLSize(animationSize, animationSize)
                 animation?.let { setAnimationFile(it); playPlaceholderAnimation() }
             }
-            // FIX (CYLSearchViewController's report, "Uploading tags…" clipped to "Uploa"): added without layout params,
-            // the view took a vertical LinearLayout's default width, MATCH_PARENT, which a wrap-content column leaves
-            // out of its own width and then forces to the spinner's width. Wrap-content lets the status widen the box,
-            // up to iOS's maximum: min(260 dp, the container's width - 32 dp), less the box's 16 dp padding on each side.
+            // FIX (CYLSearchViewController's report, "Uploading tags…" clipped to "Uploa"): added without layout
+            // params, the view took a vertical LinearLayout's default width, MATCH_PARENT, which a wrap-content column
+            // leaves out of its own width and then forces to the spinner's width. Wrap-content lets the status widen
+            // the box, up to iOS's maximum: min(260 dp, the container's width - 32 dp), less the box's 16 dp padding on
+            // each side.
             val hostWidthDp = ((containerView?.width?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) / density)
             val maxBoxWidthDp = minOf(MAXIMUM_WIDTH_DP, maxOf(hostWidthDp - 32f, minimumSize[0]))
             view.preferredMaxLayoutWidth = dp(maxOf(0f, maxBoxWidthDp - 2 * 16f))

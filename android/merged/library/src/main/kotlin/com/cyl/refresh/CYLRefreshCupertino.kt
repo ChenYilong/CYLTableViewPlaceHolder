@@ -191,8 +191,9 @@ open class CYLRefreshCupertinoFooter(context: Context) : CYLRefreshAutoFooter(CY
 internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : SimpleComponent(styleHeader.view.context, null, 0), RefreshFooter {
 
     /**
-     * The "no more data" text (iOS `CYLRefreshDrawnFooter` shows the label only in that state, from `CYLRefresh.strings`): the same
-     * localized string as the classic footer's `srl_footer_nothing`; the hosted style is hidden while it shows.
+     * The "no more data" text (iOS `CYLRefreshDrawnFooter` shows the label only in that state, from
+     * `CYLRefresh.strings`): the same localized string as the classic footer's `srl_footer_nothing`; the hosted style
+     * is hidden while it shows.
      */
     internal val noMoreDataLabel = TextView(styleHeader.view.context).apply {
         text = context.getString(R.string.srl_footer_nothing)
@@ -237,8 +238,8 @@ internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : Simp
     override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) =
         styleHeader.onStateChanged(refreshLayout, headerStateOf(oldState), headerStateOf(newState))
 
-    // true: the layout then treats the footer as one that supports "no more data" (false printed a stack trace and left the
-    // footer drawing the style as if there were more).
+    // true: the layout then treats the footer as one that supports "no more data" (false printed a stack trace and left
+    // the footer drawing the style as if there were more).
     override fun setNoMoreData(noMoreData: Boolean): Boolean {
         styleHeader.view.visibility = if (noMoreData) INVISIBLE else VISIBLE
         noMoreDataLabel.visibility = if (noMoreData) VISIBLE else GONE
@@ -273,7 +274,8 @@ open class CYLRefreshDrawnFooter(
         this(styleClass.getConstructor(Context::class.java).newInstance(context))
 
     /**
-     * The header class this footer draws (`styleClass`): CYLRefreshMaterialHeader for CYLRefreshMaterialFooter, and so on.
+     * The header class this footer draws (`styleClass`): CYLRefreshMaterialHeader for CYLRefreshMaterialFooter, and so
+     * on.
      */
     val styleClass: Class<out CYLRefreshDrawnHeader> get() = style.javaClass
 }

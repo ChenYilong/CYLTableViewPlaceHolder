@@ -108,7 +108,8 @@ internal fun RefreshExamplesPage.collectionPage(title: String, pinHeader: Boolea
     }
 
     // Pull down: ten fake items, the refresh ends 2 seconds later.
-    // example32: animated icons (Lottie arrows while pulling, a gradient spinner while refreshing, a GIF in the footer).
+    // example32: animated icons (Lottie arrows while pulling, a gradient spinner while refreshing, a GIF in the
+    // footer).
     val header = if (animatedIcons) CYLRefreshAnimationHeader(context).apply {
         setIconAnimationFilePath("asset:Animations/CYLRefreshCounterClockwise.json", 28f, 28f, CYLRefreshState.Idle)
         setIconAnimationFilePath("asset:Animations/CYLRefreshGradientSpinner.json", 32f, 32f, CYLRefreshState.Refreshing)

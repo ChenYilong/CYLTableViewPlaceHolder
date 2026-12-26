@@ -15,9 +15,9 @@ import com.cyl.refresh.merged.R
 
 /**
  * The icon of a refresh component: one animation (or image sequence) per state, with an optional title (iOS
- * `CYLRefreshIconView`). It shows them through a [CYLPlaceholderView], so animation files play with the animation engine of
- * CYLTabBarController's CYLAnimatedItem once the app adds the animation library (Lottie, libpag, rive-android; GIF
- * needs none), or with a factory registered by `CYLPlaceholderView.registerAnimationFactory`.
+ * `CYLRefreshIconView`). It shows them through a [CYLPlaceholderView], so animation files play with the animation
+ * engine of CYLTabBarController's CYLAnimatedItem once the app adds the animation library (Lottie, libpag,
+ * rive-android; GIF needs none), or with a factory registered by `CYLPlaceholderView.registerAnimationFactory`.
  */
 class CYLRefreshIconView(context: Context) : FrameLayout(context) {
 
@@ -220,7 +220,8 @@ class CYLRefreshIconView(context: Context) : FrameLayout(context) {
         const val SIZE = "CYLPlaceholderItemImageSize"
 
         /**
-         * The attributes of the animation at [filePath], [width] by [height] dp (`attributesForAnimationFilePath:size:`).
+         * The attributes of the animation at [filePath], [width] by [height] dp
+         * (`attributesForAnimationFilePath:size:`).
          */
         @JvmStatic
         fun attributesForAnimationFilePath(filePath: String, width: Float, height: Float): Map<String, Any> =

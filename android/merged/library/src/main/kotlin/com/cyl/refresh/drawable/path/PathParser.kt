@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt; based on the
-// Android Open Source Project's PathParser, Apache-2.0) translated to Kotlin; the JVM signatures match the Java version.
+// Android Open Source Project's PathParser, Apache-2.0) translated to Kotlin; the JVM signatures match the Java
+// version.
 package com.cyl.refresh.drawable.path
 
 import android.graphics.Matrix

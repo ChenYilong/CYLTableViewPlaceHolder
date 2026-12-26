@@ -2022,7 +2022,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             }
                             if (mNestedInProgress) {
                                 mTotalUnconsumed = 0
-                                // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the gesture.
+                                // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the
+                                // gesture.
                                 superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0))
                                 mNestedInProgress = false
                                 mTouchSpinner = 0
@@ -2106,7 +2107,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             }
                             if (mNestedInProgress) {
                                 mTotalUnconsumed = 0
-                                // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the gesture.
+                                // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the
+                                // gesture.
                                 superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0))
                                 mNestedInProgress = false
                                 mTouchSpinner = 0

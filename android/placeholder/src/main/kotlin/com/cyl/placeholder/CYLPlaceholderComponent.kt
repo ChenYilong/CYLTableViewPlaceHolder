@@ -82,8 +82,8 @@ class CYLPlaceholderComponent private constructor(
     /**
      * How often the item's animation repeats (`animationRepeatCount`), 0 for ever: the stack view's
      * CYLPlaceholderView plays it. A scenario's bundled animation plays once unless it is a spinner (iOS
-     * `componentWithBundledAnimation:`, 2026-11-19, [CYLPlaceholderScenarioCatalog.animationLoopsByDefault]); a value set
-     * here wins.
+     * `componentWithBundledAnimation:`, 2026-11-19, [CYLPlaceholderScenarioCatalog.animationLoopsByDefault]); a value
+     * set here wins.
      */
     var animationRepeatCount: Int = 0
         set(value) {
@@ -124,8 +124,9 @@ class CYLPlaceholderComponent private constructor(
 
     /**
      * The component's description with the iOS keys (`attributes`): "CYLPlaceholderItemTitle",
-     * "CYLPlaceholderItemImage" (a drawable resource), "CYLPlaceholderItemTitleColor", "CYLPlaceholderItemTitleFontSize",
-     * and every other item key given to [componentWithAttributes] (see [CYLPlaceholderView.Companion.fromItemAttributes]).
+     * "CYLPlaceholderItemImage" (a drawable resource), "CYLPlaceholderItemTitleColor",
+     * "CYLPlaceholderItemTitleFontSize", and every other item key given to [componentWithAttributes] (see
+     * [CYLPlaceholderView.Companion.fromItemAttributes]).
      */
     val attributes: Map<String, Any>
         get() = buildMap {

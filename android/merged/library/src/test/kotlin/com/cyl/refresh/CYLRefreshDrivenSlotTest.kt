@@ -41,7 +41,8 @@ class CYLRefreshDrivenSlotTest {
 
     @Test
     fun theIndicatorIsAnchoredAtTheSlotEdgeWhateverTheLayoutHeight() {
-        // The header sits `shown` pixels into the layout, so a taller layout moves down by the difference (a footer up).
+        // The header sits `shown` pixels into the layout, so a taller layout moves down by the difference (a footer
+        // up).
         assertEquals(0, CYLRefreshDrivenLayout.anchorShift(300, 300, false))
         assertEquals(47, CYLRefreshDrivenLayout.anchorShift(59, 12, false))
         assertEquals(-47, CYLRefreshDrivenLayout.anchorShift(59, 12, true))
@@ -68,7 +69,8 @@ class CYLRefreshDrivenSlotTest {
 
     @Test
     fun theFlutterExpandHeightBecomesTheIndicatorExtentAndTheHeldSlot() {
-        // The platform view converts Dart's expandHeight (dp) with the density and sets it before the first layout; 60 dp at 2.75 is 165 px.
+        // The platform view converts Dart's expandHeight (dp) with the density and sets it before the first layout; 60
+        // dp at 2.75 is 165 px.
         val px = (60f * 2.75f).toInt()
         val header = CYLRefreshDrivenLayout(activity)
         header.cyl_header = CYLRefreshNormalHeader(activity)
@@ -86,7 +88,8 @@ class CYLRefreshDrivenSlotTest {
 
     @Test
     fun aDrivenLayoutWithAnEmptyFloorOpensAndClosesItAsTheFlutterPlatformViewDoes() {
-        // The Flutter platform view gives the core an empty floor view (the content is a Flutter widget) and calls these.
+        // The Flutter platform view gives the core an empty floor view (the content is a Flutter widget) and calls
+        // these.
         val frame = android.widget.FrameLayout(activity)
         activity.setContentView(frame, android.view.ViewGroup.LayoutParams(300, 600))
         val layout = CYLRefreshDrivenLayout(activity)

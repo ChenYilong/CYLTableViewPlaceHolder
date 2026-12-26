@@ -65,8 +65,8 @@ class CYLPlaceholderStackView internal constructor(
         get() = viewActions.map { it.first }
 
     /**
-     * Plays every item's animation again from progress 0 (the examples' "Play all"), as each item's `restartAnimation()`
-     * does (iOS `restartAnimation()`).
+     * Plays every item's animation again from progress 0 (the examples' "Play all"), as each item's
+     * `restartAnimation()` does (iOS `restartAnimation()`).
      */
     fun restartAnimation() {
         componentViews.filterIsInstance<CYLPlaceholderView>().forEach { it.restartAnimation() }
@@ -206,7 +206,8 @@ class CYLPlaceholderStackView internal constructor(
     }
 
     /**
-     * Adds your own [view] at the end, [spacingBefore] dp below the previous one; a tap runs [action] (`appendComponentView:action:spacingBefore:`).
+     * Adds your own [view] at the end, [spacingBefore] dp below the previous one; a tap runs [action]
+     * (`appendComponentView:action:spacingBefore:`).
      */
     fun appendComponentView(view: View, action: String?, spacingBefore: Float) {
         val first = viewActions.isEmpty()

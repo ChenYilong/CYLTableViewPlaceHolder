@@ -19,8 +19,8 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * Puts the arrow and the spinner after the text instead of before it (`iconOnTrailingSide`): the rule "left of the text"
- * becomes "right of the text", and the gap moves to the other side.
+ * Puts the arrow and the spinner after the text instead of before it (`iconOnTrailingSide`): the rule "left of the
+ * text" becomes "right of the text", and the gap moves to the other side.
  */
 internal fun placeIconsOnTrailingSide(views: List<ImageView?>, trailing: Boolean) {
     for (view in views) {
@@ -606,8 +606,8 @@ open class CYLRefreshBackFooter internal constructor(view: RefreshFooter) : CYLR
     var secondaryCloseTriggerOffset: Float by floor::closeTriggerOffset
 
     /**
-     * A release at least this fast (dp per second), past the refresh trigger, opens the second floor (`secondaryVelocity`), as on
-     * iOS.
+     * A release at least this fast (dp per second), past the refresh trigger, opens the second floor
+     * (`secondaryVelocity`), as on iOS.
      */
     var secondaryVelocity: Float by floor::velocity
 

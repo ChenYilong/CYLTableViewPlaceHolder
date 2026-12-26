@@ -54,9 +54,10 @@ object CYLPlaceholderResourceMonitor {
     private val handler by lazy { Handler(Looper.getMainLooper()) }
 
     /**
-     * The guard of the red bar's logic. null (the default): it runs only in a debuggable app ([ApplicationInfo.FLAG_DEBUGGABLE],
-     * which the app's build type sets when it is built; a library's own BuildConfig.DEBUG is always false once an app uses
-     * it), so a release build reports nothing. true / false force it (tests, or a host that wants the bar in a release build).
+     * The guard of the red bar's logic. null (the default): it runs only in a debuggable app
+     * ([ApplicationInfo.FLAG_DEBUGGABLE], which the app's build type sets when it is built; a library's own
+     * BuildConfig.DEBUG is always false once an app uses it), so a release build reports nothing. true / false force it
+     * (tests, or a host that wants the bar in a release build).
      */
     @JvmStatic
     var enabled: Boolean? = null
@@ -84,9 +85,9 @@ object CYLPlaceholderResourceMonitor {
     }
 
     /**
-     * Lists [resource] (a file or asset name, "asset:Folder/home.pag" becomes "home.pag") as missing for [reason] ("file
-     * not found", "unreadable", "no runtime") and shows it in [activity]'s status bar; a resource already listed is
-     * ignored. A null [activity] means the activity in front.
+     * Lists [resource] (a file or asset name, "asset:Folder/home.pag" becomes "home.pag") as missing for [reason]
+     * ("file not found", "unreadable", "no runtime") and shows it in [activity]'s status bar; a resource already listed
+     * is ignored. A null [activity] means the activity in front.
      */
     @JvmStatic
     fun report(activity: Activity?, resource: String, reason: String) = onMain {
@@ -124,9 +125,9 @@ object CYLPlaceholderResourceMonitor {
 
     /**
      * Sets the engine's global `CYLAnimationEngines.resourceMissingListener` so every missing resource of the engine
-     * reaches [report], for the activity in front. [context] (when it is, or wraps, an activity or the application) starts
-     * tracking the activity in front now rather than at the first report. False when the engine has no such listener
-     * (an older commit, or no engine class): nothing is changed and one debug line is logged.
+     * reaches [report], for the activity in front. [context] (when it is, or wraps, an activity or the application)
+     * starts tracking the activity in front now rather than at the first report. False when the engine has no such
+     * listener (an older commit, or no engine class): nothing is changed and one debug line is logged.
      */
     @JvmStatic
     @JvmOverloads
@@ -224,7 +225,8 @@ object CYLPlaceholderResourceMonitor {
                 banner.text = state.savedText
                 state.overriding = false
             }
-            // Offline, the bar belongs to the network handler now; with nothing missing it goes if this monitor turned it on.
+            // Offline, the bar belongs to the network handler now; with nothing missing it goes if this monitor turned
+            // it on.
             if (offline) state.addedBar = false
             if (state.missing.isEmpty() && state.addedBar) {
                 state.addedBar = false

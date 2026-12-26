@@ -9,9 +9,10 @@ import com.cyl.refresh.CYLRefreshRiveOptions
 import java.io.File
 
 /**
- * The builder the core finds by this class name (`CYLRefreshRiveSupport.BUILDER_CLASS`; iOS `CYLRefreshRiveBuilder`): it turns the `rive...`
- * creation parameters ([CYLRefreshRiveOptions]) into a [CYLRefreshRiveStyle] and the Rive header or footer. It needs a public
- * constructor without arguments, and the module's consumer rule keeps it from being shrunk away.
+ * The builder the core finds by this class name (`CYLRefreshRiveSupport.BUILDER_CLASS`; iOS `CYLRefreshRiveBuilder`):
+ * it turns the `rive...` creation parameters ([CYLRefreshRiveOptions]) into a [CYLRefreshRiveStyle] and the Rive header
+ * or footer. It needs a public constructor without arguments, and the module's consumer rule keeps it from being shrunk
+ * away.
  */
 class CYLRefreshRiveBuilder : CYLRefreshRiveBuilding {
     override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? =
@@ -20,7 +21,10 @@ class CYLRefreshRiveBuilder : CYLRefreshRiveBuilding {
     override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? =
         (header(context, options) as? CYLRefreshRiveHeader)?.let { CYLRefreshDrawnFooter(it) }
 
-    /** The style for [options], or null when the file is not found: a path must be a readable file, a name must open as one of the asset candidates. */
+    /**
+     * The style for [options], or null when the file is not found: a path must be a readable file, a name must open as
+     * one of the asset candidates.
+     */
     internal fun style(context: Context, options: CYLRefreshRiveOptions): CYLRefreshRiveStyle? {
         val file = options.file ?: return null
         val url = if (options.fileIsPath) file.takeIf { File(it.removePrefix("file://")).canRead() }

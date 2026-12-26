@@ -20,7 +20,10 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowNetworkCapabilities
 
-/** Stands in for the engine's `CYLAnimationEngines` (the real property needs a CYLTabBarController commit not in every pin). */
+/**
+ * Stands in for the engine's `CYLAnimationEngines` (the real property needs a CYLTabBarController commit not in every
+ * pin).
+ */
 object CYLFakeEngines {
     var resourceMissingListener: ((String, String) -> Unit)? = null
 }
@@ -160,7 +163,8 @@ class CYLPlaceholderResourceMonitorTest {
         assertEquals(listOf("NoSuchAnimation.json"), CYLPlaceholderResourceMonitor.missingResources(activity))
         assertEquals("Missing resource: NoSuchAnimation.json (file not found)", activity.cyl_statusView.text)
         view.setAnimationFile("asset:CYLPlaceholderAnimations/CYLPlaceholderLoading.json")
-        // [EN] The engine may list the file too (no Lottie runtime in a unit test); the missing one stays listed either way.
+        // [EN] The engine may list the file too (no Lottie runtime in a unit test); the missing one stays listed either
+        // way.
         assertTrue("NoSuchAnimation.json" in CYLPlaceholderResourceMonitor.missingResources(activity))
     }
 

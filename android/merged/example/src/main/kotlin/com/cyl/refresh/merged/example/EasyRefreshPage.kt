@@ -214,7 +214,8 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
             count = 30
             reloadTriggerMode()
         }
-        // Scroll modes: the four CYLRefreshScrollMode values on one list; a tap on a mode row switches the header and the footer.
+        // Scroll modes: the four CYLRefreshScrollMode values on one list; a tap on a mode row switches the header and
+        // the footer.
         "easyScrollMode" -> {
             val h = CYLRefreshNormalHeader(context)
             val f = CYLRefreshBackNormalFooter(context)

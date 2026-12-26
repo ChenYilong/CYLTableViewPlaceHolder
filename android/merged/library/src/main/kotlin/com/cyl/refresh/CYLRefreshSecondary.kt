@@ -51,7 +51,8 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
         set(value) {
             val now = android.os.SystemClock.uptimeMillis()
             val dt = now - lastDragTime
-            // The pull's speed at the release, in dp per second, from the last two drag samples (iOS reads the pan's velocity).
+            // The pull's speed at the release, in dp per second, from the last two drag samples (iOS reads the pan's
+            // velocity).
             if (lastDragTime > 0 && dt in 1..100) releaseVelocity = (kotlin.math.abs(value) - kotlin.math.abs(field)) * 1000f / dt / density()
             else if (dt > 100) releaseVelocity = 0f
             lastDragTime = now

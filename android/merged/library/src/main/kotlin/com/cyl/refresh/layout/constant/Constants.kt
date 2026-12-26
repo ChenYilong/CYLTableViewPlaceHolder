@@ -3,7 +3,8 @@
 package com.cyl.refresh.layout.constant
 
 /**
- * Where a size came from and whether the component was told (`DimensionStatus`); a later source replaces an earlier one.
+ * Where a size came from and whether the component was told (`DimensionStatus`); a later source replaces an earlier
+ * one.
  */
 class DimensionStatus private constructor(
     /**

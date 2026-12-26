@@ -285,7 +285,8 @@ class CYLRefreshJavaApiTest {
 
     @Test
     fun twoLevelHeaderOpensAndClosesTheSecondFloor() {
-        // The two-level header wraps a classics header by default, asks its listener, opens and closes the second floor.
+        // The two-level header wraps a classics header by default, asks its listener, opens and closes the second
+        // floor.
         val layout = layout()
         val twoLevel = TwoLevelHeader(activity)
         layout.setRefreshHeader(twoLevel)

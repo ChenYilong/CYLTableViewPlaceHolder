@@ -50,8 +50,8 @@ dependencies {
     // Only for cyl_totalDataCount: an app that uses it has RecyclerView itself.
     compileOnly(libs.androidx.recyclerview)
     testImplementation(libs.androidx.recyclerview)
-    // [EN] Test-only: Material brings the CoordinatorLayout, ConstraintLayout and ViewPager that the restored issue tests
-    //      (CYLRefreshKotlinIssuesTest) put around the refresh layout. Not part of the published library.
+    // [EN] Test-only: Material brings the CoordinatorLayout, ConstraintLayout and ViewPager that the restored issue
+    //      tests (CYLRefreshKotlinIssuesTest) put around the refresh layout. Not part of the published library.
     // [CN] 仅测试使用：Material 带来恢复的 issue 测试（CYLRefreshKotlinIssuesTest）放在刷新布局外的
     //      CoordinatorLayout、ConstraintLayout 和 ViewPager。不属于发布的库。
     testImplementation(libs.material)
@@ -60,7 +60,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
 }
 
-// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle 10.
+// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle
+// 10.
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
@@ -128,9 +129,9 @@ afterEvaluate {
     }
 }
 
-// [EN] Maven Central (scripts/publish-android.sh, as CYLTabBarController's): the bundle is built from the root project's
-//      build/staging-deploy; the publication is signed with SIGNING_KEY / SIGNING_PASSWORD (an ASCII-armored key) or gpg
-//      (-Psigning.gnupg.keyName), and unsigned without a key (local builds, publishToMavenLocal).
+// [EN] Maven Central (scripts/publish-android.sh, as CYLTabBarController's): the bundle is built from the root
+//      project's build/staging-deploy; the publication is signed with SIGNING_KEY / SIGNING_PASSWORD (an ASCII-armored
+//      key) or gpg (-Psigning.gnupg.keyName), and unsigned without a key (local builds, publishToMavenLocal).
 // [CN] Maven Central（scripts/publish-android.sh，同 CYLTabBarController）：上传包由根工程 build/staging-deploy 生成；用
 //      SIGNING_KEY / SIGNING_PASSWORD（ASCII 私钥）或 gpg（-Psigning.gnupg.keyName）签名，没有私钥时不签名（本地构建）。
 afterEvaluate {

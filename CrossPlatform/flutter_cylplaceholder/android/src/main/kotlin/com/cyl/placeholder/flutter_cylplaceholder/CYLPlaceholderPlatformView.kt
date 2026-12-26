@@ -13,8 +13,8 @@ import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
 /**
- * Creates the platform view of the native `CYLPlaceholderView`. The creation parameters are the item map with the iOS keys
- * (`CYLPlaceholderItemKey`) plus "animationLoops" and "animationSpeed".
+ * Creates the platform view of the native `CYLPlaceholderView`. The creation parameters are the item map with the iOS
+ * keys (`CYLPlaceholderItemKey`) plus "animationLoops" and "animationSpeed".
  */
 class CYLPlaceholderPlatformViewFactory(private val messenger: BinaryMessenger) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
@@ -30,8 +30,8 @@ class CYLPlaceholderPlatformViewFactory(private val messenger: BinaryMessenger) 
 }
 
 /**
- * One native placeholder in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderView/<id>` carries "update"
- * from Dart (a name and a value, applied by [CYLPlaceholderBridge.updatePlaceholderView]) and "onTap" back.
+ * One native placeholder in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderView/<id>` carries
+ * "update" from Dart (a name and a value, applied by [CYLPlaceholderBridge.updatePlaceholderView]) and "onTap" back.
  */
 class CYLPlaceholderPlatformView(context: Context, viewId: Int, messenger: BinaryMessenger, params: Map<String, Any?>) : PlatformView, MethodChannel.MethodCallHandler {
     private val channel = MethodChannel(messenger, "${CYLPlaceholderPlatformViewFactory.VIEW_TYPE}/$viewId")

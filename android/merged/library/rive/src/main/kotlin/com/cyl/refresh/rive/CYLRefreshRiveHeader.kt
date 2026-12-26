@@ -27,7 +27,10 @@ import kotlin.math.min
  * rive-android. The styles are flutter_easy_refresh's Rive style packages (MIT).
  */
 
-/** Milliseconds before the finish hold ends at which the Rive view stops drawing (a hidden TextureView shows its last surface for a few frames). */
+/**
+ * Milliseconds before the finish hold ends at which the Rive view stops drawing (a hidden TextureView shows its last
+ * surface for a few frames).
+ */
 private const val HIDE_LEAD_MILLIS = 500
 
 /**
@@ -80,8 +83,9 @@ class CYLRefreshRiveStyle(
     var restartTrigger: String? = null
 
     /**
-     * Longest time in seconds the header stays open after the refresh ends so that the end of the animation ([finishTrigger] or the [loadingNumber]
-     * finished value) can play; ignored when the style has neither. Default 1.5 (`finishTimeout`).
+     * Longest time in seconds the header stays open after the refresh ends so that the end of the animation
+     * ([finishTrigger] or the [loadingNumber] finished value) can play; ignored when the style has neither. Default 1.5
+     * (`finishTimeout`).
      */
     var finishTimeout: Double = 1.5
 
@@ -116,8 +120,8 @@ class CYLRefreshRiveStyle(
     var idleAnimation: String? = null
 
     /**
-     * The drawn-height table (`drawnTable`, parameter `riveDrawnTable`): the fraction of the header height, from the top, that shows the Rive view
-     * as a function of the pull input value actually sent. Empty (default) does not clip.
+     * The drawn-height table (`drawnTable`, parameter `riveDrawnTable`): the fraction of the header height, from the
+     * top, that shows the Rive view as a function of the pull input value actually sent. Empty (default) does not clip.
      */
     var drawnTable: CYLRefreshRiveDrawnTable = CYLRefreshRiveDrawnTable.EMPTY
 
@@ -177,9 +181,9 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
 
     private val hideForCollapse = Runnable { collapseHidden = true }
 
-    // The layout waits this long before it collapses the header and the header goes idle (which resets the state machine).
-    // The Rive view is hidden a little BEFORE the hold ends: a TextureView keeps showing its last surface for a few frames
-    // after it is hidden, and that surface goes black as the state machine resets and the surface resizes.
+    // The layout waits this long before it collapses the header and the header goes idle (which resets the state
+    // machine). The Rive view is hidden a little BEFORE the hold ends: a TextureView keeps showing its last surface for
+    // a few frames after it is hidden, and that surface goes black as the state machine resets and the surface resizes.
     override fun onFinish(refreshLayout: com.cyl.refresh.layout.api.RefreshLayout, success: Boolean): Int {
         val hold = finishHold(success)
         removeCallbacks(hideForCollapse)
@@ -201,8 +205,9 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
     }
 
     /**
-     * The fraction (0..1) of this view's height that shows the art from the top (the drawn-height table), or null for no clip. The black band at
-     * the bottom of a file such as Bow's is cut by clipping this view, so the Rive view keeps its size and alignment.
+     * The fraction (0..1) of this view's height that shows the art from the top (the drawn-height table), or null for
+     * no clip. The black band at the bottom of a file such as Bow's is cut by clipping this view, so the Rive view
+     * keeps its size and alignment.
      */
     var drawnFraction: Double? = null
         set(value) {
@@ -212,9 +217,9 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
         }
 
     /**
-     * True while the Rive view does not draw: during the collapse after the finish, so the black the surface shows while the
-     * state machine resets and the surface resizes is never seen. Alpha 0, INVISIBLE (the size is kept, so the surface is not
-     * resized) and an empty [clipBounds] together; the next pull ([showAgain]) restores it.
+     * True while the Rive view does not draw: during the collapse after the finish, so the black the surface shows
+     * while the state machine resets and the surface resizes is never seen. Alpha 0, INVISIBLE (the size is kept, so
+     * the surface is not resized) and an empty [clipBounds] together; the next pull ([showAgain]) restores it.
      */
     var collapseHidden: Boolean = false
         set(value) {
@@ -226,8 +231,9 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
         }
 
     /**
-     * The height the header had when the finish hold started, or 0 when not finishing: a layout shorter than this is the
-     * collapse, and the Rive view is hidden in that layout pass when the timer of [onFinish] has not done it yet (a hold of 0).
+     * The height the header had when the finish hold started, or 0 when not finishing: a layout shorter than this is
+     * the collapse, and the Rive view is hidden in that layout pass when the timer of [onFinish] has not done it yet (a
+     * hold of 0).
      */
     var finishHeight: Int = 0
 
@@ -238,7 +244,10 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
         invalidate()
     }
 
-    /** The empty rows above the drawn art (flush slot): the art touches the bottom edge, where the first row starts; 0 without a table. */
+    /**
+     * The empty rows above the drawn art (flush slot): the art touches the bottom edge, where the first row starts; 0
+     * without a table.
+     */
     private fun slack(): Int {
         val fraction = drawnFraction ?: return 0
         return (height - (height * fraction).toInt()).coerceAtLeast(0)
@@ -252,8 +261,8 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
         measureRive(measuredWidth, measuredHeight)
     }
 
-    // The layout stretches the header by laying it out taller or shorter without measuring it again, so the Rive view is
-    // sized here from the bounds it actually gets: at least the minimum height, aligned to the bottom.
+    // The layout stretches the header by laying it out taller or shorter without measuring it again, so the Rive view
+    // is sized here from the bounds it actually gets: at least the minimum height, aligned to the bottom.
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val width = r - l
         val height = b - t
@@ -286,7 +295,8 @@ class CYLRefreshRiveHeader private constructor(
     private val rive get() = headerView.rive
     private var rivePlaysRefresh = false
     private var loadingAnimator: ValueAnimator? = null
-    // The finish hold has started (Finishing) and the header has not been pulled again: a shrinking pull is the collapse.
+    // The finish hold has started (Finishing) and the header has not been pulled again: a shrinking pull is the
+    // collapse.
     private var finishing = false
 
     private fun showAfterCollapse() {
@@ -336,7 +346,10 @@ class CYLRefreshRiveHeader private constructor(
 
     private fun loc(view: View): String = IntArray(2).also { view.getLocationOnScreen(it) }.let { "${it[0]},${it[1]}" }
 
-    /** The finish rule: [CYLRefreshRiveStyle.finishTimeout] (at least the host's `finishDuration`) when the style has an end part, else `finishDuration`. */
+    /**
+     * The finish rule: [CYLRefreshRiveStyle.finishTimeout] (at least the host's `finishDuration`) when the style has an
+     * end part, else `finishDuration`.
+     */
     override fun finishingDurationWithSuccess(success: Boolean): Double =
         if (riveStyle.playsFinish) max(riveStyle.finishTimeout, finishDuration) else finishDuration
 
@@ -404,7 +417,10 @@ class CYLRefreshRiveHeader private constructor(
         }
     }
 
-    /** Clips the Rive view to the table's fraction for the pull input value [input] just sent (the value stays while finishing); no table, no clip. */
+    /**
+     * Clips the Rive view to the table's fraction for the pull input value [input] just sent (the value stays while
+     * finishing); no table, no clip.
+     */
     private fun applyDrawnTable(input: Double) {
         headerView.drawnFraction = riveStyle.drawnTable.fraction(input)
     }

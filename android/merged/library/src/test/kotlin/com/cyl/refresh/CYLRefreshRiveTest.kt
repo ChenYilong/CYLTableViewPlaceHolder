@@ -16,8 +16,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * The `rive` style of the core (docs/Refresh-Library-Parity.md, "The rive style: creation parameters"): the parameter parsing and the
- * fallback to classic with one log line. The module `:merged-rive` is not on this test's class path, as in an app without Rive.
+ * The `rive` style of the core (docs/Refresh-Library-Parity.md, "The rive style: creation parameters"): the parameter
+ * parsing and the fallback to classic with one log line. The module `:merged-rive` is not on this test's class path, as
+ * in an app without Rive.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])

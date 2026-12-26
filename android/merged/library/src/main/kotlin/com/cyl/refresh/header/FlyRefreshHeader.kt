@@ -168,8 +168,8 @@ open class FlyRefreshHeader @JvmOverloads constructor(context: Context, attrs: A
     }
 
     override fun onDetachedFromWindow() {
-        // Land the plane, so its animators do not outlive the page and refreshing is enabled again (the Java version left
-        // them running).
+        // Land the plane, so its animators do not outlive the page and refreshing is enabled again (the Java version
+        // left them running).
         mFlyAnimator?.end()
         mFlyAnimator = null
         super.onDetachedFromWindow()
