@@ -424,7 +424,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
               !secondaryClosing, superview === scrollView, let scrollView = scrollView, scrollView.window != nil else { return }
         let contained = containedRestingInset(in: scrollView)
         var wanted: CGFloat = 0
-        if !isHidden, scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
+        // [EN] Also when the system's safe area is shorter than the bar (iOS 26 after rotating back to portrait).
+        // [CN] 系统安全区域小于标签栏时同样处理（iOS 26 转回竖屏后）。
+        if !isHidden, let overlap = tabBarOverlap(of: scrollView),
+           scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5 {
             wanted = max(0, overlap - (scrollView.cylInsetB - contained))
         }
         if abs(wanted - contained) < 0.5 { return }
