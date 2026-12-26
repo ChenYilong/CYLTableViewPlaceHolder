@@ -428,4 +428,4 @@ Branch `win/static-spm-unverified`. None of it was built, resolved or run. Paste
 | 7. Workspace | same build, with SwiftPM on, no temporary workspace added | no `Xcode workspace not found` | revert the two `Runner.xcworkspace` files (row 4) |
 | 8. Row 5 | let Flutter migrate the example (`flutter build ios` with the flag on, follow its message), commit the result | the Podfile and `Pods` references are gone, the build passes | leave the example on CocoaPods |
 
-**Not verified by this handoff:** anything on Android, HarmonyOS, the mini program or React Native (untouched); the Xcode 26 and 27 matrix; CI. No release carries the traits yet: step 3 has to wait for the next mirror tag. (Update 2026-12-24: the mirror tags 2.0.1 to 2.0.4 declare the traits; 2.0.0 does not.)
+**Not verified by this handoff:** anything on Android, HarmonyOS, the mini program or React Native (untouched); the Xcode 26 and 27 matrix; CI. No release carried the traits at the time, so step 3 had to wait for the next mirror tag. (Update 2026-12-26: the mirror tags 2.0.1 to 2.0.5 declare the traits; 2.0.0 does not.)
