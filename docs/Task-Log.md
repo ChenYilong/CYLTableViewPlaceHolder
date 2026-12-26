@@ -5106,3 +5106,15 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
+
+- **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**
+
+```text
+Arrow icon type pull to refresh cannot play animation of arrow to make arrow upside down as what ios and android do.
+```
+
+- **Requirements:** check every arrow style on Android, Flutter, React Native, HarmonyOS and the mini program (iOS not checked: Mac sessions), fix the platforms that do not flip, prove it, open a pull request into `master`, do not merge.
+- **Rubric:** 100 = every non-iOS platform's arrow flips at the threshold and back with a capture or test per fixed platform; 60 = the broken platforms fixed and the pull request open.
+- **Status:** React Native fixed and covered by a renderer test (`npm test`, 54 of 54). HarmonyOS fix written; TODO: not yet built, reproduced or captured (waiting for the shared heavy-job lock). Score 60 until the HarmonyOS capture. Android, Flutter and the mini program flip in code (read only, not run); iOS not checked.

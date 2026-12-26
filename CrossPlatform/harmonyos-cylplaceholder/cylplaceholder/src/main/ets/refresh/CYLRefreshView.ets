@@ -391,90 +391,96 @@ export struct CYLRefreshComponentView {
     return this.tick >= 0 ? this.current() : null;
   }
 
+  // The builders below take no parameters on purpose: an @Builder argument passed by value is not observed, so the
+  // arrow never turned (nor did the icon follow the state). Reading shown() makes every change of tick redraw them.
+  private shown(): CYLRefreshComponentModel {
+    return this.model() as CYLRefreshComponentModel;
+  }
+
   @Builder
-  sideIcon(c: CYLRefreshComponentModel) {
-    if (cylSideImage(c) !== null) {
-      Image(cylSideImage(c) as ResourceStr).width(20).height(20).objectFit(ImageFit.Contain)
+  sideIcon() {
+    if (cylSideImage(this.shown()) !== null) {
+      Image(cylSideImage(this.shown()) as ResourceStr).width(20).height(20).objectFit(ImageFit.Contain)
         .accessibilityLevel('no')
-    } else if (cylFrames(c) !== null && (cylFrames(c) as CYLRefreshFrames).images.length > 0) {
-      if ((cylFrames(c) as CYLRefreshFrames).animating) {
+    } else if (cylFrames(this.shown()) !== null && (cylFrames(this.shown()) as CYLRefreshFrames).images.length > 0) {
+      if ((cylFrames(this.shown()) as CYLRefreshFrames).animating) {
         ImageAnimator()
-          .images(cylFrameInfos(cylFrames(c) as CYLRefreshFrames))
+          .images(cylFrameInfos(cylFrames(this.shown()) as CYLRefreshFrames))
           .state(AnimationStatus.Running)
           .iterations(-1)
           .width(40)
           .height(40)
-          .scale({ x: c.cyl_flipScaleX(cylAnimationView(c)) })
+          .scale({ x: this.shown().cyl_flipScaleX(cylAnimationView(this.shown())) })
           .accessibilityLevel('no')
       } else {
-        Image((cylFrames(c) as CYLRefreshFrames).images[(cylFrames(c) as CYLRefreshFrames).index])
+        Image((cylFrames(this.shown()) as CYLRefreshFrames).images[(cylFrames(this.shown()) as CYLRefreshFrames).index])
           .width(40)
           .height(40)
           .objectFit(ImageFit.Contain)
-          .scale({ x: c.cyl_flipScaleX(cylAnimationView(c)) })
+          .scale({ x: this.shown().cyl_flipScaleX(cylAnimationView(this.shown())) })
           .accessibilityLevel('no')
       }
-    } else if (cylSpinner(c) !== null && !(cylSpinner(c) as CYLRefreshActivityIndicatorModel).hidden) {
-      if ((cylSpinner(c) as CYLRefreshActivityIndicatorModel).animating) {
+    } else if (cylSpinner(this.shown()) !== null && !(cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).hidden) {
+      if ((cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).animating) {
         LoadingProgress()
           .width(24)
           .height(24)
-          .color(c.colorAccent !== null ? c.colorAccent : (cylSpinner(c) as CYLRefreshActivityIndicatorModel).color)
+          .color(this.shown().colorAccent !== null ? this.shown().colorAccent : (cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).color)
           .accessibilityLevel('no')
       } else {
         LoadingProgress()
           .width(24)
           .height(24)
           .enableLoading(false)
-          .opacity((cylSpinner(c) as CYLRefreshActivityIndicatorModel).progress)
-          .color(c.colorAccent !== null ? c.colorAccent : (cylSpinner(c) as CYLRefreshActivityIndicatorModel).color)
+          .opacity((cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).progress)
+          .color(this.shown().colorAccent !== null ? this.shown().colorAccent : (cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).color)
           .accessibilityLevel('no')
       }
-    } else if (cylArrow(c) !== null && !(cylArrow(c) as CYLRefreshImageViewModel).hidden) {
-      Image(cylArrowSource(c, cylArrow(c) as CYLRefreshImageViewModel))
-        .width(cylIconWidth(c))
-        .height(cylIconHeight(c))
+    } else if (cylArrow(this.shown()) !== null && !(cylArrow(this.shown()) as CYLRefreshImageViewModel).hidden) {
+      Image(cylArrowSource(this.shown(), cylArrow(this.shown()) as CYLRefreshImageViewModel))
+        .width(cylIconWidth(this.shown()))
+        .height(cylIconHeight(this.shown()))
         .objectFit(ImageFit.Contain)
-        .fillColor(c.colorAccent !== null ? c.colorAccent : '#5A5A5A')
-        .rotate({ angle: (cylArrow(c) as CYLRefreshImageViewModel).rotation })
-        .scale({ x: c.cyl_flipScaleX(cylArrow(c)) })
-        .animation({ duration: c.fastAnimationDuration * 1000 })
+        .fillColor(this.shown().colorAccent !== null ? this.shown().colorAccent : '#5A5A5A')
+        .rotate({ angle: (cylArrow(this.shown()) as CYLRefreshImageViewModel).rotation })
+        .scale({ x: this.shown().cyl_flipScaleX(cylArrow(this.shown())) })
+        .animation({ duration: this.shown().fastAnimationDuration * 1000 })
         .accessibilityLevel('no')
     }
   }
 
   @Builder
-  iconView(c: CYLRefreshComponentModel) {
+  iconView() {
     Column({ space: 4 }) {
-      if (cylIconFrameInfos(c.cyl_iconView).length > 0) {
-        if (c.cyl_iconView.playing) {
+      if (cylIconFrameInfos(this.shown().cyl_iconView).length > 0) {
+        if (this.shown().cyl_iconView.playing) {
           ImageAnimator()
-            .images(cylIconFrameInfos(c.cyl_iconView))
+            .images(cylIconFrameInfos(this.shown().cyl_iconView))
             .state(AnimationStatus.Running)
             .iterations(-1)
-            .width(c.cyl_iconView.iconSize.width)
-            .height(c.cyl_iconView.iconSize.height)
+            .width(this.shown().cyl_iconView.iconSize.width)
+            .height(this.shown().cyl_iconView.iconSize.height)
             .accessibilityLevel('no')
         } else {
-          Image(cylIconFrame(c.cyl_iconView))
-            .width(c.cyl_iconView.iconSize.width)
-            .height(c.cyl_iconView.iconSize.height)
+          Image(cylIconFrame(this.shown().cyl_iconView))
+            .width(this.shown().cyl_iconView.iconSize.width)
+            .height(this.shown().cyl_iconView.iconSize.height)
             .accessibilityLevel('no')
             .objectFit(ImageFit.Contain)
         }
-      } else if (c.cyl_iconView.placeholderView !== null) {
+      } else if (this.shown().cyl_iconView.placeholderView !== null) {
         // Lottie, PAG, Rive: the library's animation view, driven by the icon's playback policy.
-        CYLPlaceholderAnimationContent({ view: c.cyl_iconView.placeholderView as CYLPlaceholderAnimationContentView })
-      } else if (c.cyl_iconView.current !== null && c.cyl_iconView.current.filePath !== null &&
-        c.cyl_iconView.current.engine() === CYLRefreshIconEngine.Image) {
-        Image(CYLRefreshBundle.animationSource(c.cyl_iconView.current.filePath as string))
-          .width(c.cyl_iconView.iconSize.width)
-          .height(c.cyl_iconView.iconSize.height)
+        CYLPlaceholderAnimationContent({ view: this.shown().cyl_iconView.placeholderView as CYLPlaceholderAnimationContentView })
+      } else if (this.shown().cyl_iconView.current !== null && this.shown().cyl_iconView.current.filePath !== null &&
+        this.shown().cyl_iconView.current.engine() === CYLRefreshIconEngine.Image) {
+        Image(CYLRefreshBundle.animationSource(this.shown().cyl_iconView.current.filePath as string))
+          .width(this.shown().cyl_iconView.iconSize.width)
+          .height(this.shown().cyl_iconView.iconSize.height)
           .objectFit(ImageFit.Contain)
           .accessibilityLevel('no')
       }
-      if (c.cyl_iconView.title !== null) {
-        Text(c.cyl_iconView.title).fontSize(c.cyl_iconView.titleFont).fontColor(c.cyl_iconView.titleColor)
+      if (this.shown().cyl_iconView.title !== null) {
+        Text(this.shown().cyl_iconView.title).fontSize(this.shown().cyl_iconView.titleFont).fontColor(this.shown().cyl_iconView.titleColor)
       }
     }
     // iOS: VoiceOver reads the text from the one view that shows it (the icon's title), as one element.
@@ -496,7 +502,7 @@ export struct CYLRefreshComponentView {
         } else if (this.role === 'trailer') {
           Row({ space: 4 }) {
             if (cylArrow(this.model() as CYLRefreshComponentModel) !== null) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
             if (cylStateLabel(this.model() as CYLRefreshComponentModel) !== null) {
               Text((cylStateLabel(this.model() as CYLRefreshComponentModel) as CYLRefreshLabel).text.split('').join('\n'))
@@ -513,11 +519,11 @@ export struct CYLRefreshComponentView {
           .justifyContent(FlexAlign.Center)
         } else if ((this.model() as CYLRefreshComponentModel).cyl_usesIconView &&
           !(this.model() as CYLRefreshComponentModel).cyl_iconView.hidden) {
-          this.iconView(this.model() as CYLRefreshComponentModel)
+          this.iconView()
         } else {
           Row({ space: cylLabelInset(this.model() as CYLRefreshComponentModel) }) {
             if (!cylIconTrailing(this.model() as CYLRefreshComponentModel)) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
             Column({ space: 2 }) {
               if (cylStateLabel(this.model() as CYLRefreshComponentModel) !== null &&
@@ -551,7 +557,7 @@ export struct CYLRefreshComponentView {
             }
             .alignItems(HorizontalAlign.Center)
             if (cylIconTrailing(this.model() as CYLRefreshComponentModel)) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
           }
           .justifyContent(FlexAlign.Center)

@@ -4,6 +4,8 @@
 
 ### Fixed / 修复
 
+- Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned, because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the spinner and the icon animations of the same builders follow the state now too). React Native: it jumped to the turned position without an animation. /
+  箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转，因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 里的转圈和图标动画现在也跟随状态）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does

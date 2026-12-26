@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, StyleSheet, Text, View } from 'react-native';
 import type { CYLRefreshComponent } from './component.ts';
 import { CYLRefreshPhase } from './refreshTypes.ts';
 import { useCYLRefreshComponent } from './useCYLRefreshComponent.ts';
@@ -31,12 +32,18 @@ export function CYLRefreshClassicIndicator({ component }: CYLRefreshClassicIndic
   }
   const armed = component.phase === CYLRefreshPhase.releaseToRefresh;
   const spinning = component.isRefreshing;
+  // The arrow turns over (0 to 180 degrees and back) instead of jumping, as on iOS and Android.
+  const turn = useRef(new Animated.Value(armed ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(turn, { toValue: armed ? 1 : 0, duration: 250, useNativeDriver: true }).start();
+  }, [armed, turn]);
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const iconNode = (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       {spinning ? (
         <ActivityIndicator size="small" color={color} />
       ) : (
-        <Text style={{ fontSize: size, color, transform: [{ rotate: armed ? '180deg' : '0deg' }] }}>{icon}</Text>
+        <Animated.Text style={{ fontSize: size, color, transform: [{ rotate }] }}>{icon}</Animated.Text>
       )}
     </View>
   );
