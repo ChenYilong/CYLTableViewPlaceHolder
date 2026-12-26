@@ -17,6 +17,8 @@ android {
 
     defaultConfig {
         minSdk = 23
+        // What an app built with R8 needs; :merged-r8-check fails without it.
+        consumerProguardFiles("consumer-rules.pro")
     }
 
     compileOptions {
