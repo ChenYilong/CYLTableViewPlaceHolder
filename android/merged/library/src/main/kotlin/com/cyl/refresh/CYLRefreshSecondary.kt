@@ -128,7 +128,9 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
         if (!animated) {
             return
         }
-        floor.animate().translationY(0f).setDuration((component.slowAnimationDuration * 1000).toLong()).withEndAction {
+        floor.animate().translationY(0f).setDuration(
+            (component.slowAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()
+        ).withEndAction {
             openedBlock?.invoke()
         }.start()
     }
@@ -140,7 +142,7 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
         component.setPhase(CYLRefreshPhase.SecondaryClosing)
         val away = if (header) -floor.height.toFloat() else floor.height.toFloat()
         floor.animate().translationY(away).setDuration(
-            (component.slowAnimationDuration * 1000).toLong()
+            (component.slowAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()
         ).withEndAction {
             removeHost()
             isOpen = false

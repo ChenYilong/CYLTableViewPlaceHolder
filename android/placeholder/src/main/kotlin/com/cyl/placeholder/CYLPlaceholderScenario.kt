@@ -1,3 +1,4 @@
+@file:Suppress("MagicNumber") // data table: issue numbers and sizes of each scenario
 package com.cyl.placeholder
 
 import android.content.Context

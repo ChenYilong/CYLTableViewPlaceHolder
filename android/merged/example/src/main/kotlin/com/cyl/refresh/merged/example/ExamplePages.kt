@@ -31,7 +31,7 @@ internal class RowList(context: Context, intro: Int) : NestedScrollView(context)
 
     init {
         isFillViewport = true
-        val padding = (16 * resources.displayMetrics.density).toInt()
+        val padding = (ROW_PADDING_DP * resources.displayMetrics.density).toInt()
         rows.addView(TextView(context).apply {
             setText(intro)
             setPadding(padding, padding, padding, padding)
@@ -54,13 +54,13 @@ internal class RowList(context: Context, intro: Int) : NestedScrollView(context)
      */
     fun more(n: Int) {
         placeholder.visibility = if (count + n == 0) View.VISIBLE else View.GONE
-        val padding = (16 * resources.displayMetrics.density).toInt()
+        val padding = (ROW_PADDING_DP * resources.displayMetrics.density).toInt()
         repeat(n) {
             count++
             rows.addView(TextView(context).apply {
                 text = context.getString(R.string.merged_row, count)
-                textSize = 17f
-                minHeight = (48 * resources.displayMetrics.density).toInt()
+                textSize = ROW_TEXT_SP
+                minHeight = (ROW_MIN_HEIGHT_DP * resources.displayMetrics.density).toInt()
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(padding, 0, padding, 0)
             })

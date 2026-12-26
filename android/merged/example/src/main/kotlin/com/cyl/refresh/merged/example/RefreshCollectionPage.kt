@@ -121,7 +121,7 @@ internal fun RefreshExamplesPage.collectionPage(
     } else CYLRefreshNormalHeader(context)
     header.refreshingBlock = {
         repeat(10) { colors.add(0, randomColor()) }
-        later(2000) { reload(); header.endRefreshing() }
+        later(DEMO_LOAD_MILLIS) { reload(); header.endRefreshing() }
     }
     layout.cyl_header = header
     // Pull up: five more.
@@ -130,7 +130,7 @@ internal fun RefreshExamplesPage.collectionPage(
     } else CYLRefreshBackNormalFooter(context)
     footer.refreshingBlock = {
         repeat(5) { colors += randomColor() }
-        later(2000) { reload(); footer.endRefreshing() }
+        later(DEMO_LOAD_MILLIS) { reload(); footer.endRefreshing() }
     }
     footer.setAnimationDisabled()
     footer.cyl_autoChangeTransparency(true)

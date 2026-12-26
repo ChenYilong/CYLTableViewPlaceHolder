@@ -72,12 +72,12 @@ object CYLPlaceholderResourceMonitor {
     internal var enginesClassName = ENGINES_CLASS
 
     private val callbacks = object : Application.ActivityLifecycleCallbacks {
-        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) { /* not needed */ }
         override fun onActivityStarted(activity: Activity) { resumed = WeakReference(activity) }
         override fun onActivityResumed(activity: Activity) { resumed = WeakReference(activity) }
-        override fun onActivityPaused(activity: Activity) {}
-        override fun onActivityStopped(activity: Activity) {}
-        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+        override fun onActivityPaused(activity: Activity) { /* not needed */ }
+        override fun onActivityStopped(activity: Activity) { /* not needed */ }
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) { /* not needed */ }
         override fun onActivityDestroyed(activity: Activity) {
             states.remove(activity)
             if (resumed?.get() === activity) resumed = null

@@ -1,6 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin, with the pull request #1095 and issue fixes of the Java copy (docs/Android-Port.md); the JVM signatures match
 // the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.animation.Animator

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber", "MaxLineLength") // drawing geometry and SVG path data of the translated header
 package com.cyl.refresh.header
 
 import android.content.Context

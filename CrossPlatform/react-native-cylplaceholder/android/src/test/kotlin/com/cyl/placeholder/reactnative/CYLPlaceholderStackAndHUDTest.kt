@@ -126,12 +126,12 @@ class CYLPlaceholderStackAndHUDTest {
     @Test
     fun thePackageRegistersTheStackManagerAndTheHUDModule() {
         val context = BridgeReactContext(activity)
-        val package_ = CYLPlaceholderPackage()
+        val reactPackage = CYLPlaceholderPackage()
         assertEquals(
             setOf("CYLRefreshContainer", "CYLPlaceholderStack"),
-            package_.createViewManagers(context).map { it.name }.toSet()
+            reactPackage.createViewManagers(context).map { it.name }.toSet()
         )
-        assertEquals(listOf("CYLPlaceholderHUD"), package_.createNativeModules(context).map { it.name })
+        assertEquals(listOf("CYLPlaceholderHUD"), reactPackage.createNativeModules(context).map { it.name })
     }
 
     @Test

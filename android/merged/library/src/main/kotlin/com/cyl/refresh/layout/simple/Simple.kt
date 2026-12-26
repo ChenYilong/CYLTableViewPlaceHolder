@@ -221,17 +221,23 @@ abstract class SimpleComponent : RelativeLayout, RefreshComponent {
 open class SimpleMultiListener : OnMultiListener {
     override fun onHeaderMoving(
         header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int
-    ) {}
-    override fun onHeaderReleased(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {}
-    override fun onHeaderStartAnimator(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {}
-    override fun onHeaderFinish(header: RefreshHeader?, success: Boolean) {}
+    ) { /* not needed */ }
+    override fun onHeaderReleased(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) { /* not needed */ }
+    override fun onHeaderStartAnimator(header: RefreshHeader?, headerHeight: Int, maxDragHeight: Int) {
+        // not needed
+    }
+    override fun onHeaderFinish(header: RefreshHeader?, success: Boolean) { /* not needed */ }
     override fun onFooterMoving(
         footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int
-    ) {}
-    override fun onFooterReleased(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {}
-    override fun onFooterStartAnimator(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {}
-    override fun onFooterFinish(footer: RefreshFooter?, success: Boolean) {}
-    override fun onRefresh(refreshLayout: RefreshLayout) {}
-    override fun onLoadMore(refreshLayout: RefreshLayout) {}
-    override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {}
+    ) { /* not needed */ }
+    override fun onFooterReleased(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) { /* not needed */ }
+    override fun onFooterStartAnimator(footer: RefreshFooter?, footerHeight: Int, maxDragHeight: Int) {
+        // not needed
+    }
+    override fun onFooterFinish(footer: RefreshFooter?, success: Boolean) { /* not needed */ }
+    override fun onRefresh(refreshLayout: RefreshLayout) { /* not needed */ }
+    override fun onLoadMore(refreshLayout: RefreshLayout) { /* not needed */ }
+    override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {
+        // not needed
+    }
 }

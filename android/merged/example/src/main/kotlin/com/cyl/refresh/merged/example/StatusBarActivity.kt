@@ -52,10 +52,10 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(
             TextView(parent.context).apply {
-                textSize = 17f
+                textSize = ROW_TEXT_SP
                 gravity = Gravity.CENTER_VERTICAL
-                minHeight = (48 * resources.displayMetrics.density).toInt()
-                setPadding((16 * resources.displayMetrics.density).toInt(), 0, 0, 0)
+                minHeight = (ROW_MIN_HEIGHT_DP * resources.displayMetrics.density).toInt()
+                setPadding((ROW_PADDING_DP * resources.displayMetrics.density).toInt(), 0, 0, 0)
                 layoutParams =
                     RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             },

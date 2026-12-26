@@ -222,7 +222,7 @@ class CYLPlaceholderViewTest {
                 override fun setAnimationProgress(progress: Float) { calls += "progress:$progress" }
                 override fun setAnimationSpeed(speed: Float) { calls += "speed:$speed" }
                 override fun setAnimationRepeatCount(count: Int) { calls += "repeat:$count" }
-                override fun setAnimationColors(colors: List<Int>) {}
+                override fun setAnimationColors(colors: List<Int>) { /* not needed */ }
             }
         }, "json")
         try {
@@ -265,7 +265,7 @@ class CYLPlaceholderViewTest {
                 override fun setAnimationProgress(progress: Float) { calls += "progress:$progress" }
                 override fun setAnimationSpeed(speed: Float) { calls += "speed:$speed" }
                 override fun setAnimationRepeatCount(count: Int) { calls += "repeat:$count" }
-                override fun setAnimationColors(colors: List<Int>) {}
+                override fun setAnimationColors(colors: List<Int>) { /* not needed */ }
             }
         }, "json")
         try {

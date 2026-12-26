@@ -1,3 +1,4 @@
+@file:Suppress("FunctionNaming") // cyl_ prefix and iOS-parity names, a documented project convention (AGENTS.md)
 package com.cyl.refresh
 
 import android.content.Context

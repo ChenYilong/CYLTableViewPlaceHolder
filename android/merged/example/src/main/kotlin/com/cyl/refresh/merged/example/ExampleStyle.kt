@@ -18,6 +18,18 @@ import com.cyl.classifymenu.CYLTagBackgroundStyle
 import com.cyl.tabbar.CYLEnums
 import kotlin.math.sin
 
+/** The text size of the example's list rows. */
+internal const val ROW_TEXT_SP = 17f
+
+/** The minimum height of a list row. */
+internal const val ROW_MIN_HEIGHT_DP = 48f
+
+/** The side padding of a page and of a row. */
+internal const val ROW_PADDING_DP = 16f
+
+/** How long a demo refresh pretends to load. */
+internal const val DEMO_LOAD_MILLIS = 2000L
+
 /**
  * The example's one place for its look (docs/instructions/examples.md, "Liquid Glass first, a flat switch, and the page
  * gradient"), as the iOS example's `CYLScenarioStyle`: Liquid Glass or flat for the tag lists and the tab bar together,

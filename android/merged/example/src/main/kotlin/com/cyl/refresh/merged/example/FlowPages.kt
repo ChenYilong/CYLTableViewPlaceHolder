@@ -71,10 +71,10 @@ private class FlowRows(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val density = parent.resources.displayMetrics.density
         val view = TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = if (cellSide > 0) Gravity.CENTER else Gravity.CENTER_VERTICAL
-            minHeight = (48 * density).toInt()
-            setPadding((16 * density).toInt(), 0, 0, 0)
+            minHeight = (ROW_MIN_HEIGHT_DP * density).toInt()
+            setPadding((ROW_PADDING_DP * density).toInt(), 0, 0, 0)
             if (cellSide > 0) setBackgroundColor(Color.rgb(0xE5, 0xF6, 0xF8))
             layoutParams = if (cellSide > 0) RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSide)
                 .apply { setMargins(8, 8, 8, 8) }
@@ -137,7 +137,7 @@ internal fun ScenariosPage.flowPage(flow: CYLFlow): View {
         CYLFlow.KeepSectionHeaders -> listOf(R.string.merged_section_pinned, R.string.merged_section_all).forEach {
             headers.addView(TextView(context).apply {
                 text = context.t(it); textSize = 13f; setTextColor(Color.GRAY)
-                setPadding((16 * density).toInt(), (12 * density).toInt(), 0, (6 * density).toInt())
+                setPadding((ROW_PADDING_DP * density).toInt(), (12 * density).toInt(), 0, (6 * density).toInt())
             })
         }
         else -> Unit

@@ -1,3 +1,4 @@
+@file:Suppress("FunctionNaming") // cyl_ prefix and iOS-parity names, a documented project convention (AGENTS.md)
 package com.cyl.refresh
 
 import android.content.Context
@@ -589,7 +590,8 @@ open class CYLRefreshBackFooter internal constructor(view: RefreshFooter) : CYLR
      */
     var noMoreDataDisplayDuration: Double = 0.0
 
-    override val noMoreDataHoldMillis: Int get() = (noMoreDataDisplayDuration * 1000).toInt().coerceAtLeast(0)
+    override val noMoreDataHoldMillis: Int get() =
+        (noMoreDataDisplayDuration * CYL_MILLIS_PER_SECOND).toInt().coerceAtLeast(0)
 
     internal val floor = CYLRefreshSecondaryFloor(this)
 

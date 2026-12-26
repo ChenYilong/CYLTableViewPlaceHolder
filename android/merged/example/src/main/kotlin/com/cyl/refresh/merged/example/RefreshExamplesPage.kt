@@ -136,12 +136,12 @@ class RefreshExamplesPage : StackPage() {
             setRefreshContent(menu)
             val header = CYLRefreshNormalHeader(context)
             cyl_header = header
-            header.refreshingBlock = { later(2000) { header.endRefreshing() } }
+            header.refreshingBlock = { later(DEMO_LOAD_MILLIS) { header.endRefreshing() } }
             // Fades automatically.
             header.automaticallyChangeAlpha = true
             val footer = CYLRefreshBackNormalFooter(context)
             cyl_footer = footer
-            footer.refreshingBlock = { later(2000) { footer.endRefreshing() } }
+            footer.refreshingBlock = { later(DEMO_LOAD_MILLIS) { footer.endRefreshing() } }
         }
     }
 
@@ -275,7 +275,7 @@ class RefreshExamplesPage : StackPage() {
                 footer.setTitle(context.t(R.string.merged_mj_footer_idle), CYLRefreshState.Idle)
                 footer.setTitle(context.t(R.string.merged_mj_footer_loading), CYLRefreshState.Refreshing)
                 footer.setTitle(context.t(R.string.merged_mj_footer_no_more), CYLRefreshState.NoMoreData)
-                footer.stateLabel?.textSize = 17f
+                footer.stateLabel?.textSize = ROW_TEXT_SP
                 footer.stateLabel?.setTextColor(Color.BLUE)
                 layout.cyl_footer = footer
             }
@@ -450,8 +450,8 @@ private class DataRows(
         val view = TextView(parent.context).apply {
             textSize = 16f
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = (48 * density).toInt()
-            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+            minHeight = (ROW_MIN_HEIGHT_DP * density).toInt()
+            setPadding((ROW_PADDING_DP * density).toInt(), 0, (ROW_PADDING_DP * density).toInt(), 0)
             layoutParams =
                 RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setBackgroundResource(android.R.drawable.list_selector_background)
@@ -563,7 +563,7 @@ private class DIYViews(component: CYLRefreshComponent, logo: Boolean, switchAtEn
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+            setPadding((ROW_PADDING_DP * density).toInt(), 0, (ROW_PADDING_DP * density).toInt(), 0)
         }
         val start: View = if (switchAtEnd) loading else toggle
         val end: View = if (switchAtEnd) toggle else loading

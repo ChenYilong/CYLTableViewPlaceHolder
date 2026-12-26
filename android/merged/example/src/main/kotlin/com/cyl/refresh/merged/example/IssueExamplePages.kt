@@ -163,9 +163,9 @@ internal fun StackPage.issue1430Page(): View {
         override fun getItemCount() = count
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             object : RecyclerView.ViewHolder(TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(parent.context.dp(16f), 0, parent.context.dp(16f), 0)
+            setPadding(parent.context.dp(ROW_PADDING_DP), 0, parent.context.dp(ROW_PADDING_DP), 0)
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, parent.height)
         }) {}
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {

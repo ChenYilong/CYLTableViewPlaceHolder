@@ -127,7 +127,7 @@ class AnimationsPage : StackPage() {
             // Moonlight.pag dark backdrop task; the same on iOS, HarmonyOS and the mini program).
             item.setBackgroundColor(Color.BLACK)
             item.titleView.setTextColor(Color.WHITE)
-            val inset = context.dp(16f)
+            val inset = context.dp(ROW_PADDING_DP)
             item.setPadding(inset, inset, inset, inset)
         }
         val playable = item.isAnimationReady

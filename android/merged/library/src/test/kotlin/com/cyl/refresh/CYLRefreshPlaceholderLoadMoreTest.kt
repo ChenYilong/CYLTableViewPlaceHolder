@@ -40,8 +40,8 @@ class CYLRefreshPlaceholderLoadMoreTest {
             object : RecyclerView.ViewHolder(
                 View(parent.context)
                     .apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200) }
-            ) {}
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
+            ) { /* not needed */ }
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) { /* not needed */ }
     }
 
     private fun pullUp(view: View) {

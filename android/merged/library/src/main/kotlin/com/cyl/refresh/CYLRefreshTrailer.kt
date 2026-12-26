@@ -190,7 +190,7 @@ open class CYLRefreshTrailer(context: Context) : FrameLayout(context) {
     private fun animatePull(to: Float, end: () -> Unit) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(pull, to).apply {
-            duration = (CYLRefreshConst.CYLRefreshFastAnimationDuration * 1000).toLong()
+            duration = (CYLRefreshConst.CYLRefreshFastAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()
             addUpdateListener {
                 pull = it.animatedValue as Float
                 scrollView?.translationX = -pull
@@ -355,7 +355,7 @@ open class CYLRefreshNormalTrailer(context: Context) : CYLRefreshStateTrailer(co
     override fun stateDidChange(old: CYLRefreshState, new: CYLRefreshState) {
         super.stateDidChange(old, new)
         arrowView.animate().rotation(if (new == CYLRefreshState.Idle) 0f else 180f)
-            .setDuration((CYLRefreshConst.CYLRefreshFastAnimationDuration * 1000).toLong()).start()
+            .setDuration((CYLRefreshConst.CYLRefreshFastAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()).start()
     }
 
     companion object {

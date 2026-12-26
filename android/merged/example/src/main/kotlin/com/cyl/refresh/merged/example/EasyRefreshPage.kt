@@ -68,10 +68,10 @@ private class TextRows(private val tap: (Int) -> Unit) : RecyclerView.Adapter<Re
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val density = parent.resources.displayMetrics.density
         val view = TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = (48 * density).toInt()
-            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+            minHeight = (ROW_MIN_HEIGHT_DP * density).toInt()
+            setPadding((ROW_PADDING_DP * density).toInt(), 0, (ROW_PADDING_DP * density).toInt(), 0)
             layoutParams =
                 RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
@@ -159,7 +159,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
     // Refresh: back to 10 rows after 2 seconds, and the footer can load again. Ends the header attached now
     // (during refresh on start that is the start header).
     val refreshCounted: () -> Unit = {
-        later(2000) {
+        later(DEMO_LOAD_MILLIS) {
             count = 10
             reloadCounted()
             layout.cyl_header?.endRefreshing()
@@ -168,7 +168,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
     }
     // Load: 5 more rows after 2 seconds; no more data at 20.
     val loadCounted: () -> Unit = {
-        later(2000) {
+        later(DEMO_LOAD_MILLIS) {
             count += 5
             reloadCounted()
             if (count >= 20) footer?.endRefreshingWithNoMoreData() else footer?.endRefreshing()
@@ -208,7 +208,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
                     setOnClickListener { normal.closeSecondary() }
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply {
-                    topMargin = (16 * density).toInt()
+                    topMargin = (ROW_PADDING_DP * density).toInt()
                 })
             }
             normal.secondaryView = floor
@@ -242,7 +242,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
             val normal = CYLRefreshNormalHeader(context).apply { refreshingBlock = refreshCounted }
             val back = CYLRefreshBackNormalFooter(context)
             back.refreshingBlock = {
-                later(2000) {
+                later(DEMO_LOAD_MILLIS) {
                     count += 10
                     reloadCounted()
                     if (count >= 30) back.endRefreshingWithNoMoreData() else back.endRefreshing()
@@ -262,7 +262,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
             val back = CYLRefreshBackNormalFooter(context)
             attach(normal, back)
             val paging = CYLRefreshPaging(normal, back) { page, done ->
-                later(2000) {
+                later(DEMO_LOAD_MILLIS) {
                     val total = 45
                     val start = (page - 1) * 10
                     val items: List<Any> = if (start >= total) emptyList()
@@ -302,7 +302,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
             earliestMessage = 31
             val messages = (31..50).map { context.t(R.string.merged_easy_message_row, it) }.toMutableList()
             h.refreshingBlock = {
-                later(2000) {
+                later(DEMO_LOAD_MILLIS) {
                     val first = maxOf(1, earliestMessage - 10)
                     val added = (first until earliestMessage).map { context.t(R.string.merged_easy_message_row, it) }
                     earliestMessage = first

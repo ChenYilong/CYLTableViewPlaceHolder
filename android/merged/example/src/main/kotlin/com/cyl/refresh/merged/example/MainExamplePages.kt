@@ -60,10 +60,10 @@ private class MainTextRows(val text: (Context, Int) -> String) : RecyclerView.Ad
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(
         TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = parent.context.dp(48f)
-            setPadding(parent.context.dp(16f), 0, parent.context.dp(16f), 0)
+            minHeight = parent.context.dp(ROW_MIN_HEIGHT_DP)
+            setPadding(parent.context.dp(ROW_PADDING_DP), 0, parent.context.dp(ROW_PADDING_DP), 0)
             layoutParams =
                 RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         },
@@ -127,7 +127,7 @@ private fun xtNetReloader(context: Context, reload: () -> Unit): View = FrameLay
         }, LinearLayout.LayoutParams(context.dp(200f), context.dp(150f)))
         addView(TextView(context).apply {
             text = context.t(R.string.ex_net_reloader_message)
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(Color.DKGRAY)
             gravity = Gravity.CENTER

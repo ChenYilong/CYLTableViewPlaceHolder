@@ -1,3 +1,4 @@
+@file:Suppress("FunctionNaming") // cyl_ prefix and iOS-parity names, a documented project convention (AGENTS.md)
 package com.cyl.refresh
 
 import android.content.Context
@@ -19,6 +20,9 @@ import com.cyl.refresh.layout.listener.ScrollBoundaryDecider import com.cyl.refr
 import java.util.Date
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.max
+
+/** Converts the seconds of the iOS-parity API to the milliseconds Android takes. */
+internal const val CYL_MILLIS_PER_SECOND = 1000
 
 /**
  * The iOS `CYLRefreshComponent` on Android (docs/Android-API-Map.md): the API both a header and a footer share, with
@@ -53,7 +57,8 @@ abstract class CYLRefreshComponent internal constructor(
         // as long as the component says, so a subclass that overrides the hook is honored, as on iOS. A drawn style
         // keeps its own finish animation (on iOS too, a drawn header defines its own hold).
         val hold: (Boolean) ->
-            Int = { success -> (finishingDurationWithSuccess(success) * 1000).toInt().coerceAtLeast(0) }
+            Int =
+                { success -> (finishingDurationWithSuccess(success) * CYL_MILLIS_PER_SECOND).toInt().coerceAtLeast(0) }
         when (val classic = view) {
             is CYLClassicsHeaderView -> classic.finishHold = hold
             is CYLClassicsFooterView -> classic.finishHold = hold
@@ -274,7 +279,7 @@ abstract class CYLRefreshComponent internal constructor(
     var finishDuration: Double = 0.5
         set(value) {
             field = value
-            (view as? ClassicsAbstract<*>)?.setFinishDuration((value * 1000).toInt())
+            (view as? ClassicsAbstract<*>)?.setFinishDuration((value * CYL_MILLIS_PER_SECOND).toInt())
         }
 
     /**
@@ -428,8 +433,8 @@ abstract class CYLRefreshComponent internal constructor(
         if (force && layout.state != RefreshState.None && !isRefreshing) layout.closeHeaderOrFooter()
         val height = max(1, expandHeight)
         val rate = 1f + overOffset / height
-        val started = if (isHeader) layout.autoRefresh(0, (duration * 1000).toInt(), rate, false)
-            else layout.autoLoadMore(0, (duration * 1000).toInt(), rate, false)
+        val started = if (isHeader) layout.autoRefresh(0, (duration * CYL_MILLIS_PER_SECOND).toInt(), rate, false)
+            else layout.autoLoadMore(0, (duration * CYL_MILLIS_PER_SECOND).toInt(), rate, false)
         if (!started && !isRefreshing) blockedByOtherRefreshBlock?.invoke()
     }
 

@@ -5,6 +5,7 @@
 
 package com.cyl.refresh.layout
 
+import com.cyl.refresh.CYL_MILLIS_PER_SECOND
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
@@ -995,7 +996,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (action == MotionEvent.ACTION_UP) {
                     mVelocityTracker.addMovement(e)
-                    mVelocityTracker.computeCurrentVelocity(1000, mMaximumVelocity.toFloat())
+                    mVelocityTracker.computeCurrentVelocity(CYL_MILLIS_PER_SECOND, mMaximumVelocity.toFloat())
                     mCurrentVelocity = mVelocityTracker.yVelocity.toInt()
                     startFlingIfNeed(0f)
                 }
@@ -1374,7 +1375,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 var velocity = mVelocity
                 while (spinner * offset > 0) {
                     velocity *= mDamping.toDouble().pow(((++frame) * mFrameDelay / 10f).toDouble()).toFloat()
-                    val velocityFrame = velocity * (1f * mFrameDelay / 1000)
+                    val velocityFrame = velocity * (1f * mFrameDelay / CYL_MILLIS_PER_SECOND)
                     if (abs(velocityFrame) < 1) {
                         if (!mState.isOpening || (mState == RefreshState.Refreshing && offset > mHeaderHeight) ||
                             (mState != RefreshState.Refreshing && offset < -mFooterHeight)
@@ -1397,7 +1398,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             // Pull request #1621: a clock that goes back (dropped frames, #1463) never runs the fling backwards.
             val span = max(0L, now - mLastTime)
             mVelocity *= mDamping.toDouble().pow(((now - mStartTime) / (1000f / mFrameDelay)).toDouble()).toFloat()
-            val velocity = mVelocity * (1f * span / 1000)
+            val velocity = mVelocity * (1f * span / CYL_MILLIS_PER_SECOND)
             if (abs(velocity) > 1) {
                 mLastTime = now
                 mOffset += velocity.toInt()
@@ -1441,7 +1442,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             }
             val now = AnimationUtils.currentAnimationTimeMillis()
             // Pull request #1621.
-            val t = max(0f, 1f * (now - mLastTime) / 1000)
+            val t = max(0f, 1f * (now - mLastTime) / CYL_MILLIS_PER_SECOND)
             val velocity = mVelocity * t
             if (abs(velocity) >= 1) {
                 mLastTime = now

@@ -15,6 +15,7 @@
  */
 // Translated to Kotlin from CYLRefreshLayout (the third-party refresh package (LICENSE.refresh-third-party.txt),
 // Apache-2.0).
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.waveswipe
 
 import android.animation.Animator

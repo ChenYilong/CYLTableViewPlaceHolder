@@ -1,6 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt; based on the
 // Android Open Source Project's PathParser, Apache-2.0) translated to Kotlin; the JVM signatures match the Java
 // version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.drawable.path
 
 import android.graphics.Matrix
@@ -311,7 +312,7 @@ open class PathParser {
                 var ep1x = -a * cosTheta * sinEta1 - b * sinTheta * cosEta1
                 var ep1y = -a * sinTheta * sinEta1 + b * cosTheta * cosEta1
                 val anglePerSegment = sweep / numSegments
-                for (i in 0 until numSegments) {
+                repeat(numSegments) {
                     val eta2 = eta1 + anglePerSegment
                     val sinEta2 = sin(eta2)
                     val cosEta2 = cos(eta2)

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import com.cyl.refresh.merged.R
@@ -233,8 +234,8 @@ open class WaveSwipeHeader @JvmOverloads constructor(context: Context, attrs: At
         }
         scaleDownAnimation.duration = 200
         circleView.setAnimationListener(object : Animation.AnimationListener {
-            override fun onAnimationStart(animation: Animation?) {}
-            override fun onAnimationRepeat(animation: Animation?) {}
+            override fun onAnimationStart(animation: Animation?) { /* not needed */ }
+            override fun onAnimationRepeat(animation: Animation?) { /* not needed */ }
             override fun onAnimationEnd(animation: Animation?) {
                 mProgress.stop()
                 mProgress.alpha = 0xff

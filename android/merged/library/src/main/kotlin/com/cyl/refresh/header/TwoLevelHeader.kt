@@ -243,11 +243,13 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         mNestedScrollAxes = nestedScrollAxes
     }
 
-    override fun onStopNestedScroll(target: View) {}
+    override fun onStopNestedScroll(target: View) { /* not needed */ }
 
-    override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {}
+    override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {
+        // not needed
+    }
 
-    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray) {}
+    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray) { /* not needed */ }
 
     override fun onNestedFling(target: View, velocityX: Float, velocityY: Float, consumed: Boolean): Boolean = false
 
@@ -261,13 +263,13 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         mNestedScrollAxes = axes
     }
 
-    override fun onStopNestedScroll(target: View, type: Int) {}
+    override fun onStopNestedScroll(target: View, type: Int) { /* not needed */ }
 
     override fun onNestedScroll(
         target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int, type: Int
-    ) {}
+    ) { /* not needed */ }
 
-    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) {}
+    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) { /* not needed */ }
 
     /**
      * Wraps [header], full width and its own height.

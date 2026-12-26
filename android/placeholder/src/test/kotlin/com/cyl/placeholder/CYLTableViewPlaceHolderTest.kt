@@ -36,8 +36,8 @@ class CYLTableViewPlaceHolderTest {
             object : RecyclerView.ViewHolder(
                 View(parent.context)
                     .apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100) }
-            ) {}
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
+            ) { /* not needed */ }
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) { /* not needed */ }
     }
 
     private class DelegateRows(count: Int, val placeholder: View) : Rows(count), CYLTableViewPlaceHolderDelegate {

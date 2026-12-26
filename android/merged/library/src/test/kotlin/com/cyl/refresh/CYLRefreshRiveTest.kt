@@ -220,7 +220,7 @@ class CYLRefreshRiveTest {
     fun aBuilderThatThrowsFallsBackToClassic() {
         CYLRefreshRiveSupport.builder = object : CYLRefreshRiveBuilding {
             override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? =
-                throw IllegalStateException("no runtime")
+                error("no runtime")
             override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? =
                 throw NoClassDefFoundError("app/rive")
         }

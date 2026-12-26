@@ -1,3 +1,4 @@
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh
 
 import android.content.Context

@@ -600,7 +600,7 @@ class CYLPlaceholderView @JvmOverloads constructor(
                 badge,
                 android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 1f),
                 android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.6f, 1f),
-            ).setDuration((appearance.animationDuration * 1000).toLong())
+            ).setDuration((appearance.animationDuration * MILLIS_PER_SECOND).toLong())
                 .apply { interpolator = android.view.animation.OvershootInterpolator() },
         )
     }
@@ -910,7 +910,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
             image = images.first()
         } else {
             val sequence = AnimationDrawable().apply {
-                val each = maxOf(1, ((if (duration > 0) duration else images.size * 0.1) * 1000 / images.size).toInt())
+                val each = maxOf(
+                    1, ((if (duration > 0) duration else images.size * 0.1) * MILLIS_PER_SECOND / images.size).toInt()
+                )
                 images.forEach { addFrame(it, each) }
                 isOneShot = animationRepeatCount == 1
             }

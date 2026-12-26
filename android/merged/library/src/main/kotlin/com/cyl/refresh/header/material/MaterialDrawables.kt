@@ -1,6 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt; the progress
 // drawable is based on the Android Open Source Project's, Apache-2.0) translated to Kotlin; the JVM signatures match
 // the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.material
 
 import android.annotation.SuppressLint
@@ -191,7 +192,7 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
         c.restoreToCount(saveCount)
     }
 
-    override fun setAlpha(alpha: Int) {}
+    override fun setAlpha(alpha: Int) { /* not needed */ }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
         mRing.mPaint.colorFilter = colorFilter
@@ -314,7 +315,7 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
                 mRotationCount = 0f
             }
 
-            override fun onAnimationEnd(animation: Animation) {}
+            override fun onAnimationEnd(animation: Animation) { /* not needed */ }
 
             override fun onAnimationRepeat(animation: Animation) {
                 ring.storeOriginals()

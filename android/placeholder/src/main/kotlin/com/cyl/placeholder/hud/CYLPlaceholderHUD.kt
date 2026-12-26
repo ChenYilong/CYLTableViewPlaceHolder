@@ -27,6 +27,9 @@ import androidx.annotation.ColorInt
 import kotlin.math.max
 import kotlin.math.min
 
+/** The steps of the progress bars. */
+private const val PROGRESS_STEPS = 1000
+
 /**
  * The HUD's colors (iOS `CYLPlaceholderHUDStyle`).
  */
@@ -130,13 +133,15 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         private set
 
     private val spinner = ProgressBar(context)
-    private val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
+    private val bar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
+        .apply { max = PROGRESS_STEPS }
 
     /**
      * The bar of [CYLPlaceholderHUDProgressStyle.TopBar]: the system's horizontal ProgressBar, so accessibility
      * services read it as a progress bar with its percentage.
      */
-    internal val topBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000 }
+    internal val topBar = ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal)
+        .apply { max = PROGRESS_STEPS }
 
     /** The handlers of the shown components' actions (`actions`). */
     var actions: Map<String, CYLPlaceholderActionHandler> = emptyMap()
@@ -335,7 +340,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             container.addView(
                 this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             )
-            animate().alpha(1f).setDuration((fadeInAnimationDuration * 1000).toLong()).start()
+            animate().alpha(1f).setDuration((fadeInAnimationDuration * MILLIS_PER_SECOND).toLong()).start()
         }
         bringToFront()
     }
@@ -408,7 +413,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         if (graceTimeInterval > 0 && !visible) {
             graceRunnable?.let { handler.removeCallbacks(it) }
             graceRunnable = start
-            handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
+            handler.postDelayed(start, (graceTimeInterval * MILLIS_PER_SECOND).toLong())
         } else {
             start.run()
         }
@@ -423,7 +428,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      */
     fun showProgress(progress: Float, status: CharSequence?) {
         this.progress = progress.coerceIn(0f, 1f)
-        bar.progress = (this.progress * 1000).toInt()
+        bar.progress = (this.progress * PROGRESS_STEPS).toInt()
         val topBarStyle = progressStyle == CYLPlaceholderHUDProgressStyle.TopBar
         if (topBarStyle && this.progress >= 1f) {
             // Nothing to finish (a page that loaded within the grace time shows no bar), or the bar is already ending.
@@ -445,7 +450,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 }
                 progressGrace = start
                 graceRunnable = start
-                handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
+                handler.postDelayed(start, (graceTimeInterval * MILLIS_PER_SECOND).toLong())
             }
             return
         }
@@ -495,7 +500,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         } else {
             statusText
         }
-        moveTopBar((progress * 1000).toInt())
+        moveTopBar((progress * PROGRESS_STEPS).toInt())
         present()
         if (progress >= 1f) endTopBar(null)
     }
@@ -530,7 +535,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         val fade = Runnable {
             topBarFill = null
             topBarFading = true
-            animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong())
+            animate().alpha(0f).setDuration((fadeOutAnimationDuration * MILLIS_PER_SECOND).toLong())
                 .withEndAction { dismissed(topBarEndCompletion).run() }.start()
         }
         topBarFill = fade
@@ -583,7 +588,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         ) {
             performHapticFeedback(HapticFeedbackConstants.CONFIRM)
         }
-        handler.postDelayed(dismissRunnable, (displayDurationForString(status) * 1000).toLong())
+        handler.postDelayed(dismissRunnable, (displayDurationForString(status) * MILLIS_PER_SECOND).toLong())
     }
 
     /** Shows the info icon with [status], then hides (`showInfoWithStatus:`). */
@@ -654,10 +659,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 // The top bar fills to the end first.
                 topBar.parent === this -> endTopBar(completion)
                 else -> animate().alpha(0f).setDuration(
-                    (fadeOutAnimationDuration * 1000).toLong()
+                    (fadeOutAnimationDuration * MILLIS_PER_SECOND).toLong()
                 ).withEndAction(finish).start()
             }
-        }, (delay * 1000).toLong())
+        }, (delay * MILLIS_PER_SECOND).toLong())
     }
 
     private fun dismissed(completion: CYLPlaceholderHUDDismissCompletion?) = Runnable {

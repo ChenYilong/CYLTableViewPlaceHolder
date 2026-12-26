@@ -4,6 +4,9 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 
+/** Converts the seconds of the iOS-parity API to the milliseconds Android takes. */
+internal const val MILLIS_PER_SECOND = 1000
+
 /**
  * The accent color of the components (iOS `CYLScenarioAccentColor`, system blue).
  */
