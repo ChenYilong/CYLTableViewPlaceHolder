@@ -325,8 +325,9 @@ jobs:
       - name: XCFramework
         run: |
           scripts/pod-lint.sh xcframework
-          unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist"
-          unzip -l build/CYLTableViewPlaceHolder.xcframework.zip | grep -q "CYLTableViewPlaceHolder.bundle"
+          listing="$(unzip -l build/CYLTableViewPlaceHolder.xcframework.zip)"
+          grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist" <<< "$listing"
+          grep -q "CYLTableViewPlaceHolder.bundle" <<< "$listing"
 
   # Swift Package Manager: the three test targets of Package.swift (bundle, placeholder, Objective-C categories, and the tab bar
   # product in one graph). Not a required check of master (docs/Swift-Package-Support.md, plan step 3).

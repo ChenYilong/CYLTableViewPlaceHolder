@@ -12,12 +12,13 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 DEVECO="${DEVECO_STUDIO:-/c/Program Files/Huawei/DevEco Studio}"
-if printf '%s' "$HERE" | LC_ALL=C grep -q '[^ -~]'; then
+if LC_ALL=C grep -q '[^ -~]' <<< "$HERE"; then
   OUT="${CYL_HARMONY_BUILD_DIR:-/c/cylbuild/harmonyos-cylplaceholder}"
 else
   OUT="$HERE"
 fi
-export DEVECO_SDK_HOME="$(cygpath -w "$DEVECO/sdk")"
+DEVECO_SDK_HOME="$(cygpath -w "$DEVECO/sdk")"
+export DEVECO_SDK_HOME
 export PATH="$DEVECO/jbr/bin:$DEVECO/tools/node:$DEVECO/tools/ohpm/bin:$DEVECO/tools/hvigor/bin:$PATH"
 if [ "$OUT" != "$HERE" ]; then
   mkdir -p "$OUT"

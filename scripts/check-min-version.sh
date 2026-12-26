@@ -37,7 +37,7 @@ read_podspec() {
 }
 
 PODSPEC="$(read_podspec)" || { echo "error: cannot read $URL; the version floor is unknown, so $LABEL $VERSION is not allowed" >&2; exit 1; }
-MATCH="$(printf '%s\n' "$PODSPEC" | grep -n -m1 -E "^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"'][0-9]+(\.[0-9]+)+[\"']" || true)"
+MATCH="$(grep -n -m1 -E "^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"'][0-9]+(\.[0-9]+)+[\"']" <<< "$PODSPEC" || true)"
 [[ -n "$MATCH" ]] || { echo "error: no s.version line in the CYLTabBarController podspec; the version floor is unknown, so $LABEL $VERSION is not allowed" >&2; exit 1; }
 LINE="${MATCH%%:*}"
 MIN="$(printf '%s\n' "$MATCH" | sed -E "s/^[0-9]+:.*[\"']([0-9]+(\.[0-9]+)+)[\"'].*/\1/")"

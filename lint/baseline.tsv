@@ -1,5 +1,4 @@
 # linter, rule, file, number of findings. Written by: bash scripts/check-lint.sh --update-baseline
-actionlint	shellcheck/SC2337	.github/workflows/ios.yml	2
 arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/ets/refresh/drawn/CYLRefreshDrawnView.ets	1
 arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyos-cylplaceholder/entry/src/main/ets/common/ExampleStyle.ets	1
 arkts	@performance/avoid-overusing-custom-component-check	CrossPlatform/harmonyos-cylplaceholder/entry/src/main/ets/common/Ui.ets	1
@@ -456,12 +455,6 @@ ruff	S110	.github/hooks/commit-cleaner.py	1
 ruff	SIM102	scripts/check_doc_comments.py	1
 ruff	SIM114	scripts/check_doc_comments.py	1
 ruff	suppression-without-reason	.github/hooks/commit-cleaner.py	4
-shellcheck	SC2012	CrossPlatform/harmonyos-cylplaceholder/scripts/emulator-check.sh	3
-shellcheck	SC2155	CrossPlatform/harmonyos-cylplaceholder/scripts/build.sh	1
-shellcheck	SC2337	CrossPlatform/harmonyos-cylplaceholder/scripts/build.sh	1
-shellcheck	SC2337	scripts/check-min-version.sh	1
-shellcheck	SC2337	scripts/ci-changes.sh	2
-shellcheck	suppression-without-reason	free-ram-macos.sh	1
 swiftlint	block_based_kvo	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshComponent.swift	1
 swiftlint	closure_parameter_position	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1
 swiftlint	comment_spacing	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshHeader.swift	3
