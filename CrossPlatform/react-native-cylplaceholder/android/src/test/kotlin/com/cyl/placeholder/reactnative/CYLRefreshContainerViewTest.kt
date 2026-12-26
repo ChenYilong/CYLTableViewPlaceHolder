@@ -48,6 +48,36 @@ class CYLRefreshContainerViewTest {
         return view
     }
 
+    // [EN] A parent like React Native's views: requestLayout() stops here, and it never lays its children out again.
+    // [CN] 像 React Native 视图一样的父视图：requestLayout() 到此为止，也不会再次布局子视图。
+    private class ReactLikeParent(context: android.content.Context) : android.widget.FrameLayout(context) {
+        var frozen = false
+        override fun requestLayout() {
+            if (!frozen) super.requestLayout()
+        }
+    }
+
+    @Test
+    fun aStyleSetAfterTheFirstLayoutGivesTheHeaderAndFooterASize() {
+        val parent = ReactLikeParent(activity)
+        val view = CYLRefreshContainerView(activity)
+        view.addView(ScrollView(activity))
+        parent.addView(view)
+        activity.setContentView(parent)
+        idle(100)
+        parent.frozen = true
+
+        view.setHeaderStyle("material")
+        view.setFooterStyle("material")
+        view.applyStyles()
+        idle(100)
+
+        val header = view.cyl_header!!.view as android.view.View
+        val footer = view.cyl_footer!!.view as android.view.View
+        assertTrue("header ${header.width} x ${header.height}", header.width > 0 && header.height > 0)
+        assertTrue("footer ${footer.width} x ${footer.height}", footer.width > 0 && footer.height > 0)
+    }
+
     @Test
     fun theIosNamedHeaderIsAttached() {
         val view = container()
