@@ -51,5 +51,7 @@ test('a tab page reserves exactly the tab bar, in both styles', () => {
     const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
     assert.ok(file('.wxml').includes('--cyl-tab-inset: {{tabInset}}'), page)
     assert.ok(file('.wxss').includes('padding-bottom: var(--cyl-tab-inset);'), page)
+    // Set from the first render, before onShow: an empty custom property would give no padding.
+    assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
   }
 })

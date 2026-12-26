@@ -662,7 +662,7 @@ export struct CYLRefreshContainer {
   /**
    * How much of the container's bottom a bar covers (a tab bar over the page), vp. The back footer is drawn in that
    * area instead of below the container, so a pull brings it out above the bar. The content's own end inset is the
-   * list's (`contentEndOffset`).
+   * list's (`contentEndOffset`), and the two must be equal: the footer then stays flush under the last row.
    */
   @Prop bottomOverlayInset: number = 0;
   @BuilderParam content: () => void = cylRefreshEmptyBuilder;
@@ -910,7 +910,9 @@ export struct CYLRefreshContainer {
           }
           .width('100%')
           .height(this.footerSecondaryHeight())
-          .position({ x: 0, y: this.viewH - this.sv().revealBottom })
+          // The footer's top, so the second floor moves with it above the overlay; never above the view's top.
+          .position({ x: 0, y: Math.max(0,
+            CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom, 0, this.bottomOverlayInset)) })
           .zIndex((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryOpen ? 3 : 0)
         }
       }

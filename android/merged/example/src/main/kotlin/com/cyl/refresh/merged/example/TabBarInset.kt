@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.RecyclerView
  * Under a tab bar that floats over the pages (Liquid Glass, flat), CYLTabBarController hands the bar's height to the
  * pages as their bottom inset. That area is the refresh footer area (owner, 2026-12-25): the page's vertical lists end
  * above it and still scroll under the bar; a page with nothing to scroll ends above it. The classic bar gives 0.
+ * It takes the target's window-insets listener, so a target must not have one of its own (no tab page or scroller
+ * of this example does); a second call on the same target does nothing.
  */
 internal fun View.cylEndAboveTabBar() {
     val targets = ArrayList<View>().also { verticalScrollers(this, it) }.ifEmpty { listOf(this) }
@@ -32,6 +34,8 @@ private fun verticalScrollers(view: View, into: MutableList<View>) {
 }
 
 private fun View.cylPadByBottomInset() {
+    if (getTag(R.id.cyl_tab_bar_inset) != null) return
+    setTag(R.id.cyl_tab_bar_inset, true)
     val base = paddingBottom
     if (this is ViewGroup && (this is ScrollView || this is NestedScrollView || this is RecyclerView)) clipToPadding = false
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->

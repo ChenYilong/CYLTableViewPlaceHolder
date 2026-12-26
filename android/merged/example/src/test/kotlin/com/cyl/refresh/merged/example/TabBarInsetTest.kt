@@ -41,6 +41,16 @@ class TabBarInsetTest {
     }
 
     @Test
+    fun askingTwiceAddsTheInsetOnce() {
+        val page = FrameLayout(context).apply { setPadding(0, 0, 0, 10) }
+        page.cylEndAboveTabBar()
+        dispatch(page, 214)
+        page.cylEndAboveTabBar()
+        dispatch(page, 214)
+        assertEquals(224, page.paddingBottom)
+    }
+
+    @Test
     fun aPageWithNothingToScrollEndsAboveTheBar() {
         val page = FrameLayout(context)
         page.cylEndAboveTabBar()

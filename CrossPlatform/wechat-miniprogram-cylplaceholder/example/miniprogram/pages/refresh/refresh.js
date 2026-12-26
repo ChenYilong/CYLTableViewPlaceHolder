@@ -2,10 +2,11 @@
 // the pull) and a back footer, each ending after 2 s.
 const { t } = require('../../utils/l10n')
 const { showTab } = require('../../utils/page')
+const style = require('../../utils/style')
 const { SECTIONS } = require('./menu')
 
 Page({
-  data: { sections: [] },
+  data: { tabInset: style.tabBarInset(), sections: [] },
   onLoad() {
     this.setData({
       sections: SECTIONS.map((s) => ({

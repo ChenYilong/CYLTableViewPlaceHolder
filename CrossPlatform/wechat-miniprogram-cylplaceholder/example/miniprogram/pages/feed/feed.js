@@ -2,6 +2,7 @@
 // more adds 15 up to 30, then "No more data". Header: an icon per state; footer: an auto footer with a GIF.
 const { t } = require('../../utils/l10n')
 const { showTab } = require('../../utils/page')
+const style = require('../../utils/style')
 const { CYLPlaceholderAction } = require('../../components/cyl-placeholder/cyl_placeholder')
 
 const A = '/assets/animations/'
@@ -16,7 +17,7 @@ const HEADER_ICONS = {
 const FOOTER_ICONS = { Refreshing: { path: A + 'CYLRefreshRing.gif', size: 28 } }
 
 Page({
-  data: { rows: [], loading: true, headerIcons: HEADER_ICONS, footerIcons: FOOTER_ICONS, hint: '', refreshIconsLabel: '' },
+  data: { tabInset: style.tabBarInset(), rows: [], loading: true, headerIcons: HEADER_ICONS, footerIcons: FOOTER_ICONS, hint: '', refreshIconsLabel: '' },
   onLoad() {
     this.refreshCount = 0
     this.setData({ hint: t('CYLScenarioTextFeedHint'), refreshIconsLabel: t('CYLScenarioRefreshIcons') })

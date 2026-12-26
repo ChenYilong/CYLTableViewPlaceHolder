@@ -161,7 +161,13 @@
 
 ### 2026-12-25 Tab bar covers the bottom row; the bar's area is the CYLRefresh footer area (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`)
 
-- **Status:** TODO, 2026-12-25: HarmonyOS first (written, not yet built or run), then Android, Flutter, React Native, mini program.
+- **Status:** TODO, 2026-12-26, pull request #107 (draft). Score: 60 line met; 100 line not met (items below).
+  - HarmonyOS (emulator, API 21): all five tabs pass in Liquid Glass and flat; before the fix scenarios, animations, feed and refresh failed. Build passes, UI tests 6/6 at `4e08f1a2`.
+  - Mini program (WeChat DevTools simulator): all five tabs pass in both styles; before the fix animations failed. Its unit test for the inset passes.
+  - Android (emulator): unit tests and the debug APK pass at `4e08f1a2`; captures after the fix pass in flat (five tabs) and Liquid Glass (four tabs); before the fix, scenarios, animations, feed and refresh failed. The Liquid Glass Refresh root is pending.
+  - Review fixes of 2026-12-26 (second floor position, inset set on the first render, install-once on Android): mini program 108/108; the HarmonyOS and Android builds, tests and captures of these fixes are pending the machine's heavy-job lock.
+  - Flutter and React Native examples show no tab bar: not applicable.
+  - Not tested: dark mode, transparent / opaque variants, header / footer auto-hide variants, three-button navigation.
 - **Prompt (owner, 2026-12-25, verbatim):**
 
 ```text
