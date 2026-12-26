@@ -85,6 +85,10 @@ for linter in "${linters[@]}"; do
       ;;
     dart)
       command -v flutter > /dev/null || broken "dart (no flutter on PATH)"
+      # Pinned like every linter, and as in the Lint job of ios.yml: other versions report other findings.
+      wanted=3.47.9
+      found="$(flutter --version --machine | sed -n 's/.*"frameworkVersion": *"\([^"]*\)".*/\1/p')"
+      [[ "$found" == "$wanted" ]] || broken "dart (needs Flutter $wanted, found ${found:-none})"
       : > "$raw/dart.out"
       for package in CrossPlatform/flutter_cylplaceholder CrossPlatform/flutter_cylplaceholder/example; do
         cd "$src/$package"

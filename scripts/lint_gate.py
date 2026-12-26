@@ -35,6 +35,8 @@ def git_list(*arguments):
 
 def copy():
     target = Path.cwd() / 'src'
+    if target.exists():
+        sys.exit(f'lint_gate.py: {target} exists; run this through scripts/check-lint.sh, which uses an empty work folder')
     modes = {line.split('\t', 1)[1]: line.split()[0] for line in git_list('-s')}
     for path in git_list('-co', '--exclude-standard'):
         source = ROOT / path

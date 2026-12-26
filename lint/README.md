@@ -67,7 +67,7 @@ Name the rule and give a reason, or `check-lint.sh` reports `suppression-without
 ## Versions
 
 `scripts/lint-tool.sh` pins each download and the file it runs by SHA-256 (macOS arm64, Linux x86_64). ESLint is pinned
-by `lint/eslint/package-lock.json` (npm marks ESLint 9.39.1 as no longer supported; moving to 10 changes the counts).
+by `lint/eslint/package-lock.json`. Dart needs Flutter 3.47.9 (the script refuses another version) (npm marks ESLint 9.39.1 as no longer supported; moving to 10 changes the counts).
 `lint/eslint/package.json` is private and not published. Findings differ between versions: after a bump, rewrite the baseline and compare.
 
 ## Not covered

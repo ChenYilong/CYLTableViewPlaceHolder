@@ -5123,5 +5123,9 @@ SonarCloud plan or quality gate change, no severity lowered, release jobs unchan
   nine hits of `bash-empty-array-nounset` in four release / CI scripts, none of them a bug: eight suppressed with a
   reason each (comments only); the one in `ci-build-example.sh` sits on a continuation line, where ast-grep applies no
   suppression comment, so it uses the guarded expansion (same behaviour).
+- **Pull request:** #114 (draft). The `Lint` job and the script pin Flutter 3.47.9; 3.50.3 (the `Flutter tests` job)
+  reports 39 `deprecated_member_use` for the `material.dart` / `cupertino.dart` imports.
+- **Outside files read (tag `file-scope`):** `~/.pub-cache/hosted/pub.dev/lints-6.1.0/lib/core.yaml` and
+  `recommended.yaml`, `flutter_lints-6.0.0/lib/flutter.yaml`, to count the Dart rules; advisor confirmed after reading.
 - **TODO (score 70):** findings on master stay in `lint/baseline.tsv`; no Objective-C style linter, no Android lint, no
   ArkTS check in CI, no Ruby / PowerShell linter; whether `Lint` becomes a required check is the owner's decision.
