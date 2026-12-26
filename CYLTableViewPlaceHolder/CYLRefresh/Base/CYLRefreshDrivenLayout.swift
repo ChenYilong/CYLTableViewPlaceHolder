@@ -3,12 +3,13 @@
 //  CYLRefresh
 //
 
-// [EN] The driven mode of the refresh kernel, as Android's `CYLRefreshDrivenLayout` (docs/Refresh-Library-Parity.md, native
-//      bridge map): a view whose pull is fed from outside. A host that owns the scrolling and the touches (Flutter's
+// [EN] The driven mode of the refresh kernel, as Android's `CYLRefreshDrivenLayout` (docs/Refresh-Library-Parity.md,
+//      native bridge map): a view whose pull is fed from outside. A host that owns the scrolling and the touches
+//      (Flutter's
 //      `ListView`, React Native) feeds it the pull distance with `drive(offset:dragging:startedAtEdge:)` and the lifted
-//      finger with `release()`; the attached header runs the same phase machine as under a finger. It holds a scroll view
-//      of its own, with no content, whose `isDragging` is the driven flag; the header reads that scroll view as it reads
-//      any other. The footer is driven too, as on Android: a negative offset pulls it up from the bottom edge.
+//      finger with `release()`; the attached header runs the same phase machine as under a finger. It holds a scroll
+//      view of its own, with no content, whose `isDragging` is the driven flag; the header reads that scroll view as it
+//      reads any other. The footer is driven too, as on Android: a negative offset pulls it up from the bottom edge.
 // [CN] 刷新内核的驱动模式，对应 Android 的 `CYLRefreshDrivenLayout`（docs/Refresh-Library-Parity.md，原生桥接表）：下拉由外部输入的视图。
 //      自己掌管滚动与触摸的宿主（Flutter 的 `ListView`、React Native）通过 `drive(offset:dragging:startedAtEdge:)` 输入下拉距离，
 //      通过 `release()` 输入手指抬起；挂上的刷新头运行与手指下拉时相同的阶段机。它持有一个没有内容的自有滚动视图，其 `isDragging`
@@ -59,14 +60,14 @@ open class CYLRefreshDrivenLayout: UIView {
     }
 
     // [EN] The scroll view has no content, so its content size never changes and the footer is never placed below the
-    //      visible area (the footer places itself on a content size change): place it whenever the layout is sized, as a
-    //      host that resizes the view (Flutter's footer slot grows with the pull) needs.
+    //      visible area (the footer places itself on a content size change): place it whenever the layout is sized, as
+    //      a host that resizes the view (Flutter's footer slot grows with the pull) needs.
     // [CN] 滚动视图没有内容，内容尺寸从不变化，刷新尾因此从未被放到可见区域下方（刷新尾在内容尺寸变化时自行定位）：
     //      每次布局时重新定位，宿主会改变视图大小（Flutter 的刷新尾槽位随下拉变大）。
     open override func layoutSubviews() {
         super.layoutSubviews()
-        // [EN] The content is as tall as the view, so an automatic footer (it follows the content) also rests at the bottom edge,
-        //      as a back footer does, and a pull scrolls it into view instead of past the top.
+        // [EN] The content is as tall as the view, so an automatic footer (it follows the content) also rests at the
+        //      bottom edge, as a back footer does, and a pull scrolls it into view instead of past the top.
         // [CN] 内容与视图等高，自动刷新尾（跟随内容）也和回弹刷新尾一样停在底部边缘，上拉时滚入视野，而不是滚到顶部之外。
         let contentSize = CGSize(width: bounds.width, height: bounds.height)
         if drivenScrollView.contentSize != contentSize { drivenScrollView.contentSize = contentSize }
@@ -92,7 +93,8 @@ open class CYLRefreshDrivenLayout: UIView {
         set { drivenScrollView.cylFooter = newValue; forwardSecondaryBlocks() }
     }
 
-    // [EN] Whether the last fed offset pulled the footer (negative), for the release. [CN] 最近一次输入的偏移是否在上拉刷新尾（负数），供抬起时使用。
+    // [EN] Whether the last fed offset pulled the footer (negative), for the release.
+    // [CN] 最近一次输入的偏移是否在上拉刷新尾（负数），供抬起时使用。
     private var footerPulled = false
 
     /**
@@ -125,16 +127,16 @@ open class CYLRefreshDrivenLayout: UIView {
     // [EN] The last fed offset. [CN] 最近一次输入的偏移。
     private var drivenOffset: CGFloat = 0
 
-    // [EN] Scrolls the content: the fed pull, but never less than the footer's own height while it shows "no more data",
-    //      since a footer rests below the visible area and only a scrolled view shows it (a real scroll view at its end
-    //      is scrolled that far by the content).
+    // [EN] Scrolls the content: the fed pull, but never less than the footer's own height while it shows "no more
+    //      data", since a footer rests below the visible area and only a scrolled view shows it (a real scroll view at
+    //      its end is scrolled that far by the content).
     // [CN] 滚动内容：输入的下拉量；刷新尾显示“无更多数据”时至少滚动刷新尾自身的高度，因为刷新尾停在可见区域之下，
     //      只有滚动后才看得到（真实滚动视图在底部时由内容滚到那里）。
     func applyDrivenOffset() {
         var pulled = -drivenOffset
         if let footer = footer, footer.isNoMoreData { pulled = max(pulled, footer.cylH) }
-        // [EN] An open second floor holds the content scrolled by the floor's extent (a header floor above the content, a
-        //      footer floor below it), whatever pull is fed: the floor's own opening animation ends there.
+        // [EN] An open second floor holds the content scrolled by the floor's extent (a header floor above the content,
+        //      a footer floor below it), whatever pull is fed: the floor's own opening animation ends there.
         // [CN] 打开的二楼让内容保持滚动二楼的高度（刷新头的二楼在内容上方，刷新尾的二楼在内容下方），无论输入的拉动是多少：
         //      二楼自己的打开动画也停在那里。
         if let side = secondaryHolder, side.open, side.phase != .secondaryClosing {
@@ -160,15 +162,16 @@ open class CYLRefreshDrivenLayout: UIView {
 
     // MARK: - Second floor
 
-    // [EN] The component that holds the second floor: the header, else a back footer (the only footer with one). `header`
-    //      says which. [CN] 持有二楼的组件：刷新头，否则是回弹刷新尾（唯一有二楼的刷新尾）；`header` 表示是哪一个。
+    // [EN] The component that holds the second floor: the header, else a back footer (the only footer with one).
+    //      `header` says which. [CN] 持有二楼的组件：刷新头，否则是回弹刷新尾（唯一有二楼的刷新尾）；`header` 表示是哪一个。
     private var secondaryHolder: (open: Bool, phase: CYLRefreshPhase, header: Bool)? {
         if let header = header { return (header.isSecondaryOpen, header.phase, true) }
         if let footer = footer as? CYLRefreshBackFooter { return (footer.isSecondaryOpen, footer.phase, false) }
         return nil
     }
 
-    // [EN] The open extent of the floor: its dimension, else this view's height (the host sizes the view to the floor). [CN] 二楼打开后的高度：
+    // [EN] The open extent of the floor: its dimension, else this view's height (the host sizes the view to the floor).
+    // [CN] 二楼打开后的高度：
     //      其 dimension，否则为本视图高度（宿主把视图设为二楼大小）。
     private var secondaryExtent: CGFloat {
         let dimension = header?.secondaryDimension ?? (footer as? CYLRefreshBackFooter)?.secondaryDimension ?? 0
@@ -176,11 +179,12 @@ open class CYLRefreshDrivenLayout: UIView {
     }
 
     /**
-     * [EN] Turns the second floor on for the attached header (or back footer): pulling `triggerOffset` points (and releasing)
-     *      opens it instead of refreshing; `triggerOffset` 0 turns it off. `dimension` is its open extent (0: this view's
-     *      height) and `closeTriggerOffset` how far pushing back closes it (the native default stays when 0). Call it after
-     *      setting `header` / `footer`. The floor's content is the host's (`secondaryView` of the header is not used here:
-     *      Flutter draws it in Dart). Android: `secondaryTriggerOffset`, `secondaryDimension`, `secondaryCloseTriggerOffset`.
+     * [EN] Turns the second floor on for the attached header (or back footer): pulling `triggerOffset` points (and
+     *      releasing) opens it instead of refreshing; `triggerOffset` 0 turns it off. `dimension` is its open extent
+     *      (0: this view's height) and `closeTriggerOffset` how far pushing back closes it (the native default stays
+     *      when 0). Call it after setting `header` / `footer`. The floor's content is the host's (`secondaryView` of
+     *      the header is not used here: Flutter draws it in Dart). Android: `secondaryTriggerOffset`,
+     *      `secondaryDimension`, `secondaryCloseTriggerOffset`.
      * [CN] 为挂上的刷新头（或回弹刷新尾）开启二楼：拉动 `triggerOffset` 点后松手即打开二楼而不是刷新；`triggerOffset` 为 0 表示关闭。
      *      `dimension` 为打开后的高度（0：本视图高度），`closeTriggerOffset` 为推回多远即关闭（为 0 时保持原生默认值）。
      *      请在设置 `header` / `footer` 之后调用。二楼内容归宿主所有（此处不使用刷新头的 `secondaryView`：Flutter 在 Dart 里绘制）。

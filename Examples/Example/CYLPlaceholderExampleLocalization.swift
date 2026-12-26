@@ -113,10 +113,11 @@ private enum CYLPlaceholderExampleLocalizationBundle {
 
 /// Checks this example's lookup in every core language, from inside the app (the bundle is the app's):
 /// for each language of `CYLPlaceholderLocalization.supportedLanguages` it sets the core language, checks that
-/// `CYLPlaceholderLocalization.effectiveLanguage` follows, and that every `CYLPlaceholderExampleL10n` key resolves through
-/// `CYLPlaceholderExampleLocalizedString` to that language's own table value, read straight from its `.lproj` (so a key missing
-/// in one language, or a lookup that ignores the language switch, is reported). An unknown language must fall back to
-/// English. The core language is restored afterwards. Returns the number of lookups and the problems found.
+/// `CYLPlaceholderLocalization.effectiveLanguage` follows, and that every `CYLPlaceholderExampleL10n` key resolves
+/// through
+/// `CYLPlaceholderExampleLocalizedString` to that language's own table value, read straight from its `.lproj` (so a key
+/// missing in one language, or a lookup that ignores the language switch, is reported). An unknown language must fall
+/// back to English. The core language is restored afterwards. Returns the number of lookups and the problems found.
 func CYLPlaceholderExampleLocalizationSelfCheck() -> (lookups: Int, problems: [String]) {
     let saved = CYLPlaceholderLocalization.language
     defer { CYLPlaceholderLocalization.language = saved }
@@ -151,7 +152,8 @@ func CYLPlaceholderExampleLocalizationSelfCheck() -> (lookups: Int, problems: [S
 }
 
 /// Shown instead of the demo when the app starts with `-localizationCheck`: runs
-/// `CYLPlaceholderExampleLocalizationSelfCheck()`, prints `CYL_LOCALIZATION_CHECK PASS <lookups>` (or `FAIL` and each problem) for
+/// `CYLPlaceholderExampleLocalizationSelfCheck()`, prints `CYL_LOCALIZATION_CHECK PASS <lookups>` (or `FAIL` and each
+/// problem) for
 /// `xcrun simctl launch --console`, shows the result in a label (accessibility identifier `CYLLocalizationCheckResult`)
 /// for UI tests, and with `-exitAfterLocalizationCheck` exits with status 0 or 1 once printed.
 final class CYLPlaceholderExampleLocalizationCheckViewController: UIViewController {
@@ -173,7 +175,7 @@ final class CYLPlaceholderExampleLocalizationCheckViewController: UIViewControll
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
             label.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
         if ProcessInfo.processInfo.arguments.contains("-exitAfterLocalizationCheck") {
             exit(passed ? 0 : 1)

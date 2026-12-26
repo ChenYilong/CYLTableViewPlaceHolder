@@ -18,7 +18,8 @@ import UIKit
 // [EN] The lookup caches, read and written on the main thread like the Objective-C statics they replace.
 // [CN] 查找缓存，与其替代的 Objective-C 静态变量一样在主线程读写。
 private enum CYLRefreshBundleCache {
-    // [EN] The refresh component's strings table inside CYLTableViewPlaceHolder.bundle; the placeholder uses Localizable.
+    // [EN] The refresh component's strings table inside CYLTableViewPlaceHolder.bundle; the placeholder uses
+    // Localizable.
     // [CN] CYLTableViewPlaceHolder.bundle 中刷新组件的字符串表；占位图使用 Localizable。
     static let stringsTable = "CYLRefresh"
     static var defaultI18nBundle: Bundle?
@@ -38,7 +39,8 @@ extension Bundle {
      */
     @objc(cyl_refreshBundle)
     public dynamic class func cylRefresh() -> Bundle! {
-        // [EN] The one lookup of CYLTableViewPlaceHolder.bundle, shared with the placeholder (CYLPlaceholderResourceBundle).
+        // [EN] The one lookup of CYLTableViewPlaceHolder.bundle, shared with the placeholder
+        // (CYLPlaceholderResourceBundle).
         // [CN] 与占位图共用对 CYLTableViewPlaceHolder.bundle 的唯一查找（CYLPlaceholderResourceBundle）。
         CYLPlaceholderResourceBundle()
     }
@@ -56,8 +58,8 @@ extension Bundle {
     }
 
     /**
-     * [EN] The trailer arrow, `CYLRefreshTrailArrow@2x.png` of the library bundle, template-rendered and cached after the
-     *      first call.
+     * [EN] The trailer arrow, `CYLRefreshTrailArrow@2x.png` of the library bundle, template-rendered and cached after
+     *      the first call.
      * [CN] trailer 的箭头：库 bundle 中的 `CYLRefreshTrailArrow@2x.png`，按模板渲染，首次调用后缓存。
      */
     @objc(cyl_trailArrowImage) public dynamic class func cylTrailArrowImage() -> UIImage! {
@@ -103,10 +105,11 @@ extension Bundle {
 
         // 如果没有缓存, 则走初始化逻辑
         if CYLRefreshBundleCache.defaultI18nBundle == nil {
-            // [EN] The configured language, else the core's `CYLPlaceholderLocalization.language` (one language switch for the
-            //      placeholder and the refresh texts), else the preferred one.
+            // [EN] The configured language, else the core's `CYLPlaceholderLocalization.language` (one language switch
+            //      for the placeholder and the refresh texts), else the preferred one.
             // [CN] 配置的语言，否则为核心的 `CYLPlaceholderLocalization.language`（占位图与刷新文案共用一个语言开关），否则为首选语言。
-            let language = config.languageCode ?? CYLPlaceholderLocalization.language ?? NSLocale.preferredLanguages.first
+            let language = config.languageCode ?? CYLPlaceholderLocalization.language
+                ?? NSLocale.preferredLanguages.first
             // 首先优先使用公共配置中的 i18nBundle, 如果为空则使用 mainBundle
             let bundle = config.i18nBundle ?? Bundle.main
             // 按语言选取语言包; 检查语言包, 如果没有查找到, 则默认使用 mainBundle

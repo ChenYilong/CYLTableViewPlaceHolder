@@ -58,7 +58,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
         ("gif", "GIF · Core"),
         ("json", "Lottie · CYLTableViewPlaceHolder/LottieSwift"),
         ("pag", "PAG · CYLTableViewPlaceHolder/PAG"),
-        ("riv", "Rive · CYLTableViewPlaceHolder/Rive"),
+        ("riv", "Rive · CYLTableViewPlaceHolder/Rive")
     ]
 
     /// The size of an icon: line icons and spinners read well at about the arrow's height, dots need width.
@@ -80,12 +80,14 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
         // MJRefresh's default style, unchanged: the arrow turns while pulling and a spinner replaces it while
         // refreshing. These controls have no icon API; the icons below belong to the animated-image controls only.
         let arrowSection = Section(title: CYLScenarioLocalizedString(.sectionRefreshArrow), rows: [
-            Row(title: CYLScenarioLocalizedString(.refreshArrowAuto), subtitle: "CYLRefreshNormalHeader · CYLRefreshAutoNormalFooter") {
+            Row(title: CYLScenarioLocalizedString(.refreshArrowAuto),
+                subtitle: "CYLRefreshNormalHeader · CYLRefreshAutoNormalFooter") {
                 (CYLRefreshNormalHeader(), CYLRefreshAutoNormalFooter())
             },
-            Row(title: CYLScenarioLocalizedString(.refreshArrowBack), subtitle: "CYLRefreshNormalHeader · CYLRefreshBackNormalFooter") {
+            Row(title: CYLScenarioLocalizedString(.refreshArrowBack),
+                subtitle: "CYLRefreshNormalHeader · CYLRefreshBackNormalFooter") {
                 (CYLRefreshNormalHeader(), CYLRefreshBackNormalFooter())
-            },
+            }
         ])
         let engineSections: [Section] = engines.compactMap { engine in
             let rows = names.filter { ($0 as NSString).pathExtension == engine.fileExtension }.map { name in
@@ -119,7 +121,8 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
             Row(title: CYLScenarioLocalizedString(.refreshByStates), subtitle: "setIconAnimation(bundled:size:for:)") {
                 // A different bundled icon for each state, one engine per state.
                 let header = CYLRefreshAnimationHeader()
-                header.setIconAnimation(bundled: "CYLRefreshPullCircle.json", size: CGSize(width: 28, height: 28), for: .idle)
+                header.setIconAnimation(bundled: "CYLRefreshPullCircle.json", size: CGSize(width: 28, height: 28),
+                                        for: .idle)
                 header.setIconAnimation(bundled: "CYLRefreshCounterClockwise.json", size: CGSize(width: 28, height: 28),
                                         for: .pulling)
                 header.setIconAnimation(bundled: "CYLPlaceholderProgress.pag", size: CGSize(width: 32, height: 32),
@@ -132,16 +135,19 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
             Row(title: CYLScenarioLocalizedString(.refreshBackFooter), subtitle: "CYLRefreshBackAnimationFooter") {
                 // The back footer shows its icon while idle and pulling too; "no more data" shows the text only.
                 let header = CYLRefreshAnimationHeader()
-                header.setIconAnimation(bundled: "CYLRefreshCycle.json", size: CGSize(width: 28, height: 28), for: .idle)
+                header.setIconAnimation(bundled: "CYLRefreshCycle.json", size: CGSize(width: 28, height: 28),
+                                        for: .idle)
                 let footer = CYLRefreshBackAnimationFooter()
-                footer.setIconAnimation(bundled: "CYLRefreshLoadMore.json", size: CGSize(width: 28, height: 28), for: .idle)
+                footer.setIconAnimation(bundled: "CYLRefreshLoadMore.json", size: CGSize(width: 28, height: 28),
+                                        for: .idle)
                 footer.setIconAnimation(bundled: "CYLRefreshClockwise.json", size: CGSize(width: 28, height: 28),
                                         for: .pulling)
                 footer.setIconAnimation(bundled: "CYLRefreshPetals.gif", size: CGSize(width: 28, height: 28),
                                         for: .refreshing)
                 return (header, footer)
             },
-            Row(title: CYLScenarioLocalizedString(.refreshByFilePath), subtitle: "setIconAnimation(filePath:size:for:)") {
+            Row(title: CYLScenarioLocalizedString(.refreshByFilePath),
+                subtitle: "setIconAnimation(filePath:size:for:)") {
                 // Any file on disk: here the full paths of two bundled files, one for pulling and one for refreshing.
                 let header = CYLRefreshAnimationHeader()
                 let footer = CYLRefreshAutoAnimationFooter()
@@ -153,7 +159,8 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
                 }
                 return (header, footer)
             },
-            Row(title: CYLScenarioLocalizedString(.refreshByAttributes), subtitle: "setIconAnimation(attributes:for:)") {
+            Row(title: CYLScenarioLocalizedString(.refreshByAttributes),
+                subtitle: "setIconAnimation(attributes:for:)") {
                 let header = CYLRefreshAnimationHeader()
                 let footer = CYLRefreshAutoAnimationFooter()
                 guard let icon = CYLPlaceholderView.path(forBundledAnimation: "CYLRefreshIcon.riv") else {
@@ -164,22 +171,25 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
                 let resting: [String: Any] = [
                     CYLPlaceholderItemAnimationFilePath: icon,
                     CYLPlaceholderItemAnimationSize: [32, 32],
-                    CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"],
+                    CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"]
                 ]
                 var turning = resting
-                turning[CYLPlaceholderItemAnimationOptions] = ["legacy": "1", "artboard": "refresh", "animation": "active"]
+                turning[CYLPlaceholderItemAnimationOptions] = ["legacy": "1", "artboard": "refresh",
+                                                               "animation": "active"]
                 header.setIconAnimation(attributes: resting, for: .idle)
                 header.setIconAnimation(attributes: turning, for: .refreshing)
                 footer.setIconAnimation(attributes: turning, for: .refreshing)
                 return (header, footer)
             },
-            Row(title: CYLScenarioLocalizedString(.refreshByConfiguration), subtitle: "RefreshIcons/refresh-icons.json") {
+            Row(title: CYLScenarioLocalizedString(.refreshByConfiguration),
+                subtitle: "RefreshIcons/refresh-icons.json") {
                 let header = CYLRefreshAnimationHeader()
                 let footer = CYLRefreshAutoAnimationFooter()
                 CYLRefreshIconConfiguration.apply(fileNamed: "refresh-icons.json", header: header, footer: footer)
                 return (header, footer)
             },
-            Row(title: CYLScenarioLocalizedString(.refreshGifNames), subtitle: "CYLRefreshGifHeader · setImages(_:for:)") {
+            Row(title: CYLScenarioLocalizedString(.refreshGifNames),
+                subtitle: "CYLRefreshGifHeader · setImages(_:for:)") {
                 // Code written for MJRefresh's names keeps working: the Gif classes are subclasses whose setImages call
                 // setAnimationImages, and the images are drawn by the icon's CYLPlaceholderView.
                 let arrows = CYLRefreshFrames.images(ofBundledGIF: "CYLRefreshArrows.gif")
@@ -190,7 +200,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
                 footer.setIconAnimation(bundled: "CYLRefreshThrobber.gif", size: CGSize(width: 20, height: 20),
                                         for: .refreshing)
                 return (header, footer)
-            },
+            }
         ]))
         return sections
     }()
@@ -229,7 +239,7 @@ enum CYLRefreshIconConfiguration {
 
     private static let states: [String: CYLRefreshState] = [
         "idle": .idle, "pulling": .pulling, "refreshing": .refreshing, "willRefresh": .willRefresh,
-        "noMoreData": .noMoreData,
+        "noMoreData": .noMoreData
     ]
 
     static func apply(fileNamed name: String, header: CYLRefreshIconAnimating, footer: CYLRefreshIconAnimating) {
@@ -253,7 +263,7 @@ enum CYLRefreshIconConfiguration {
                     control.setIconAnimation(attributes: [
                         CYLPlaceholderItemAnimationFilePath: path,
                         CYLPlaceholderItemAnimationSize: [size.width, size.height],
-                        CYLPlaceholderItemAnimationOptions: options,
+                        CYLPlaceholderItemAnimationOptions: options
                     ], for: state)
                 } else {
                     control.setIconAnimation(bundled: file, size: size, for: state)
@@ -269,7 +279,6 @@ final class CYLRefreshIconDemoViewController: UITableViewController {
     private let setup: CYLRefreshIconSetup
     private var rows = 15
     private let controls = CYLPlaybackControlsView(loops: true)
-
 
     fileprivate init(title: String, setup: @escaping CYLRefreshIconSetup) {
         self.setup = setup

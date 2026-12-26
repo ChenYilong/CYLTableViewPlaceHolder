@@ -34,7 +34,8 @@ private func temporaryAnimationFile(_ pathExtension: String) -> String {
  * [EN] `initWithItemAttributes:imageBundle:error:` as the Objective-C tests read it: the view or nil, and the error.
  * [CN] 以 Objective-C 测试的方式调用 `initWithItemAttributes:imageBundle:error:`：返回视图或 nil，以及错误。
  */
-private func makePlaceholder(_ attributes: [AnyHashable: Any], imageBundle: Bundle? = nil) -> (view: CYLPlaceholderView?, error: Error?) {
+private func makePlaceholder(_ attributes: [AnyHashable: Any],
+                             imageBundle: Bundle? = nil) -> (view: CYLPlaceholderView?, error: Error?) {
     do {
         return (try CYLPlaceholderView(itemAttributes: attributes, imageBundle: imageBundle), nil)
     } catch {
@@ -46,7 +47,8 @@ private func makePlaceholder(_ attributes: [AnyHashable: Any], imageBundle: Bund
  * [EN] `initWithItemContentsOfURL:imageBundle:error:`: the view or nil, and the error.
  * [CN] `initWithItemContentsOfURL:imageBundle:error:`：返回视图或 nil，以及错误。
  */
-private func makePlaceholder(contentsOf url: URL, imageBundle: Bundle? = nil) -> (view: CYLPlaceholderView?, error: Error?) {
+private func makePlaceholder(contentsOf url: URL, imageBundle: Bundle? = nil) -> (view: CYLPlaceholderView?,
+    error: Error?) {
     do {
         return (try CYLPlaceholderView(itemContentsOf: url, imageBundle: imageBundle), nil)
     } catch {
@@ -145,7 +147,8 @@ private class AutomaticTestSource: NSObject, UITableViewDataSource, UICollection
         UITableViewCell(style: .default, reuseIdentifier: nil)
     }
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { count }
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
     }
     // [EN] Only `cylReloadData` asks, and only the test that sets `legacyView` calls it.
@@ -172,7 +175,8 @@ private func pixelColor(_ image: UIImage, _ point: CGPoint) -> UIColor {
     var pixel: [UInt8] = [0, 0, 0, 0]
     let space = CGColorSpaceCreateDeviceRGB()
     pixel.withUnsafeMutableBytes { buffer in
-        guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8,
+                                      bytesPerRow: 4,
                                       space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
               let cgImage = image.cgImage else { return }
         let scale = image.scale
@@ -391,7 +395,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         placeholder.frame = CGRect(x: 0, y: 0, width: 480, height: 320)
         placeholder.layoutIfNeeded()
         XCTAssertTrue(indicator.frame.equalTo(placeholder.itemFrame))
-        placeholder.selectionIndicatorImage = image.resizableImage(withCapInsets: UIEdgeInsets(top: 1, left: 1, bottom: 1, right: 1))
+        placeholder.selectionIndicatorImage = image.resizableImage(withCapInsets: UIEdgeInsets(top: 1, left: 1,
+            bottom: 1, right: 1))
         XCTAssertEqual(indicator.contentMode, .scaleToFill)
         placeholder.selectionIndicatorImage = image.withRenderingMode(.alwaysOriginal)
         XCTAssertEqual(indicator.image?.renderingMode, .alwaysOriginal)
@@ -413,7 +418,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
             player = made
             return made
         }, forFileExtension: "CYLTEST"))
-        XCTAssertTrue(CYLPlaceholderView.registerAnimationFactory(nil, forFileExtension: "gif"), "no extension is reserved")
+        XCTAssertTrue(CYLPlaceholderView.registerAnimationFactory(nil, forFileExtension: "gif"),
+                      "no extension is reserved")
         XCTAssertFalse(CYLPlaceholderView.registerAnimationFactory(nil, forFileExtension: ".cyltest"))
         let image = try XCTUnwrap(CYLPlaceholderView.image(for: .noInternet))
         let path = temporaryAnimationFile("cyltest")
@@ -512,7 +518,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
                                         userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: keyboard)])
         table.layoutIfNeeded()
-        XCTAssertEqual(placeholder.frame.height, 280, accuracy: 0.1, "above the keyboard (CYLSearchViewController's report)")
+        XCTAssertEqual(placeholder.frame.height, 280, accuracy: 0.1,
+                       "above the keyboard (CYLSearchViewController's report)")
         NotificationCenter.default.post(name: UIResponder.keyboardWillHideNotification, object: nil, userInfo: nil)
         table.layoutIfNeeded()
         XCTAssertEqual(placeholder.frame.height, 480, accuracy: 0.1, "the keyboard hides: the whole table again")
@@ -728,7 +735,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         let placeholder = try XCTUnwrap(result.view)
         var reduces = true
         placeholder.reducesMotion = { reduces }
-        placeholder.image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { $0.fill(CGRect(x: 0, y: 0, width: 20, height: 20)) }
+        placeholder.image = UIGraphicsImageRenderer(size: CGSize(width: 20,
+            height: 20)).image { $0.fill(CGRect(x: 0, y: 0, width: 20, height: 20)) }
         placeholder.showsImageWhenAnimationEnds = true
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         placeholder.frame = window.bounds
@@ -782,7 +790,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         animator.identifier = "CYLTestGIF"
         animator.fileExtensions = ["gif"]
         animator.priority = CYLTabBarItemAnimatorPriority(rawValue: 2000)
-        // [EN] The class method `+registerAnimator:` forwards to the shared registry; Swift sees only the instance method.
+        // [EN] The class method `+registerAnimator:` forwards to the shared registry; Swift sees only the instance
+        // method.
         // [CN] 类方法 `+registerAnimator:` 转发给共享注册表；Swift 只能看到实例方法。
         CYLTabBarItemAnimatorRegistry.shared().register(animator)
         let path = CYLPlaceholderView.path(forBundledAnimation: "CYLRefreshArrows.gif")
@@ -966,7 +975,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         result = makePlaceholder([CYLPlaceholderItemMessage: NSNull()])
         XCTAssertNil(result.view)
         XCTAssertNotNil(result.error)
-        result = makePlaceholder([CYLPlaceholderItemImage: "missing-image"], imageBundle: CYLPlaceholderResourceBundle())
+        result = makePlaceholder([CYLPlaceholderItemImage: "missing-image"],
+                                 imageBundle: CYLPlaceholderResourceBundle())
         XCTAssertNil(result.view)
         XCTAssertNotNil(result.error)
     }
@@ -1311,7 +1321,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
             XCTAssertEqual(placeholder.imageView.tintColor, tint, "round \(round)")
         }
         // A color set on the view itself, not by an appearance default, also survives.
-        let explicit = try XCTUnwrap(makePlaceholder([CYLPlaceholderItemTitle: "Item", CYLPlaceholderItemIconColor: tint]).view)
+        let explicit = try XCTUnwrap(makePlaceholder([CYLPlaceholderItemTitle: "Item",
+                                                      CYLPlaceholderItemIconColor: tint]).view)
         explicit.tintColor = tint
         explicit.isSelected = true
         explicit.isSelected = false
@@ -1385,7 +1396,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         let paint: (CYLPlaceholderView) -> UIColor? = { $0.effectiveAnimationColors()?["**.Color"] }
         let gray = UIColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1)
         try assertFollowsAppearance(try lineIconView(), "no app color", expected: gray, read: paint)
-        try assertFollowsAppearance(try lineIconView(), selected: true, "selected, no app color", expected: gray, read: paint)
+        try assertFollowsAppearance(try lineIconView(), selected: true, "selected, no app color", expected: gray,
+                                    read: paint)
         let custom = try lineIconView()
         custom.defaultIconColor = appIconColor
         try assertFollowsAppearance(custom, "app color", expected: appIconColor, read: paint)
@@ -1492,7 +1504,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
         }
         let placeholder = try XCTUnwrap(makePlaceholder([
             CYLPlaceholderItemImage: solid(.blue, CGSize(width: 40, height: 30)).withRenderingMode(.alwaysOriginal),
-            CYLPlaceholderItemSelectedImage: solid(.green, CGSize(width: 40, height: 30)).withRenderingMode(.alwaysOriginal),
+            CYLPlaceholderItemSelectedImage: solid(.green,
+                                                   CGSize(width: 40, height: 30)).withRenderingMode(.alwaysOriginal),
             CYLPlaceholderItemTitle: "Rendered", CYLPlaceholderItemBackgroundColor: UIColor.white
         ]).view)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
@@ -1508,7 +1521,8 @@ final class CYLAutomaticPlaceholderTests: XCTestCase {
                 placeholder.layer.render(in: context.cgContext)
             }
         }
-        let imageCenter = placeholder.convert(CGPoint(x: placeholder.imageView.bounds.midX, y: placeholder.imageView.bounds.midY),
+        let imageCenter = placeholder.convert(CGPoint(x: placeholder.imageView.bounds.midX,
+                                                      y: placeholder.imageView.bounds.midY),
                                               from: placeholder.imageView)
         XCTAssertTrue(colorIsClose(pixelColor(render(), imageCenter), 0, 0, 1))
         placeholder.selectionIndicatorImage = solid(.red, CGSize(width: 4, height: 4))

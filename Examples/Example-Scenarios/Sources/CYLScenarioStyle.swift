@@ -3,8 +3,8 @@
 //  Example-Scenarios
 //
 //  The demo's one place for its look (docs/instructions/examples.md, "Liquid Glass first, a flat switch, and the page
-//  gradient"): Liquid Glass or flat for the tag lists and the tab bar together, switched at the top of the first tab, and
-//  the two-color gradient behind the tab pages, pale in light mode and deep in dark mode.
+//  gradient"): Liquid Glass or flat for the tag lists and the tab bar together, switched at the top of the first tab,
+//  and the two-color gradient behind the tab pages, pale in light mode and deep in dark mode.
 //
 
 import UIKit
@@ -23,14 +23,17 @@ enum CYLScenarioStyle {
 
     /// A color of `source` blended into `base` by `fraction` (0 is `source`, 1 is `base`).
     private static func blend(_ source: UIColor, toward base: UIColor, _ fraction: CGFloat) -> UIColor {
-        var (r1, g1, b1, a1, r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0, 0, 0, 0, 0)
+        var (r1, g1, b1, a1, r2, g2, b2, a2): (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat,
+                                               CGFloat) = (0, 0, 0, 0, 0, 0, 0, 0)
         source.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
         base.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
-        return UIColor(red: r1 + (r2 - r1) * fraction, green: g1 + (g2 - g1) * fraction, blue: b1 + (b2 - b1) * fraction, alpha: 1)
+        return UIColor(red: r1 + (r2 - r1) * fraction, green: g1 + (g2 - g1) * fraction,
+                       blue: b1 + (b2 - b1) * fraction, alpha: 1)
     }
 
     private static func rgb(_ hex: Int) -> UIColor {
-        UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
     }
 
     /// Dark mode's sources, read on 2026-11-30 from the profile the iTerm2 running on macOS uses (only a macOS session
@@ -113,12 +116,13 @@ enum CYLScenarioStyle {
 /// two waves moving across its lower part, so the glass section cards, tags and tail fold control have something to
 /// refract. Core Animation runs the waves (no timer); with Reduce Motion the gradient is still, without waves.
 final class CYLScenarioBackdropView: UIView {
-    override class var layerClass: AnyClass { CAGradientLayer.self }
+    override static var layerClass: AnyClass { CAGradientLayer.self }
 
     private struct Wave {
         let layer = CAShapeLayer()
         let color: KeyPath<CYLScenarioStyle.Palette, UIColor>
-        /// Where the wave's middle line is, as a part of the height. Kept low: the title and status bar stay on the dark end.
+        /// Where the wave's middle line is, as a part of the height. Kept low: the title and status bar stay on the
+        /// dark end.
         let level: CGFloat
         let amplitude: CGFloat
         /// The wavelength as a part of the width.
@@ -130,7 +134,7 @@ final class CYLScenarioBackdropView: UIView {
 
     private let waves = [
         Wave(color: \.upperWave, level: 0.60, amplitude: 28, length: 1.0, period: 9, movesRight: false),
-        Wave(color: \.lowerWave, level: 0.76, amplitude: 22, length: 0.75, period: 7, movesRight: true),
+        Wave(color: \.lowerWave, level: 0.76, amplitude: 22, length: 0.75, period: 7, movesRight: true)
     ]
     private static let animationKey = "wave"
     private var wavePathSize = CGSize.zero
@@ -141,13 +145,15 @@ final class CYLScenarioBackdropView: UIView {
         isAccessibilityElement = false
         accessibilityElementsHidden = true
         clipsToBounds = true
+        // swiftlint:disable:next force_cast - layerClass above fixes the type
         let gradient = layer as! CAGradientLayer
         gradient.startPoint = CGPoint(x: 0, y: 0)
         gradient.endPoint = CGPoint(x: 1, y: 1)
         waves.forEach { gradient.addSublayer($0.layer) }
         updateColors()
         // Core Animation drops a repeating animation while the app is in the background, so it is added again.
-        for name in [UIApplication.willEnterForegroundNotification, UIAccessibility.reduceMotionStatusDidChangeNotification] {
+        for name in [UIApplication.willEnterForegroundNotification,
+                     UIAccessibility.reduceMotionStatusDidChangeNotification] {
             NotificationCenter.default.addObserver(self, selector: #selector(restartWaves), name: name, object: nil)
         }
     }
@@ -159,6 +165,7 @@ final class CYLScenarioBackdropView: UIView {
         let palette = CYLScenarioStyle.palette(for: traitCollection.userInterfaceStyle)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        // swiftlint:disable:next force_cast - layerClass above fixes the type
         (layer as! CAGradientLayer).colors = [palette.start.cgColor, palette.end.cgColor]
         for wave in waves { wave.layer.fillColor = palette[keyPath: wave.color].cgColor }
         CATransaction.commit()

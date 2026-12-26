@@ -2,7 +2,8 @@ import React
 import React_RCTAppDelegate
 import UIKit
 
-/// [EN] Puts React Native's root view in the window of the scene (UIScene lifecycle, required by iOS 27); the app delegate set up the factory.
+/// [EN] Puts React Native's root view in the window of the scene (UIScene lifecycle, required by iOS 27); the app
+/// delegate set up the factory.
 /// [CN] 把 React Native 的根视图放进场景的窗口（UIScene 生命周期，iOS 27 要求）；工厂由应用代理准备好。
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?

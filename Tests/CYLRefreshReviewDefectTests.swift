@@ -29,7 +29,8 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
         XCTAssertEqual(CYLRefreshNormalHeader().triggerRate, 1, accuracy: 0.001, "the default stays 1")
     }
 
-    // [EN] A footer that ended with "no more data" and is held open after the content; returns the resting bottom offset.
+    // [EN] A footer that ended with "no more data" and is held open after the content; returns the resting bottom
+    // offset.
     private func heldFooter(loadsAgain: Bool) -> (UIWindow, CYLDefectScrollView, CYLRefreshBackNormalFooter, CGFloat) {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.isHidden = false
@@ -115,7 +116,7 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
             "zh": "松开立即刷新", "zh-CN": "松开立即刷新", "zh-SG": "松开立即刷新",
             "zh-Hans": "松开立即刷新", "zh-Hans-HK": "松开立即刷新",
             "zh-Hant": "鬆開立即刷新", "zh-TW": "鬆開立即刷新", "zh-HK": "鬆開立即刷新",
-            "zh-MO": "鬆開立即刷新", "zh_TW": "鬆開立即刷新", "zh-Hant-CN": "鬆開立即刷新",
+            "zh-MO": "鬆開立即刷新", "zh_TW": "鬆開立即刷新", "zh-Hant-CN": "鬆開立即刷新"
         ]
         for (language, text) in expected.sorted(by: { $0.key < $1.key }) {
             config.languageCode = language
@@ -124,8 +125,8 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
     }
 
     // [EN] One language switch for the core: with no refresh `languageCode`, the refresh texts follow
-    //      `CYLPlaceholderLocalization.language`, and a change tells the refresh controls (docs sweep 2026-12-09, issue-progress
-    //      "localization lookup macros"). A refresh `languageCode` still wins.
+    //      `CYLPlaceholderLocalization.language`, and a change tells the refresh controls (docs sweep 2026-12-09,
+    //      issue-progress "localization lookup macros"). A refresh `languageCode` still wins.
     // [CN] 核心只有一个语言开关：刷新没有设置 `languageCode` 时，刷新文案跟随 `CYLPlaceholderLocalization.language`，切换时通知刷新控件；
     //      设置了刷新 `languageCode` 时仍以它为准。
     func testRefreshTextsFollowThePlaceholderLanguageUntilTheirOwnIsSet() {
@@ -145,6 +146,7 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
         XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "松开立即刷新")
         config.languageCode = "zh-Hant"
         CYLPlaceholderLocalization.language = "zh-Hans"
-        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新", "the refresh's own language wins")
+        XCTAssertEqual(Bundle.cylLocalizedString(forKey: CYLRefreshHeaderPullingText), "鬆開立即刷新",
+                       "the refresh's own language wins")
     }
 }

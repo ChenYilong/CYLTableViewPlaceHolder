@@ -109,14 +109,14 @@ final class CYLFlowListViewController: CYLTagListScreenViewController {
                         symbol: "exclamationmark.circle", tint: .systemRed,
                         accessibilityIdentifier: "missingResourceFlow") { [weak self] in
                 self?.navigationController?.pushViewController(CYLMissingResourceViewController(), animated: true)
-            },
+            }
         ])
         // The HUD style: the page's loading progress, with SVProgressHUD's API.
         let hud = CYLTagSection(title: CYLScenarioLocalizedString(.sectionHUD), entries: [
             CYLTagEntry(title: CYLScenarioLocalizedString(.titleHUD), subtitle: "CYLPlaceholderHUD · .hud",
                         symbol: "hourglass", accessibilityIdentifier: "hudFlow") { [weak self] in
                 self?.navigationController?.pushViewController(CYLHUDViewController(), animated: true)
-            },
+            }
         ])
         return [flows, statusBar, hud]
     }
@@ -214,7 +214,7 @@ final class CYLFlowDetailViewController: UITableViewController, CYLTableViewPlac
         case .empty, .data: scenario = flow.scenario
         }
         return CYLPlaceholderStackView(scenario: scenario, actions: [
-            .retry: { [weak self] _, _ in self?.select(.data) },
+            .retry: { [weak self] _, _ in self?.select(.data) }
         ])
     }
 
@@ -223,7 +223,7 @@ final class CYLFlowDetailViewController: UITableViewController, CYLTableViewPlac
     private func setUpStateSwitcher() {
         let control = UISegmentedControl(items: [
             CYLScenarioLocalizedString(.stateEmpty), CYLScenarioLocalizedString(.stateFailed),
-            CYLScenarioLocalizedString(.stateOffline), CYLScenarioLocalizedString(.stateData),
+            CYLScenarioLocalizedString(.stateOffline), CYLScenarioLocalizedString(.stateData)
         ])
         control.selectedSegmentIndex = 0
         control.accessibilityIdentifier = "stateSwitcher"

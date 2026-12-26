@@ -10,11 +10,14 @@
 //      `+trailerWithRefreshingBlock:` / `+trailerWithRefreshingTarget:refreshingAction:`, which Swift spells as the
 //      initializers `init(refreshingBlock:)` / `init(refreshingTarget:refreshingAction:)` as before,
 //      `ignoredScrollViewContentInsetRight`, `automaticallyRefresh` with its `isAutomaticallyRefresh` getter,
-//      `triggerAutomaticallyRefreshPercent`, `autoTriggerTimes`) and the same behavior: the horizontal pull and release,
-//      the right inset while refreshing, the automatic trailer once per drag, the bounce settings given back on removal.
+//      `triggerAutomaticallyRefreshPercent`, `autoTriggerTimes`) and the same behavior: the horizontal pull and
+//      release, the right inset while refreshing, the automatic trailer once per drag, the bounce settings given back
+//      on removal.
 // [CN] 自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 11 步），Objective-C API（工厂方法 `+trailerWithRefreshingBlock:` /
-//      `+trailerWithRefreshingTarget:refreshingAction:`，Swift 仍写作初始化方法 `init(refreshingBlock:)` / `init(refreshingTarget:refreshingAction:)`；
-//      `ignoredScrollViewContentInsetRight`、getter 为 `isAutomaticallyRefresh` 的 `automaticallyRefresh`、`triggerAutomaticallyRefreshPercent`、
+//      `+trailerWithRefreshingTarget:refreshingAction:`，Swift 仍写作初始化方法 `init(refreshingBlock:)` /
+//      `init(refreshingTarget:refreshingAction:)`；
+//      `ignoredScrollViewContentInsetRight`、getter 为 `isAutomaticallyRefresh` 的 `automaticallyRefresh`、
+//      `triggerAutomaticallyRefreshPercent`、
 //      `autoTriggerTimes`）与行为均不变：横向拉动并松手、刷新时的右侧 inset、自动 trailer 每次拖动触发一次、移除时恢复回弹设置。
 
 import UIKit
@@ -44,7 +47,8 @@ open class CYLRefreshTrailer: CYLRefreshComponent {
     // MARK: - Factories
 
     /**
-     * [EN] Creates a trailer that calls `refreshingBlock` when it refreshes (Objective-C `+trailerWithRefreshingBlock:`).
+     * [EN] Creates a trailer that calls `refreshingBlock` when it refreshes (Objective-C
+     * `+trailerWithRefreshingBlock:`).
      * [CN] 创建trailer，刷新时调用 `refreshingBlock`（Objective-C 的 `+trailerWithRefreshingBlock:`）。
      */
     public convenience init(refreshingBlock: @escaping CYLRefreshComponentAction) {
@@ -75,7 +79,8 @@ open class CYLRefreshTrailer: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Objective-C: `+trailerWithRefreshingTarget:refreshingAction:`; returns an instance of the class it is sent to.
+     * [EN] Objective-C: `+trailerWithRefreshingTarget:refreshingAction:`; returns an instance of the class it is sent
+     * to.
      * [CN] Objective-C：`+trailerWithRefreshingTarget:refreshingAction:`；返回接收消息的类的实例。
      */
     @objc(trailerWithRefreshingTarget:refreshingAction:)
@@ -95,8 +100,8 @@ open class CYLRefreshTrailer: CYLRefreshComponent {
     @objc open var ignoredScrollViewContentInsetRight: CGFloat = 0
 
     /**
-     * Whether scrolling to the end starts refreshing without a release (default NO, which keeps the pull-and-release behavior).
-     * Only applies when the content is wider than the scroll view.
+     * Whether scrolling to the end starts refreshing without a release (default NO, which keeps the pull-and-release
+     * behavior). Only applies when the content is wider than the scroll view.
      */
     @objc(automaticallyRefresh)
     open var isAutomaticallyRefresh: Bool {
@@ -318,8 +323,8 @@ open class CYLRefreshTrailer: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Ends a refresh and gives the bounce settings back when leaving a scroll view; bounces horizontally in the new
-     *      one. [CN] 离开滚动视图时结束刷新并恢复回弹设置；在新滚动视图中开启横向回弹。
+     * [EN] Ends a refresh and gives the bounce settings back when leaving a scroll view; bounces horizontally in the
+     *      new one. [CN] 离开滚动视图时结束刷新并恢复回弹设置；在新滚动视图中开启横向回弹。
      */
     open override func willMove(toSuperview newSuperview: UIView?) {
         if let oldScrollView = scrollView {

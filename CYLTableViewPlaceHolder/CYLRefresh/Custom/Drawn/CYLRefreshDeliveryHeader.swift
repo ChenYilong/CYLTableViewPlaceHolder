@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDeliveryHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDeliveryHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -53,7 +53,7 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
         let imageUmbrella = CYLRefreshVectorImage()
         imageUmbrella.parserPaths([
             Self.pathUmbrella1, Self.pathUmbrella2, Self.pathUmbrella3, Self.pathUmbrella4,
-            Self.pathUmbrella5, Self.pathUmbrella6, Self.pathUmbrella7, Self.pathUmbrella8,
+            Self.pathUmbrella5, Self.pathUmbrella6, Self.pathUmbrella7, Self.pathUmbrella8
         ])
         imageUmbrella.parserColors([
             UIColor(red: 0x92 / 255.0, green: 0xdf / 255.0, blue: 0xeb / 255.0, alpha: 1),
@@ -63,7 +63,7 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
             UIColor(red: 0x25 / 255.0, green: 0xa9 / 255.0, blue: 0xde / 255.0, alpha: 1),
             UIColor(red: 0x11 / 255.0, green: 0xab / 255.0, blue: 0xe4 / 255.0, alpha: 1),
             UIColor(red: 0x0e / 255.0, green: 0x9b / 255.0, blue: 0xd8 / 255.0, alpha: 1),
-            UIColor(red: 0x40 / 255.0, green: 0xb7 / 255.0, blue: 0xe1 / 255.0, alpha: 1),
+            UIColor(red: 0x40 / 255.0, green: 0xb7 / 255.0, blue: 0xe1 / 255.0, alpha: 1)
         ])
         imageUmbrella.setGeometricWidth(200)
 
@@ -74,7 +74,7 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
             UIColor(red: 0xf2 / 255.0, green: 0x97 / 255.0, blue: 0x3c / 255.0, alpha: 1),
             UIColor(red: 0xed / 255.0, green: 0x80 / 255.0, blue: 0x30 / 255.0, alpha: 1),
             UIColor(red: 0xfe / 255.0, green: 0xc0 / 255.0, blue: 0x51 / 255.0, alpha: 1),
-            UIColor(red: 0xf7 / 255.0, green: 0xad / 255.0, blue: 0x49 / 255.0, alpha: 1),
+            UIColor(red: 0xf7 / 255.0, green: 0xad / 255.0, blue: 0x49 / 255.0, alpha: 1)
         ])
         imageBox.setGeometricWidth(50)
 
@@ -131,7 +131,8 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
      * [EN] Fades the box while over-pulled and redraws.
      * [CN] 过度下拉时让包裹变淡，并重绘。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
 
         if status != .refreshing {
@@ -189,7 +190,8 @@ open class CYLRefreshDeliveryHeader: CYLRefreshDrawnHeader {
         let heightBox = imageBox.size.height
         let heightExpand = expandHeight
         let centerY = height - heightExpand / 2 + shake
-        let centerYBox = centerY + (heightExpand / 2 - heightBox) - min(heightExpand / 2 - heightBox, appreciation * 100)
+        let centerYBox = centerY + (heightExpand / 2 - heightBox) - min(heightExpand / 2 - heightBox,
+            appreciation * 100)
         imageBox.move(to: CGPoint(x: width / 2 - widthBox / 2, y: centerYBox - heightBox / 4))
         imageBox.render(in: context)
     }

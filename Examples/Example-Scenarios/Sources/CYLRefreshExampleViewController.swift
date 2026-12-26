@@ -41,7 +41,8 @@ final class CYLRefreshExampleViewController: UITableViewController {
             methods: ["example01", "example02", "example03", "example04", "example05", "example06"],
             viewControllers: [table])
         let exam1 = CYLRefreshExample(header: .mjSectionFooter,
-            titles: [.mjDefault, .mjAnimatedImages, .mjHideRefreshingText, .mjAllLoaded, .mjNoAutoLoading, .mjCustomText,
+            titles: [.mjDefault, .mjAnimatedImages, .mjHideRefreshingText, .mjAllLoaded, .mjNoAutoLoading,
+                     .mjCustomText,
                      .mjHideAfterLoading, .mjAutoBack01, .mjAutoBack02, .mjCustomAutoControl, .mjCustomBackControl],
             methods: ["example11", "example12", "example13", "example14", "example15", "example16", "example17",
                       "example18", "example19", "example20", "example21"],
@@ -52,7 +53,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
             viewControllers: [
                 ("CYLRefreshCollectionViewController", { CYLRefreshCollectionViewController() }),
                 ("CYLRefreshPinHeaderCollectionViewController", { CYLRefreshPinHeaderCollectionViewController() }),
-                ("CYLRefreshHorizontalCollectionViewController", { CYLRefreshHorizontalCollectionViewController() }),
+                ("CYLRefreshHorizontalCollectionViewController", { CYLRefreshHorizontalCollectionViewController() })
             ])
         let exam3 = CYLRefreshExample(header: .mjSectionWeb, titles: [.mjWebPullOld, .mjWebPull],
             methods: ["example40", "example41"],
@@ -71,14 +72,18 @@ final class CYLRefreshExampleViewController: UITableViewController {
         let stylesDemo: (name: String, make: () -> CYLRefreshExampleRunning) =
             ("CYLRefreshStylesDemoViewController", { CYLRefreshStylesDemoViewController() })
         let styles: [(CYLScenarioL10n, String)] = [
-            (.refreshStyleDelivery, "styleDelivery"), (.refreshStyleClassics, "styleClassics"), (.refreshStyleDropBox, "styleDropBox"),
-            (.refreshStylePhoenix, "stylePhoenix"), (.refreshStyleTaurus, "styleTaurus"), (.refreshStyleBezierRadar, "styleBezierRadar"),
+            (.refreshStyleDelivery, "styleDelivery"), (.refreshStyleClassics, "styleClassics"), (.refreshStyleDropBox,
+                "styleDropBox"),
+            (.refreshStylePhoenix, "stylePhoenix"), (.refreshStyleTaurus, "styleTaurus"), (.refreshStyleBezierRadar,
+                "styleBezierRadar"),
             (.refreshStyleBezierCircle, "styleBezierCircle"), (.refreshStyleStoreHouse, "styleStoreHouse"),
-            (.refreshStyleWaveSwipe, "styleWaveSwipe"), (.refreshStyleOriginal, "styleOriginal"), (.refreshStyleMaterial, "styleMaterial"),
+            (.refreshStyleWaveSwipe, "styleWaveSwipe"), (.refreshStyleOriginal,
+                                                         "styleOriginal"), (.refreshStyleMaterial, "styleMaterial"),
             (.refreshStyleGameHitBlock, "styleGameHitBlock"), (.refreshStyleGameBattleCity, "styleGameBattleCity"),
             (.refreshStyleFly, "styleFly"), (.refreshStyleClassicsFooter, "styleClassicsFooter"),
             // flutter_easy_refresh's drawn footers (CYLRefreshDrawnFooter), on the same page.
-            (.refreshStyleBezierRadarFooter, "styleBezierRadarFooter"), (.refreshStyleMaterialFooter, "styleMaterialFooter"),
+            (.refreshStyleBezierRadarFooter, "styleBezierRadarFooter"), (.refreshStyleMaterialFooter,
+                "styleMaterialFooter"),
             (.refreshStyleDeliveryFooter, "styleDeliveryFooter"), (.refreshStylePhoenixFooter, "stylePhoenixFooter"),
             (.refreshStyleTaurusFooter, "styleTaurusFooter"),
             // flutter_easy_refresh's Rive style packages (CYLRefreshRiveHeader), with the example's own .riv files.
@@ -90,7 +95,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
             (.refreshStyleSVGABow, "styleSvgaBow"), (.refreshStyleSVGABubbles, "styleSvgaBubbles"),
             (.refreshStyleSVGAHalloween, "styleSvgaHalloween"), (.refreshStyleSVGASkating, "styleSvgaSkating"),
             (.refreshStyleSVGASpace, "styleSvgaSpace"), (.refreshStyleSVGASquats, "styleSvgaSquats"),
-            (.refreshStyleSVGASpaceFooter, "styleSvgaSpaceFooter"),
+            (.refreshStyleSVGASpaceFooter, "styleSvgaSpaceFooter")
         ]
         let exam6 = CYLRefreshExample(header: .refreshStyleSection, titles: styles.map { $0.0 },
                                       methods: styles.map { $0.1 }, viewControllers: [stylesDemo])
@@ -99,8 +104,9 @@ final class CYLRefreshExampleViewController: UITableViewController {
             ("CYLEasyRefreshDemoViewController", { CYLEasyRefreshDemoViewController() })
         let pages: [(CYLScenarioL10n, String)] = [
             (.easyCupertino, "easyCupertino"), (.easySecondary, "easySecondary"), (.easyTriggerMode, "easyTriggerMode"),
-            (.easyRefreshOnStart, "easyRefreshOnStart"), (.easyPaging, "easyPaging"), (.easyScrollMode, "easyScrollMode"), (.easyListener, "easyListener"),
-            (.easyChat, "easyChat"), (.easyUserProfile, "easyUserProfile"),
+            (.easyRefreshOnStart, "easyRefreshOnStart"), (.easyPaging, "easyPaging"), (.easyScrollMode,
+                "easyScrollMode"), (.easyListener, "easyListener"),
+            (.easyChat, "easyChat"), (.easyUserProfile, "easyUserProfile")
         ]
         let exam7 = CYLRefreshExample(header: .easySection, titles: pages.map { $0.0 },
                                       methods: pages.map { $0.1 }, viewControllers: [easy])

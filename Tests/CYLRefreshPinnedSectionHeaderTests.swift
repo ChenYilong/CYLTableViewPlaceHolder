@@ -15,12 +15,14 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        tableView.dequeueReusableHeaderFooterView(withIdentifier: "h") ?? UITableViewHeaderFooterView(reuseIdentifier: "h")
+        tableView.dequeueReusableHeaderFooterView(withIdentifier: "h")
+            ?? UITableViewHeaderFooterView(reuseIdentifier: "h")
     }
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { count }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "c", for: indexPath)
     }
 
@@ -33,8 +35,8 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    // [EN] Waits for the end state of an animation (a loaded CI runner can take longer than the sampling window); the assertion
-    //      after it checks the same value. [CN] 等待动画的最终状态（负载高的 CI 机器可能比采样时间更久）；之后的断言检查同样的值。
+    // [EN] Waits for the end state of an animation (a loaded CI runner can take longer than the sampling window); the
+    //      assertion after it checks the same value. [CN] 等待动画的最终状态（负载高的 CI 机器可能比采样时间更久）；之后的断言检查同样的值。
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) {
         cylWait(timeout: timeout, until: condition)
     }
@@ -111,10 +113,12 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
         layout.minimumLineSpacing = 0
         layout.headerReferenceSize = CGSize(width: 375, height: 100)
         layout.sectionHeadersPinToVisibleBounds = true
-        let collection = UICollectionView(frame: CGRect(x: 0, y: 64, width: 375, height: 603), collectionViewLayout: layout)
+        let collection = UICollectionView(frame: CGRect(x: 0, y: 64, width: 375, height: 603),
+                                          collectionViewLayout: layout)
         collection.contentInsetAdjustmentBehavior = .never
         collection.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "c")
-        collection.register(UICollectionReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+        collection.register(UICollectionReusableView.self,
+                            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
                             withReuseIdentifier: "h")
         collection.dataSource = self
         let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
@@ -151,7 +155,8 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
         layout.itemSize = CGSize(width: 375, height: 80)
         let collection = UICollectionView(frame: window.bounds, collectionViewLayout: layout)
         collection.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "c")
-        collection.register(UICollectionReusableView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+        collection.register(UICollectionReusableView.self,
+                            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
                             withReuseIdentifier: "h")
         count = 20
         collection.dataSource = self
@@ -167,7 +172,8 @@ final class CYLRefreshPinnedSectionHeaderTests: XCTestCase, UITableViewDataSourc
         collection.contentOffset.y = -120
         collection.layoutIfNeeded()
         header.state = .refreshing
-        XCTAssertLessThan(largestHeaderGap(of: collection, for: 0.5) { background }, 1, "in place when refreshing starts")
+        XCTAssertLessThan(largestHeaderGap(of: collection, for: 0.5) { background }, 1,
+                          "in place when refreshing starts")
         waitUntil { abs(collection.contentOffset.y + header.frame.height) <= 0.5 }
         XCTAssertEqual(collection.contentOffset.y, -header.frame.height, accuracy: 0.5)
         header.endRefreshing()

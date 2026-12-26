@@ -9,14 +9,16 @@
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API (`gifView`,
 //      `setImages:duration:forState:`, `setImages:forState:`): the MJRefresh names call the general methods of
 //      CYLRefreshAutoAnimationFooter, so old code keeps working.
-// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 9 步），Objective-C API（`gifView`、`setImages:duration:forState:`、
+// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 9 步），Objective-C API（`gifView`、
+// `setImages:duration:forState:`、
 //      `setImages:forState:`）不变：MJRefresh 的方法名调用 CYLRefreshAutoAnimationFooter 的通用方法，旧代码照常工作。
 
 import UIKit
 
 /**
- * [EN] The MJRefresh name of `CYLRefreshAutoAnimationFooter`, kept for compatibility: `gifView` and `setImages:…` call the general
- *      methods. New code can use `CYLRefreshAutoAnimationFooter`. [CN] `CYLRefreshAutoAnimationFooter` 在 MJRefresh 中的名字，为兼容保留：`gifView` 与
+ * [EN] The MJRefresh name of `CYLRefreshAutoAnimationFooter`, kept for compatibility: `gifView` and `setImages:…` call
+ *      the general methods. New code can use `CYLRefreshAutoAnimationFooter`. [CN] `CYLRefreshAutoAnimationFooter` 在
+ *      MJRefresh 中的名字，为兼容保留：`gifView` 与
  *      `setImages:…` 调用通用方法。新代码可以使用 `CYLRefreshAutoAnimationFooter`。
  */
 @objc(CYLRefreshAutoGifFooter)

@@ -90,7 +90,8 @@ final class CYLRefreshStyleFactoryTests: XCTestCase {
 
     func testTheEnumMirrorsAndroidsCYLRefreshStyle() {
         XCTAssertEqual(CYLRefreshStyle.allCases.map { $0.key },
-                       ["classic", "cupertino", "material", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus", "rive"])
+                       ["classic", "cupertino", "material", "bezierRadar", "bezierCircle", "delivery", "phoenix",
+                        "taurus", "rive"])
         XCTAssertEqual(CYLRefreshStyle.fromKey("phoenix"), .phoenix)
         XCTAssertNil(CYLRefreshStyle.fromKey("rainbow"))
         XCTAssertNil(CYLRefreshStyle.fromKey(nil))

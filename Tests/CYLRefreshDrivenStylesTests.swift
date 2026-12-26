@@ -2,9 +2,10 @@
 //  CYLRefreshDrivenStylesTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] Every refresh style under `CYLRefreshDrivenLayout`: row 6 of the native bridge map (docs/Refresh-Library-Parity.md).
-//       The drawn headers and footers read the layout's private scroll view through the same KVO as under a finger, so each
-//       one runs a whole refresh fed by `drive(offset:dragging:startedAtEdge:)` and `release()`, follows the offset and draws.
+//  [EN] Every refresh style under `CYLRefreshDrivenLayout`: row 6 of the native bridge map
+//       (docs/Refresh-Library-Parity.md). The drawn headers and footers read the layout's private scroll view through
+//       the same KVO as under a finger, so each one runs a whole refresh fed by `drive(offset:dragging:startedAtEdge:)`
+//       and `release()`, follows the offset and draws.
 //  [CN] `CYLRefreshDrivenLayout` 下的每种刷新样式：原生桥接表第 6 行（docs/Refresh-Library-Parity.md）。手绘刷新头与刷新尾通过与手指
 //       下拉相同的 KVO 读取布局内的私有滚动视图，因此每种样式都由 `drive(offset:dragging:startedAtEdge:)` 与 `release()` 输入、
 //       完成一次完整刷新、跟随偏移并绘制。
@@ -47,10 +48,12 @@ final class CYLRefreshDrivenStylesTests: XCTestCase {
         let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
             view.layer.render(in: context.cgContext)
         }
-        guard let cg = image.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
+        guard let cg = image.cgImage, let data = cg.dataProvider?.data,
+            let bytes = CFDataGetBytePtr(data) else { return 0 }
         let bytesPerPixel = cg.bitsPerPixel / 8
         var count = 0
-        for index in stride(from: 0, to: CFDataGetLength(data) - 3, by: bytesPerPixel) where bytes[index + 3] > 0 { count += 1 }
+        for index in stride(from: 0, to: CFDataGetLength(data) - 3,
+                            by: bytesPerPixel) where bytes[index + 3] > 0 { count += 1 }
         return count
     }
 
@@ -105,7 +108,8 @@ final class CYLRefreshDrivenStylesTests: XCTestCase {
             header.endRefreshing()
             XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 8), "\(style.name) ends idle")
             XCTAssertEqual(phases.first, .pullToRefresh, style.name)
-            XCTAssertTrue(phases.contains(.releaseToRefresh) && phases.contains(.refreshing), "\(style.name): \(phases)")
+            XCTAssertTrue(phases.contains(.releaseToRefresh) && phases.contains(.refreshing),
+                          "\(style.name): \(phases)")
             layout.removeFromSuperview()
         }
     }

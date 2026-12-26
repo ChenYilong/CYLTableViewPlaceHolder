@@ -28,8 +28,8 @@ private func CYLPlaceholderStatusBackgroundColor() -> UIColor {
     return UIColor { traits in traits.userInterfaceStyle == .dark ? dark : light }
 }
 
-// [EN] ChatKit used gray (about 3:1 on the pink); #555555 keeps the look and reaches 4.9:1 (WCAG AA). Light pink text in
-//      Dark Mode. [CN] ChatKit 使用灰色（在粉红背景上约 3:1）；#555555 保持观感并达到 4.9:1（WCAG AA）。深色模式下为浅粉色文字。
+// [EN] ChatKit used gray (about 3:1 on the pink); #555555 keeps the look and reaches 4.9:1 (WCAG AA). Light pink text
+//      in Dark Mode. [CN] ChatKit 使用灰色（在粉红背景上约 3:1）；#555555 保持观感并达到 4.9:1（WCAG AA）。深色模式下为浅粉色文字。
 private func CYLPlaceholderStatusTextColor() -> UIColor {
     let light = UIColor(white: 0x55 / 255.0, alpha: 1)
     let dark = UIColor(red: 242 / 255.0, green: 208 / 255.0, blue: 208 / 255.0, alpha: 1)
@@ -64,8 +64,8 @@ open class CYLPlaceholderStatusView: UIView {
     @objc public let placeholderView: CYLPlaceholderView
 
     /**
-     * [EN] Runs on a tap, after the delegate. With neither a handler nor a delegate, the bar is plain text for VoiceOver;
-     *      with one, it is a button. [CN] 点击时在代理之后执行。没有处理也没有代理时，状态条对 VoiceOver 是普通文字；有其一时是按钮。
+     * [EN] Runs on a tap, after the delegate. With neither a handler nor a delegate, the bar is plain text for
+     *      VoiceOver; with one, it is a button. [CN] 点击时在代理之后执行。没有处理也没有代理时，状态条对 VoiceOver 是普通文字；有其一时是按钮。
      */
     @objc open var tapHandler: ((CYLPlaceholderStatusView) -> Void)? {
         didSet { updateTapHandling() }
@@ -78,7 +78,8 @@ open class CYLPlaceholderStatusView: UIView {
         var attributes = [String: Any]()
         attributes[CYLPlaceholderItemTitle] = CYLPlaceholderLocalizedStringForKey("CYLPlaceholderStatusNetworkUnavailable",
                                                                                   "Network unavailable, Check network")
-        if let icon = UIImage(named: "CYLPlaceholderStatusFail", in: CYLPlaceholderResourceBundle(), compatibleWith: nil) {
+        if let icon = UIImage(named: "CYLPlaceholderStatusFail", in: CYLPlaceholderResourceBundle(),
+                              compatibleWith: nil) {
             attributes[CYLPlaceholderItemImage] = icon
         }
         let inset = placeholderStatusIconInset
@@ -98,6 +99,7 @@ open class CYLPlaceholderStatusView: UIView {
      */
     public override convenience init(frame: CGRect) {
         // [EN] The network bar's attributes are valid. [CN] 网络提示条的属性总是有效。
+        // swiftlint:disable:next force_try - packaged constant attributes
         try! self.init(frame: frame, itemAttributes: CYLPlaceholderStatusView.networkUnavailableItemAttributes)
     }
 
@@ -116,7 +118,8 @@ open class CYLPlaceholderStatusView: UIView {
             if attributes[CYLPlaceholderItemImageInsets] == nil { merged.removeValue(forKey: CYLPlaceholderItemImageInsets) }
         }
         merged[CYLPlaceholderItemContentAxis] = "horizontal"
-        try self.init(frame: CGRect(x: 0, y: 0, width: 0, height: CYLPlaceholderStatusViewHight), itemAttributes: merged)
+        try self.init(frame: CGRect(x: 0, y: 0, width: 0, height: CYLPlaceholderStatusViewHight),
+                      itemAttributes: merged)
     }
 
     /**
@@ -130,7 +133,7 @@ open class CYLPlaceholderStatusView: UIView {
         let keys = [
             "image": CYLPlaceholderItemImage, "titleColor": CYLPlaceholderItemTitleColor,
             "backgroundColor": CYLPlaceholderItemBackgroundColor,
-            "accessibilityIdentifier": CYLPlaceholderItemAccessibilityIdentifier,
+            "accessibilityIdentifier": CYLPlaceholderItemAccessibilityIdentifier
         ]
         var attributes = [String: Any]()
         for key in ["text", "textKey", "image", "titleColor", "backgroundColor", "accessibilityIdentifier"] {
@@ -139,14 +142,16 @@ open class CYLPlaceholderStatusView: UIView {
             if let attribute = keys[key] { attributes[attribute] = value }
         }
         var text = configuration["text"] as? String
-        if let textKey = configuration["textKey"] as? String { text = CYLPlaceholderLocalizedStringForKey(textKey, text) }
+        if let textKey = configuration["textKey"] as? String { text = CYLPlaceholderLocalizedStringForKey(textKey,
+            text) }
         if let text = text { attributes[CYLPlaceholderItemTitle] = text }
         try self.init(itemAttributes: attributes)
     }
 
     /**
-     * [EN] Objective-C: `-initWithConfiguration:error:`. It takes any object, as the Objective-C initializer did, so that
-     *      a configuration that is not a dictionary returns the configuration error instead of failing in the Swift bridge.
+     * [EN] Objective-C: `-initWithConfiguration:error:`. It takes any object, as the Objective-C initializer did, so
+     *      that a configuration that is not a dictionary returns the configuration error instead of failing in the
+     *      Swift bridge.
      * [CN] Objective-C：`-initWithConfiguration:error:`。与原 Objective-C 初始化方法一样接受任意对象，配置不是字典时返回配置错误，
      *      而不是在 Swift 桥接时崩溃。
      */

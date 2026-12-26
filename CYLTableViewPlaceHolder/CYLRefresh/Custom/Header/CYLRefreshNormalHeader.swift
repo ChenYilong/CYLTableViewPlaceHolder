@@ -6,7 +6,8 @@
 //  Copyright (c) 2015年 小码哥. All rights reserved.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API (`arrowView`, `iconSize`,
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 9), with the same Objective-C API (`arrowView`,
+// `iconSize`,
 //      `loadingView`, the deprecated `activityIndicatorViewStyle`) and the same arrow rotation, spinner and layout. The
 //      class factories (`+headerWithRefreshingBlock:`, `+headerWithRefreshingTarget:refreshingAction:`) are inherited
 //      and still return a `CYLRefreshNormalHeader`.
@@ -48,8 +49,8 @@ open class CYLRefreshNormalHeader: CYLRefreshStateHeader {
      */
     @objc open var arrowView: UIImageView {
         if let arrowView = storedArrowView { return arrowView }
-        // [EN] System image view: MJRefresh's original arrow, kept unchanged by the owner's decision (the arrow controls keep
-        //      MJRefresh's arrow logic and rotation), so CYLPlaceholderView is not used here.
+        // [EN] System image view: MJRefresh's original arrow, kept unchanged by the owner's decision (the arrow
+        //      controls keep MJRefresh's arrow logic and rotation), so CYLPlaceholderView is not used here.
         // [CN] 系统图片视图：MJRefresh 原有的箭头，按维护者决定保持原样（箭头控件保留 MJRefresh 的箭头逻辑与旋转），因此这里不使用 CYLPlaceholderView。
         let arrowView = UIImageView(image: Bundle.cylArrowImage())
         addSubview(arrowView)
@@ -122,7 +123,8 @@ open class CYLRefreshNormalHeader: CYLRefreshStateHeader {
                 timeWidth = timeLabel.cylTextWidth()
             }
             let textWidth = max(stateWidth, timeWidth)
-            // [EN] iconOnTrailingSide (default NO) puts the arrow after the text. [CN] iconOnTrailingSide（默认 NO）把箭头放到文字后面。
+            // [EN] iconOnTrailingSide (default NO) puts the arrow after the text.
+            // [CN] iconOnTrailingSide（默认 NO）把箭头放到文字后面。
             if iconOnTrailingSide {
                 arrowCenterX += textWidth / 2 + labelLeftInset
             } else {

@@ -1,6 +1,7 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshBezierCircleHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from
+//  Header/UIRefreshBezierCircleHeader.m (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh
+//  prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -18,7 +19,8 @@ import UIKit
 open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimatorDelegate {
 
     private static let targetDegree = 270
-    // [EN] `0.8f` promoted to double, as the Objective-C expressions computed it. [CN] 提升为 double 的 `0.8f`，与 Objective-C 表达式相同。
+    // [EN] `0.8f` promoted to double, as the Objective-C expressions computed it.
+    // [CN] 提升为 double 的 `0.8f`，与 Objective-C 表达式相同。
     private static let pointEightF = CGFloat(Float(0.8))
 
     private var springRatio: CGFloat = 0
@@ -112,7 +114,7 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
         animator.setFromToPoints([
             NSNumber(value: Double(waveHeight)), NSNumber(value: 0),
             NSNumber(value: Double(animatorHeight * -1.0)), NSNumber(value: 0),
-            NSNumber(value: Double(animatorHeight * -0.4)), NSNumber(value: 0),
+            NSNumber(value: Double(animatorHeight * -0.4)), NSNumber(value: 0)
         ])
         animator.delegate = self
         animator.duration = durationNormal * 4
@@ -269,7 +271,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
             beforeColor?.setFill()
 
             context.beginPath()
-            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0,
+                           endAngle: 2 * .pi, clockwise: false)
             context.fillPath()
 
             let outerR = bollRadius + strokeWidth * 2 * (1 + finishRatio / ratio1)
@@ -280,7 +283,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
             // 线的宽度
             context.setLineWidth(strokeWidth)
             context.beginPath()
-            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: outerR, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: outerR, startAngle: 0, endAngle: 2 * .pi,
+                           clockwise: false)
             context.drawPath(using: .stroke)
         }
 
@@ -291,7 +295,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
             bollY = CGFloat(Int32(headHeight / 2 + (headHeight - headHeight / 2) * CGFloat(fraction)))
 
             context.beginPath()
-            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0,
+                           endAngle: 2 * .pi, clockwise: false)
             context.fillPath()
 
             if bollY >= headHeight - bollRadius * 1.5 {
@@ -348,7 +353,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
             context.fillPath()
         } else {
             context.beginPath()
-            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+            context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0,
+                           endAngle: 2 * .pi, clockwise: false)
             context.fillPath()
         }
     }
@@ -359,7 +365,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
         colorAccent?.setFill()
 
         context.beginPath()
-        context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+        context.addArc(center: CGPoint(x: width / 2, y: bollY), radius: bollRadius, startAngle: 0, endAngle: 2 * .pi,
+                       clockwise: false)
         context.fillPath()
 
         let height = expandHeight
@@ -381,7 +388,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
         context.move(to: CGPoint(x: startX, y: startY))
         context.addQuadCurve(to: CGPoint(x: bezier2x, y: bottom), control: CGPoint(x: bezier1x, y: bottom))
         context.addLine(to: CGPoint(x: width - bezier2x, y: bottom))
-        context.addQuadCurve(to: CGPoint(x: width - startX, y: startY), control: CGPoint(x: width - bezier1x, y: bottom))
+        context.addQuadCurve(to: CGPoint(x: width - startX, y: startY),
+                             control: CGPoint(x: width - bezier1x, y: bottom))
         context.closePath()
         context.fillPath()
     }
@@ -399,7 +407,8 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
             context.move(to: CGPoint(x: 0, y: 0))
             context.addLine(to: CGPoint(x: width, y: 0))
             context.addLine(to: CGPoint(x: width, y: baseHeight))
-            context.addQuadCurve(to: CGPoint(x: 0, y: baseHeight), control: CGPoint(x: width / 2, y: baseHeight + waveHeight * 2))
+            context.addQuadCurve(to: CGPoint(x: 0, y: baseHeight),
+                                 control: CGPoint(x: width / 2, y: baseHeight + waveHeight * 2))
             context.closePath()
             context.fillPath()
         } else {
