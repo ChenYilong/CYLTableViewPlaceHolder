@@ -10,6 +10,9 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 
+/** The width kept for the speed value, so that the slider does not move. */
+private const val SPEED_LABEL_WIDTH_DP = 48
+
 /**
  * The example's playback controls (docs/Example-Animation-Playback.md): "Play all" from the first frame, a speed
  * slider of 12 steps of 0.25x (0.25x to 3x, 1x at the start) and a loop switch (on: for ever; off: once). The page
@@ -29,7 +32,8 @@ internal fun playbackControls(
         tag = "playback-play-all"
         setOnClickListener { onPlayAll() }
     })
-    val speedValue = TextView(context).apply { minWidth = (ROW_MIN_HEIGHT_DP * density).toInt(); gravity = Gravity.END }
+    val speedValue = TextView(context)
+        .apply { minWidth = (SPEED_LABEL_WIDTH_DP * density).toInt(); gravity = Gravity.END }
     val speedLabel = context.t(R.string.merged_playback_speed)
     fun showSpeed(speed: Float) {
         speedValue.text = "${if (speed % 1f == 0f) speed.toInt().toString() else speed.toString()}×"

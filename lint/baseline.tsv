@@ -130,9 +130,7 @@ detekt	MaxLineLength	CrossPlatform/react-native-cylplaceholder/example/android/a
 detekt	MaxLineLength	android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/FeedPage.kt	7
 detekt	MaxLineLength	android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/RefreshWebPage.kt	2
 detekt	MaxLineLength	android/merged/example/src/main/kotlin/com/cyl/refresh/merged/example/ScenariosPage.kt	33
-detekt	MaxLineLength	android/merged/library/src/main/kotlin/com/cyl/refresh/layout/CYLRefreshLayout.kt	1
 detekt	MaxLineLength	android/merged/library/src/test/kotlin/com/cyl/refresh/CYLRefreshKotlinIssuesTest.kt	3
-detekt	MaxLineLength	android/placeholder/src/main/kotlin/com/cyl/placeholder/CYLPlaceholderComponent.kt	1
 detekt	MaxLineLength	android/placeholder/src/test/kotlin/com/cyl/placeholder/CYLPlaceholderConfigurationTest.kt	3
 detekt	NestedBlockDepth	android/merged/library/src/main/kotlin/com/cyl/refresh/header/FunGameBattleCityHeader.kt	1
 detekt	NestedBlockDepth	android/merged/library/src/main/kotlin/com/cyl/refresh/header/StoreHouseHeader.kt	1

@@ -186,7 +186,8 @@ class CYLPlaceholderComponent private constructor(
             ).apply {
                 extraAttributes = mapOf(
                     "CYLPlaceholderItemStyle" to fallbackStyle,
-                    "CYLPlaceholderItemAnimationFilePath" to "asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/$fileName",
+                    "CYLPlaceholderItemAnimationFilePath" to
+                        "asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/$fileName",
                     "CYLPlaceholderItemAnimationRepeatCount" to if (
                         CYLPlaceholderScenarioCatalog.animationLoopsByDefault(fileName)
                     ) 0 else 1,

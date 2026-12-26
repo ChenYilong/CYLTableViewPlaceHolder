@@ -2163,7 +2163,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 } else {
                     mFooterNoMoreDataEffective = false
                     RuntimeException("Footer:$footer NoMoreData is not " +
-                        "supported.(不支持NoMoreData，请使用[ClassicsFooter]或者[自定义Footer并实现setNoMoreData方法且返回true])").printStackTrace()
+                        "supported." +
+                        "(不支持NoMoreData，请使用[ClassicsFooter]或者[自定义Footer并实现setNoMoreData方法且返回true])").printStackTrace()
                 }
             }
         }

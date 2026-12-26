@@ -24,6 +24,9 @@ import com.cyl.refresh.cyl_footer
 import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
 
+/** The gap above the second-floor button. */
+private const val BUTTON_GAP_DP = 16
+
 /*
  * The demo of flutter_easy_refresh (https://github.com/xuelongqy/flutter_easy_refresh, example/lib/page, MIT; by
  * xuelongqy), translated from the iOS example's Swift (`CYLEasyRefreshDemoViewController.swift`) to Kotlin on this
@@ -208,7 +211,7 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
                     setOnClickListener { normal.closeSecondary() }
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply {
-                    topMargin = (ROW_PADDING_DP * density).toInt()
+                    topMargin = (BUTTON_GAP_DP * density).toInt()
                 })
             }
             normal.secondaryView = floor
