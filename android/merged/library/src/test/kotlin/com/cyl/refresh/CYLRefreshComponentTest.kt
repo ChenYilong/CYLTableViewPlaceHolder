@@ -43,7 +43,13 @@ class CYLRefreshComponentTest {
     private fun layout(contentHeight: Int = 3000): CYLRefreshLayout {
         val layout = CYLRefreshLayout(activity)
         layout.setRefreshContent(ScrollView(activity).apply {
-            addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, contentHeight)) })
+            addView(
+                LinearLayout(activity).apply {
+                    addView(
+                        View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, contentHeight)
+                    )
+                }
+            )
         })
         return layout
     }
@@ -60,7 +66,9 @@ class CYLRefreshComponentTest {
         view.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 200f, y, 0))
         repeat(20) {
             y += dy / 20
-            view.dispatchTouchEvent(MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0))
+            view.dispatchTouchEvent(
+                MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0)
+            )
         }
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + 700, MotionEvent.ACTION_MOVE, 200f, y, 0))
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + 716, MotionEvent.ACTION_UP, 200f, y, 0))
@@ -123,7 +131,9 @@ class CYLRefreshComponentTest {
         assertEquals(1, ended)
         assertEquals(CYLRefreshState.Idle, header.state)
         assertFalse(header.isRefreshing)
-        assertTrue(phases.containsAll(listOf(CYLRefreshPhase.Refreshing, CYLRefreshPhase.Finishing, CYLRefreshPhase.Idle)))
+        assertTrue(
+            phases.containsAll(listOf(CYLRefreshPhase.Refreshing, CYLRefreshPhase.Finishing, CYLRefreshPhase.Idle))
+        )
         assertNotNull("a successful refresh records the time", header.lastUpdatedTime)
     }
 
@@ -201,7 +211,10 @@ class CYLRefreshComponentTest {
         val header = CYLRefreshHeader.headerWithRefreshingBlock(activity) { }
         layout.cyl_header = header
         assertFalse(header.cyl_usesIconView)
-        val frames = listOf(android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2), android.graphics.drawable.ColorDrawable(3))
+        val frames = listOf(
+            android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2),
+            android.graphics.drawable.ColorDrawable(3)
+        )
         header.cyl_setIconImages(frames, 0.3, CYLRefreshState.Refreshing)
         assertTrue(header.cyl_usesIconView)
         val icon = header.cyl_iconView
@@ -257,7 +270,10 @@ class CYLRefreshComponentTest {
         assertEquals("That is all", footer.stateLabel!!.text.toString())
 
         val gif = CYLRefreshBackGifFooter(activity)
-        gif.setImages(listOf(android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2)), CYLRefreshState.Refreshing)
+        gif.setImages(
+            listOf(android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2)),
+            CYLRefreshState.Refreshing
+        )
         assertTrue(gif.cyl_usesIconView)
         assertNotNull(gif.gifView)
     }
@@ -331,7 +347,9 @@ class CYLRefreshComponentTest {
     }
 
 
-    private class HookedMaterial(context: android.content.Context, val log: MutableList<String>) : CYLRefreshMaterialHeader(context) {
+    private class HookedMaterial(
+        context: android.content.Context, val log: MutableList<String>
+    ) : CYLRefreshMaterialHeader(context) {
         override fun setUpComponent() { log += "setUp" }
         override fun onStartAnimationWhenRealeasing() { log += "releasing" }
         override fun onStartAnimationWhenRefreshing() { log += "refreshing" }
@@ -423,7 +441,10 @@ class CYLRefreshComponentTest {
         assertTrue(footer.isRefreshing)
         footer.endRefreshingWithNoMoreData()
         idle(300)
-        assertTrue("held open while the text shows", footer.state == CYLRefreshState.Refreshing || footer.phase == CYLRefreshPhase.Finishing)
+        assertTrue(
+            "held open while the text shows",
+            footer.state == CYLRefreshState.Refreshing || footer.phase == CYLRefreshPhase.Finishing
+        )
         idle(3000)
         assertEquals(CYLRefreshState.NoMoreData, footer.state)
         footer.secondaryView = View(activity)
@@ -555,7 +576,10 @@ class CYLRefreshComponentTest {
         classics.onFinish(layout, true)
         assertSame("the spinner shows the check", ok, header.loadingView!!.drawable)
         assertEquals(View.VISIBLE, header.loadingView!!.visibility)
-        classics.onStateChanged(layout, com.cyl.refresh.layout.constant.RefreshState.RefreshFinish, com.cyl.refresh.layout.constant.RefreshState.None)
+        classics.onStateChanged(
+            layout, com.cyl.refresh.layout.constant.RefreshState.RefreshFinish,
+            com.cyl.refresh.layout.constant.RefreshState.None
+        )
         assertSame("the spinner is back and hidden", spinner, header.loadingView!!.drawable)
         assertEquals(View.GONE, header.loadingView!!.visibility)
         classics.onFinish(layout, false)
@@ -594,7 +618,11 @@ class CYLRefreshComponentTest {
             adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun getItemCount() = 50
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                    object : RecyclerView.ViewHolder(TextView(activity).apply { layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100) }) {}
+                    object : RecyclerView.ViewHolder(
+                        TextView(activity).apply {
+                            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100)
+                        }
+                    ) {}
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
             }
         }
@@ -605,7 +633,8 @@ class CYLRefreshComponentTest {
         assertEquals("default, as on iOS", CYLRefreshTriggerMode.Anywhere, header.triggerMode)
         header.triggerMode = CYLRefreshTriggerMode.OnEdge
         idle(50)
-        val field = CYLRefreshLayout::class.java.getDeclaredField("mScrollBoundaryDecider").apply { isAccessible = true }
+        val field =
+            CYLRefreshLayout::class.java.getDeclaredField("mScrollBoundaryDecider").apply { isAccessible = true }
         val decider = field.get(layout) as ScrollBoundaryDecider
         val bridge = CYLRefreshBridge.of(layout)
         // The drag starts in the middle, then scrolls back to the top: no pull.
@@ -642,7 +671,8 @@ class CYLRefreshComponentTest {
         layout.cyl_header = header
         header.triggerMode = CYLRefreshTriggerMode.OnEdge
         idle(50)
-        val field = CYLRefreshLayout::class.java.getDeclaredField("mScrollBoundaryDecider").apply { isAccessible = true }
+        val field =
+            CYLRefreshLayout::class.java.getDeclaredField("mScrollBoundaryDecider").apply { isAccessible = true }
         val decider = field.get(layout) as ScrollBoundaryDecider
         fun touch(action: Int, y: Float, at: Long) =
             layout.dispatchTouchEvent(MotionEvent.obtain(1000L, 1000L + at, action, 200f, y, 0))
@@ -745,7 +775,9 @@ class CYLRefreshComponentTest {
         layout.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 200f, y, 0))
         repeat(20) {
             y += 45f
-            layout.dispatchTouchEvent(MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0))
+            layout.dispatchTouchEvent(
+                MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0)
+            )
         }
         idle(600)
         assertTrue("refreshing while the finger is still down", header.isRefreshing)
@@ -784,7 +816,10 @@ class CYLRefreshComponentTest {
     }
 
     private fun autoLoadMoreOn(layout: CYLRefreshLayout) =
-        CYLRefreshLayout::class.java.getDeclaredField("mEnableAutoLoadMore").apply { isAccessible = true }.getBoolean(layout)
+        CYLRefreshLayout::class.java
+            .getDeclaredField("mEnableAutoLoadMore")
+            .apply { isAccessible = true }
+            .getBoolean(layout)
 
     /** iOS autoTriggerTimes: a drag may load by itself that many times; the next touch resets the count. */
     @Test

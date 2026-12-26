@@ -115,7 +115,8 @@ if (!file(cylTabBarDir).resolve("settings.gradle.kts").exists()) {
     throw GradleException(
         "CYLTabBarController's Example-Android was not found at '$cylTabBarDir'. The placeholder core depends on its " +
             "module :cylanimateditem (io.github.chenyilong:cyl-animated-item). Pass " +
-            "-PcylTabBarDir=<clone>/Example-Android, or run scripts/cyltabbarcontroller-checkout.sh in the repository root.",
+            "-PcylTabBarDir=<clone>/Example-Android, or run scripts/cyltabbarcontroller-checkout.sh in the " +
+                "repository root.",
     )
 }
 includeBuild(cylTabBarDir) {

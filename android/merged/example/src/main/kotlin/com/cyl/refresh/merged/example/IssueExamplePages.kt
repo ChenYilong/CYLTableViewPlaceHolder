@@ -37,13 +37,17 @@ private fun issueColor() = Color.rgb(Random.nextInt(255), Random.nextInt(255), R
 /**
  * Colored cells: full-width rows of [heightDp] when [fullWidth], else squares of [heightDp]; each reads its number.
  */
-private class ColorCells(val colors: MutableList<Int>, val heightDp: Float, val fullWidth: Boolean, val label: (Context, Int) -> String?) :
+private class ColorCells(
+    val colors: MutableList<Int>, val heightDp: Float, val fullWidth: Boolean, val label: (Context, Int) -> String?
+) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     override fun getItemCount() = colors.size
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(View(parent.context).apply {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        object : RecyclerView.ViewHolder(View(parent.context).apply {
         val c = parent.context
         layoutParams = if (fullWidth) RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, c.dp(heightDp))
-        else RecyclerView.LayoutParams(c.dp(heightDp), c.dp(heightDp)).apply { setMargins(c.dp(10f), c.dp(10f), c.dp(10f), c.dp(10f)) }
+        else RecyclerView.LayoutParams(c.dp(heightDp), c.dp(heightDp))
+            .apply { setMargins(c.dp(10f), c.dp(10f), c.dp(10f), c.dp(10f)) }
     }) {}
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         holder.itemView.setBackgroundColor(colors[position])
@@ -61,7 +65,9 @@ private fun statusLine(context: Context, text: String) = TextView(context).apply
     ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
 }
 
-private fun StackPage.statusPage(context: Context, title: String, status: TextView, content: View, vararg buttons: Button): View =
+private fun StackPage.statusPage(
+    context: Context, title: String, status: TextView, content: View, vararg buttons: Button
+): View =
     page(context, bar(context, title, *buttons), LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(status)
@@ -111,7 +117,8 @@ internal fun StackPage.issue1523Page(): View {
     val colors = MutableList(30) { issueColor() }
     val list = RecyclerView(context).apply {
         layoutManager = GridLayoutManager(context, 3)
-        adapter = ColorCells(colors, 80f, fullWidth = false) { c, position -> c.t(R.string.o2_format_item, position + 1) }
+        adapter =
+            ColorCells(colors, 80f, fullWidth = false) { c, position -> c.t(R.string.o2_format_item, position + 1) }
         setBackgroundColor(Color.WHITE)
         setPadding(context.dp(10f), context.dp(10f), context.dp(10f), context.dp(10f))
         clipToPadding = false
@@ -154,7 +161,8 @@ internal fun StackPage.issue1430Page(): View {
     lateinit var list: RecyclerView
     val pages = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = count
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = object : RecyclerView.ViewHolder(TextView(parent.context).apply {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            object : RecyclerView.ViewHolder(TextView(parent.context).apply {
             textSize = 17f
             gravity = Gravity.CENTER_VERTICAL
             setPadding(parent.context.dp(16f), 0, parent.context.dp(16f), 0)

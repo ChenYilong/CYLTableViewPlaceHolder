@@ -242,13 +242,17 @@ open class CYLRefreshFlyHeader(context: Context) : CYLRefreshDrawnHeader(FlyRefr
 
     private fun wrapContent(layout: CYLRefreshLayout) {
         if (scene != null) return
-        val original = (0 until layout.childCount).map(layout::getChildAt).firstOrNull { it !== view.view && it !== layout.refreshFooter?.view } ?: return
+        val original = (0 until layout.childCount).map(layout::getChildAt).firstOrNull {
+            it !== view.view && it !== layout.refreshFooter?.view
+        } ?: return
         val density = layout.resources.displayMetrics.density
         val sceneHeight = (SCENE_HEIGHT_DP * density).toInt()
         val size = (FLOAT_SIZE_DP * density).toInt()
         val frame = FrameLayout(layout.context)
         val column = LinearLayout(layout.context).apply { orientation = LinearLayout.VERTICAL }
-        frame.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(
+            column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         layout.setRefreshContent(frame)
         column.addView(mountainView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, sceneHeight))
         column.addView(original, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -275,7 +279,8 @@ open class CYLRefreshFlyHeader(context: Context) : CYLRefreshDrawnHeader(FlyRefr
 
     private fun unwrapContent(layout: CYLRefreshLayout) {
         val original = content ?: return
-        for (child in listOf(original, mountainView, floatView, flyView)) (child.parent as? ViewGroup)?.removeView(child)
+        for (child in listOf(original, mountainView, floatView, flyView)) (child.parent as? ViewGroup)
+            ?.removeView(child)
         layout.setRefreshContent(original)
         layout.setEnableHeaderTranslationContent(true)
         (view as FlyRefreshHeader).setUp(null, null)
@@ -414,7 +419,8 @@ open class CYLRefreshStoreHouseHeader(context: Context) : CYLRefreshDrawnHeader(
          * A header drawing [string] (`newWithString:`).
          */
         @JvmStatic
-        fun newWithString(context: Context, string: String): CYLRefreshStoreHouseHeader = newWithString(context, string, 1f)
+        fun newWithString(context: Context, string: String): CYLRefreshStoreHouseHeader =
+            newWithString(context, string, 1f)
 
         /**
          * A header drawing [string] scaled by [scale] (`newWithString:scale:`).

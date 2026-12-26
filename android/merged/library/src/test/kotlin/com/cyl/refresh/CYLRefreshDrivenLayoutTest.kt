@@ -30,9 +30,12 @@ class CYLRefreshDrivenLayoutTest {
     private fun idle(ms: Long = 2000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     private fun texts(view: View): List<String> =
-        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
+        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)
+            ?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
 
-    private fun driven(header: CYLRefreshHeader = CYLRefreshNormalHeader(activity)): Pair<CYLRefreshDrivenLayout, CYLRefreshHeader> {
+    private fun driven(
+        header: CYLRefreshHeader = CYLRefreshNormalHeader(activity)
+    ): Pair<CYLRefreshDrivenLayout, CYLRefreshHeader> {
         val layout = CYLRefreshDrivenLayout(activity)
         layout.cyl_header = header
         // On screen, as a host puts it: a view posted to a detached layout (triggersWhenReached) would never run.
@@ -57,7 +60,9 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(CYLRefreshState.Pulling, header.state)
         layout.drive(0, dragging = true)
         assertEquals(CYLRefreshPhase.Idle, header.phase)
-        assertEquals(listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases)
+        assertEquals(
+            listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases
+        )
     }
 
     @Test
@@ -163,11 +168,14 @@ class CYLRefreshDrivenLayoutTest {
         val warning = activity.getString(com.cyl.refresh.merged.R.string.srl_content_empty)
         assertFalse(texts(layout).any { it == warning })
         fun anyOrange(view: View): Boolean =
-            (view is TextView && view.currentTextColor == 0xffff6600.toInt()) || (view as? ViewGroup)?.let { g -> (0 until g.childCount).any { anyOrange(g.getChildAt(it)) } } == true
+            (view is TextView && view.currentTextColor == 0xffff6600.toInt())
+                || (view as? ViewGroup)?.let { g -> (0 until g.childCount).any { anyOrange(g.getChildAt(it)) } } == true
         assertFalse(anyOrange(layout))
     }
 
-    private fun drivenFooter(footer: CYLRefreshFooter = CYLRefreshBackNormalFooter(activity)): Pair<CYLRefreshDrivenLayout, CYLRefreshFooter> {
+    private fun drivenFooter(
+        footer: CYLRefreshFooter = CYLRefreshBackNormalFooter(activity)
+    ): Pair<CYLRefreshDrivenLayout, CYLRefreshFooter> {
         val layout = CYLRefreshDrivenLayout(activity)
         layout.cyl_footer = footer
         activity.setContentView(layout)
@@ -190,7 +198,9 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(CYLRefreshPhase.ReleaseToRefresh, footer.phase)
         layout.drive(0, dragging = true)
         assertEquals(CYLRefreshPhase.Idle, footer.phase)
-        assertEquals(listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases)
+        assertEquals(
+            listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases
+        )
     }
 
     @Test
@@ -294,7 +304,9 @@ class CYLRefreshDrivenLayoutTest {
         idle()
         assertEquals(CYLRefreshState.NoMoreData, footer.state)
         val (top, bottom) = visibleFooterBand(layout, footer)
-        assertTrue("footer top $top inside layout height ${layout.height}", top < layout.height - footer.view.view.height / 2f)
+        assertTrue(
+            "footer top $top inside layout height ${layout.height}", top < layout.height - footer.view.view.height / 2f
+        )
         assertTrue("footer bottom $bottom inside layout height ${layout.height}", bottom <= layout.height)
         assertTrue(texts(footer.view.view).contains("No More Data"))
     }
@@ -307,7 +319,9 @@ class CYLRefreshDrivenLayoutTest {
         assertTrue(visibleFooterBand(layout, footer).second <= layout.height)
         footer.resetNoMoreData()
         idle()
-        assertTrue("cleared: the footer rests below the layout again", visibleFooterBand(layout, footer).first >= layout.height)
+        assertTrue(
+            "cleared: the footer rests below the layout again", visibleFooterBand(layout, footer).first >= layout.height
+        )
     }
 
     @Test

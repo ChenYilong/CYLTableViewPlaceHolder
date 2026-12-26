@@ -37,7 +37,10 @@ class CYLRefreshPlaceholderLoadMoreTest {
     private class Rows(var count: Int) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = count
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            object : RecyclerView.ViewHolder(View(parent.context).apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200) }) {}
+            object : RecyclerView.ViewHolder(
+                View(parent.context)
+                    .apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200) }
+            ) {}
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
     }
 
@@ -47,7 +50,9 @@ class CYLRefreshPlaceholderLoadMoreTest {
         view.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 200f, y, 0))
         repeat(20) {
             y -= 60f
-            view.dispatchTouchEvent(MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0))
+            view.dispatchTouchEvent(
+                MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0)
+            )
         }
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + 700, MotionEvent.ACTION_MOVE, 200f, y, 0))
         view.dispatchTouchEvent(MotionEvent.obtain(down, down + 716, MotionEvent.ACTION_UP, 200f, y, 0))
@@ -57,7 +62,11 @@ class CYLRefreshPlaceholderLoadMoreTest {
     fun noLoadMoreWhileThePlaceholderShows() {
         val rows = Rows(0)
         val list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity); adapter = rows }
-        val content = FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+        val content = FrameLayout(activity).apply {
+            addView(
+                list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+        }
         val layout = CYLRefreshLayout(activity)
         layout.setRefreshContent(content)
         val footer = CYLRefreshAutoNormalFooter(activity)

@@ -273,14 +273,17 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         get() = when (style) {
             CYLPlaceholderHUDStyle.Dark -> true
             CYLPlaceholderHUDStyle.Light, CYLPlaceholderHUDStyle.Custom -> false
-            CYLPlaceholderHUDStyle.Automatic -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            CYLPlaceholderHUDStyle.Automatic ->
+                (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         }
 
     private val contentColor: Int
         get() = if (style == CYLPlaceholderHUDStyle.Custom) foregroundColor else if (dark) Color.WHITE else Color.BLACK
 
     private fun applyLook() {
-        val boxColor = if (style == CYLPlaceholderHUDStyle.Custom) hudBackgroundColor else if (dark) Color.argb(0xE6, 0x1C, 0x1C, 0x1E) else Color.argb(0xF2, 0xFF, 0xFF, 0xFF)
+        val boxColor = if (style == CYLPlaceholderHUDStyle.Custom) hudBackgroundColor else if (dark) Color.argb(
+            0xE6, 0x1C, 0x1C, 0x1E
+        ) else Color.argb(0xF2, 0xFF, 0xFF, 0xFF)
         hudView.background = GradientDrawable().apply {
             setColor(boxColor)
             cornerRadius = dp(this@CYLPlaceholderHUD.cornerRadius).toFloat()
@@ -329,13 +332,17 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         if (parent != null && parent !== container) (parent as ViewGroup).removeView(this)
         if (parent == null) {
             alpha = 0f
-            container.addView(this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            container.addView(
+                this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
             animate().alpha(1f).setDuration((fadeInAnimationDuration * 1000).toLong()).start()
         }
         bringToFront()
     }
 
-    private fun showContent(newState: CYLPlaceholderHUDState, content: View?, statusText: CharSequence?, icon: Drawable?, animation: String?) {
+    private fun showContent(
+        newState: CYLPlaceholderHUDState, content: View?, statusText: CharSequence?, icon: Drawable?, animation: String?
+    ) {
         handler.removeCallbacks(dismissRunnable)
         cancelTopBarEnd()
         removeTopBar()
@@ -372,7 +379,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             // leaves out of its own width and then forces to the spinner's width. Wrap-content lets the status widen
             // the box, up to iOS's maximum: min(260 dp, the container's width - 32 dp), less the box's 16 dp padding on
             // each side.
-            val hostWidthDp = ((containerView?.width?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) / density)
+            val hostWidthDp =
+                ((containerView?.width?.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels) / density)
             val maxBoxWidthDp = minOf(MAXIMUM_WIDTH_DP, maxOf(hostWidthDp - 32f, minimumSize[0]))
             view.preferredMaxLayoutWidth = dp(maxOf(0f, maxBoxWidthDp - 2 * 16f))
             placeholderView = view
@@ -392,7 +400,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         val start = Runnable {
             graceRunnable = null
             spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(contentColor)
-            showContent(CYLPlaceholderHUDState.Loading, if (loadingAnimationFileName == null) spinner else null, status, null, loadingAnimationFileName)
+            showContent(
+                CYLPlaceholderHUDState.Loading, if (loadingAnimationFileName == null) spinner else null, status, null,
+                loadingAnimationFileName
+            )
         }
         if (graceTimeInterval > 0 && !visible) {
             graceRunnable?.let { handler.removeCallbacks(it) }
@@ -459,7 +470,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             if (style == CYLPlaceholderHUDStyle.Custom) return foregroundColor
             val value = TypedValue()
             val found = context.theme.resolveAttribute(android.R.attr.colorAccent, value, true)
-            return if (found && value.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) value.data else TOP_BAR_DEFAULT_COLOR
+            return if (
+                found && value.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT
+            ) value.data else TOP_BAR_DEFAULT_COLOR
         }
 
     private fun showTopBar(statusText: CharSequence?) {
@@ -559,11 +572,15 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         hudView.contentDescription = status
     }
 
-    private fun showTimed(newState: CYLPlaceholderHUDState, icon: Drawable?, status: CharSequence?, animation: String? = null) {
+    private fun showTimed(
+        newState: CYLPlaceholderHUDState, icon: Drawable?, status: CharSequence?, animation: String? = null
+    ) {
         activityCount = 0
         cancelGrace()
         showContent(newState, null, status, icon, animation)
-        if (hapticsEnabled && (newState == CYLPlaceholderHUDState.Success || newState == CYLPlaceholderHUDState.Error)) {
+        if (
+            hapticsEnabled && (newState == CYLPlaceholderHUDState.Success || newState == CYLPlaceholderHUDState.Error)
+        ) {
             performHapticFeedback(HapticFeedbackConstants.CONFIRM)
         }
         handler.postDelayed(dismissRunnable, (displayDurationForString(status) * 1000).toLong())
@@ -571,15 +588,25 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     /** Shows the info icon with [status], then hides (`showInfoWithStatus:`). */
     fun showInfoWithStatus(status: CharSequence?) =
-        showTimed(CYLPlaceholderHUDState.Info, infoImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Info), status)
+        showTimed(
+            CYLPlaceholderHUDState.Info,
+            infoImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Info), status
+        )
 
     /** Shows the success icon with [status], then hides (`showSuccessWithStatus:`). */
     fun showSuccessWithStatus(status: CharSequence?) =
-        showTimed(CYLPlaceholderHUDState.Success, successImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Info), status, successAnimationFileName)
+        showTimed(
+            CYLPlaceholderHUDState.Success,
+            successImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Info), status,
+            successAnimationFileName
+        )
 
     /** Shows the error icon with [status], then hides (`showErrorWithStatus:`). */
     fun showErrorWithStatus(status: CharSequence?) =
-        showTimed(CYLPlaceholderHUDState.Error, errorImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Error), status)
+        showTimed(
+            CYLPlaceholderHUDState.Error,
+            errorImage ?: CYLPlaceholderView.imageForStyle(context, CYLPlaceholderStyle.Error), status
+        )
 
     /** Shows [image] with [status], then hides (`showImage:status:`). */
     fun showImage(image: Drawable?, status: CharSequence?) = showTimed(CYLPlaceholderHUDState.Image, image, status)
@@ -587,13 +614,17 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     /** Shows your [components]; [actions] handle their buttons (`showComponents:actions:`). */
     fun showComponents(components: List<CYLPlaceholderComponent>, actions: Map<String, CYLPlaceholderActionHandler>?) {
         this.actions = actions.orEmpty()
-        showContent(CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, components, actions), null, null, null)
+        showContent(
+            CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, components, actions), null, null, null
+        )
     }
 
     /** Shows [scenario]; [actions] handle its buttons (`showScenario:actions:`). */
     fun showScenario(scenario: CYLPlaceholderScenario, actions: Map<String, CYLPlaceholderActionHandler>?) {
         this.actions = actions.orEmpty()
-        showContent(CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, scenario, actions), null, null, null)
+        showContent(
+            CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, scenario, actions), null, null, null
+        )
     }
 
     /** Ends one [show]; the HUD hides once every one has ended (`popActivity`). */
@@ -622,7 +653,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 parent == null -> finish.run()
                 // The top bar fills to the end first.
                 topBar.parent === this -> endTopBar(completion)
-                else -> animate().alpha(0f).setDuration((fadeOutAnimationDuration * 1000).toLong()).withEndAction(finish).start()
+                else -> animate().alpha(0f).setDuration(
+                    (fadeOutAnimationDuration * 1000).toLong()
+                ).withEndAction(finish).start()
             }
         }, (delay * 1000).toLong())
     }
@@ -660,7 +693,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
          */
         @JvmStatic
         fun sharedHUD(containerView: ViewGroup): CYLPlaceholderHUD {
-            val hud = shared?.takeIf { it.context === containerView.context } ?: CYLPlaceholderHUD(containerView.context, containerView).also { shared = it }
+            val hud = shared?.takeIf { it.context === containerView.context }
+                ?: CYLPlaceholderHUD(containerView.context, containerView).also { shared = it }
             hud.containerView = containerView
             return hud
         }
@@ -690,11 +724,15 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         /** [dismiss] on the shared HUD. */
         fun dismiss() { current()?.dismiss() }
         /** [dismissWithCompletion] on the shared HUD. */
-        fun dismissWithCompletion(completion: CYLPlaceholderHUDDismissCompletion?) { current()?.dismissWithCompletion(completion) }
+        fun dismissWithCompletion(completion: CYLPlaceholderHUDDismissCompletion?) {
+            current()?.dismissWithCompletion(completion)
+        }
         /** [dismissWithDelay] on the shared HUD. */
         fun dismissWithDelay(delay: Double) { current()?.dismissWithDelay(delay) }
         /** [dismissWithDelay] with a completion on the shared HUD. */
-        fun dismissWithDelay(delay: Double, completion: CYLPlaceholderHUDDismissCompletion?) { current()?.dismissWithDelay(delay, completion) }
+        fun dismissWithDelay(
+            delay: Double, completion: CYLPlaceholderHUDDismissCompletion?
+        ) { current()?.dismissWithDelay(delay, completion) }
         /** Whether the shared HUD is on screen (`isVisible`). */
         @JvmStatic fun isVisible(): Boolean = current()?.visible == true
         /** [displayDurationForString] of the shared HUD (default limits without one). */

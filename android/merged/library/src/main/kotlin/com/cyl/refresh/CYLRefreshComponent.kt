@@ -52,7 +52,8 @@ abstract class CYLRefreshComponent internal constructor(
         // iOS `finishingDurationWithSuccess:` (finishDuration by default): the classic views hold their finished text
         // as long as the component says, so a subclass that overrides the hook is honored, as on iOS. A drawn style
         // keeps its own finish animation (on iOS too, a drawn header defines its own hold).
-        val hold: (Boolean) -> Int = { success -> (finishingDurationWithSuccess(success) * 1000).toInt().coerceAtLeast(0) }
+        val hold: (Boolean) ->
+            Int = { success -> (finishingDurationWithSuccess(success) * 1000).toInt().coerceAtLeast(0) }
         when (val classic = view) {
             is CYLClassicsHeaderView -> classic.finishHold = hold
             is CYLClassicsFooterView -> classic.finishHold = hold
@@ -69,7 +70,11 @@ abstract class CYLRefreshComponent internal constructor(
      * The scrolling content of the layout the component is attached to (`scrollView`).
      */
     val scrollView: View?
-        get() = refreshLayout?.let { layout -> (0 until layout.childCount).map { layout.getChildAt(it) }.firstOrNull { it !== view.view && it !== layout.refreshHeader?.view && it !== layout.refreshFooter?.view } }
+        get() = refreshLayout?.let { layout ->
+            (0 until layout.childCount).map { layout.getChildAt(it) }.firstOrNull {
+                it !== view.view && it !== layout.refreshHeader?.view && it !== layout.refreshFooter?.view
+            }
+        }
 
     /**
      * Whether the component is attached to a layout (`attached`).
@@ -345,7 +350,9 @@ abstract class CYLRefreshComponent internal constructor(
      * Whether the component holds its refreshing position (`expanded`).
      */
     val expanded: Boolean
-        get() = phase == CYLRefreshPhase.Releasing || phase == CYLRefreshPhase.Refreshing || phase == CYLRefreshPhase.WillRefresh
+        get() = phase == CYLRefreshPhase.Releasing
+            || phase == CYLRefreshPhase.Refreshing
+            || phase == CYLRefreshPhase.WillRefresh
 
     /**
      * The component's height when open, in pixels (`expandHeight`).
@@ -421,7 +428,8 @@ abstract class CYLRefreshComponent internal constructor(
         if (force && layout.state != RefreshState.None && !isRefreshing) layout.closeHeaderOrFooter()
         val height = max(1, expandHeight)
         val rate = 1f + overOffset / height
-        val started = if (isHeader) layout.autoRefresh(0, (duration * 1000).toInt(), rate, false) else layout.autoLoadMore(0, (duration * 1000).toInt(), rate, false)
+        val started = if (isHeader) layout.autoRefresh(0, (duration * 1000).toInt(), rate, false)
+            else layout.autoLoadMore(0, (duration * 1000).toInt(), rate, false)
         if (!started && !isRefreshing) blockedByOtherRefreshBlock?.invoke()
     }
 
@@ -507,10 +515,13 @@ abstract class CYLRefreshComponent internal constructor(
         val old = phase
         if (old == new) return
         phase = new
-        if (new == CYLRefreshPhase.ReleaseToRefresh && hapticFeedback) view.view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (new == CYLRefreshPhase.ReleaseToRefresh && hapticFeedback)
+            view.view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         // iOS triggersWhenReached: an armed header refreshes now, without waiting for the release.
         if (new == CYLRefreshPhase.ReleaseToRefresh && isHeader && triggersWhenReached) {
-            refreshLayout?.let { layout -> layout.post { if (phase == CYLRefreshPhase.ReleaseToRefresh) layout.cylRefreshNow() } }
+            refreshLayout?.let { layout ->
+                layout.post { if (phase == CYLRefreshPhase.ReleaseToRefresh) layout.cylRefreshNow() }
+            }
         }
         if (autoHideRefresh) updateAutoHideVisibility()
         phaseDidChangeFrom(old, new)
@@ -562,17 +573,20 @@ abstract class CYLRefreshComponent internal constructor(
     /**
      * Sets [beginRefreshingCompletionBlock] (`cyl_afterBeginningAction:`).
      */
-    fun cyl_afterBeginningAction(action: CYLRefreshComponentAction): CYLRefreshComponent = apply { beginRefreshingCompletionBlock = action }
+    fun cyl_afterBeginningAction(action: CYLRefreshComponentAction): CYLRefreshComponent =
+        apply { beginRefreshingCompletionBlock = action }
 
     /**
      * Sets [endRefreshingAnimationBeginAction] (`cyl_endingAnimationBeginningAction:`).
      */
-    fun cyl_endingAnimationBeginningAction(action: CYLRefreshComponentAction): CYLRefreshComponent = apply { endRefreshingAnimationBeginAction = action }
+    fun cyl_endingAnimationBeginningAction(action: CYLRefreshComponentAction): CYLRefreshComponent =
+        apply { endRefreshingAnimationBeginAction = action }
 
     /**
      * Sets [endRefreshingCompletionBlock] (`cyl_afterEndingAction:`).
      */
-    fun cyl_afterEndingAction(action: CYLRefreshComponentAction): CYLRefreshComponent = apply { endRefreshingCompletionBlock = action }
+    fun cyl_afterEndingAction(action: CYLRefreshComponentAction): CYLRefreshComponent =
+        apply { endRefreshingCompletionBlock = action }
 
     /**
      * Attaches the component to [layout] (`cyl_linkTo:`).
@@ -715,7 +729,8 @@ open class CYLRefreshHeader(view: RefreshHeader) : CYLRefreshComponent(view) {
 
     override fun applyMaxPullDistance(layout: CYLRefreshLayout) {
         val height = view.view.height
-        if (maxPullDistance > 0f && height > 0) layout.setHeaderMaxDragRate(max(1f, maxPullDistance * view.view.resources.displayMetrics.density / height))
+        if (maxPullDistance > 0f && height > 0)
+            layout.setHeaderMaxDragRate(max(1f, maxPullDistance * view.view.resources.displayMetrics.density / height))
     }
 
     override fun finish(success: Boolean) {
@@ -733,7 +748,9 @@ open class CYLRefreshHeader(view: RefreshHeader) : CYLRefreshComponent(view) {
     override fun didEndRefreshing() {
         if (!lastRefreshSucceeded) return
         val now = Date()
-        view.view.context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putLong(lastUpdatedTimeKey, now.time).apply()
+        view.view.context.getSharedPreferences(
+            PREFERENCES, Context.MODE_PRIVATE
+        ).edit().putLong(lastUpdatedTimeKey, now.time).apply()
         (view as? ClassicsHeader)?.setLastUpdateTime(now)
         if (resetsFooterAfterRefresh) refreshLayout?.cyl_footer?.resetNoMoreData()
     }
@@ -803,7 +820,8 @@ open class CYLRefreshFooter(view: RefreshFooter) : CYLRefreshComponent(view) {
 
     override fun applyMaxPullDistance(layout: CYLRefreshLayout) {
         val height = view.view.height
-        if (maxPullDistance > 0f && height > 0) layout.setFooterMaxDragRate(max(1f, maxPullDistance * view.view.resources.displayMetrics.density / height))
+        if (maxPullDistance > 0f && height > 0)
+            layout.setFooterMaxDragRate(max(1f, maxPullDistance * view.view.resources.displayMetrics.density / height))
     }
 
     override fun finish(success: Boolean) {
@@ -822,7 +840,9 @@ open class CYLRefreshFooter(view: RefreshFooter) : CYLRefreshComponent(view) {
         noMoreData = true
         val hold = noMoreDataHoldMillis
         if (hold > 0) refreshLayout?.finishLoadMore(hold, true, true) else refreshLayout?.finishLoadMoreWithNoMoreData()
-        if (loadsAfterNoMoreData) refreshLayout?.let { layout -> layout.postDelayed({ if (noMoreData) { noMoreData = false; layout.setNoMoreData(false) } }, 1500) }
+        if (loadsAfterNoMoreData) refreshLayout?.let { layout ->
+            layout.postDelayed({ if (noMoreData) { noMoreData = false; layout.setNoMoreData(false) } }, 1500)
+        }
     }
 
     /**
@@ -927,10 +947,12 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
         }
         layout.setScrollBoundaryDecider(object : ScrollBoundaryDecider {
             override fun canRefresh(content: View) =
-                CYLRefreshUtil.canRefresh(content, null) && (header?.triggerMode != CYLRefreshTriggerMode.OnEdge || startedAtTop)
+                CYLRefreshUtil.canRefresh(content, null)
+                    && (header?.triggerMode != CYLRefreshTriggerMode.OnEdge || startedAtTop)
 
             override fun canLoadMore(content: View) =
-                CYLRefreshUtil.canLoadMore(content, null, true) && (footer?.triggerMode != CYLRefreshTriggerMode.OnEdge || startedAtBottom)
+                CYLRefreshUtil.canLoadMore(content, null, true)
+                    && (footer?.triggerMode != CYLRefreshTriggerMode.OnEdge || startedAtBottom)
         })
     }
 
@@ -971,11 +993,15 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
         }
     }
 
-    override fun onHeaderMoving(header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int) {
+    override fun onHeaderMoving(
+        header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int
+    ) {
         this.header?.moved(offset, percent, isDragging)
     }
 
-    override fun onFooterMoving(footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int) {
+    override fun onFooterMoving(
+        footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int
+    ) {
         this.footer?.moved(offset, percent, isDragging)
     }
 
@@ -994,7 +1020,8 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
         /**
          * Whether the app ships RecyclerView (the library only compiles against it).
          */
-        private val hasRecyclerView = runCatching { Class.forName("androidx.recyclerview.widget.RecyclerView") }.isSuccess
+        private val hasRecyclerView =
+            runCatching { Class.forName("androidx.recyclerview.widget.RecyclerView") }.isSuccess
 
         fun of(layout: CYLRefreshLayout): CYLRefreshBridge {
             (layout.getTag(R.id.cyl_refresh_bridge) as? CYLRefreshBridge)?.let { return it }
@@ -1004,7 +1031,8 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
             return bridge
         }
 
-        fun existing(layout: CYLRefreshLayout): CYLRefreshBridge? = layout.getTag(R.id.cyl_refresh_bridge) as? CYLRefreshBridge
+        fun existing(layout: CYLRefreshLayout): CYLRefreshBridge? =
+            layout.getTag(R.id.cyl_refresh_bridge) as? CYLRefreshBridge
     }
 }
 
@@ -1082,7 +1110,8 @@ fun CYLRefreshLayout.cyl_beginRefreshingWithStartHeader(startHeader: CYLRefreshH
 fun CYLRefreshLayout.cyl_totalDataCount(): Int {
     fun count(view: View): Int? {
         if (view is androidx.recyclerview.widget.RecyclerView) return view.adapter?.itemCount ?: 0
-        if (view is android.view.ViewGroup) for (i in 0 until view.childCount) count(view.getChildAt(i))?.let { return it }
+        if (view is android.view.ViewGroup)
+            for (i in 0 until view.childCount) count(view.getChildAt(i))?.let { return it }
         return null
     }
     return runCatching { count(this) }.getOrNull() ?: 0

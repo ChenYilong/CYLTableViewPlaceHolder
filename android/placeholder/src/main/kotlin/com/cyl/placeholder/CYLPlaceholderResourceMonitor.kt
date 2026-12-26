@@ -136,7 +136,8 @@ object CYLPlaceholderResourceMonitor {
         context?.let { observe(it) }
         return try {
             val type = Class.forName(enginesClassName)
-            val setter = type.methods.firstOrNull { it.name == "setResourceMissingListener" && it.parameterTypes.size == 1 }
+            val setter =
+                type.methods.firstOrNull { it.name == "setResourceMissingListener" && it.parameterTypes.size == 1 }
             if (setter == null) {
                 Log.d(TAG, "$enginesClassName has no resourceMissingListener; the engine is older than the hook")
                 return false
@@ -159,12 +160,14 @@ object CYLPlaceholderResourceMonitor {
     @JvmStatic
     fun attach(view: View): Boolean {
         if (!active(view.context)) return false
-        val setter = view.javaClass.methods.firstOrNull { it.name == "setOnResourceMissing" && it.parameterTypes.size == 1 }
+        val setter =
+            view.javaClass.methods.firstOrNull { it.name == "setOnResourceMissing" && it.parameterTypes.size == 1 }
         if (setter == null) {
             Log.d(TAG, "${view.javaClass.name} has no onResourceMissing; the engine is older than the hook")
             return false
         }
-        val listener: (String, String) -> Unit = { resource, reason -> report(activityOf(view.context), resource, reason) }
+        val listener: (String, String) ->
+            Unit = { resource, reason -> report(activityOf(view.context), resource, reason) }
         return try {
             setter.invoke(view, listener)
             true
@@ -215,7 +218,8 @@ object CYLPlaceholderResourceMonitor {
 
     private fun offlineBarShowing(activity: Activity): Boolean =
         activity.cyl_showsStatusViewWhenOffline &&
-            CYLPlaceholderNetworkMonitor.sharedMonitor(activity).networkStatus == CYLPlaceholderNetworkStatus.NotReachable
+            CYLPlaceholderNetworkMonitor.sharedMonitor(activity).networkStatus ==
+                CYLPlaceholderNetworkStatus.NotReachable
 
     private fun render(activity: Activity, state: State) {
         val banner = activity.cyl_statusView
@@ -248,7 +252,9 @@ object CYLPlaceholderResourceMonitor {
     private fun messageOf(activity: Activity, missing: Map<String, String>): String {
         val context = CYLPlaceholderLocalization.localizedContext(activity)
         val first = missing.entries.first()
-        return if (missing.size == 1) context.getString(R.string.cyl_placeholder_resource_missing, first.key, first.value)
+        return if (missing.size == 1) context.getString(
+            R.string.cyl_placeholder_resource_missing, first.key, first.value
+        )
         else context.getString(R.string.cyl_placeholder_resources_missing, first.key, missing.size - 1)
     }
 }

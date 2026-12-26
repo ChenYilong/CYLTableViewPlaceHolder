@@ -35,7 +35,8 @@ class MainActivity : AppCompatActivity() {
         ExamplePages.registerOnce()
         ScenariosPage.launchBadge = intent.getStringExtra("cylBadge")
         CYLPlusButton.registerPlusButton(ExamplePlusButton.Provider)
-        val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, "cyl_tabbar_configuration.json")
+        val controller =
+            CYLTabBarController.tabBarControllerWithConfigurationFile(this, "cyl_tabbar_configuration.json")
         // The configuration file says Liquid Glass; the example's switch may have made it flat.
         controller.tabBarStyleType = ExampleStyle.tabBarStyle
         setContentView(controller.view)
@@ -48,7 +49,8 @@ class MainActivity : AppCompatActivity() {
         supportActionBar?.elevation = 0f
         // Android 15 draws the app edge to edge: the status bar area shows the window background. Dark status bar
         // icons in the light theme, light icons in the dark one.
-        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val night =
+            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !night
         // A cold start only: a recreated activity (rotation, theme or language change) shows its page at once.
         if (savedInstanceState == null) cylShowLaunchImage()
@@ -66,7 +68,9 @@ class MainActivity : AppCompatActivity() {
         // Touches must not reach the page under the image.
         image.isClickable = true
         val decor = window.decorView as ViewGroup
-        decor.addView(image, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        decor.addView(
+            image, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         image.postDelayed({ decor.removeView(image) }, 1000L)
     }
 }
@@ -99,7 +103,8 @@ object ExamplePages {
     fun registerOnce() {
         if (registered) return
         registered = true
-        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { context: Context, name: String ->
+        CYLTabBarConfiguration.imageResolver = CYLTabBarConfiguration.CYLTabBarImageResolver { context: Context,
+        name: String ->
             val symbol = name.removePrefix("system:")
             val drawable = icons[symbol.split('.').take(2).joinToString(".")] ?: icons[symbol.substringBefore('.')]
             ContextCompat.getDrawable(context, drawable ?: android.R.drawable.ic_menu_help)

@@ -47,10 +47,16 @@ class CYLRefreshIssuesTest {
     private fun idle(ms: Long = 2000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     private fun content(height: Int) = ScrollView(activity).apply {
-        addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)) })
+        addView(
+            LinearLayout(activity).apply {
+                addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
+            }
+        )
     }
 
-    private fun make(contentHeight: Int = 3000, header: RefreshHeader = ClassicsHeader(activity), attach: Boolean = true): CYLRefreshLayout {
+    private fun make(
+        contentHeight: Int = 3000, header: RefreshHeader = ClassicsHeader(activity), attach: Boolean = true
+    ): CYLRefreshLayout {
         val layout = CYLRefreshLayout(activity)
         layout.setRefreshContent(content(contentHeight))
         layout.setRefreshHeader(header)
@@ -70,7 +76,9 @@ class CYLRefreshIssuesTest {
     private fun field(obj: Any, name: String): Any? {
         var c: Class<*>? = obj.javaClass
         while (c != null) {
-            try { return c.getDeclaredField(name).apply { isAccessible = true }.get(obj) } catch (_: NoSuchFieldException) { c = c.superclass }
+            try {
+                return c.getDeclaredField(name).apply { isAccessible = true }.get(obj)
+            } catch (_: NoSuchFieldException) { c = c.superclass }
         }
         throw NoSuchFieldException(name)
     }
@@ -115,7 +123,9 @@ class CYLRefreshIssuesTest {
         tall.setRefreshHeader(ClassicsHeader(activity))
         tall.setOnRefreshListener { refreshes++ }
         val scroll = ScrollView(activity)
-        scroll.addView(tall, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        scroll.addView(
+            tall, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
         activity.setContentView(scroll)
         idle(100)
         assertTrue(tall.height > 3 * normal.height)
@@ -329,7 +339,9 @@ class CYLRefreshIssuesTest {
         idle()
         assertEquals(0, spinner(layout))
         assertEquals(0f, scroll.translationY)
-        assertTrue("the footer is below the visible list", top(layout.refreshFooter!!.view) >= top(layout) + layout.height)
+        assertTrue(
+            "the footer is below the visible list", top(layout.refreshFooter!!.view) >= top(layout) + layout.height
+        )
 
         drag(layout, -400f)
         idle()

@@ -303,7 +303,8 @@ open class CYLRefreshStateHeader(context: Context) : CYLRefreshHeader(CYLClassic
     /**
      * Sets [lastUpdatedTimeText] (`cyl_modifyLastUpdatedTimeText:`).
      */
-    fun cyl_modifyLastUpdatedTimeText(block: (Date?) -> String): CYLRefreshStateHeader = apply { lastUpdatedTimeText = block }
+    fun cyl_modifyLastUpdatedTimeText(block: (Date?) -> String): CYLRefreshStateHeader =
+        apply { lastUpdatedTimeText = block }
 }
 
 /**
@@ -380,7 +381,8 @@ open class CYLRefreshAnimationHeader(context: Context) : CYLRefreshGifHeader(con
     /**
      * The frames of [state], [duration] seconds in all (`setAnimationImages:duration:forState:`).
      */
-    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) = setImages(images, duration, state)
+    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) =
+        setImages(images, duration, state)
 
     /**
      * The frames of [state], 0.1 seconds each (`setAnimationImages:forState:`).
@@ -487,7 +489,8 @@ open class CYLRefreshAutoStateFooter(context: Context) : CYLRefreshAutoFooter(co
 
     override fun phaseDidChangeFrom(old: CYLRefreshPhase, new: CYLRefreshPhase) {
         super.phaseDidChangeFrom(old, new)
-        if (refreshingTitleHidden) stateLabel?.visibility = if (new == CYLRefreshPhase.Refreshing) View.INVISIBLE else View.VISIBLE
+        if (refreshingTitleHidden) stateLabel?.visibility = if (new == CYLRefreshPhase.Refreshing) View.INVISIBLE
+            else View.VISIBLE
     }
 }
 
@@ -558,7 +561,8 @@ open class CYLRefreshAutoAnimationFooter(context: Context) : CYLRefreshAutoGifFo
     /**
      * The frames of [state], [duration] seconds in all (`setAnimationImages:duration:forState:`).
      */
-    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) = setImages(images, duration, state)
+    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) =
+        setImages(images, duration, state)
 
     /**
      * The frames of [state], 0.1 seconds each (`setAnimationImages:forState:`).
@@ -759,7 +763,8 @@ open class CYLRefreshBackAnimationFooter(context: Context) : CYLRefreshBackGifFo
     /**
      * The frames of [state], [duration] seconds in all (`setAnimationImages:duration:forState:`).
      */
-    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) = setImages(images, duration, state)
+    fun setAnimationImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) =
+        setImages(images, duration, state)
 
     /**
      * The frames of [state], 0.1 seconds each (`setAnimationImages:forState:`).

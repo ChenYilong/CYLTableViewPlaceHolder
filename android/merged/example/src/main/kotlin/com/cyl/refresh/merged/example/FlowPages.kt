@@ -30,13 +30,28 @@ import com.cyl.refresh.layout.CYLRefreshLayout
 /**
  * The flows of the iOS example's Flows tab (`CYLFlow`): each shows a placeholder API in a real list.
  */
-internal enum class CYLFlow(val title: Int, val detail: String, val scenario: CYLPlaceholderScenario, val icon: String) {
+internal enum class CYLFlow(
+    val title: Int, val detail: String, val scenario: CYLPlaceholderScenario, val icon: String
+) {
     SwitchStates(R.string.merged_title_switch_states, "cyl_reloadData #3", CYLPlaceholderScenario.NoContent, "⟲"),
-    KeepTableHeader(R.string.merged_title_keep_table_header, "frameForPlaceHolderViewInTableView #17", CYLPlaceholderScenario.NoSearchResults, "▤"),
-    KeepSectionHeaders(R.string.merged_title_keep_section_headers, "frameForPlaceHolderViewInTableView #16", CYLPlaceholderScenario.NoMessages, "☰"),
-    RefreshControls(R.string.merged_title_refresh_controls, "cyl_header + cyl_footer #8", CYLPlaceholderScenario.NoNotifications, "⇩"),
-    Scrollable(R.string.merged_title_scrollable, "enableScrollWhenPlaceHolderViewShowing", CYLPlaceholderScenario.TextOnly, "↕"),
-    Collection(R.string.merged_title_collection, "cyl_placeholderViewBlock #11", CYLPlaceholderScenario.NoFavorites, "⊞"),
+    KeepTableHeader(
+        R.string.merged_title_keep_table_header, "frameForPlaceHolderViewInTableView #17",
+        CYLPlaceholderScenario.NoSearchResults, "▤"
+    ),
+    KeepSectionHeaders(
+        R.string.merged_title_keep_section_headers, "frameForPlaceHolderViewInTableView #16",
+        CYLPlaceholderScenario.NoMessages, "☰"
+    ),
+    RefreshControls(
+        R.string.merged_title_refresh_controls, "cyl_header + cyl_footer #8", CYLPlaceholderScenario.NoNotifications,
+        "⇩"
+    ),
+    Scrollable(
+        R.string.merged_title_scrollable, "enableScrollWhenPlaceHolderViewShowing", CYLPlaceholderScenario.TextOnly, "↕"
+    ),
+    Collection(
+        R.string.merged_title_collection, "cyl_placeholderViewBlock #11", CYLPlaceholderScenario.NoFavorites, "⊞"
+    ),
 }
 
 /**
@@ -44,7 +59,9 @@ internal enum class CYLFlow(val title: Int, val detail: String, val scenario: CY
  * `CYLTableViewPlaceHolderDelegate`): the frame keeps the headers above the list visible, and the scrollable flow lets
  * an empty list still be pulled.
  */
-private class FlowRows(private val makePlaceholder: () -> View, private val scrolls: Boolean, private val top: () -> Int) :
+private class FlowRows(
+    private val makePlaceholder: () -> View, private val scrolls: Boolean, private val top: () -> Int
+) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>(), CYLTableViewPlaceHolderDelegate {
     var count = 0
     var cellSide = 0
@@ -59,7 +76,8 @@ private class FlowRows(private val makePlaceholder: () -> View, private val scro
             minHeight = (48 * density).toInt()
             setPadding((16 * density).toInt(), 0, 0, 0)
             if (cellSide > 0) setBackgroundColor(Color.rgb(0xE5, 0xF6, 0xF8))
-            layoutParams = if (cellSide > 0) RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSide).apply { setMargins(8, 8, 8, 8) }
+            layoutParams = if (cellSide > 0) RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cellSide)
+                .apply { setMargins(8, 8, 8, 8) }
             else RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         return object : RecyclerView.ViewHolder(view) {}
@@ -75,7 +93,8 @@ private class FlowRows(private val makePlaceholder: () -> View, private val scro
 
     override fun frameForPlaceHolderViewInTableView(tableView: RecyclerView): Rect? {
         val offset = top()
-        return if (offset == 0) null else Rect(0, offset, (tableView.parent as View).width, (tableView.parent as View).height)
+        return if (offset == 0) null
+            else Rect(0, offset, (tableView.parent as View).width, (tableView.parent as View).height)
     }
 }
 
@@ -94,7 +113,8 @@ internal fun ScenariosPage.flowPage(flow: CYLFlow): View {
     fun select(newState: Int) {
         state = newState
         rows.count = if (newState == 3) 12 else 0
-        if (flow == CYLFlow.SwitchStates && switcher.checkedRadioButtonId != 300 + newState) switcher.check(300 + newState)
+        if (flow == CYLFlow.SwitchStates && switcher.checkedRadioButtonId != 300 + newState)
+            switcher.check(300 + newState)
         reload()
     }
     fun placeholder(): View {
@@ -103,13 +123,17 @@ internal fun ScenariosPage.flowPage(flow: CYLFlow): View {
             2 -> CYLPlaceholderScenario.NetworkUnavailable
             else -> flow.scenario
         }
-        return CYLPlaceholderStackView(context, scenario, mapOf(CYLPlaceholderAction.Retry to { _: String -> select(3) })).apply { setBackgroundColor(Color.WHITE) }
+        return CYLPlaceholderStackView(
+            context, scenario, mapOf(CYLPlaceholderAction.Retry to { _: String -> select(3) })
+        ).apply { setBackgroundColor(Color.WHITE) }
     }
 
     // The headers the placeholder keeps visible: a search box (#17) or the section titles (#16).
     val headers = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     when (flow) {
-        CYLFlow.KeepTableHeader -> headers.addView(EditText(context).apply { hint = context.t(R.string.merged_search_placeholder); setSingleLine() })
+        CYLFlow.KeepTableHeader -> headers.addView(
+            EditText(context).apply { hint = context.t(R.string.merged_search_placeholder); setSingleLine() }
+        )
         CYLFlow.KeepSectionHeaders -> listOf(R.string.merged_section_pinned, R.string.merged_section_all).forEach {
             headers.addView(TextView(context).apply {
                 text = context.t(it); textSize = 13f; setTextColor(Color.GRAY)
@@ -127,11 +151,14 @@ internal fun ScenariosPage.flowPage(flow: CYLFlow): View {
     } else {
         list.layoutManager = LinearLayoutManager(context)
     }
-    frame.addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+    frame.addView(list,
+    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
         // The list starts below the headers; the delegate's frame keeps the placeholder there too.
         topMargin = 0
     })
-    frame.addView(headers, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    frame.addView(
+        headers, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+    )
     headers.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
         list.setPadding(list.paddingLeft, bottom - top, list.paddingRight, list.paddingBottom)
         if (bottom - top != oldBottom - oldTop) list.post { list.cyl_reloadData() }
@@ -179,8 +206,14 @@ internal fun ScenariosPage.flowPage(flow: CYLFlow): View {
         switcher = RadioGroup(context).apply {
             orientation = RadioGroup.HORIZONTAL
             tag = "stateSwitcher"
-            listOf(R.string.merged_state_empty, R.string.merged_state_failed, R.string.merged_state_offline, R.string.merged_state_data).forEachIndexed { i, title ->
-                addView(RadioButton(context).apply { id = 300 + i; text = context.t(title) }, RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            listOf(
+                R.string.merged_state_empty, R.string.merged_state_failed, R.string.merged_state_offline,
+                R.string.merged_state_data
+            ).forEachIndexed { i, title ->
+                addView(
+                    RadioButton(context).apply { id = 300 + i; text = context.t(title) },
+                    RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
             }
             check(300)
             setOnCheckedChangeListener { _, id -> if (id - 300 != state) select(id - 300) }

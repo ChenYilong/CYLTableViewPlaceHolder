@@ -33,7 +33,10 @@ class CYLPlaceholderViewTest {
     fun everyStyleHasItsIconAndEveryMessageItsText() {
         CYLPlaceholderStyle.entries.forEach { assertNotNull(it.name, CYLPlaceholderView.imageForStyle(context, it)) }
         assertEquals("CYLPlaceholderWifiOff", CYLPlaceholderView.imageNameForStyle(CYLPlaceholderStyle.WifiOff))
-        assertEquals("No internet connection", CYLPlaceholderView.localizedTextForMessage(context, CYLPlaceholderMessage.NoInternet))
+        assertEquals(
+            "No internet connection",
+            CYLPlaceholderView.localizedTextForMessage(context, CYLPlaceholderMessage.NoInternet)
+        )
         val view = CYLPlaceholderView(context, CYLPlaceholderStyle.WifiOff, CYLPlaceholderMessage.NoInternet)
         assertNotNull(view.imageView.drawable)
         assertEquals("No internet connection", view.textLabel.text.toString())
@@ -153,7 +156,8 @@ class CYLPlaceholderViewTest {
     @Test
     fun theBadgeSitsOnTheTrailingCorner() {
         // A library test manifest declares no RTL support, without which every view stays left to right.
-        context.applicationInfo.flags = context.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        context.applicationInfo.flags =
+            context.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
         // The badge's center, measured from the icon's trailing edge towards outside.
         fun outwards(direction: Int, offset: Float): Float {
             val view = CYLPlaceholderView(context, CYLPlaceholderStyle.Inbox, "Inbox")
@@ -161,7 +165,10 @@ class CYLPlaceholderViewTest {
             assertEquals("the direction applies", direction, view.imageView.layoutDirection)
             view.badgeCenterOffset = floatArrayOf(offset, 0f)
             view.placeholderBadgeValue = "new"
-            view.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY))
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY)
+            )
             view.layout(0, 0, 600, 800)
             view.imageView.cylRefreshBadge()
             val badge = view.badgeLabel!!
@@ -288,7 +295,12 @@ class CYLPlaceholderViewTest {
     @Test
     fun withoutAnAnimationLibraryTheCoreShowsTheStaticImage() {
         // [EN] The core depends on no animation library: the engine finds none of them by reflection here.
-        for (name in listOf("com.airbnb.lottie.LottieAnimationView", "org.libpag.PAGView", "app.rive.runtime.kotlin.RiveAnimationView")) {
+        for (
+            name in listOf(
+                "com.airbnb.lottie.LottieAnimationView", "org.libpag.PAGView",
+                "app.rive.runtime.kotlin.RiveAnimationView"
+            )
+        ) {
             assertFalse("$name is not on the core's classpath", runCatching { Class.forName(name) }.isSuccess)
         }
         val view = CYLPlaceholderView(context, CYLPlaceholderStyle.NoInternet, "Offline")
@@ -304,14 +316,19 @@ class CYLPlaceholderViewTest {
         assertEquals("asset:CYLRefreshIcon.riv#artboard=refresh&animation=active", view.animationURL)
         // [EN] No static image: the inherited placeholder shows (CYLAnimatedItemView's display priority).
         val bare = CYLPlaceholderView(context, null, "Loading")
-        assertFalse(bare.setAnimationFile("asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/CYLPlaceholderLoading.json"))
+        assertFalse(
+            bare.setAnimationFile("asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/CYLPlaceholderLoading.json")
+        )
         assertNotNull("the component's placeholder", bare.imageView.drawable)
     }
 
     @Test
     fun anImageSequencePlaysAndScrubsLikeAnAnimationFile() {
         val view = CYLPlaceholderView(context, null, "Loading")
-        val frames = listOf(android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2), android.graphics.drawable.ColorDrawable(3))
+        val frames = listOf(
+            android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2),
+            android.graphics.drawable.ColorDrawable(3)
+        )
         assertFalse(view.setAnimationImages(emptyList()))
         assertTrue(view.setAnimationImages(frames, 0.3))
         val sequence = view.imageView.drawable as android.graphics.drawable.AnimationDrawable
@@ -333,10 +350,17 @@ class CYLPlaceholderViewTest {
     @Test
     fun itemAttributesTakeAnImageSequence() {
         val frames = listOf(android.graphics.drawable.ColorDrawable(1), android.graphics.drawable.ColorDrawable(2))
-        val view = CYLPlaceholderView.fromItemAttributes(context, mapOf("CYLPlaceholderItemImages" to frames, "CYLPlaceholderItemAnimationDuration" to 0.4))!!
+        val view = CYLPlaceholderView.fromItemAttributes(
+            context, mapOf("CYLPlaceholderItemImages" to frames, "CYLPlaceholderItemAnimationDuration" to 0.4)
+        )!!
         assertTrue(view.imageView.drawable is android.graphics.drawable.AnimationDrawable)
         var message: String? = null
-        assertEquals(null, CYLPlaceholderView.fromItemAttributes(context, mapOf("CYLPlaceholderItemImages" to listOf("x"))) { message = it.message })
+        assertEquals(
+            null,
+            CYLPlaceholderView.fromItemAttributes(
+                context, mapOf("CYLPlaceholderItemImages" to listOf("x"))
+            ) { message = it.message }
+        )
         assertEquals("CYLPlaceholderItemImages must be a list of drawables.", message)
     }
 
@@ -375,6 +399,8 @@ class CYLPlaceholderViewTest {
         view.measure(limit, limit)
         assertTrue("content size", view.measuredWidth < 1000 && view.measuredHeight < 1000)
         val stack = CYLPlaceholderStackView(context, CYLPlaceholderScenario.NoSearchResults)
-        assertTrue("stack items report their content", (stack.componentViews.first() as CYLPlaceholderView).reportsContentSize)
+        assertTrue(
+            "stack items report their content", (stack.componentViews.first() as CYLPlaceholderView).reportsContentSize
+        )
     }
 }

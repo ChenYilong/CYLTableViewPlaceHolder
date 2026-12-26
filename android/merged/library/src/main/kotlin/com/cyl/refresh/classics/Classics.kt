@@ -200,7 +200,8 @@ abstract class ClassicsAbstract<T : ClassicsAbstract<T>>(context: Context, attrs
         if (progressView.visibility != VISIBLE) {
             progressView.visibility = VISIBLE
             val drawable = progressView.drawable
-            if (drawable is Animatable) drawable.start() else progressView.animate().rotation(36000f).setDuration(100000)
+            if (drawable is Animatable) drawable.start()
+                else progressView.animate().rotation(36000f).setDuration(100000)
         }
     }
 

@@ -57,13 +57,16 @@ internal val refreshStyles = listOf(
     R.string.merged_style_bezier_radar_footer to "styleBezierRadarFooter",
     R.string.merged_style_material_footer to "styleMaterialFooter",
     R.string.merged_style_delivery_footer to "styleDeliveryFooter",
-    R.string.merged_style_phoenix_footer to "stylePhoenixFooter", R.string.merged_style_taurus_footer to "styleTaurusFooter",
+    R.string.merged_style_phoenix_footer to "stylePhoenixFooter",
+    R.string.merged_style_taurus_footer to "styleTaurusFooter",
     R.string.merged_style_rive_bow to "styleRiveBow", R.string.merged_style_rive_bubbles to "styleRiveBubbles",
-    R.string.merged_style_rive_halloween to "styleRiveHalloween", R.string.merged_style_rive_skating to "styleRiveSkating",
+    R.string.merged_style_rive_halloween to "styleRiveHalloween",
+    R.string.merged_style_rive_skating to "styleRiveSkating",
     R.string.merged_style_rive_space to "styleRiveSpace", R.string.merged_style_rive_squats to "styleRiveSquats",
     R.string.merged_style_rive_space_footer to "styleRiveSpaceFooter",
     R.string.merged_style_svga_bow to "styleSvgaBow", R.string.merged_style_svga_bubbles to "styleSvgaBubbles",
-    R.string.merged_style_svga_halloween to "styleSvgaHalloween", R.string.merged_style_svga_skating to "styleSvgaSkating",
+    R.string.merged_style_svga_halloween to "styleSvgaHalloween",
+    R.string.merged_style_svga_skating to "styleSvgaSkating",
     R.string.merged_style_svga_space to "styleSvgaSpace", R.string.merged_style_svga_squats to "styleSvgaSquats",
     R.string.merged_style_svga_space_footer to "styleSvgaSpaceFooter",
 )
@@ -89,6 +92,7 @@ private fun svgaScene(method: String): String? = when (method) {
  * flutter_easy_refresh's Rive style packages: the file in this example's assets and the names each package's indicator
  * drives (each package's lib/src indicator at dcdbb81; iOS `riveStyle`).
  */
+@Suppress("LongMethod") // over 60 lines only because long lines are wrapped at 120 columns
 private fun riveStyle(method: String): CYLRefreshRiveStyle? {
     val file = when (method) {
         "styleRiveBow" -> "Bow"
@@ -107,7 +111,9 @@ private fun riveStyle(method: String): CYLRefreshRiveStyle? {
                 fitsWidth = true
                 pullInput = "pull"
                 pullInputMinimum = 10.0
-                drawnTable = CYLRefreshRiveDrawnTable.of(30.0 to 0.0, 31.8 to 0.14, 35.9 to 0.43, 39.8 to 0.66, 43.6 to 0.82, 47.3 to 0.94, 50.0 to 1.0)
+                drawnTable = CYLRefreshRiveDrawnTable.of(
+                    30.0 to 0.0, 31.8 to 0.14, 35.9 to 0.43, 39.8 to 0.66, 43.6 to 0.82, 47.3 to 0.94, 50.0 to 1.0
+                )
                 releaseTrigger = "advance"
                 finishTrigger = "advance"
                 restartTrigger = "restart"
@@ -173,7 +179,9 @@ internal fun RefreshExamplesPage.refreshStylePage(title: String, method: String)
         "styleGameHitBlock" -> CYLRefreshGameHitBlockHeader(context)
         "styleGameBattleCity" -> CYLRefreshGameBattleCityHeader(context)
         "styleFly" -> CYLRefreshFlyHeader(context)
-        else -> svgaScene(method)?.let { SVGASceneHeader(context, it) } ?: riveStyle(method)?.let { CYLRefreshRiveHeader.create(context, it) } ?: CYLRefreshNormalHeader(context)
+        else -> svgaScene(method)?.let {
+            SVGASceneHeader(context, it)
+        } ?: riveStyle(method)?.let { CYLRefreshRiveHeader.create(context, it) } ?: CYLRefreshNormalHeader(context)
     }
 
     fun footer(): CYLRefreshFooter? = when (method) {
@@ -184,7 +192,8 @@ internal fun RefreshExamplesPage.refreshStylePage(title: String, method: String)
         "stylePhoenixFooter" -> CYLRefreshPhoenixFooter(context)
         "styleTaurusFooter" -> CYLRefreshTaurusFooter(context)
         "styleSvgaSpaceFooter" -> CYLRefreshDrawnFooter(SVGASceneHeader(context, svgaScene(method)!!))
-        "styleRiveSpaceFooter" -> riveStyle(method)?.let { CYLRefreshRiveHeader.create(context, it) }?.let { CYLRefreshDrawnFooter(it) }
+        "styleRiveSpaceFooter" ->
+            riveStyle(method)?.let { CYLRefreshRiveHeader.create(context, it) }?.let { CYLRefreshDrawnFooter(it) }
         else -> null
     }
 
@@ -214,12 +223,20 @@ internal fun RefreshExamplesPage.refreshStylePage(title: String, method: String)
     } else {
         val restore = context.t(R.string.merged_style_tap_to_restore)
         val change = context.t(R.string.merged_style_tap_to_switch)
-        column.addView(row(context, context.t(R.string.merged_style_theme_default), restore, "style-theme-default") { applyTheme(0, 0) })
+        column.addView(
+            row(
+                context, context.t(R.string.merged_style_theme_default), restore, "style-theme-default"
+            ) { applyTheme(0, 0) }
+        )
         listOf(
-            R.string.merged_style_theme_orange to 0xFFFF9500.toInt(), R.string.merged_style_theme_red to 0xFFFF3B30.toInt(),
-            R.string.merged_style_theme_green to 0xFF34C759.toInt(), R.string.merged_style_theme_blue to 0xFF007AFF.toInt(),
+            R.string.merged_style_theme_orange to 0xFFFF9500.toInt(),
+            R.string.merged_style_theme_red to 0xFFFF3B30.toInt(),
+            R.string.merged_style_theme_green to 0xFF34C759.toInt(),
+            R.string.merged_style_theme_blue to 0xFF007AFF.toInt(),
         ).forEach { (name, color) ->
-            column.addView(row(context, context.t(name), change, "style-theme-$color") { applyTheme(color, Color.WHITE) })
+            column.addView(
+                row(context, context.t(name), change, "style-theme-$color") { applyTheme(color, Color.WHITE) }
+            )
         }
         column.addView(header(context, context.t(R.string.merged_style_test_data)))
         fillTestRows()

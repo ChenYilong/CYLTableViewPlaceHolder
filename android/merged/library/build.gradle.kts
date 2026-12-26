@@ -103,7 +103,8 @@ afterEvaluate {
                 artifact(javadocJar)
                 pom {
                     name.set("CYLRefresh")
-                    description.set("CYLRefresh for Android, the pull-to-refresh kernel of CYLTableViewPlaceHolder with its headers and footers, plus the placeholder views.")
+                    description.set("CYLRefresh for Android, the pull-to-refresh kernel of CYLTableViewPlaceHolder " +
+                        "with its headers and footers, plus the placeholder views.")
                     url.set("https://github.com/ChenYilong/CYLTableViewPlaceHolder")
                     licenses {
                         license {

@@ -111,7 +111,8 @@ open class FlyRefreshHeader @JvmOverloads constructor(context: Context, attrs: A
                 it.updatePercent(percentNow)
                 it.postInvalidate()
             }
-            mFlyView?.rotation = if (height + maxDragHeight > 0) -45f * offsetNow / (height + maxDragHeight) else -45f * percentNow
+            mFlyView?.rotation = if (height + maxDragHeight > 0) -45f * offsetNow / (height + maxDragHeight)
+                else -45f * percentNow
         }
     }
 

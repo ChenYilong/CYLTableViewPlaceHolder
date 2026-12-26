@@ -240,7 +240,9 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
     private fun applyClip() {
         val fraction = drawnFraction
         rive.translationY = slack().toFloat()
-        clipBounds = if (collapseHidden) Rect(0, 0, 0, 0) else if (fraction == null || width <= 0 || height <= 0) null else Rect(0, slack(), width, height)
+        clipBounds = if (collapseHidden) Rect(
+            0, 0, 0, 0
+        ) else if (fraction == null || width <= 0 || height <= 0) null else Rect(0, slack(), width, height)
         invalidate()
     }
 
@@ -254,7 +256,11 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
     }
 
     private val minimum: Int
-        get() = ((if (style.minimumHeight > 0) style.minimumHeight else style.triggerOffset) * resources.displayMetrics.density).toInt()
+        get() = (
+            (
+                if (style.minimumHeight > 0) style.minimumHeight else style.triggerOffset
+            ) * resources.displayMetrics.density
+        ).toInt()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -275,7 +281,10 @@ internal class CYLRiveHeaderView(context: Context, private val style: CYLRefresh
     private fun measureRive(width: Int, height: Int) {
         val target = max(height, minimum)
         if (rive.measuredWidth == width && rive.measuredHeight == target && !rive.isLayoutRequested) return
-        rive.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(target, MeasureSpec.EXACTLY))
+        rive.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(target, MeasureSpec.EXACTLY)
+        )
     }
 }
 
@@ -337,11 +346,14 @@ class CYLRefreshRiveHeader private constructor(
         if (drag && offset > 0) showAfterCollapse()
         if (rivePlaysRefresh) return
         val dp = offset / density
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "rive pull offset=${offset}px ${dp}dp input=${riveStyle.pullValue(dp)} view=${headerView.width}x${headerView.height}@${loc(headerView)} rive=${rive.width}x${rive.height}@${loc(rive)}")
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "rive pull offset=${offset}px ${dp}dp " +
+            "input=${riveStyle.pullValue(dp)} view=${headerView.width}x${headerView.height}@${loc(headerView)} " +
+            "rive=${rive.width}x${rive.height}@${loc(rive)}")
         riveStyle.pullInput?.let { number(it, riveStyle.pullValue(dp)) }
         applyDrawnTable(riveStyle.pullValue(dp))
         val pull = riveStyle.pullAnimation
-        if (pull != null && riveStyle.idleAnimation == null) scrub(pull, (dp / max(1f, riveStyle.triggerOffset)).coerceIn(0f, 1f))
+        if (pull != null && riveStyle.idleAnimation == null)
+            scrub(pull, (dp / max(1f, riveStyle.triggerOffset)).coerceIn(0f, 1f))
     }
 
     private fun loc(view: View): String = IntArray(2).also { view.getLocationOnScreen(it) }.let { "${it[0]},${it[1]}" }
@@ -355,14 +367,16 @@ class CYLRefreshRiveHeader private constructor(
 
     override fun onStatus(oldStatus: CYLRefreshPhase, status: CYLRefreshPhase) {
         val style = riveStyle
-        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "rive status $oldStatus -> $status playsRefresh=$rivePlaysRefresh")
+        if (Log.isLoggable(TAG, Log.DEBUG))
+            Log.d(TAG, "rive status $oldStatus -> $status playsRefresh=$rivePlaysRefresh")
         when (status) {
             CYLRefreshPhase.PullToRefresh -> showAfterCollapse()
             CYLRefreshPhase.Releasing, CYLRefreshPhase.Refreshing -> {
                 if (rivePlaysRefresh) return
                 rivePlaysRefresh = true
                 style.pullInput?.let {
-                    val refreshing = if (style.pullInputRefreshingValue >= 0) style.pullInputRefreshingValue else style.pullInputMaximum
+                    val refreshing = if (style.pullInputRefreshingValue >= 0) style.pullInputRefreshingValue
+                        else style.pullInputMaximum
                     number(it, refreshing)
                     applyDrawnTable(refreshing)
                 }
@@ -373,8 +387,13 @@ class CYLRefreshRiveHeader private constructor(
                 val loading = style.loadingAnimation
                 if (trigger != null) {
                     playLinear(trigger, Loop.ONESHOT)
-                    val seconds = rive.controller.animations.firstOrNull { it.name == trigger }?.effectiveDurationInSeconds ?: 0.5f
-                    headerView.postDelayed({ if (rivePlaysRefresh && loading != null) playLinear(loading, Loop.LOOP) }, (seconds * 1000).toLong())
+                    val seconds =
+                        rive.controller.animations.firstOrNull { it.name == trigger }?.effectiveDurationInSeconds
+                        ?: 0.5f
+                    headerView.postDelayed(
+                        { if (rivePlaysRefresh && loading != null) playLinear(loading, Loop.LOOP) },
+                        (seconds * 1000).toLong()
+                    )
                 } else if (loading != null) {
                     playLinear(loading, Loop.LOOP)
                 }
@@ -467,7 +486,8 @@ class CYLRefreshRiveHeader private constructor(
     private fun scrub(animation: String, time: Float) {
         runCatching {
             val controller = rive.controller
-            if (controller.animations.none { it.name == animation }) rive.play(animation, Loop.ONESHOT, Direction.AUTO, false, true)
+            if (controller.animations.none { it.name == animation })
+                rive.play(animation, Loop.ONESHOT, Direction.AUTO, false, true)
             rive.pause()
             controller.animations.firstOrNull { it.name == animation }?.let { instance ->
                 instance.time(min(time, instance.effectiveDurationInSeconds))
@@ -502,10 +522,12 @@ class CYLRefreshRiveHeader private constructor(
             val fit = if (style.fitsWidth) Fit.FIT_WIDTH else Fit.COVER
             val loaded = runCatching {
                 if (style.stateMachineName != null) {
-                    view.rive.setRiveBytes(bytes, artboardName = style.artboardName, stateMachineName = style.stateMachineName,
+                    view.rive.setRiveBytes(bytes, artboardName = style.artboardName,
+                    stateMachineName = style.stateMachineName,
                         autoplay = true, fit = fit)
                 } else {
-                    view.rive.setRiveBytes(bytes, artboardName = style.artboardName, animationName = style.idleAnimation ?: style.pullAnimation,
+                    view.rive.setRiveBytes(bytes, artboardName = style.artboardName,
+                    animationName = style.idleAnimation ?: style.pullAnimation,
                         autoplay = style.idleAnimation != null, fit = fit)
                 }
             }.isSuccess

@@ -73,7 +73,11 @@ class CYLRefreshJavaApiTest {
     private fun idle(millis: Long = 2000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
 
     private fun content(height: Int) = ScrollView(activity).apply {
-        addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)) })
+        addView(
+            LinearLayout(activity).apply {
+                addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
+            }
+        )
     }
 
     private var refreshes = 0
@@ -135,7 +139,9 @@ class CYLRefreshJavaApiTest {
     private fun field(obj: Any, name: String): java.lang.reflect.Field {
         var c: Class<*>? = obj.javaClass
         while (c != null) {
-            try { return c.getDeclaredField(name).apply { isAccessible = true } } catch (_: NoSuchFieldException) { c = c.superclass }
+            try {
+                return c.getDeclaredField(name).apply { isAccessible = true }
+            } catch (_: NoSuchFieldException) { c = c.superclass }
         }
         throw NoSuchFieldException(name)
     }
@@ -143,7 +149,9 @@ class CYLRefreshJavaApiTest {
     private fun method(obj: Any, name: String, vararg types: Class<*>): java.lang.reflect.Method {
         var c: Class<*>? = obj.javaClass
         while (c != null) {
-            try { return c.getDeclaredMethod(name, *types).apply { isAccessible = true } } catch (_: NoSuchMethodException) { c = c.superclass }
+            try {
+                return c.getDeclaredMethod(name, *types).apply { isAccessible = true }
+            } catch (_: NoSuchMethodException) { c = c.superclass }
         }
         throw NoSuchMethodException(name)
     }
@@ -158,8 +166,12 @@ class CYLRefreshJavaApiTest {
     }
 
     private fun twoFingers(down: Long, time: Long, action: Int, y: Float): MotionEvent {
-        val props = arrayOf(MotionEvent.PointerProperties().apply { id = 0 }, MotionEvent.PointerProperties().apply { id = 1 })
-        val coords = arrayOf(MotionEvent.PointerCoords().apply { x = 150f; this.y = y }, MotionEvent.PointerCoords().apply { x = 150f; this.y = y + 50f })
+        val props =
+            arrayOf(MotionEvent.PointerProperties().apply { id = 0 }, MotionEvent.PointerProperties().apply { id = 1 })
+        val coords = arrayOf(
+            MotionEvent.PointerCoords().apply { x = 150f; this.y = y },
+            MotionEvent.PointerCoords().apply { x = 150f; this.y = y + 50f }
+        )
         return MotionEvent.obtain(down, time, action, 2, props, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
     }
 
@@ -177,7 +189,11 @@ class CYLRefreshJavaApiTest {
         val t = SystemClock.uptimeMillis()
         // The first finger starts where the two fingers' middle will be, so the move reads as vertical.
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 150f, 300f, 0))
-        layout.dispatchTouchEvent(twoFingers(t, t + 10, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 300f))
+        layout.dispatchTouchEvent(
+            twoFingers(
+                t, t + 10, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 300f
+            )
+        )
         var y = 300f
         var time = t + 10
         repeat(20) { y += 15f; time += 16; layout.dispatchTouchEvent(twoFingers(t, time, MotionEvent.ACTION_MOVE, y)) }
@@ -273,14 +289,18 @@ class CYLRefreshJavaApiTest {
     fun classicsTextsInSevenLanguages() {
         // #1291: languages beyond Chinese and English.
         val expected = mapOf("ja" to "引っ張って更新", "ko" to "당겨서 새로고침", "ru" to "Потяните, чтобы обновить",
-            "uk" to "Потягніть, щоб оновити", "zh-Hant" to "下拉可以重新整理", "zh-Hans" to "下拉可以刷新", "en" to "Pull Down To Refresh")
+            "uk" to "Потягніть, щоб оновити", "zh-Hant" to "下拉可以重新整理", "zh-Hans" to "下拉可以刷新",
+            "en" to "Pull Down To Refresh")
         for ((tag, text) in expected) {
             val config = Configuration(activity.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
             val localized = activity.createConfigurationContext(config)
             assertEquals(tag, text, localized.getString(com.cyl.refresh.merged.R.string.srl_header_pulling))
         }
         val config = Configuration(activity.resources.configuration).apply { setLocale(Locale.forLanguageTag("ja")) }
-        assertEquals("これ以上データはありません", activity.createConfigurationContext(config).getString(com.cyl.refresh.merged.R.string.srl_footer_nothing))
+        assertEquals(
+            "これ以上データはありません",
+            activity.createConfigurationContext(config).getString(com.cyl.refresh.merged.R.string.srl_footer_nothing)
+        )
     }
 
     @Test
@@ -291,7 +311,9 @@ class CYLRefreshJavaApiTest {
         val twoLevel = TwoLevelHeader(activity)
         layout.setRefreshHeader(twoLevel)
         idle(100)
-        assertTrue("wraps a ClassicsHeader", (0 until twoLevel.childCount).any { twoLevel.getChildAt(it) is ClassicsHeader })
+        assertTrue(
+            "wraps a ClassicsHeader", (0 until twoLevel.childCount).any { twoLevel.getChildAt(it) is ClassicsHeader }
+        )
         var asked = 0
         twoLevel.setOnTwoLevelListener { asked++; false }
         twoLevel.openTwoLevel(true)
@@ -352,7 +374,10 @@ class CYLRefreshJavaApiTest {
         assertEquals(20, drawable.bounds.width())
         assertEquals(40, drawable.bounds.height())
         assertFalse("empty data", PathsDrawable().parserPaths(""))
-        assertTrue("arcs parse", com.cyl.refresh.drawable.path.PathParser.createPathFromPathData("M0,0 a5,5 0 1,1 10,0")?.isEmpty == false)
+        assertTrue(
+            "arcs parse",
+            com.cyl.refresh.drawable.path.PathParser.createPathFromPathData("M0,0 a5,5 0 1,1 10,0")?.isEmpty == false
+        )
     }
 
     private fun drawFrame(view: View) {
@@ -366,9 +391,12 @@ class CYLRefreshJavaApiTest {
         //      gone, this is always checked.
         // [CN] Kotlin 版 header 还会向无障碍服务朗读 "Refreshing" / "Refreshed"；Java 副本已删除，因此总是检查。
         val headers: List<Pair<String, (Context) -> RefreshHeader>> = listOf(
-            "StoreHouse" to { c -> StoreHouseHeader(c) }, "WaterDrop" to { c -> WaterDropHeader(c) }, "Delivery" to { c -> DeliveryHeader(c) },
-            "DropBox" to { c -> DropBoxHeader(c) }, "BezierCircle" to { c -> BezierCircleHeader(c) }, "Phoenix" to { c -> PhoenixHeader(c) },
-            "Taurus" to { c -> TaurusHeader(c) }, "WaveSwipe" to { c -> WaveSwipeHeader(c) }, "HitBlock" to { c -> FunGameHitBlockHeader(c) },
+            "StoreHouse" to { c -> StoreHouseHeader(c) }, "WaterDrop" to { c -> WaterDropHeader(c) },
+            "Delivery" to { c -> DeliveryHeader(c) },
+            "DropBox" to { c -> DropBoxHeader(c) }, "BezierCircle" to { c -> BezierCircleHeader(c) },
+            "Phoenix" to { c -> PhoenixHeader(c) },
+            "Taurus" to { c -> TaurusHeader(c) }, "WaveSwipe" to { c -> WaveSwipeHeader(c) },
+            "HitBlock" to { c -> FunGameHitBlockHeader(c) },
             "BattleCity" to { c -> FunGameBattleCityHeader(c) },
         )
         // Frames only when the test advances the clock: DropBox animates without end while refreshing, and Robolectric

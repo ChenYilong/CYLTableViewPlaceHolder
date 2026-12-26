@@ -42,7 +42,9 @@ class CYLPlaceholderHUDController(private val activity: () -> Activity?, private
  * on the UI thread; a tapped button of `showComponents` comes back as the event "CYLPlaceholderHUDAction" (the action
  * name).
  */
-class CYLPlaceholderHUDModule(private val reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
+class CYLPlaceholderHUDModule(
+    private val reactContext: ReactApplicationContext
+) : ReactContextBaseJavaModule(reactContext) {
     private val controller = CYLPlaceholderHUDController({ reactContext.currentActivity }) { name ->
         reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_ACTION, name)
     }

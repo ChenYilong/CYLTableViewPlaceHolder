@@ -48,7 +48,9 @@ android {
 //      （构建仍会替换它）。
 val cylAnimatedItemVersion: String? = providers.gradleProperty("cylAnimatedItemVersion").orNull ?: run {
     val podspecs = gradle.includedBuilds.map { it.projectDir.resolve("../CYLTabBarController.podspec") } +
-        listOfNotNull(rootProject.findProject(":cylanimateditem")?.projectDir?.resolve("../../CYLTabBarController.podspec"))
+        listOfNotNull(
+            rootProject.findProject(":cylanimateditem")?.projectDir?.resolve("../../CYLTabBarController.podspec")
+        )
     podspecs.firstOrNull { it.exists() }?.let {
         Regex("""s\.version\s*=\s*["']([^"']+)["']""").find(it.readText())?.groupValues?.get(1)
     }
@@ -122,7 +124,8 @@ afterEvaluate {
                 artifact(javadocJar)
                 pom {
                     name.set("CYLTableViewPlaceHolder")
-                    description.set("Placeholder views for Android with the iOS names: CYLPlaceholderView, CYLPlaceholderStackView, the scenario catalog, the HUD and the status bar.")
+                    description.set("Placeholder views for Android with the iOS names: CYLPlaceholderView, " +
+                        "CYLPlaceholderStackView, the scenario catalog, the HUD and the status bar.")
                     url.set("https://github.com/ChenYilong/CYLTableViewPlaceHolder")
                     licenses {
                         license {

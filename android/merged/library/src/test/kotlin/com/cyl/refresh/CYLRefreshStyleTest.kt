@@ -18,32 +18,42 @@ class CYLRefreshStyleTest {
 
     @Test
     fun theNineKeysMapToTheirStylesAndUnknownOrMissingKeysToNull() {
-        val keys = listOf("classic", "cupertino", "material", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus", "rive")
+        val keys = listOf(
+            "classic", "cupertino", "material", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus", "rive"
+        )
         assertEquals(keys, keys.map { CYLRefreshStyle.fromKey(it)!!.key })
         assertEquals(9, CYLRefreshStyle.values().size)
-        listOf(null, "", "Classic", "bezier_radar", "storeHouse", 3, true).forEach { assertNull("$it", CYLRefreshStyle.fromKey(it)) }
+        listOf(null, "", "Classic", "bezier_radar", "storeHouse", 3, true)
+            .forEach { assertNull("$it", CYLRefreshStyle.fromKey(it)) }
     }
 
     @Test
     fun everyStyleBuildsAHeaderOfItsClass() {
         val expected = mapOf(
             "classic" to CYLRefreshNormalHeader::class.java, "cupertino" to CYLRefreshCupertinoHeader::class.java,
-            "material" to CYLRefreshMaterialHeader::class.java, "bezierRadar" to CYLRefreshBezierRadarHeader::class.java,
-            "bezierCircle" to CYLRefreshBezierCircleHeader::class.java, "delivery" to CYLRefreshDeliveryHeader::class.java,
+            "material" to CYLRefreshMaterialHeader::class.java,
+            "bezierRadar" to CYLRefreshBezierRadarHeader::class.java,
+            "bezierCircle" to CYLRefreshBezierCircleHeader::class.java,
+            "delivery" to CYLRefreshDeliveryHeader::class.java,
             "phoenix" to CYLRefreshPhoenixHeader::class.java, "taurus" to CYLRefreshTaurusHeader::class.java,
         )
-        expected.forEach { (key, type) -> assertEquals(key, type, CYLRefreshStyle.fromKey(key)!!.newHeader(activity).javaClass) }
+        expected.forEach { (key, type) ->
+            assertEquals(key, type, CYLRefreshStyle.fromKey(key)!!.newHeader(activity).javaClass)
+        }
     }
 
     @Test
     fun everyStyleBuildsAFooterOfItsClass() {
         val expected = mapOf(
             "classic" to CYLRefreshBackNormalFooter::class.java, "cupertino" to CYLRefreshCupertinoFooter::class.java,
-            "material" to CYLRefreshMaterialFooter::class.java, "bezierRadar" to CYLRefreshBezierRadarFooter::class.java,
+            "material" to CYLRefreshMaterialFooter::class.java,
+            "bezierRadar" to CYLRefreshBezierRadarFooter::class.java,
             "bezierCircle" to CYLRefreshDrawnFooter::class.java, "delivery" to CYLRefreshDeliveryFooter::class.java,
             "phoenix" to CYLRefreshPhoenixFooter::class.java, "taurus" to CYLRefreshTaurusFooter::class.java,
         )
-        expected.forEach { (key, type) -> assertEquals(key, type, CYLRefreshStyle.fromKey(key)!!.newFooter(activity).javaClass) }
+        expected.forEach { (key, type) ->
+            assertEquals(key, type, CYLRefreshStyle.fromKey(key)!!.newFooter(activity).javaClass)
+        }
         val circle = CYLRefreshStyle.BezierCircle.newFooter(activity) as CYLRefreshDrawnFooter
         assertTrue(circle.style is CYLRefreshBezierCircleHeader)
     }

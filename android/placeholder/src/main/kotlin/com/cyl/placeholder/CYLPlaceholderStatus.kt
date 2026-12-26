@@ -47,7 +47,8 @@ object CYLPlaceholderLocalization {
                 // [EN] An explicit script wins over the region: zh-Hans-HK is Simplified Chinese written in Hong Kong.
                 // [CN] 明确的书写系统优先于地区：zh-Hans-HK 是在香港使用的简体中文。
                 locale.language == "zh" && locale.script == "Hans" -> SIMPLIFIED_CHINESE
-                locale.language == "zh" && (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) -> TRADITIONAL_CHINESE
+                locale.language == "zh"
+                    && (locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO")) -> TRADITIONAL_CHINESE
                 locale.language == "zh" -> SIMPLIFIED_CHINESE
                 else -> locale.language
             }
@@ -115,7 +116,8 @@ class CYLPlaceholderNetworkMonitor private constructor(private val context: Cont
 
     /** Whether there is a network (`reachable`). */
     val reachable: Boolean
-        get() = networkStatus != CYLPlaceholderNetworkStatus.NotReachable && networkStatus != CYLPlaceholderNetworkStatus.Unknown
+        get() = networkStatus != CYLPlaceholderNetworkStatus.NotReachable
+            && networkStatus != CYLPlaceholderNetworkStatus.Unknown
 
     /** Whether Data Saver restricts the network (`constrained`). */
     var constrained: Boolean = false
@@ -136,13 +138,18 @@ class CYLPlaceholderNetworkMonitor private constructor(private val context: Cont
         if (callback != null) return
         val manager = connectivity() ?: return
         val made = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = update(capabilities)
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) =
+                update(capabilities)
 
             override fun onLost(network: Network) = update(null)
         }
         callback = made
         update(manager.getNetworkCapabilities(manager.activeNetwork))
-        runCatching { manager.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), made) }
+        runCatching {
+            manager.registerNetworkCallback(
+                NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), made
+            )
+        }
     }
 
     /** Stops watching (`stopMonitoring`). */
@@ -160,14 +167,18 @@ class CYLPlaceholderNetworkMonitor private constructor(private val context: Cont
     internal fun update(capabilities: NetworkCapabilities?) {
         val status = when {
             capabilities == null -> CYLPlaceholderNetworkStatus.NotReachable
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> CYLPlaceholderNetworkStatus.ReachableViaWiFi
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> CYLPlaceholderNetworkStatus.ReachableViaWWAN
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> CYLPlaceholderNetworkStatus.ReachableViaWiredEthernet
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
+                CYLPlaceholderNetworkStatus.ReachableViaWiFi
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
+                CYLPlaceholderNetworkStatus.ReachableViaWWAN
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ->
+                CYLPlaceholderNetworkStatus.ReachableViaWiredEthernet
             else -> CYLPlaceholderNetworkStatus.ReachableViaOther
         }
         expensive = capabilities != null && !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
         constrained = runCatching {
-            android.os.Build.VERSION.SDK_INT >= 24 && connectivity()?.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+            android.os.Build.VERSION.SDK_INT >= 24
+                && connectivity()?.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
         }.getOrDefault(false)
         if (status == networkStatus) return
         networkStatus = status
@@ -218,7 +229,9 @@ typealias CYLPlaceholderStatusViewTapHandler = (CYLPlaceholderStatusView) -> Uni
 /**
  * A banner with an icon and a text, by default "Network unavailable" (iOS `CYLPlaceholderStatusView`).
  */
-class CYLPlaceholderStatusView @JvmOverloads constructor(context: Context, attributes: Map<String, Any>? = null) : FrameLayout(context) {
+class CYLPlaceholderStatusView @JvmOverloads constructor(
+    context: Context, attributes: Map<String, Any>? = null
+) : FrameLayout(context) {
 
     /** Hears taps (`delegate`). */
     var delegate: CYLPlaceholderStatusViewDelegate? = null
@@ -239,7 +252,8 @@ class CYLPlaceholderStatusView @JvmOverloads constructor(context: Context, attri
 
     init {
         val used = attributes ?: networkUnavailableItemAttributes(context)
-        val image = (used["CYLPlaceholderItemImage"] as? Int)?.let { androidx.core.content.ContextCompat.getDrawable(context, it) }
+        val image = (used["CYLPlaceholderItemImage"] as? Int)
+            ?.let { androidx.core.content.ContextCompat.getDrawable(context, it) }
         placeholderView = CYLPlaceholderView(context, image, used["CYLPlaceholderItemTitle"] as? CharSequence).apply {
             reportsContentSize = true
             contentMargin = 8f
@@ -273,7 +287,9 @@ class CYLPlaceholderStatusView @JvmOverloads constructor(context: Context, attri
          */
         @JvmStatic
         fun networkUnavailableItemAttributes(context: Context): Map<String, Any> = mapOf(
-            "CYLPlaceholderItemTitle" to CYLPlaceholderLocalization.localizedContext(context).getString(R.string.cyl_placeholder_status_network_unavailable),
+            "CYLPlaceholderItemTitle" to CYLPlaceholderLocalization.localizedContext(context).getString(
+                R.string.cyl_placeholder_status_network_unavailable
+            ),
             "CYLPlaceholderItemImage" to R.drawable.cyl_placeholder_status_fail,
             "CYLPlaceholderItemTitleColor" to Color.rgb(0x66, 0x66, 0x66),
         )
@@ -358,11 +374,14 @@ fun Activity.cyl_setStatusDisplay(display: Int, animated: Boolean) {
     val content = findViewById<ViewGroup>(android.R.id.content) ?: return
     val showPlaceholder = display and CYLPlaceholderStatusDisplay.Placeholder != 0 && !state.hidden
     if (showPlaceholder && state.placeholder == null) {
-        val view = CYLPlaceholderStackView(this, CYLPlaceholderScenario.NetworkUnavailable).apply { setBackgroundColor(Color.WHITE) }
+        val view = CYLPlaceholderStackView(this, CYLPlaceholderScenario.NetworkUnavailable)
+            .apply { setBackgroundColor(Color.WHITE) }
         state.placeholder = view
         // Over the scrolling view's own container when one is set (`cyl_placeholderScrollView`), else over the content.
         val host = (state.scrollView?.parent as? FrameLayout) ?: content
-        host.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        host.addView(
+            view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     } else if (!showPlaceholder) {
         state.placeholder?.let { (it.parent as? ViewGroup)?.removeView(it) }
         state.placeholder = null
@@ -370,7 +389,12 @@ fun Activity.cyl_setStatusDisplay(display: Int, animated: Boolean) {
     val banner = cyl_statusView
     if (display and CYLPlaceholderStatusDisplay.StatusBar != 0) {
         if (banner.parent == null) {
-            content.addView(banner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+            content.addView(
+                banner,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP
+                )
+            )
             if (animated) {
                 banner.alpha = 0f
                 banner.animate().alpha(1f).setDuration(200).start()
@@ -395,7 +419,11 @@ var Activity.cyl_showsStatusViewWhenOffline: Boolean
         monitor.setNetworkStatusChangeBlock { networkStatus ->
             if (!isFinishing && status().showsWhenOffline) {
                 val offline = networkStatus == CYLPlaceholderNetworkStatus.NotReachable
-                cyl_setStatusDisplay(if (offline) cyl_statusDisplay or CYLPlaceholderStatusDisplay.StatusBar else cyl_statusDisplay and CYLPlaceholderStatusDisplay.StatusBar.inv(), true)
+                cyl_setStatusDisplay(
+                    if (offline) cyl_statusDisplay or CYLPlaceholderStatusDisplay.StatusBar
+                        else cyl_statusDisplay and CYLPlaceholderStatusDisplay.StatusBar.inv(),
+                    true
+                )
                 // [EN] The network text wins while offline; missing resources show again once the network is back.
                 CYLPlaceholderResourceMonitor.refresh(this)
             }

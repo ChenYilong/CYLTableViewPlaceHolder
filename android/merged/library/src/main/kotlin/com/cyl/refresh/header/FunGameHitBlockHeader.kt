@@ -94,7 +94,8 @@ open class FunGameHitBlockHeader @JvmOverloads constructor(context: Context, att
             speed = ta.getInt(R.styleable.FunGameHitBlockHeader_fghBallSpeed, CYLRefreshUtil.dp2px(SPEED.toFloat()))
         }
         if (ta.hasValue(R.styleable.FunGameHitBlockHeader_fghBlockHorizontalNum)) {
-            blockHorizontalNum = ta.getInt(R.styleable.FunGameHitBlockHeader_fghBlockHorizontalNum, BLOCK_HORIZONTAL_NUM)
+            blockHorizontalNum =
+                ta.getInt(R.styleable.FunGameHitBlockHeader_fghBlockHorizontalNum, BLOCK_HORIZONTAL_NUM)
         }
         ta.recycle()
         BALL_RADIUS = CYLRefreshUtil.dp2px(4f).toFloat()
@@ -142,7 +143,9 @@ open class FunGameHitBlockHeader @JvmOverloads constructor(context: Context, att
     override fun drawGame(canvas: Canvas, width: Int, height: Int) {
         drawColorBlock(canvas)
         drawRacket(canvas)
-        if (status == STATUS_GAME_PLAY || status == STATUS_GAME_FINISHED || status == STATUS_GAME_FAIL || isInEditMode) {
+        if (
+            status == STATUS_GAME_PLAY || status == STATUS_GAME_FINISHED || status == STATUS_GAME_FAIL || isInEditMode
+        ) {
             drawBallPath(canvas, width)
         }
     }
@@ -152,7 +155,9 @@ open class FunGameHitBlockHeader @JvmOverloads constructor(context: Context, att
      */
     protected open fun drawRacket(canvas: Canvas) {
         mPaint.color = rModelColor
-        canvas.drawRect(racketLeft, controllerPosition, racketLeft + blockWidth, controllerPosition + controllerSize, mPaint)
+        canvas.drawRect(
+            racketLeft, controllerPosition, racketLeft + blockWidth, controllerPosition + controllerSize, mPaint
+        )
     }
 
     /**

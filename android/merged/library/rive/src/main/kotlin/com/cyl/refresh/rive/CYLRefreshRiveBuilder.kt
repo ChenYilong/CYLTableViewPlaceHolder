@@ -28,7 +28,9 @@ class CYLRefreshRiveBuilder : CYLRefreshRiveBuilding {
     internal fun style(context: Context, options: CYLRefreshRiveOptions): CYLRefreshRiveStyle? {
         val file = options.file ?: return null
         val url = if (options.fileIsPath) file.takeIf { File(it.removePrefix("file://")).canRead() }
-        else options.assetCandidates().firstOrNull { runCatching { context.assets.open(it).close() }.isSuccess }?.let { "asset:$it" }
+        else options.assetCandidates().firstOrNull {
+            runCatching { context.assets.open(it).close() }.isSuccess
+        }?.let { "asset:$it" }
         return url?.let { CYLRefreshRiveStyle(it).apply { copyFrom(options) } }
     }
 }

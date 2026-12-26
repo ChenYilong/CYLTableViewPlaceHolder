@@ -56,7 +56,8 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
                 gravity = Gravity.CENTER_VERTICAL
                 minHeight = (48 * resources.displayMetrics.density).toInt()
                 setPadding((16 * resources.displayMetrics.density).toInt(), 0, 0, 0)
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                layoutParams =
+                    RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             },
         ) {}
 
@@ -65,16 +66,30 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
         }
     }
 
+    @Suppress("LongMethod") // over 60 lines only because long lines are wrapped at 120 columns
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         title = t(R.string.merged_title_status_bar)
-        list = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@StatusBarActivity); adapter = rows; tag = "statusBarDemo" }
-        val frame = FrameLayout(this).apply { addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+        list = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@StatusBarActivity); adapter = rows; tag = "statusBarDemo"
+        }
+        val frame = FrameLayout(this).apply {
+            addView(
+                list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+        }
         modes = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
             tag = "statusBarMode"
             Mode.values().forEach { m ->
-                addView(RadioButton(this@StatusBarActivity).apply { id = 100 + m.ordinal; text = t(m.title); textSize = 12f; minHeight = (56 * resources.displayMetrics.density).toInt() }, RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(
+                    RadioButton(this@StatusBarActivity).apply {
+                        id = 100 + m.ordinal; text = t(m.title); textSize = 12f; minHeight = (
+                            56 * resources.displayMetrics.density
+                        ).toInt()
+                    },
+                    RadioGroup.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
             }
             check(100 + mode.ordinal)
             setOnCheckedChangeListener { _, id ->
@@ -82,14 +97,22 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
                 apply(true)
             }
         }
-        network = Button(this).apply { tag = "statusFollowNetwork"; text = t(R.string.merged_status_follow_network); setOnClickListener { toggleNetwork() } }
-        val files = Button(this).apply { text = t(R.string.merged_action_show_file); setOnClickListener { showFiles(this) } }
+        network = Button(this).apply {
+            tag = "statusFollowNetwork"
+            text = t(R.string.merged_status_follow_network)
+            setOnClickListener { toggleNetwork() }
+        }
+        val files = Button(this)
+            .apply { text = t(R.string.merged_action_show_file); setOnClickListener { showFiles(this) } }
         // [EN] An animation file that is not in the assets: the red bar names it ("Missing resource: ... (file not
         // found)").
         val missing = Button(this).apply {
             tag = "statusMissingResource"
             text = t(R.string.merged_status_missing_resource)
-            setOnClickListener { CYLPlaceholderView(this@StatusBarActivity).setAnimationFile("asset:CYLPlaceholderAnimations/CYLMissingDemo.pag") }
+            setOnClickListener {
+                CYLPlaceholderView(this@StatusBarActivity)
+                    .setAnimationFile("asset:CYLPlaceholderAnimations/CYLMissingDemo.pag")
+            }
         }
         val buttons = LinearLayout(this).apply {
             gravity = Gravity.END
@@ -131,8 +154,12 @@ class StatusBarActivity : AppCompatActivity(), CYLPlaceholderStatusViewDelegate 
 
     private fun toggleNetwork() {
         cyl_showsStatusViewWhenOffline = !cyl_showsStatusViewWhenOffline
-        network.text = t(if (cyl_showsStatusViewWhenOffline) R.string.merged_status_following_network else R.string.merged_status_follow_network)
-        val status = CYLPlaceholderNetworkMonitor.nameForStatus(CYLPlaceholderNetworkMonitor.sharedMonitor(this).networkStatus)
+        network.text = t(
+            if (cyl_showsStatusViewWhenOffline) R.string.merged_status_following_network
+                else R.string.merged_status_follow_network
+        )
+        val status =
+            CYLPlaceholderNetworkMonitor.nameForStatus(CYLPlaceholderNetworkMonitor.sharedMonitor(this).networkStatus)
         Toast.makeText(this, t(R.string.merged_format_network_status, status), Toast.LENGTH_SHORT).show()
     }
 

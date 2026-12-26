@@ -89,7 +89,8 @@ afterEvaluate {
                 from(components["release"])
                 pom {
                     name.set("CYLRefresh Rive")
-                    description.set("The Rive refresh header of CYLRefresh for Android (CYLRefreshRiveHeader, the iOS Rive subspec), drawn by rive-android.")
+                    description.set("The Rive refresh header of CYLRefresh for Android (CYLRefreshRiveHeader, the " +
+                        "iOS Rive subspec), drawn by rive-android.")
                     url.set("https://github.com/ChenYilong/CYLTableViewPlaceHolder")
                     licenses {
                         license {

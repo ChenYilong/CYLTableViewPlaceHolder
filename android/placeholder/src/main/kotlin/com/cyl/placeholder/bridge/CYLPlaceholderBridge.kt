@@ -31,9 +31,13 @@ object CYLPlaceholderBridge {
      */
     @JvmStatic
     fun placeholderView(context: Context, params: Map<String, Any?>): CYLPlaceholderView? {
-        val view = CYLPlaceholderView.fromItemAttributes(context, normalizedItemAttributes(params - setOf("animationLoops", "animationSpeed"))) ?: return null
+        val view = CYLPlaceholderView.fromItemAttributes(
+            context, normalizedItemAttributes(params - setOf("animationLoops", "animationSpeed"))
+        ) ?: return null
         (params["animationLoops"] as? Boolean)?.let { view.animationLoops = it }
-        (params["animationSpeed"] as? Number)?.toFloat()?.takeIf { it > 0f && it.isFinite() }?.let { view.animationSpeed = it }
+        (
+            params["animationSpeed"] as? Number
+        )?.toFloat()?.takeIf { it > 0f && it.isFinite() }?.let { view.animationSpeed = it }
         return view
     }
 
@@ -74,7 +78,9 @@ object CYLPlaceholderBridge {
     @JvmStatic
     fun updatePlaceholderView(view: CYLPlaceholderView, name: String, value: Any?): Boolean = when (name) {
         "animationLoops" -> (value as? Boolean)?.let { view.animationLoops = it; true } ?: false
-        "animationSpeed" -> (value as? Number)?.toFloat()?.takeIf { it > 0f && it.isFinite() }?.let { view.animationSpeed = it; true } ?: false
+        "animationSpeed" -> (value as? Number)?.toFloat()?.takeIf { it > 0f && it.isFinite() }?.let {
+            view.animationSpeed = it; true
+        } ?: false
         "restartAnimation" -> { view.restartAnimation(); true }
         else -> false
     }
@@ -85,7 +91,9 @@ object CYLPlaceholderBridge {
      * receives the name of every button action that is tapped.
      */
     @JvmStatic
-    fun stackView(context: Context, configuration: Map<String, Any?>, onAction: (String) -> Unit): CYLPlaceholderStackView? {
+    fun stackView(
+        context: Context, configuration: Map<String, Any?>, onAction: (String) -> Unit
+    ): CYLPlaceholderStackView? {
         val names = LinkedHashSet<String>()
         (configuration["components"] as? List<*>)?.forEach { entry ->
             ((entry as? Map<*, *>)?.get("action") as? String)?.takeIf { it.isNotEmpty() }?.let(names::add)
@@ -94,7 +102,9 @@ object CYLPlaceholderBridge {
         // [EN] A catalog name ("retry") is stored by the component as its constant, so the handler is keyed by that
         // constant.
         // [CN] 目录名称（"retry"）在组件中以常量保存，处理器按该常量登记。
-        val actions: Map<String, (String) -> Unit> = names.associate { name -> CYLPlaceholderScenarioCatalog.actionNamed(name) to { _: String -> onAction(name) } }
+        val actions: Map<String, (String) -> Unit> = names.associate { name ->
+            CYLPlaceholderScenarioCatalog.actionNamed(name) to { _: String -> onAction(name) }
+        }
         return CYLPlaceholderStackView.fromConfiguration(context, configuration, actions)
     }
 
@@ -135,7 +145,8 @@ class CYLPlaceholderHUDBridge(context: Context, container: ViewGroup, onAction: 
         when (method) {
             "show" -> hud.show()
             "showWithStatus" -> hud.showWithStatus(status)
-            "showProgress" -> hud.showProgress(((arguments?.get("progress") as? Number)?.toFloat() ?: 0f).coerceIn(0f, 1f), status)
+            "showProgress" ->
+                hud.showProgress(((arguments?.get("progress") as? Number)?.toFloat() ?: 0f).coerceIn(0f, 1f), status)
             "setStatus" -> hud.setStatus(status)
             "showInfoWithStatus" -> hud.showInfoWithStatus(status)
             "showSuccessWithStatus" -> hud.showSuccessWithStatus(status)
@@ -144,10 +155,18 @@ class CYLPlaceholderHUDBridge(context: Context, container: ViewGroup, onAction: 
                 val entries = arguments?.get("components") as? List<*> ?: return false
                 val components = entries.map { entry ->
                     @Suppress("UNCHECKED_CAST") // erased generic; the value comes from an untyped map
-                    CYLPlaceholderComponent.componentWithDictionary(context, entry as? Map<String, Any?>) ?: return false
+                    CYLPlaceholderComponent.componentWithDictionary(context, entry as? Map<String, Any?>)
+                        ?: return false
                 }
-                val names = entries.mapNotNull { ((it as? Map<*, *>)?.get("action") as? String)?.takeIf(String::isNotEmpty) }.toSet()
-                hud.showComponents(components, names.associate { name -> CYLPlaceholderScenarioCatalog.actionNamed(name) to { _: String -> onAction(name) } })
+                val names = entries.mapNotNull {
+                    ((it as? Map<*, *>)?.get("action") as? String)?.takeIf(String::isNotEmpty)
+                }.toSet()
+                hud.showComponents(
+                    components,
+                    names.associate { name ->
+                        CYLPlaceholderScenarioCatalog.actionNamed(name) to { _: String -> onAction(name) }
+                    }
+                )
             }
             "popActivity" -> hud.popActivity()
             "dismiss" -> hud.dismiss()

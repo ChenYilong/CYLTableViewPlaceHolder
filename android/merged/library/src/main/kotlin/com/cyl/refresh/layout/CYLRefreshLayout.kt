@@ -216,35 +216,69 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         mEnableLoadMore = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableLoadMore, mEnableLoadMore)
         mHeaderHeight = ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlHeaderHeight, mHeaderHeight)
         mFooterHeight = ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlFooterHeight, mFooterHeight)
-        mHeaderInsetStart = ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlHeaderInsetStart, mHeaderInsetStart)
-        mFooterInsetStart = ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlFooterInsetStart, mFooterInsetStart)
-        mDisableContentWhenRefresh = ta.getBoolean(R.styleable.CYLRefreshLayout_srlDisableContentWhenRefresh, mDisableContentWhenRefresh)
-        mDisableContentWhenLoading = ta.getBoolean(R.styleable.CYLRefreshLayout_srlDisableContentWhenLoading, mDisableContentWhenLoading)
-        mEnableHeaderTranslationContent = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableHeaderTranslationContent, mEnableHeaderTranslationContent)
-        mEnableFooterTranslationContent = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableFooterTranslationContent, mEnableFooterTranslationContent)
-        mEnablePreviewInEditMode = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnablePreviewInEditMode, mEnablePreviewInEditMode)
+        mHeaderInsetStart =
+            ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlHeaderInsetStart, mHeaderInsetStart)
+        mFooterInsetStart =
+            ta.getDimensionPixelOffset(R.styleable.CYLRefreshLayout_srlFooterInsetStart, mFooterInsetStart)
+        mDisableContentWhenRefresh =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlDisableContentWhenRefresh, mDisableContentWhenRefresh)
+        mDisableContentWhenLoading =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlDisableContentWhenLoading, mDisableContentWhenLoading)
+        mEnableHeaderTranslationContent = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableHeaderTranslationContent, mEnableHeaderTranslationContent
+        )
+        mEnableFooterTranslationContent = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableFooterTranslationContent, mEnableFooterTranslationContent
+        )
+        mEnablePreviewInEditMode =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnablePreviewInEditMode, mEnablePreviewInEditMode)
         mEnableAutoLoadMore = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableAutoLoadMore, mEnableAutoLoadMore)
-        mEnableOverScrollBounce = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableOverScrollBounce, mEnableOverScrollBounce)
-        mEnablePureScrollMode = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnablePureScrollMode, mEnablePureScrollMode)
-        mEnableScrollContentWhenLoaded = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableScrollContentWhenLoaded, mEnableScrollContentWhenLoaded)
-        mEnableScrollContentWhenRefreshed = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableScrollContentWhenRefreshed, mEnableScrollContentWhenRefreshed)
-        mEnableLoadMoreWhenContentNotFull = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableLoadMoreWhenContentNotFull, mEnableLoadMoreWhenContentNotFull)
-        mEnableFooterFollowWhenNoMoreData = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableFooterFollowWhenLoadFinished, mEnableFooterFollowWhenNoMoreData)
-        mEnableFooterFollowWhenNoMoreData = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableFooterFollowWhenNoMoreData, mEnableFooterFollowWhenNoMoreData)
-        mEnableClipHeaderWhenFixedBehind = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableClipHeaderWhenFixedBehind, mEnableClipHeaderWhenFixedBehind)
-        mEnableClipFooterWhenFixedBehind = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableClipFooterWhenFixedBehind, mEnableClipFooterWhenFixedBehind)
-        mEnableOverScrollDrag = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableOverScrollDrag, mEnableOverScrollDrag)
+        mEnableOverScrollBounce =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableOverScrollBounce, mEnableOverScrollBounce)
+        mEnablePureScrollMode =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnablePureScrollMode, mEnablePureScrollMode)
+        mEnableScrollContentWhenLoaded =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableScrollContentWhenLoaded, mEnableScrollContentWhenLoaded)
+        mEnableScrollContentWhenRefreshed = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableScrollContentWhenRefreshed, mEnableScrollContentWhenRefreshed
+        )
+        mEnableLoadMoreWhenContentNotFull = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableLoadMoreWhenContentNotFull, mEnableLoadMoreWhenContentNotFull
+        )
+        mEnableFooterFollowWhenNoMoreData = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableFooterFollowWhenLoadFinished, mEnableFooterFollowWhenNoMoreData
+        )
+        mEnableFooterFollowWhenNoMoreData = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableFooterFollowWhenNoMoreData, mEnableFooterFollowWhenNoMoreData
+        )
+        mEnableClipHeaderWhenFixedBehind = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableClipHeaderWhenFixedBehind, mEnableClipHeaderWhenFixedBehind
+        )
+        mEnableClipFooterWhenFixedBehind = ta.getBoolean(
+            R.styleable.CYLRefreshLayout_srlEnableClipFooterWhenFixedBehind, mEnableClipFooterWhenFixedBehind
+        )
+        mEnableOverScrollDrag =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableOverScrollDrag, mEnableOverScrollDrag)
         mFixedHeaderViewId = ta.getResourceId(R.styleable.CYLRefreshLayout_srlFixedHeaderViewId, mFixedHeaderViewId)
         mFixedFooterViewId = ta.getResourceId(R.styleable.CYLRefreshLayout_srlFixedFooterViewId, mFixedFooterViewId)
-        mHeaderTranslationViewId = ta.getResourceId(R.styleable.CYLRefreshLayout_srlHeaderTranslationViewId, mHeaderTranslationViewId)
-        mFooterTranslationViewId = ta.getResourceId(R.styleable.CYLRefreshLayout_srlFooterTranslationViewId, mFooterTranslationViewId)
-        mEnableNestedScrolling = ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableNestedScrolling, mEnableNestedScrolling)
+        mHeaderTranslationViewId =
+            ta.getResourceId(R.styleable.CYLRefreshLayout_srlHeaderTranslationViewId, mHeaderTranslationViewId)
+        mFooterTranslationViewId =
+            ta.getResourceId(R.styleable.CYLRefreshLayout_srlFooterTranslationViewId, mFooterTranslationViewId)
+        mEnableNestedScrolling =
+            ta.getBoolean(R.styleable.CYLRefreshLayout_srlEnableNestedScrolling, mEnableNestedScrolling)
         mNestedChild.isNestedScrollingEnabled = mEnableNestedScrolling
         mManualLoadMore = mManualLoadMore || ta.hasValue(R.styleable.CYLRefreshLayout_srlEnableLoadMore)
-        mManualHeaderTranslationContent = mManualHeaderTranslationContent || ta.hasValue(R.styleable.CYLRefreshLayout_srlEnableHeaderTranslationContent)
-        mManualFooterTranslationContent = mManualFooterTranslationContent || ta.hasValue(R.styleable.CYLRefreshLayout_srlEnableFooterTranslationContent)
-        mHeaderHeightStatus = if (ta.hasValue(R.styleable.CYLRefreshLayout_srlHeaderHeight)) DimensionStatus.XmlLayoutUnNotify else mHeaderHeightStatus
-        mFooterHeightStatus = if (ta.hasValue(R.styleable.CYLRefreshLayout_srlFooterHeight)) DimensionStatus.XmlLayoutUnNotify else mFooterHeightStatus
+        mManualHeaderTranslationContent = mManualHeaderTranslationContent
+            || ta.hasValue(R.styleable.CYLRefreshLayout_srlEnableHeaderTranslationContent)
+        mManualFooterTranslationContent = mManualFooterTranslationContent
+            || ta.hasValue(R.styleable.CYLRefreshLayout_srlEnableFooterTranslationContent)
+        mHeaderHeightStatus = if (
+            ta.hasValue(R.styleable.CYLRefreshLayout_srlHeaderHeight)
+        ) DimensionStatus.XmlLayoutUnNotify else mHeaderHeightStatus
+        mFooterHeightStatus = if (
+            ta.hasValue(R.styleable.CYLRefreshLayout_srlFooterHeight)
+        ) DimensionStatus.XmlLayoutUnNotify else mFooterHeightStatus
         val accentColor = ta.getColor(R.styleable.CYLRefreshLayout_srlAccentColor, 0)
         val primaryColor = ta.getColor(R.styleable.CYLRefreshLayout_srlPrimaryColor, 0)
         if (primaryColor != 0) {
@@ -296,7 +330,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         }
         for (i in 0 until count) {
             val view = super.getChildAt(i)
-            if (i == indexHeader || (i != indexFooter && indexHeader == -1 && mRefreshHeader == null && view is RefreshHeader)) {
+            if (
+                i == indexHeader
+                    || (i != indexFooter && indexHeader == -1 && mRefreshHeader == null && view is RefreshHeader)
+            ) {
                 mRefreshHeader = view as? RefreshHeader ?: RefreshHeaderWrapper(view)
             } else if (i == indexFooter || (indexFooter == -1 && view is RefreshFooter)) {
                 mEnableLoadMore = mEnableLoadMore || !mManualLoadMore
@@ -310,7 +347,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * added or expanded); the list then scrolls on, so the footer is let go and the list scrolled by its height,
      * leaving the items where they were and the footer after the last one.
      */
-    private val mFollowingFooterCheck = ViewTreeObserver.OnGlobalLayoutListener { releaseFollowingFooterIfContentGrew() }
+    private val mFollowingFooterCheck =
+        ViewTreeObserver.OnGlobalLayoutListener { releaseFollowingFooterIfContentGrew() }
 
     /**
      * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352).
@@ -318,7 +356,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     protected open fun releaseFollowingFooterIfContentGrew() {
         val content = mRefreshContent ?: return
         val spinner = mSpinner
-        if (spinner >= 0 || mState != RefreshState.None || reboundAnimator != null || mIsBeingDragged || mNestedInProgress) return
+        if (
+            spinner >= 0 || mState != RefreshState.None || reboundAnimator !=
+                null || mIsBeingDragged || mNestedInProgress
+        ) return
         if (!(mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective)) return
         val scrollable = content.scrollableView
         if (!scrollable.canScrollVertically(1)) return
@@ -340,7 +381,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             if (mRefreshContent == null) {
                 for (i in 0 until childCount) {
                     val view = getChildAt(i)
-                    if ((mRefreshHeader == null || view !== mRefreshHeader!!.view) && (mRefreshFooter == null || view !== mRefreshFooter!!.view)) {
+                    if (
+                        (mRefreshHeader == null || view !== mRefreshHeader!!.view)
+                            && (mRefreshFooter == null || view !== mRefreshFooter!!.view)
+                    ) {
                         mRefreshContent = RefreshContentWrapper(view)
                     }
                 }
@@ -352,7 +396,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 errorView.gravity = Gravity.CENTER
                 errorView.textSize = 20f
                 errorView.setText(R.string.srl_content_empty)
-                super.addView(errorView, 0, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                super.addView(
+                    errorView, 0, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                )
                 mRefreshContent = RefreshContentWrapper(errorView)
                 errorView.setPadding(padding, padding, padding, padding)
             }
@@ -401,13 +447,20 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             mHeaderHeight = lp.height + mlp.bottomMargin + mlp.topMargin
                             mHeaderHeightStatus = DimensionStatus.XmlExactUnNotify
                         }
-                    } else if (lp.height == ViewGroup.LayoutParams.WRAP_CONTENT && (header.spinnerStyle != SpinnerStyle.MatchLayout || !mHeaderHeightStatus.notified)) {
-                        val maxHeight = max(MeasureSpec.getSize(heightMeasureSpec) - mlp.bottomMargin - mlp.topMargin, 0)
+                    } else if (
+                        lp.height == ViewGroup.LayoutParams.WRAP_CONTENT
+                            && (header.spinnerStyle != SpinnerStyle.MatchLayout || !mHeaderHeightStatus.notified)
+                    ) {
+                        val maxHeight =
+                            max(MeasureSpec.getSize(heightMeasureSpec) - mlp.bottomMargin - mlp.topMargin, 0)
                         headerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST))
                         val measuredHeight = headerView.measuredHeight
                         if (measuredHeight > 0) {
                             height = -1
-                            if (measuredHeight != maxHeight && mHeaderHeightStatus.canReplaceWith(DimensionStatus.XmlWrapUnNotify)) {
+                            if (
+                                measuredHeight != maxHeight
+                                    && mHeaderHeightStatus.canReplaceWith(DimensionStatus.XmlWrapUnNotify)
+                            ) {
                                 mHeaderHeight = measuredHeight + mlp.bottomMargin + mlp.topMargin
                                 mHeaderHeightStatus = DimensionStatus.XmlWrapUnNotify
                             }
@@ -420,7 +473,12 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     height = max(0, if (isEnableRefreshOrLoadMore(mEnableRefresh)) mSpinner else 0)
                 }
                 if (height != -1) {
-                    headerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(height - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                    headerView.measure(
+                        widthSpec,
+                        MeasureSpec.makeMeasureSpec(
+                            max(height - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                        )
+                    )
                 }
                 if (!mHeaderHeightStatus.notified) {
                     mHeaderHeightStatus = mHeaderHeightStatus.notified()
@@ -445,13 +503,20 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             mFooterHeight = lp.height + mlp.topMargin + mlp.bottomMargin
                             mFooterHeightStatus = DimensionStatus.XmlExactUnNotify
                         }
-                    } else if (lp.height == ViewGroup.LayoutParams.WRAP_CONTENT && (footer.spinnerStyle != SpinnerStyle.MatchLayout || !mFooterHeightStatus.notified)) {
-                        val maxHeight = max(MeasureSpec.getSize(heightMeasureSpec) - mlp.bottomMargin - mlp.topMargin, 0)
+                    } else if (
+                        lp.height == ViewGroup.LayoutParams.WRAP_CONTENT
+                            && (footer.spinnerStyle != SpinnerStyle.MatchLayout || !mFooterHeightStatus.notified)
+                    ) {
+                        val maxHeight =
+                            max(MeasureSpec.getSize(heightMeasureSpec) - mlp.bottomMargin - mlp.topMargin, 0)
                         footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST))
                         val measuredHeight = footerView.measuredHeight
                         if (measuredHeight > 0) {
                             height = -1
-                            if (measuredHeight != maxHeight && mFooterHeightStatus.canReplaceWith(DimensionStatus.XmlWrapUnNotify)) {
+                            if (
+                                measuredHeight != maxHeight
+                                    && mFooterHeightStatus.canReplaceWith(DimensionStatus.XmlWrapUnNotify)
+                            ) {
                                 mFooterHeight = measuredHeight + mlp.topMargin + mlp.bottomMargin
                                 mFooterHeightStatus = DimensionStatus.XmlWrapUnNotify
                             }
@@ -464,7 +529,12 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     height = max(0, if (isEnableRefreshOrLoadMore(mEnableLoadMore)) -mSpinner else 0)
                 }
                 if (height != -1) {
-                    footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(height - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                    footerView.measure(
+                        widthSpec,
+                        MeasureSpec.makeMeasureSpec(
+                            max(height - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                        )
+                    )
                 }
                 if (!mFooterHeightStatus.notified) {
                     mFooterHeightStatus = mFooterHeightStatus.notified()
@@ -480,13 +550,20 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 val contentView = content.view
                 val lp = contentView.layoutParams
                 val mlp = marginsOf(contentView)
-                val showHeader = header != null && isEnableRefreshOrLoadMore(mEnableRefresh) && isEnableTranslationContent(mEnableHeaderTranslationContent, header)
-                val showFooter = footer != null && isEnableRefreshOrLoadMore(mEnableLoadMore) && isEnableTranslationContent(mEnableFooterTranslationContent, footer)
-                val widthSpec = getChildMeasureSpec(widthMeasureSpec, paddingLeft + paddingRight + mlp.leftMargin + mlp.rightMargin, lp.width)
+                val showHeader = header != null
+                    && isEnableRefreshOrLoadMore(mEnableRefresh)
+                    && isEnableTranslationContent(mEnableHeaderTranslationContent, header)
+                val showFooter = footer != null
+                    && isEnableRefreshOrLoadMore(mEnableLoadMore)
+                    && isEnableTranslationContent(mEnableFooterTranslationContent, footer)
+                val widthSpec = getChildMeasureSpec(
+                    widthMeasureSpec, paddingLeft + paddingRight + mlp.leftMargin + mlp.rightMargin, lp.width
+                )
                 val heightSpec = getChildMeasureSpec(
                     heightMeasureSpec,
                     paddingTop + paddingBottom + mlp.topMargin + mlp.bottomMargin +
-                        (if (needPreview && showHeader) mHeaderHeight else 0) + (if (needPreview && showFooter) mFooterHeight else 0),
+                        (if (needPreview && showHeader) mHeaderHeight else 0) +
+                            (if (needPreview && showFooter) mFooterHeight else 0),
                     lp.height,
                 )
                 contentView.measure(widthSpec, heightSpec)
@@ -511,16 +588,21 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             val header = mRefreshHeader
             val footer = mRefreshFooter
             if (content != null && content.view === child) {
-                val isPreviewMode = isInEditMode && mEnablePreviewInEditMode && isEnableRefreshOrLoadMore(mEnableRefresh) && header != null
+                val isPreviewMode = isInEditMode
+                    && mEnablePreviewInEditMode
+                    && isEnableRefreshOrLoadMore(mEnableRefresh)
+                    && header != null
                 val contentView = content.view
                 val mlp = marginsOf(contentView)
                 val left = paddingLeft + mlp.leftMargin
                 var top = paddingTop + mlp.topMargin
-                if (isPreviewMode && isEnableTranslationContent(mEnableHeaderTranslationContent, header)) top += mHeaderHeight
+                if (isPreviewMode && isEnableTranslationContent(mEnableHeaderTranslationContent, header))
+                    top += mHeaderHeight
                 contentView.layout(left, top, left + contentView.measuredWidth, top + contentView.measuredHeight)
             }
             if (header != null && header.view === child) {
-                val isPreviewMode = isInEditMode && mEnablePreviewInEditMode && isEnableRefreshOrLoadMore(mEnableRefresh)
+                val isPreviewMode =
+                    isInEditMode && mEnablePreviewInEditMode && isEnableRefreshOrLoadMore(mEnableRefresh)
                 val headerView = header.view
                 val mlp = marginsOf(headerView)
                 val left = mlp.leftMargin
@@ -529,13 +611,15 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 headerView.layout(left, top, left + headerView.measuredWidth, top + headerView.measuredHeight)
             }
             if (footer != null && footer.view === child) {
-                val isPreviewMode = isInEditMode && mEnablePreviewInEditMode && isEnableRefreshOrLoadMore(mEnableLoadMore)
+                val isPreviewMode =
+                    isInEditMode && mEnablePreviewInEditMode && isEnableRefreshOrLoadMore(mEnableLoadMore)
                 val footerView = footer.view
                 val mlp = marginsOf(footerView)
                 val style = footer.spinnerStyle
                 val left = mlp.leftMargin
                 var top = mlp.topMargin + measuredHeight - mFooterInsetStart
-                if (mFooterNoMoreData && mFooterNoMoreDataEffective && mEnableFooterFollowWhenNoMoreData && content != null &&
+                if (mFooterNoMoreData && mFooterNoMoreDataEffective && mEnableFooterFollowWhenNoMoreData && content !=
+                    null &&
                     style == SpinnerStyle.Translate && isEnableRefreshOrLoadMore(mEnableLoadMore)
                 ) {
                     val contentView = content.view
@@ -625,7 +709,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     else if (header.spinnerStyle == SpinnerStyle.Translate) bottom = child.bottom + mSpinner
                     canvas.drawRect(0f, child.top.toFloat(), width.toFloat(), bottom.toFloat(), paint)
                 }
-                if ((mEnableClipHeaderWhenFixedBehind && header.spinnerStyle == SpinnerStyle.FixedBehind) || header.spinnerStyle.scale) {
+                if (
+                    (mEnableClipHeaderWhenFixedBehind && header.spinnerStyle == SpinnerStyle.FixedBehind)
+                        || header.spinnerStyle.scale
+                ) {
                     canvas.save()
                     canvas.clipRect(child.left, child.top, child.right, bottom)
                     val ret = super.drawChild(canvas, child, drawingTime)
@@ -646,7 +733,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     else if (footer.spinnerStyle == SpinnerStyle.Translate) top = child.top + mSpinner
                     canvas.drawRect(0f, top.toFloat(), width.toFloat(), child.bottom.toFloat(), paint)
                 }
-                if ((mEnableClipFooterWhenFixedBehind && footer.spinnerStyle == SpinnerStyle.FixedBehind) || footer.spinnerStyle.scale) {
+                if (
+                    (mEnableClipFooterWhenFixedBehind && footer.spinnerStyle == SpinnerStyle.FixedBehind)
+                        || footer.spinnerStyle.scale
+                ) {
                     canvas.save()
                     canvas.clipRect(child.left, top, child.right, child.bottom)
                     val ret = super.drawChild(canvas, child, drawingTime)
@@ -735,9 +825,15 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 val percentX = mLastTouchX / (if (offsetMax == 0) 1 else offsetMax)
                 val header = mRefreshHeader
                 val footer = mRefreshFooter
-                if (isEnableRefreshOrLoadMore(mEnableRefresh) && mSpinner > 0 && header != null && header.isSupportHorizontalDrag) {
+                if (
+                    isEnableRefreshOrLoadMore(mEnableRefresh) && mSpinner > 0 && header !=
+                        null && header.isSupportHorizontalDrag
+                ) {
                     header.onHorizontalDrag(percentX, offsetX, offsetMax)
-                } else if (isEnableRefreshOrLoadMore(mEnableLoadMore) && mSpinner < 0 && footer != null && footer.isSupportHorizontalDrag) {
+                } else if (
+                    isEnableRefreshOrLoadMore(mEnableLoadMore) && mSpinner < 0 && footer !=
+                        null && footer.isSupportHorizontalDrag
+                ) {
                     footer.onHorizontalDrag(percentX, offsetX, offsetMax)
                 }
             }
@@ -791,7 +887,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 // still running), a finger on the layout belongs to it, so a ViewPager or ViewPager2 around it does
                 // not switch pages.
                 if (mSpinner != 0) parent?.requestDisallowInterceptTouchEvent(true)
-                if (mState == RefreshState.TwoLevel && mTouchY < measuredHeight * (1 - mTwoLevelBottomPullUpToCloseRate)) {
+                if (
+                    mState == RefreshState.TwoLevel && mTouchY < measuredHeight * (1 - mTwoLevelBottomPullUpToCloseRate)
+                ) {
                     mDragDirection = 'h'
                     return mSuperDispatchTouchEvent
                 }
@@ -807,7 +905,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 if (!mIsBeingDragged && !mEnableDisallowIntercept && mDragDirection != 'h' && content != null) {
                     if (mDragDirection == 'v' || (abs(dy) >= mTouchSlop && abs(dx) < abs(dy))) {
                         mDragDirection = 'v'
-                        if (dy > 0 && (mSpinner < 0 || ((mEnableOverScrollDrag || mEnableRefresh) && content.canRefresh()))) {
+                        if (
+                            dy > 0
+                                && (mSpinner < 0 || ((mEnableOverScrollDrag || mEnableRefresh) && content.canRefresh()))
+                        ) {
                             mIsBeingDragged = true
                             mTouchY = touchY - mTouchSlop
                         } else if (dy < 0 && (mSpinner > 0 || ((mEnableOverScrollDrag || mEnableLoadMore) &&
@@ -822,7 +923,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                                 e.action = MotionEvent.ACTION_CANCEL
                                 super.dispatchTouchEvent(e)
                             }
-                            mKernel.setState(if (mSpinner > 0 || (mSpinner == 0 && dy > 0)) RefreshState.PullDownToRefresh else RefreshState.PullUpToLoad)
+                            mKernel.setState(
+                                if (mSpinner > 0 || (mSpinner == 0 && dy > 0)) RefreshState.PullDownToRefresh
+                                    else RefreshState.PullUpToLoad
+                            )
                             // Issue #580: the parent stops intercepting while pulling.
                             (parent as? ViewGroup)?.requestDisallowInterceptTouchEvent(true)
                         }
@@ -832,7 +936,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 }
                 if (mIsBeingDragged) {
                     var spinner = dy.toInt() + mTouchSpinner
-                    if ((mViceState.isHeader && (spinner < 0 || mLastSpinner < 0)) || (mViceState.isFooter && (spinner > 0 || mLastSpinner > 0))) {
+                    if (
+                        (mViceState.isHeader && (spinner < 0 || mLastSpinner < 0))
+                            || (mViceState.isFooter && (spinner > 0 || mLastSpinner > 0))
+                    ) {
                         // The pull went back past the start: the content scrolls again, with events sent to it.
                         mLastSpinner = spinner
                         if (mFalsifyEvent == null) {
@@ -842,7 +949,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             // A parent hands a child only the first finger on ACTION_DOWN; the other fingers follow as
                             // ACTION_POINTER_DOWN, so the child keeps every pointer (#532, #1227, #1319, #1496).
                             for (i in 1 until e.pointerCount) {
-                                val pointerDown = obtainLike(e, MotionEvent.ACTION_POINTER_DOWN or (i shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), mTouchX + dx, mTouchY)
+                                val pointerDown = obtainLike(
+                                    e,
+                                    MotionEvent.ACTION_POINTER_DOWN or (i shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                                    mTouchX + dx, mTouchY
+                                )
                                 super.dispatchTouchEvent(pointerDown)
                                 pointerDown.recycle()
                             }
@@ -856,7 +967,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             spinner = 0
                             mTouchSpinner = 0
                             mKernel.setState(RefreshState.PullDownToRefresh)
-                        } else if (spinner < 0 && ((mEnableOverScrollDrag || mEnableLoadMore) && content!!.canLoadMore())) {
+                        } else if (
+                            spinner < 0 && ((mEnableOverScrollDrag || mEnableLoadMore) && content!!.canLoadMore())
+                        ) {
                             mLastTouchY = touchY
                             mTouchY = touchY
                             spinner = 0
@@ -910,7 +1023,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * taller than the screen (inside a ScrollView or a NestedScrollView, or one that grows as pages load) no longer
      * makes the pull ever harder, until it cannot reach the refresh height (issues #1197, #1200, #1236).
      */
-    protected open fun dampingHeight(minimum: Double, maximum: Double): Double = max(minimum, min(height.toDouble(), maximum))
+    protected open fun dampingHeight(minimum: Double, maximum: Double): Double =
+        max(minimum, min(height.toDouble(), maximum))
 
     /**
      * The content was removed (for example to wrap it in another view, issue #1235): the next child added becomes the
@@ -961,10 +1075,18 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         super.onInitializeAccessibilityNodeInfo(info)
         if (!isEnabled || mState != RefreshState.None) return
         if (isEnableRefreshOrLoadMore(mEnableRefresh) && mRefreshHeader != null) {
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.srl_action_refresh, context.getString(R.string.srl_action_refresh)))
+            info.addAction(
+                AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.srl_action_refresh, context.getString(R.string.srl_action_refresh)
+                )
+            )
         }
         if (isEnableRefreshOrLoadMore(mEnableLoadMore) && !mFooterNoMoreData && mRefreshFooter != null) {
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.srl_action_load_more, context.getString(R.string.srl_action_load_more)))
+            info.addAction(
+                AccessibilityNodeInfo.AccessibilityAction(
+                    R.id.srl_action_load_more, context.getString(R.string.srl_action_load_more)
+                )
+            )
         }
     }
 
@@ -998,7 +1120,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         val velocity = if (flingVelocity == 0f) mCurrentVelocity.toFloat() else flingVelocity
         if (abs(velocity) > mMinimumVelocity) {
             if (velocity * mSpinner < 0) {
-                if (mState == RefreshState.Refreshing || mState == RefreshState.Loading || (mSpinner < 0 && mFooterNoMoreData)) {
+                if (
+                    mState == RefreshState.Refreshing
+                        || mState == RefreshState.Loading
+                        || (mSpinner < 0 && mFooterNoMoreData)
+                ) {
                     animationRunnable = FlingRunnable(velocity).start()
                     return true
                 } else if (mState.isReleaseToOpening) {
@@ -1006,8 +1132,14 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 }
             }
             if ((velocity < 0 && ((mEnableOverScrollBounce && (mEnableLoadMore || mEnableOverScrollDrag)) ||
-                    (mState == RefreshState.Loading && mSpinner >= 0) || (mEnableAutoLoadMore && isEnableRefreshOrLoadMore(mEnableLoadMore)))) ||
-                (velocity > 0 && ((mEnableOverScrollBounce && mEnableRefresh || mEnableOverScrollDrag) || (mState == RefreshState.Refreshing && mSpinner <= 0)))
+                    (mState == RefreshState.Loading && mSpinner >= 0)
+                        || (mEnableAutoLoadMore && isEnableRefreshOrLoadMore(mEnableLoadMore)))) ||
+                (
+                    velocity > 0 && (
+                        (mEnableOverScrollBounce && mEnableRefresh || mEnableOverScrollDrag)
+                            || (mState == RefreshState.Refreshing && mSpinner <= 0)
+                    )
+                )
             ) {
                 mVerticalPermit = false
                 mScroller.fling(0, 0, 0, (-velocity).toInt(), 0, 0, -Int.MAX_VALUE, Int.MAX_VALUE)
@@ -1027,7 +1159,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 // Issues #1326, #1401, #1595: a finger on the layout while an auto refresh (or auto load) opens no
                 // longer stops it halfway, which made the header jump back and lost the refresh.
                 if (animator === mAutoOpenAnimator && animator.isRunning) return true
-                if (mState.isFinishing || mState == RefreshState.TwoLevelReleased || mState == RefreshState.RefreshReleased || mState == RefreshState.LoadReleased) {
+                if (
+                    mState.isFinishing || mState == RefreshState.TwoLevelReleased || mState ==
+                        RefreshState.RefreshReleased || mState == RefreshState.LoadReleased
+                ) {
                     return true
                 }
                 if (mState == RefreshState.PullDownCanceled) {
@@ -1121,7 +1256,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * follows the replacement; with no animation left, [start] runs at once. [before] is the animation before the
      * component's onReleased.
      */
-    private fun followReplacedAnimator(animator: ValueAnimator?, before: ValueAnimator?, listener: Animator.AnimatorListener, start: () -> Unit) {
+    private fun followReplacedAnimator(
+        animator: ValueAnimator?, before: ValueAnimator?, listener: Animator.AnimatorListener, start: () -> Unit
+    ) {
         val current = reboundAnimator
         when {
             current === before -> if (animator == null) start()
@@ -1162,7 +1299,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * Refreshes now, as a release past the trigger would (iOS `triggersWhenReached` on a header).
      */
     internal fun cylRefreshNow() {
-        if (mState == RefreshState.ReleaseToRefresh || mState == RefreshState.PullDownToRefresh) setStateRefreshing(true)
+        if (mState == RefreshState.ReleaseToRefresh || mState == RefreshState.PullDownToRefresh)
+            setStateRefreshing(true)
     }
 
     protected open fun setStateRefreshing(notify: Boolean) {
@@ -1222,7 +1360,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
          */
         fun start(): Runnable? {
             if (mState.isFinishing) return null
-            val followNoMoreData = mFooterNoMoreData && mEnableFooterFollowWhenNoMoreData && mFooterNoMoreDataEffective && isEnableRefreshOrLoadMore(mEnableLoadMore)
+            val followNoMoreData = mFooterNoMoreData
+                && mEnableFooterFollowWhenNoMoreData
+                && mFooterNoMoreDataEffective
+                && isEnableRefreshOrLoadMore(mEnableLoadMore)
             if (mSpinner != 0 && (!(mState.isOpening || followNoMoreData) ||
                     ((mState == RefreshState.Loading || followNoMoreData) && mSpinner < -mFooterHeight) ||
                     (mState == RefreshState.Refreshing && mSpinner > mHeaderHeight))
@@ -1325,7 +1466,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     /**
      * Animates the pull to [endSpinner]; null when it is already there.
      */
-    protected open fun animSpinner(endSpinner: Int, startDelay: Int, interpolator: Interpolator, duration: Int): ValueAnimator? {
+    protected open fun animSpinner(
+        endSpinner: Int, startDelay: Int, interpolator: Interpolator, duration: Int
+    ): ValueAnimator? {
         if (mSpinner == endSpinner) return null
         reboundAnimator?.let {
             it.duration = 0
@@ -1363,8 +1506,16 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         if (velocity > 0 && (mState == RefreshState.Refreshing || mState == RefreshState.TwoLevel)) {
             animationRunnable = BounceRunnable(velocity, mHeaderHeight)
         } else if (velocity < 0 && (mState == RefreshState.Loading ||
-                (mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective && isEnableRefreshOrLoadMore(mEnableLoadMore)) ||
-                (mEnableAutoLoadMore && !mFooterNoMoreData && isEnableRefreshOrLoadMore(mEnableLoadMore) && mState != RefreshState.Refreshing))
+                (
+                    mEnableFooterFollowWhenNoMoreData
+                        && mFooterNoMoreData
+                        && mFooterNoMoreDataEffective
+                        && isEnableRefreshOrLoadMore(mEnableLoadMore)
+                ) ||
+                (
+                    mEnableAutoLoadMore && !mFooterNoMoreData && isEnableRefreshOrLoadMore(mEnableLoadMore) && mState !=
+                        RefreshState.Refreshing
+                ))
         ) {
             animationRunnable = BounceRunnable(velocity, -mFooterHeight)
         } else if (mSpinner == 0 && mEnableOverScrollBounce) {
@@ -1385,7 +1536,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 }
             }
             mState == RefreshState.Loading ||
-                (mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective && mSpinner < 0 && isEnableRefreshOrLoadMore(mEnableLoadMore)) -> {
+                (
+                    mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective && mSpinner <
+                        0 && isEnableRefreshOrLoadMore(mEnableLoadMore)
+                ) -> {
                 if (mSpinner < -mFooterHeight) mKernel.animSpinner(-mFooterHeight)
                 else if (mSpinner > 0) mKernel.animSpinner(0)
             }
@@ -1408,14 +1562,20 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     /**
      * Moves the pull to [spinner] finger pixels, with the damping past the header's (footer's) height.
      */
+    @Suppress("LongMethod") // over 60 lines only because long lines are wrapped at 120 columns
     protected open fun moveSpinnerInfinitely(spinner: Float) {
         var value = spinner
-        if (mNestedInProgress && !isLoadMoreWhenContentNotFull() && value < 0 && mRefreshContent?.canLoadMore() == false) {
+        if (
+            mNestedInProgress && !isLoadMoreWhenContentNotFull() && value < 0 && mRefreshContent?.canLoadMore() == false
+        ) {
             // 2019-1-22: mEnableLoadMoreWhenContentNotFull = false in nested scrolling mode.
             value = 0f
         }
         // The easter egg toast of the source is removed: a library shows no surprise messages (issues #1105, #1110).
-        val followNoMoreData = mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective && isEnableRefreshOrLoadMore(mEnableLoadMore)
+        val followNoMoreData = mEnableFooterFollowWhenNoMoreData
+            && mFooterNoMoreData
+            && mFooterNoMoreDataEffective
+            && isEnableRefreshOrLoadMore(mEnableLoadMore)
         if (mState == RefreshState.TwoLevel && value > 0) {
             mKernel.moveSpinner(min(value.toInt(), measuredHeight), true)
         } else if (mState == RefreshState.Refreshing && value >= 0) {
@@ -1464,7 +1624,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             // Auto load more calls the listener after the rebound duration, so the animation runs smoothly.
             mHandler.postDelayed({
                 val loadMore = mLoadMoreListener
-                if (loadMore != null) loadMore.onLoadMore(this) else if (mOnMultiListener == null) postAutoFinish(false, 2000)
+                if (loadMore != null) loadMore.onLoadMore(this)
+                    else if (mOnMultiListener == null) postAutoFinish(false, 2000)
                 mOnMultiListener?.onLoadMore(this)
             }, mReboundDuration.toLong())
         }
@@ -1493,9 +1654,14 @@ open class CYLRefreshLayout @JvmOverloads constructor(
          */
         constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
             val ta = context.obtainStyledAttributes(attrs, R.styleable.CYLRefreshLayout_Layout)
-            backgroundColor = ta.getColor(R.styleable.CYLRefreshLayout_Layout_layout_srlBackgroundColor, backgroundColor)
+            backgroundColor =
+                ta.getColor(R.styleable.CYLRefreshLayout_Layout_layout_srlBackgroundColor, backgroundColor)
             if (ta.hasValue(R.styleable.CYLRefreshLayout_Layout_layout_srlSpinnerStyle)) {
-                spinnerStyle = SpinnerStyle.values[ta.getInt(R.styleable.CYLRefreshLayout_Layout_layout_srlSpinnerStyle, SpinnerStyle.Translate.ordinal)]
+                spinnerStyle = SpinnerStyle.values[
+                    ta.getInt(
+                        R.styleable.CYLRefreshLayout_Layout_layout_srlSpinnerStyle, SpinnerStyle.Translate.ordinal
+                    )
+                ]
             }
             ta.recycle()
         }
@@ -1543,14 +1709,23 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     }
 
     override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {
-        val scrolled = mNestedChild.dispatchNestedScroll(dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, mParentOffsetInWindow)
+        val scrolled =
+            mNestedChild.dispatchNestedScroll(dxConsumed, dyConsumed, dxUnconsumed, dyUnconsumed, mParentOffsetInWindow)
         val dy = dyUnconsumed + mParentOffsetInWindow[1]
         // Issues #1177, #1458: with no decider of the app's, the content itself is asked whether it is at its top (or
         // end). The leftover pull of an inner list at its own top no longer refreshes while the outer list (no
         // nested-scrolling parent, so the inner list's nested scroll skips it) is scrolled away from its top.
         val content = mRefreshContent
-        if ((dy < 0 && (mEnableRefresh || mEnableOverScrollDrag) && (mTotalUnconsumed != 0 || content == null || content.canRefresh())) ||
-            (dy > 0 && (mEnableLoadMore || mEnableOverScrollDrag) && (mTotalUnconsumed != 0 || content == null || content.canLoadMore()))
+        if ((
+            dy < 0
+                && (mEnableRefresh || mEnableOverScrollDrag)
+                && (mTotalUnconsumed != 0 || content == null || content.canRefresh())
+        ) ||
+            (
+                dy > 0
+                    && (mEnableLoadMore || mEnableOverScrollDrag)
+                    && (mTotalUnconsumed != 0 || content == null || content.canLoadMore())
+            )
         ) {
             if (mViceState == RefreshState.None || mViceState.isOpening) {
                 mKernel.setState(if (dy > 0) RefreshState.PullUpToLoad else RefreshState.PullDownToRefresh)
@@ -1563,7 +1738,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     }
 
     override fun onNestedPreFling(target: View, velocityX: Float, velocityY: Float): Boolean =
-        (mFooterLocked && velocityY > 0) || startFlingIfNeed(-velocityY) || mNestedChild.dispatchNestedPreFling(velocityX, velocityY)
+        (mFooterLocked && velocityY > 0)
+            || startFlingIfNeed(-velocityY)
+            || mNestedChild.dispatchNestedPreFling(velocityX, velocityY)
 
     override fun onNestedFling(target: View, velocityX: Float, velocityY: Float, consumed: Boolean): Boolean =
         mNestedChild.dispatchNestedFling(velocityX, velocityY, consumed)
@@ -1583,7 +1760,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         (mNestedChild as NestedScrollingChildHelper?)?.isNestedScrollingEnabled = enabled
     }
 
-    override fun isNestedScrollingEnabled(): Boolean = mEnableNestedScrolling && (mEnableOverScrollDrag || mEnableRefresh || mEnableLoadMore)
+    override fun isNestedScrollingEnabled(): Boolean = mEnableNestedScrolling
+        && (mEnableOverScrollDrag || mEnableRefresh || mEnableLoadMore)
 
     // MARK: - RefreshLayout: sizes and options
 
@@ -1600,9 +1778,15 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     val headerView = header.view
                     val mlp = marginsOf(headerView)
                     val widthSpec = MeasureSpec.makeMeasureSpec(headerView.measuredWidth, MeasureSpec.EXACTLY)
-                    headerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(mHeaderHeight - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                    headerView.measure(
+                        widthSpec,
+                        MeasureSpec.makeMeasureSpec(
+                            max(mHeaderHeight - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                        )
+                    )
                     val left = mlp.leftMargin
-                    val top = mlp.topMargin + mHeaderInsetStart - (if (style == SpinnerStyle.Translate) mHeaderHeight else 0)
+                    val top =
+                        mlp.topMargin + mHeaderInsetStart - (if (style == SpinnerStyle.Translate) mHeaderHeight else 0)
                     headerView.layout(left, top, left + headerView.measuredWidth, top + headerView.measuredHeight)
                 }
                 mHeaderHeightStatus = DimensionStatus.CodeExact
@@ -1627,9 +1811,15 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     val footerView = footer.view
                     val mlp = marginsOf(footerView)
                     val widthSpec = MeasureSpec.makeMeasureSpec(footerView.measuredWidth, MeasureSpec.EXACTLY)
-                    footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(mFooterHeight - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                    footerView.measure(
+                        widthSpec,
+                        MeasureSpec.makeMeasureSpec(
+                            max(mFooterHeight - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                        )
+                    )
                     val left = mlp.leftMargin
-                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart - (if (style != SpinnerStyle.Translate) mFooterHeight else 0)
+                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart -
+                        (if (style != SpinnerStyle.Translate) mFooterHeight else 0)
                     footerView.layout(left, top, left + footerView.measuredWidth, top + footerView.measuredHeight)
                 }
                 mFooterHeightStatus = DimensionStatus.CodeExact
@@ -1677,7 +1867,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
     override fun setFooterTriggerRate(rate: Float): RefreshLayout = apply { mFooterTriggerRate = rate }
 
-    override fun setReboundInterpolator(interpolator: Interpolator): RefreshLayout = apply { mReboundInterpolator = interpolator }
+    override fun setReboundInterpolator(interpolator: Interpolator): RefreshLayout =
+        apply { mReboundInterpolator = interpolator }
 
     override fun setReboundDuration(duration: Int): RefreshLayout = apply { mReboundDuration = duration }
 
@@ -1723,7 +1914,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
     override fun setEnableAutoLoadMore(enabled: Boolean): RefreshLayout = apply { mEnableAutoLoadMore = enabled }
 
-    override fun setEnableOverScrollBounce(enabled: Boolean): RefreshLayout = apply { mEnableOverScrollBounce = enabled }
+    override fun setEnableOverScrollBounce(enabled: Boolean): RefreshLayout =
+        apply { mEnableOverScrollBounce = enabled }
 
     override fun setEnablePureScrollMode(enabled: Boolean): RefreshLayout {
         mEnablePureScrollMode = enabled
@@ -1739,9 +1931,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         return this
     }
 
-    override fun setEnableScrollContentWhenLoaded(enabled: Boolean): RefreshLayout = apply { mEnableScrollContentWhenLoaded = enabled }
+    override fun setEnableScrollContentWhenLoaded(enabled: Boolean): RefreshLayout =
+        apply { mEnableScrollContentWhenLoaded = enabled }
 
-    override fun setEnableScrollContentWhenRefreshed(enabled: Boolean): RefreshLayout = apply { mEnableScrollContentWhenRefreshed = enabled }
+    override fun setEnableScrollContentWhenRefreshed(enabled: Boolean): RefreshLayout =
+        apply { mEnableScrollContentWhenRefreshed = enabled }
 
     override fun setEnableLoadMoreWhenContentNotFull(enabled: Boolean): RefreshLayout = apply {
         mEnableLoadMoreWhenContentNotFull = enabled
@@ -1762,9 +1956,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         mRefreshContent?.setEnableLoadMoreWhenContentNotFull(isLoadMoreWhenContentNotFull())
     }
 
-    override fun setEnableClipHeaderWhenFixedBehind(enabled: Boolean): RefreshLayout = apply { mEnableClipHeaderWhenFixedBehind = enabled }
+    override fun setEnableClipHeaderWhenFixedBehind(enabled: Boolean): RefreshLayout =
+        apply { mEnableClipHeaderWhenFixedBehind = enabled }
 
-    override fun setEnableClipFooterWhenFixedBehind(enabled: Boolean): RefreshLayout = apply { mEnableClipFooterWhenFixedBehind = enabled }
+    override fun setEnableClipFooterWhenFixedBehind(enabled: Boolean): RefreshLayout =
+        apply { mEnableClipFooterWhenFixedBehind = enabled }
 
     override fun setEnableNestedScroll(enabled: Boolean): RefreshLayout = apply { isNestedScrollingEnabled = enabled }
 
@@ -1776,9 +1972,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
     override fun setFooterTranslationViewId(id: Int): RefreshLayout = apply { mFooterTranslationViewId = id }
 
-    override fun setDisableContentWhenRefresh(disable: Boolean): RefreshLayout = apply { mDisableContentWhenRefresh = disable }
+    override fun setDisableContentWhenRefresh(disable: Boolean): RefreshLayout =
+        apply { mDisableContentWhenRefresh = disable }
 
-    override fun setDisableContentWhenLoading(disable: Boolean): RefreshLayout = apply { mDisableContentWhenLoading = disable }
+    override fun setDisableContentWhenLoading(disable: Boolean): RefreshLayout =
+        apply { mDisableContentWhenLoading = disable }
 
     // MARK: - RefreshLayout: components
 
@@ -1798,7 +1996,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         // 2020-5-23: a header switched in measures its new height.
         mHeaderHeightStatus = DimensionStatus.DefaultUnNotify
         val lp = header.view.layoutParams as? LayoutParams
-            ?: LayoutParams(if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width, if (height == 0) ViewGroup.LayoutParams.WRAP_CONTENT else height)
+            ?: LayoutParams(
+                if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width,
+                if (height == 0) ViewGroup.LayoutParams.WRAP_CONTENT else height
+            )
         if (header.spinnerStyle.front) super.addView(header.view, childCount, lp) else super.addView(header.view, 0, lp)
         mPrimaryColors?.let { header.setPrimaryColors(*it) }
         return this
@@ -1816,7 +2017,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         mFooterHeightStatus = DimensionStatus.DefaultUnNotify
         mEnableLoadMore = !mManualLoadMore || mEnableLoadMore
         val lp = footer.view.layoutParams as? LayoutParams
-            ?: LayoutParams(if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width, if (height == 0) ViewGroup.LayoutParams.WRAP_CONTENT else height)
+            ?: LayoutParams(
+                if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width,
+                if (height == 0) ViewGroup.LayoutParams.WRAP_CONTENT else height
+            )
         if (footer.spinnerStyle.front) super.addView(footer.view, childCount, lp) else super.addView(footer.view, 0, lp)
         mPrimaryColors?.let { footer.setPrimaryColors(*it) }
         return this
@@ -1827,7 +2031,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     override fun setRefreshContent(content: View, width: Int, height: Int): RefreshLayout {
         mRefreshContent?.let { super.removeView(it.view) }
         val lp = content.layoutParams as? LayoutParams
-            ?: LayoutParams(if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width, if (height == 0) ViewGroup.LayoutParams.MATCH_PARENT else height)
+            ?: LayoutParams(
+                if (width == 0) ViewGroup.LayoutParams.MATCH_PARENT else width,
+                if (height == 0) ViewGroup.LayoutParams.MATCH_PARENT else height
+            )
         super.addView(content, childCount, lp)
         val wrapper = RefreshContentWrapper(content)
         mRefreshContent = wrapper
@@ -1954,7 +2161,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     }
                 } else {
                     mFooterNoMoreDataEffective = false
-                    RuntimeException("Footer:$footer NoMoreData is not supported.(不支持NoMoreData，请使用[ClassicsFooter]或者[自定义Footer并实现setNoMoreData方法且返回true])").printStackTrace()
+                    RuntimeException("Footer:$footer NoMoreData is not " +
+                        "supported.(不支持NoMoreData，请使用[ClassicsFooter]或者[自定义Footer并实现setNoMoreData方法且返回true])").printStackTrace()
                 }
             }
         }
@@ -1982,13 +2190,18 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         val delay = delayed shl 16 shr 16
         val runnable = object : Runnable {
             var count = 0
+            @Suppress("LongMethod") // over 60 lines only because long lines are wrapped at 120 columns
             override fun run() {
                 if (count == 0) {
                     val animator = reboundAnimator
                     if (mState == RefreshState.None && mViceState == RefreshState.Refreshing) {
                         // autoRefresh is about to run but has not started.
                         mViceState = RefreshState.None
-                    } else if (animator != null && mState.isHeader && (mState.isDragging || mState == RefreshState.RefreshReleased)) {
+                    } else if (
+                        animator != null
+                            && mState.isHeader
+                            && (mState.isDragging || mState == RefreshState.RefreshReleased)
+                    ) {
                         // autoRefresh is running (2020-3-15, #1019; 2020-1-4, #1104).
                         animator.duration = 0
                         animator.cancel()
@@ -2017,22 +2230,38 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                                 mTouchY = mLastTouchY
                                 mTouchSpinner = 0
                                 mIsBeingDragged = false
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, mLastTouchX, mLastTouchY + mSpinner - mTouchSlop * 2, 0))
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_MOVE, mLastTouchX, mLastTouchY + mSpinner, 0))
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_DOWN, mLastTouchX,
+                                        mLastTouchY + mSpinner - mTouchSlop * 2, 0
+                                    )
+                                )
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_MOVE, mLastTouchX, mLastTouchY + mSpinner, 0
+                                    )
+                                )
                             }
                             if (mNestedInProgress) {
                                 mTotalUnconsumed = 0
                                 // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the
                                 // gesture.
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0))
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0
+                                    )
+                                )
                                 mNestedInProgress = false
                                 mTouchSpinner = 0
                             }
                         }
                         if (mSpinner > 0) {
                             val valueAnimator = animSpinner(0, startDelay, mReboundInterpolator, mReboundDuration)
-                            val updateListener = if (mEnableScrollContentWhenRefreshed) mRefreshContent?.scrollContentWhenFinished(mSpinner) else null
-                            if (valueAnimator != null && updateListener != null) valueAnimator.addUpdateListener(updateListener)
+                            val updateListener = if (
+                                mEnableScrollContentWhenRefreshed
+                            ) mRefreshContent?.scrollContentWhenFinished(mSpinner) else null
+                            if (valueAnimator != null && updateListener != null)
+                                valueAnimator.addUpdateListener(updateListener)
                         } else if (mSpinner < 0) {
                             animSpinner(0, startDelay, mReboundInterpolator, mReboundDuration)
                         } else {
@@ -2055,7 +2284,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
     override fun finishLoadMore(delayed: Int): RefreshLayout = finishLoadMore(delayed, true, false)
 
-    override fun finishLoadMore(success: Boolean): RefreshLayout = finishLoadMore(if (success) finishDelay() else 0, success, false)
+    override fun finishLoadMore(success: Boolean): RefreshLayout =
+        finishLoadMore(if (success) finishDelay() else 0, success, false)
 
     override fun finishLoadMore(delayed: Int, success: Boolean, noMoreData: Boolean): RefreshLayout {
         val more = delayed shr 16
@@ -2068,7 +2298,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     if (mState == RefreshState.None && mViceState == RefreshState.Loading) {
                         // autoLoadMore is about to run but has not started.
                         mViceState = RefreshState.None
-                    } else if (animator != null && (mState.isDragging || mState == RefreshState.LoadReleased) && mState.isFooter) {
+                    } else if (
+                        animator != null
+                            && (mState.isDragging || mState == RefreshState.LoadReleased)
+                            && mState.isFooter
+                    ) {
                         // autoLoadMore is running (#1019, #1104).
                         animator.duration = 0
                         animator.cancel()
@@ -2093,7 +2327,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     val startDelay = footer.onFinish(this@CYLRefreshLayout, success)
                     if (footer is RefreshFooter) mOnMultiListener?.onFooterFinish(footer, success)
                     if (startDelay < Int.MAX_VALUE) {
-                        val needHoldFooter = noMoreData && mEnableFooterFollowWhenNoMoreData && mSpinner < 0 && content.canLoadMore()
+                        val needHoldFooter =
+                            noMoreData && mEnableFooterFollowWhenNoMoreData && mSpinner < 0 && content.canLoadMore()
                         val offset = mSpinner - (if (needHoldFooter) max(mSpinner, -mFooterHeight) else 0)
                         if (mIsBeingDragged || mNestedInProgress) {
                             val time = System.currentTimeMillis()
@@ -2102,14 +2337,27 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                                 mTouchSpinner = mSpinner - offset
                                 mIsBeingDragged = false
                                 val offsetY = if (mEnableFooterTranslationContent) offset else 0
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, mLastTouchX, mLastTouchY + offsetY + mTouchSlop * 2, 0))
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_MOVE, mLastTouchX, mLastTouchY + offsetY, 0))
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_DOWN, mLastTouchX,
+                                        mLastTouchY + offsetY + mTouchSlop * 2, 0
+                                    )
+                                )
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_MOVE, mLastTouchX, mLastTouchY + offsetY, 0
+                                    )
+                                )
                             }
                             if (mNestedInProgress) {
                                 mTotalUnconsumed = 0
                                 // Issue #1271: CANCEL, not UP: the finger is still down; the child only loses the
                                 // gesture.
-                                superDispatch(MotionEvent.obtain(time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0))
+                                superDispatch(
+                                    MotionEvent.obtain(
+                                        time, time, MotionEvent.ACTION_CANCEL, mLastTouchX, mLastTouchY, 0
+                                    )
+                                )
                                 mNestedInProgress = false
                                 mTouchSpinner = 0
                             }
@@ -2161,7 +2409,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     override fun finishLoadMoreWithNoMoreData(): RefreshLayout = finishLoadMore(finishDelay(), true, true)
 
     override fun closeHeaderOrFooter(): RefreshLayout {
-        if (mState == RefreshState.None && (mViceState == RefreshState.Refreshing || mViceState == RefreshState.Loading)) {
+        if (
+            mState == RefreshState.None && (mViceState == RefreshState.Refreshing || mViceState == RefreshState.Loading)
+        ) {
             mViceState = RefreshState.None
         }
         when (mState) {
@@ -2179,13 +2429,17 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     // MARK: - RefreshLayout: auto refresh
 
     override fun autoRefresh(): Boolean =
-        autoRefresh(if (mAttachedToWindow) 0 else 400, mReboundDuration, (mHeaderMaxDragRate + mHeaderTriggerRate) / 2, false)
+        autoRefresh(
+            if (mAttachedToWindow) 0 else 400, mReboundDuration, (mHeaderMaxDragRate + mHeaderTriggerRate) / 2, false
+        )
 
     override fun autoRefresh(delayed: Int): Boolean =
         autoRefresh(delayed, mReboundDuration, (mHeaderMaxDragRate + mHeaderTriggerRate) / 2, false)
 
     override fun autoRefreshAnimationOnly(): Boolean =
-        autoRefresh(if (mAttachedToWindow) 0 else 400, mReboundDuration, (mHeaderMaxDragRate + mHeaderTriggerRate) / 2, true)
+        autoRefresh(
+            if (mAttachedToWindow) 0 else 400, mReboundDuration, (mHeaderMaxDragRate + mHeaderTriggerRate) / 2, true
+        )
 
     override fun autoRefresh(delayed: Int, duration: Int, dragRate: Float, animationOnly: Boolean): Boolean {
         if (mState != RefreshState.None || !isEnableRefreshOrLoadMore(mEnableRefresh)) return false
@@ -2207,7 +2461,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             mAutoOpenAnimator = animator
             animator.duration = duration.toLong()
             animator.interpolator = CYLRefreshUtil(CYLRefreshUtil.INTERPOLATOR_VISCOUS_FLUID)
-            animator.addUpdateListener { if (reboundAnimator != null) mKernel.moveSpinner(it.animatedValue as Int, true) }
+            animator.addUpdateListener {
+                if (reboundAnimator != null) mKernel.moveSpinner(it.animatedValue as Int, true)
+            }
             animator.addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     mKernel.onAutoRefreshAnimationEnd(animation, animationOnly)
@@ -2222,14 +2478,18 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         return true
     }
 
-    override fun autoLoadMore(): Boolean = autoLoadMore(0, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, false)
+    override fun autoLoadMore(): Boolean =
+        autoLoadMore(0, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, false)
 
-    override fun autoLoadMore(delayed: Int): Boolean = autoLoadMore(delayed, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, false)
+    override fun autoLoadMore(delayed: Int): Boolean =
+        autoLoadMore(delayed, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, false)
 
-    override fun autoLoadMoreAnimationOnly(): Boolean = autoLoadMore(0, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, true)
+    override fun autoLoadMoreAnimationOnly(): Boolean =
+        autoLoadMore(0, mReboundDuration, (mFooterMaxDragRate + mFooterTriggerRate) / 2, true)
 
     override fun autoLoadMore(delayed: Int, duration: Int, dragRate: Float, animationOnly: Boolean): Boolean {
-        if (mState != RefreshState.None || !isEnableRefreshOrLoadMore(mEnableLoadMore) || mFooterNoMoreData) return false
+        if (mState != RefreshState.None || !isEnableRefreshOrLoadMore(mEnableLoadMore) || mFooterNoMoreData)
+            return false
         val runnable = Runnable {
             if (mViceState != RefreshState.Loading) return@Runnable
             reboundAnimator?.let {
@@ -2247,7 +2507,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             mAutoOpenAnimator = animator
             animator.duration = duration.toLong()
             animator.interpolator = CYLRefreshUtil(CYLRefreshUtil.INTERPOLATOR_VISCOUS_FLUID)
-            animator.addUpdateListener { if (reboundAnimator != null && mRefreshFooter != null) mKernel.moveSpinner(it.animatedValue as Int, true) }
+            animator.addUpdateListener {
+                if (reboundAnimator != null && mRefreshFooter != null)
+                    mKernel.moveSpinner(it.animatedValue as Int, true)
+            }
             animator.addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
                     mKernel.onAutoLoadMoreAnimationEnd(animation, animationOnly)
@@ -2314,7 +2577,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     }
                 }
                 RefreshState.LoadReleased -> {
-                    if (!mState.isOpening && isEnableRefreshOrLoadMore(mEnableLoadMore)) notifyStateChanged(RefreshState.LoadReleased)
+                    if (!mState.isOpening && isEnableRefreshOrLoadMore(mEnableLoadMore))
+                        notifyStateChanged(RefreshState.LoadReleased)
                     else setViceState(RefreshState.LoadReleased)
                 }
                 RefreshState.Refreshing -> setStateRefreshing(true)
@@ -2353,7 +2617,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             // Issue #1387: finishTwoLevel while the floor still opens closes it too, instead of being ignored and
             // leaving the floor open when the opening ends.
             val opening = mTwoLevelAnimator
-            if (mState != RefreshState.TwoLevel && opening != null && opening === reboundAnimator && opening.isRunning) {
+            if (
+                mState != RefreshState.TwoLevel && opening != null && opening === reboundAnimator && opening.isRunning
+            ) {
                 reboundAnimator = null
                 opening.duration = 0
                 opening.cancel()
@@ -2374,7 +2640,11 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         override fun moveSpinner(spinner: Int, isDragging: Boolean): RefreshKernel {
             val header = mRefreshHeader
             val footer = mRefreshFooter
-            if (mSpinner == spinner && (header == null || !header.isSupportHorizontalDrag) && (footer == null || !footer.isSupportHorizontalDrag)) {
+            if (
+                mSpinner == spinner
+                    && (header == null || !header.isSupportHorizontalDrag)
+                    && (footer == null || !footer.isSupportHorizontalDrag)
+            ) {
                 return this
             }
             val oldSpinner = mSpinner
@@ -2412,14 +2682,28 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 }
                 if (changed) {
                     content.moveSpinner(tSpinner, mHeaderTranslationViewId, mFooterTranslationViewId)
-                    if (mFooterNoMoreData && mFooterNoMoreDataEffective && mEnableFooterFollowWhenNoMoreData && footer is RefreshFooter &&
+                    if (mFooterNoMoreData
+                        && mFooterNoMoreDataEffective
+                        && mEnableFooterFollowWhenNoMoreData
+                        && footer is RefreshFooter &&
                         footer.spinnerStyle == SpinnerStyle.Translate && isEnableRefreshOrLoadMore(mEnableLoadMore)
                     ) {
                         footer.view.translationY = max(0, tSpinner).toFloat()
                     }
-                    val clipHeader = (mEnableClipHeaderWhenFixedBehind && header != null && header.spinnerStyle == SpinnerStyle.FixedBehind) || mHeaderBackgroundColor != 0
-                    val clipFooter = (mEnableClipFooterWhenFixedBehind && footer != null && footer.spinnerStyle == SpinnerStyle.FixedBehind) || mFooterBackgroundColor != 0
-                    if ((clipHeader && (tSpinner >= 0 || oldSpinner > 0)) || (clipFooter && (tSpinner <= 0 || oldSpinner < 0))) invalidate()
+                    val clipHeader = (
+                        mEnableClipHeaderWhenFixedBehind
+                            && header != null
+                            && header.spinnerStyle == SpinnerStyle.FixedBehind
+                    ) || mHeaderBackgroundColor != 0
+                    val clipFooter = (
+                        mEnableClipFooterWhenFixedBehind
+                            && footer != null
+                            && footer.spinnerStyle == SpinnerStyle.FixedBehind
+                    ) || mFooterBackgroundColor != 0
+                    if (
+                        (clipHeader && (tSpinner >= 0 || oldSpinner > 0))
+                            || (clipFooter && (tSpinner <= 0 || oldSpinner < 0))
+                    ) invalidate()
                 }
             }
             if ((spinner >= 0 || oldSpinner > 0) && header != null) {
@@ -2427,26 +2711,41 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 val headerHeight = mHeaderHeight
                 val maxDragHeight = maxDragHeight(mHeaderMaxDragRate, mHeaderHeight)
                 val percent = 1f * offset / triggerHeight(mHeaderTriggerRate, mHeaderHeight)
-                if (isEnableRefreshOrLoadMore(mEnableRefresh) || (mState == RefreshState.RefreshFinish && !isDragging)) {
+                if (
+                    isEnableRefreshOrLoadMore(mEnableRefresh) || (mState == RefreshState.RefreshFinish && !isDragging)
+                ) {
                     if (oldSpinner != mSpinner) {
                         if (header.spinnerStyle == SpinnerStyle.Translate) {
                             header.view.translationY = mSpinner.toFloat()
-                            if (mHeaderBackgroundColor != 0 && mPaint != null && !isEnableTranslationContent(mEnableHeaderTranslationContent, header)) invalidate()
+                            if (
+                                mHeaderBackgroundColor != 0
+                                    && mPaint != null
+                                    && !isEnableTranslationContent(mEnableHeaderTranslationContent, header)
+                            ) invalidate()
                         } else if (header.spinnerStyle.scale) {
                             val headerView = header.view
                             val mlp = marginsOf(headerView)
                             val widthSpec = MeasureSpec.makeMeasureSpec(headerView.measuredWidth, MeasureSpec.EXACTLY)
-                            headerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(mSpinner - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                            headerView.measure(
+                                widthSpec,
+                                MeasureSpec.makeMeasureSpec(
+                                    max(mSpinner - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                                )
+                            )
                             val left = mlp.leftMargin
                             val top = mlp.topMargin + mHeaderInsetStart
-                            headerView.layout(left, top, left + headerView.measuredWidth, top + headerView.measuredHeight)
+                            headerView.layout(
+                                left, top, left + headerView.measuredWidth, top + headerView.measuredHeight
+                            )
                         }
                         header.onMoving(isDragging, percent, offset, headerHeight, maxDragHeight)
                     }
                     if (isDragging && header.isSupportHorizontalDrag) {
                         val offsetX = mLastTouchX.toInt()
                         val offsetMax = width
-                        header.onHorizontalDrag(mLastTouchX / (if (offsetMax == 0) 1 else offsetMax), offsetX, offsetMax)
+                        header.onHorizontalDrag(
+                            mLastTouchX / (if (offsetMax == 0) 1 else offsetMax), offsetX, offsetMax
+                        )
                     }
                 }
                 if (oldSpinner != mSpinner && header is RefreshHeader) {
@@ -2462,22 +2761,35 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     if (oldSpinner != mSpinner) {
                         if (footer.spinnerStyle == SpinnerStyle.Translate) {
                             footer.view.translationY = mSpinner.toFloat()
-                            if (mFooterBackgroundColor != 0 && mPaint != null && !isEnableTranslationContent(mEnableFooterTranslationContent, footer)) invalidate()
+                            if (
+                                mFooterBackgroundColor != 0
+                                    && mPaint != null
+                                    && !isEnableTranslationContent(mEnableFooterTranslationContent, footer)
+                            ) invalidate()
                         } else if (footer.spinnerStyle.scale) {
                             val footerView = footer.view
                             val mlp = marginsOf(footerView)
                             val widthSpec = MeasureSpec.makeMeasureSpec(footerView.measuredWidth, MeasureSpec.EXACTLY)
-                            footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(-mSpinner - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
+                            footerView.measure(
+                                widthSpec,
+                                MeasureSpec.makeMeasureSpec(
+                                    max(-mSpinner - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY
+                                )
+                            )
                             val left = mlp.leftMargin
                             val bottom = mlp.topMargin + measuredHeight - mFooterInsetStart
-                            footerView.layout(left, bottom - footerView.measuredHeight, left + footerView.measuredWidth, bottom)
+                            footerView.layout(
+                                left, bottom - footerView.measuredHeight, left + footerView.measuredWidth, bottom
+                            )
                         }
                         footer.onMoving(isDragging, percent, offset, footerHeight, maxDragHeight)
                     }
                     if (isDragging && footer.isSupportHorizontalDrag) {
                         val offsetX = mLastTouchX.toInt()
                         val offsetMax = width
-                        footer.onHorizontalDrag(mLastTouchX / (if (offsetMax == 0) 1 else offsetMax), offsetX, offsetMax)
+                        footer.onHorizontalDrag(
+                            mLastTouchX / (if (offsetMax == 0) 1 else offsetMax), offsetX, offsetMax
+                        )
                     }
                 }
                 if (oldSpinner != mSpinner && footer is RefreshFooter) {
@@ -2503,7 +2815,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
             return this
         }
 
-        override fun requestDefaultTranslationContentFor(internal: RefreshComponent, translation: Boolean): RefreshKernel {
+        override fun requestDefaultTranslationContentFor(
+            internal: RefreshComponent, translation: Boolean
+        ): RefreshKernel {
             if (internal == mRefreshHeader) {
                 if (!mManualHeaderTranslationContent) {
                     mManualHeaderTranslationContent = true
@@ -2530,7 +2844,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
         override fun requestFloorDuration(duration: Int): RefreshKernel = apply { mFloorDuration = duration }
 
-        override fun requestFloorBottomPullUpToCloseRate(rate: Float): RefreshKernel = apply { mTwoLevelBottomPullUpToCloseRate = rate }
+        override fun requestFloorBottomPullUpToCloseRate(rate: Float): RefreshKernel =
+            apply { mTwoLevelBottomPullUpToCloseRate = rate }
 
         override fun onAutoRefreshAnimationEnd(animation: Animator?, animationOnly: Boolean): RefreshKernel {
             if (animation != null && animation.duration == 0L) return this

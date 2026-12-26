@@ -26,14 +26,19 @@ class CYLRefreshDrivenSlotTest {
     fun theSlotHeightIsThePullOrTheWholeSlotWhileHeldAndNeverZero() {
         assertEquals("a header pull is its offset", 40, CYLRefreshDrivenLayout.slotHeight(158, 40, false))
         assertEquals("a footer pull (negative) is its size", 40, CYLRefreshDrivenLayout.slotHeight(158, -40, false))
-        assertEquals("held open: the whole slot, whatever the pull", 158, CYLRefreshDrivenLayout.slotHeight(158, 12, true))
+        assertEquals(
+            "held open: the whole slot, whatever the pull", 158, CYLRefreshDrivenLayout.slotHeight(158, 12, true)
+        )
         assertEquals("a pull past the slot is the pull", 200, CYLRefreshDrivenLayout.slotHeight(158, 200, true))
         assertEquals("at rest it is 1 pixel, not 0", 1, CYLRefreshDrivenLayout.slotHeight(158, 0, false))
     }
 
     @Test
     fun theSlotIsNeverShorterThanTheIndicatorWhileRefreshing() {
-        assertEquals("held: the indicator's own height, not the whole slot", 59, CYLRefreshDrivenLayout.slotHeight(158, 12, true, 59))
+        assertEquals(
+            "held: the indicator's own height, not the whole slot", 59,
+            CYLRefreshDrivenLayout.slotHeight(158, 12, true, 59)
+        )
         assertEquals("held and pulled past it: the pull", 300, CYLRefreshDrivenLayout.slotHeight(158, 300, true, 59))
         assertEquals("a footer held open: its height", 59, CYLRefreshDrivenLayout.slotHeight(158, 0, true, 59))
         assertEquals("not held, a small pull: the pull", 20, CYLRefreshDrivenLayout.slotHeight(158, 20, false, 59))
@@ -82,8 +87,14 @@ class CYLRefreshDrivenSlotTest {
         footer.cyl_footer = CYLRefreshBackNormalFooter(activity)
         footer.setFooterHeightPx(px)
         assertEquals("the footer extent follows expandHeight", px, footer.indicatorExtent)
-        assertEquals("held open: never shorter than the indicator", px, CYLRefreshDrivenLayout.slotHeight(400, 30, true, header.indicatorExtent))
-        assertEquals("behind: the indicator sits at the far edge at the new extent", px, CYLRefreshDrivenLayout.behindShift(0, header.indicatorExtent, false))
+        assertEquals(
+            "held open: never shorter than the indicator", px,
+            CYLRefreshDrivenLayout.slotHeight(400, 30, true, header.indicatorExtent)
+        )
+        assertEquals(
+            "behind: the indicator sits at the far edge at the new extent", px,
+            CYLRefreshDrivenLayout.behindShift(0, header.indicatorExtent, false)
+        )
     }
 
     @Test
@@ -123,13 +134,20 @@ class CYLRefreshDrivenSlotTest {
 
     @Test
     fun aDrawnFooterShowsTheLocalizedNoMoreDataTextAndHidesTheStyle() {
-        for (style in listOf(CYLRefreshStyle.Material, CYLRefreshStyle.BezierRadar, CYLRefreshStyle.Delivery, CYLRefreshStyle.Phoenix, CYLRefreshStyle.Taurus, CYLRefreshStyle.BezierCircle)) {
+        for (
+            style in listOf(
+                CYLRefreshStyle.Material, CYLRefreshStyle.BezierRadar, CYLRefreshStyle.Delivery,
+                CYLRefreshStyle.Phoenix, CYLRefreshStyle.Taurus, CYLRefreshStyle.BezierCircle
+            )
+        ) {
             val footer = style.newFooter(activity) as CYLRefreshDrawnFooter
             val view = footer.view as CYLDrawnFooterView
             assertEquals("${style.key}: no label before", View.GONE, view.noMoreDataLabel.visibility)
             assertTrue("${style.key}: the footer supports no more data", view.setNoMoreData(true))
             assertEquals(style.key, View.VISIBLE, view.noMoreDataLabel.visibility)
-            assertEquals(style.key, activity.getString(R.string.srl_footer_nothing), view.noMoreDataLabel.text.toString())
+            assertEquals(
+                style.key, activity.getString(R.string.srl_footer_nothing), view.noMoreDataLabel.text.toString()
+            )
             assertEquals("${style.key}: the style is hidden", View.INVISIBLE, footer.style.view.view.visibility)
         }
     }

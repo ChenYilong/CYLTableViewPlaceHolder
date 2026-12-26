@@ -75,7 +75,8 @@ internal class MenuMapping(
     override fun menuNumberOfItemsInSection(section: Int): Int = sections[section].items.size
     override fun menuTitleForSection(section: Int): String = sections[section].title
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath): String = item(indexPath).title
-    override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = item(indexPath).subtitle?.takeIf { it.isNotEmpty() }
+    override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? =
+        item(indexPath).subtitle?.takeIf { it.isNotEmpty() }
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = iconFor(item(indexPath))
 
     /**
@@ -138,13 +139,18 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
         addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     return FrameLayout(context).apply {
-        addView(plate, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(
+            plate, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        addView(
+            scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
 }
 
 /** The tag list inside [menu] made by [tagMenu] (for tests and callers that need it). */
-internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView).getChildAt(0) as CYLTagListView
+internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView)
+    .getChildAt(0) as CYLTagListView
 
 internal const val BACKING_PLATE_TAG = "backingPlate"
 

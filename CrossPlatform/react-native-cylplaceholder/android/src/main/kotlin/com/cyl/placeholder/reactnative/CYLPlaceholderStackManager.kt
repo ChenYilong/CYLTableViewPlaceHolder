@@ -27,7 +27,8 @@ class CYLPlaceholderStackManager : SimpleViewManager<CYLPlaceholderStackHostView
 
     /** The `components` prop. */
     @ReactProp(name = "components")
-    fun setComponents(view: CYLPlaceholderStackHostView, components: ReadableArray?) = view.setComponents(components?.toArrayList())
+    fun setComponents(view: CYLPlaceholderStackHostView, components: ReadableArray?) =
+        view.setComponents(components?.toArrayList())
 
     /** The `scenario` prop. */
     @ReactProp(name = "scenario")

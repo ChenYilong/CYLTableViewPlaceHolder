@@ -30,7 +30,8 @@ object ExampleStyle {
 
     /** The tag lists' and their section cards' background style. */
     val tagBackgroundStyle: CYLTagBackgroundStyle
-        get() = if (isFlat) CYLTagBackgroundStyle.CYLTagBackgroundStyleFlat else CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+        get() = if (isFlat) CYLTagBackgroundStyle.CYLTagBackgroundStyleFlat
+            else CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
 
     /** The tab bar's style. */
     val tabBarStyle: CYLEnums.CYLTabBarStyleType
@@ -56,7 +57,9 @@ object ExampleStyle {
     /**
      * Deep in dark mode: the gradient ends a third of the way from the background to the foreground color (#005769).
      */
-    val DARK = Palette(TERMINAL_BACKGROUND, 0xFF005769.toInt(), thin(TERMINAL_FOREGROUND, 0.16f), thin(TERMINAL_BACKGROUND, 0.35f))
+    val DARK = Palette(
+        TERMINAL_BACKGROUND, 0xFF005769.toInt(), thin(TERMINAL_FOREGROUND, 0.16f), thin(TERMINAL_BACKGROUND, 0.35f)
+    )
 
     private fun isNight(configuration: Configuration) =
         configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -76,13 +79,17 @@ object ExampleStyle {
  * One wave of the backdrop: [level] is its middle line as a part of the height, [length] its wavelength as a part of
  * the width, [period] the milliseconds it takes to move by one wavelength; [upper] picks the palette's wave color.
  */
-data class Wave(val upper: Boolean, val level: Float, val amplitudeDp: Float, val length: Float, val period: Long, val movesRight: Boolean) {
+data class Wave(
+    val upper: Boolean, val level: Float, val amplitudeDp: Float, val length: Float, val period: Long,
+    val movesRight: Boolean
+) {
 
     /** The wave's color in [palette]. */
     fun color(palette: ExampleStyle.Palette): Int = if (upper) palette.upperWave else palette.lowerWave
 
     /** The horizontal move at [fraction] of a loop: from one end to the other is exactly one wavelength. */
-    fun offset(fraction: Float, wavelength: Float): Float = if (movesRight) (fraction - 1f) * wavelength else -fraction * wavelength
+    fun offset(fraction: Float, wavelength: Float): Float = if (movesRight) (fraction - 1f) * wavelength
+        else -fraction * wavelength
 }
 
 /**
@@ -114,7 +121,8 @@ class BackdropView(context: Context) : View(context) {
     }
 
     private fun shade(w: Int, h: Int) {
-        gradientPaint.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), palette.start, palette.end, Shader.TileMode.CLAMP)
+        gradientPaint.shader =
+            LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), palette.start, palette.end, Shader.TileMode.CLAMP)
     }
 
     private val gradientPaint = Paint()

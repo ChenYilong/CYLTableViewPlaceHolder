@@ -125,15 +125,26 @@ open class DropBoxHeader @JvmOverloads constructor(context: Context, attrs: Attr
         minimumHeight = CYLRefreshUtil.dp2px(150f)
         mSpinnerStyle = SpinnerStyle.FixedBehind
         val ta = context.obtainStyledAttributes(attrs, R.styleable.DropBoxHeader)
-        fun drawable(dh: Int, srl: Int, paths: Array<String>, colors: IntArray, x: Int, y: Int, w: Int, h: Int): Drawable =
+        fun drawable(
+            dh: Int, srl: Int, paths: Array<String>, colors: IntArray, x: Int, y: Int, w: Int, h: Int
+        ): Drawable =
             (if (ta.hasValue(dh)) ta.getDrawable(dh) else if (ta.hasValue(srl)) ta.getDrawable(srl) else null)
                 ?: PathsDrawable().apply {
                     parserColors(*colors)
                     if (!parserPaths(*paths)) declareOriginal(x, y, w, h)
                 }
-        mDrawable1 = drawable(R.styleable.DropBoxHeader_dhDrawable1, R.styleable.DropBoxHeader_srlDrawable1, drawable1Paths, drawable1Colors, 2, 1, 20, 22)
-        mDrawable2 = drawable(R.styleable.DropBoxHeader_dhDrawable2, R.styleable.DropBoxHeader_srlDrawable2, drawable2Paths, drawable2Colors, 8, 3, 41, 53)
-        mDrawable3 = drawable(R.styleable.DropBoxHeader_dhDrawable3, R.styleable.DropBoxHeader_srlDrawable3, drawable3Paths, drawable3Colors, 2, 0, 15, 16)
+        mDrawable1 = drawable(
+            R.styleable.DropBoxHeader_dhDrawable1, R.styleable.DropBoxHeader_srlDrawable1, drawable1Paths,
+            drawable1Colors, 2, 1, 20, 22
+        )
+        mDrawable2 = drawable(
+            R.styleable.DropBoxHeader_dhDrawable2, R.styleable.DropBoxHeader_srlDrawable2, drawable2Paths,
+            drawable2Colors, 8, 3, 41, 53
+        )
+        mDrawable3 = drawable(
+            R.styleable.DropBoxHeader_dhDrawable3, R.styleable.DropBoxHeader_srlDrawable3, drawable3Paths,
+            drawable3Colors, 2, 0, 15, 16
+        )
         ta.recycle()
         initRefreshAccessibility()
     }
@@ -213,7 +224,10 @@ open class DropBoxHeader @JvmOverloads constructor(context: Context, attrs: Attr
             drawables.forEachIndexed { i, drawable ->
                 val percent = min(max(mDropOutPercent - i, 0f), 1f)
                 val bounds = drawable.bounds
-                bounds.offsetTo(width / 2 - bounds.width() / 2, ((body.boxCenterY - bounds.height() / 2 + bounds.height()) * percent).toInt() - bounds.height())
+                bounds.offsetTo(
+                    width / 2 - bounds.width() / 2,
+                    ((body.boxCenterY - bounds.height() / 2 + bounds.height()) * percent).toInt() - bounds.height()
+                )
                 drawable.draw(canvas)
             }
             if (mDropOutOverFlow) {
@@ -292,10 +306,16 @@ open class DropBoxHeader @JvmOverloads constructor(context: Context, attrs: Attr
         mPath.moveTo(body.boxLeft.toFloat(), body.boxCenterBottom.toFloat())
         mPath.lineTo(body.boxCenterX.toFloat(), body.boxBottom.toFloat())
         mPath.lineTo(body.boxRight.toFloat(), body.boxCenterBottom.toFloat())
-        mPath.quadTo(body.boxRight + body.boxSideLength / 2f * mReboundPercent, body.boxCenterY.toFloat(), body.boxRight.toFloat(), body.boxCenterTop.toFloat())
+        mPath.quadTo(
+            body.boxRight + body.boxSideLength / 2f * mReboundPercent, body.boxCenterY.toFloat(),
+            body.boxRight.toFloat(), body.boxCenterTop.toFloat()
+        )
         mPath.lineTo(body.boxCenterX.toFloat(), body.boxTop.toFloat())
         mPath.lineTo(body.boxLeft.toFloat(), body.boxCenterTop.toFloat())
-        mPath.quadTo(body.boxLeft - body.boxSideLength / 2f * mReboundPercent, body.boxCenterY.toFloat(), body.boxLeft.toFloat(), body.boxCenterBottom.toFloat())
+        mPath.quadTo(
+            body.boxLeft - body.boxSideLength / 2f * mReboundPercent, body.boxCenterY.toFloat(), body.boxLeft.toFloat(),
+            body.boxCenterBottom.toFloat()
+        )
         mPath.close()
         return mPath
     }

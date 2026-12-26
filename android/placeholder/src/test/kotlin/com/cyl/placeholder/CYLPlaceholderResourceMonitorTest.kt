@@ -70,10 +70,14 @@ class CYLPlaceholderResourceMonitorTest {
 
     @Test
     fun severalResourcesMakeOneBarWithTheFirstAndACount() {
-        listOf("a.pag", "b.pag", "c.riv", "d.json").forEach { CYLPlaceholderResourceMonitor.report(activity, it, "file not found") }
+        listOf("a.pag", "b.pag", "c.riv", "d.json")
+            .forEach { CYLPlaceholderResourceMonitor.report(activity, it, "file not found") }
         assertEquals("Missing resources: a.pag +3 more", activity.cyl_statusView.text)
         val content = activity.findViewById<android.view.ViewGroup>(android.R.id.content)
-        assertEquals("one bar, not four", 1, (0 until content.childCount).count { content.getChildAt(it) is CYLPlaceholderStatusView })
+        assertEquals(
+            "one bar, not four", 1,
+            (0 until content.childCount).count { content.getChildAt(it) is CYLPlaceholderStatusView }
+        )
     }
 
     @Test
@@ -142,7 +146,9 @@ class CYLPlaceholderResourceMonitorTest {
     @Test
     fun theHookOfTheRealEngineIsSetOnlyWhenTheCommitHasIt() {
         val has = runCatching {
-            Class.forName("com.cyl.animateditem.CYLAnimationEngines").methods.any { it.name == "setResourceMissingListener" }
+            Class.forName("com.cyl.animateditem.CYLAnimationEngines").methods.any {
+                it.name == "setResourceMissingListener"
+            }
         }.getOrDefault(false)
         assertEquals(has, CYLPlaceholderResourceMonitor.installEngineListener(activity))
         assertEquals(has, CYLPlaceholderResourceMonitor.attach(CYLPlaceholderView(activity)))

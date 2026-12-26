@@ -50,7 +50,8 @@ class CYLRefreshRiveOptions private constructor(private val values: Map<*, *>) {
      * `rivePullInputRefreshingValue`: the input's value while refreshing; a negative or missing value is -1 (keep the
      * maximum).
      */
-    val pullInputRefreshingValue: Double = number("rivePullInputRefreshingValue", -1.0).let { if (it >= 0) it else -1.0 }
+    val pullInputRefreshingValue: Double = number("rivePullInputRefreshingValue", -1.0)
+        .let { if (it >= 0) it else -1.0 }
 
     /** `riveReleaseTrigger`. */
     val releaseTrigger: String? = string("riveReleaseTrigger")
@@ -122,7 +123,8 @@ class CYLRefreshRiveOptions private constructor(private val values: Map<*, *>) {
 
     private fun number(key: String, default: Double): Double = (values[key] as? Number)?.toDouble() ?: default
 
-    private fun positive(key: String, default: Float): Float = ((values[key] as? Number)?.toFloat() ?: default).let { if (it > 0f) it else default }
+    private fun positive(key: String, default: Float): Float = ((values[key] as? Number)?.toFloat() ?: default)
+        .let { if (it > 0f) it else default }
 
     companion object {
         /**
@@ -130,7 +132,8 @@ class CYLRefreshRiveOptions private constructor(private val values: Map<*, *>) {
          * null is an empty map.
          */
         @JvmStatic
-        fun from(parameters: Map<*, *>?): CYLRefreshRiveOptions = CYLRefreshRiveOptions(parameters ?: emptyMap<String, Any?>())
+        fun from(parameters: Map<*, *>?): CYLRefreshRiveOptions =
+            CYLRefreshRiveOptions(parameters ?: emptyMap<String, Any?>())
     }
 }
 
@@ -142,7 +145,9 @@ class CYLRefreshRiveOptions private constructor(private val values: Map<*, *>) {
  * top, shows the art (the black band at the bottom of the file is clipped). The fraction is linearly interpolated;
  * below the first pair it is the first fraction, above the last it is the last. An empty table does not clip.
  */
-class CYLRefreshRiveDrawnTable private constructor(private val inputs: DoubleArray, private val fractions: DoubleArray) {
+class CYLRefreshRiveDrawnTable private constructor(
+    private val inputs: DoubleArray, private val fractions: DoubleArray
+) {
     /** True when there is no valid pair: no clip. */
     val isEmpty: Boolean get() = inputs.isEmpty()
 
@@ -180,15 +185,19 @@ class CYLRefreshRiveDrawnTable private constructor(private val inputs: DoubleArr
                 if (pair.size < 2) return@mapNotNull null
                 val input = (pair[0] as? Number)?.toDouble()
                 val fraction = (pair[1] as? Number)?.toDouble()
-                if (input == null || fraction == null || !input.isFinite() || !fraction.isFinite()) null else input to fraction.coerceIn(0.0, 1.0)
+                if (input == null || fraction == null || !input.isFinite() || !fraction.isFinite()) null
+                    else input to fraction.coerceIn(0.0, 1.0)
             }.sortedBy { it.first }
             return if (pairs.isEmpty()) EMPTY
-            else CYLRefreshRiveDrawnTable(DoubleArray(pairs.size) { pairs[it].first }, DoubleArray(pairs.size) { pairs[it].second })
+            else CYLRefreshRiveDrawnTable(
+                DoubleArray(pairs.size) { pairs[it].first }, DoubleArray(pairs.size) { pairs[it].second }
+            )
         }
 
         /** A table from typed [pairs] (a style set in code); validated as [parse]. */
         @JvmStatic
-        fun of(vararg pairs: Pair<Double, Double>): CYLRefreshRiveDrawnTable = parse(pairs.map { listOf(it.first, it.second) })
+        fun of(vararg pairs: Pair<Double, Double>): CYLRefreshRiveDrawnTable =
+            parse(pairs.map { listOf(it.first, it.second) })
     }
 }
 
@@ -241,7 +250,12 @@ object CYLRefreshRiveSupport {
         null
     }
 
-    private fun <T> make(parameters: Map<*, *>?, onFallback: (String) -> Unit, classic: () -> T, build: (CYLRefreshRiveBuilding, CYLRefreshRiveOptions) -> T?): T {
+    private fun <T> make(
+        parameters: Map<*, *>?,
+        onFallback: (String) -> Unit,
+        classic: () -> T,
+        build: (CYLRefreshRiveBuilding, CYLRefreshRiveOptions) -> T?
+    ): T {
         val options = CYLRefreshRiveOptions.from(parameters)
         val file = options.file
         val builder = resolvedBuilder()
@@ -261,12 +275,20 @@ object CYLRefreshRiveSupport {
     /** The Rive header for [parameters], or the classic header after one [onFallback] call. */
     @JvmStatic
     @JvmOverloads
-    fun header(context: Context, parameters: Map<*, *>?, onFallback: (String) -> Unit = ::logFallback): CYLRefreshHeader =
-        make(parameters, onFallback, { CYLRefreshNormalHeader(context) }) { builder, options -> builder.header(context, options) }
+    fun header(
+        context: Context, parameters: Map<*, *>?, onFallback: (String) -> Unit = ::logFallback
+    ): CYLRefreshHeader =
+        make(
+            parameters, onFallback, { CYLRefreshNormalHeader(context) }
+        ) { builder, options -> builder.header(context, options) }
 
     /** The Rive footer for [parameters], or the classic back footer after one [onFallback] call. */
     @JvmStatic
     @JvmOverloads
-    fun footer(context: Context, parameters: Map<*, *>?, onFallback: (String) -> Unit = ::logFallback): CYLRefreshFooter =
-        make(parameters, onFallback, { CYLRefreshBackNormalFooter(context) }) { builder, options -> builder.footer(context, options) }
+    fun footer(
+        context: Context, parameters: Map<*, *>?, onFallback: (String) -> Unit = ::logFallback
+    ): CYLRefreshFooter =
+        make(
+            parameters, onFallback, { CYLRefreshBackNormalFooter(context) }
+        ) { builder, options -> builder.footer(context, options) }
 }

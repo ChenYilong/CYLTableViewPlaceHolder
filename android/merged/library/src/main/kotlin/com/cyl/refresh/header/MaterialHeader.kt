@@ -107,7 +107,9 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
         mSpinnerStyle = SpinnerStyle.MatchLayout
         minimumHeight = CYLRefreshUtil.dp2px(100f)
         mProgress = MaterialProgressDrawable(this)
-        mProgress.setColorSchemeColors(0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(), 0xffff8800.toInt())
+        mProgress.setColorSchemeColors(
+            0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(), 0xffff8800.toInt()
+        )
         mCircleView = CircleImageView(context, CIRCLE_BG_LIGHT)
         mCircleView.setImageDrawable(mProgress)
         mCircleView.alpha = 0f
@@ -120,7 +122,8 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
 
         val ta = context.obtainStyledAttributes(attrs, R.styleable.MaterialHeader)
         mShowBezierWave = ta.getBoolean(R.styleable.MaterialHeader_srlShowBezierWave, mShowBezierWave)
-        mScrollableWhenRefreshing = ta.getBoolean(R.styleable.MaterialHeader_srlScrollableWhenRefreshing, mScrollableWhenRefreshing)
+        mScrollableWhenRefreshing =
+            ta.getBoolean(R.styleable.MaterialHeader_srlScrollableWhenRefreshing, mScrollableWhenRefreshing)
         mBezierPaint.color = ta.getColor(R.styleable.MaterialHeader_srlPrimaryColor, 0xff11bbff.toInt())
         if (ta.hasValue(R.styleable.MaterialHeader_srlShadowRadius)) {
             val radius = ta.getDimensionPixelOffset(R.styleable.MaterialHeader_srlShadowRadius, 0)
@@ -129,7 +132,8 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
             setLayerType(LAYER_TYPE_SOFTWARE, null)
         }
         mShowBezierWave = ta.getBoolean(R.styleable.MaterialHeader_mhShowBezierWave, mShowBezierWave)
-        mScrollableWhenRefreshing = ta.getBoolean(R.styleable.MaterialHeader_mhScrollableWhenRefreshing, mScrollableWhenRefreshing)
+        mScrollableWhenRefreshing =
+            ta.getBoolean(R.styleable.MaterialHeader_mhScrollableWhenRefreshing, mScrollableWhenRefreshing)
         if (ta.hasValue(R.styleable.MaterialHeader_mhPrimaryColor)) {
             mBezierPaint.color = ta.getColor(R.styleable.MaterialHeader_mhPrimaryColor, 0xff11bbff.toInt())
         }
@@ -157,7 +161,9 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
         val circleHeight = mCircleView.measuredHeight
         if (isInEditMode && mHeadHeight > 0) {
             val circleTop = mHeadHeight - circleHeight / 2
-            mCircleView.layout(width / 2 - circleWidth / 2, circleTop, width / 2 + circleWidth / 2, circleTop + circleHeight)
+            mCircleView.layout(
+                width / 2 - circleWidth / 2, circleTop, width / 2 + circleWidth / 2, circleTop + circleHeight
+            )
             mProgress.showArrow(true)
             mProgress.setStartEndTrim(0f, MAX_PROGRESS_ANGLE)
             mProgress.setArrowScale(1f)
@@ -172,7 +178,9 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
         if (mShowBezierWave) {
             mBezierPath.reset()
             mBezierPath.lineTo(0f, mHeadHeight.toFloat())
-            mBezierPath.quadTo(measuredWidth / 2f, mHeadHeight + mWaveHeight * 1.9f, measuredWidth.toFloat(), mHeadHeight.toFloat())
+            mBezierPath.quadTo(
+                measuredWidth / 2f, mHeadHeight + mWaveHeight * 1.9f, measuredWidth.toFloat(), mHeadHeight.toFloat()
+            )
             mBezierPath.lineTo(measuredWidth.toFloat(), 0f)
             canvas.drawPath(mBezierPath, mBezierPaint)
         }
@@ -249,7 +257,8 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
      */
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility == VISIBLE && mState == RefreshState.Refreshing && !mFinished && !mProgress.isRunning) mProgress.start()
+        if (visibility == VISIBLE && mState == RefreshState.Refreshing && !mFinished && !mProgress.isRunning)
+            mProgress.start()
     }
 
     override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int {
@@ -341,7 +350,12 @@ open class MaterialHeader @JvmOverloads constructor(context: Context, attrs: Att
         circleView.scaleX = 0f
         circleView.scaleY = 0f
         circleView.translationY = mInitHeight / 2f + mCircleDiameter / 2f
-        circleView.animate().scaleX(1f).scaleY(1f).setDuration(duration.toLong()).setListener(object : AnimatorListenerAdapter() {
+        circleView
+            .animate()
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(duration.toLong())
+            .setListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
                 circleView.animate().setListener(null)
                 mProgress.start()

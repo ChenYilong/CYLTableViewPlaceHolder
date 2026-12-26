@@ -25,19 +25,27 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
         CYLRefreshContainerView(context).also { view ->
             view.onRefresh = {
                 @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
-                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topRefresh", Arguments.createMap())
+                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(
+                    view.id, "topRefresh", Arguments.createMap()
+                )
             }
             view.onLoadMore = {
                 @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
-                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topLoadMore", Arguments.createMap())
+                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(
+                    view.id, "topLoadMore", Arguments.createMap()
+                )
             }
             view.onSecondaryOpen = { edge ->
                 @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
-                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topSecondaryOpen", secondaryEventBody(edge))
+                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(
+                    view.id, "topSecondaryOpen", secondaryEventBody(edge)
+                )
             }
             view.onSecondaryClose = { edge ->
                 @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
-                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topSecondaryClose", secondaryEventBody(edge))
+                context.getJSModule(RCTEventEmitter::class.java).receiveEvent(
+                    view.id, "topSecondaryClose", secondaryEventBody(edge)
+                )
             }
         }
 
@@ -123,7 +131,8 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
      * The `secondaryCloseTriggerOffset` prop (dp, default 80).
      */
     @ReactProp(name = "secondaryCloseTriggerOffset", defaultFloat = 80f)
-    fun setSecondaryCloseTriggerOffset(view: CYLRefreshContainerView, offset: Float) = view.setSecondaryCloseTriggerOffset(offset)
+    fun setSecondaryCloseTriggerOffset(view: CYLRefreshContainerView, offset: Float) =
+        view.setSecondaryCloseTriggerOffset(offset)
 
     /**
      * The `secondaryOpen` prop (controlled, default false).
@@ -136,19 +145,22 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
      * iOS).
      */
     @ReactProp(name = "footerSecondaryTriggerOffset", defaultFloat = 0f)
-    fun setFooterSecondaryTriggerOffset(view: CYLRefreshContainerView, offset: Float) = view.setFooterSecondaryTriggerOffset(offset)
+    fun setFooterSecondaryTriggerOffset(view: CYLRefreshContainerView, offset: Float) =
+        view.setFooterSecondaryTriggerOffset(offset)
 
     /**
      * The `footerSecondaryDimension` prop (dp, default 0: the container's height).
      */
     @ReactProp(name = "footerSecondaryDimension", defaultFloat = 0f)
-    fun setFooterSecondaryDimension(view: CYLRefreshContainerView, dimension: Float) = view.setFooterSecondaryDimension(dimension)
+    fun setFooterSecondaryDimension(view: CYLRefreshContainerView, dimension: Float) =
+        view.setFooterSecondaryDimension(dimension)
 
     /**
      * The `footerSecondaryCloseTriggerOffset` prop (dp, default 80).
      */
     @ReactProp(name = "footerSecondaryCloseTriggerOffset", defaultFloat = 80f)
-    fun setFooterSecondaryCloseTriggerOffset(view: CYLRefreshContainerView, offset: Float) = view.setFooterSecondaryCloseTriggerOffset(offset)
+    fun setFooterSecondaryCloseTriggerOffset(view: CYLRefreshContainerView, offset: Float) =
+        view.setFooterSecondaryCloseTriggerOffset(offset)
 
     /**
      * The `footerSecondaryOpen` prop (controlled, default false).
@@ -158,11 +170,13 @@ class CYLRefreshContainerManager : ViewGroupManager<CYLRefreshContainerView>() {
 
     // The floor's content (nativeID "cyl.refresh.secondary") is a child for React Native but not for the layout, see
     // the view.
-    override fun addView(parent: CYLRefreshContainerView, child: android.view.View, index: Int) = parent.addReactChild(child, index)
+    override fun addView(parent: CYLRefreshContainerView, child: android.view.View, index: Int) =
+        parent.addReactChild(child, index)
 
     override fun getChildCount(parent: CYLRefreshContainerView): Int = parent.reactChildCount
 
-    override fun getChildAt(parent: CYLRefreshContainerView, index: Int): android.view.View? = parent.reactChildAt(index)
+    override fun getChildAt(parent: CYLRefreshContainerView, index: Int): android.view.View? =
+        parent.reactChildAt(index)
 
     override fun removeViewAt(parent: CYLRefreshContainerView, index: Int) = parent.removeReactChildAt(index)
 

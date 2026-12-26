@@ -32,8 +32,10 @@ class CYLRefreshRiveTest {
 
     private class Fake(val header: CYLRefreshHeader?, val footer: CYLRefreshFooter?) : CYLRefreshRiveBuilding {
         var asked: CYLRefreshRiveOptions? = null
-        override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? = header.also { asked = options }
-        override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? = footer.also { asked = options }
+        override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? =
+            header.also { asked = options }
+        override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? =
+            footer.also { asked = options }
     }
 
     private fun riveLogLines() = ShadowLog.getLogs().filter { it.tag == "CYLRefresh" }.map { it.msg }
@@ -49,10 +51,13 @@ class CYLRefreshRiveTest {
     @Test
     fun theKeysAreParsedWithTheirTypes() {
         val options = CYLRefreshRiveOptions.from(mapOf(
-            "riveFile" to "Bow", "riveArtboard" to "Main", "riveStateMachine" to "numberSimulation", "riveTriggerOffset" to 200.0,
-            "riveMinimumHeight" to 140, "riveFitsWidth" to true, "rivePullInput" to "pull", "rivePullInputMinimum" to 10.0,
+            "riveFile" to "Bow", "riveArtboard" to "Main", "riveStateMachine" to "numberSimulation",
+            "riveTriggerOffset" to 200.0,
+            "riveMinimumHeight" to 140, "riveFitsWidth" to true, "rivePullInput" to "pull",
+            "rivePullInputMinimum" to 10.0,
             "rivePullInputStart" to 0.5, "rivePullInputRefreshingValue" to 100, "riveReleaseTrigger" to "advance",
-            "riveLoadingNumber" to "numLoad", "riveLoadingNumberDuration" to 3.0, "rivePullAnimation" to "Pull", "unknownKey" to 1,
+            "riveLoadingNumber" to "numLoad", "riveLoadingNumberDuration" to 3.0, "rivePullAnimation" to "Pull",
+            "unknownKey" to 1,
         ))
         assertEquals("Bow", options.file)
         assertEquals("Main", options.artboard)
@@ -71,7 +76,10 @@ class CYLRefreshRiveTest {
         assertNull(options.finishTrigger)
     }
 
-    private val bow = listOf(listOf(30.0, 0.0), listOf(31.8, 0.14), listOf(35.9, 0.43), listOf(39.8, 0.66), listOf(43.6, 0.82), listOf(47.3, 0.94), listOf(50.0, 1.0))
+    private val bow = listOf(
+        listOf(30.0, 0.0), listOf(31.8, 0.14), listOf(35.9, 0.43), listOf(39.8, 0.66), listOf(43.6, 0.82),
+        listOf(47.3, 0.94), listOf(50.0, 1.0)
+    )
 
     @Test
     fun theDrawnTableInterpolatesLinearlyAndHoldsTheEndValues() {
@@ -92,7 +100,10 @@ class CYLRefreshRiveTest {
         val one = CYLRefreshRiveDrawnTable.parse(listOf(listOf(10, 0.5)))
         assertEquals(0.5, one.fraction(-5.0)!!, 0.0)
         assertEquals(0.5, one.fraction(99.0)!!, 0.0)
-        listOf(null, emptyMap<String, Any?>(), mapOf("riveDrawnTable" to emptyList<Any>()), mapOf("riveDrawnTable" to "x"), mapOf("riveDrawnTable" to listOf(listOf("a", 1), listOf(1)))).forEach {
+        listOf(
+            null, emptyMap<String, Any?>(), mapOf("riveDrawnTable" to emptyList<Any>()), mapOf("riveDrawnTable" to "x"),
+            mapOf("riveDrawnTable" to listOf(listOf("a", 1), listOf(1)))
+        ).forEach {
             val table = CYLRefreshRiveOptions.from(it as Map<*, *>?).drawnTable
             assertTrue(table.isEmpty)
             assertNull(table.fraction(40.0))
@@ -102,7 +113,8 @@ class CYLRefreshRiveTest {
     @Test
     fun theDrawnTableIgnoresMalformedPairsSortsAndClampsTheFractions() {
         val table = CYLRefreshRiveDrawnTable.parse(listOf(
-            listOf(50, 2.0), "bad", listOf(10), listOf(10, "x"), listOf(Double.NaN, 0.5), listOf(20, Double.POSITIVE_INFINITY),
+            listOf(50, 2.0), "bad", listOf(10), listOf(10, "x"), listOf(Double.NaN, 0.5),
+            listOf(20, Double.POSITIVE_INFINITY),
             listOf(30, -1), listOf(40, 0.5, 9), null,
         ))
         assertEquals(listOf(30.0 to 0.0, 40.0 to 0.5, 50.0 to 1.0), table.pairs)
@@ -112,8 +124,10 @@ class CYLRefreshRiveTest {
 
     @Test
     fun missingOrInvalidValuesKeepTheDefaults() {
-        listOf(null, emptyMap(), mapOf("riveTriggerOffset" to 0, "riveMinimumHeight" to -3, "riveFitsWidth" to "yes", "riveFile" to "",
-            "rivePullInput" to 5, "rivePullInputRefreshingValue" to -2, "riveLoadingNumberDuration" to 0)).forEach { parameters ->
+        listOf(null, emptyMap(), mapOf("riveTriggerOffset" to 0, "riveMinimumHeight" to -3, "riveFitsWidth" to "yes",
+        "riveFile" to "",
+            "rivePullInput" to 5, "rivePullInputRefreshingValue" to -2,
+            "riveLoadingNumberDuration" to 0)).forEach { parameters ->
             val options = CYLRefreshRiveOptions.from(parameters)
             assertNull(options.file)
             assertNull(options.pullInput)
@@ -136,7 +150,9 @@ class CYLRefreshRiveTest {
             assertTrue(name, "flutter_assets/assets/animations/Bow.riv" in candidates)
             assertEquals(name, candidates.size, candidates.distinct().size)
         }
-        assertTrue("assets/animations/Bow.riv" in CYLRefreshRiveOptions.from(mapOf("riveFile" to "Bow")).assetCandidates())
+        assertTrue(
+            "assets/animations/Bow.riv" in CYLRefreshRiveOptions.from(mapOf("riveFile" to "Bow")).assetCandidates()
+        )
         val path = CYLRefreshRiveOptions.from(mapOf("riveFile" to "/sdcard/Bow.riv"))
         assertTrue(path.fileIsPath)
         assertEquals(emptyList<String>(), path.assetCandidates())
@@ -156,7 +172,10 @@ class CYLRefreshRiveTest {
         assertEquals(CYLRefreshNormalHeader::class.java, header.javaClass)
         assertEquals(listOf(CYLRefreshRiveSupport.NOT_LINKED), reasons)
         reasons.clear()
-        assertEquals(CYLRefreshBackNormalFooter::class.java, CYLRefreshStyle.Rive.newFooter(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass)
+        assertEquals(
+            CYLRefreshBackNormalFooter::class.java,
+            CYLRefreshStyle.Rive.newFooter(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass
+        )
         assertEquals(listOf(CYLRefreshRiveSupport.NOT_LINKED), reasons)
         // The default report is one line in the log: "CYLRefresh: <reason>, using classic".
         ShadowLog.clear()
@@ -189,7 +208,9 @@ class CYLRefreshRiveTest {
         val fake = Fake(made, CYLRefreshDrawnFooter(CYLRefreshBezierRadarHeader(activity)))
         CYLRefreshRiveSupport.builder = fake
         ShadowLog.clear()
-        assertSame(made, CYLRefreshStyle.Rive.newHeader(activity, mapOf("riveFile" to "Bow", "rivePullInput" to "pull")))
+        assertSame(
+            made, CYLRefreshStyle.Rive.newHeader(activity, mapOf("riveFile" to "Bow", "rivePullInput" to "pull"))
+        )
         assertEquals("pull", fake.asked!!.pullInput)
         assertSame(fake.footer, CYLRefreshStyle.Rive.newFooter(activity, mapOf("riveFile" to "Bow")))
         assertEquals(emptyList<String>(), riveLogLines())
@@ -198,12 +219,20 @@ class CYLRefreshRiveTest {
     @Test
     fun aBuilderThatThrowsFallsBackToClassic() {
         CYLRefreshRiveSupport.builder = object : CYLRefreshRiveBuilding {
-            override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? = throw IllegalStateException("no runtime")
-            override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? = throw NoClassDefFoundError("app/rive")
+            override fun header(context: Context, options: CYLRefreshRiveOptions): CYLRefreshHeader? =
+                throw IllegalStateException("no runtime")
+            override fun footer(context: Context, options: CYLRefreshRiveOptions): CYLRefreshFooter? =
+                throw NoClassDefFoundError("app/rive")
         }
         val reasons = ArrayList<String>()
-        assertEquals(CYLRefreshNormalHeader::class.java, CYLRefreshStyle.Rive.newHeader(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass)
-        assertEquals(CYLRefreshBackNormalFooter::class.java, CYLRefreshStyle.Rive.newFooter(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass)
+        assertEquals(
+            CYLRefreshNormalHeader::class.java,
+            CYLRefreshStyle.Rive.newHeader(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass
+        )
+        assertEquals(
+            CYLRefreshBackNormalFooter::class.java,
+            CYLRefreshStyle.Rive.newFooter(activity, mapOf("riveFile" to "Bow")) { reasons.add(it) }.javaClass
+        )
         assertEquals(2, reasons.size)
     }
 }

@@ -72,7 +72,8 @@ open class WaterDropHeader @JvmOverloads constructor(context: Context, attrs: At
         mImageView.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         mProgress = MaterialProgressDrawable(mImageView)
         mProgress.setColorSchemeColors(
-            0xffffffff.toInt(), 0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(), 0xffff8800.toInt(),
+            0xffffffff.toInt(), 0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(),
+            0xffff8800.toInt(),
         )
         mImageView.setImageDrawable(mProgress)
         addView(mImageView, CYLRefreshUtil.dp2px(30f), CYLRefreshUtil.dp2px(30f))

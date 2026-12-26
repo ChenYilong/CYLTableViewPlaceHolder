@@ -85,7 +85,10 @@ class PlaceholderPage : Fragment() {
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val height = (360 * resources.displayMetrics.density).toInt()
         CYLPlaceholderScenario.entries.forEach { scenario ->
-            column.addView(CYLPlaceholderStackView(context, scenario), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
+            column.addView(
+                CYLPlaceholderStackView(context, scenario),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)
+            )
         }
         return NestedScrollView(context).apply { addView(column) }
     }

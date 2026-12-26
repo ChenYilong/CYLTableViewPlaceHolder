@@ -24,7 +24,10 @@ class CYLRefreshDrivenLayout(context: Context) : CYLRefreshLayout(context) {
     init {
         // The content is the host's (Flutter's); without a content view the base layout draws its orange "content view
         // is empty" warning text on attach, so the driven layout supplies an empty content of its own.
-        addView(View(context), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(
+            View(context),
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
 
     /**
@@ -41,7 +44,8 @@ class CYLRefreshDrivenLayout(context: Context) : CYLRefreshLayout(context) {
             mKernel.setState(if (offset > 0) RefreshState.PullDownToRefresh else RefreshState.PullUpToLoad)
         }
         // A drag back to the edge cancels the pull, as lifting the finger there would.
-        if (dragging && offset == 0 && mState.isDragging) mKernel.setState(if (mState.isHeader) RefreshState.PullDownCanceled else RefreshState.PullUpCanceled)
+        if (dragging && offset == 0 && mState.isDragging)
+            mKernel.setState(if (mState.isHeader) RefreshState.PullDownCanceled else RefreshState.PullUpCanceled)
         mKernel.moveSpinner(offset, dragging)
     }
 
@@ -61,7 +65,9 @@ class CYLRefreshDrivenLayout(context: Context) : CYLRefreshLayout(context) {
     private fun holdNoMoreDataFooter() {
         val footer = mRefreshFooter?.takeIf { it.spinnerStyle == SpinnerStyle.Translate } ?: return
         val view = footer.view
-        val target = if (cyl_footer?.noMoreData == true) min(mSpinner, -view.height).toFloat() else if (footerHeldVisible) min(mSpinner, 0).toFloat() else return
+        val target = if (cyl_footer?.noMoreData == true) min(
+            mSpinner, -view.height
+        ).toFloat() else if (footerHeldVisible) min(mSpinner, 0).toFloat() else return
         footerHeldVisible = cyl_footer?.noMoreData == true
         if (view.translationY != target) view.translationY = target
     }
@@ -130,7 +136,8 @@ class CYLRefreshDrivenLayout(context: Context) : CYLRefreshLayout(context) {
          * as the pull.
          */
         @JvmStatic
-        fun anchorShift(height: Int, shown: Int, footer: Boolean): Int = max(0, height - shown).let { if (footer) -it else it }
+        fun anchorShift(height: Int, shown: Int, footer: Boolean): Int = max(0, height - shown)
+            .let { if (footer) -it else it }
 
         /**
          * The same for a slot whose indicator stays put while the content moves over it (Flutter's `behind` scroll

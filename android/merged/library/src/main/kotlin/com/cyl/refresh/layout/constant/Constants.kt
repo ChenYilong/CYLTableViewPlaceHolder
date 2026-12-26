@@ -115,7 +115,9 @@ class DimensionStatus private constructor(
 /**
  * The refresh layout's state (`RefreshState`).
  */
-enum class RefreshState(role: Int, dragging: Boolean, opening: Boolean, finishing: Boolean, twoLevel: Boolean, releaseToOpening: Boolean) {
+enum class RefreshState(
+    role: Int, dragging: Boolean, opening: Boolean, finishing: Boolean, twoLevel: Boolean, releaseToOpening: Boolean
+) {
     /**
      * Idle.
      */

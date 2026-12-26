@@ -147,7 +147,8 @@ open class DeliveryHeader @JvmOverloads constructor(context: Context, attrs: Att
         if (mState == RefreshState.Refreshing || mState == RefreshState.RefreshFinish) {
             val bounds = mUmbrellaDrawable.bounds
             val centerY = height - mHeaderHeight / 2 + shake
-            val centerYUmbrella = centerY - mHeaderHeight + min(mHeaderHeight, CYLRefreshUtil.dp2px(mAppreciation * 100))
+            val centerYUmbrella =
+                centerY - mHeaderHeight + min(mHeaderHeight, CYLRefreshUtil.dp2px(mAppreciation * 100))
             bounds.offsetTo(width / 2 - bounds.width() / 2, centerYUmbrella - bounds.height())
             mUmbrellaDrawable.draw(canvas)
         }
@@ -165,7 +166,10 @@ open class DeliveryHeader @JvmOverloads constructor(context: Context, attrs: Att
             mCloudDrawable.draw(canvas)
             bounds.offsetTo(mCloudX3, mHeaderHeight * 2 / 3)
             mCloudDrawable.draw(canvas)
-            canvas.rotate(5 * sin(mAppreciation / 2.0).toFloat(), width / 2f, mHeaderHeight / 2f - mUmbrellaDrawable.bounds.height())
+            canvas.rotate(
+                5 * sin(mAppreciation / 2.0).toFloat(), width / 2f,
+                mHeaderHeight / 2f - mUmbrellaDrawable.bounds.height()
+            )
             calculateFrame(width)
         }
     }

@@ -37,7 +37,10 @@ internal fun playbackControls(
     }
     column.addView(LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        addView(TextView(context).apply { text = speedLabel; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+        addView(
+            TextView(context)
+                .apply { text = speedLabel; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        )
         addView(SeekBar(context).apply {
             tag = "playback-speed"
             max = PLAYBACK_SPEED_STEPS - 1

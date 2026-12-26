@@ -36,14 +36,17 @@ import com.cyl.refresh.layout.CYLRefreshLayout
  */
 internal val easyPages = listOf(
     R.string.merged_easy_cupertino to "easyCupertino", R.string.merged_easy_secondary to "easySecondary",
-    R.string.merged_easy_trigger_mode to "easyTriggerMode", R.string.merged_easy_refresh_on_start to "easyRefreshOnStart",
+    R.string.merged_easy_trigger_mode to "easyTriggerMode",
+    R.string.merged_easy_refresh_on_start to "easyRefreshOnStart",
     R.string.merged_easy_paging to "easyPaging", R.string.merged_easy_scroll_mode to "easyScrollMode",
     R.string.merged_easy_listener to "easyListener",
     R.string.merged_easy_chat to "easyChat", R.string.merged_easy_user_profile to "easyUserProfile",
 )
 
 /** The scroll modes the "Scroll mode" page offers, in the order of the enum. */
-private val scrollModes = listOf(CYLRefreshScrollMode.Move, CYLRefreshScrollMode.Stretch, CYLRefreshScrollMode.Front, CYLRefreshScrollMode.Behind)
+private val scrollModes = listOf(
+    CYLRefreshScrollMode.Move, CYLRefreshScrollMode.Stretch, CYLRefreshScrollMode.Front, CYLRefreshScrollMode.Behind
+)
 
 /** The names of the scroll modes (resource ids). */
 private val scrollModeNames = mapOf(
@@ -69,7 +72,8 @@ private class TextRows(private val tap: (Int) -> Unit) : RecyclerView.Adapter<Re
             gravity = Gravity.CENTER_VERTICAL
             minHeight = (48 * density).toInt()
             setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         return object : RecyclerView.ViewHolder(view) {}
     }
@@ -112,8 +116,14 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
         }
         if (method != "easyTriggerMode") return@TextRows
         when (position) {
-            2 -> header?.let { it.triggerMode = if (it.triggerMode == CYLRefreshTriggerMode.OnEdge) CYLRefreshTriggerMode.Anywhere else CYLRefreshTriggerMode.OnEdge }
-            3 -> footer?.let { it.triggerMode = if (it.triggerMode == CYLRefreshTriggerMode.OnEdge) CYLRefreshTriggerMode.Anywhere else CYLRefreshTriggerMode.OnEdge }
+            2 -> header?.let {
+                it.triggerMode = if (it.triggerMode == CYLRefreshTriggerMode.OnEdge) CYLRefreshTriggerMode.Anywhere
+                    else CYLRefreshTriggerMode.OnEdge
+            }
+            3 -> footer?.let {
+                it.triggerMode = if (it.triggerMode == CYLRefreshTriggerMode.OnEdge) CYLRefreshTriggerMode.Anywhere
+                    else CYLRefreshTriggerMode.OnEdge
+            }
             else -> return@TextRows
         }
         reloadTriggerMode()
@@ -196,7 +206,8 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
                 addView(Button(context).apply {
                     text = context.t(R.string.merged_easy_close_second_floor)
                     setOnClickListener { normal.closeSecondary() }
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    .apply {
                     topMargin = (16 * density).toInt()
                 })
             }
@@ -208,7 +219,8 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
         "easyTriggerMode" -> {
             val h = CYLRefreshNormalHeader(context)
             val f = CYLRefreshBackNormalFooter(context)
-            h.refreshingBlock = { later(500) { refreshCount += 1; reloadTriggerMode(); layout.cyl_header?.endRefreshing() } }
+            h.refreshingBlock =
+                { later(500) { refreshCount += 1; reloadTriggerMode(); layout.cyl_header?.endRefreshing() } }
             f.refreshingBlock = { later(500) { loadCount += 1; reloadTriggerMode(); f.endRefreshing() } }
             attach(h, f)
             count = 30
@@ -253,7 +265,8 @@ internal fun RefreshExamplesPage.easyPage(title: String, method: String): View {
                 later(2000) {
                     val total = 45
                     val start = (page - 1) * 10
-                    val items: List<Any> = if (start >= total) emptyList() else (start until minOf(start + 10, total)).map { it + 1 }
+                    val items: List<Any> = if (start >= total) emptyList()
+                        else (start until minOf(start + 10, total)).map { it + 1 }
                     done(items, total, 0, null)
                 }
             }

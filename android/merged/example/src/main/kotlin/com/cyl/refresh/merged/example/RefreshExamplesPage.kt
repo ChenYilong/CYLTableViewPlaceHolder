@@ -61,13 +61,15 @@ class RefreshExamplesPage : StackPage() {
         RefreshExample(
             R.string.merged_mj_section_header,
             listOf(R.string.merged_mj_default, R.string.merged_mj_animated_images, R.string.merged_mj_hide_time,
-                R.string.merged_mj_hide_state_and_time, R.string.merged_mj_custom_text, R.string.merged_mj_custom_control),
+                R.string.merged_mj_hide_state_and_time, R.string.merged_mj_custom_text,
+                R.string.merged_mj_custom_control),
             listOf("example01", "example02", "example03", "example04", "example05", "example06"),
             "CYLRefreshTableViewController",
         ),
         RefreshExample(
             R.string.merged_mj_section_footer,
-            listOf(R.string.merged_mj_default, R.string.merged_mj_animated_images, R.string.merged_mj_hide_refreshing_text,
+            listOf(R.string.merged_mj_default, R.string.merged_mj_animated_images,
+            R.string.merged_mj_hide_refreshing_text,
                 R.string.merged_mj_all_loaded, R.string.merged_mj_no_auto_loading, R.string.merged_mj_custom_text,
                 R.string.merged_mj_hide_after_loading, R.string.merged_mj_auto_back01, R.string.merged_mj_auto_back02,
                 R.string.merged_mj_custom_auto_control, R.string.merged_mj_custom_back_control),
@@ -93,7 +95,9 @@ class RefreshExamplesPage : StackPage() {
             listOf(R.string.merged_mj_gif_icon, R.string.merged_mj_lottie_states, R.string.merged_mj_pag_ring,
                 R.string.merged_mj_rive_icon, R.string.merged_mj_svga_icon, R.string.merged_mj_gif_frames,
                 R.string.merged_mj_mixed_engines, R.string.merged_mj_collection_icons),
-            listOf("example51", "example52", "example53", "example54", "example57", "example55", "example56", "example32"),
+            listOf(
+                "example51", "example52", "example53", "example54", "example57", "example55", "example56", "example32"
+            ),
             "CYLRefreshTableViewController",
         ),
         RefreshExample(R.string.merged_mj_section_i18n, listOf(R.string.merged_mj_languages), listOf("i18n"),
@@ -115,7 +119,8 @@ class RefreshExamplesPage : StackPage() {
                             horizontalCollectionPage(name) { push(testPage()) }
                         exam.header == R.string.merged_mj_section_collection ->
                             collectionPage(name, pinHeader = i == 1) { push(testPage()) }
-                        exam.methods[i] == "example32" -> collectionPage(name, pinHeader = false, animatedIcons = true) { push(testPage()) }
+                        exam.methods[i] == "example32" ->
+                            collectionPage(name, pinHeader = false, animatedIcons = true) { push(testPage()) }
                         exam.header == R.string.merged_mj_section_web -> webPage()
                         exam.header == R.string.merged_mj_section_i18n -> i18nPage(name)
                         exam.header == R.string.merged_style_section -> refreshStylePage(name, exam.methods[i])
@@ -260,7 +265,8 @@ class RefreshExamplesPage : StackPage() {
             "example15" -> {
                 // No automatic loading
                 example01()
-                layout.cyl_footer = CYLRefreshAutoNormalFooter(context).on(::loadMoreData).apply { automaticallyRefresh = false }
+                layout.cyl_footer =
+                    CYLRefreshAutoNormalFooter(context).on(::loadMoreData).apply { automaticallyRefresh = false }
             }
             "example16" -> {
                 // Custom text
@@ -286,7 +292,8 @@ class RefreshExamplesPage : StackPage() {
             }
             "example19" -> {
                 example01()
-                layout.cyl_footer = ExampleImagesBackFooter(context).on(::loadLastData).apply { automaticallyChangeAlpha = true }
+                layout.cyl_footer =
+                    ExampleImagesBackFooter(context).on(::loadLastData).apply { automaticallyChangeAlpha = true }
             }
             "example20" -> {
                 // Custom control that loads automatically, twice
@@ -309,7 +316,9 @@ class RefreshExamplesPage : StackPage() {
                 layout.cyl_header = CYLRefreshAnimationHeader(context).on(::loadNewData).apply {
                     setIconAnimationFilePath(animation("CYLRefreshPullArrow.json"), 28f, 28f, CYLRefreshState.Idle)
                     setIconAnimationFilePath(animation("CYLRefreshClockwise.json"), 28f, 28f, CYLRefreshState.Pulling)
-                    setIconAnimationFilePath(animation("CYLRefreshMaterialSpinner.json"), 36f, 36f, CYLRefreshState.Refreshing)
+                    setIconAnimationFilePath(
+                        animation("CYLRefreshMaterialSpinner.json"), 36f, 36f, CYLRefreshState.Refreshing
+                    )
                 }
                 layout.cyl_footer = CYLRefreshBackAnimationFooter(context).on(::loadLastData).apply {
                     setIconAnimationFilePath(animation("CYLRefreshLoadMore.json"), 28f, 28f, CYLRefreshState.Idle)
@@ -323,7 +332,9 @@ class RefreshExamplesPage : StackPage() {
                     setIconAnimationFilePath(animation("CYLPlaceholderProgress.pag"), 32f, 32f, CYLRefreshState.Idle)
                 }
                 layout.cyl_footer = CYLRefreshAutoAnimationFooter(context).on(::loadMoreData).apply {
-                    setIconAnimationFilePath(animation("CYLPlaceholderProgress.pag"), 28f, 28f, CYLRefreshState.Refreshing)
+                    setIconAnimationFilePath(
+                        animation("CYLPlaceholderProgress.pag"), 28f, 28f, CYLRefreshState.Refreshing
+                    )
                 }
                 layout.cyl_header?.beginRefreshing()
             }
@@ -373,7 +384,9 @@ class RefreshExamplesPage : StackPage() {
                 layout.cyl_header = CYLRefreshAnimationHeader(context).on(::loadNewData).apply {
                     setIconAnimationFilePath(animation("CYLRefreshPullCircle.json"), 28f, 28f, CYLRefreshState.Idle)
                     setIconAnimationFilePath(animation("CYLRefreshArrows.gif"), 30f, 30f, CYLRefreshState.Pulling)
-                    setIconAnimationFilePath(animation("CYLPlaceholderProgress.pag"), 32f, 32f, CYLRefreshState.Refreshing)
+                    setIconAnimationFilePath(
+                        animation("CYLPlaceholderProgress.pag"), 32f, 32f, CYLRefreshState.Refreshing
+                    )
                 }
                 layout.cyl_footer = CYLRefreshAutoAnimationFooter(context).on(::loadMoreData).apply {
                     setIconAnimationFilePath(animation("tab_list.svga"), 30f, 30f, CYLRefreshState.Idle)
@@ -382,7 +395,8 @@ class RefreshExamplesPage : StackPage() {
                 layout.cyl_header?.beginRefreshing()
             }
         }
-        if (method !in ANIMATED_ICON_EXAMPLES) return page(context, bar(context, title, *buttons.toTypedArray()), layout)
+        if (method !in ANIMATED_ICON_EXAMPLES)
+            return page(context, bar(context, title, *buttons.toTypedArray()), layout)
         // The animated-icon examples get the playback controls, applied to the header's and the footer's icons through
         // the core (CYLRefreshIconView animationSpeed, loopsWhilePlaying, replayAnimation).
         fun icons() = listOfNotNull(layout.cyl_header, layout.cyl_footer).map { it.cyl_iconView }
@@ -394,7 +408,8 @@ class RefreshExamplesPage : StackPage() {
         }
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(playbackControls(context, onPlayAll = ::playAll, onSpeed = { speed -> icons().forEach { it.animationSpeed = speed } },
+            addView(playbackControls(context, onPlayAll = ::playAll,
+            onSpeed = { speed -> icons().forEach { it.animationSpeed = speed } },
                 onLoop = { loops -> icons().forEach { it.loopsWhilePlaying = loops }; playAll() }))
             addView(layout, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
@@ -410,7 +425,8 @@ class RefreshExamplesPage : StackPage() {
         /**
          * The examples whose header and footer draw animated icons: they show the playback controls.
          */
-        val ANIMATED_ICON_EXAMPLES = setOf("example51", "example52", "example53", "example54", "example55", "example56", "example57")
+        val ANIMATED_ICON_EXAMPLES =
+            setOf("example51", "example52", "example53", "example54", "example55", "example56", "example57")
 
         /**
          * A file of the example's assets/Animations, for a registered player.
@@ -424,7 +440,9 @@ class RefreshExamplesPage : StackPage() {
 /**
  * The rows "Push - data" / "Modal - data" of an example list.
  */
-private class DataRows(private val data: List<String>, private val open: () -> Unit) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+private class DataRows(
+    private val data: List<String>, private val open: () -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     override fun getItemCount() = data.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -434,7 +452,8 @@ private class DataRows(private val data: List<String>, private val open: () -> U
             gravity = Gravity.CENTER_VERTICAL
             minHeight = (48 * density).toInt()
             setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setBackgroundResource(android.R.drawable.list_selector_background)
         }
         return object : RecyclerView.ViewHolder(view) {}
@@ -468,7 +487,9 @@ private object ExampleImages {
         val movie = context.assets.open(asset).use { Movie.decodeStream(it) } ?: return@getOrPut emptyList()
         val duration = movie.duration().takeIf { it > 0 } ?: 1000
         (0 until duration step 50).map { time ->
-            val bitmap = Bitmap.createBitmap(movie.width().coerceAtLeast(1), movie.height().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            val bitmap = Bitmap.createBitmap(
+                movie.width().coerceAtLeast(1), movie.height().coerceAtLeast(1), Bitmap.Config.ARGB_8888
+            )
             movie.setTime(time)
             movie.draw(Canvas(bitmap), 0f, 0f)
             BitmapDrawable(context.resources, bitmap)
@@ -521,7 +542,8 @@ private class DIYViews(component: CYLRefreshComponent, logo: Boolean, switchAtEn
         setTextColor(Color.rgb(255, 128, 0)); textSize = 16f; typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
     }
     @Suppress("UseSwitchCompatOrMaterialCode") // the example does not depend on AppCompat
-    val toggle = Switch(context).apply { isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+    val toggle = Switch(context)
+        .apply { isClickable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
     val loading = ProgressBar(context).apply { visibility = View.INVISIBLE }
 
     /**
@@ -572,7 +594,9 @@ private class DIYViews(component: CYLRefreshComponent, logo: Boolean, switchAtEn
      */
     fun follow(percent: Float) {
         val p = percent.coerceIn(0f, 1f)
-        label.setTextColor(Color.rgb(((1f - p * 0.5f) * 255).toInt(), ((0.5f - 0.5f * p) * 255).toInt(), (0.5f * p * 255).toInt()))
+        label.setTextColor(
+            Color.rgb(((1f - p * 0.5f) * 255).toInt(), ((0.5f - 0.5f * p) * 255).toInt(), (0.5f * p * 255).toInt())
+        )
     }
 }
 

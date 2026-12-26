@@ -21,7 +21,8 @@ class CYLRefreshDrivenModeSpikeTest {
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
 
     private fun texts(view: View): List<String> =
-        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
+        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)
+            ?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
 
     @Test
     fun phaseMachineRunsWithoutALayout() {
@@ -33,7 +34,9 @@ class CYLRefreshDrivenModeSpikeTest {
         header.moved(90, 1.0f, true)
         header.setPhase(CYLRefreshPhase.ReleaseToRefresh)
         header.setPhase(CYLRefreshPhase.Idle)
-        assertEquals(listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), seen)
+        assertEquals(
+            listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), seen
+        )
         assertEquals(1.0f, header.pullingPercent, 0f)
     }
 

@@ -164,7 +164,8 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
         mSpinnerStyle = SpinnerStyle.FixedBehind
         mAnimation = object : Animation() {
             override fun applyTransformation(interpolatedTime: Float, t: Transformation) {
-                mLoadingAnimationTime = LOADING_ANIMATION_COEFFICIENT * (interpolatedTime / SLOW_DOWN_ANIMATION_COEFFICIENT)
+                mLoadingAnimationTime =
+                    LOADING_ANIMATION_COEFFICIENT * (interpolatedTime / SLOW_DOWN_ANIMATION_COEFFICIENT)
                 invalidate()
             }
         }.apply {
@@ -323,7 +324,8 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
         }
         val scalePercentDelta = dragPercent - SCALE_START_PERCENT
         val scale = if (scalePercentDelta > 0) {
-            SIDE_CLOUDS_INITIAL_SCALE + (SIDE_CLOUDS_FINAL_SCALE - SIDE_CLOUDS_INITIAL_SCALE) * scalePercentDelta / (1.0f - SCALE_START_PERCENT)
+            SIDE_CLOUDS_INITIAL_SCALE +
+                (SIDE_CLOUDS_FINAL_SCALE - SIDE_CLOUDS_INITIAL_SCALE) * scalePercentDelta / (1.0f - SCALE_START_PERCENT)
         } else {
             SIDE_CLOUDS_INITIAL_SCALE
         }
@@ -352,8 +354,10 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
                 }
             }
         }
-        if (offsetLeftY + scale * cloud.bounds.height() < height + 2) offsetLeftY = height + 2 - scale * cloud.bounds.height()
-        if (offsetRightY + scale * cloud.bounds.height() < height + 2) offsetRightY = height + 2 - scale * cloud.bounds.height()
+        if (offsetLeftY + scale * cloud.bounds.height() < height + 2)
+            offsetLeftY = height + 2 - scale * cloud.bounds.height()
+        if (offsetRightY + scale * cloud.bounds.height() < height + 2)
+            offsetRightY = height + 2 - scale * cloud.bounds.height()
         val saveCount = canvas.saveCount
         canvas.save()
         canvas.translate(offsetLeftX, offsetLeftY)
@@ -389,7 +393,9 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
         val overDragPercent = if (overDrag) abs(1.0f - mPercent) else 0f
         val scalePercentDelta = dragPercent - SCALE_START_PERCENT
         val scale = if (scalePercentDelta > 0) {
-            CENTER_CLOUDS_INITIAL_SCALE + (CENTER_CLOUDS_FINAL_SCALE - CENTER_CLOUDS_INITIAL_SCALE) * scalePercentDelta / (1.0f - SCALE_START_PERCENT)
+            CENTER_CLOUDS_INITIAL_SCALE + (
+                CENTER_CLOUDS_FINAL_SCALE - CENTER_CLOUDS_INITIAL_SCALE
+            ) * scalePercentDelta / (1.0f - SCALE_START_PERCENT)
         } else {
             CENTER_CLOUDS_INITIAL_SCALE
         }
@@ -398,15 +404,20 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
         val parallax = dragYOffset > startParallaxHeight
         val parallaxPercent = if (parallax) dragYOffset - startParallaxHeight else 0f
         val offsetX = width / 2f - cloud.bounds.width() / 2f
-        var offsetY = dragYOffset - (if (parallax) cloud.bounds.height() / 2f + parallaxPercent else cloud.bounds.height() / 2f)
+        var offsetY =
+            dragYOffset - (if (parallax) cloud.bounds.height() / 2f + parallaxPercent else cloud.bounds.height() / 2f)
         var sx = if (overDrag) scale + overDragPercent / 4 else scale
         var sy = if (overDrag) scale + overDragPercent / 2 else scale
         if (isRefreshing && !overDrag) {
             sx = when {
-                checkCurrentAnimationPart(AnimationPart.FIRST) -> scale - (getAnimationPartValue(AnimationPart.FIRST) / LOADING_ANIMATION_COEFFICIENT) / 8
-                checkCurrentAnimationPart(AnimationPart.SECOND) -> scale - (getAnimationPartValue(AnimationPart.SECOND) / LOADING_ANIMATION_COEFFICIENT) / 8
-                checkCurrentAnimationPart(AnimationPart.THIRD) -> scale + (getAnimationPartValue(AnimationPart.THIRD) / LOADING_ANIMATION_COEFFICIENT) / 6
-                checkCurrentAnimationPart(AnimationPart.FOURTH) -> scale + (getAnimationPartValue(AnimationPart.FOURTH) / LOADING_ANIMATION_COEFFICIENT) / 6
+                checkCurrentAnimationPart(AnimationPart.FIRST) ->
+                    scale - (getAnimationPartValue(AnimationPart.FIRST) / LOADING_ANIMATION_COEFFICIENT) / 8
+                checkCurrentAnimationPart(AnimationPart.SECOND) ->
+                    scale - (getAnimationPartValue(AnimationPart.SECOND) / LOADING_ANIMATION_COEFFICIENT) / 8
+                checkCurrentAnimationPart(AnimationPart.THIRD) ->
+                    scale + (getAnimationPartValue(AnimationPart.THIRD) / LOADING_ANIMATION_COEFFICIENT) / 6
+                checkCurrentAnimationPart(AnimationPart.FOURTH) ->
+                    scale + (getAnimationPartValue(AnimationPart.FOURTH) / LOADING_ANIMATION_COEFFICIENT) / 6
                 else -> sx
             }
             sy = sx
@@ -447,9 +458,11 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
         if (isRefreshing) {
             when {
                 checkCurrentAnimationPart(AnimationPart.FIRST) -> offsetY -= getAnimationPartValue(AnimationPart.FIRST)
-                checkCurrentAnimationPart(AnimationPart.SECOND) -> offsetY -= getAnimationPartValue(AnimationPart.SECOND)
+                checkCurrentAnimationPart(AnimationPart.SECOND) ->
+                    offsetY -= getAnimationPartValue(AnimationPart.SECOND)
                 checkCurrentAnimationPart(AnimationPart.THIRD) -> offsetY += getAnimationPartValue(AnimationPart.THIRD)
-                checkCurrentAnimationPart(AnimationPart.FOURTH) -> offsetY += getAnimationPartValue(AnimationPart.FOURTH)
+                checkCurrentAnimationPart(AnimationPart.FOURTH) ->
+                    offsetY += getAnimationPartValue(AnimationPart.FOURTH)
             }
         }
         if (rotateAngle > 0) matrix.postRotate(rotateAngle, bounds.width() / 2f, bounds.height() / 2f)
@@ -471,9 +484,11 @@ open class TaurusHeader @JvmOverloads constructor(context: Context, attrs: Attri
      */
     protected open fun getAnimationPartValue(part: AnimationPart): Float = when (part) {
         AnimationPart.FIRST -> mLoadingAnimationTime
-        AnimationPart.SECOND -> getAnimationTimePart(AnimationPart.FOURTH) - (mLoadingAnimationTime - getAnimationTimePart(AnimationPart.FOURTH))
+        AnimationPart.SECOND -> getAnimationTimePart(AnimationPart.FOURTH) -
+            (mLoadingAnimationTime - getAnimationTimePart(AnimationPart.FOURTH))
         AnimationPart.THIRD -> mLoadingAnimationTime - getAnimationTimePart(AnimationPart.SECOND)
-        AnimationPart.FOURTH -> getAnimationTimePart(AnimationPart.THIRD) - (mLoadingAnimationTime - getAnimationTimePart(AnimationPart.FOURTH))
+        AnimationPart.FOURTH -> getAnimationTimePart(AnimationPart.THIRD) -
+            (mLoadingAnimationTime - getAnimationTimePart(AnimationPart.FOURTH))
     }
 
     /**

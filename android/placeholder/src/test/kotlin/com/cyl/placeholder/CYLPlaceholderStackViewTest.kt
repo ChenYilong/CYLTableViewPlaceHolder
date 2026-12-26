@@ -37,7 +37,9 @@ class CYLPlaceholderStackViewTest {
         var action: String? = null
         val detail = "https://example.com/a (net::ERR_CONNECTION_REFUSED)"
         val components = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)
-        val view = CYLPlaceholderStackView(context, components, mapOf(CYLPlaceholderAction.Retry to { a: String -> action = a }))
+        val view = CYLPlaceholderStackView(
+            context, components, mapOf(CYLPlaceholderAction.Retry to { a: String -> action = a })
+        )
         assertEquals("This page couldn't be loaded", view.titleLabel.text.toString())
         assertEquals(detail, view.hintLabel?.text.toString())
         assertEquals("Retry", view.button?.text.toString())
@@ -50,14 +52,22 @@ class CYLPlaceholderStackViewTest {
         assertEquals("Retry", plain.button?.text.toString())
         assertEquals("Page load failed", plain.contentDescription)
         assertEquals(2, CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, "").size)
-        assertEquals(CYLPlaceholderScenarioCategory.LoadFailed, CYLPlaceholderScenarioCatalog.categoryForScenario(CYLPlaceholderScenario.PageLoadFailed))
-        assertEquals(CYLPlaceholderScenario.PageLoadFailed, CYLPlaceholderScenarioCatalog.scenarioNamed("pageLoadFailed"))
+        assertEquals(
+            CYLPlaceholderScenarioCategory.LoadFailed,
+            CYLPlaceholderScenarioCatalog.categoryForScenario(CYLPlaceholderScenario.PageLoadFailed)
+        )
+        assertEquals(
+            CYLPlaceholderScenario.PageLoadFailed, CYLPlaceholderScenarioCatalog.scenarioNamed("pageLoadFailed")
+        )
     }
 
     @Test
     fun theButtonRunsItsAction() {
         var action: String? = null
-        val view = CYLPlaceholderStackView(context, CYLPlaceholderScenario.EmptyCart, mapOf(CYLPlaceholderAction.GoShopping to { a: String -> action = a }))
+        val view = CYLPlaceholderStackView(
+            context, CYLPlaceholderScenario.EmptyCart,
+            mapOf(CYLPlaceholderAction.GoShopping to { a: String -> action = a })
+        )
         assertEquals("Go shopping", view.button?.text.toString())
         view.button?.performClick()
         assertEquals(CYLPlaceholderAction.GoShopping, action)
@@ -67,7 +77,9 @@ class CYLPlaceholderStackViewTest {
     fun successScenarioStillImageIsTheCheckMark() {
         // [EN] The Success scenario's still image is the check mark (shown once its animation ends), not the info icon.
         // [CN] Success 场景的静态图是对勾（动画结束后显示），不是信息图标。
-        val icon = CYLPlaceholderScenarioCatalog.componentsForScenario(context, CYLPlaceholderScenario.Success).first { it.image != 0 }
+        val icon = CYLPlaceholderScenarioCatalog.componentsForScenario(
+            context, CYLPlaceholderScenario.Success
+        ).first { it.image != 0 }
         assertEquals(R.drawable.cyl_placeholder_check_circle, icon.image)
         assertTrue("Success hands back to the still image", icon.showsImageWhenAnimationEnds)
         val others = CYLPlaceholderScenario.entries.filter { it != CYLPlaceholderScenario.Success }
@@ -87,19 +99,30 @@ class CYLPlaceholderStackViewTest {
             assertEquals(scenario.name, components.size, view.componentViews.size)
             components.filter { it.image != 0 }.forEach { assertNotNull(scenario.name, context.getDrawable(it.image)) }
             components.forEach { c -> c.title?.let { assert(it.isNotEmpty()) { scenario.name } } }
-            val key = "cyl_placeholder_scenario_" + scenario.name.replace(Regex("(?<!^)(?=[A-Z])"), "_").lowercase() + "_name"
-            assert(context.resources.getIdentifier(key, "string", context.packageName) != 0) { "localized name of ${scenario.name}" }
+            val key =
+                "cyl_placeholder_scenario_" + scenario.name.replace(Regex("(?<!^)(?=[A-Z])"), "_").lowercase() + "_name"
+            assert(context.resources.getIdentifier(key, "string", context.packageName) != 0) {
+                "localized name of ${scenario.name}"
+            }
         }
     }
 
     @Test
     fun theCatalogMatchesIOS() {
         val catalog = CYLPlaceholderScenarioCatalog
-        assertEquals(CYLPlaceholderScenarioCategory.Permission, catalog.categoryForScenario(CYLPlaceholderScenario.CameraPermissionDenied))
+        assertEquals(
+            CYLPlaceholderScenarioCategory.Permission,
+            catalog.categoryForScenario(CYLPlaceholderScenario.CameraPermissionDenied)
+        )
         assertEquals(CYLPlaceholderScenarioCategory.Empty, catalog.categoryForScenario(CYLPlaceholderScenario.NoOrders))
         assertEquals(CYLPlaceholderScenarioCategory.Progress, catalog.categoryForScenario(CYLPlaceholderScenario.HUD))
-        assertEquals(CYLPlaceholderScenarioCategory.LoadFailed, catalog.categoryForScenario(CYLPlaceholderScenario.ServerError))
-        assertEquals(CYLPlaceholderPermission.Bluetooth, catalog.permissionForScenario(CYLPlaceholderScenario.BluetoothPermissionDenied))
+        assertEquals(
+            CYLPlaceholderScenarioCategory.LoadFailed, catalog.categoryForScenario(CYLPlaceholderScenario.ServerError)
+        )
+        assertEquals(
+            CYLPlaceholderPermission.Bluetooth,
+            catalog.permissionForScenario(CYLPlaceholderScenario.BluetoothPermissionDenied)
+        )
         assertEquals(CYLPlaceholderScenario.NoPermission, catalog.scenarioForPermission(CYLPlaceholderPermission.None))
         assertEquals(CYLPlaceholderScenario.RetryButton, catalog.scenarioNamed("CYLPlaceholderScenarioRetryButton"))
         assertEquals(CYLPlaceholderScenario.RetryButton, catalog.scenarioNamed("retrybutton"))
@@ -108,7 +131,9 @@ class CYLPlaceholderStackViewTest {
         assertEquals("custom", catalog.actionNamed("custom"))
         assertEquals(listOf(8), catalog.readmeScreenshotNumbersForScenario(CYLPlaceholderScenario.TapToReconnect))
         assertEquals(CYLPlaceholderAction.Retry, catalog.backgroundActionForScenario(CYLPlaceholderScenario.TextOnly))
-        assertEquals("CYLPlaceholderLoading.json", catalog.animationFileNamesForScenario(CYLPlaceholderScenario.Loading).first())
+        assertEquals(
+            "CYLPlaceholderLoading.json", catalog.animationFileNamesForScenario(CYLPlaceholderScenario.Loading).first()
+        )
         assertEquals("Retry", catalog.localizedTitleForAction(context, CYLPlaceholderAction.Retry))
     }
 
@@ -124,7 +149,10 @@ class CYLPlaceholderStackViewTest {
         view.button!!.performClick()
         assertEquals(listOf(CYLPlaceholderAction.ContactSupport, CYLPlaceholderAction.Retry), ran)
 
-        val tapAnywhere = CYLPlaceholderStackView(context, CYLPlaceholderScenario.TapToReload, mapOf(CYLPlaceholderAction.Retry to { a: String -> ran += "bg:$a" }))
+        val tapAnywhere = CYLPlaceholderStackView(
+            context, CYLPlaceholderScenario.TapToReload,
+            mapOf(CYLPlaceholderAction.Retry to { a: String -> ran += "bg:$a" })
+        )
         assertEquals(CYLPlaceholderAction.Retry, tapAnywhere.backgroundAction)
         tapAnywhere.performClick()
         assertEquals("bg:" + CYLPlaceholderAction.Retry, ran.last())
@@ -134,7 +162,9 @@ class CYLPlaceholderStackViewTest {
             CYLPlaceholderComponent.separatorComponentWithText("or"),
         ))
         assertNull(own.scenario)
-        own.appendComponent(CYLPlaceholderComponent.buttonComponentWithTitle("Go", CYLPlaceholderButtonStyle.Capsule, "go"))
+        own.appendComponent(
+            CYLPlaceholderComponent.buttonComponentWithTitle("Go", CYLPlaceholderButtonStyle.Capsule, "go")
+        )
         assertEquals(3, own.componentViews.size)
         assertEquals("or", own.componentViews[1].contentDescription)
     }
@@ -143,7 +173,9 @@ class CYLPlaceholderStackViewTest {
     @Config(qualifiers = "zh-rCN")
     fun textsAreLocalized() {
         val view = CYLPlaceholderStackView(context, CYLPlaceholderScenario.NoContent)
-        assertEquals(context.getString(R.string.cyl_placeholder_scenario_no_content_title), view.titleLabel.text.toString())
+        assertEquals(
+            context.getString(R.string.cyl_placeholder_scenario_no_content_title), view.titleLabel.text.toString()
+        )
     }
 
     @Test
@@ -157,7 +189,8 @@ class CYLPlaceholderStackViewTest {
     @Test
     fun theScenariosAnimationFilesAreInTheAssets() {
         val bundled = context.assets.list(CYLPlaceholderStackView.ANIMATION_FOLDER)!!.toSet()
-        val played = CYLPlaceholderScenario.values().flatMap { CYLPlaceholderScenarioCatalog.animationFileNamesForScenario(it) }
+        val played =
+            CYLPlaceholderScenario.values().flatMap { CYLPlaceholderScenarioCatalog.animationFileNamesForScenario(it) }
             .filter { it.endsWith(".json") || it.endsWith(".gif") }.distinct()
         assertEquals(emptyList<String>(), played.filter { it.startsWith("CYLPlaceholder") && it !in bundled })
     }
@@ -170,7 +203,10 @@ class CYLPlaceholderStackViewTest {
         assertTrue("the icon item is a CYLPlaceholderView", item is CYLPlaceholderView)
         assertSame((item as CYLPlaceholderView).imageView, view.imageView)
         assertSame(item.textLabel, view.titleLabel)
-        val own = CYLPlaceholderStackView(context, listOf(CYLPlaceholderComponent.text("Only text"), CYLPlaceholderComponent.hintComponentWithText("hint")))
+        val own = CYLPlaceholderStackView(
+            context,
+            listOf(CYLPlaceholderComponent.text("Only text"), CYLPlaceholderComponent.hintComponentWithText("hint"))
+        )
         assertTrue(own.componentViews.first() is CYLPlaceholderView)
         assertEquals("Only text", own.titleLabel.text.toString())
         assertEquals("no visible icon", android.view.View.GONE, own.imageView.visibility)
@@ -182,18 +218,23 @@ class CYLPlaceholderStackViewTest {
         val catalog = CYLPlaceholderScenarioCatalog
         assertEquals(1, catalog.scenarioAnimationRepeatCount("CYLPlaceholderEmpty.json", null))
         assertEquals(1, catalog.scenarioAnimationRepeatCount("CYLPlaceholderSuccess.riv", null))
-        for (spinner in listOf("CYLPlaceholderLoading.pag", "CYLRefreshMaterialSpinner.json", "CYLPlaceholderProgress.pag",
+        for (spinner in listOf("CYLPlaceholderLoading.pag", "CYLRefreshMaterialSpinner.json",
+        "CYLPlaceholderProgress.pag",
                 "CYLRefreshThrobber.gif", "CYLRefreshActivity.gif", "CYLRefreshRing.gif", "CYLRefreshDots.json",
                 "CYLRefreshCycle.json", "CYLRefreshArc.json", "CYLRefreshClockwise.json", "CYLPlaceholderUploading.gif",
                 "CYLPlaceholderLoadingInfinity.json")) {
             assertEquals(spinner, 0, catalog.scenarioAnimationRepeatCount(spinner, null))
         }
         val component = CYLPlaceholderComponent.icon(0, "Title")
-        assertEquals("not set: the default", 1, catalog.scenarioAnimationRepeatCount("CYLPlaceholderEmpty.json", component))
+        assertEquals(
+            "not set: the default", 1, catalog.scenarioAnimationRepeatCount("CYLPlaceholderEmpty.json", component)
+        )
         component.animationRepeatCount = 3
         assertEquals("set: wins", 3, catalog.scenarioAnimationRepeatCount("CYLPlaceholderLoading.pag", component))
         component.animationRepeatCount = 0
-        assertEquals("set to loop: wins", 0, catalog.scenarioAnimationRepeatCount("CYLPlaceholderEmpty.json", component))
+        assertEquals(
+            "set to loop: wins", 0, catalog.scenarioAnimationRepeatCount("CYLPlaceholderEmpty.json", component)
+        )
         // Every bundled scenario file is either a spinner or plays once.
         assertTrue(catalog.allAnimationFileNames().any { !catalog.animationLoopsByDefault(it) })
     }
@@ -201,10 +242,14 @@ class CYLPlaceholderStackViewTest {
     /** iOS `tapHighlightStyle`: a finger on a component with an action dims or shrinks it, None leaves it. */
     @Test
     fun componentTapHighlightStyles() {
-        fun touch(view: android.view.View, action: Int) = view.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, action, 1f, 1f, 0))
+        fun touch(view: android.view.View, action: Int) =
+            view.dispatchTouchEvent(android.view.MotionEvent.obtain(0, 0, action, 1f, 1f, 0))
         for ((style, alpha, scale) in listOf(Triple(CYLPlaceholderTapHighlightStyle.Dim, 0.5f, 1f),
-                Triple(CYLPlaceholderTapHighlightStyle.Shrink, 1f, 0.95f), Triple(CYLPlaceholderTapHighlightStyle.None, 1f, 1f))) {
-            val button = CYLPlaceholderComponent.buttonComponentWithTitle("Retry", CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry)
+                Triple(CYLPlaceholderTapHighlightStyle.Shrink, 1f, 0.95f),
+                Triple(CYLPlaceholderTapHighlightStyle.None, 1f, 1f))) {
+            val button = CYLPlaceholderComponent.buttonComponentWithTitle(
+                "Retry", CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry
+            )
             button.tapHighlightStyle = style
             val stack = CYLPlaceholderStackView(context, listOf(button))
             val view = stack.componentViewForAction(CYLPlaceholderAction.Retry)!!

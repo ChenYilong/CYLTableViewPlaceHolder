@@ -74,7 +74,8 @@ class CYLRefreshIconView(context: Context) : FrameLayout(context) {
      * The icon's size in dp, width and height (`iconSize`): the shown state's, else the first one's, else 0.
      */
     val iconSize: FloatArray
-        get() = ((attributes[shownState] ?: attributes.values.firstOrNull())?.get(SIZE) as? FloatArray) ?: floatArrayOf(0f, 0f)
+        get() = ((attributes[shownState] ?: attributes.values.firstOrNull())?.get(SIZE) as? FloatArray)
+            ?: floatArrayOf(0f, 0f)
 
     /**
      * The title below the icon (`title`).
@@ -117,7 +118,10 @@ class CYLRefreshIconView(context: Context) : FrameLayout(context) {
      */
     val fittingSize: IntArray
         get() {
-            measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            measure(
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            )
             return intArrayOf(measuredWidth, measuredHeight)
         }
 
@@ -179,17 +183,23 @@ class CYLRefreshIconView(context: Context) : FrameLayout(context) {
         shownState = state
         val size = icon[SIZE] as? FloatArray
         // The inherited iconSizeDp rebuilds the animation view: set only on a change.
-        size?.let { CYLSize(it[0], it[1]) }?.takeIf { it != placeholderView.iconSizeDp }?.let { placeholderView.iconSizeDp = it }
+        size?.let { CYLSize(it[0], it[1]) }?.takeIf {
+            it != placeholderView.iconSizeDp
+        }?.let { placeholderView.iconSizeDp = it }
         @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val images = icon[IMAGES] as? List<Drawable>
         val path = icon[ANIMATION_FILE_PATH] as? String
         when {
             // Image frames and animation files both play through CYLPlaceholderView, the one animation component.
-            images != null && images.isNotEmpty() -> if (placeholderView.setAnimationImages(images, ((icon[DURATION] as? Number)?.toDouble() ?: (images.size * 0.1)) / animationSpeed) &&
+            images != null && images.isNotEmpty() -> if (placeholderView.setAnimationImages(
+                images, ((icon[DURATION] as? Number)?.toDouble() ?: (images.size * 0.1)) / animationSpeed
+            ) &&
                 (state == CYLRefreshState.Refreshing || !scrubsWhilePulling)) {
                 placeholderView.playPlaceholderAnimation()
             }
-            path != null -> if (placeholderView.setAnimationFile(path) && (state == CYLRefreshState.Refreshing || !scrubsWhilePulling)) {
+            path != null -> if (
+                placeholderView.setAnimationFile(path) && (state == CYLRefreshState.Refreshing || !scrubsWhilePulling)
+            ) {
                 placeholderView.playPlaceholderAnimation()
             }
         }
@@ -244,7 +254,9 @@ interface CYLRefreshIconAnimating {
     fun setIconAnimationAttributes(attributes: Map<String, Any>?, state: CYLRefreshState): CYLRefreshIconAnimating
 
     /** The animation file of [state] (`setIconAnimationFilePath:size:forState:`). */
-    fun setIconAnimationFilePath(filePath: String, width: Float, height: Float, state: CYLRefreshState): CYLRefreshIconAnimating
+    fun setIconAnimationFilePath(
+        filePath: String, width: Float, height: Float, state: CYLRefreshState
+    ): CYLRefreshIconAnimating
 }
 
 /**
@@ -257,7 +269,9 @@ val CYLRefreshComponent.cyl_iconView: CYLRefreshIconView
         val icon = CYLRefreshIconView(host.context)
         icon.visibility = View.GONE
         host.setTag(R.id.cyl_refresh_icon_view, icon)
-        (host as? ViewGroup)?.addView(icon, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        (host as? ViewGroup)?.addView(
+            icon, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
         addPhaseObserver { component, _, _ ->
             if (icon.hasAnimations) icon.visibility = View.VISIBLE
             icon.updateForState(component.state)
@@ -265,7 +279,8 @@ val CYLRefreshComponent.cyl_iconView: CYLRefreshIconView
         // The classic views show their arrow and spinner again on their own state changes and animations, after any
         // observer: they are hidden again before every frame while the icon shows.
         host.viewTreeObserver.addOnPreDrawListener {
-            if (icon.visibility == View.VISIBLE) icon.replacedViews.forEach { if (it.visibility == View.VISIBLE) it.visibility = View.INVISIBLE }
+            if (icon.visibility == View.VISIBLE)
+                icon.replacedViews.forEach { if (it.visibility == View.VISIBLE) it.visibility = View.INVISIBLE }
             true
         }
         return icon
@@ -291,7 +306,10 @@ fun CYLRefreshComponent.cyl_setIconAnimationAttributes(attributes: Map<String, A
 fun CYLRefreshComponent.cyl_setIconImages(images: List<Drawable>, duration: Double, state: CYLRefreshState) {
     val side = 40f
     cyl_setIconAnimationAttributes(
-        mapOf(CYLRefreshIconView.IMAGES to images, CYLRefreshIconView.DURATION to duration, CYLRefreshIconView.SIZE to floatArrayOf(side, side)),
+        mapOf(
+            CYLRefreshIconView.IMAGES to images, CYLRefreshIconView.DURATION to duration,
+            CYLRefreshIconView.SIZE to floatArrayOf(side, side)
+        ),
         state,
     )
 }
@@ -341,7 +359,9 @@ fun CYLRefreshComponent.cyl_placeIconViewAtCenter(centerX: Float, centerY: Float
 /**
  * Shows the icon view with [title] in place of [labels] (`cyl_placeIconViewWithTitle:labels:visible:replacingViews:`).
  */
-fun CYLRefreshComponent.cyl_placeIconViewWithTitle(title: String?, labels: List<TextView>, visible: Boolean, views: List<View>) {
+fun CYLRefreshComponent.cyl_placeIconViewWithTitle(
+    title: String?, labels: List<TextView>, visible: Boolean, views: List<View>
+) {
     val icon = cyl_iconView
     icon.title = title
     cyl_updateIconViewVisible(visible, views + labels)

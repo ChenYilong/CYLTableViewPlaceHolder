@@ -127,7 +127,10 @@ class CYLPlaceholderStackAndHUDTest {
     fun thePackageRegistersTheStackManagerAndTheHUDModule() {
         val context = BridgeReactContext(activity)
         val package_ = CYLPlaceholderPackage()
-        assertEquals(setOf("CYLRefreshContainer", "CYLPlaceholderStack"), package_.createViewManagers(context).map { it.name }.toSet())
+        assertEquals(
+            setOf("CYLRefreshContainer", "CYLPlaceholderStack"),
+            package_.createViewManagers(context).map { it.name }.toSet()
+        )
         assertEquals(listOf("CYLPlaceholderHUD"), package_.createNativeModules(context).map { it.name })
     }
 
@@ -152,7 +155,9 @@ class CYLPlaceholderStackAndHUDTest {
     @Test
     fun theHUDControllerShowsComponentsAndReportsWithoutAnActivity() {
         val controller = CYLPlaceholderHUDController({ activity }) {}
-        val components = listOf(mapOf("type" to "hint", "title" to "Hello"), mapOf("type" to "button", "title" to "OK", "action" to "ok"))
+        val components = listOf(
+            mapOf("type" to "hint", "title" to "Hello"), mapOf("type" to "button", "title" to "OK", "action" to "ok")
+        )
         assertTrue(controller.handle("showComponents", mapOf("components" to components)))
         idle(300)
         assertEquals(CYLPlaceholderHUDState.Custom, controller.hud!!.state)

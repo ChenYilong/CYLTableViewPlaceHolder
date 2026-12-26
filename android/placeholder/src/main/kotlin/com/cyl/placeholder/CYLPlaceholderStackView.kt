@@ -35,14 +35,19 @@ class CYLPlaceholderStackView internal constructor(
      * A scenario's components (`initWithScenario:actions:`).
      */
     @JvmOverloads
-    constructor(context: Context, scenario: CYLPlaceholderScenario, actions: Map<String, CYLPlaceholderActionHandler>? = null) :
+    constructor(
+        context: Context, scenario: CYLPlaceholderScenario, actions: Map<String, CYLPlaceholderActionHandler>? = null
+    ) :
         this(context, scenario, CYLPlaceholderScenarioCatalog.componentsForScenario(context, scenario), actions)
 
     /**
      * Your own components (`initWithComponents:actions:`).
      */
     @JvmOverloads
-    constructor(context: Context, components: List<CYLPlaceholderComponent>, actions: Map<String, CYLPlaceholderActionHandler>? = null) :
+    constructor(
+        context: Context, components: List<CYLPlaceholderComponent>,
+        actions: Map<String, CYLPlaceholderActionHandler>? = null
+    ) :
         this(context, null, components, actions)
 
     private val handlers = HashMap<String, CYLPlaceholderActionHandler>().apply { actions?.let { putAll(it) } }
@@ -132,10 +137,15 @@ class CYLPlaceholderStackView internal constructor(
             rightMargin = margin
         })
         components.forEach { appendComponent(it) }
-        imageView = componentViews.flatMap { allViews(it) }.filterIsInstance<ImageView>().firstOrNull { it.visibility == VISIBLE && it.drawable != null }
+        imageView = componentViews.flatMap { allViews(it) }.filterIsInstance<ImageView>().firstOrNull {
+            it.visibility == VISIBLE && it.drawable != null
+        }
             ?: ImageView(context).apply { visibility = GONE }
         titleLabel = componentViews.flatMap { allViews(it) }
-            .firstOrNull { it is TextView && it !is Button && it.tag != HINT_TAG && it.visibility == VISIBLE && !it.text.isNullOrEmpty() } as? TextView
+            .firstOrNull {
+                it is TextView && it !is Button && it.tag != HINT_TAG && it.visibility ==
+                    VISIBLE && !it.text.isNullOrEmpty()
+            } as? TextView
             ?: TextView(context).apply { visibility = GONE }
         hintLabel = componentViews.firstOrNull { it.tag == HINT_TAG } as? TextView
         button = componentViews.filterIsInstance<Button>().firstOrNull()
@@ -156,7 +166,8 @@ class CYLPlaceholderStackView internal constructor(
             if (!item.setAnimationFile("asset:$ANIMATION_FOLDER/$name")) continue
             animatedItem = item
             item.isScenarioLineIcon = CYLPlaceholderScenarioCatalog.isScenarioLineIcon(name)
-            item.animationRepeatCount = CYLPlaceholderScenarioCatalog.scenarioAnimationRepeatCount(name, itemComponents[item])
+            item.animationRepeatCount =
+                CYLPlaceholderScenarioCatalog.scenarioAnimationRepeatCount(name, itemComponents[item])
             itemComponents[item]?.animationSpeed?.takeIf { it != 1f }?.let { item.animationSpeed = it }
             // [EN] An animation whose last frame is empty (Success) hands back to the still image when it ends.
             item.showsImageWhenAnimationEnds = itemComponents[item]?.showsImageWhenAnimationEnds == true
@@ -254,7 +265,11 @@ class CYLPlaceholderStackView internal constructor(
                 super.onInitializeAccessibilityNodeInfo(host, info)
                 info.className = Button::class.java.name
                 CYLPlaceholderScenarioCatalog.localizedTitleForAction(context, action)?.let {
-                    info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat(AccessibilityNodeInfoCompat.ACTION_CLICK, it))
+                    info.addAction(
+                        AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                            AccessibilityNodeInfoCompat.ACTION_CLICK, it
+                        )
+                    )
                 }
             }
         })
@@ -285,7 +300,8 @@ class CYLPlaceholderStackView internal constructor(
                     val iconAction = component.action
                     if (iconAction != null && image != null) {
                         // [EN] An icon that acts (RefreshIcon) is a button named by its action.
-                        imageView.contentDescription = CYLPlaceholderScenarioCatalog.localizedTitleForAction(context, iconAction)
+                        imageView.contentDescription =
+                            CYLPlaceholderScenarioCatalog.localizedTitleForAction(context, iconAction)
                         imageView.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
                     }
                 }
@@ -313,7 +329,8 @@ class CYLPlaceholderStackView internal constructor(
                 val outlined = style == CYLPlaceholderButtonStyle.Outlined
                 setTextColor(if (outlined) ACCENT else Color.WHITE)
                 background = GradientDrawable().apply {
-                    cornerRadius = if (style == CYLPlaceholderButtonStyle.Capsule) dp(999f).toFloat() else dp(6f).toFloat()
+                    cornerRadius = if (style == CYLPlaceholderButtonStyle.Capsule) dp(999f).toFloat()
+                        else dp(6f).toFloat()
                     setColor(if (outlined) Color.TRANSPARENT else ACCENT)
                     if (outlined) setStroke(dp(1f), ACCENT)
                 }

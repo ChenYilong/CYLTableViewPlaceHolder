@@ -53,7 +53,8 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
             val dt = now - lastDragTime
             // The pull's speed at the release, in dp per second, from the last two drag samples (iOS reads the pan's
             // velocity).
-            if (lastDragTime > 0 && dt in 1..100) releaseVelocity = (kotlin.math.abs(value) - kotlin.math.abs(field)) * 1000f / dt / density()
+            if (lastDragTime > 0 && dt in 1..100)
+                releaseVelocity = (kotlin.math.abs(value) - kotlin.math.abs(field)) * 1000f / dt / density()
             else if (dt > 100) releaseVelocity = 0f
             lastDragTime = now
             field = value
@@ -78,7 +79,8 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
         if (view == null || triggerOffset <= 0f || isOpen) return false
         val pulled = kotlin.math.abs(lastDragOffset)
         // iOS secondaryVelocity: a fast release past the refresh trigger opens the second floor too.
-        val fast = velocity > 0f && releaseVelocity >= velocity && pulled >= component.view.view.height * component.triggerRate
+        val fast =
+            velocity > 0f && releaseVelocity >= velocity && pulled >= component.view.view.height * component.triggerRate
         if (pulled < triggerOffset * density() && !fast) return false
         open()
         return true
@@ -102,13 +104,17 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
             val swipe = if (header) -dy else dy
             if (swipe >= closeTriggerOffset * density()) close()
         }
-        floor.addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        floor.addView(
+            content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         // The floor covers the layout's own area: when the layout is not directly in a FrameLayout, the floor goes into
         // the window's content and is placed at the layout's position there, not at the window's top.
         val layoutAt = IntArray(2).also(layout::getLocationInWindow)
         val parentAt = IntArray(2).also(parent::getLocationInWindow)
         val top = layoutAt[1] - parentAt[1] + if (header) 0 else layout.height - height
-        val params = FrameLayout.LayoutParams(layout.width, height, android.view.Gravity.TOP or android.view.Gravity.START).apply {
+        val params = FrameLayout.LayoutParams(
+            layout.width, height, android.view.Gravity.TOP or android.view.Gravity.START
+        ).apply {
             leftMargin = layoutAt[0] - parentAt[0]
             topMargin = top
         }
@@ -133,7 +139,9 @@ internal class CYLRefreshSecondaryFloor(private val component: CYLRefreshCompone
         closing = true
         component.setPhase(CYLRefreshPhase.SecondaryClosing)
         val away = if (header) -floor.height.toFloat() else floor.height.toFloat()
-        floor.animate().translationY(away).setDuration((component.slowAnimationDuration * 1000).toLong()).withEndAction {
+        floor.animate().translationY(away).setDuration(
+            (component.slowAnimationDuration * 1000).toLong()
+        ).withEndAction {
             removeHost()
             isOpen = false
             closing = false

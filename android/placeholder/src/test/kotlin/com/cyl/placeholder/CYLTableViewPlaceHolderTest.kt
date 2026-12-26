@@ -33,7 +33,10 @@ class CYLTableViewPlaceHolderTest {
     private open class Rows(var count: Int) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = count
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            object : RecyclerView.ViewHolder(View(parent.context).apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100) }) {}
+            object : RecyclerView.ViewHolder(
+                View(parent.context)
+                    .apply { layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100) }
+            ) {}
         override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {}
     }
 
@@ -60,12 +63,16 @@ class CYLTableViewPlaceHolderTest {
         val rows = Rows(0)
         val (parent, list) = list(rows)
         var normal = 0
-        list.cyl_placeholderViewBlock({ CYLPlaceholderStackView(activity, CYLPlaceholderScenario.NoContent) }, { normal++ })
+        list.cyl_placeholderViewBlock(
+            { CYLPlaceholderStackView(activity, CYLPlaceholderScenario.NoContent) }, { normal++ }
+        )
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
         val shown = list.cyl_placeholderView
         assertNotNull(shown)
         assertEquals(View.GONE, list.visibility)
-        assertEquals("the placeholder takes the list's place", parent.indexOfChild(list) + 1, parent.indexOfChild(shown))
+        assertEquals(
+            "the placeholder takes the list's place", parent.indexOfChild(list) + 1, parent.indexOfChild(shown)
+        )
         assertTrue("and its size", shown!!.height > 0 && shown.top == 50)
 
         rows.count = 3

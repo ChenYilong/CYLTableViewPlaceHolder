@@ -10,7 +10,9 @@ import com.cyl.refresh.layout.util.CYLRefreshUtil
 /**
  * The paper plane (`FlyView`).
  */
-open class FlyView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : PathsView(context, attrs) {
+open class FlyView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : PathsView(context, attrs) {
 
     init {
         super.parserColors(0xffffffff.toInt())

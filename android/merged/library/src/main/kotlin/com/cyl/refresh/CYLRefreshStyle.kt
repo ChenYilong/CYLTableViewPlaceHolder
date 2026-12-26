@@ -28,7 +28,11 @@ enum class CYLRefreshStyle(val key: String) {
      * [onFallback] gets the reason when [Rive] falls back to classic.
      */
     @JvmOverloads
-    fun newHeader(context: Context, riveOptions: Map<*, *>? = null, onFallback: (String) -> Unit = CYLRefreshRiveSupport::logFallback): CYLRefreshHeader = when (this) {
+    fun newHeader(
+        context: Context,
+        riveOptions: Map<*, *>? = null,
+        onFallback: (String) -> Unit = CYLRefreshRiveSupport::logFallback
+    ): CYLRefreshHeader = when (this) {
         Classic -> CYLRefreshNormalHeader(context)
         Cupertino -> CYLRefreshCupertinoHeader(context)
         Material -> CYLRefreshMaterialHeader(context)
@@ -42,7 +46,11 @@ enum class CYLRefreshStyle(val key: String) {
 
     /** A new footer of this style; the parameters are those of [newHeader]. */
     @JvmOverloads
-    fun newFooter(context: Context, riveOptions: Map<*, *>? = null, onFallback: (String) -> Unit = CYLRefreshRiveSupport::logFallback): CYLRefreshFooter = when (this) {
+    fun newFooter(
+        context: Context,
+        riveOptions: Map<*, *>? = null,
+        onFallback: (String) -> Unit = CYLRefreshRiveSupport::logFallback
+    ): CYLRefreshFooter = when (this) {
         Classic -> CYLRefreshBackNormalFooter(context)
         Cupertino -> CYLRefreshCupertinoFooter(context)
         Material -> CYLRefreshMaterialFooter(context)

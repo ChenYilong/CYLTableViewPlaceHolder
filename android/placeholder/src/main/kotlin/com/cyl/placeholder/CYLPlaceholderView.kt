@@ -302,14 +302,18 @@ private fun fileExtensionOf(url: String): String =
 
 // An app's factory (registerAnimationFactory) as an animator of the CYLAnimatedItem engine: CYLPlaceholderView plays
 // every file through the engine, so a factory is one more animator, registered for its file extension.
-private class CYLPlaceholderFactoryAnimator(extension: String, private val factory: CYLPlaceholderAnimationFactory) : CYLTabBarItemAnimator {
+private class CYLPlaceholderFactoryAnimator(
+    extension: String, private val factory: CYLPlaceholderAnimationFactory
+) : CYLTabBarItemAnimator {
     override val identifier: String = "CYLPlaceholderAnimationFactory.$extension"
     override val priority: CYLTabBarItemAnimatorPriority = FACTORY_PRIORITY
     override val fileExtensions: List<String> = listOf(extension)
 
     override fun canAnimateFileAtURL(url: String): Boolean = fileExtensionOf(url) == fileExtensions.first()
 
-    override fun animationViewWithURL(context: Context, url: String, size: CYLSize, contentMode: ImageView.ScaleType): View? {
+    override fun animationViewWithURL(
+        context: Context, url: String, size: CYLSize, contentMode: ImageView.ScaleType
+    ): View? {
         val player = factory(context, url) ?: return null
         player.view.setTag(R.id.cyl_placeholder_factory_player, player)
         // [EN] A file the app's player cannot load is listed in the status bar; it leaves the list when the player is
@@ -338,7 +342,9 @@ private class CYLPlaceholderFactoryAnimator(extension: String, private val facto
 
 // The engine's player around an app's CYLPlaceholderAnimationPlayer. The engine knows only "loops"; the view passes
 // its repeat count so a count above 1 still reaches the app's player.
-private class CYLPlaceholderFactoryPlayer(view: View, private val player: CYLPlaceholderAnimationPlayer) : CYLTabBarItemAnimationBasePlayer(view) {
+private class CYLPlaceholderFactoryPlayer(
+    view: View, private val player: CYLPlaceholderAnimationPlayer
+) : CYLTabBarItemAnimationBasePlayer(view) {
     var repeatCount: Int = 0
     private var position = 0f
     private var speed = 1f
@@ -393,7 +399,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
     /**
      * The built-in icon of [style] above [text] (`initWithStyle:text:`).
      */
-    constructor(context: Context, style: CYLPlaceholderStyle, text: CharSequence?) : this(context, imageForStyle(context, style), text) {
+    constructor(
+        context: Context, style: CYLPlaceholderStyle, text: CharSequence?
+    ) : this(context, imageForStyle(context, style), text) {
         tintsIcon = style != CYLPlaceholderStyle.Empty
     }
 
@@ -579,9 +587,12 @@ class CYLPlaceholderView @JvmOverloads constructor(
     private fun popBadge() {
         val appearance = CYLPlaceholderBadgeAppearance.sharedAppearance
         val animatorScale = runCatching {
-            android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+            )
         }.getOrDefault(1f)
-        if (placeholderBadgeValue == null || !appearance.animatesChanges || appearance.animationDuration <= 0 || !isAttachedToWindow ||
+        if (placeholderBadgeValue == null || !appearance.animatesChanges || appearance.animationDuration <=
+            0 || !isAttachedToWindow ||
             animatorScale == 0f) return
         val badge = badgeLabel ?: return
         badge.playAnimator(
@@ -716,12 +727,14 @@ class CYLPlaceholderView @JvmOverloads constructor(
         val owned = if (selected && defaultSelectedIconColor != 0) defaultSelectedIconColor else ownedIconColor
         val builtIn = if (selected) ACCENT else labelColor()
         val icon = owned ?: builtIn
-        val backgroundColor = if (selected && defaultSelectedBackgroundColor != 0) defaultSelectedBackgroundColor else defaultBackgroundColor
+        val backgroundColor = if (selected && defaultSelectedBackgroundColor != 0) defaultSelectedBackgroundColor
+            else defaultBackgroundColor
         val size = if (selected && defaultSelectedTitleFont != 0f) defaultSelectedTitleFont else defaultTitleFont
         titleView.setTextColor(title)
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         defaultTitleTypeface?.let { titleView.typeface = it }
-        if (tintsIcon) ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(icon)) else ImageViewCompat.setImageTintList(iconView, null)
+        if (tintsIcon) ImageViewCompat.setImageTintList(iconView, ColorStateList.valueOf(icon))
+            else ImageViewCompat.setImageTintList(iconView, null)
         // [EN] The engine paints a one-color image or animation itself, over the tint list, so it gets the color too
         // (iOS
         //      `applyIconTintColor(_:)`). A built-in line icon without a color is gray, selected too. null leaves an
@@ -731,7 +744,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
         applyIconTintColor(owned ?: if (isScenarioLineIcon) SCENARIO_LINE_ICON else builtIn.takeIf { tintsIcon })
         val indicator = if (selected) (selectionIndicatorImage ?: defaultSelectionIndicatorImage) else null
         background = indicator?.mutate()?.also { drawable ->
-            val tint = if (selectionIndicatorTintColor != 0) selectionIndicatorTintColor else defaultSelectionIndicatorTintColor
+            val tint = if (selectionIndicatorTintColor != 0) selectionIndicatorTintColor
+                else defaultSelectionIndicatorTintColor
             if (tint != 0) drawable.setTint(tint)
         } ?: if (backgroundColor != 0) GradientDrawable().apply { setColor(backgroundColor) } else null
     }
@@ -756,7 +770,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         // FIX: right to left the badge stayed on the top right corner; as on iOS it takes the trailing one.
         // [EN] Off by default in CYLBadge; it mirrors the horizontal offset too. [CN] CYLBadge 默认关闭；横向偏移也随之镜像。
         iconView.cylBadgeState.mirrorsInRightToLeft = true
-        iconView.cylShowBadgeValue(if (style == CYLPlaceholderBadgeStyle.Dot) "" else value.orEmpty(), CYLEnums.CYLBadgeAnimationType.None)
+        iconView.cylShowBadgeValue(
+            if (style == CYLPlaceholderBadgeStyle.Dot) "" else value.orEmpty(), CYLEnums.CYLBadgeAnimationType.None
+        )
         // [EN] The badge is part of the placeholder's spoken description (accessibilityText): what CYLBadge shows, ""
         //      for a dot, nothing when CYLBadge shows none (a number of 0 or less).
         badgeText = badgeLabel?.let { it.text.orEmpty() }
@@ -766,7 +782,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
     /**
      * What accessibility services read: [accessibilityLabel], else the text and the badge.
      */
-    override fun accessibilityText(): CharSequence = accessibilityLabel ?: CYLAnimatedItemAccessibilityText(title, badgeText)
+    override fun accessibilityText(): CharSequence = accessibilityLabel
+        ?: CYLAnimatedItemAccessibilityText(title, badgeText)
 
     private fun refreshTap() {
         // [EN] Only a tappable placeholder (or one with a click listener, such as a stack view's action) takes touches,
@@ -864,7 +881,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
             bare.startsWith("file:///android_asset/") -> bare.removePrefix("file:///android_asset/")
             else -> null
         }
-        if (asset != null) return try { context.assets.open(asset).close(); false } catch (_: java.io.IOException) { true }
+        if (asset != null)
+            return try { context.assets.open(asset).close(); false } catch (_: java.io.IOException) { true }
         val file = bare.removePrefix("file://")
         return (bare.startsWith("file:") || bare.startsWith("/")) && !java.io.File(file.removePrefix("file:")).exists()
     }
@@ -899,7 +917,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
             frames = sequence
             image = sequence
         }
-        itemAttributes = itemAttributes + mapOf("CYLPlaceholderItemImages" to images, "CYLPlaceholderItemAnimationDuration" to duration)
+        itemAttributes = itemAttributes + mapOf(
+            "CYLPlaceholderItemImages" to images, "CYLPlaceholderItemAnimationDuration" to duration
+        )
         if (autoPlaysAnimation && isAttachedToWindow) frames?.start()
         return true
     }
@@ -1013,7 +1033,9 @@ class CYLPlaceholderView @JvmOverloads constructor(
         fun registerAnimationFactory(factory: CYLPlaceholderAnimationFactory?, extension: String) {
             val key = extension.lowercase().removePrefix(".")
             synchronized(factoryAnimators) {
-                factoryAnimators.remove(key)?.let { CYLTabBarItemAnimatorRegistry.unregisterAnimatorWithIdentifier(it.identifier) }
+                factoryAnimators.remove(key)?.let {
+                    CYLTabBarItemAnimatorRegistry.unregisterAnimatorWithIdentifier(it.identifier)
+                }
                 if (factory != null) {
                     val animator = CYLPlaceholderFactoryAnimator(key, factory)
                     factoryAnimators[key] = animator
@@ -1042,7 +1064,8 @@ class CYLPlaceholderView @JvmOverloads constructor(
          * [message]'s localized text (`localizedTextForMessage:`).
          */
         @JvmStatic
-        fun localizedTextForMessage(context: Context, message: CYLPlaceholderMessage): String = CYLPlaceholderLocalization.localizedContext(context).getString(
+        fun localizedTextForMessage(context: Context, message: CYLPlaceholderMessage): String =
+            CYLPlaceholderLocalization.localizedContext(context).getString(
             when (message) {
                 CYLPlaceholderMessage.Empty -> R.string.cyl_placeholder_empty_text
                 CYLPlaceholderMessage.NoResults -> R.string.cyl_placeholder_no_results_text
