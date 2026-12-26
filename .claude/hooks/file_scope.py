@@ -97,10 +97,10 @@ def decide(data, root, state):
     if any(inside(path, folder) for folder in repository_roots(root)) or is_own_session_file(path, data):
         return None
     session = "".join(c for c in str(data.get("session_id") or "none") if c.isalnum() or c == "-")
-    approvals = os.path.join(state, "approved-%s.tsv" % session)
+    approvals = os.path.join(state, f"approved-{session}.tsv")
     if path in [real(line.split("\t")[0]) for line in read_lines(approvals)]:
         return None
-    first = os.path.join(state, "first-%s.txt" % session)
+    first = os.path.join(state, f"first-{session}.txt")
     seen = read_lines(first)
     if not os.path.isdir(path):
         if not seen:
@@ -111,11 +111,11 @@ def decide(data, root, state):
         if seen[0] == path:
             return None
     kind = "a folder" if os.path.isdir(path) else "a second or later file"
-    return ("file-scope (AGENTS.md): %s is outside this repository and is %s. Only one outside file per session is "
+    return (f"file-scope (AGENTS.md): {path} is outside this repository and is {kind}. Only one outside file per session is "
             "free. First ask the advisor whether the read is necessary, giving this exact path and why; if it says no, "
             "do not read it; only if it cannot decide, ask the owner. After a yes, append one line "
-            "'<exact path><TAB><advisor or owner><TAB><reason>' to %s, record it in docs/Task-Log.md, and retry. "
-            "Never read folders unrelated to this project." % (path, kind, approvals))
+            f"'<exact path><TAB><advisor or owner><TAB><reason>' to {approvals}, record it in docs/Task-Log.md, and retry. "
+            "Never read folders unrelated to this project.")
 
 
 def self_test():
@@ -165,7 +165,7 @@ def self_test():
         cases.append(("approved second file", run("Read", {"file_path": two}), "pass"))
         failed = [case for case in cases if case[1] != case[2]]
         for name, got, want in cases:
-            print("%-26s %-5s (want %s)%s" % (name, got, want, "" if got == want else "  FAILED"))
+            print("{:<26} {:<5} (want {}){}".format(name, got, want, "" if got == want else "  FAILED"))
         return 1 if failed else 0
 
 
@@ -177,8 +177,8 @@ def main():
         data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         reason = decide(data, root, state_folder(root))
-    except Exception as error:  # fail open: never block every read because the hook broke
-        sys.stderr.write("file-scope hook skipped: %s\n" % error)
+    except Exception as error:  # noqa: BLE001 - fail open: never block every read because the hook broke
+        sys.stderr.write(f"file-scope hook skipped: {error}\n")
         return 1
     if reason:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",

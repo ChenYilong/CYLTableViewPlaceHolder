@@ -78,31 +78,31 @@ def main():
     license_text = read('LICENSE')
     for registry, path in COPIES:
         if not os.path.isfile(os.path.join(ROOT, path)):
-            problems.append('%s: missing %s' % (registry, path))
+            problems.append(f'{registry}: missing {path}')
         elif read(path) != license_text:
-            problems.append('%s: %s differs from LICENSE' % (registry, path))
+            problems.append(f'{registry}: {path} differs from LICENSE')
     for copy, original in THIRD_PARTY:
         if not os.path.isfile(os.path.join(ROOT, copy)):
-            problems.append('missing %s (copy of %s)' % (copy, original))
+            problems.append(f'missing {copy} (copy of {original})')
         elif read(copy) != read(original):
-            problems.append('%s differs from %s' % (copy, original))
+            problems.append(f'{copy} differs from {original}')
     for folder, commit_file in VENDORED:
         upstream_license = os.path.join(folder, 'LICENSE')
         if not os.path.isfile(os.path.join(ROOT, upstream_license)):
-            problems.append('missing %s (the upstream license of the copied package)' % upstream_license)
+            problems.append(f'missing {upstream_license} (the upstream license of the copied package)')
         commit_path = os.path.join(folder, commit_file)
         if not os.path.isfile(os.path.join(ROOT, commit_path)) or \
-                not re.search(r'^commit=[0-9a-f]{40}$', read(commit_path).decode('utf-8'), re.M):
-            problems.append('%s does not record the upstream commit' % commit_path)
+                not re.search(r'^commit=[0-9a-f]{40}$', read(commit_path).decode('utf-8'), re.MULTILINE):
+            problems.append(f'{commit_path} does not record the upstream commit')
     for path, pattern in MANIFESTS:
-        if not re.search(pattern, read(path).decode('utf-8'), re.M):
-            problems.append('%s does not declare the MIT license' % path)
+        if not re.search(pattern, read(path).decode('utf-8'), re.MULTILINE):
+            problems.append(f'{path} does not declare the MIT license')
     if problems:
         print('\n'.join(problems))
         print('Copy the license files into each package (instructions.md, "License in every published package").')
         return 1
-    print('%d packages carry LICENSE, %d third-party licenses ship, %d copied packages keep their upstream LICENSE, '
-          '%d manifests declare MIT.' % (len(COPIES), len(THIRD_PARTY), len(VENDORED), len(MANIFESTS)))
+    print(f'{len(COPIES):d} packages carry LICENSE, {len(THIRD_PARTY):d} third-party licenses ship, {len(VENDORED):d} copied packages keep their upstream LICENSE, '
+          f'{len(MANIFESTS):d} manifests declare MIT.')
     return 0
 
 

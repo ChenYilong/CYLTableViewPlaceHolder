@@ -30,6 +30,7 @@ scripts/check_screenshots.py reads.
 """
 import json
 import os
+import pathlib
 import re
 import sys
 
@@ -42,7 +43,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [EN] Screenshots live in the image repository https://github.com/ChenYilong/ChenYilong, folder CYLTableViewPlaceHolder/docs/assets
 #      (owner's rule, 2026-12-02); clone it next to this repository or set CYL_ASSETS_DIR to its docs/assets folder. Paths written
 #      "docs/assets/<file>" in a sheet file mean that folder.
-from cyl_assets import asset_file, assets_dir, resolve  # noqa: E402
+from cyl_assets import asset_file, resolve
 
 HEADER_KEYS = ["platform", "ide", "host", "libraries", "branch_commit", "date", "purpose"]
 COLOR = (208, 2, 27)
@@ -121,7 +122,7 @@ def header_text(header):
 
 
 def make(spec_path):
-    spec = json.load(open(spec_path, encoding="utf-8"))
+    spec = json.loads(pathlib.Path(spec_path).read_text(encoding="utf-8"))
     head = header_text(spec["header"])
     footer = [str(line) for line in spec.get("footer", []) if str(line).strip()]
     if not footer:
@@ -187,7 +188,7 @@ def make(spec_path):
         raise SystemExit("error: a sheet is a PNG (lossless)")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     sheet.save(out, pnginfo=meta)
-    print("wrote %s (%d x %d, %d column(s))" % (spec["out"], width, height, columns))
+    print("wrote {} ({:d} x {:d}, {:d} column(s))".format(spec["out"], width, height, columns))
 
 
 if __name__ == "__main__":

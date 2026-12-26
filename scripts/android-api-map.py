@@ -24,6 +24,7 @@ Lottie / PAG / Rive 运行库等，不计入完成率）。完成率 = (done + 0
 import importlib.util
 import json
 import os
+import pathlib
 import re
 import sys
 
@@ -43,7 +44,7 @@ PRIVATE = {
 
 
 def strip_comments(text):
-    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+    text = re.sub(r'/\*.*?\*/', '', text, flags=re.DOTALL)
     return re.sub(r'//[^\n]*', '', text)
 
 
@@ -122,7 +123,7 @@ def owner_symbol(line):
     """[EN] (owner, symbol) of an "@interface" / "@protocol" line, or None. [CN] "@interface" / "@protocol" 行的（所属，符号），或 None。"""
     m = re.match(r'@interface\s+(\w+)\s*(?:\((\w*)\))?', line)
     if m:
-        owner = m.group(1) + ('(%s)' % m.group(2) if m.group(2) is not None else '')
+        owner = m.group(1) + (f'({m.group(2)})' if m.group(2) is not None else '')
         return owner, ('class' if m.group(2) is None else 'category', owner, owner)
     m = re.match(r'@protocol\s+(\w+)\s*<', line)
     if m:
@@ -145,7 +146,7 @@ def declaration_symbol(line, owner):
 
 def symbols_of(path):
     """[EN] The public symbols of one header, in order: (kind, owner, name). [CN] 一个头文件的公开符号（kind、所属、名称）。"""
-    text = strip_comments(open(os.path.join(ROOT, path), encoding='utf-8', errors='replace').read())
+    text = strip_comments(pathlib.Path(ROOT, path).read_text(encoding='utf-8', errors='replace'))
     symbols = []
     owner = None
     pending = ''
@@ -176,7 +177,7 @@ def header_inventory():
     rows = []
     for path in public_headers():
         for kind, owner, name in symbols_of(path):
-            key = '%s %s' % (owner, name) if owner and kind in ('method', 'property') else name
+            key = f'{owner} {name}' if owner and kind in ('method', 'property') else name
             rows.append({'header': path, 'kind': kind, 'owner': owner, 'name': name, 'key': key})
     return rows
 
@@ -243,8 +244,8 @@ def document(rows, mapping):
         counts[mapping.get(row['key'], {}).get('status', 'planned')] += 1
     out += ['| 中文 | English |', '|:---|:---|',
             '| iOS 库的每个公开符号（`CYLTableViewPlaceHolder/` 下公开头文件中的类、协议、方法、属性、常量、枚举、函数，含 CYLRefresh）及其在 `android/merged` 中的 Android 对应项（Kotlin，见 [Android-Port.md](Android-Port.md)）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未对齐（TODO）；n/a 仅 iOS（没有 Android 对应物的 UIKit 分类、Lottie / PAG / Rive 运行库等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers under `CYLTableViewPlaceHolder/`, CYLRefresh included) with its Android counterpart in `android/merged` (Kotlin, see [Android-Port.md](Android-Port.md)). Status: done, the same behavior; partial, part of it (see the note); planned, not aligned yet (TODO); n/a, iOS only (UIKit categories with no Android counterpart, the Lottie / PAG / Rive runtimes...), left out of the score. |',
-            '| **迁移完成率：%d / 100**（done + 0.5 × partial，共 %d 个计入的符号；done %d、partial %d、planned %d、n/a %d）。 | **Migration score: %d / 100** (done + 0.5 × partial over %d counted symbols; done %d, partial %d, planned %d, n/a %d). |'
-            % (percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a'], percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a']),
+            '| **迁移完成率：{:d} / 100**（done + 0.5 × partial，共 {:d} 个计入的符号；done {:d}、partial {:d}、planned {:d}、n/a {:d}）。 | **Migration score: {:d} / 100** (done + 0.5 × partial over {:d} counted symbols; done {:d}, partial {:d}, planned {:d}, n/a {:d}). |'
+            .format(percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a'], percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a']),
             '']
     by_header = {}
     for row in rows:
@@ -252,7 +253,7 @@ def document(rows, mapping):
     for header in sorted(by_header):
         header_rows = by_header[header]
         done = sum(1 for r in header_rows if mapping.get(r['key'], {}).get('status') == 'done')
-        out += ['## `%s`' % header.replace('CYLTableViewPlaceHolder/', '', 1), '',
+        out += ['## `{}`'.format(header.replace('CYLTableViewPlaceHolder/', '', 1)), '',
                 '| iOS API | Android API | 状态 / Status | 说明 / Note |', '|:---|:---|:---|:---|']
         for row in header_rows:
             entry = mapping.get(row['key'], {})
@@ -260,15 +261,15 @@ def document(rows, mapping):
             status = 'planned (TODO)' if status == 'planned' else status
             android = entry.get('android', '')
             note = entry.get('note', '')
-            ios = '`%s`' % row['name'] if row['kind'] in ('class', 'category', 'protocol', 'constant', 'enum', 'typedef', 'function') else '`%s` `%s`' % (row['owner'], row['name'])
-            out.append('| %s | %s | %s | %s |' % (ios, '`%s`' % android if android else '—', status, note))
+            ios = '`{}`'.format(row['name']) if row['kind'] in ('class', 'category', 'protocol', 'constant', 'enum', 'typedef', 'function') else '`{}` `{}`'.format(row['owner'], row['name'])
+            out.append('| {} | {} | {} | {} |'.format(ios, f'`{android}`' if android else '—', status, note))
         out.append('')
         del done
     return '\n'.join(out)
 
 
-NAV_BLOCKS = (re.compile(r'<!-- docs-navigation:start -->.*?<!-- docs-navigation:end -->\n*', re.S),
-              re.compile(r'<!-- docs-binding:start -->.*?<!-- docs-binding:end -->\n*', re.S))
+NAV_BLOCKS = (re.compile(r'<!-- docs-navigation:start -->.*?<!-- docs-navigation:end -->\n*', re.DOTALL),
+              re.compile(r'<!-- docs-binding:start -->.*?<!-- docs-binding:end -->\n*', re.DOTALL))
 
 
 def without_navigation(text):
@@ -294,7 +295,7 @@ def with_navigation_of(existing, text):
     spec.loader.exec_module(navigation)
     marker = re.search(r'<!--\s*bound-classes:.*?-->\n', text)
     if marker and navigation.NAV[0] not in text:
-        blocks = '\n%s\n%s\n\n%s\n%s\n' % (navigation.NAV[0], navigation.NAV[1], navigation.BIND[0], navigation.BIND[1])
+        blocks = f'\n{navigation.NAV[0]}\n{navigation.NAV[1]}\n\n{navigation.BIND[0]}\n{navigation.BIND[1]}\n'
         text = text[:marker.end()] + blocks + text[marker.end():]
     text = navigation.replace_block(text, navigation.NAV, navigation.navigation_rows(text))
     return navigation.replace_block(text, navigation.BIND, navigation.binding_rows(text))
@@ -306,22 +307,22 @@ def problems_of(rows, mapping):
     keys = {row['key'] for row in rows}
     for key, entry in mapping.items():
         if key not in keys:
-            problems.append('api-map.json: %s is not a public iOS symbol' % key)
+            problems.append(f'api-map.json: {key} is not a public iOS symbol')
         if entry.get('status') not in STATUSES:
-            problems.append('api-map.json: %s has the status %r; use one of %s' % (key, entry.get('status'), ', '.join(STATUSES)))
+            problems.append('api-map.json: {} has the status {!r}; use one of {}'.format(key, entry.get('status'), ', '.join(STATUSES)))
     return problems
 
 
 def check(rows, mapping, text, problems):
     """[EN] `--check`: the document is up to date and the map is valid. [CN] `--check`：文档是最新的且对照表有效。"""
-    current = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''
+    current = pathlib.Path(DOC_PATH).read_text(encoding='utf-8') if os.path.exists(DOC_PATH) else ''
     if problems:
         print('\n'.join(problems))
     if current.rstrip('\n') != text.rstrip('\n'):
-        problems.append('%s is out of date: run python3 scripts/android-api-map.py' % os.path.relpath(DOC_PATH, ROOT))
+        problems.append(f'{os.path.relpath(DOC_PATH, ROOT)} is out of date: run python3 scripts/android-api-map.py')
         print(problems[-1])
     if not problems:
-        print('docs/Android-API-Map.md is up to date (%d symbols, score %d).' % (len(rows), score(rows, mapping)[0]))
+        print(f'docs/Android-API-Map.md is up to date ({len(rows):d} symbols, score {score(rows, mapping)[0]:d}).')
     return 1 if problems else 0
 
 
@@ -330,10 +331,10 @@ def write(rows, mapping, text, problems):
     if problems:
         print('\n'.join(problems))
         return 1
-    existing = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''
+    existing = pathlib.Path(DOC_PATH).read_text(encoding='utf-8') if os.path.exists(DOC_PATH) else ''
     with open(DOC_PATH, 'w', encoding='utf-8') as handle:
         handle.write(with_navigation_of(existing, text))
-    print('wrote %s: %d symbols, score %d' % (os.path.relpath(DOC_PATH, ROOT), len(rows), score(rows, mapping)[0]))
+    print(f'wrote {os.path.relpath(DOC_PATH, ROOT)}: {len(rows):d} symbols, score {score(rows, mapping)[0]:d}')
     return 0
 
 
@@ -341,7 +342,7 @@ def main():
     rows = inventory()
     if '--list' in sys.argv:
         for row in rows:
-            print('%s\t%s\t%s' % (row['kind'], row['header'], row['key']))
+            print('{}\t{}\t{}'.format(row['kind'], row['header'], row['key']))
         return 0
     mapping = load_map()
     problems = problems_of(rows, mapping)

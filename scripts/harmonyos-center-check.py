@@ -18,6 +18,7 @@ when every pair is centered, 1 when one is not, 2 when the screen has no such no
 import argparse
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -68,7 +69,7 @@ def check(tree, tolerance):
                 dx = center_x(title) - center_x(icon)
                 ok = abs(dx) <= tolerance
                 failures += not ok
-                rows.append((ok, name, "icon x %.1f, title x %.1f, dx %+.1f" % (center_x(icon), center_x(title), dx)))
+                rows.append((ok, name, f"icon x {center_x(icon):.1f}, title x {center_x(title):.1f}, dx {dx:+.1f}"))
         elif node_id.endswith("-item"):
             for item, _ in icons:
                 parts = [(n.get("attributes", {}).get("type"), bounds(n)) for n in walk(item)]
@@ -81,7 +82,7 @@ def check(tree, tolerance):
                     dx = center_x(text) - center_x(icon)
                     ok = abs(dx) <= tolerance
                     failures += not ok
-                    rows.append((ok, node_id, "icon x %.1f, text x %.1f, dx %+.1f" % (center_x(icon), center_x(text), dx)))
+                    rows.append((ok, node_id, f"icon x {center_x(icon):.1f}, text x {center_x(text):.1f}, dx {dx:+.1f}"))
     return rows, failures
 
 
@@ -93,14 +94,14 @@ def main():
     parser.add_argument("--tolerance", type=float, default=1.0, help="largest center difference in px (default 1)")
     args = parser.parse_args()
     path = args.layout or dump(args.hdc, args.target)
-    tree = json.load(open(path, encoding="utf-8"))
+    tree = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     rows, failures = check(tree, args.tolerance)
     for ok, name, text in rows:
-        print("%s %s: %s" % ("PASS" if ok else "FAIL", name, text))
+        print("{} {}: {}".format("PASS" if ok else "FAIL", name, text))
     if not rows:
-        print("no '<name>-icon' / '<name>-title' or '<name>-item' node on this screen (%s)" % path)
+        print(f"no '<name>-icon' / '<name>-title' or '<name>-item' node on this screen ({path})")
         return 2
-    print("%d checked, %d off center (tolerance %.1f px)" % (len(rows), failures, args.tolerance))
+    print(f"{len(rows):d} checked, {failures:d} off center (tolerance {args.tolerance:.1f} px)")
     return 1 if failures else 0
 
 
