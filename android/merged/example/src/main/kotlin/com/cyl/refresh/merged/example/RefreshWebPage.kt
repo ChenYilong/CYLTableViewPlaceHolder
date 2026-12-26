@@ -71,7 +71,7 @@ internal fun RefreshExamplesPage.webPage(): View {
     frame.addView(corner, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
         Gravity.END or Gravity.BOTTOM).apply { setMargins(0, 0, (10 * density).toInt(), (50 * density).toInt()) })
 
-    web.loadUrl("https://github.com/CoderMJLee/MJRefresh")
+    web.loadUrl("https://github.com/ChenYilong/CYLTableViewPlaceHolder")
     header.beginRefreshing()
     // iOS hides the navigation bar here; the Back button returns.
     return frame

@@ -5106,3 +5106,21 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-26 Demo URLs point to this project's GitHub page (branch `ChenYilong/chore-code-review-task`)
+
+- **Prompt (coordinator task `task_e9f65356a8c7`, verbatim excerpt):**
+
+```text
+Owner request (26 Dec, group chat), verbatim in substance: when reviewing the project code, look for the keyword 'https' and replace the URLs used in the demonstrations with this project's GitHub URL. Example given by the owner: in the example directory, the pull-to-refresh demonstration in the webview folder uses an HTTPS URL that must be replaced.
+```
+
+- **Prompt (coordinator follow-up `msg_cbbb54508b03`, verbatim):**
+
+```text
+Owner clarified (26 Dec): find the keyword https://github.com/ in the demo code and replace those demo URLs with https://github.com/ChenYilong/CYLTableViewPlaceHolder. Start with a grep for https://github.com/ across the examples and demos, list each match (path:line, URL), change only the demo ones, and keep the rest of the spec as it is (library docs, badges, registry and API URLs, tests and CI stay). Open the draft PR and report, as before.
+```
+
+- **Requirements:** change only URLs that a demo screen loads or shows; keep attribution, licences, dependency metadata, tests and CI; open a draft pull request, do not merge.
+- **Rubric:** 100 = every demo `https://github.com/` URL replaced, matching page text updated, the rest listed with reasons, local light checks and GitHub CI green; 60 = the URLs replaced and the draft pull request open.
+- TODO: no local Android, HarmonyOS or iOS build and no on-screen check (load average above 40); GitHub CI builds Android and iOS, HarmonyOS has no CI build. Score 60; verify each web demo on a device or emulator.
