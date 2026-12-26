@@ -5106,3 +5106,15 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-26 React Native HUD showComponents is blank (branch `fix/rn-hud-components-height`)
+
+- **Prompt (coordinator task `task_f469aa96fe11`, part 3, verbatim):**
+
+```text
+3) React Native: HUD showComponents shows only a blank blue button. Prove the cause first, fix, capture.
+```
+
+- **Context:** base `origin/master` at `c65fb38a`; seen with the native half forced off. Acceptance: 100 = the icon, title, hint and button show on an emulator; 60 = the cause is shown and the layout engine gives the rows their height.
+- **Cause:** the fallback stack has `flex: 1` (flex basis 0), and the HUD panel takes its height from its content, so the stack is only as tall as its padding. Computed with `yoga-layout` 3.1.0 (the engine React Native uses) with stand-in text sizes: panel 48 and button 20 with `flex: 1`, panel 205 and button 39 with `flex: 0`.
+- TODO: capture the panel on an emulator. Score 0 (the shared build lock was busy).

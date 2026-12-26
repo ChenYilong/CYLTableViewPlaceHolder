@@ -27,7 +27,7 @@ export function CYLPlaceholderHUDHost({ children, store = cylPlaceholderJSHUDSto
         <View style={styles.overlay} pointerEvents="box-none" accessibilityLiveRegion="polite">
           {state.kind === 'components' ? (
             <View style={styles.panel}>
-              <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} />
+              <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} style={styles.panelStack} />
             </View>
           ) : (
             <View style={styles.box} accessible accessibilityLabel={state.status}>
@@ -52,6 +52,8 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   box: { minWidth: 96, maxWidth: 260, padding: 20, borderRadius: 14, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.78)' },
   panel: { width: '86%', maxHeight: '80%', borderRadius: 14, backgroundColor: '#FFFFFF' },
+  // The stack fills its parent by default (flex: 1); the panel takes its height from the stack, so there it must size to its rows.
+  panelStack: { flex: 0 },
   track: { width: 160, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
   bar: { height: 4, backgroundColor: '#FFFFFF' },
   icon: { fontSize: 36 },
