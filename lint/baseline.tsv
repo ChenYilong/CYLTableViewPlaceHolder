@@ -429,6 +429,8 @@ ruff	RUF100	.github/hooks/commit-cleaner.py	2
 ruff	S110	.github/hooks/commit-cleaner.py	1
 ruff	SIM102	scripts/check_doc_comments.py	1
 ruff	SIM114	scripts/check_doc_comments.py	1
+ruff	SIM115	scripts/harmonyos-center-check.py	1
+ruff	SIM115	scripts/screenshot_sheet.py	1
 ruff	suppression-without-reason	.github/hooks/commit-cleaner.py	4
 swiftlint	block_based_kvo	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshComponent.swift	1
 swiftlint	closure_parameter_position	CYLTableViewPlaceHolder/CYLRefresh/Base/CYLRefreshBackFooter.swift	1

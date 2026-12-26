@@ -30,7 +30,6 @@ scripts/check_screenshots.py reads.
 """
 import json
 import os
-import pathlib
 import re
 import sys
 
@@ -122,7 +121,7 @@ def header_text(header):
 
 
 def make(spec_path):
-    spec = json.loads(pathlib.Path(spec_path).read_text(encoding="utf-8"))
+    spec = json.load(open(spec_path, encoding="utf-8"))
     head = header_text(spec["header"])
     footer = [str(line) for line in spec.get("footer", []) if str(line).strip()]
     if not footer:

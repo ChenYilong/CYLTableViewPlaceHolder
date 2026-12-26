@@ -18,7 +18,6 @@ when every pair is centered, 1 when one is not, 2 when the screen has no such no
 import argparse
 import json
 import os
-import pathlib
 import re
 import subprocess
 import sys
@@ -94,7 +93,7 @@ def main():
     parser.add_argument("--tolerance", type=float, default=1.0, help="largest center difference in px (default 1)")
     args = parser.parse_args()
     path = args.layout or dump(args.hdc, args.target)
-    tree = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    tree = json.load(open(path, encoding="utf-8"))
     rows, failures = check(tree, args.tolerance)
     for ok, name, text in rows:
         print("{} {}: {}".format("PASS" if ok else "FAIL", name, text))
