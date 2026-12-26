@@ -5137,5 +5137,45 @@ Limits: #106 stays a draft; merge nothing; no tag; no approval of any run; no So
 - **TODO, task 16:** code, test and API map written on 2026-12-25; **not built yet** (5-minute load about 490, the limit is 40). Missing: build, the new test, a simulator screenshot.
 - **TODO, task 38:** half proven. In run 51734459087 the workflow's mirror job wrote nothing (`Mirror tag 2.0.5 was already made from 7607bd12...; nothing written.`), so a sync that writes with `SWIFT_MIRROR_TOKEN` has not been seen. The first real sync was the local `release-tag.sh` run. It stays open until a later release shows the workflow job writing.
 - **Tasks 31 to 35 (2026-12-25):** the "valid once released" condition is removed from the README, `docs/Android-Port.md`, `docs/Placeholder-Usage.md` and the integration skill. The two old rows of `docs/Android-Port.md` are rewritten. **Task 33 decision** (the advisor, from the record): the README names the mirror `CYLTableViewPlaceHolder-Swift` (`docs/instructions/code.md`, "Depend on the -Swift mirrors"; `scripts/spm-mirror-README.md`; `docs/Swift-Package-Support.md`, gap 1: only a thin source mirror fixes the download size for SwiftPM).
-- **TODO, same fault as task 33:** `docs/skills/cyl-integrate-placeholder/SKILL.md` (lines 26 and 40) still names the full repository in its SwiftPM lines.
+- **Fixed 2026-12-26:** `docs/skills/cyl-integrate-placeholder/SKILL.md` named the full repository in its SwiftPM lines and the mirror tags `2.0.1` to `2.0.4`; it and the README now name the mirror and its tags up to `2.0.5`.
+
+### 2026-12-26 Publish React Native and Mini Program as 1.110.0 (branch `ChenYilong/publish-react-native-mini`)
+
+- **Status:** TODO (score 90 of 100; waiting for CI on the head that carries this line, the owner's merge and the publish). Missing for 100: CI green, the publish, an app build with the packed React Native package. Reviewed by the advisor, two rounds, findings and replies on the pull request. Pull request #109, not merged; no tag, no publish run. Local: docs navigation and localization steps, React Native TypeScript tests (51 and 2 pass), Mini Program tests (107 pass, 1 skipped), dry run of both packages, install of both packed tarballs. Outside path read: none.
+- **Prompt (coordinator task `task_7c0f2f9d2023`, verbatim):**
+
+```text
+Owner decision, 26 Dec 2026 (ChenYilong/CYLTableViewPlaceHolder): publish the React Native and Mini Program packages as 1.110.0. Their 1.101.2 publish jobs (run 51734459090) failed because CYLTabBarController master's s.version is now 1.110.0 (scripts/check-min-version.sh). Nothing of theirs is on npm. Android 1.101.2, iOS 2.0.5 and Flutter 2.0.5 are public and must not change.
+
+Skills: cyl-git, cyl-docs, cyl-verify, cyl-ci-wait. Branch from current origin/master.
+1. Raise only the React Native and Mini Program packages to 1.110.0, with every text that names their version or the tag rn-1.101.2 as something to use (README, CHANGELOG, docs/Publishing-Platforms.md). The React Native package keeps the Android native dependency 1.101.2; say in the PR if that or anything else (version floor check in CI, peer dependency on cyl-tab-bar-controller-react-native, whose newest npm version is 1.101.2) stands in the way, and prove the install claim you write.
+2. Check, by reading the scripts and workflow, how these two get published after the merge (tag rn-1.110.0 on the merge commit, then publish-platforms.yml by dispatch; platform=all may run the Android job, which the floor could reject). Write the exact commands in the PR description.
+3. Open a pull request into master, run the fitting light checks and wait for CI. Review your diff to 90 or more.
+
+Do not merge, do not create any tag, do not dispatch or approve a publish run. Report: PR link, check state, the publish commands, and risks. No heavy Xcode or Gradle builds while the load average is above 40.
+```
+
+- **Context:** base `origin/master` at `7607bd12`. Pull requests #106, #107 and #108 are open (more than two); this one is opened because the task orders it. #106 (draft) also edits `CHANGELOG.md`, `README.md`, both package READMEs and `docs/Publishing-Platforms.md`.
+- **Rubric:** 100 = both versions and every live text at 1.110.0, install claim proved, publish commands checked against the workflow and the `release` environment policy, CI green, review 90 or more; 60 = both versions and the live texts raised and the pull request open.
+
+### 2026-12-26 PR #106: merge master (#109), tick group B, Windows results, pending points of #107 to #110 (branch `chore/remaining-todos-2026-12-24`)
+
+- **Prompt (coordinator task `task_5fe8e54d9710`, verbatim):**
+
+```text
+The owner asked today (26 Dec) to merge all open pull requests once CI is green. Pull request 106 stays the single draft that tracks the remaining tasks; do not create a second tracking branch and do not merge anything.
+
+Pull request 109 is now merged (d56bff01). Please, in your workspace for pull request 106:
+1. Merge master into the branch and fix conflicts (no force push).
+2. Tick tasks 15, 17, 18, 19, 23 (16 only if the Unit tests job ran its new test), fix the stale mirror tag list in README and the integration skill, add the Task-Log entry, record the Windows results of tasks 20, 28, 42, 43.
+3. Post as a comment on pull request 106 the pending points from the descriptions and comments of pull requests 108, 109 and 110 (and 107), including comments answered but not resolved. From 109: risks 4 to 7 of its description.
+4. Review to 90 or more, keep it a draft, push, and mail me when CI state is known.
+```
+
+- **Windows results (2026-12-25, from the coordinator, relaying the Windows bot's report; Windows PC, base `7607bd12`, no commits, emulator Android API 37 x86_64; not verified on the Mac; captures and full report are on the Windows PC only):**
+  - **Task 20, done:** `flutter analyze` (Flutter 3.50.0, Dart 3.14.0) gives 28 infos, all `deprecated_member_use` of the `material.dart` / `cupertino.dart` imports; no code change. It exits 1 on infos, so CI would need `--no-fatal-infos`. TODO: the owner or a later change decides whether CI runs it.
+  - **Task 28, Android half:** the shipped React Native example cannot show the fallbacks. With the native package unregistered in a scratch app: fallback stack, refresh container and HUD Spinner, Progress, Success and Error pass; HUD `showComponents` **fails** (blank blue button, likely `flex: 1`, unverified). TODO: that failure, and the iOS half.
+  - **Task 42, React Native: fail.** After the style chip is switched, header and footer are 0x0 (likely cause, unverified: `ReactViewGroup` ignores `requestLayout`); `example/README.md` wrongly says the Android container ignores `headerStyle` / `footerStyle`. TODO.
+  - **Task 42, Flutter:** style chips and pull-up pass, except: the release build fails at `minifyReleaseWithR8` (fix in pull request #110), the Rive footer is a black block during the held pull, and the cupertino and material loading indicators sit over the gesture handle. TODO.
+  - **Task 43, captured:** in the shipped merged example the drawn footers are hidden behind the CYLTabBarController bar (Liquid Glass and flat); with a scratch bottom padding all 8 style footers are fine; Front / Behind / Move apply only to the classic footer. Covered by pull request #107 and the tab bar footer rule. TODO until #107 is merged and seen.
 
