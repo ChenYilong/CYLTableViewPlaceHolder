@@ -119,3 +119,10 @@ docs/todo/**/memory/
 
 # Kotlin compiler session files and error logs
 **/.kotlin/
+
+# Added 2026-12-26 from CYLTabBarController .gitignore
+**/google-services.json
+**/GoogleService-Info.plist
+**/cyl_firebase_web_config.json
+**/cyl_firebase_web_config.js
+**/.dart_tool/
