@@ -134,7 +134,7 @@ def source_files(src, extensions):
     for path in sorted(src.rglob('*')):
         relative = path.relative_to(src).as_posix()
         # The rule tests under lint/ hold samples, and this file names the comments it looks for.
-        if path.suffix in extensions and not relative.startswith('lint/') and relative != 'scripts/lint_gate.py':
+        if path.is_file() and path.suffix in extensions and not relative.startswith('lint/') and relative != 'scripts/lint_gate.py':
             yield path, relative
 
 
@@ -208,6 +208,10 @@ def summarize(current, baseline, linters):
 def gate(arguments):
     # The names come from READERS, so no text of the command line reaches a path.
     linters = [name for name in READERS if name in arguments]
+    unknown = set(arguments) - set(linters) - {'--update'}
+    if unknown:
+        print(f'lint_gate.py: unknown linter: {sorted(unknown)}', file=sys.stderr)
+        return 2
     try:
         current = collect(linters)
     except (OSError, ValueError, KeyError, ET.ParseError) as error:

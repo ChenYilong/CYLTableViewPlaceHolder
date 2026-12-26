@@ -90,7 +90,7 @@ for linter in "${linters[@]}"; do
         cd "$src/$package"
         flutter pub get >&2 || broken "dart (flutter pub get in $package)"
         run dart-one 1 flutter analyze --no-pub
-        sed "s|^|$package\t|" "$raw/dart-one.out" >> "$raw/dart.out"
+        awk -v package="$package" '{ print package "\t" $0 }' "$raw/dart-one.out" >> "$raw/dart.out"
       done
       ;;
     arkts)
@@ -111,6 +111,11 @@ for linter in "${linters[@]}"; do
   ran+=("$linter")
 done
 
-if [[ -n "${CYL_LINT_RAW:-}" ]]; then mkdir -p "$CYL_LINT_RAW" && cp "$raw"/* "$CYL_LINT_RAW/"; fi
+if [[ -n "${CYL_LINT_RAW:-}" ]]; then
+  # Reports of an earlier run are removed; "/." also copes with a run that wrote none.
+  mkdir -p "$CYL_LINT_RAW"
+  rm -f "$CYL_LINT_RAW"/*.out "$CYL_LINT_RAW"/*.err
+  cp -R "$raw"/. "$CYL_LINT_RAW/"
+fi
 cd "$work"
 python3 -I "$root/scripts/lint_gate.py" gate ${update[@]+"${update[@]}"} ${ran[@]+"${ran[@]}"}
