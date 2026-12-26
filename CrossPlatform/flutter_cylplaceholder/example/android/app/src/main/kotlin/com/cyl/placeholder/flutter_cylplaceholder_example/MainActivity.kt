@@ -16,8 +16,8 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * The launch image over the whole window, scaled to fill it and centered, for a short time. A theme cannot draw it so:
-     * a window background cannot crop-scale a bitmap, and Android 12+ draws only an icon on a color.
+     * The launch image over the whole window, scaled to fill it and centered, for a short time. A theme cannot draw it
+     * so: a window background cannot crop-scale a bitmap, and Android 12+ draws only an icon on a color.
      */
     private fun cylShowLaunchImage() {
         val image = ImageView(this)
@@ -28,7 +28,8 @@ class MainActivity : FlutterActivity() {
         image.isClickable = true
         val decor = window.decorView as ViewGroup
         decor.addView(image, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // The second starts when the image is about to be drawn: a delay counted from onCreate can end before it is seen.
+        // The second starts when the image is about to be drawn: a delay counted from onCreate can end before it is
+        // seen.
         image.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
             override fun onPreDraw(): Boolean {
                 image.viewTreeObserver.removeOnPreDrawListener(this)

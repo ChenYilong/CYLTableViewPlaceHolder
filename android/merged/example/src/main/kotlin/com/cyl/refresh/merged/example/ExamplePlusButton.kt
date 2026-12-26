@@ -47,7 +47,8 @@ class ExamplePlusButton(context: Context) : CYLPlusButton(context) {
         // Raised: its top is above the tab bar's top.
         override fun multiplierOfTabBarHeight(tabBarHeight: Float) = 0.3f
 
-        // After the third tab (Flows), as in the iOS and HarmonyOS examples: Scenarios, Animations, Flows, +, Feed, Refresh.
+        // After the third tab (Flows), as in the iOS and HarmonyOS examples: Scenarios, Animations, Flows, +, Feed,
+        // Refresh.
         override fun indexOfPlusButtonInTabBar() = 3
 
         override fun plusChildViewController(): Fragment = page
@@ -79,7 +80,9 @@ class PlusPage : Fragment() {
     private fun show(stack: CYLPlaceholderStackView) {
         // The first child is the backdrop.
         frame.removeViews(1, frame.childCount - 1)
-        frame.addView(stack, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(
+            stack, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
 
     private fun upload() {
@@ -88,7 +91,12 @@ class PlusPage : Fragment() {
         show(CYLPlaceholderStackView(context, CYLPlaceholderScenario.Uploading))
         later(1500) {
             if (mine != generation || !isAdded) return@later
-            show(CYLPlaceholderStackView(context, CYLPlaceholderScenario.Success, mapOf(CYLPlaceholderAction.Done to { _: String -> upload() })))
+            show(
+                CYLPlaceholderStackView(
+                    context, CYLPlaceholderScenario.Success,
+                    mapOf(CYLPlaceholderAction.Done to { _: String -> upload() })
+                )
+            )
         }
     }
 }

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.footer
 
 import android.animation.TimeInterpolator
@@ -77,9 +78,13 @@ open class BallPulseFooter @JvmOverloads constructor(context: Context, attrs: At
     init {
         minimumHeight = CYLRefreshUtil.dp2px(60f)
         val ta = context.obtainStyledAttributes(attrs, R.styleable.BallPulseFooter)
-        mSpinnerStyle = SpinnerStyle.values[ta.getInt(R.styleable.BallPulseFooter_srlClassicsSpinnerStyle, SpinnerStyle.Translate.ordinal)]
-        if (ta.hasValue(R.styleable.BallPulseFooter_srlNormalColor)) setNormalColor(ta.getColor(R.styleable.BallPulseFooter_srlNormalColor, 0))
-        if (ta.hasValue(R.styleable.BallPulseFooter_srlAnimatingColor)) setAnimatingColor(ta.getColor(R.styleable.BallPulseFooter_srlAnimatingColor, 0))
+        mSpinnerStyle = SpinnerStyle.values[
+            ta.getInt(R.styleable.BallPulseFooter_srlClassicsSpinnerStyle, SpinnerStyle.Translate.ordinal)
+        ]
+        if (ta.hasValue(R.styleable.BallPulseFooter_srlNormalColor))
+            setNormalColor(ta.getColor(R.styleable.BallPulseFooter_srlNormalColor, 0))
+        if (ta.hasValue(R.styleable.BallPulseFooter_srlAnimatingColor))
+            setAnimatingColor(ta.getColor(R.styleable.BallPulseFooter_srlAnimatingColor, 0))
         ta.recycle()
         mCircleSpacing = CYLRefreshUtil.dp2px(4f).toFloat()
         // Accessibility: the footer is a polite live region that reads "Loading" / "Loaded"; hidden while idle.

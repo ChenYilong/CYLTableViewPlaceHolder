@@ -36,7 +36,11 @@ class CYLRefreshPagingSnapTest {
             adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
                 override fun getItemCount() = 8
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                    object : RecyclerView.ViewHolder(View(activity).apply { layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1000) }) {}
+                    object : RecyclerView.ViewHolder(
+                        View(activity).apply {
+                            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1000)
+                        }
+                    ) {}
                 override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
             }
         }

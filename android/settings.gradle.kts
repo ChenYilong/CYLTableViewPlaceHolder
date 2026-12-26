@@ -4,8 +4,9 @@
 pluginManagement {
     repositories {
         google()
-        // Google's mirror of Maven Central first: the shared GitHub runner address is sometimes refused by repo1.maven.org
-        // and plugins.gradle.org (run 45278544433: the Kotlin plugin could not be resolved); the mirror serves the same files.
+        // Google's mirror of Maven Central first: the shared GitHub runner address is sometimes refused by
+        // repo1.maven.org and plugins.gradle.org (run 45278544433: the Kotlin plugin could not be resolved); the mirror
+        // serves the same files.
         maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         gradlePluginPortal()
@@ -18,8 +19,8 @@ dependencyResolutionManagement {
         maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         // SVGAPlayer-Android (com.github.yyued), which the example's SVGA files need, is only on JitPack; so is
-        // CYLDeallocBlockExecutor (com.github.ChenYilong, or com.github.ChenYilong.CYLDeallocBlockExecutor for its multi-module
-        // coordinates), a dependency of CYLTabBarController's animateditem and cyltabbar modules.
+        // CYLDeallocBlockExecutor (com.github.ChenYilong, or com.github.ChenYilong.CYLDeallocBlockExecutor for its
+        // multi-module coordinates), a dependency of CYLTabBarController's animateditem and cyltabbar modules.
         maven("https://jitpack.io") {
             content {
                 includeGroup("com.github.yyued")
@@ -40,8 +41,9 @@ include(":placeholder")
 // with the placeholder, and one example app with CYLTabBarController's Android tab bar, one tab per library.
 include(":merged")
 project(":merged").projectDir = file("merged/library")
-// The Rive refresh header (iOS CYLRefresh/Custom/Rive/CYLRefreshRiveHeader.swift): inside the CYLRefresh library folder,
-// a module of its own because it needs the Rive runtime (as the iOS Rive subspec); its Gradle path stays :merged-rive.
+// The Rive refresh header (iOS CYLRefresh/Custom/Rive/CYLRefreshRiveHeader.swift): inside the CYLRefresh library
+// folder, a module of its own because it needs the Rive runtime (as the iOS Rive subspec); its Gradle path stays
+// :merged-rive.
 include(":merged-rive")
 project(":merged-rive").projectDir = file("merged/library/rive")
 include(":merged-example")
@@ -51,9 +53,9 @@ project(":merged-example").projectDir = file("merged/example")
 include(":merged-r8-check")
 project(":merged-r8-check").projectDir = file("merged/r8-check")
 
-// CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit pinned in
-// classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it; the core modules
-// :placeholder and :merged do not. Where it comes from, first match wins:
+// CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit
+// pinned in classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only
+// :merged-example uses it; the core modules :placeholder and :merged do not. Where it comes from, first match wins:
 // 1. -PcylClassifyMenuDir=<a CollectionViewClassifyMenu checkout> (CI passes a clone of the pinned commit);
 // 2. otherwise scripts/classifymenu-checkout.sh checks the pinned commit out into android/.classifymenu.
 // Its own dependency, io.github.chenyilong:cyl-animated-item, resolves through the CYLTabBarController
@@ -113,7 +115,8 @@ if (!file(cylTabBarDir).resolve("settings.gradle.kts").exists()) {
     throw GradleException(
         "CYLTabBarController's Example-Android was not found at '$cylTabBarDir'. The placeholder core depends on its " +
             "module :cylanimateditem (io.github.chenyilong:cyl-animated-item). Pass " +
-            "-PcylTabBarDir=<clone>/Example-Android, or run scripts/cyltabbarcontroller-checkout.sh in the repository root.",
+            "-PcylTabBarDir=<clone>/Example-Android, or run scripts/cyltabbarcontroller-checkout.sh in the " +
+                "repository root.",
     )
 }
 includeBuild(cylTabBarDir) {

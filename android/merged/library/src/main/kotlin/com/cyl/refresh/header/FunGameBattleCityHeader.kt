@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.content.Context
@@ -211,7 +212,9 @@ open class FunGameBattleCityHeader @JvmOverloads constructor(context: Context, a
         offsetMBulletX += bulletSpeed
         if (offsetMBulletX / bulletSpace == 1) offsetMBulletX = 0
         if (offsetMBulletX == 0) {
-            mBulletList.offer(Point(width - controllerSize - barrelSize, (controllerPosition + controllerSize * .5f).toInt()))
+            mBulletList.offer(
+                Point(width - controllerSize - barrelSize, (controllerPosition + controllerSize * .5f).toInt())
+            )
         }
         var isOverStep = false
         for (point in mBulletList) {
@@ -242,9 +245,14 @@ open class FunGameBattleCityHeader @JvmOverloads constructor(context: Context, a
         mPaint.color = rModelColor
         val selfX = (width - controllerSize).toFloat()
         val isAboveCrash = checkTankCrash(getTrackIndex(controllerPosition.toInt()), selfX, controllerPosition)
-        val isBelowCrash = checkTankCrash(getTrackIndex((controllerPosition + controllerSize).toInt()), selfX, controllerPosition + controllerSize)
+        val isBelowCrash = checkTankCrash(
+            getTrackIndex((controllerPosition + controllerSize).toInt()), selfX, controllerPosition + controllerSize
+        )
         if (isAboveCrash || isBelowCrash) status = STATUS_GAME_OVER
-        canvas.drawRect(selfX, controllerPosition + DIVIDING_LINE_SIZE, width.toFloat(), controllerPosition + controllerSize + DIVIDING_LINE_SIZE, mPaint)
+        canvas.drawRect(
+            selfX, controllerPosition + DIVIDING_LINE_SIZE, width.toFloat(),
+            controllerPosition + controllerSize + DIVIDING_LINE_SIZE, mPaint
+        )
         val barrelTop = controllerPosition + (controllerSize - barrelSize) * .5f
         canvas.drawRect(selfX - barrelSize, barrelTop, selfX, barrelTop + barrelSize, mPaint)
     }

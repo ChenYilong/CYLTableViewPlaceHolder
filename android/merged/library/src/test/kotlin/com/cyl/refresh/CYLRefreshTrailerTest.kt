@@ -39,7 +39,13 @@ class CYLRefreshTrailerTest {
         adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = count
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                object : RecyclerView.ViewHolder(View(activity).apply { layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT) }) {}
+                object : RecyclerView.ViewHolder(
+                    View(activity).apply {
+                        layoutParams = RecyclerView.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    }
+                ) {}
             override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
         }
     }
@@ -49,7 +55,11 @@ class CYLRefreshTrailerTest {
         val y = view.height / 2f
         view.dispatchTouchEvent(MotionEvent.obtain(start, start, MotionEvent.ACTION_DOWN, fromX, y, 0))
         for (i in 1..20) {
-            view.dispatchTouchEvent(MotionEvent.obtain(start, start + i * 10L, MotionEvent.ACTION_MOVE, fromX + (toX - fromX) * i / 20, y, 0))
+            view.dispatchTouchEvent(
+                MotionEvent.obtain(
+                    start, start + i * 10L, MotionEvent.ACTION_MOVE, fromX + (toX - fromX) * i / 20, y, 0
+                )
+            )
         }
         view.dispatchTouchEvent(MotionEvent.obtain(start, start + 220, MotionEvent.ACTION_UP, toX, y, 0))
     }
@@ -58,7 +68,8 @@ class CYLRefreshTrailerTest {
     fun pullingLeftPastTheEndRefreshes() {
         // One page only, so the list is at its end from the start.
         val list = pages(1)
-        val column = LinearLayout(activity).apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) }
+        val column = LinearLayout(activity)
+            .apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) }
         activity.setContentView(column)
         var refreshed = 0
         val trailer = CYLRefreshNormalTrailer.trailerWithRefreshingBlock(activity) { refreshed += 1 }
@@ -91,7 +102,8 @@ class CYLRefreshTrailerTest {
     fun anAutomaticTrailerRefreshesWithoutARelease() {
         // Three pages: the content is wider than the list; scroll to the last one.
         val list = pages(3)
-        val column = LinearLayout(activity).apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) }
+        val column = LinearLayout(activity)
+            .apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) }
         activity.setContentView(column)
         var refreshed = 0
         val trailer = CYLRefreshNormalTrailer.trailerWithRefreshingBlock(activity) { refreshed += 1 }
@@ -106,7 +118,9 @@ class CYLRefreshTrailerTest {
         val start = SystemClock.uptimeMillis()
         val y = list.height / 2f
         list.dispatchTouchEvent(MotionEvent.obtain(start, start, MotionEvent.ACTION_DOWN, 700f, y, 0))
-        for (i in 1..20) list.dispatchTouchEvent(MotionEvent.obtain(start, start + i * 10L, MotionEvent.ACTION_MOVE, 700f - i * 20f, y, 0))
+        for (i in 1..20) list.dispatchTouchEvent(
+            MotionEvent.obtain(start, start + i * 10L, MotionEvent.ACTION_MOVE, 700f - i * 20f, y, 0)
+        )
         assertEquals("refreshing before the release", CYLRefreshState.Refreshing, trailer.state)
         // The block runs once the trailer has slid fully in, as on iOS.
         idle()
@@ -123,7 +137,10 @@ class CYLRefreshTrailerTest {
     @Test
     fun aTrailerOverNarrowContentKeepsPullAndRelease() {
         val list = pages(1)
-        activity.setContentView(LinearLayout(activity).apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) })
+        activity.setContentView(
+            LinearLayout(activity)
+                .apply { addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 400)) }
+        )
         var refreshed = 0
         val trailer = CYLRefreshNormalTrailer.trailerWithRefreshingBlock(activity) { refreshed += 1 }
         trailer.automaticallyRefresh = true
@@ -132,7 +149,9 @@ class CYLRefreshTrailerTest {
         val start = SystemClock.uptimeMillis()
         val y = list.height / 2f
         list.dispatchTouchEvent(MotionEvent.obtain(start, start, MotionEvent.ACTION_DOWN, 700f, y, 0))
-        for (i in 1..20) list.dispatchTouchEvent(MotionEvent.obtain(start, start + i * 10L, MotionEvent.ACTION_MOVE, 700f - i * 30f, y, 0))
+        for (i in 1..20) list.dispatchTouchEvent(
+            MotionEvent.obtain(start, start + i * 10L, MotionEvent.ACTION_MOVE, 700f - i * 30f, y, 0)
+        )
         assertEquals("no automatic refresh over a single page", 0, refreshed)
         list.dispatchTouchEvent(MotionEvent.obtain(start, start + 220, MotionEvent.ACTION_UP, 100f, y, 0))
         idle()

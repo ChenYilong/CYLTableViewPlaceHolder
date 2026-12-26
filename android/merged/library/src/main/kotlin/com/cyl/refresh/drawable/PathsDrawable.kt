@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.drawable
 
 import android.graphics.Canvas
@@ -106,7 +107,8 @@ open class PathsDrawable : PaintDrawable() {
         if (origin != null && origin.isNotEmpty() && (width != mWidth || height != mHeight)) {
             val ox = mStartX
             val oy = mStartY
-            mPaths = PathParser.transformScale(1f * width / mOriginWidth, 1f * height / mOriginHeight, origin, mltOriginSvg)
+            mPaths =
+                PathParser.transformScale(1f * width / mOriginWidth, 1f * height / mOriginHeight, origin, mltOriginSvg)
             if (!onMeasure()) {
                 mWidth = width
                 mHeight = height
@@ -175,7 +177,9 @@ open class PathsDrawable : PaintDrawable() {
             // cached bitmap the size of its bounds. Large bounds no longer allocate a bitmap too large to draw (or run
             // out of memory), and a changed path or color is no longer drawn from a stale cache.
             val alpha = mPaint.alpha
-            canvas.saveLayerAlpha(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(), alpha)
+            canvas.saveLayerAlpha(
+                bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(), alpha
+            )
             canvas.translate((bounds.left - mStartX).toFloat(), (bounds.top - mStartY).toFloat())
             mPaths?.let { paths ->
                 mPaint.alpha = 0xFF

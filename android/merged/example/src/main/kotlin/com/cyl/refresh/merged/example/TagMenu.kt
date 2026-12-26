@@ -27,14 +27,17 @@ import com.cyl.classifymenu.CYLTagLongPressActions
 /*
  * The example's menu and index screens as one CollectionViewClassifyMenu tag list (docs/instructions/examples.md,
  * "Sectioned lists in demos use the tag list"): one section per group, the section title is the header, a tag shows the
- * main title and the icon only, a tap does what the replaced row did (the tag does not stay selected), a long press shows
- * the row's subtitle in the tag list's callout (its built-in long-press action, never a popup of the example), a section
- * longer than DEFAULT_VISIBLE_ROWS rows folds behind the core's TAIL control (its last tag, only the built-in icon), and a tag is as wide as its title
- * (numberOfItemsPerRow 0), wrapping to TITLE_MAX_LINES lines. Screens that show the library on a real list (placeholder on
- * an empty list, refresh and HUD demos) stay tables.
+ * main title and the icon only, a tap does what the replaced row did (the tag does not stay selected), a long press
+ * shows the row's subtitle in the tag list's callout (its built-in long-press action, never a popup of the example), a
+ * section longer than DEFAULT_VISIBLE_ROWS rows folds behind the core's TAIL control (its last tag, only the built-in
+ * icon), and a tag is as wide as its title (numberOfItemsPerRow 0), wrapping to TITLE_MAX_LINES lines. Screens that
+ * show the library on a real list (placeholder on an empty list, refresh and HUD demos) stay tables.
  */
 
-/** One entry of a menu: [title] and [icon] are drawn, [subtitle] is the long-press callout, [onTap] is the old row's tap. */
+/**
+ * One entry of a menu: [title] and [icon] are drawn, [subtitle] is the long-press callout, [onTap] is the old row's
+ * tap.
+ */
 internal class MenuItem(val title: String, val subtitle: String?, val icon: String?, val onTap: () -> Unit)
 
 /** One group of a menu; its [title] is the section header and is never empty. */
@@ -72,13 +75,14 @@ internal class MenuMapping(
     override fun menuNumberOfItemsInSection(section: Int): Int = sections[section].items.size
     override fun menuTitleForSection(section: Int): String = sections[section].title
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath): String = item(indexPath).title
-    override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = item(indexPath).subtitle?.takeIf { it.isNotEmpty() }
+    override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? =
+        item(indexPath).subtitle?.takeIf { it.isNotEmpty() }
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = iconFor(item(indexPath))
 
     /**
-     * The list style with the static icon colour (docs/instructions/examples.md, "Headers and icon colours"): the glyph is a
-     * template, the colour comes from the item style, so the core can lift it under dark glass. Selection is off, so the
-     * normal state is the only one drawn.
+     * The list style with the static icon colour (docs/instructions/examples.md, "Headers and icon colours"): the glyph
+     * is a template, the colour comes from the item style, so the core can lift it under dark glass. Selection is off,
+     * so the normal state is the only one drawn.
      */
     override fun menuStyleForItemAtIndexPath(indexPath: CYLIndexPath): CYLMenuStyle? =
         baseStyle()?.copy()?.apply { setIconColor(iconColor, CYLControlState.NORMAL) }
@@ -99,22 +103,23 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
         ExampleStyle.labelColor(context))
     val plate = backingPlate(context)
     list.apply {
-        // The glass tags, the tail control and the section cards blur and refract the plate: a sibling view BEHIND the list,
-        // never an ancestor of it (CYLTagListView.backdropSource); null would sample the window root, which contains the list.
+        // The glass tags, the tail control and the section cards blur and refract the plate: a sibling view BEHIND the
+        // list, never an ancestor of it (CYLTagListView.backdropSource); null would sample the window root, which
+        // contains the list.
         backdropSource = plate
         style = CYLMenuStyle.defaultStyle().apply {
-            // The list's own background is transparent so the page gradient (the plate) shows through; the section cards
-            // (the library's insetGrouped default) sit on it, so the gradient is drawn once, behind everything.
+            // The list's own background is transparent so the page gradient (the plate) shows through; the section
+            // cards (the library's insetGrouped default) sit on it, so the gradient is drawn once, behind everything.
             backgroundColor = Color.TRANSPARENT
             titleMaxLines = TITLE_MAX_LINES
             headerMaxLines = HEADER_MAX_LINES
             numberOfItemsPerRow = 0
             imageSize = CYLSize(20f, 20f)
-            // Liquid Glass or flat, from the example's one switch (ExampleStyle); where the device cannot draw glass the
-            // library falls back to flat (CYLMenuStyle.resolvedBackgroundStyle), the example fakes nothing.
+            // Liquid Glass or flat, from the example's one switch (ExampleStyle); where the device cannot draw glass
+            // the library falls back to flat (CYLMenuStyle.resolvedBackgroundStyle), the example fakes nothing.
             backgroundStyle = ExampleStyle.tagBackgroundStyle
-            // The card behind each section's tags is the library's (sectionStyle insetGrouped, the default), in the same style,
-            // so the page gradient shows through it; the example draws no card.
+            // The card behind each section's tags is the library's (sectionStyle insetGrouped, the default), in the
+            // same style, so the page gradient shows through it; the example draws no card.
             sectionBackgroundStyle = ExampleStyle.tagBackgroundStyle
         }
         selectionMode = CYLMenuSelectionMode.CYLMenuSelectionModeNone
@@ -134,13 +139,18 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
         addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     return FrameLayout(context).apply {
-        addView(plate, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(
+            plate, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        addView(
+            scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
     }
 }
 
 /** The tag list inside [menu] made by [tagMenu] (for tests and callers that need it). */
-internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView).getChildAt(0) as CYLTagListView
+internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView)
+    .getChildAt(0) as CYLTagListView
 
 internal const val BACKING_PLATE_TAG = "backingPlate"
 
@@ -154,8 +164,8 @@ internal fun backingPlate(context: Context): View = BackdropView(context).apply 
 }
 
 /**
- * A text glyph (the example's row icons are emoji and symbols) as a template drawable: drawn in one opaque colour, and the
- * tag tints it with the item style's icon colour (ExampleStyle.labelColor).
+ * A text glyph (the example's row icons are emoji and symbols) as a template drawable: drawn in one opaque colour, and
+ * the tag tints it with the item style's icon colour (ExampleStyle.labelColor).
  */
 private class GlyphDrawable(context: Context, private val glyph: String) : Drawable() {
     private val density = context.resources.displayMetrics.density

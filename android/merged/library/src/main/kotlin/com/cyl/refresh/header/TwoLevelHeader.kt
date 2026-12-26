@@ -105,8 +105,10 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         mFloorDuration = ta.getInt(R.styleable.TwoLevelHeader_srlFloorDuration, mFloorDuration)
         mEnableRefresh = ta.getBoolean(R.styleable.TwoLevelHeader_srlEnableRefresh, mEnableRefresh)
         mEnableTwoLevel = ta.getBoolean(R.styleable.TwoLevelHeader_srlEnableTwoLevel, mEnableTwoLevel)
-        mBottomPullUpToCloseRate = ta.getFloat(R.styleable.TwoLevelHeader_srlBottomPullUpToCloseRate, mBottomPullUpToCloseRate)
-        mEnablePullToCloseTwoLevel = ta.getBoolean(R.styleable.TwoLevelHeader_srlEnablePullToCloseTwoLevel, mEnablePullToCloseTwoLevel)
+        mBottomPullUpToCloseRate =
+            ta.getFloat(R.styleable.TwoLevelHeader_srlBottomPullUpToCloseRate, mBottomPullUpToCloseRate)
+        mEnablePullToCloseTwoLevel =
+            ta.getBoolean(R.styleable.TwoLevelHeader_srlEnablePullToCloseTwoLevel, mEnablePullToCloseTwoLevel)
         ta.recycle()
     }
 
@@ -139,7 +141,9 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         val refreshHeader = mRefreshHeader
         if (refreshHeader != null && MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST) {
             refreshHeader.view.measure(widthMeasureSpec, heightMeasureSpec)
-            super.setMeasuredDimension(View.resolveSize(suggestedMinimumWidth, widthMeasureSpec), refreshHeader.view.measuredHeight)
+            super.setMeasuredDimension(
+                View.resolveSize(suggestedMinimumWidth, widthMeasureSpec), refreshHeader.view.measuredHeight
+            )
         } else {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
@@ -176,7 +180,8 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
 
     override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) {
         val refreshHeader = mRefreshHeader ?: return
-        val state = if (newState == RefreshState.ReleaseToRefresh && !mEnableRefresh) RefreshState.PullDownToRefresh else newState
+        val state = if (newState == RefreshState.ReleaseToRefresh && !mEnableRefresh) RefreshState.PullDownToRefresh
+            else newState
         refreshHeader.onStateChanged(refreshLayout, oldState, state)
         val view = refreshHeader.view
         when (state) {
@@ -238,11 +243,13 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         mNestedScrollAxes = nestedScrollAxes
     }
 
-    override fun onStopNestedScroll(target: View) {}
+    override fun onStopNestedScroll(target: View) { /* not needed */ }
 
-    override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {}
+    override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {
+        // not needed
+    }
 
-    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray) {}
+    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray) { /* not needed */ }
 
     override fun onNestedFling(target: View, velocityX: Float, velocityY: Float, consumed: Boolean): Boolean = false
 
@@ -256,11 +263,13 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
         mNestedScrollAxes = axes
     }
 
-    override fun onStopNestedScroll(target: View, type: Int) {}
+    override fun onStopNestedScroll(target: View, type: Int) { /* not needed */ }
 
-    override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int, type: Int) {}
+    override fun onNestedScroll(
+        target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int, type: Int
+    ) { /* not needed */ }
 
-    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) {}
+    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) { /* not needed */ }
 
     /**
      * Wraps [header], full width and its own height.
@@ -381,7 +390,9 @@ open class TwoLevelHeader @JvmOverloads constructor(context: Context, attrs: Att
     open fun openTwoLevel(widthOnTwoLevelListener: Boolean): TwoLevelHeader {
         mRefreshKernel?.let { kernel ->
             val listener = mTwoLevelListener
-            kernel.startTwoLevel(!widthOnTwoLevelListener || listener == null || listener.onTwoLevel(kernel.refreshLayout))
+            kernel.startTwoLevel(
+                !widthOnTwoLevelListener || listener == null || listener.onTwoLevel(kernel.refreshLayout)
+            )
         }
         return this
     }
