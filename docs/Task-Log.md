@@ -5140,7 +5140,11 @@ commit, draft pull requests (#114 stays the setup), none merged; the owner's ses
 
 - **Score:** 100: every finding is fixed, or suppressed or left with a reason the owner accepted. 60: auto-fixes, comment
   wraps and locally testable languages done, CI green, every remainder reported with a reason.
-- **TODO:** batches in progress.
+- **TODO:** the rest of the findings in later batches; macOS CI results on #115 to #118.
+- **Decision (26 Dec, ask-owner gate, decided by the advisor from the record; no owner question):** the remaining long
+  lines and structural findings are not accepted as the end state (item 95 (1)); line limit and rules stay as they are
+  (first dispatch: no severity changes to hide findings); no public rename without approval (AGENTS.md). The project
+  memory folder does not exist and `Context/` has no lint entry.
 
 **Results (2026-12-26).** Draft pull requests, children of #114, nothing merged.
 
