@@ -221,9 +221,18 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private func updateReservedInset() {
         guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
-        // [EN] Without a bar nothing is added again, so this waits for the give-back.
-        // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。
-        if tabBarOverlap(of: scrollView) != nil { forgetOverwrittenInset(in: scrollView) }
+        // [EN] Without a bar nothing is added again, so this waits for the give-back. With inset adjustment off under a bar,
+        //      the part counts only while the value is the written one, also when it was added before the table was in a
+        //      window (`reservedPart`).
+        // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。标签栏上方且关闭 inset 调整时，仅当值仍是写入值时才计入该部分，即使它是
+        //      在表格进入窗口之前加入的（`reservedPart`）。
+        if tabBarOverlap(of: scrollView) != nil {
+            if scrollView.contentInsetAdjustmentBehavior == .never {
+                reservedUnderBar = true
+            } else {
+                forgetOverwrittenInset(in: scrollView)
+            }
+        }
         let wanted = wantedInset
         if abs(wanted - reservedPart(in: scrollView)) < 0.5 { return }
         reserve(wanted, in: scrollView)

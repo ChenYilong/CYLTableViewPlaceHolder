@@ -24,7 +24,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     }
 
     private func makeTable(footer: CYLRefreshFooter, tabBar: Bool, translucent: Bool = true,
-                           autoHide: Bool = false) -> (UITableView, UITabBarController?) {
+                           autoHide: Bool = false, toEnd: Bool = true) -> (UITableView, UITabBarController?) {
         let page = UITableViewController(style: .plain)
         page.tableView.dataSource = self
         page.tableView.rowHeight = 50
@@ -47,7 +47,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         page.tableView.cylAutoHideRefreshFooter = autoHide
         window.makeKeyAndVisible()
         spin()
-        scrollToEnd(page.tableView)
+        if toEnd { scrollToEnd(page.tableView) }
         return (page.tableView, tabs)
     }
 
@@ -81,6 +81,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                     let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent, autoHide: autoHide)
                     let name = "back \(back), translucent \(translucent), autoHide \(autoHide)"
                     assertFooterInTheBarArea(table, tabs, name)
+                    if !translucent, let bar = tabs?.tabBar {
+                        XCTAssertEqual(table.convert(table.bounds, to: nil).maxY, bar.convert(bar.bounds, to: nil).minY,
+                                       accuracy: 1, "\(name): the table ends at the opaque bar's top")
+                    }
                     XCTAssertEqual(footer.layer.mask != nil, autoHide, "\(name): hidden exactly when auto-hide is on")
                     footer.endRefreshingWithNoMoreData()
                     spin()
@@ -148,6 +152,14 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             scrollToEnd(table)
             XCTAssertEqual(table.contentInset.bottom, replaced ? 0 : footer.frame.height, accuracy: 0.5,
                            "replaced \(replaced)")
+            if replaced, let page = tabs?.selectedViewController, let window = window {
+                XCTAssertGreaterThanOrEqual(page.view.safeAreaInsets.bottom, 49)
+                let barTop = window.bounds.maxY - page.view.safeAreaInsets.bottom
+                let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+                XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "the last row ends at the replaced bar's top")
+                XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                               "the footer starts at the replaced bar's top")
+            }
             window?.isHidden = true
         }
     }
@@ -336,6 +348,54 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             table.cylFooter = nil
             XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }
+    }
+
+    // [EN] The usual `viewDidLoad` order: inset adjustment off, the footer, then the app's inset, all before the table is in a
+    //      window. The app's inset stays as written, also after the footer is removed.
+    // [CN] 常见的 `viewDidLoad` 顺序：关闭 inset 调整、设置刷新尾、再写应用的 inset，全部发生在表格进入窗口之前。应用的 inset 保持
+    //      原样，移除刷新尾后也是。
+    func testAnAppInsetWrittenBeforeTheWindowStaysWithoutInsetAdjustment() {
+        for app: CGFloat in [127, 300] {
+            let page = UITableViewController(style: .plain)
+            page.tableView.dataSource = self
+            page.tableView.rowHeight = 50
+            page.tableView.estimatedRowHeight = 0
+            self.window?.isHidden = true
+            let window = UIWindow(frame: UIScreen.main.bounds)
+            let tabs = UITabBarController()
+            page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+            tabs.viewControllers = [page]
+            window.rootViewController = tabs
+            self.window = window
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            page.tableView.contentInsetAdjustmentBehavior = .never
+            page.tableView.cylFooter = footer
+            page.tableView.contentInset.bottom = app
+            XCTAssertNil(page.tableView.window)
+            window.makeKeyAndVisible()
+            spin()
+            scrollToEnd(page.tableView)
+            XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) stays")
+            page.tableView.cylFooter = nil
+            XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
+        }
+    }
+
+    // [EN] The default footer loads by itself: under a bar it waits for the end of the list.
+    // [CN] 默认刷新尾自动加载：标签栏上方时，到列表末尾才加载。
+    func testTheAutoFooterLoadsAtTheEndUnderATabBar() {
+        var loads = 0
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: { loads += 1 })
+        let (table, _) = makeTable(footer: footer, tabBar: true, toEnd: false)
+        XCTAssertTrue(footer.isAutomaticallyRefresh)
+        let end = table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom
+        table.setContentOffset(CGPoint(x: 0, y: end - 200), animated: false)
+        table.setContentOffset(CGPoint(x: 0, y: end - 100), animated: false)
+        spin()
+        XCTAssertEqual(loads, 0, "not before the end")
+        scrollToEnd(table)
+        XCTAssertEqual(loads, 1, "at the end")
     }
 
     // [EN] Header auto-hide under a tab bar hides the retracted header and leaves the footer's area as it is.
