@@ -112,7 +112,7 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
     else
       config.build_settings['DEVELOPMENT_TEAM'] = ENV['DEVELOPMENT_TEAM']
       config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
-      config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] += ".#{ENV['DEVELOPMENT_TEAM'].downcase}"
+      config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] += ".#{ENV.fetch('DEVELOPMENT_TEAM', '').downcase}"
     end
   end
   rotation = project.new_target(:unit_test_bundle, 'PlaceholderRotationTests', :ios, deployment)
