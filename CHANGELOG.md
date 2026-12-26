@@ -4,6 +4,9 @@
 
 ### Fixed / 修复
 
+- React Native Android: a refresh header or footer style chosen after the first layout was 0 x 0 and drew nothing; the
+  refresh container now lays itself out again. /
+  React Native Android：首次布局之后才选择的刷新头部或尾部样式尺寸为 0 x 0、不显示任何内容；刷新容器现在会重新布局自己。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
