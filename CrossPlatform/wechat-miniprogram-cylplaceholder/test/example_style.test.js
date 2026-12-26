@@ -47,11 +47,18 @@ test('a tab page reserves exactly the tab bar, in both styles', () => {
   style.setFlat(true)
   assert.strictEqual(style.tabBarInset(), 'calc(48px + env(safe-area-inset-bottom))')
   style.setFlat(false)
-  for (const page of ['scenarios', 'animations', 'flows', 'feed', 'refresh']) {
+  for (const page of ['scenarios', 'animations', 'flows']) {
     const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
     assert.ok(file('.wxml').includes('--cyl-tab-inset: {{tabInset}}'), page)
     assert.ok(file('.wxss').includes('padding-bottom: var(--cyl-tab-inset);'), page)
     // Set from the first render, before onShow: an empty custom property would give no padding.
+    assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
+  }
+  // The pages with a refresh footer give the covered area to cyl-refresh: it is the footer's area.
+  for (const page of ['feed', 'refresh']) {
+    const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
+    assert.ok(file('.wxml').includes('bottom-overlay-inset="{{tabInset}}"'), page)
+    assert.ok(!file('.wxss').includes('padding-bottom'), page)
     assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
   }
 })

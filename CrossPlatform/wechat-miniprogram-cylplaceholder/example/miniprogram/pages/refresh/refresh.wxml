@@ -1,6 +1,7 @@
 <cyl-backdrop />
-<view class="page gradient" style="--cyl-tab-inset: {{tabInset}}">
+<view class="page gradient">
   <cyl-refresh id="refresh" header="normal" footer="back" automatically-change-alpha="{{true}}"
+               bottom-overlay-inset="{{tabInset}}"
                bind:refresh="onRefresh" bind:loadmore="onLoadMore">
     <view class="inset">
       <block wx:for="{{sections}}" wx:for-item="section" wx:key="title">

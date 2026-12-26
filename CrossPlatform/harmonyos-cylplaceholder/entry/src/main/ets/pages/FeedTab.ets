@@ -157,11 +157,11 @@ export struct FeedTab {
             }
           }, (row: string) => row)
           ListItem() {
-            CYLRefreshFooterView({ scrollView: this.scrollView })
+            // The footer's area is what the tab bar covers, so the list needs no end inset of its own.
+            CYLRefreshFooterView({ scrollView: this.scrollView, bottomOverlayInset: this.barInset })
           }
         }
         .divider({ strokeWidth: 0.5, color: UiColor.separator, startMargin: 54 })
-        .contentEndOffset(this.barInset)
         .edgeEffect(EdgeEffect.None)
         .width('100%')
         .height('100%')

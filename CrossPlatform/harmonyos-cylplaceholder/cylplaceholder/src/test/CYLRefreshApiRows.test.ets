@@ -71,8 +71,10 @@ export default function refreshApiRowsTest() {
       expect(CYLRefreshFooterYFor(600, 25, 0, 80)).assertEqual(495);
       // A 1 vp pull: the footer is already flush under the last row, which ends the overlay above the bottom.
       expect(CYLRefreshFooterYFor(600, 1, 0, 80)).assertEqual(519);
-      // Not pulled: below the view, never over the rows behind the bar.
+      // At rest away from the end: below the view, never over the rows behind the bar.
       expect(CYLRefreshFooterYFor(600, 0, 0, 80)).assertEqual(600);
+      // At rest at the end: in the covered area, right under the last row.
+      expect(CYLRefreshFooterYFor(600, 0, 0, 80, true)).assertEqual(520);
     });
 
     it('placesTheModelsAtInsetStart', 0, () => {

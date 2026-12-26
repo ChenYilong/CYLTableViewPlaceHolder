@@ -585,6 +585,11 @@ export struct CYLRefreshFooterView {
   scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   /** Draws a custom auto footer (iOS: a view subclassing the auto footer), given the footer; null for the class's look. */
   footerBuilder: WrappedBuilder<[CYLRefreshComponentModel]> | null = null;
+  /**
+   * How much of the list's bottom a bar covers, vp: the item is then at least that tall, with the footer at its top, and
+   * it stays while the footer is hidden. It replaces the list's `contentEndOffset`.
+   */
+  @Prop bottomOverlayInset: number = 0;
   @State private tick: number = 0;
   private listened: CYLRefreshComponentModel | null = null;
   private onChange: () => void = () => {
@@ -626,6 +631,19 @@ export struct CYLRefreshFooterView {
   }
 
   build() {
+    if (this.bottomOverlayInset > 0) {
+      Column() {
+        this.item()
+      }
+      .width('100%')
+      .constraintSize({ minHeight: this.bottomOverlayInset })
+    } else {
+      this.item()
+    }
+  }
+
+  @Builder
+  private item() {
     if (cylAutoFooterItemShown(this.footer())) {
       Stack() {
         if (this.footerBuilder !== null) {
@@ -660,9 +678,9 @@ export struct CYLRefreshContainer {
   scroller: Scroller = new Scroller();
   horizontal: boolean = false;
   /**
-   * How much of the container's bottom a bar covers (a tab bar over the page), vp. The back footer is drawn in that
-   * area instead of below the container, so a pull brings it out above the bar. The content's own end inset is the
-   * list's (`contentEndOffset`), and the two must be equal: the footer then stays flush under the last row.
+   * How much of the container's bottom a bar covers (a tab bar over the page), vp. That area is the back footer's: at
+   * the end of the content the footer sits in it, and a pull brings it out above the bar. The content's own end inset
+   * is the list's (`contentEndOffset`), and the two must be equal: the footer then stays flush under the last row.
    */
   @Prop bottomOverlayInset: number = 0;
   @BuilderParam content: () => void = cylRefreshEmptyBuilder;
@@ -682,6 +700,7 @@ export struct CYLRefreshContainer {
   // as plain fields the first layout's 0 stayed and the back footer was drawn over the top of the list.
   @State private viewW: number = 0;
   @State private viewH: number = 0;
+  @State private atEnd: boolean = false;
   private contentW: number = 0;
   private contentH: number = 0;
   private baseTop: number = Number.NaN;
@@ -730,6 +749,7 @@ export struct CYLRefreshContainer {
   private sample(): void {
     const offset = this.scroller.currentOffset();
     const atEnd = this.scroller.isAtEnd();
+    this.atEnd = atEnd;
     const x = Math.max(0, offset.xOffset);
     const y = Math.max(0, offset.yOffset);
     if (this.horizontal) {
@@ -748,9 +768,13 @@ export struct CYLRefreshContainer {
       clearInterval(this.pollTimer);
     }
     let left = 15;
+    let last = Number.NaN;
     this.pollTimer = setInterval(() => {
       this.sample();
-      left--;
+      // A long fling is followed until it stops, so the footer knows whether the list rests at its end.
+      const y = this.scroller.currentOffset().yOffset;
+      left = y === last ? left - 1 : 15;
+      last = y;
       if (left <= 0 && this.pollTimer >= 0) {
         clearInterval(this.pollTimer);
         this.pollTimer = -1;
@@ -900,7 +924,7 @@ export struct CYLRefreshContainer {
           .width('100%')
           .height((this.sv().cyl_footer as CYLRefreshBackFooterModel).cyl_h)
           .position({ x: 0, y: CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom,
-            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart, this.bottomOverlayInset) })
+            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart, this.bottomOverlayInset, this.atEnd) })
           .zIndex(1)
         if ((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryView !== null) {
           Column() {

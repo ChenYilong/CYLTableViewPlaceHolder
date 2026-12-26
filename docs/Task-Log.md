@@ -161,13 +161,15 @@
 
 ### 2026-12-25 Tab bar covers the bottom row; the bar's area is the CYLRefresh footer area (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`)
 
-- **Status:** TODO, 2026-12-26, pull request #107 (draft). Score: 60 line met; 100 line not met (items below).
-  - HarmonyOS (emulator, API 21): all five tabs pass in Liquid Glass and flat; before the fix scenarios, animations, feed and refresh failed. Build passes, UI tests 6/6 at `4e08f1a2`.
-  - Mini program (WeChat DevTools simulator): all five tabs pass in both styles; before the fix animations failed. Its unit test for the inset passes.
-  - Android (emulator): unit tests and the debug APK pass at `4e08f1a2`; captures after the fix pass in flat (five tabs) and Liquid Glass (four tabs); before the fix, scenarios, animations, feed and refresh failed. The Liquid Glass Refresh root is pending.
-  - Review fixes of 2026-12-26 (second floor position, inset set on the first render, install-once on Android): mini program 108/108; the HarmonyOS and Android builds, tests and captures of these fixes are pending the machine's heavy-job lock.
+- **Status:** TODO, 2026-12-27, pull request #107. Score: advisor review of `77f2445c` 86/100; 60 line met, 100 line not met (open points below).
+  - Owner decision, 2026-12-27 (forwarded): change the code so the HarmonyOS and Mini Program footers fill the tab bar area; iOS files unchanged.
+  - HarmonyOS (emulator, API 21): build, unit tests 150/150, UI tests 6/6; in Liquid Glass and flat every tab ends its content at the bar's top and the Feed and Refresh footers start there (Flows: content shorter than the screen).
+  - Mini program (DevTools simulator): 108/108 tests; the Feed and Refresh footer area runs from the bar's top to the screen bottom in both styles (Refresh: the section's own 24 px margin stays between the last row and the footer).
+  - Android: unit tests and APK pass on `77f2445c` (code unchanged since); emulator captures are from `4e08f1a2` (flat five tabs, Liquid Glass four). On screen on the newer head: not tested (the shared emulator hung; this task's own AVD stayed `device offline` three times).
   - Flutter and React Native examples show no tab bar: not applicable.
-  - Not tested: dark mode, transparent / opaque variants, header / footer auto-hide variants, three-button navigation.
+  - API review: new `bottomOverlayInset` on HarmonyOS `CYLRefreshContainer` and `CYLRefreshFooterView` and on the mini program `cyl-refresh` (iOS does this with `contentInset`). On the HarmonyOS container it must equal the list's `contentEndOffset`; on `CYLRefreshFooterView` it replaces it. The HarmonyOS back footer learns that the list is at its end only when the container samples the scroller (drag, release, layout), not after a scroll by code.
+  - TODO: Android captures on screen for the current head and the Liquid Glass refresh root; the gap between the last card and the bar on HarmonyOS tab roots.
+  - Not tested: dark mode, transparent / opaque and header / footer auto-hide variants on screen, devices without a home indicator or with three-button navigation, pushed Android pages other than one.
 - **Prompt (owner, 2026-12-25, verbatim):**
 
 ```text

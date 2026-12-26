@@ -136,6 +136,11 @@ export default function exampleUiTest() {
       // further above it than its cell's padding, so nothing else (the plus button's bulge) is reserved.
       expect(row.bottom <= bar.top).assertTrue();
       expect(bar.top - row.bottom <= 40).assertTrue();
+
+      // The back footer's area is the bar: at rest at the end its text sits inside the bar, under the last row.
+      const footer = await (await find(driver,
+        ['上拉可以加载更多', 'Pull up to load more', '正在加载更多的数据...', 'Loading...'])).getBounds();
+      expect(footer.top >= bar.top - 1).assertTrue();
     });
 
     it('opensAScenario', 0, async () => {
