@@ -105,7 +105,7 @@ function buildSections(language) {
 }
 
 Page({
-  data: { sections: [], languageTitle: '', menuTitle: '', menu: [], menuShown: false, styleTitle: '', liquidGlass: true },
+  data: { tabInset: style.tabBarInset(), sections: [], languageTitle: '', menuTitle: '', menu: [], menuShown: false, styleTitle: '', liquidGlass: true },
 
   onLoad() {
     const language = effectiveLanguage()

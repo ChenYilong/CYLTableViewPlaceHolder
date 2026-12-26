@@ -659,6 +659,12 @@ export struct CYLRefreshContainer {
   scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   scroller: Scroller = new Scroller();
   horizontal: boolean = false;
+  /**
+   * How much of the container's bottom a bar covers (a tab bar over the page), vp. The back footer is drawn in that
+   * area instead of below the container, so a pull brings it out above the bar. The content's own end inset is the
+   * list's (`contentEndOffset`), and the two must be equal: the footer then stays flush under the last row.
+   */
+  @Prop bottomOverlayInset: number = 0;
   @BuilderParam content: () => void = cylRefreshEmptyBuilder;
   /** Draws the header's second floor (wrapBuilder of a global @Builder), or null. */
   secondaryHeaderBuilder: WrappedBuilder<[]> | null = null;
@@ -894,7 +900,7 @@ export struct CYLRefreshContainer {
           .width('100%')
           .height((this.sv().cyl_footer as CYLRefreshBackFooterModel).cyl_h)
           .position({ x: 0, y: CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom,
-            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart) })
+            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart, this.bottomOverlayInset) })
           .zIndex(1)
         if ((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryView !== null) {
           Column() {
@@ -904,7 +910,9 @@ export struct CYLRefreshContainer {
           }
           .width('100%')
           .height(this.footerSecondaryHeight())
-          .position({ x: 0, y: this.viewH - this.sv().revealBottom })
+          // The footer's top, so the second floor moves with it above the overlay; never above the view's top.
+          .position({ x: 0, y: Math.max(0,
+            CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom, 0, this.bottomOverlayInset)) })
           .zIndex((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryOpen ? 3 : 0)
         }
       }

@@ -16,9 +16,10 @@ import {
   CYLRefreshScrollViewModel,
   CYLRefreshState
 } from 'cyl-table-view-place-holder';
+import { CYLBottomOverlayInsetStorageKey } from 'cyl-tab-bar-controller';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
-import { LargeTitle, UiColor, TAB_LIST_END_INSET } from '../common/Ui';
+import { LargeTitle, UiColor } from '../common/Ui';
 import { RefreshIcon, RefreshSetup } from '../feed/RefreshSetups';
 
 const FEED_SETUP: RefreshSetup = RefreshSetup.of('animation', 'auto', [
@@ -34,6 +35,7 @@ export struct FeedTab {
   @State retry: CYLPlaceholderStackViewModel = new CYLPlaceholderStackViewModel();
   @State loadingPlaceholder: CYLPlaceholderStackViewModel =
     CYLPlaceholderStackViewModel.initWithScenario(CYLPlaceholderScenario.Loading);
+  @StorageProp(CYLBottomOverlayInsetStorageKey) barInset: number = 0;
   private scroller: Scroller = new Scroller();
   private scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   private header: CYLRefreshHeaderModel = FEED_SETUP.makeHeader();
@@ -159,7 +161,7 @@ export struct FeedTab {
           }
         }
         .divider({ strokeWidth: 0.5, color: UiColor.separator, startMargin: 54 })
-        .contentEndOffset(TAB_LIST_END_INSET)
+        .contentEndOffset(this.barInset)
         .edgeEffect(EdgeEffect.None)
         .width('100%')
         .height('100%')

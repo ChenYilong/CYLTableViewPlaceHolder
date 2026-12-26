@@ -41,3 +41,17 @@ test('the background is pale in light mode and deep in dark mode, the same every
     for (const wave of style.WAVES) assert.ok(colors[wave.tone].opacity < 1)
   }
 })
+
+test('a tab page reserves exactly the tab bar, in both styles', () => {
+  assert.strictEqual(style.tabBarInset(), 'calc(62px + max(8px, calc(env(safe-area-inset-bottom) - 13px)))')
+  style.setFlat(true)
+  assert.strictEqual(style.tabBarInset(), 'calc(48px + env(safe-area-inset-bottom))')
+  style.setFlat(false)
+  for (const page of ['scenarios', 'animations', 'flows', 'feed', 'refresh']) {
+    const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
+    assert.ok(file('.wxml').includes('--cyl-tab-inset: {{tabInset}}'), page)
+    assert.ok(file('.wxss').includes('padding-bottom: var(--cyl-tab-inset);'), page)
+    // Set from the first render, before onShow: an empty custom property would give no padding.
+    assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
+  }
+})

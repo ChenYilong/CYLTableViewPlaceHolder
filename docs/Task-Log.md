@@ -159,6 +159,30 @@
 
 ## 任务 / Tasks
 
+### 2026-12-25 Tab bar covers the bottom row; the bar's area is the CYLRefresh footer area (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`)
+
+- **Status:** TODO, 2026-12-26, pull request #107 (draft). Score: 60 line met; 100 line not met (items below).
+  - HarmonyOS (emulator, API 21): all five tabs pass in Liquid Glass and flat; before the fix scenarios, animations, feed and refresh failed. Build passes, UI tests 6/6 at `4e08f1a2`.
+  - Mini program (WeChat DevTools simulator): all five tabs pass in both styles; before the fix animations failed. Its unit test for the inset passes.
+  - Android (emulator): unit tests and the debug APK pass at `4e08f1a2`; captures after the fix pass in flat (five tabs) and Liquid Glass (four tabs); before the fix, scenarios, animations, feed and refresh failed. The Liquid Glass Refresh root is pending.
+  - Review fixes of 2026-12-26 (second floor position, inset set on the first render, install-once on Android): mini program 108/108; the HarmonyOS and Android builds, tests and captures of these fixes are pending the machine's heavy-job lock.
+  - Flutter and React Native examples show no tab bar: not applicable.
+  - Not tested: dark mode, transparent / opaque variants, header / footer auto-hide variants, three-button navigation.
+- **Prompt (owner, 2026-12-25, verbatim):**
+
+```text
+On the HarmonyOS Example page, when you tap the Refresh tab bar item, the bottom row of the page is obscured by the tab bar and cannot be fully displayed.
+```
+
+- **Acceptance rule (owner, 2026-12-25, verbatim, forwarded by the coordinator):**
+
+```text
+regardless of the platform or style (fluid or flat), the display area of the tab bar should be the same as the footer area of the cylrefresh component; whether or not the tab bar transparency is enabled, the display area of the tab bar should remain the same as the footer area of the cylrefresh component. If this is adopted as the acceptance criterion, it will completely resolve the issue of the last row of the content list being obscured by the tab bar, as it is the footer area of the cylrefresh component that is being obscured; furthermore, even when the cylrefresh component has its header and footer areas set to hide automatically, this will not cause any display anomalies.
+```
+
+- **Context:** coordinator task `task_a197964cf411`, base `origin/master` at `7607bd12`. The document that states the rule is written by a macOS session (it covers iOS); this task does not edit it. Pull requests stay unmerged; no tag, no publishing; captures stay local, not in the image repository. Owner decision, 2026-12-25 (forwarded): "No, only the bar; the button may overlap" - the footer area is the bar itself (safe area included); the plus button's bulge is not reserved.
+- **Rubric:** 100 = every example screen under a tab bar on HarmonyOS, Android, Flutter, React Native and the mini program passes the rule in both styles, with a capture and a test where the example has a place for one; 60 = the HarmonyOS tab pages show their last row above the bar, proven on an emulator.
+
 ### 2026-12-19 Remaining to-dos after #96 to #99: the tracking branch (TODO, independent review 83/100 on 2026-12-21, draft until 90)
 
 - **Date / branch:** 2026-12-19, `chore/remaining-todos-2026-12-18`, pull request #100 (DRAFT again since the independent reviews of 2026-12-19 / 2026-12-21 (85, then 82); ready only with an independent score of 90 or more; #96's branch is merged into it, so #96 is superseded).

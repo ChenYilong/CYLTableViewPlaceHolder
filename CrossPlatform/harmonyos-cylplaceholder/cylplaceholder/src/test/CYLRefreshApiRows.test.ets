@@ -67,6 +67,12 @@ export default function refreshApiRowsTest() {
       expect(CYLRefreshHeaderYFor(CYLRefreshScrollMode.Behind, 20, 54, 0, 10)).assertEqual(10);
       expect(CYLRefreshFooterYFor(600, 25, 8)).assertEqual(567);
       expect(CYLRefreshFooterYFor(600, 25)).assertEqual(575);
+      // Under a tab bar that covers 80 vp the back footer sits in the covered area.
+      expect(CYLRefreshFooterYFor(600, 25, 0, 80)).assertEqual(495);
+      // A 1 vp pull: the footer is already flush under the last row, which ends the overlay above the bottom.
+      expect(CYLRefreshFooterYFor(600, 1, 0, 80)).assertEqual(519);
+      // Not pulled: below the view, never over the rows behind the bar.
+      expect(CYLRefreshFooterYFor(600, 0, 0, 80)).assertEqual(600);
     });
 
     it('placesTheModelsAtInsetStart', 0, () => {

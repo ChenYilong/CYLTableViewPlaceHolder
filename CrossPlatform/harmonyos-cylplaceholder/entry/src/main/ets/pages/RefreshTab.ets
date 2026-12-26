@@ -9,10 +9,11 @@ import {
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel
 } from 'cyl-table-view-place-holder';
+import { CYLBottomOverlayInsetStorageKey } from 'cyl-tab-bar-controller';
 import { t } from '../common/L10n';
 import { Route, RouteParam, push } from '../common/Routes';
 import { preloadRefreshFrames } from '../common/RefreshFrames';
-import { LargeTitle, SectionHeader, TableCell, TableRow, UiColor, TAB_LIST_END_INSET } from '../common/Ui';
+import { LargeTitle, SectionHeader, TableCell, TableRow, UiColor } from '../common/Ui';
 
 class MenuRow {
   key: string;
@@ -127,6 +128,7 @@ function routeValue(row: MenuRow): string {
 
 @Component
 export struct RefreshTab {
+  @StorageProp(CYLBottomOverlayInsetStorageKey) barInset: number = 0;
   private scroller: Scroller = new Scroller();
   private scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   private timer: number = -1;
@@ -155,7 +157,7 @@ export struct RefreshTab {
     Column() {
       LargeTitle(t('CYLScenarioTabRefresh'))
       Column() {
-      CYLRefreshContainer({ scrollView: this.scrollView, scroller: this.scroller }) {
+      CYLRefreshContainer({ scrollView: this.scrollView, scroller: this.scroller, bottomOverlayInset: this.barInset }) {
         List({ scroller: this.scroller }) {
           ForEach(SECTIONS, (section: MenuSection, s: number) => {
             ListItem() {
@@ -180,7 +182,7 @@ export struct RefreshTab {
             CYLRefreshFooterView({ scrollView: this.scrollView })
           }
         }
-        .contentEndOffset(TAB_LIST_END_INSET)
+        .contentEndOffset(this.barInset)
         .edgeEffect(EdgeEffect.None)
         .width('100%')
         .height('100%')

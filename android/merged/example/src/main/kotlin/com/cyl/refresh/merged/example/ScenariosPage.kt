@@ -71,6 +71,7 @@ abstract class StackPage : Fragment() {
     internal fun push(view: View) {
         pages.lastOrNull()?.visibility = View.GONE
         pages += view
+        view.cylEndAboveTabBar()
         host.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         back.isEnabled = pages.size > 1
     }

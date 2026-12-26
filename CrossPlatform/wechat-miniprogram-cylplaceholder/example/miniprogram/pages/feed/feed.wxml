@@ -4,7 +4,7 @@
     <view class="bar__button bar__button--icon" hover-class="bar__button--pressed" bindtap="onRefreshIcons"
           aria-role="button" aria-label="{{refreshIconsLabel}}">⟳</view>
   </view>
-  <view class="content">
+  <view class="content" style="--cyl-tab-inset: {{tabInset}}">
     <cyl-refresh id="refresh" header="animation" footer="auto" header-icons="{{headerIcons}}" footer-icons="{{footerIcons}}"
                  footer-hidden="{{loading || !rows.length}}" generic:animation="cyl-lottie"
                  bind:refresh="onRefresh" bind:loadmore="onLoadMore">
