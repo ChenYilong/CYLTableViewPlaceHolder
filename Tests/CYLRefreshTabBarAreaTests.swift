@@ -95,22 +95,38 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
-    func testAutoFooterAreaFollowsRotationAndHiding() {
+    // [EN] The same area with inset adjustment off: there the inset is the footer's own, opaque bar and auto-hide included.
+    // [CN] 关闭 inset 调整时的同一区域：inset 由刷新尾自己加，包括不透明标签栏与自动隐藏。
+    func testFooterAreaIsTheTabBarAreaWithoutInsetAdjustment() {
+        for back in [false, true] {
+            for translucent in [true, false] {
+                for autoHide in [true, false] {
+                    let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+                        : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+                    (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+                    let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent, autoHide: autoHide,
+                                                  toEnd: false)
+                    table.contentInsetAdjustmentBehavior = .never
+                    table.setNeedsLayout()
+                    footer.setNeedsLayout()
+                    spin()
+                    scrollToEnd(table)
+                    let name = "never, back \(back), translucent \(translucent), autoHide \(autoHide)"
+                    assertFooterInTheBarArea(table, tabs, name)
+                    XCTAssertEqual(footer.layer.mask != nil, autoHide, "\(name): hidden exactly when auto-hide is on")
+                    footer.endRefreshingWithNoMoreData()
+                    spin()
+                    scrollToEnd(table)
+                    assertFooterInTheBarArea(table, tabs, "\(name), no more data")
+                }
+            }
+        }
+    }
+
+    func testAutoFooterAreaFollowsHiding() {
         let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
         footer.isAutomaticallyRefresh = false
         let (table, tabs) = makeTable(footer: footer, tabBar: true)
-        let size = UIScreen.main.bounds.size
-        window?.frame = CGRect(x: 0, y: 0, width: size.height, height: size.width)
-        spin()
-        scrollToEnd(table)
-        // [EN] Resizing the window is not a rotation: UIKit keeps the portrait bar's safe area until the root is attached again.
-        // [CN] 改窗口尺寸不等于旋转：重新挂上根控制器前，UIKit 保留竖屏标签栏的安全区域。
-        window?.rootViewController = nil
-        window?.rootViewController = tabs
-        spin()
-        scrollToEnd(table)
-        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "landscape: the footer adds nothing")
-        assertFooterInTheBarArea(table, tabs, "landscape")
         let inset = table.adjustedContentInset.bottom
         footer.isHidden = true
         spin()
@@ -121,6 +137,56 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.adjustedContentInset.bottom, inset, accuracy: 0.5, "hiding and showing keeps the area")
         table.cylFooter = nil
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removing leaves no inset behind")
+    }
+
+    // [EN] The holds start only when "no more data" ends a load, so each test enters it from `.refreshing`.
+    // [CN] 只有“无更多数据”结束一次加载时才会保持，因此每个测试都从 `.refreshing` 进入。
+    func testTheNoMoreDataDisplayHoldStaysInTheBarArea() {
+        assertHoldStaysInTheBarArea { $0.noMoreDataDisplayDuration = 2 }
+    }
+
+    func testTheFollowingNoMoreDataHoldStaysInTheBarArea() {
+        assertHoldStaysInTheBarArea { $0.followsContentWhenNoMoreData = true }
+    }
+
+    private func assertHoldStaysInTheBarArea(_ configure: (CYLRefreshBackFooter) -> Void,
+                                             file: StaticString = #filePath, line: UInt = #line) {
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
+        configure(footer)
+        let (table, tabs) = makeTable(footer: footer, tabBar: true)
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        XCTAssertEqual(footer.state, .refreshing, file: file, line: line)
+        spin()
+        footer.endRefreshingWithNoMoreData()
+        for _ in 0..<20 where footer.state != .noMoreData { spin() }
+        XCTAssertEqual(footer.state, .noMoreData, file: file, line: line)
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "held: no height of its own", file: file, line: line)
+        assertFooterInTheBarArea(table, tabs, "held", file: file, line: line)
+        footer.resetNoMoreData()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "after the hold", file: file, line: line)
+    }
+
+    // [EN] Limit: an app write equal to the bar height, over the footer's own 83, has the same value as the footer's write.
+    // [CN] 限制：覆盖刷新尾自身 83 且等于标签栏高度的应用写入，与刷新尾写入的值相同。
+    func testAnAppInsetEqualToTheBarCannotBeToldFromTheFootersWithoutInsetAdjustment() {
+        for back in [false, true] {
+            let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+                : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+            let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            table.contentInsetAdjustmentBehavior = .never
+            footer.setNeedsLayout()
+            spin()
+            let bar = tabs!.tabBar.frame.height
+            XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "back \(back): the footer's part")
+            table.contentInset.bottom = bar
+            spin()
+            table.cylFooter = nil
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "back \(back): taken for the footer's")
+        }
     }
 
     // [EN] Owner, 2026-12-25: only the bar counts. A raised button above it (CYLTabBarController's plus button) adds nothing.

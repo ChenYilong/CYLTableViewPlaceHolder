@@ -222,10 +222,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
         // [EN] Without a bar nothing is added again, so this waits for the give-back. With inset adjustment off under a bar,
-        //      the part counts only while the value is the written one, also when it was added before the table was in a
-        //      window (`reservedPart`).
+        //      the part counts only while the value is the written one, also when it was added without a bar
+        //      (`reservedPart`).
         // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。标签栏上方且关闭 inset 调整时，仅当值仍是写入值时才计入该部分，即使它是
-        //      在表格进入窗口之前加入的（`reservedPart`）。
+        //      在没有标签栏时加入的（`reservedPart`）。
         if tabBarOverlap(of: scrollView) != nil {
             if scrollView.contentInsetAdjustmentBehavior == .never {
                 reservedUnderBar = true
@@ -258,6 +258,11 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     //      keeps the offset and inset changes this causes from counting it again.
     // [CN] 把刷新尾占用的底部 inset 改为 `value`；已被应用覆盖的部分不再归还。标志位避免由此引发的 offset、inset 变化重复计算。
     private func reserve(_ value: CGFloat, in scrollView: UIScrollView) {
+        // [EN] Nothing is added without a window: the app may still write its own inset, and a part added now could not be
+        //      told from it later. `didMoveToWindow` adds the part on top of whatever the app wrote.
+        // [CN] 没有窗口时不加任何内容：应用此后仍可能写入自己的 inset，先加的部分事后无法与之区分。`didMoveToWindow` 在应用
+        //      写入的值之上再加入该部分。
+        if value > 0 && scrollView.window == nil { return }
         let wasUpdating = updatingReservedInset
         updatingReservedInset = true
         forgetOverwrittenInset(in: scrollView)

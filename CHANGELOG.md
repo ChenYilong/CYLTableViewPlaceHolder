@@ -4,6 +4,14 @@
 
 ### Fixed / 修复
 
+- iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
+  The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
+  spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now
+  adds its bottom inset when the list is in a window, not when the footer is set; an app inset written before that is kept.
+  See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
+  iOS：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
+  “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
