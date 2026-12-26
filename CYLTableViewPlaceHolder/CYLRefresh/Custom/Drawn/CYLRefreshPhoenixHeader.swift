@@ -65,7 +65,7 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
         imageTown.parserPaths([
             Self.pathTwon1, Self.pathTwon2, Self.pathTwon3, Self.pathTwon4,
             Self.pathTwon5, Self.pathTwon6, Self.pathTwon7, Self.pathTwon8,
-            Self.pathTwon9, Self.pathTwonA, Self.pathTwonB, Self.pathTwonC,
+            Self.pathTwon9, Self.pathTwonA, Self.pathTwonB, Self.pathTwonC
         ])
         imageTown.parserColors([
             UIColor(red: 0x67 / 255.0, green: 0x98 / 255.0, blue: 0x93 / 255.0, alpha: 1),
@@ -79,14 +79,14 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
             UIColor(red: 0x43 / 255.0, green: 0x43 / 255.0, blue: 0x43 / 255.0, alpha: 1),
             UIColor(red: 0x2b / 255.0, green: 0x42 / 255.0, blue: 0x47 / 255.0, alpha: 1),
             UIColor(red: 0x85 / 255.0, green: 0xac / 255.0, blue: 0xbe / 255.0, alpha: 1),
-            UIColor(red: 0x00 / 255.0, green: 0x00 / 255.0, blue: 0x00 / 255.0, alpha: 1),
+            UIColor(red: 0x00 / 255.0, green: 0x00 / 255.0, blue: 0x00 / 255.0, alpha: 1)
         ])
 
         let imageSky = CYLRefreshVectorImage()
         imageSky.parserPaths([Self.pathSky1, Self.pathSky2])
         imageSky.parserColors([
             UIColor(red: 0x38 / 255.0, green: 0xad / 255.0, blue: 0xc1 / 255.0, alpha: 0xff / 255.0),
-            UIColor(red: 0xff / 255.0, green: 0xff / 255.0, blue: 0xff / 255.0, alpha: 0x88 / 255.0),
+            UIColor(red: 0xff / 255.0, green: 0xff / 255.0, blue: 0xff / 255.0, alpha: 0x88 / 255.0)
         ])
 
         let imageSun = CYLRefreshVectorImage()
@@ -94,7 +94,7 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
         imageSun.parserPaths([Self.pathSun1, Self.pathSun2])
         imageSun.parserColors([
             UIColor(red: 0xfe / 255.0, green: 0xf9 / 255.0, blue: 0xe8 / 255.0, alpha: 1),
-            UIColor(red: 0xf3 / 255.0, green: 0xe5 / 255.0, blue: 0x9c / 255.0, alpha: 1),
+            UIColor(red: 0xf3 / 255.0, green: 0xe5 / 255.0, blue: 0x9c / 255.0, alpha: 1)
         ])
 
         self.imageSky = imageSky
@@ -117,7 +117,7 @@ open class CYLRefreshPhoenixHeader: CYLRefreshDrawnHeader {
             if let newValue = newValue {
                 imageSky.parserColors([
                     newValue,
-                    UIColor(red: 0xf3 / 255.0, green: 0xe5 / 255.0, blue: 0x9c / 255.0, alpha: 1),
+                    UIColor(red: 0xf3 / 255.0, green: 0xe5 / 255.0, blue: 0x9c / 255.0, alpha: 1)
                 ])
             }
         }

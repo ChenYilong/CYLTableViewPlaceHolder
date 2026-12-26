@@ -30,11 +30,11 @@ final class CYLHUDViewController: UITableViewController {
 
     private let hud = CYLPlaceholderHUD.shared
     private let styles: [(CYLPlaceholderHUDStyle, CYLScenarioL10n)] = [
-        (.automatic, .hudStyleAutomatic), (.light, .hudStyleLight), (.dark, .hudStyleDark), (.custom, .hudStyleCustom),
+        (.automatic, .hudStyleAutomatic), (.light, .hudStyleLight), (.dark, .hudStyleDark), (.custom, .hudStyleCustom)
     ]
     private let masks: [(CYLPlaceholderHUDMaskType, CYLScenarioL10n)] = [
         (.none, .hudMaskNone), (.clear, .hudMaskClear), (.black, .hudMaskBlack), (.gradient, .hudMaskGradient),
-        (.custom, .hudStyleCustom),
+        (.custom, .hudStyleCustom)
     ]
     /// The loading animations that suit the HUD, one per format: the scenario's own GIF, then Lottie, PAG and Rive.
     private let animations = CYLPlaceholderScenarioCatalog.animationFileNames(for: .hud)
@@ -223,12 +223,12 @@ final class CYLHUDViewController: UITableViewController {
         let cancel = CYLPlaceholderAction(rawValue: "cancel")
         let components = CYLPlaceholderScenarioCatalog.components(for: .hud) + [
             CYLPlaceholderComponent.button(title: CYLScenarioLocalizedString(.hudCancel), style: .outlined,
-                                           action: cancel),
+                                           action: cancel)
         ]
         hud.show(components: components, actions: [
             cancel: { [weak self] _, _ in
                 self?.hud.showInfo(status: CYLScenarioLocalizedString(.hudCancelled))
-            },
+            }
         ])
     }
 }
@@ -253,7 +253,7 @@ final class CYLHUDLifecycleViewController: UITableViewController {
         // Failed: the placeholder with a "Retry" button, shown only while the list is empty.
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
             CYLPlaceholderStackView(scenario: .retryButton, actions: [
-                .retry: { _, _ in self?.loadFirstPage() },
+                .retry: { _, _ in self?.loadFirstPage() }
             ])
         })
         // Loaded: pull down to refresh, pull up to load more.

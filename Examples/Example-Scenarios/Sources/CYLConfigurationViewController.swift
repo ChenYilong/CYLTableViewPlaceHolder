@@ -49,7 +49,7 @@ final class CYLConfigurationViewController: UIViewController {
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionShowFile), style: .plain, target: self,
                             action: #selector(showFile)),
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionReplay), style: .plain, target: self,
-                            action: #selector(reload)),
+                            action: #selector(reload))
         ]
         reload()
     }

@@ -118,7 +118,7 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         [
             ["type": "icon", "style": "cloudOff", "title": "Offline", "animation": "CYLPlaceholderLoadFailed.json", "animationLoops": true, "animationSpeed": 2],
             ["type": "hint", "title": "Try again"],
-            ["type": "button", "title": "Retry", "action": "component-2"],
+            ["type": "button", "title": "Retry", "action": "component-2"]
         ]
     }
 
@@ -165,7 +165,7 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         var received: [String] = []
         let configuration: [String: Any] = ["components": [
             ["type": "button", "title": "Retry", "action": "retry"],
-            ["type": "button", "title": "Support", "action": "contactSupport"],
+            ["type": "button", "title": "Support", "action": "contactSupport"]
         ], "backgroundAction": "done"]
         let stack = try XCTUnwrap(CYLPlaceholderBridge.stackView(configuration: configuration) { received.append($0) })
         XCTAssertTrue(try XCTUnwrap(stack.componentViews.first).performTap())

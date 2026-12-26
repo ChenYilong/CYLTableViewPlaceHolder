@@ -58,7 +58,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
         ("gif", "GIF · Core"),
         ("json", "Lottie · CYLTableViewPlaceHolder/LottieSwift"),
         ("pag", "PAG · CYLTableViewPlaceHolder/PAG"),
-        ("riv", "Rive · CYLTableViewPlaceHolder/Rive"),
+        ("riv", "Rive · CYLTableViewPlaceHolder/Rive")
     ]
 
     /// The size of an icon: line icons and spinners read well at about the arrow's height, dots need width.
@@ -85,7 +85,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
             },
             Row(title: CYLScenarioLocalizedString(.refreshArrowBack), subtitle: "CYLRefreshNormalHeader · CYLRefreshBackNormalFooter") {
                 (CYLRefreshNormalHeader(), CYLRefreshBackNormalFooter())
-            },
+            }
         ])
         let engineSections: [Section] = engines.compactMap { engine in
             let rows = names.filter { ($0 as NSString).pathExtension == engine.fileExtension }.map { name in
@@ -164,7 +164,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
                 let resting: [String: Any] = [
                     CYLPlaceholderItemAnimationFilePath: icon,
                     CYLPlaceholderItemAnimationSize: [32, 32],
-                    CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"],
+                    CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"]
                 ]
                 var turning = resting
                 turning[CYLPlaceholderItemAnimationOptions] = ["legacy": "1", "artboard": "refresh", "animation": "active"]
@@ -190,7 +190,7 @@ final class CYLRefreshIconListViewController: CYLTagListScreenViewController {
                 footer.setIconAnimation(bundled: "CYLRefreshThrobber.gif", size: CGSize(width: 20, height: 20),
                                         for: .refreshing)
                 return (header, footer)
-            },
+            }
         ]))
         return sections
     }()
@@ -229,7 +229,7 @@ enum CYLRefreshIconConfiguration {
 
     private static let states: [String: CYLRefreshState] = [
         "idle": .idle, "pulling": .pulling, "refreshing": .refreshing, "willRefresh": .willRefresh,
-        "noMoreData": .noMoreData,
+        "noMoreData": .noMoreData
     ]
 
     static func apply(fileNamed name: String, header: CYLRefreshIconAnimating, footer: CYLRefreshIconAnimating) {
@@ -253,7 +253,7 @@ enum CYLRefreshIconConfiguration {
                     control.setIconAnimation(attributes: [
                         CYLPlaceholderItemAnimationFilePath: path,
                         CYLPlaceholderItemAnimationSize: [size.width, size.height],
-                        CYLPlaceholderItemAnimationOptions: options,
+                        CYLPlaceholderItemAnimationOptions: options
                     ], for: state)
                 } else {
                     control.setIconAnimation(bundled: file, size: size, for: state)
@@ -269,7 +269,6 @@ final class CYLRefreshIconDemoViewController: UITableViewController {
     private let setup: CYLRefreshIconSetup
     private var rows = 15
     private let controls = CYLPlaybackControlsView(loops: true)
-
 
     fileprivate init(title: String, setup: @escaping CYLRefreshIconSetup) {
         self.setup = setup

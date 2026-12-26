@@ -161,7 +161,7 @@ final class CYLPlaceholderStatusViewTests: XCTestCase, CYLPlaceholderStatusViewD
         let bar = captureError(&error) {
             try CYLPlaceholderStatusView(itemAttributes: [
                 CYLPlaceholderItemTitle: "Offline mode",
-                CYLPlaceholderItemBackgroundColor: UIColor.orange,
+                CYLPlaceholderItemBackgroundColor: UIColor.orange
             ])
         }
         XCTAssertNotNil(bar, "\(String(describing: error))")

@@ -74,7 +74,7 @@ final class CYLFeedViewController: UITableViewController {
             return CYLPlaceholderStackView(scenario: .loading, actions: nil)
         case .failed:
             return CYLPlaceholderStackView(scenario: .retryButton, actions: [
-                .retry: { [weak self] _, _ in self?.loadFirstPage() },
+                .retry: { [weak self] _, _ in self?.loadFirstPage() }
             ])
         }
     }

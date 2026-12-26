@@ -393,7 +393,7 @@ open class CYLRefreshIconView: UIView {
         if filePath.isEmpty { return nil }
         return [
             CYLPlaceholderItemAnimationFilePath: filePath,
-            CYLPlaceholderItemAnimationSize: [NSNumber(value: Double(size.width)), NSNumber(value: Double(size.height))],
+            CYLPlaceholderItemAnimationSize: [NSNumber(value: Double(size.width)), NSNumber(value: Double(size.height))]
         ]
     }
 

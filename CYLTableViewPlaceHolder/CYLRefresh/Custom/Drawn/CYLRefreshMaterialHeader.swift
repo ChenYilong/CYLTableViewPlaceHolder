@@ -157,7 +157,7 @@ open class CYLRefreshMaterialHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnima
             UIColor(red: 0xff / 255.0, green: 0x44 / 255.0, blue: 0x44 / 255.0, alpha: 1),
             UIColor(red: 0x66 / 255.0, green: 0x99 / 255.0, blue: 0x00 / 255.0, alpha: 1),
             UIColor(red: 0xaa / 255.0, green: 0x66 / 255.0, blue: 0xcc / 255.0, alpha: 1),
-            UIColor(red: 0xff / 255.0, green: 0x88 / 255.0, blue: 0x00 / 255.0, alpha: 1),
+            UIColor(red: 0xff / 255.0, green: 0x88 / 255.0, blue: 0x00 / 255.0, alpha: 1)
         ]
         resetSchemeColor()
     }

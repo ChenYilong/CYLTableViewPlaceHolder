@@ -26,7 +26,7 @@ private let beginPoints: [[CGFloat]] = [
     // 2
     [f(0.4893), 0],
     [f(0.4893), 0],
-    [f(0.5), 0],
+    [f(0.5), 0]
 ]
 private let appearPoints: [[CGFloat]] = [
     // 1
@@ -36,7 +36,7 @@ private let appearPoints: [[CGFloat]] = [
     // 2
     [f(0.3908), f(0.1302)],
     [f(0.4303), f(0.2173)],
-    [f(0.5), f(0.2173)],
+    [f(0.5), f(0.2173)]
 ]
 private let expandPoints: [[CGFloat]] = [
     // 1
@@ -46,7 +46,7 @@ private let expandPoints: [[CGFloat]] = [
     // 2
     [f(0.3941), f(0.2061)],
     [f(0.4303), f(0.2889)],
-    [f(0.5), f(0.2889)],
+    [f(0.5), f(0.2889)]
 ]
 
 private let fastOutSlowValues: [Float] = [

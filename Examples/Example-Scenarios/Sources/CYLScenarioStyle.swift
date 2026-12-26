@@ -130,7 +130,7 @@ final class CYLScenarioBackdropView: UIView {
 
     private let waves = [
         Wave(color: \.upperWave, level: 0.60, amplitude: 28, length: 1.0, period: 9, movesRight: false),
-        Wave(color: \.lowerWave, level: 0.76, amplitude: 22, length: 0.75, period: 7, movesRight: true),
+        Wave(color: \.lowerWave, level: 0.76, amplitude: 22, length: 0.75, period: 7, movesRight: true)
     ]
     private static let animationKey = "wave"
     private var wavePathSize = CGSize.zero

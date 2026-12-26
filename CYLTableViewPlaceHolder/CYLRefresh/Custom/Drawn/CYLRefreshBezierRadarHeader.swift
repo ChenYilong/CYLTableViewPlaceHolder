@@ -109,7 +109,7 @@ open class CYLRefreshBezierRadarHeader: CYLRefreshDrawnHeader, CYLRefreshValueAn
             animatorWave.setFromToPoints([
                 NSNumber(value: waveHeight), NSNumber(value: 0),
                 NSNumber(value: Double(waveHeight) * -0.5), NSNumber(value: 0),
-                NSNumber(value: Double(waveHeight) * -0.2), NSNumber(value: 0),
+                NSNumber(value: Double(waveHeight) * -0.2), NSNumber(value: 0)
             ])
             animatorWave.duration = durationNormal * 3.6
             animatorWave.interpolator = .decelerate

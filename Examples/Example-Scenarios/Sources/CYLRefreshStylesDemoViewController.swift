@@ -236,7 +236,7 @@ final class CYLRefreshStylesDemoViewController: UITableViewController, CYLRefres
             },
             Row(title: CYLScenarioLocalizedString(.refreshStyleThemeBlue), detail: change) { [weak self] in
                 self?.applyTheme(primary: .systemBlue, accent: .white)
-            },
+            }
         ]
     }
 

@@ -28,7 +28,7 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
         ("pag", "PAG", "CYLTableViewPlaceHolder/PAG"),
         ("riv", "Rive", "CYLTableViewPlaceHolder/Rive"),
         ("svga", "SVGA", "CYLTableViewPlaceHolder/SVGA"),
-        ("gif", "GIF", "CYLTableViewPlaceHolder/GIF"),
+        ("gif", "GIF", "CYLTableViewPlaceHolder/GIF")
     ]
 
     /// "Lottie · CYLTableViewPlaceHolder/LottieSwift · Registered", or "Not in this build" without that engine.
@@ -82,7 +82,7 @@ final class CYLAnimationListViewController: CYLTagListScreenViewController {
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionSources), style: .plain, target: self,
                             action: #selector(showNotice)),
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionEngines), style: .plain, target: self,
-                            action: #selector(showEngines)),
+                            action: #selector(showEngines))
         ]
     }
 
@@ -203,7 +203,7 @@ final class CYLAnimationDetailViewController: UIViewController {
                 CYLPlaceholderItemStyle: CYLPlaceholderStyle.image.rawValue,
                 CYLPlaceholderItemAnimationFilePath: examplePath,
                 CYLPlaceholderItemAnimationSize: [180, 180],
-                CYLPlaceholderItemAnimationRepeatCount: controls.loops ? 0 : 1,
+                CYLPlaceholderItemAnimationRepeatCount: controls.loops ? 0 : 1
             ]
             if (fileName as NSString).pathExtension == "riv" {
                 attributes[CYLPlaceholderItemAnimationOptions] = ["legacy": "1"]
@@ -246,7 +246,7 @@ final class CYLAnimationDetailViewController: UIViewController {
             controls.topAnchor.constraint(equalTo: placeholder.bottomAnchor, constant: 16),
             controls.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 20),
             controls.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -20),
-            controls.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -16),
+            controls.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -16)
         ])
     }
 

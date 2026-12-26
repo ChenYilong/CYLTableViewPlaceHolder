@@ -54,8 +54,8 @@ final class CYLRiveRoomsViewController: UIViewController {
             CYLPlaceholderItemAnimationOptions: [
                 "stateMachine": "State Machine 1",
                 "numberInput": "Rooms",
-                "values": CYLRiveRoomsViewController.rooms.map(String.init).joined(separator: ","),
-            ],
+                "values": CYLRiveRoomsViewController.rooms.map(String.init).joined(separator: ",")
+            ]
         ], action: nil)
         let placeholder = CYLPlaceholderStackView(components: [component], actions: nil)
         // No play on appearing: a play sets the next value, and the page starts at Rooms 3, the file's own value.
@@ -106,7 +106,7 @@ final class CYLRiveRoomsViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -20),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: guide.bottomAnchor, constant: -16),
-            placeholder.heightAnchor.constraint(equalToConstant: 300),
+            placeholder.heightAnchor.constraint(equalToConstant: 300)
         ])
         showCurrent()
         if ProcessInfo.processInfo.arguments.contains("-CYLRiveRoomsLoop") {

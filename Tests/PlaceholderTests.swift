@@ -1044,7 +1044,7 @@ final class PlaceholderTests: XCTestCase {
             CYLRefreshCupertinoFooter.self, CYLRefreshBallPulseFooter.self,
             CYLRefreshBezierRadarFooter.self, CYLRefreshMaterialFooter.self, CYLRefreshDeliveryFooter.self,
             CYLRefreshPhoenixFooter.self, CYLRefreshTaurusFooter.self, CYLRefreshDrawnFooter.self,
-            CYLRefreshStateTrailer.self, CYLRefreshNormalTrailer.self,
+            CYLRefreshStateTrailer.self, CYLRefreshNormalTrailer.self
         ]
         for zero in [true, false] {
             for kind in kinds {
@@ -1081,7 +1081,7 @@ final class PlaceholderTests: XCTestCase {
             CYLRefreshBezierRadarHeader.self, CYLRefreshDeliveryHeader.self, CYLRefreshDropBoxHeader.self,
             CYLRefreshFlyHeader.self, CYLRefreshGameBattleCityHeader.self, CYLRefreshGameHitBlockHeader.self,
             CYLRefreshMaterialHeader.self, CYLRefreshOriginalHeader.self, CYLRefreshPhoenixHeader.self,
-            CYLRefreshStoreHouseHeader.self, CYLRefreshTaurusHeader.self, CYLRefreshWaveSwipeHeader.self,
+            CYLRefreshStoreHouseHeader.self, CYLRefreshTaurusHeader.self, CYLRefreshWaveSwipeHeader.self
         ]
         for kind in kinds {
             let released = tearDownWhileRefreshing({

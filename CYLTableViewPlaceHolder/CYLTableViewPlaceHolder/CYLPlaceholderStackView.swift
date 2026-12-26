@@ -82,7 +82,7 @@ open class CYLPlaceholderStackView: UIView {
             itemStack.leadingAnchor.constraint(equalTo: leadingAnchor),
             itemStack.trailingAnchor.constraint(equalTo: trailingAnchor),
             itemStack.topAnchor.constraint(equalTo: topAnchor),
-            itemStack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            itemStack.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
         // [EN] VoiceOver reads the components together, top to bottom, before what is behind the placeholder.
         // [CN] VoiceOver 自上而下连续朗读这些组件，再朗读占位视图后面的内容。

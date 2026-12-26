@@ -39,7 +39,7 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
             ["type": "icon", "style": "cloudOff", "title": "Something went wrong", "animationLoops": true, "animationSpeed": 2],
             ["type": "hint", "title": "Check your connection"],
             ["type": "button", "title": "Retry", "action": "retry"],
-            ["type": "button", "title": "Contact support", "action": "support", "buttonStyle": "outlined"],
+            ["type": "button", "title": "Contact support", "action": "support", "buttonStyle": "outlined"]
         ]
     }
 
@@ -185,7 +185,7 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
         let (controller, _) = makeController { received.append($0) }
         XCTAssertTrue(controller.handle(method: "showComponents", arguments: ["components": [
             ["type": "icon", "style": "warning", "title": "Custom HUD"],
-            ["type": "button", "title": "OK", "action": "done"],
+            ["type": "button", "title": "OK", "action": "done"]
         ]]))
         settle(controller)
         let view = try XCTUnwrap(controller.hud?.placeholderView)

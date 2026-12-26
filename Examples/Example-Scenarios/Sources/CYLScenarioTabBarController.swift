@@ -35,7 +35,7 @@ final class CYLScenarioTabBarController: CYLTabBarController {
         // A feed that loads, fails and refreshes with CYLRefresh.
         ("feed", .tabFeed, { CYLFeedViewController() }),
         // The plus button's own page (`plusChildViewController`): Uploading, then Success with Done.
-        ("publish", .actionPublish, { CYLPublishViewController() }),
+        ("publish", .actionPublish, { CYLPublishViewController() })
     ]
 
     /// Registers a provider for every page identifier of the file in the shared registry; registering again replaces
@@ -129,7 +129,7 @@ final class CYLPublishViewController: UIViewController {
         show(CYLPlaceholderStackView(scenario: .uploading, actions: nil))
         let work = DispatchWorkItem { [weak self] in
             self?.show(CYLPlaceholderStackView(scenario: .success, actions: [
-                .done: { [weak self] _, _ in self?.close() },
+                .done: { [weak self] _, _ in self?.close() }
             ]))
         }
         successWork?.cancel()

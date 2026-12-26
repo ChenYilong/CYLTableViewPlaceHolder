@@ -25,7 +25,7 @@ final class CYLRefreshSVGASceneHeader: CYLRefreshDrawnHeader {
         self.init(frame: .zero)
         guard let scene = try? CYLPlaceholderView(itemAttributes: [
             CYLPlaceholderItemAnimationFilePath: path,
-            CYLPlaceholderItemAnimationSize: [300, 120],
+            CYLPlaceholderItemAnimationSize: [300, 120]
         ], imageBundle: nil) else { return nil }
         scene.isUserInteractionEnabled = false
         scene.backgroundColor = .clear

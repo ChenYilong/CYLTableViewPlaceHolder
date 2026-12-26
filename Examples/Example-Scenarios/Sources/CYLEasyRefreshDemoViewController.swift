@@ -95,7 +95,7 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
         floor.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.centerXAnchor.constraint(equalTo: floor.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: floor.centerYAnchor),
+            stack.centerYAnchor.constraint(equalTo: floor.centerYAnchor)
         ])
         normal.secondaryView = floor
         header = normal
@@ -125,7 +125,7 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
     /// paging_page.dart: a server of 45 items, 10 per page, 2 seconds per request; refresh on start.
     /// The four scroll modes of a header, in the order of `CYLRefreshScrollMode`, with their names.
     private static let scrollModes: [(mode: CYLRefreshScrollMode, name: CYLScenarioL10n)] = [
-        (.move, .easyScrollMove), (.stretch, .easyScrollStretch), (.front, .easyScrollFront), (.behind, .easyScrollBehind),
+        (.move, .easyScrollMove), (.stretch, .easyScrollStretch), (.front, .easyScrollFront), (.behind, .easyScrollBehind)
     ]
 
     /// Scroll modes: a classic header and footer over 30 rows; the first four rows are the modes, a tap makes one the header's.
@@ -235,7 +235,7 @@ final class CYLEasyRefreshDemoViewController: UITableViewController, CYLRefreshE
             String(format: CYLScenarioLocalizedString(.easyRefreshCount), refreshCount),
             String(format: CYLScenarioLocalizedString(.easyLoadCount), loadCount),
             CYLScenarioLocalizedString(headerOnEdge ? .easyHeaderOnEdge : .easyHeaderAnywhere),
-            CYLScenarioLocalizedString(footerOnEdge ? .easyFooterOnEdge : .easyFooterAnywhere),
+            CYLScenarioLocalizedString(footerOnEdge ? .easyFooterOnEdge : .easyFooterAnywhere)
         ] + (0..<count).map { String(format: CYLScenarioLocalizedString(.refreshStyleTestDataRow), $0 + 1) }
         tableView.reloadData()
     }

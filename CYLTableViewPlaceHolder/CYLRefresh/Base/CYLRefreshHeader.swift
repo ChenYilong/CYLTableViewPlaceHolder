@@ -845,11 +845,11 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         // 禁用交互, 如果不禁用可能会引起渲染问题.
         scrollView?.isUserInteractionEnabled = false
 
-        //CAAnimation keyPath 不支持 contentInset 用Bounds的动画代替
+        // CAAnimation keyPath 不支持 contentInset 用Bounds的动画代替
         let boundsAnimation = CABasicAnimation(keyPath: "bounds")
         boundsAnimation.fromValue = NSValue(cgRect: (scrollView?.bounds ?? .zero).offsetBy(dx: 0, dy: insetTDelta))
         boundsAnimation.duration = slowAnimationDuration
-        //在delegate里移除
+        // 在delegate里移除
         boundsAnimation.isRemovedOnCompletion = false
         boundsAnimation.fillMode = .both
         boundsAnimation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -934,7 +934,7 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             boundsAnimation.fromValue = NSValue(cgRect: fromBounds)
             boundsAnimation.toValue = NSValue(cgRect: bounds)
             boundsAnimation.duration = fastAnimationDuration
-            //在delegate里移除
+            // 在delegate里移除
             boundsAnimation.isRemovedOnCompletion = false
             boundsAnimation.fillMode = .both
             boundsAnimation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)

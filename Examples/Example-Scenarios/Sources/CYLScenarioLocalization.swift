@@ -398,7 +398,7 @@ final class CYLScenarioLocalizationCheckViewController: UIViewController {
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
             label.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
-            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
         ])
         if ProcessInfo.processInfo.arguments.contains("-exitAfterLocalizationCheck") {
             exit(passed ? 0 : 1)

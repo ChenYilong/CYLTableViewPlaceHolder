@@ -173,7 +173,6 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         }
     }
 
-
     /// Saves a screenshot to CYL_SCREENSHOT_DIR (set by scripts/ci-build-example.sh through TEST_RUNNER_) and attaches it.
     private func saveScreenshot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()

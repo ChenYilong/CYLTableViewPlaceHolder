@@ -44,7 +44,7 @@ final class CYLMissingResourceViewController: UITableViewController {
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
             let attributes: [String: Any] = [
                 CYLPlaceholderItemTitle: CYLScenarioLocalizedString(.titleMissingResource),
-                CYLPlaceholderItemAnimationFilePath: "/nonexistent/Animations/Demo.pag",
+                CYLPlaceholderItemAnimationFilePath: "/nonexistent/Animations/Demo.pag"
             ]
             let view = try? CYLPlaceholderView(itemAttributes: attributes, imageBundle: nil)
             self?.mainView = view

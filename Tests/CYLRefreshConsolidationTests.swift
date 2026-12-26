@@ -53,7 +53,7 @@ final class CYLRefreshConsolidationTests: XCTestCase {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 12)).image { _ in }
         let footers: [CYLRefreshFooter] = [
             CYLRefreshAutoNormalFooter(refreshingBlock: {}),
-            CYLRefreshBackNormalFooter(refreshingBlock: {}),
+            CYLRefreshBackNormalFooter(refreshingBlock: {})
         ]
         for footer in footers {
             footer.frame = CGRect(x: 0, y: 0, width: 320, height: 44)

@@ -115,7 +115,7 @@ final class CYLRefreshReviewDefectTests: XCTestCase {
             "zh": "松开立即刷新", "zh-CN": "松开立即刷新", "zh-SG": "松开立即刷新",
             "zh-Hans": "松开立即刷新", "zh-Hans-HK": "松开立即刷新",
             "zh-Hant": "鬆開立即刷新", "zh-TW": "鬆開立即刷新", "zh-HK": "鬆開立即刷新",
-            "zh-MO": "鬆開立即刷新", "zh_TW": "鬆開立即刷新", "zh-Hant-CN": "鬆開立即刷新",
+            "zh-MO": "鬆開立即刷新", "zh_TW": "鬆開立即刷新", "zh-Hant-CN": "鬆開立即刷新"
         ]
         for (language, text) in expected.sorted(by: { $0.key < $1.key }) {
             config.languageCode = language

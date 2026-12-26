@@ -85,7 +85,7 @@ open class CYLRefreshTaurusHeader: CYLRefreshDrawnHeader {
         imageCloud.parserColors([
             UIColor(red: 0xc7 / 255.0, green: 0xdc / 255.0, blue: 0xf1 / 255.0, alpha: 0xaa / 255.0),
             UIColor(red: 0xe8 / 255.0, green: 0xf3 / 255.0, blue: 0xfd / 255.0, alpha: 0xdd / 255.0),
-            UIColor(red: 0xfd / 255.0, green: 0xfd / 255.0, blue: 0xfd / 255.0, alpha: 0xff / 255.0),
+            UIColor(red: 0xfd / 255.0, green: 0xfd / 255.0, blue: 0xfd / 255.0, alpha: 0xff / 255.0)
         ])
 
         let imageAirplane = CYLRefreshVectorImage()

@@ -20,7 +20,7 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
         navigationBar.tintColor = .white
         navigationBar.titleTextAttributes = [
             .font: UIFont.boldSystemFont(ofSize: 18),
-            .foregroundColor: UIColor.white,
+            .foregroundColor: UIColor.white
         ]
         navigationBar.barTintColor = UIColor(red: 51 / 255, green: 171 / 255, blue: 160 / 255, alpha: 1)
         navigationBar.isTranslucent = false

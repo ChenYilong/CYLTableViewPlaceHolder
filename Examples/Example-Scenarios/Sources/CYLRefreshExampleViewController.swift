@@ -52,7 +52,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
             viewControllers: [
                 ("CYLRefreshCollectionViewController", { CYLRefreshCollectionViewController() }),
                 ("CYLRefreshPinHeaderCollectionViewController", { CYLRefreshPinHeaderCollectionViewController() }),
-                ("CYLRefreshHorizontalCollectionViewController", { CYLRefreshHorizontalCollectionViewController() }),
+                ("CYLRefreshHorizontalCollectionViewController", { CYLRefreshHorizontalCollectionViewController() })
             ])
         let exam3 = CYLRefreshExample(header: .mjSectionWeb, titles: [.mjWebPullOld, .mjWebPull],
             methods: ["example40", "example41"],
@@ -90,7 +90,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
             (.refreshStyleSVGABow, "styleSvgaBow"), (.refreshStyleSVGABubbles, "styleSvgaBubbles"),
             (.refreshStyleSVGAHalloween, "styleSvgaHalloween"), (.refreshStyleSVGASkating, "styleSvgaSkating"),
             (.refreshStyleSVGASpace, "styleSvgaSpace"), (.refreshStyleSVGASquats, "styleSvgaSquats"),
-            (.refreshStyleSVGASpaceFooter, "styleSvgaSpaceFooter"),
+            (.refreshStyleSVGASpaceFooter, "styleSvgaSpaceFooter")
         ]
         let exam6 = CYLRefreshExample(header: .refreshStyleSection, titles: styles.map { $0.0 },
                                       methods: styles.map { $0.1 }, viewControllers: [stylesDemo])
@@ -100,7 +100,7 @@ final class CYLRefreshExampleViewController: UITableViewController {
         let pages: [(CYLScenarioL10n, String)] = [
             (.easyCupertino, "easyCupertino"), (.easySecondary, "easySecondary"), (.easyTriggerMode, "easyTriggerMode"),
             (.easyRefreshOnStart, "easyRefreshOnStart"), (.easyPaging, "easyPaging"), (.easyScrollMode, "easyScrollMode"), (.easyListener, "easyListener"),
-            (.easyChat, "easyChat"), (.easyUserProfile, "easyUserProfile"),
+            (.easyChat, "easyChat"), (.easyUserProfile, "easyUserProfile")
         ]
         let exam7 = CYLRefreshExample(header: .easySection, titles: pages.map { $0.0 },
                                       methods: pages.map { $0.1 }, viewControllers: [easy])

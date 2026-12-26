@@ -44,7 +44,7 @@ let package = Package(
                 "CYLTableViewPlaceHolder/LICENSE.placeholder-third-party",
                 "CYLRefresh/LICENSE.third-party",
                 "CYLRefresh/LICENSE.refresh-third-party.txt",
-                "CYLRefresh/PrivacyInfo.xcprivacy",
+                "CYLRefresh/PrivacyInfo.xcprivacy"
             ],
             sources: [
                 "Package/ObjC/CYLTableViewPlaceHolderObjC.m",
@@ -58,7 +58,7 @@ let package = Package(
                 "CYLTableViewPlaceHolder/CYLPlaceholderScenarioSupport.m",
                 "CYLTableViewPlaceHolder/CYLPlaceholderStatusViewSupport.m",
                 "CYLTableViewPlaceHolder/CYLPlaceholderViewSupport.m",
-                "CYLTableViewPlaceHolder/UIScrollView+CYLPlaceholderSupport.m",
+                "CYLTableViewPlaceHolder/UIScrollView+CYLPlaceholderSupport.m"
             ],
             publicHeadersPath: "Package/ObjC/include",
             cSettings: [
@@ -66,7 +66,7 @@ let package = Package(
                 .headerSearchPath("CYLPlaceholderHUD"),
                 .headerSearchPath("CYLRefresh"),
                 .headerSearchPath("CYLRefresh/Base"),
-                .headerSearchPath("CYLRefresh/Custom/Drawn"),
+                .headerSearchPath("CYLRefresh/Custom/Drawn")
             ]
         ),
         .target(
@@ -103,7 +103,7 @@ let package = Package(
                 .copy("CYLTableViewPlaceHolder/LICENSE.placeholder-third-party"),
                 .copy("CYLRefresh/LICENSE.third-party"),
                 .copy("CYLRefresh/LICENSE.refresh-third-party.txt"),
-                .process("CYLRefresh/PrivacyInfo.xcprivacy"),
+                .process("CYLRefresh/PrivacyInfo.xcprivacy")
             ],
             // Same as CYLTabBarController's own Package.swift: SwiftPM always builds the animation engine. Without the flag the
             // placeholder's engine code is compiled out and, with an engine linked, it hid both its image and its animation.

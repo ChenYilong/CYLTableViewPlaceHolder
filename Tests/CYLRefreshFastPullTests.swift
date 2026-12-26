@@ -81,7 +81,7 @@ final class CYLRefreshFastPullTests: XCTestCase {
             CYLRefreshBezierRadarHeader.self, CYLRefreshDeliveryHeader.self, CYLRefreshDropBoxHeader.self,
             CYLRefreshFlyHeader.self, CYLRefreshGameBattleCityHeader.self, CYLRefreshGameHitBlockHeader.self,
             CYLRefreshMaterialHeader.self, CYLRefreshOriginalHeader.self, CYLRefreshPhoenixHeader.self,
-            CYLRefreshStoreHouseHeader.self, CYLRefreshTaurusHeader.self, CYLRefreshWaveSwipeHeader.self,
+            CYLRefreshStoreHouseHeader.self, CYLRefreshTaurusHeader.self, CYLRefreshWaveSwipeHeader.self
         ]
         for zeroHeight in [false, true] {
             for kind in kinds {

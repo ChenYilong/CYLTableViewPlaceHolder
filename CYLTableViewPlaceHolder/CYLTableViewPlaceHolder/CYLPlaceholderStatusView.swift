@@ -130,7 +130,7 @@ open class CYLPlaceholderStatusView: UIView {
         let keys = [
             "image": CYLPlaceholderItemImage, "titleColor": CYLPlaceholderItemTitleColor,
             "backgroundColor": CYLPlaceholderItemBackgroundColor,
-            "accessibilityIdentifier": CYLPlaceholderItemAccessibilityIdentifier,
+            "accessibilityIdentifier": CYLPlaceholderItemAccessibilityIdentifier
         ]
         var attributes = [String: Any]()
         for key in ["text", "textKey", "image", "titleColor", "backgroundColor", "accessibilityIdentifier"] {

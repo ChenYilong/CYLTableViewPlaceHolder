@@ -28,7 +28,7 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
         return [
             Group(title: CYLScenarioLocalizedString(.sectionReadme), scenarios: readme),
             Group(title: CYLScenarioLocalizedString(.sectionPermissions), scenarios: permissions),
-            Group(title: CYLScenarioLocalizedString(.sectionBusiness), scenarios: business),
+            Group(title: CYLScenarioLocalizedString(.sectionBusiness), scenarios: business)
         ]
     }()
 
@@ -90,7 +90,7 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
                 let page = CYLRefreshExampleViewController()
                 page.title = title
                 self?.navigationController?.pushViewController(page, animated: true)
-            },
+            }
         ])
     }
 

@@ -99,7 +99,7 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
             tagList.topAnchor.constraint(equalTo: view.topAnchor),
             tagList.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             tagList.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tagList.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tagList.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         // The list is not the first subview (the backdrop is), so tell the bars which scroll view to follow: without
         // this the large title stays expanded on top of the scrolled rows.

@@ -84,7 +84,7 @@ private final class CYLAccessibilityHostViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -16),
             stack.topAnchor.constraint(equalTo: safe.topAnchor, constant: 16),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor, constant: -16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: safe.bottomAnchor, constant: -16)
         ])
         for part in [element as UIView, group] where part.superview != nil {
             part.heightAnchor.constraint(equalToConstant: 220).isActive = true

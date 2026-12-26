@@ -112,7 +112,7 @@ open class CYLRefreshBezierCircleHeader: CYLRefreshDrawnHeader, CYLRefreshValueA
         animator.setFromToPoints([
             NSNumber(value: Double(waveHeight)), NSNumber(value: 0),
             NSNumber(value: Double(animatorHeight * -1.0)), NSNumber(value: 0),
-            NSNumber(value: Double(animatorHeight * -0.4)), NSNumber(value: 0),
+            NSNumber(value: Double(animatorHeight * -0.4)), NSNumber(value: 0)
         ])
         animator.delegate = self
         animator.duration = durationNormal * 4

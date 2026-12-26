@@ -198,7 +198,7 @@ private final class CYLPlaceholderStatusPresenter: NSObject {
                 bar.trailingAnchor.constraint(equalTo: trailing),
                 // [EN] Right below the navigation bar: the safe area starts under the bar while it shows.
                 // [CN] 紧贴导航栏下方：显示期间安全区域从状态条下方开始。
-                bar.bottomAnchor.constraint(equalTo: host.safeAreaLayoutGuide.topAnchor),
+                bar.bottomAnchor.constraint(equalTo: host.safeAreaLayoutGuide.topAnchor)
             ]
             self.constraints = constraints
             NSLayoutConstraint.activate(constraints)
@@ -373,7 +373,7 @@ extension UIViewController {
             throw CYLStatusPresentationError("\"statusBar\" must be true, \"networkUnavailable\" or a dictionary.")
         }
         let displays: [String: CYLPlaceholderStatusDisplay] = [
-            "statusAndPlaceholder": .all, "status": .statusBar, "placeholder": .placeholder, "none": [],
+            "statusAndPlaceholder": .all, "status": .statusBar, "placeholder": .placeholder, "none": []
         ]
         let wantsBar = barValue != nil && !((barValue as? NSNumber).map { !$0.boolValue } ?? false)
         let display: CYLPlaceholderStatusDisplay?

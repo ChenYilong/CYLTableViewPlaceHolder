@@ -141,6 +141,7 @@
 | [2026-12-12 Windows 会话转发的两项 macOS 任务：PR #77 资源检查与发布脚本试运行 (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) | [2026-12-12 Two macOS tasks forwarded by the Windows session: PR #77 resource check and a dry run of the release script (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) |
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
+| [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 
 <!-- docs-navigation:end -->
 
@@ -5129,3 +5130,14 @@ SonarCloud plan or quality gate change, no severity lowered, release jobs unchan
   `recommended.yaml`, `flutter_lints-6.0.0/lib/flutter.yaml`, to count the Dart rules; advisor confirmed after reading.
 - **TODO (score 70):** findings on master stay in `lint/baseline.tsv`; no Objective-C style linter, no Android lint, no
   ArkTS check in CI, no Ruby / PowerShell linter; whether `Lint` becomes a required check is the owner's decision.
+
+## TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)
+
+Owner answer to item 95 (26 Dec, relayed by the coordinator): "(1) Fix findings first, toward zero, do not keep the baseline
+as the end state. (2) Make the Lint job a required check. (3) ArkTS stays local only, no DevEco runner in CI. (4) Flutter
+material and cupertino migration: not now." Plan from the request: fix per language, largest first, each batch its own
+commit, draft pull requests (#114 stays the setup), none merged; the owner's session makes `Lint` required.
+
+- **Score:** 100: every finding is fixed, or suppressed or left with a reason the owner accepted. 60: auto-fixes, comment
+  wraps and locally testable languages done, CI green, every remainder reported with a reason.
+- **TODO:** batches in progress.
