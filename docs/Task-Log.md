@@ -5141,3 +5141,14 @@ commit, draft pull requests (#114 stays the setup), none merged; the owner's ses
 - **Score:** 100: every finding is fixed, or suppressed or left with a reason the owner accepted. 60: auto-fixes, comment
   wraps and locally testable languages done, CI green, every remainder reported with a reason.
 - **TODO:** batches in progress.
+
+**Results (2026-12-26).** Draft pull requests, children of #114, nothing merged.
+
+| Language | Before | After | Pull request |
+| --- | --- | --- | --- |
+| Swift | 1996 | 658 | #115 |
+| ArkTS (local only) | 33 | 11 | #116 |
+| Ruff / ShellCheck / actionlint / ESLint | 163 / 9 / 2 / 31 | 30 / 0 / 0 / 2 | #117 |
+| Kotlin (about half of the drop is suppression) | 3414 | 1021 | #118 |
+
+Score: 60 is not yet met, because the macOS CI jobs were still queued and nothing was built locally (machine overloaded). Per-rule reasons for what is left are in each pull request. #117 conflicts with #115 and with #118 in `lint/baseline.tsv`: after merging, rerun `scripts/check-lint.sh --update-baseline` and check that rows only go down.
