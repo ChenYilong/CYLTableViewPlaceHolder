@@ -225,17 +225,20 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     func testRelativeAppWritesDuringALoadAreGivenBack() {
         for sameTurn in [false, true] {
             // [EN] A keyboard of 300 that closes during the load. [CN] 300 的键盘在加载中收起。
-            assertLoad(never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: 0, removed: 0)
-            assertLoad(never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: nil, removed: 0)
+            assertLoad("-=300", never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: 0, removed: 0)
+            assertLoad("-=300", never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 -= 300 }], after: nil, removed: 0)
             // [EN] A keyboard that opens and closes during the load. [CN] 键盘在加载中弹出又收起。
             for remove in [true, false] {
-                assertLoad(never: true, before: nil, sameTurn: sameTurn, writes: [{ $0 += 300 }, { $0 -= 300 }],
+                assertLoad("+=300 -=300", never: true, before: nil, sameTurn: sameTurn, writes: [{ $0 += 300 }, { $0 -= 300 }],
                            after: nil, removed: 0, hide: !remove)
             }
             // [EN] An absolute 0 over a loading part: nothing is taken from it. [CN] 覆盖加载部分的绝对值 0：不从中扣减。
-            assertLoad(never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: 0, removed: 0)
-            assertLoad(never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: nil, removed: 0)
+            assertLoad("=0", never: false, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: 0, removed: 0)
+            assertLoad("=0", never: true, before: 300, sameTurn: sameTurn, writes: [{ $0 = 0 }], after: nil, removed: 0)
         }
+        // [EN] The same write with no observer to see it. [CN] 没有观察回调看到的同一写入。
+        assertLoad("=0", never: false, before: 300, sameTurn: true, writes: [{ $0 = 0 }], after: 0, removed: 0, observed: false)
+        assertLoad("=0", never: true, before: 300, sameTurn: true, writes: [{ $0 = 0 }], after: nil, removed: 0, observed: false)
     }
 
     // [EN] The same as a timed "no more data" hold ends. [CN] 定时的“无更多数据”保持结束时同样如此。
@@ -251,8 +254,12 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         footer.endRefreshingWithNoMoreData()
         for _ in 0..<20 where footer.state != .noMoreData { spin() }
         spin()
+        // [EN] No observer sees this write; the end of the hold has to notice it. [CN] 没有观察回调看到这次写入，需由保持结束时发现。
+        footer.isUserInteractionEnabled = false
         table.contentInset.bottom = 0
         footer.resetNoMoreData()
+        waitWithoutLayout { footer.state == .idle }
+        footer.isUserInteractionEnabled = true
         spin()
         spin()
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
@@ -261,10 +268,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
 
     // [EN] `before` is written at rest, `writes` during the load; `after` nil means the bar's height, the footer's own.
     // [CN] `before` 在静止时写入，`writes` 在加载中写入；`after` 为 nil 表示标签栏高度（刷新尾自身部分）。
-    private func assertLoad(never: Bool, before: CGFloat?, sameTurn: Bool, writes: [(inout CGFloat) -> Void],
-                            after: CGFloat?, removed: CGFloat, hide: Bool = false) {
+    private func assertLoad(_ kind: String, never: Bool, before: CGFloat?, sameTurn: Bool, writes: [(inout CGFloat) -> Void],
+                            after: CGFloat?, removed: CGFloat, hide: Bool = false, observed: Bool = true) {
         let footer = CYLRefreshBackNormalFooter(refreshingBlock: {})
-        let name = "never \(never), before \(before ?? 0), \(writes.count) writes, same turn \(sameTurn), hide \(hide)"
+        let name = "\(kind), never \(never), before \(before ?? 0), \(writes.count) writes, same turn \(sameTurn), hide \(hide), observed \(observed)"
         let (table, tabs) = makeTable(footer: footer, tabBar: true)
         if never { table.contentInsetAdjustmentBehavior = .never }
         footer.setNeedsLayout()
@@ -275,6 +282,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         footer.beginRefreshing()
         for _ in 0..<20 where footer.state != .refreshing { spin() }
         spin()
+        // [EN] UIKit reports an inset write to the offset observer at once; switching the footer's observers off leaves
+        //      the end of the load to notice the write itself.
+        // [CN] UIKit 会在写入 inset 时立即回调 offset 观察者；关闭刷新尾的观察后，需由加载结束时自行发现这次写入。
+        footer.isUserInteractionEnabled = observed
         for (index, write) in writes.enumerated() {
             var bottom = table.contentInset.bottom
             write(&bottom)
@@ -282,7 +293,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             if !sameTurn || index < writes.count - 1 { spin() }
         }
         footer.endRefreshing()
-        for _ in 0..<20 where footer.state != .idle { spin() }
+        // [EN] No layout before the footer has given its inset back: `spin` lays out first and would hide the race.
+        // [CN] 刷新尾归还 inset 之前不做布局：`spin` 会先布局，从而掩盖竞态。
+        waitWithoutLayout { footer.state == .idle }
+        footer.isUserInteractionEnabled = true
         spin()
         spin()
         guard let bar = tabs?.tabBar.frame.height else { window?.isHidden = true; return XCTFail(name) }
@@ -296,6 +310,11 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
         XCTAssertEqual(table.contentInset.bottom, removed, accuracy: 0.5, "\(name): without the footer")
         window?.isHidden = true
+    }
+
+    private func waitWithoutLayout(_ done: () -> Bool) {
+        for _ in 0..<100 where !done() { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+        XCTAssertTrue(done())
     }
 
     private func assertRowClearsTheBar(_ table: UITableView, _ tabs: UITabBarController?, _ name: String,
