@@ -2,6 +2,18 @@
 
 ## Unreleased / 未发布
 
+### Fixed / 修复
+
+- Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
+  "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
+  Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
+  not rename the animation engine that the missing-resource hook finds by name. This reaches apps with the next Android release; 1.101.2 on
+  Maven Central is unchanged. /
+  Android：开启 R8 的 App（Flutter 的 `flutter build apk --release` 默认开启）在没有 Material 库时会在 `minifyRelease`
+  报 `AppBarLayout` 缺失类而失败。库现在自带 consumer ProGuard 规则：Material 的类、`javax.annotation.Nullable`
+  （来自 App 自己引入的 Lottie 的 okio），以及让 R8 不改名动画引擎（缺失资源回调按名称查找它）的 keep 规则。
+  下一个 Android 版本起生效；Maven Central 上的 1.101.2 不变。
+
 ### Changed / 变更
 
 - Versions (owner's decision, 2026-12-26): the React Native package and the Mini Program package are 1.110.0, because CYLTabBarController master's `s.version` is now 1.110.0 and their 1.101.2 publish jobs were refused (nothing of theirs reached npm). Android stays 1.101.2 (the React Native package keeps depending on it), iOS and Flutter stay 2.0.5. /

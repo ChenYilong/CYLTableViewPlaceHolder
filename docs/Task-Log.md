@@ -5179,3 +5179,21 @@ Pull request 109 is now merged (d56bff01). Please, in your workspace for pull re
   - **Task 42, Flutter:** style chips and pull-up pass, except: the release build fails at `minifyReleaseWithR8` (fix in pull request #110), the Rive footer is a black block during the held pull, and the cupertino and material loading indicators sit over the gesture handle. TODO.
   - **Task 43, captured:** in the shipped merged example the drawn footers are hidden behind the CYLTabBarController bar (Liquid Glass and flat); with a scratch bottom padding all 8 style footers are fine; Front / Behind / Move apply only to the classic footer. Covered by pull request #107 and the tab bar footer rule. TODO until #107 is merged and seen.
 
+- **Leftovers of #110 (coordinator, 2026-12-26):** tracked as tasks 61 to 66 in the description of #106; the findings are in the entry below.
+
+### 2026-12-26 Android R8 consumer rules (branch `fix/android-r8-consumer-rules`)
+
+- **Prompt (coordinator task `task_f469aa96fe11`, part 1, verbatim):**
+
+```text
+1) Android R8: first confirm whether a plain Android app with minify on fails the same way with the published 1.101.2 AARs, and report that. Fix with consumer rules in the core library (the -dontwarn rules for AppBarLayout, AppBarLayout$OnOffsetChangedListener, javax.annotation.Nullable, or better); prove flutter build apk --release --target-platform android-x64 then passes and the app runs; add a CI check if cheap.
+```
+
+- **Context:** base `origin/master` at `7607bd12`. Acceptance: 100 = the release build passes, the release app runs on an emulator, CI would catch a missing rule; 60 = the release build passes.
+- **Result:** a plain app with minify on and only the published `-refresh:1.101.2` fails at `minifyReleaseWithR8` on the two `AppBarLayout` classes. `javax.annotation.Nullable` comes from Lottie 6.6.2 (okio 1.17.6) alone: an app with only Lottie fails the same way. With the rules (artifacts built locally as `1.101.2-r8fix`) the Flutter release build passes and the app runs on an API 37 x86_64 emulator; all nine style chips of "Refresh styles" draw. `CYLAnimationEngines` was renamed by R8 before the keep rule and is kept with it (checked in `mapping.txt`; the missing-resource callback itself was not triggered in the app). Score 90: CI does not cover the `javax` rule.
+- TODO: add Lottie to `:merged-r8-check` so CI covers the `javax.annotation.Nullable` rule. Score 0; verify that the build fails without the rule.
+- TODO: R8 may drop the `Context` constructor that `CYLRefreshDrawnFooter(context, styleClass)` finds by reflection, when the app never calls it directly. Score 0; unverified, verify with a minified app before adding a keep rule.
+- **CI:** `:merged-r8-check:assembleRelease` (run by `scripts/ci-android-tests.sh build-example`) fails without the AppBarLayout rules. It has no Lottie, so only the Flutter build shows the `javax` rule.
+- TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
+- TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
+- TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
