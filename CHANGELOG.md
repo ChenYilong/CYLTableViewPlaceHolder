@@ -16,10 +16,10 @@
 - Android: a show that waits for `graceTimeInterval` keeps one timer, as on iOS: a repeat spinner or progress, and a spinner or top
   bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind
   shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once,
-  so the spinner no longer overwrites them. A top bar at 100 % ends only a top bar that shows or waits. /
+  so the spinner no longer overwrites them. A top bar at 100 % ends only a top bar that shows or waits. A delayed `dismissWithDelay` that ends after the grace deadline now lets the waiting HUD appear at the deadline, then hides it at its own time; before, it dropped the wait at once, so the box never appeared. While a show waits, `state` reads `Loading` or `Progress`; before, it read `Hidden` until the HUD appeared. /
   Android：等待 `graceTimeInterval` 的显示只用一个计时器，与 iOS 一致：重复的加载或进度，以及替换等待中加载或顶部进度条的显示，都在第一次到期时
   显示；等待期间设置的文字在到期时显示；等待期间显示的另一种 HUD 不会被之前的延迟关闭隐藏。`showComponents` 与 `showScenario` 立即替换
-  等待中的加载，加载不再覆盖它们。顶部进度条达到 100 % 时只结束已显示或正在等待的顶部进度条。
+  等待中的加载，加载不再覆盖它们。顶部进度条达到 100 % 时只结束已显示或正在等待的顶部进度条。延迟的 `dismissWithDelay` 在宽限时间到期之后才结束时，等待中的 HUD 会在到期时出现，并在延迟结束时隐藏；此前它立即取消等待，方框从不出现。等待期间 `state` 读作 `Loading` 或 `Progress`；此前在 HUD 出现前一直是 `Hidden`。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。

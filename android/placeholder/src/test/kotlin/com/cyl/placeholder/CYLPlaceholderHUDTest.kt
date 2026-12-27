@@ -191,6 +191,39 @@ class CYLPlaceholderHUDTest {
         assertFalse(hud.visible)
     }
 
+    // A delayed dismiss that ends after the grace time lets the waiting show appear at the grace deadline, then hides it
+    // at the dismiss's own time. Dropping the wait at once (as master did) would leave the HUD hidden at 1500 ms.
+    @Test
+    fun aDelayedDismissEndingAfterTheGraceTimeShowsTheWaitingHUDThenHidesIt() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        hud.dismissWithDelay(2.0)
+        idle(500)
+        assertFalse(hud.visible)
+        idle(1000)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        idle(1000)
+        assertFalse(hud.visible)
+    }
+
+    // While a show waits for its grace time, the state already reads the kind it will show (master set it only when the
+    // HUD appeared, so it read Hidden during the wait).
+    @Test
+    fun aWaitingShowReadsItsStateBeforeItAppears() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        assertFalse(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        hud.showProgress(0.3f)
+        idle(300)
+        assertFalse(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+    }
+
     // The grace-time table (iOS `pendingShow`, `present` and its in-place branch). Each test fails on the previous commit.
 
     // iOS keeps the first wait: a repeat spinner is in place, counts again, and shows at the first deadline.
