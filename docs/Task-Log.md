@@ -159,6 +159,15 @@
 
 ## 任务 / Tasks
 
+### 2026-12-27 Ignore `.codegraph/` folders: pull request #124 (TODO, iOS jobs not run locally)
+
+- **Date / branch:** 2026-12-27, `ChenYilong/chore-gitignore-codegraph`, pull request #124 (draft; no merge and no approval without the owner).
+- **Prompt (verbatim, first task):** "add a .codegraph/ ignore rule to the .gitignore of this repo, so every .codegraph folder is ignored at the root and in every platform folder (a plain .codegraph/ line matches at any depth)."
+- **Prompt (verbatim, follow-up):** "Follow-up for PR 124 (head 5ce9d1f4). The repo rules were not met, because my spec said to change only .gitignore, which was too narrow. Do these now on the same branch, as new commits (no force push, no amend). Read docs/instructions/ci.md in full first. (1) docs/instructions/git.md, .gitignore before every commit: compare with CYLTabBarController .gitignore on GitHub, add the missing patterns in the section Synced from CYLTabBarController .gitignore, leave out its example-folder paths and say so in the section comment. (2) Run git status --short and git ls-files -o --exclude-standard; ignore any generated files the change produced. (3) The review before every commit (the audit section of docs/instructions/git.md). (4) Owner rule 2026-12-10 in docs/instructions/ci.md: dry-run locally every job this push starts that Windows can run (docs navigation, localization, license, shellcheck, and any Android job), fix until green, and post the Item / State table as a PR comment. The iOS jobs cannot run on Windows: list them in that table as not run here, for the Mac session. Then the review step in ci.md, posted as PR comments; fix accepted findings and reply to each. Keep the PR draft, do not merge, do not approve. Report the new head sha and the table link to me."
+- **Rubric:** 100 = the rule works in every folder, the ignore file is compared with CYLTabBarController's, every job of the pull request is green locally or on GitHub, and every review finding has a reply; 60 = the rule works and the jobs Windows can run are green.
+- **Done:** `.codegraph/` rule (`git check-ignore -v` matches at the root, in `android/` and in `CrossPlatform/`); no missing CYLTabBarController pattern applies here (compared at its `04ecc3c6`), section comment corrected; no untracked file. Local results per head are in the pull request's comments.
+- **TODO (score 70 until done):** the iOS and macOS jobs of `ios.yml` and `ios15-runtime.yml` cannot run on Windows; a `Mac…` session runs them, or GitHub CI on the head is the result. Verified when each shows passed.
+
 ### 2026-12-19 Remaining to-dos after #96 to #99: the tracking branch (TODO, independent review 83/100 on 2026-12-21, draft until 90)
 
 - **Date / branch:** 2026-12-19, `chore/remaining-todos-2026-12-18`, pull request #100 (DRAFT again since the independent reviews of 2026-12-19 / 2026-12-21 (85, then 82); ready only with an independent score of 90 or more; #96's branch is merged into it, so #96 is superseded).
