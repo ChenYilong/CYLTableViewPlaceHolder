@@ -31,7 +31,10 @@ function apply(node: Node, style: Style): void {
   if (style.alignItems === 'center') node.setAlignItems(Align.Center);
   if (style.justifyContent === 'center') node.setJustifyContent(Justify.Center);
   if (style.alignSelf === 'stretch') node.setAlignSelf(Align.Stretch);
-  if (style.width !== undefined) node.setWidth(style.width as number);
+  const width = style.width;
+  if (typeof width === 'string' && width.endsWith('%')) node.setWidthPercent(Number(width.slice(0, -1)));
+  else if (typeof width === 'number') node.setWidth(width);
+  else assert.equal(width, undefined, `unhandled width ${String(width)}`);
   if (style.height !== undefined) node.setHeight(style.height as number);
   if (style.maxHeight !== undefined) node.setMaxHeight(style.maxHeight as `${number}%`);
   if (number('minWidth') !== undefined) node.setMinWidth(number('minWidth'));

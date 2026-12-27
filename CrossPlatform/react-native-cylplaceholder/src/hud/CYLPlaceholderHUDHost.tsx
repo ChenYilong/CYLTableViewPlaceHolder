@@ -27,7 +27,7 @@ export function CYLPlaceholderHUDHost({ children, store = cylPlaceholderJSHUDSto
         <View style={styles.overlay} pointerEvents="box-none" accessibilityLiveRegion="polite">
           {state.kind === 'components' ? (
             <View style={styles.panel}>
-              <ScrollView style={styles.panelScroll}>
+              <ScrollView style={styles.panelScroll} keyboardShouldPersistTaps="handled">
                 <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} style={styles.panelStack} />
               </ScrollView>
             </View>
