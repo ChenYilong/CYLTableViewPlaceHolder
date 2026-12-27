@@ -5,8 +5,8 @@
 ### Fixed / 修复
 
 - React Native without the native half: `showComponents` showed only a blank button; the JavaScript HUD panel now takes
-  the height of its rows. /
-  React Native（无原生部分时）：`showComponents` 只显示一个空白按钮；JavaScript HUD 面板现在按内容行的高度显示。
+  the height of its rows, and a long list scrolls inside it. /
+  React Native（无原生部分时）：`showComponents` 只显示一个空白按钮；JavaScript HUD 面板现在按内容行的高度显示，长列表在面板内滚动。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does

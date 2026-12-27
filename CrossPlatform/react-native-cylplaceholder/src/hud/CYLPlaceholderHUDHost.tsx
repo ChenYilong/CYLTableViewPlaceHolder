@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { CYLPlaceholderStackFallback } from '../placeholder/CYLPlaceholderStackFallback.tsx';
 import { cylPlaceholderJSHUDStore, type CYLPlaceholderHUDStore } from './hudStore.ts';
 
@@ -27,7 +27,9 @@ export function CYLPlaceholderHUDHost({ children, store = cylPlaceholderJSHUDSto
         <View style={styles.overlay} pointerEvents="box-none" accessibilityLiveRegion="polite">
           {state.kind === 'components' ? (
             <View style={styles.panel}>
-              <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} style={styles.panelStack} />
+              <ScrollView style={styles.panelScroll}>
+                <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} style={styles.panelStack} />
+              </ScrollView>
             </View>
           ) : (
             <View style={styles.box} accessible accessibilityLabel={state.status}>
@@ -52,6 +54,8 @@ const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   box: { minWidth: 96, maxWidth: 260, padding: 20, borderRadius: 14, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.78)' },
   panel: { width: '86%', maxHeight: '80%', borderRadius: 14, backgroundColor: '#FFFFFF' },
+  // A list taller than the panel's maxHeight scrolls inside it; a short one keeps the height of its rows.
+  panelScroll: { flexGrow: 0, flexShrink: 1 },
   // The stack fills its parent by default (flex: 1); the panel takes its height from the stack, so there it must size to its rows.
   panelStack: { flex: 0 },
   track: { width: 160, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
