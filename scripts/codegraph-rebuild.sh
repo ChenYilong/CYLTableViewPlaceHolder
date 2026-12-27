@@ -16,23 +16,25 @@ DEFAULT_ROOT=/Volumes/obsidian/chenyilong/chenyilong/CYLTableViewPlaceHolder
 ROOT=$(cd "${1:-$DEFAULT_ROOT}" && pwd)
 
 has_build_file() {
-    local f
-    for f in "$1"/Package.swift "$1"/*.podspec "$1"/*.xcodeproj "$1"/Podfile "$1"/build.gradle "$1"/build.gradle.kts \
-        "$1"/settings.gradle "$1"/settings.gradle.kts "$1"/package.json "$1"/pubspec.yaml "$1"/oh-package.json5 \
-        "$1"/project.config.json "$1"/CMakeLists.txt; do
-        [ -e "$f" ] && return 0
+    local dir="$1" f
+    for f in "$dir"/Package.swift "$dir"/*.podspec "$dir"/*.xcodeproj "$dir"/Podfile "$dir"/build.gradle "$dir"/build.gradle.kts \
+        "$dir"/settings.gradle "$dir"/settings.gradle.kts "$dir"/package.json "$dir"/pubspec.yaml "$dir"/oh-package.json5 \
+        "$dir"/project.config.json "$dir"/CMakeLists.txt; do
+        [[ -e "$f" ]] && return 0
     done
     return 1
 }
 
 # Prints one number from `codegraph status --json`: status_field <folder> <python expression on d>
 status_field() {
-    codegraph status --json "$1" | python3 -I -c "import json,sys; d=json.load(sys.stdin); print($2)"
+    local folder="$1" expression="$2"
+    codegraph status --json "$folder" | python3 -I -c "import json,sys; d=json.load(sys.stdin); print($expression)"
 }
 
 # Prints the indexed files that have errors, one path per line.
 failed_files() {
-    python3 -I - "$1/.codegraph/codegraph.db" <<'PY'
+    local folder="$1"
+    python3 -I - "$folder/.codegraph/codegraph.db" <<'PY'
 import pathlib, sqlite3, sys
 db = sqlite3.connect(pathlib.Path(sys.argv[1]).as_uri() + "?mode=ro", uri=True)
 for (path,) in db.execute("SELECT path FROM files WHERE errors IS NOT NULL AND errors NOT IN ('', '[]') ORDER BY path"):
@@ -42,19 +44,23 @@ PY
 
 # True when a failed file is a .h header with @class (parsed as C without the mapping).
 needs_objc_mapping() {
-    local file
+    local folder="$1" failed="$2" file
     while IFS= read -r file; do
         case "$file" in
-        *.h) grep -q '@class' "$1/$file" && return 0 ;;
+        *.h) grep -q '@class' "$folder/$file" && return 0 ;;
+        *) ;;
         esac
-    done <<<"$2"
+    done <<<"$failed"
     return 1
 }
 
 FOLDERS=("$ROOT")
 for dir in "$ROOT"/* "$ROOT"/CrossPlatform/*; do
-    [ -d "$dir" ] || continue
-    case "${dir#"$ROOT"/}" in Carthage | Pods | Examples | CrossPlatform) continue ;; esac
+    [[ -d "$dir" ]] || continue
+    case "${dir#"$ROOT"/}" in
+    Carthage | Pods | Examples | CrossPlatform) continue ;;
+    *) ;;
+    esac
     if has_build_file "$dir"; then FOLDERS+=("$dir"); fi
 done
 
@@ -65,15 +71,15 @@ for dir in "${FOLDERS[@]}"; do
     name=${name#/}
     name=${name:-.}
     echo "=== $name"
-    [ -d "$dir/.codegraph" ] || codegraph init -y "$dir"
+    [[ -d "$dir/.codegraph" ]] || codegraph init -y "$dir"
     codegraph index "$dir"
     codegraph status "$dir"
     errors=$(status_field "$dir" "d['index']['filesWithParseErrors']")
     mapping=no
-    [ -f "$dir/codegraph.json" ] && grep -q '"\.h"' "$dir/codegraph.json" && mapping="already there"
-    if [ "$errors" -gt 0 ]; then
+    [[ -f "$dir/codegraph.json" ]] && grep -q '"\.h"' "$dir/codegraph.json" && mapping="already there"
+    if [[ "$errors" -gt 0 ]]; then
         failed=$(failed_files "$dir")
-        if [ ! -e "$dir/codegraph.json" ] && needs_objc_mapping "$dir" "$failed"; then
+        if [[ ! -e "$dir/codegraph.json" ]] && needs_objc_mapping "$dir" "$failed"; then
             printf '{\n  "extensions": {\n    ".h": "objc"\n  }\n}\n' >"$dir/codegraph.json"
             mapping=added
             codegraph index "$dir"
@@ -81,7 +87,7 @@ for dir in "${FOLDERS[@]}"; do
             errors=$(status_field "$dir" "d['index']['filesWithParseErrors']")
         fi
     fi
-    if [ "$errors" -gt 0 ]; then
+    if [[ "$errors" -gt 0 ]]; then
         FAILURES+="$name:"$'\n'"$(failed_files "$dir")"$'\n'
     fi
     counts=$(status_field "$dir" "'%s | %s | %s' % (d['fileCount'], d['nodeCount'], d['edgeCount'])")
@@ -92,7 +98,7 @@ echo
 echo "| Folder | Files | Nodes | Edges | Parse failures | .h to objc mapping |"
 echo "|:---|---:|---:|---:|---:|:---|"
 printf '%s\n' "${ROWS[@]}"
-if [ -n "$FAILURES" ]; then
+if [[ -n "$FAILURES" ]]; then
     echo
     echo "Files with parse failures:"
     printf '%s' "$FAILURES"

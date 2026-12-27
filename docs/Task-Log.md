@@ -5107,7 +5107,7 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
-### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/dagon`)
+### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/chore-cyl-scripts-catalog`)
 
 - **Prompt (coordinator task `task_39a39ed5db69`, verbatim):**
 
@@ -5129,5 +5129,5 @@ Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and 
 
 - Owner decided 2026-12-27: `.codegraph/` is in `.gitignore` (done, checked with `git check-ignore`).
 - TODO: decide whether `codegraph.json` goes into `.gitignore` or is committed (owner's decision). Score 0.
-- TODO: commit of this script is local only (task: no push), so there is no pull request yet. Score 0.
+- PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open as a draft, not merged. The `.gitignore` sentence in "Result" describes the run; the same pull request adds the rule.
 - **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
