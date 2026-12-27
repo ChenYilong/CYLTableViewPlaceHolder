@@ -60,7 +60,13 @@ class CYLPlaceholderHUDTest {
         assertTrue(hud.visible)
         assertEquals(CYLPlaceholderHUDState.Custom, hud.state)
         assertTrue(completed)
-        hud.dismiss()
+        // As iOS: the spinner's activity and the components' activity both wait for popActivity.
+        assertEquals(2, hud.activityCount)
+        hud.popActivity()
+        assertTrue(hud.visible)
+        hud.popActivity()
+        idle(1000)
+        assertFalse(hud.visible)
         hud.show()
         idle(500)
         assertTrue(hud.visible)
@@ -97,6 +103,52 @@ class CYLPlaceholderHUDTest {
         hud.showWithStatus("b")
         idle(1000)
         assertTrue(hud.visible)
+    }
+
+    // As iOS: a box progress shown while a top bar shows updates in place, so the earlier delayed dismiss still hides it.
+    @Test
+    fun aBoxProgressReplacingATopBarIsStillDismissed() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.3f)
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(300)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.Box
+        hud.showProgress(0.5f)
+        idle(3000)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
+    }
+
+    // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
+    @Test
+    fun aProgressCountsOnceUntilPopped() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.showProgress(0.2f)
+        hud.showProgress(0.4f)
+        assertEquals(1, hud.activityCount)
+        hud.popActivity()
+        idle(1000)
+        assertFalse(hud.visible)
+    }
+
+    // A show waiting for its grace time is in place (iOS `pendingShow`): a repeat show neither restarts the
+    // dismissal state nor counts as a new HUD for the delayed dismiss; the HUD still shows and hides on time.
+    @Test
+    fun aRepeatShowWhileTheGraceTimeRunsIsInPlace() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.showWithStatus("a")
+        idle(300)
+        hud.showWithStatus("b")
+        idle(1200)
+        assertTrue(hud.visible)
+        assertEquals(2, hud.activityCount)
+        hud.dismissWithDelay(1.0)
+        idle(1500)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
     }
 
     @Test

@@ -256,8 +256,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private var generation = 0
     private var ending = false
 
+    // As iOS: a box update of a shown HUD is in place even when a top bar shows (iOS removes the bar); a top bar
+    // update needs the bar shown; a fading HUD is not updated in place.
     private fun updatesInPlace(newState: CYLPlaceholderHUDState, topBarShown: Boolean) =
-        visible && !ending && state == newState && (topBar.parent === this) == topBarShown
+        visible && !ending && !topBarFading && state == newState && (!topBarShown || topBar.parent === this)
 
     // The pending show of a progress (the grace time); it shows [status], which the calls made meanwhile keep current.
     private var progressGrace: Runnable? = null
@@ -404,9 +406,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 updatesInPlace(CYLPlaceholderHUDState.Loading, false))
         }
         if (graceTimeInterval > 0 && !visible) {
+            if (graceRunnable == null) generation++
             graceRunnable?.let { handler.removeCallbacks(it) }
             graceRunnable = start
-            generation++
             handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
         } else {
             start.run()
@@ -432,10 +434,12 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             }
             if (topBarFill != null || topBarFading) return
         }
+        if (activityCount == 0 && !(topBarStyle && this.progress >= 1f)) activityCount++
         if (graceTimeInterval > 0 && !visible) {
             // Kept in the property, so showProgress(progress) and setStatus see it while the HUD waits.
             this.status = status
             if (progressGrace == null || progressGrace !== graceRunnable) {
+                val waiting = graceRunnable != null
                 cancelGrace()
                 val start = Runnable {
                     graceRunnable = null
@@ -444,7 +448,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 }
                 progressGrace = start
                 graceRunnable = start
-                generation++
+                if (!waiting) generation++
                 handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
             }
             return
@@ -498,7 +502,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         }
         moveTopBar((progress * 1000).toInt())
         present()
-        if (progress >= 1f) endTopBar(null)
+        if (progress >= 1f) {
+            generation++
+            endTopBar(null)
+        }
     }
 
     private fun moveTopBar(target: Int) {
@@ -600,12 +607,14 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     /** Shows your [components]; [actions] handle their buttons (`showComponents:actions:`). */
     fun showComponents(components: List<CYLPlaceholderComponent>, actions: Map<String, CYLPlaceholderActionHandler>?) {
+        activityCount++
         this.actions = actions.orEmpty()
         showContent(CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, components, actions), null, null, null)
     }
 
     /** Shows [scenario]; [actions] handle its buttons (`showScenario:actions:`). */
     fun showScenario(scenario: CYLPlaceholderScenario, actions: Map<String, CYLPlaceholderActionHandler>?) {
+        activityCount++
         this.actions = actions.orEmpty()
         showContent(CYLPlaceholderHUDState.Custom, CYLPlaceholderStackView(context, scenario, actions), null, null, null)
     }
