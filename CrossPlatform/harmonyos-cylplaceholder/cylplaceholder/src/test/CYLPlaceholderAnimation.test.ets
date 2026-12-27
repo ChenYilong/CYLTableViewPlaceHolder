@@ -24,7 +24,8 @@ import {
   CYLPlaceholderItemAnimatorRegistry,
   CYLPlaceholderItemViewAnimator,
   CYLPlaceholderPlayableContentView,
-  CYLPlaceholderRegisterAnimatedItemType
+  CYLPlaceholderRegisterAnimatedItemType,
+  CYLPlaceholderBundledAnimationURL
 } from '../main/ets/CYLPlaceholderAnimation';
 import { CYLAnimatedItemEngines, CYLAnimatedItemPlayer, cylAnimatedItemTypeOf } from 'cyl-animated-item';
 import { CYLAnimatedItemEnginePlaceholderAnimator, CYLAnimatedItemEngineContentView } from '../main/ets/CYLAnimatedItemEnginePlaceholderAnimator';
@@ -161,6 +162,15 @@ class CountingPlayer extends CYLAnimatedItemPlayer {
 
 export default function placeholderAnimationTest() {
   describe('CYLPlaceholderAnimation', () => {
+    it('bundledSuccessRiveGetsItsTrigger', 0, () => {
+      const path = 'cylplaceholder/animations/CYLPlaceholderSuccess.riv';
+      // The same fragment the example's animation detail page passes for this file.
+      expect(CYLPlaceholderBundledAnimationURL('CYLPlaceholderSuccess.riv', path))
+        .assertEqual(path + '#stateMachine=State%20Machine%201&triggerInput=Trigger%20explosion');
+      const other = 'cylplaceholder/animations/CYLPlaceholderLoading.riv';
+      expect(CYLPlaceholderBundledAnimationURL('CYLPlaceholderLoading.riv', other)).assertEqual(other);
+    });
+
     it('splitsURLs', 0, () => {
       expect(CYLPlaceholderAnimationExtensionOfURL('cylplaceholder/animations/A.JSON')).assertEqual('json');
       expect(CYLPlaceholderAnimationExtensionOfURL('/data/x.riv#artboard=Main&duration=1')).assertEqual('riv');

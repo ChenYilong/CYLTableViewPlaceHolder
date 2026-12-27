@@ -5136,6 +5136,7 @@ The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. 
   - **Why the fix sits where it does:** the Success file ships in the library, so the library adds its options; the four other `.riv` files ship in the example bundle, so only the example can know theirs. The engine (CYLTabBarController's) plays them once it gets the options, so nothing was changed there.
   - **TODO:** RefreshBow shows black on its detail page.
   - **TODO:** run on an arm64 device with the GPU renderer.
-  - **TODO:** run the TapToReload scenario page.
+  - **TODO:** run the TapToReload and RefreshIcon scenario pages.
+  - **TODO:** the HUD page cycles through `CYLRefreshIcon.riv`, which the HarmonyOS library does not ship.
   - **TODO:** Android (`android/placeholder`) and the mini program also list `CYLPlaceholderSuccess.riv` in their scenario catalogs and their libraries never pass "Trigger explosion"; check on both whether the Success placeholder has the same fault, and whether Explore, House, LightSwitch and RefreshSpace move there (not run, no code changed).
   - **TODO:** the one-off first-frame freeze of `CYLPlaceholderPullToRefresh.riv`.

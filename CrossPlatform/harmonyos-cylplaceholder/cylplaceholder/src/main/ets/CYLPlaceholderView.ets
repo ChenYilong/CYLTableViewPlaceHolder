@@ -78,9 +78,7 @@ import {
   CYLPlaceholderAnimationViewModel,
   CYLPlaceholderPlayableContentView,
   CYLPlaceholderRegisterAnimationFactory,
-  CYLPlaceholderAnimationOptionRiveStateMachine,
-  CYLPlaceholderAnimationOptionRiveTriggerInput,
-  CYLPlaceholderAnimationURLWithOptions
+  CYLPlaceholderBundledAnimationURL
 } from './CYLPlaceholderAnimation';
 import { CYLPlaceholderResourceReporter } from './CYLPlaceholderResourceReporter';
 import {
@@ -505,7 +503,7 @@ export class CYLPlaceholderViewModel {
     this.cyl_releaseAnimation();
     this.animationAttachedFileName = name;
     const bundled = CYLPlaceholderViewModel.pathForBundledAnimation(name);
-    const path = bundled !== null ? cylBundledAnimationURL(name, bundled) : name;
+    const path = bundled !== null ? CYLPlaceholderBundledAnimationURL(name, bundled) : name;
     const side = Math.max(1, this.imageSide);
     if (CYLPlaceholderResourceReporter.enabled && !CYLPlaceholderAnimationFileExists(path)) {
       // The red status bar names it (CYLPlaceholderStatusController.cyl_showsMissingResources); the player is still tried.
@@ -903,21 +901,6 @@ export class CYLPlaceholderViewModel {
   static pathForBundledAnimation(fileName: string): string | null {
     return CYLPlaceholderBundledAnimationFileNames.includes(fileName) ? 'cylplaceholder/animations/' + fileName : null;
   }
-}
-
-/**
- * A bundled file given by its name, with the Rive options it needs to draw anything (as iOS `scenarioAnimationOptions`).
- * iOS names only Success's state machine; this player also needs the "Trigger explosion" input to fire the burst:
- * without it the icon stayed empty on every play.
- */
-function cylBundledAnimationURL(name: string, path: string): string {
-  if (name !== 'CYLPlaceholderSuccess.riv') {
-    return path;
-  }
-  const options: Record<string, string> = {};
-  options[CYLPlaceholderAnimationOptionRiveStateMachine] = 'State Machine 1';
-  options[CYLPlaceholderAnimationOptionRiveTriggerInput] = 'Trigger explosion';
-  return CYLPlaceholderAnimationURLWithOptions(path, options);
 }
 
 function readString(value: Object | undefined): string | null {
