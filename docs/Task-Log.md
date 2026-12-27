@@ -5134,3 +5134,8 @@ Task: fix two React Native bugs in CYLTableViewPlaceHolder, each proven on an em
   with them they pass (React Native 0.76.9 and 0.89.1). On the emulator the sampled chips change the style and the HUD
   stays after 4 s. All nine headers were seen drawing only together with #111.
 - **Local CI (Windows, JDK 17):** all nine steps of `scripts/ci-android-tests.sh` passed; CYLTabBarController `b234d37b`.
+- **Review (advisor, two rounds) and Gitar:** round 1 asked for doc comments (done) and about the activity count. The first
+  reply ("same as iOS") was wrong: iOS updates the same spinner or progress in place without bumping `generation`, so a
+  pending dismiss still hides it. Round 2 caught this; Android now does the same.
+- TODO: a show made while a dismiss is already fading out is still removed at the end of the fade on Android (iOS keeps
+  it); older than this branch and not reproduced on the emulator. Score 0.

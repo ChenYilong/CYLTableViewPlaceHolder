@@ -251,8 +251,13 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private val dismissRunnable = Runnable { dismiss() }
     private var graceRunnable: Runnable? = null
 
-    // Counts the shows: a delayed dismiss asked for before a later show is skipped (iOS `generation`).
+    // Counts the new HUDs: a delayed dismiss asked for before a later one is skipped (iOS `generation`). The same spinner or
+    // progress shown again updates in place and does not count. `ending`: a dismiss is under way, so the next show is new.
     private var generation = 0
+    private var ending = false
+
+    private fun updatesInPlace(newState: CYLPlaceholderHUDState, topBarShown: Boolean) =
+        visible && !ending && state == newState && (topBar.parent === this) == topBarShown
 
     // The pending show of a progress (the grace time); it shows [status], which the calls made meanwhile keep current.
     private var progressGrace: Runnable? = null
@@ -337,8 +342,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         bringToFront()
     }
 
-    private fun showContent(newState: CYLPlaceholderHUDState, content: View?, statusText: CharSequence?, icon: Drawable?, animation: String?) {
-        generation++
+    private fun showContent(newState: CYLPlaceholderHUDState, content: View?, statusText: CharSequence?, icon: Drawable?, animation: String?, inPlace: Boolean = false) {
+        if (!inPlace) generation++
+        ending = false
         handler.removeCallbacks(dismissRunnable)
         cancelTopBarEnd()
         removeTopBar()
@@ -394,7 +400,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         val start = Runnable {
             graceRunnable = null
             spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(contentColor)
-            showContent(CYLPlaceholderHUDState.Loading, if (loadingAnimationFileName == null) spinner else null, status, null, loadingAnimationFileName)
+            showContent(CYLPlaceholderHUDState.Loading, if (loadingAnimationFileName == null) spinner else null, status, null, loadingAnimationFileName,
+                updatesInPlace(CYLPlaceholderHUDState.Loading, false))
         }
         if (graceTimeInterval > 0 && !visible) {
             graceRunnable?.let { handler.removeCallbacks(it) }
@@ -454,7 +461,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         if (progressStyle == CYLPlaceholderHUDProgressStyle.TopBar) {
             showTopBar(statusText)
         } else {
-            showContent(CYLPlaceholderHUDState.Progress, bar, statusText, null, progressAnimationFileName)
+            showContent(CYLPlaceholderHUDState.Progress, bar, statusText, null, progressAnimationFileName,
+                updatesInPlace(CYLPlaceholderHUDState.Progress, false))
         }
     }
 
@@ -467,7 +475,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         }
 
     private fun showTopBar(statusText: CharSequence?) {
-        generation++
+        if (!updatesInPlace(CYLPlaceholderHUDState.Progress, true)) generation++
+        ending = false
         handler.removeCallbacks(dismissRunnable)
         cancelTopBarEnd()
         state = CYLPlaceholderHUDState.Progress
@@ -617,20 +626,24 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     fun dismissWithDelay(delay: Double) = dismissWithDelay(delay, null)
 
     /**
-     * Hides after [delay] seconds, then calls [completion] (`dismissWithDelay:completion:`). When the HUD is shown again
-     * meanwhile, it stays and only [completion] runs.
+     * Hides after [delay] seconds, then calls [completion] (`dismissWithDelay:completion:`). When another HUD is shown
+     * meanwhile, it stays and only [completion] runs; the same spinner or progress updated in place is still hidden.
      */
     fun dismissWithDelay(delay: Double, completion: CYLPlaceholderHUDDismissCompletion?) {
         handler.removeCallbacks(dismissRunnable)
         graceRunnable?.let { handler.removeCallbacks(it); graceRunnable = null }
         // At once, so a show() right after counts from 1 even though the queued dismiss below is then skipped.
-        if (delay <= 0) activityCount = 0
+        if (delay <= 0) {
+            activityCount = 0
+            ending = true
+        }
         val asked = generation
         handler.postDelayed({
             if (asked != generation) {
                 completion?.invoke()
                 return@postDelayed
             }
+            ending = true
             activityCount = 0
             val finish = dismissed(completion)
             when {

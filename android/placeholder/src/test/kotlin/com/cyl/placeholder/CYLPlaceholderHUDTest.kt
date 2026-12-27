@@ -67,6 +67,38 @@ class CYLPlaceholderHUDTest {
         assertEquals(1, hud.activityCount)
     }
 
+    // As iOS: the same spinner or progress shown again updates in place, so the delayed dismiss still hides it.
+    @Test
+    fun anUpdateInPlaceStillEndsWithTheDelayedDismiss() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        val shows = listOf<() -> Unit>({ hud.showWithStatus("a") }, { hud.showProgress(0.3f) }, {
+            hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+            hud.showProgress(0.5f)
+        })
+        for (show in shows) {
+            show()
+            idle(500)
+            hud.dismissWithDelay(2.0)
+            idle(500)
+            show()
+            idle(3000)
+            assertFalse(hud.visible)
+            assertEquals(0, hud.activityCount)
+        }
+    }
+
+    // As iOS: a show after dismiss() is a new HUD, even the same spinner.
+    @Test
+    fun theSameSpinnerShownAfterDismissStays() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.showWithStatus("a")
+        idle(500)
+        hud.dismiss()
+        hud.showWithStatus("b")
+        idle(1000)
+        assertTrue(hud.visible)
+    }
+
     @Test
     fun successHidesByItselfAfterItsDisplayDuration() {
         val hud = CYLPlaceholderHUD(activity, container)
