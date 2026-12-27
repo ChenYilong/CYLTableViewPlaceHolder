@@ -10,6 +10,14 @@
 - Examples: the main example and `Example-Scenarios` use Swift Package Manager; no example has a `Podfile`. /
   示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；所有示例都不再有 `Podfile`。
 
+### Known issues / 已知问题
+
+- Carthage source builds (a branch or commit pin, or `--no-use-binaries`) may fail with an `xcodebuild -list` timeout:
+  Carthage lists every Xcode project in the checkout, and `Example-Scenarios` resolves its animation engine packages
+  to be listed. A tagged release with the default binaries is not affected. /
+  Carthage 源码构建（按分支或提交固定版本，或 `--no-use-binaries`）可能因 `xcodebuild -list` 超时失败：Carthage 会列出
+  检出目录里的每个 Xcode 工程，而 `Example-Scenarios` 需要先解析动画引擎包。带 tag 的发布版本使用默认二进制时不受影响。
+
 ### Fixed / 修复
 
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
