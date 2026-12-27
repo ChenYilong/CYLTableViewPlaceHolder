@@ -288,6 +288,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      * the timer shows. Otherwise [showNow] runs at once.
      */
     private fun request(newState: CYLPlaceholderHUDState, inPlace: Boolean, isBar: Boolean, showNow: () -> Unit) {
+        // A new request is not a fade any more (iOS clears `fadingOut` in `present`): a repeat during the wait is in place.
+        ending = false
         if (!inPlace) generation++
         val waiting = pendingShow
         if (!waiting && !(graceTimeInterval > 0 && !visible)) {
@@ -453,7 +455,6 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     fun showProgress(progress: Float, status: CharSequence?) {
         this.progress = progress.coerceIn(0f, 1f)
         bar.progress = (this.progress * 1000).toInt()
-        this.status = status
         val topBarStyle = progressStyle == CYLPlaceholderHUDProgressStyle.TopBar
         if (topBarStyle && this.progress >= 1f) {
             // iOS `showTopBar` at 100 %: a waiting top bar is dropped (`dismissAnimated`), a shown one ends, and a waiting or
@@ -470,6 +471,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             if (topBarFill != null) return
         }
         if (activityCount == 0 && !(topBarStyle && this.progress >= 1f)) activityCount++
+        // After the early returns above: an ignored call (a top bar at 100 % with nothing to end) leaves the status alone.
+        this.status = status
         presentProgress()
     }
 

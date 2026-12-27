@@ -345,6 +345,42 @@ class CYLPlaceholderHUDTest {
         assertEquals("Almost", hud.placeholderView?.textLabel?.text.toString())
     }
 
+    // A HUD reused after a dismiss: the next wait's repeat show is in place (iOS `fadingOut` is cleared when a show is
+    // presented), so the delayed dismiss between the two shows still ends the HUD. Fails while the earlier dismiss's flag
+    // stays set through the wait.
+    @Test
+    fun aReusedHUDsWaitingShowIsInPlaceAfterAnEarlierDismiss() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(500)
+        hud.dismiss()
+        idle(1000)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(300)
+        hud.show()
+        idle(3000)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
+    }
+
+    // A top bar at 100 % returns before it touches anything (iOS `showTopBar`), so the spinner waiting for its deadline keeps
+    // its own text, not the status of the ignored call.
+    @Test
+    fun aTopBarAt100PercentLeavesAWaitingSpinnersTextAlone() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showWithStatus("Loading")
+        idle(300)
+        hud.showProgress(1.0f, "Done")
+        idle(1000)
+        assertTrue(hud.visible)
+        assertEquals("Loading", hud.placeholderView?.textLabel?.text.toString())
+    }
+
     // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
     @Test
     fun aProgressCountsOnceUntilPopped() {
