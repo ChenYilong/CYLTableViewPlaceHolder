@@ -67,18 +67,22 @@ test('cyl-placeholder renders, escapes, reports the button and loads', { skip },
   const status = find('[role=status]');
   const result = { title: find('.title').textContent, markup: !!find('b'), alt: find('img').alt,
     buttonInStatus: !!status.querySelector('button'), idle: visible('.spinner') };
+  find('button').focus();
   find('button').click();
   element.setAttribute('loading', '');
   element.setAttribute('heading', 'Loading');
   Object.assign(result, { actions, spinner: visible('.spinner'), button: visible('button'), image: visible('img'),
     busy: element.shadowRoot.querySelectorAll('[aria-busy]').length, sameStatus: find('[role=status]') === status,
     statusText: status.textContent });
+  find('button').click();
+  Object.assign(result, { actionsWhileLoading: actions, focused: element.shadowRoot.activeElement === find('button'),
+    disabled: find('button').getAttribute('aria-disabled') });
   element.hidden = true;
   result.display = getComputedStyle(element).display;
   return result;`);
   assert.deepStrictEqual(result, {
-    title: '<b>x</b>', markup: false, alt: '', buttonInStatus: false, idle: false, actions: 1, spinner: true, button: false,
-    image: false, busy: 0, sameStatus: true, statusText: 'Loading', display: 'none'
+    title: '<b>x</b>', markup: false, alt: '', buttonInStatus: false, idle: false, actions: 1, spinner: true, button: true,
+    image: false, busy: 0, sameStatus: true, statusText: 'Loading', actionsWhileLoading: 1, focused: true, disabled: 'true', display: 'none'
   });
 });
 

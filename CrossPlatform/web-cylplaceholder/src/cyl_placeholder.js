@@ -21,6 +21,7 @@
     .hint { margin: 8px 0 0; font-size: 0.875em; color: var(--cyl-placeholder-text-color, CanvasText); opacity: 0.7; }
     button { margin-top: 16px; min-width: 140px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px;
       font: inherit; color: #ffffff; background: var(--cyl-placeholder-tint-color, #0066cc); cursor: pointer; }
+    button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
     @supports (font: -apple-system-body) { :host { font: -apple-system-body; font-family: -apple-system, sans-serif; } }
   `;
 
@@ -62,6 +63,7 @@
       this.button = make('button', 'button', this.stack);
       this.button.type = 'button';
       this.button.addEventListener('click', () => {
+        if (this.hasAttribute('loading')) return;
         this.dispatchEvent(new CustomEvent('cylaction', { bubbles: true, composed: true }));
       });
     }
@@ -88,7 +90,9 @@
       if (image && this.icon.getAttribute('src') !== image) this.icon.src = image;
       show(this.titleLine, this.getAttribute('heading'));
       show(this.hintLine, loading ? null : this.getAttribute('hint'));
-      show(this.button, loading ? null : this.getAttribute('button-title'));
+      show(this.button, this.getAttribute('button-title'));
+      // aria-disabled, not disabled: a disabled or hidden button would drop the focus it has.
+      this.button.setAttribute('aria-disabled', String(loading));
     }
   }
 
