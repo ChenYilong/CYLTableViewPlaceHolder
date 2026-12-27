@@ -121,6 +121,22 @@ class CYLPlaceholderHUDTest {
         assertEquals(0, hud.activityCount)
     }
 
+    // The normal top bar completion, showProgress(0.3) then showProgress(1.0), ends its count as iOS does; a later show counts
+    // from 1.
+    @Test
+    fun aTopBarEndedAt100PercentLeavesNoCount() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.3f)
+        idle(300)
+        hud.showProgress(1.0f)
+        idle(3000)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
+        hud.showWithStatus("again")
+        assertEquals(1, hud.activityCount)
+    }
+
     // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
     @Test
     fun aProgressCountsOnceUntilPopped() {

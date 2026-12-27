@@ -432,7 +432,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 cancelGrace()
                 return
             }
-            if (topBarFill != null || topBarFading) return
+            // As iOS (`dismissAnimated`, which `showProgress(1)` ends the bar with): the end ends the count, also while
+            // the bar fills; a bar that already fades out is left alone.
+            if (topBarFading) return
+            activityCount = 0
+            if (topBarFill != null) return
         }
         if (activityCount == 0 && !(topBarStyle && this.progress >= 1f)) activityCount++
         if (graceTimeInterval > 0 && !visible) {
