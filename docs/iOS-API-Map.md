@@ -1365,7 +1365,7 @@
 | `CYLPlaceholderHUD.successImage` (var) | The success icon, or null for the built-in one (`successImage`). | `CYLPlaceholderHUD` `successImage` |  |
 | `CYLPlaceholderHUD.errorImage` (var) | The error icon, or null for the built-in one (`errorImage`). | `CYLPlaceholderHUD` `errorImage` |  |
 | `CYLPlaceholderHUD.infoImage` (var) | The info icon, or null for the built-in one (`infoImage`). | `CYLPlaceholderHUD` `infoImage` |  |
-| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` |  |
+| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` | partial (see docs/Android-API-Map.md) |
 | `CYLPlaceholderHUD.minimumDismissTimeInterval` (var) | The shortest time a success / error / info HUD stays, in seconds (`minimumDismissTimeInterval`). | `CYLPlaceholderHUD` `minimumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.maximumDismissTimeInterval` (var) | The longest time it stays, in seconds (`maximumDismissTimeInterval`). | `CYLPlaceholderHUD` `maximumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.fadeInAnimationDuration` (var) | The fade-in duration, in seconds (`fadeInAnimationDuration`). | `CYLPlaceholderHUD` `fadeInAnimationDuration` |  |
