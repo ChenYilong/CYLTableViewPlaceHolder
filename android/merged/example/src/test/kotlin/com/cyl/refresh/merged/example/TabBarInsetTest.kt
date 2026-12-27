@@ -136,11 +136,9 @@ class TabBarInsetTest {
                 }
                 val rangeWithoutPadding = layoutWithPadding(0)
                 val listHeight = list.height
-                println("CYLRANGE flat=$flat pad=0 listHeight=$listHeight range=$rangeWithoutPadding")
                 assertTrue("the list is taller than the viewport, so it can scroll", listHeight > VIEWPORT_HEIGHT)
                 for (pad in listOf(9, 231)) {
                     val range = layoutWithPadding(pad)
-                    println("CYLRANGE flat=$flat pad=$pad listHeight=${list.height} range=$range")
                     assertEquals("the list keeps its height with padding $pad", listHeight, list.height)
                     assertEquals("the range grows by the padding $pad", rangeWithoutPadding + pad, range)
                 }

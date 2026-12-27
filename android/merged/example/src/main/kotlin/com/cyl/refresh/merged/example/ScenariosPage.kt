@@ -68,7 +68,7 @@ abstract class StackPage : Fragment() {
         return host
     }
 
-    /** Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only). */
+    /** Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only, for every page pushed in it). */
     protected open val listsEndAtBarTop: Boolean get() = false
 
     internal fun push(view: View) {
