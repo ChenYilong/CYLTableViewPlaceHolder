@@ -2,6 +2,7 @@ package com.cyl.placeholder
 
 import android.app.Activity
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import org.junit.Assert.assertEquals
@@ -675,5 +676,70 @@ class CYLPlaceholderHUDTest {
         val density = activity.resources.displayMetrics.density
         assertTrue(view.preferredMaxLayoutWidth in 1..((CYLPlaceholderHUD.MAXIMUM_WIDTH_DP - 32f) * density + 1).toInt())
         hud.dismiss()
+    }
+
+    /** Guard: a timed result bumps the generation, so an earlier delayed dismiss does not hide a result shown after it. */
+    @Test
+    fun aTimedResultShownAfterADelayedDismissIsNotHiddenByIt() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.minimumDismissTimeInterval = 5.0
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(1.0)
+        idle(300)
+        hud.showSuccessWithStatus("Done")
+        idle(1500)
+        assertTrue("the result still shows", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Success, hud.state)
+    }
+
+    /** Guard: a scenario bumps the generation, so an earlier delayed dismiss does not hide a scenario shown after it. */
+    @Test
+    fun aScenarioShownAfterADelayedDismissIsNotHiddenByIt() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(1.0)
+        idle(300)
+        hud.showScenario(CYLPlaceholderScenario.Success, null)
+        idle(1500)
+        assertTrue("the scenario still shows", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Custom, hud.state)
+    }
+
+    /**
+     * Guard: a top bar that reaches 100 % bumps the generation, so an earlier delayed dismiss runs its completion at its own
+     * deadline (300 ms) while the bar still shows, not when the bar has faded (about 1.2 s with the fade set to 1 s here).
+     */
+    @Test
+    fun aTopBarEndingAt100PercentRunsAnEarlierDismissCompletionAtItsOwnTime() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.fadeOutAnimationDuration = 1.0
+        hud.showProgress(0.5f)
+        val start = SystemClock.uptimeMillis()
+        var completedAfter = -1L
+        var shownAtCompletion = false
+        hud.dismissWithDelay(0.3, {
+            completedAfter = SystemClock.uptimeMillis() - start
+            shownAtCompletion = hud.visible
+        })
+        hud.showProgress(1.0f)
+        idle(1500)
+        assertEquals("the completion ran at its own deadline", 300L, completedAfter)
+        assertTrue("the bar still shows when the completion runs", shownAtCompletion)
+    }
+
+    /** A dismiss and a progress in the same turn: the progress is a new show, so the queued dismiss is skipped. */
+    @Test
+    fun aDismissFollowedByAProgressInTheSameTurnKeepsTheProgress() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(300)
+        hud.dismiss()
+        hud.showProgress(0.5f)
+        idle(1500)
+        assertTrue("the progress still shows", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
     }
 }

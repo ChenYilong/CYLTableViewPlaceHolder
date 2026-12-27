@@ -6,13 +6,13 @@
 
 - Android: another HUD (`showComponents`, a result, a different spinner or progress) shown after `dismissWithDelay` was
   hidden by that earlier delayed dismiss. It now stays and only the completion of the old dismiss runs; the same spinner or
-  progress updated in place is still hidden, both as on iOS. This reaches apps with the next Android release. /
+  progress updated in place is still hidden, both as on iOS. Known limit, not changed here: on the box HUD, a show made while its dismiss is already fading out is still removed when the fade ends (iOS keeps it). This reaches apps with the next Android release. /
   Android：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
-  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。下一个 Android 版本起生效。
+  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。已知限制，本次未改：盒式 HUD 在关闭淡出期间再显示的内容，淡出结束时仍会被移除（iOS 会保留）。下一个 Android 版本起生效。
 - Android: `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until
-  `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. /
+  `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. Behavior changes: after a `show` and a `showComponents` or `showScenario`, one `popActivity` no longer hides the HUD; it takes two. A progress now counts as one activity too, so a progress followed by a `show` needs one more `popActivity` than before. /
   Android：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。
-  顶部进度条达到 100 % 时结束其计数。
+  顶部进度条达到 100 % 时结束其计数。行为变化：`show` 之后再调用 `showComponents` 或 `showScenario`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度现在也计为一次活动，因此进度之后再 `show` 需要比以前多一次 `popActivity`。
 - Android: a show that waits for `graceTimeInterval` keeps one timer, as on iOS: a repeat spinner or progress, and a spinner or top
   bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind
   shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once,
