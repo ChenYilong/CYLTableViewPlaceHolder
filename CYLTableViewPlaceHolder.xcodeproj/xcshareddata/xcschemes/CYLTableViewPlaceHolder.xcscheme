@@ -16,7 +16,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "9ADE6FD41C29A0C500214C69"
                BuildableName = "CYLTableViewPlaceHolder.app"
-               BlueprintName = "CYLTableViewPlaceHolder"
+               BlueprintName = "CYLTableViewPlaceHolder-App"
                ReferencedContainer = "container:CYLTableViewPlaceHolder.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -34,7 +34,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9ADE6FD41C29A0C500214C69"
             BuildableName = "CYLTableViewPlaceHolder.app"
-            BlueprintName = "CYLTableViewPlaceHolder"
+            BlueprintName = "CYLTableViewPlaceHolder-App"
             ReferencedContainer = "container:CYLTableViewPlaceHolder.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -57,7 +57,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9ADE6FD41C29A0C500214C69"
             BuildableName = "CYLTableViewPlaceHolder.app"
-            BlueprintName = "CYLTableViewPlaceHolder"
+            BlueprintName = "CYLTableViewPlaceHolder-App"
             ReferencedContainer = "container:CYLTableViewPlaceHolder.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -76,7 +76,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9ADE6FD41C29A0C500214C69"
             BuildableName = "CYLTableViewPlaceHolder.app"
-            BlueprintName = "CYLTableViewPlaceHolder"
+            BlueprintName = "CYLTableViewPlaceHolder-App"
             ReferencedContainer = "container:CYLTableViewPlaceHolder.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

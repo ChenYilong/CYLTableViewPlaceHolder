@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: scripts/ci-build-example.sh <demo folder>    e.g. . or Examples/Example-Scenarios
 #
-# Installs the demo's pods, builds it for the simulator (like CYLTabBarController's scripts/ci-build-example.sh),
+# Builds the demo for the simulator with Swift Package Manager (like CYLTabBarController's scripts/ci-build-example.sh),
 # then installs and launches the app on a booted simulator and saves a screenshot to build/screenshots/<scheme>.png.
 # A build without a screenshot fails: every CI build must show the example running (see instructions.md).
 # ExampleObjC02 then runs its collection UI tests, which save step screenshots to build/screenshots too.
@@ -23,39 +23,15 @@ case "$DEMO" in
   Examples/Example-Scenarios) SCHEME=ExampleScenarios ;;
   *) echo "Unknown demo: $DEMO" >&2; exit 2 ;;
 esac
-# The main example embeds the framework target, which links CYLTabBarController.xcframework (the Cartfile's commit).
-if [[ "$DEMO" == . ]]; then
-  "$ROOT/scripts/cyltabbarcontroller-xcframework.sh" simulator
-fi
 cd "$DEMO"
-# CYLTabBarController stays at exactly the commit the Podfile pins (owner's decision, 2026-11-24: the newest commit of
-# feat/harmony-animated-item-engines). The CI used to rewrite it to the newest commit on any branch, which picked
-# c1d55e9f (feat/dealloc-block-executor-dependency, no `onAnimationEnd`) and broke the build (run 45161339463).
-# CYLTabBarController's newest commit can depend on a CYLDeallocBlockExecutor version that is not on CocoaPods trunk yet
-# (81d012a3, CYLTabBarController draft PR #823, needs ~> 1.4 while trunk has 1.3.0; 1.4.0 is on CYLDeallocBlockExecutor's
-# feat/lifecycle-callbacks, 2026-11-22). Pin that pod to its own newest commit on any branch, as CYLTabBarController is.
-# A demo without a Podfile uses Swift Package Manager (Examples/Example-SwiftUI, since 2026-12-02): nothing to install; xcodebuild
-# resolves the packages (the repository root Package.swift and its CYLTabBarController revision).
-if [[ -f Podfile ]]; then
-  if grep -Eq "pod '(CYLTabBarController|CYLAnimatedItem)'.*:commit" Podfile && ! grep -q "pod 'CYLDeallocBlockExecutor'" Podfile; then
-    DEALLOC=$(CYL_TABBARCONTROLLER_URL=https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$ROOT/scripts/resolve-cyltabbarcontroller-commit.sh")
-    echo "CYLDeallocBlockExecutor newest commit: $DEALLOC"
-    sed -E -i.bak "/pod +'CYLTabBarController'/ a\\
-    pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '${DEALLOC%% *}'
-  " Podfile
-    rm -f Podfile.bak
-  fi
-  # pod install clones CYLTabBarController; GitHub sometimes drops an anonymous clone on CI (2026-11-22): never prompt,
-  # retry up to 4 times.
-  export GIT_TERMINAL_PROMPT=0
-  for attempt in 1 2 3 4; do
-    pod install && break
-    [[ $attempt -lt 4 ]] || { echo "error: pod install failed after $attempt attempts" >&2; exit 1; }
-    echo "pod install failed (attempt $attempt), retrying" >&2
-    sleep $((attempt * 15))
-  done
-fi
+# Every demo resolves this library and its dependencies with Swift Package Manager: nothing to install first.
+export GIT_TERMINAL_PROMPT=0
 WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -1)
+if [[ -n "$WORKSPACE" ]]; then
+  CONTAINER=(-workspace "$WORKSPACE")
+else
+  CONTAINER=(-project "$(find . -maxdepth 1 -name "*.xcodeproj" | head -1)")
+fi
 LOG="$ROOT/build/$SCHEME.log"
 SCREENSHOT="$ROOT/build/screenshots/$SCHEME.png"
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-example.XXXXXX")
@@ -98,12 +74,11 @@ run_ui_tests() {
   [[ -n "$only" ]] || return 0
   for name in $only; do selection+=("-only-testing:$name"); done
   echo "UI tests: $only on $UDID"
-  # A Swift Package Manager demo (no Podfile) tests in derived data of its own: after the generic-simulator build above, a test for
-  # one simulator in the same derived data fails in CYLTabBarController's CYLAnimatedItemSwift target with "Unable to resolve
-  # module dependency: 'CYLUtilsObjC'" (reproduced locally, 2026-12-02, Xcode 27.2).
-  local test_data=$DERIVED_DATA
-  [[ -f Podfile ]] || test_data="$DERIVED_DATA/ui-tests"
-  TEST_RUNNER_CYL_SCREENSHOT_DIR="$ROOT/build/screenshots" xcodebuild test -workspace "$WORKSPACE" -scheme "$SCHEME" \
+  # Tests use derived data of their own: after the generic-simulator build above, a test for one simulator in the same derived
+  # data fails in CYLTabBarController's CYLAnimatedItemSwift target with "Unable to resolve module dependency: 'CYLUtilsObjC'"
+  # (reproduced locally, 2026-12-02, Xcode 27.2).
+  local test_data="$DERIVED_DATA/ui-tests"
+  TEST_RUNNER_CYL_SCREENSHOT_DIR="$ROOT/build/screenshots" xcodebuild test "${CONTAINER[@]}" -scheme "$SCHEME" \
     -destination "id=$UDID" -derivedDataPath "$test_data" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
 }
 
@@ -129,7 +104,7 @@ run_localization_check() {
 }
 
 build_status=0
-xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -sdk iphonesimulator \
+xcodebuild build "${CONTAINER[@]}" -scheme "$SCHEME" -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DERIVED_DATA" \
   CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$LOG" || build_status=$?
 
