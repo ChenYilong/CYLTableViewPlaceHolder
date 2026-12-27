@@ -52,6 +52,7 @@
   placeholder.addEventListener('cylaction', () => {
     placeholder.setAttribute('loading', '');
     placeholder.setAttribute('heading', texts.loading);
+    clearTimeout(pending);
     pending = setTimeout(() => show(['1', '2', '3', '4', '5']), 800);
   });
   clear.addEventListener('click', () => show([]));
