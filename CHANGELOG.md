@@ -4,6 +4,14 @@
 
 ### Fixed / 修复
 
+- Android: a HUD shown again (`showComponents`, `show`, a progress) after `dismissWithDelay` was hidden by that earlier
+  delayed dismiss. It now stays, and only the completion of the old dismiss runs, as on iOS. This reaches apps with the
+  next Android release. /
+  Android：在 `dismissWithDelay` 之后再次显示的 HUD（`showComponents`、`show`、进度）会被之前那次延迟关闭隐藏。现在它保持显示，
+  旧关闭请求只执行完成回调，与 iOS 一致。下一个 Android 版本起生效。
+- React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
+  resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
+  React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does

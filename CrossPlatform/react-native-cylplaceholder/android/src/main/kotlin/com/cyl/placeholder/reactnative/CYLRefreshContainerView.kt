@@ -11,10 +11,9 @@ import com.cyl.refresh.CYLRefreshNormalHeader
 import com.cyl.refresh.CYLRefreshStyle
 import com.cyl.refresh.cyl_footer
 import com.cyl.refresh.cyl_header
-import com.cyl.refresh.layout.CYLRefreshLayout
 
 /**
- * The native container a React Native scroll view sits in: a [CYLRefreshLayout] whose first child is the scroll view, with
+ * The native container a React Native scroll view sits in: a `CYLRefreshLayout` whose first child is the scroll view, with
  * the iOS-named header (`cyl_header`) and footer (`cyl_footer`) attached. The JS side passes `refreshing`, `enabled`,
  * `loadingMore`, `noMoreData` and `loadMoreEnabled` as props and gets [onRefresh] when the user pulls the header and
  * [onLoadMore] when the footer starts loading (docs/Refresh-Library-Parity.md, "Native bridge map"). `headerStyle` / `footerStyle` name a
@@ -23,7 +22,7 @@ import com.cyl.refresh.layout.CYLRefreshLayout
  * [CYLRefreshAutoNormalFooter]; a style, `classic` too, makes the style's own header and footer (the classic back footer), as iOS does.
  * `rive` without the optional `:merged-rive` module, a `riveFile` or a readable file is the classic style and one log line says why.
  */
-class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
+class CYLRefreshContainerView(context: Context) : CYLRefreshOverflowHiddenLayout(context) {
     /**
      * Called when the header starts refreshing from a pull (not when `refreshing` was set from JS).
      */

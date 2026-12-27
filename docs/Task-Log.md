@@ -5106,3 +5106,31 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-27 React Native Android: style taps and showComponents (branch `fix/rn-android-hud-dismiss-and-style-taps`)
+
+- TODO until the pull request is merged.
+- **Prompt (coordinator task `task_51ea60cd409e`, verbatim):**
+
+```text
+Task: fix two React Native bugs in CYLTableViewPlaceHolder, each proven on an emulator, as one draft pull request against master. Owner report (item 84, 27 Dec): (a) React Native style switching failed on the emulator; (b) showComponents draw failed on the emulator. The owner original emulator report is not in hand, so reproduce both yourself first and write down exactly what you saw. Package: CrossPlatform/react-native-cylplaceholder. Follow the cyl-verify skill. Steps: 1) reproduce (a) and (b) on an Android emulator, keep before captures local (do not commit or push captures); 2) fix each bug; 3) add renderer or unit tests for each fix; 4) prove each fix on the emulator with after captures kept local; 5) open one draft pull request against master and keep it draft. Use heavy.lock only through the coordinator queue (acq.sh). Do not reboot emulator 5558, 5600 or 5555 without the coordinator yes. Do not publish, tag, release, or push to any release or chore branch. Do not merge. Report by mail: the pull request link, the head sha, what you saw before and after for each bug, and what you could not prove.
+```
+
+- **Later decisions:** the owner says both failures are on the Android native side. The blank header after a style switch
+  is fixed by #111 and the blank JavaScript fallback HUD by #112; this branch fixes only what those leave (coordinator,
+  option 1: the tap fix goes into this pull request; #111 is not changed).
+- **Acceptance:** 100 = each new test fails without its fix and passes with it, both fixes are seen on an emulator, and
+  CI is green; 60 = the tests pass and both fixes are seen on an emulator.
+- **Files read outside the repository:** the CYLTabBarController clone on this machine (the pinned commit, for the
+  Android build; reason: no network fetch) and the lock scripts under the shared work folder.
+- **Not proven:** HarmonyOS (not run), iOS, a real device, and the owner's original report (not in hand).
+- **Reproduced on `master` (c65fb38a, Android emulator, API 34, release APK):** after any style chip switch the header
+  and footer are 0x0 and every pull is blank; chips in the second and third rows ignore taps on a fresh open. Native
+  `showComponents` draws (API 34 and 37), except after "Show with status": it is gone when the 2 s delayed dismiss fires.
+- **Cause and fix:** the resting refresh header lies outside the container's bounds and React Native still hit-tested it,
+  so the container now reports overflow "hidden" (`CYLRefreshOverflowHiddenLayout`); a delayed HUD dismiss now skips a HUD
+  shown after it was asked for (a show counter, like iOS `generation`).
+- **Proof:** without the fixes the two new tests fail (the HUD is hidden; touch target `expected:<11> but was:<21>`);
+  with them they pass (React Native 0.76.9 and 0.89.1). On the emulator the sampled chips change the style and the HUD
+  stays after 4 s. All nine headers were seen drawing only together with #111.
+- **Local CI (Windows, JDK 17):** all nine steps of `scripts/ci-android-tests.sh` passed; CYLTabBarController `b234d37b`.

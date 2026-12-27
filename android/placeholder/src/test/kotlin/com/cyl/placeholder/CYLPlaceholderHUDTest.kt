@@ -47,6 +47,26 @@ class CYLPlaceholderHUDTest {
         assertEquals(CYLPlaceholderHUDState.Hidden, hud.state)
     }
 
+    // As iOS (`generation`): a delayed dismiss asked for before a later show does not hide that show; its completion still runs.
+    @Test
+    fun aLaterShowSurvivesAnEarlierDelayedDismiss() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        var completed = false
+        hud.showWithStatus("Please wait")
+        hud.dismissWithDelay(2.0) { completed = true }
+        idle(500)
+        hud.showComponents(listOf(CYLPlaceholderComponent.hintComponentWithText("Custom")), null)
+        idle(3000)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Custom, hud.state)
+        assertTrue(completed)
+        hud.dismiss()
+        hud.show()
+        idle(500)
+        assertTrue(hud.visible)
+        assertEquals(1, hud.activityCount)
+    }
+
     @Test
     fun successHidesByItselfAfterItsDisplayDuration() {
         val hud = CYLPlaceholderHUD(activity, container)

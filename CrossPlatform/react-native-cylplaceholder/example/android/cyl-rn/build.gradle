@@ -19,7 +19,7 @@ android {
     sourceSets {
         main {
             manifest.srcFile "../../../android/src/main/AndroidManifest.xml"
-            java.srcDirs = ["../../../android/src/main/kotlin"]
+            java.srcDirs = ["../../../android/src/main/kotlin", "../../../android/src/main/java"]
         }
     }
 }
