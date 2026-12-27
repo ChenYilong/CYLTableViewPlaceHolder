@@ -10,6 +10,8 @@ const { t } = require('../../utils/l10n')
 
 const A = '/assets/animations/'
 const URL = 'https://github.com/ChenYilong/CYLTableViewPlaceHolder'
+/** The usage line of the mock page; bound as data because WXML would parse the tag. */
+const USAGE = '<cyl-placeholder wx:if="{{!rows.length}}" scenario="RetryButton" />'
 /** How long the simulated page load takes. */
 const LOAD_TIME = 1200
 const icon = (name, size) => ({ path: A + name, size })
@@ -19,6 +21,7 @@ const IMAGES_HEADER = { Idle: icon('CYLRefreshArrows.gif', 40), Pulling: icon('C
 Page({
   data: {
     url: URL,
+    usage: USAGE,
     headerIcons: IMAGES_HEADER,
     statusBarHeight: 20,
     loaded: false,

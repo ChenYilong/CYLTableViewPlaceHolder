@@ -19,7 +19,7 @@
           <view class="web__h2">Installation</view>
           <view class="web__code">Swift Package Manager: CYLTableViewPlaceHolder</view>
           <view class="web__h2">Example</view>
-          <view class="web__code">tableView.cyl_reloadData()</view>
+          <view class="web__code">{{usage}}</view>
           <view class="web__h2">License</view>
           <view class="web__p">CYLTableViewPlaceHolder is released under the MIT license.</view>
           <view wx:if="{{loadedAt}}" class="web__stamp">{{loadedAt}}</view>
