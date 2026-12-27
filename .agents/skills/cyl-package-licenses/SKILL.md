@@ -21,6 +21,7 @@ create one. Current locations:
 | Gradle / Maven | `android/merged/library/rive` | `src/main/resources/META-INF/cylrefresh-rive/LICENSE` |
 | ohpm | `CrossPlatform/harmonyos-cylplaceholder/cylplaceholder` | `LICENSE` and `src/main/resources/rawfile/cylplaceholder/LICENSE` |
 | npm | `CrossPlatform/wechat-miniprogram-cylplaceholder` | `LICENSE` and `src/LICENSE` (the published folder) |
+| npm | `CrossPlatform/web-cylplaceholder` | `LICENSE` |
 
 Notes:
 

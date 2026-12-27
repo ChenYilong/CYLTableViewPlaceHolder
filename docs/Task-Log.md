@@ -5107,11 +5107,12 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
-### 2026-12-27 H5 version of the placeholder view, hosted by Example-Scenarios (TODO)
+### 2026-12-27 web version of the placeholder view, hosted by Example-Scenarios (TODO)
 
 - **Date / branch:** 2026-12-27, `feat-example-cylweb-h5` from `master` (`c65fb38a`).
 - **Owner's prompt (verbatim, group chat, relayed by the coordinator):** "integrate cylweb in example to test h5 version in current example". Later, also relayed: once the web, html and H5 development is complete, publish the component to npm under the account elonchan, following the npm naming conventions; do not publish yet.
-- **Requirements (coordinator's answer to "what is cylweb"):** an H5 (browser) package of the placeholder view (not HUD, not refresh) under `CrossPlatform/`; `Examples/Example-Scenarios` hosts it in its own WKWebView; no CYLWebViewController and no iOS 17 requirement; npm candidate name `cyl-placeholder-h5` (checked with `npm view`, read only); draft pull request only; no npm publish; no merge.
+- **Requirements (coordinator's answer to "what is cylweb"):** an Web (browser) package of the placeholder view (not HUD, not refresh) under `CrossPlatform/`; `Examples/Example-Scenarios` hosts it in its own WKWebView; no CYLWebViewController and no iOS 17 requirement; npm candidate name `cyl-placeholder-web` (checked with `npm view`, read only); draft pull request only; no npm publish; no merge.
 - **Outside files read (tag `file-scope`, more than one; needed to identify "cylweb", asked by the task, advisor agreed; read only):** in the sibling checkout `CYLWebViewController`: `AGENTS.md`, `README.md`, `Package.swift`, and at `origin/master` `README.md`, `Package.swift`, `docs/skills/cyl-integrate-webview/SKILL.md`. Nothing from it is used here.
 - **Full marks (100):** the package works in a browser and in the example's web view on a simulator (placeholder on an empty list, Retry loads rows, Clear shows it again); its test passes; `npm publish --dry-run` passes; license, localization and docs checks pass; README links a bilingual document with a screenshot; draft pull request open.
 - **Pass (60):** the placeholder shows in the example's web view on a simulator and Retry works; draft pull request open.
+- **Naming (owner, relayed by the coordinator, 2026-12-27):** use `web`, not `h5`, in every name: package `cyl-placeholder-web`, folder `CrossPlatform/web-cylplaceholder`. The branch name `feat-example-cylweb-h5` stays, because pull request #122 is open on it.

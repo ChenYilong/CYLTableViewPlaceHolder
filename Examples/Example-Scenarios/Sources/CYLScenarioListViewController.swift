@@ -53,7 +53,7 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
     }
 
     private func makeSections() -> [CYLTagSection] {
-        var result = [makeRefreshSection()]
+        var result = [makeRefreshSection(), makeWebSection()]
         result += groups.map { group in
             CYLTagSection(title: group.title, entries: group.scenarios.map { scenario in
                 CYLTagEntry(title: CYLPlaceholderScenarioCatalog.localizedName(for: scenario),
@@ -92,6 +92,30 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
                 self?.navigationController?.pushViewController(page, animated: true)
             },
         ])
+    }
+
+    /// The web version of the placeholder view in a web view. The names are identifiers and are not translated.
+    private func makeWebSection() -> CYLTagSection {
+        CYLTagSection(title: "Web", entries: [
+            CYLTagEntry(title: "cyl-placeholder", subtitle: "CrossPlatform/web-cylplaceholder · WKWebView",
+                        symbol: "globe", accessibilityIdentifier: "webPlaceholderEntry") { [weak self] in
+                self?.showWebPlaceholder()
+            },
+        ])
+    }
+
+    private func showWebPlaceholder() {
+        navigationController?.pushViewController(CYLWebPlaceholderViewController(), animated: true)
+    }
+
+    /// `-CYLWebPlaceholderPage`: open the web page once at launch, for screenshots.
+    private var showedWebPage = false
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !showedWebPage, ProcessInfo.processInfo.arguments.contains("-CYLWebPlaceholderPage") else { return }
+        showedWebPage = true
+        showWebPlaceholder()
     }
 
     /// "README #01, #02 · 3 components", or only the component count for a business case.

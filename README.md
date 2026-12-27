@@ -249,6 +249,7 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md)、[Android-API-Map.md](docs/Android-API-Map.md)、[iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | 微信小程序 | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| 网页（仅占位视图，未发布） | `CrossPlatform/web-cylplaceholder/` | JavaScript | [Web-Placeholder.md](docs/Web-Placeholder.md) |
 
 | Platform | Location | Language | Details |
 | --- | --- | --- | --- |
@@ -256,6 +257,7 @@ cylSetStatusDisplay(.all, animated: true)
 | Android | `android/` | Kotlin | [Android-Port.md](docs/Android-Port.md), [Android-API-Map.md](docs/Android-API-Map.md), [iOS-Android-Parity.md](docs/iOS-Android-Parity.md) |
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/` | ArkTS | [HarmonyOS.md](docs/HarmonyOS.md) |
 | WeChat Mini Program | `CrossPlatform/wechat-miniprogram-cylplaceholder/` | JavaScript | [WeChat-MiniProgram.md](docs/WeChat-MiniProgram.md) |
+| Web (placeholder view only, not published) | `CrossPlatform/web-cylplaceholder/` | JavaScript | [Web-Placeholder.md](docs/Web-Placeholder.md) |
 
 ### Android / Android
 
@@ -353,6 +355,7 @@ Page({
 | [Placeholder-Usage.md](docs/Placeholder-Usage.md) | 占位视图参考：block API、`CYLPlaceholderView` 配置、内置动画与子规格、安装细节、delegate API、应用场景图集 | Placeholder reference: the block API, `CYLPlaceholderView` configuration, bundled animations and subspecs, installation details, the delegate API and the scenario galleries |
 | [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md) | 36 个场景化占位、`CYLPlaceholderStackView`、配置文件、状态栏与无障碍 | The 36 scenario placeholders, `CYLPlaceholderStackView`, configuration files, the status bar and accessibility |
 | [Placeholder-HUD.md](docs/Placeholder-HUD.md) | `CYLPlaceholderHUD`：SVProgressHUD 风格的接口、状态与无障碍 | `CYLPlaceholderHUD`: the SVProgressHUD-style API, states and accessibility |
+| [Web-Placeholder.md](docs/Web-Placeholder.md) | 网页占位视图 `<cyl-placeholder>` 与它在 iOS 示例里的试用 | The web placeholder `<cyl-placeholder>` and how to try it in the iOS example |
 | [Status-Bar.md](docs/Status-Bar.md) | 顶部网络状态红条与 `CYLPlaceholderNetworkMonitor` | The top network status bar and `CYLPlaceholderNetworkMonitor` |
 | [Refresh-Styles.md](docs/Refresh-Styles.md) | CYLRefresh 全部样式、截图、国际化与行为 | Every CYLRefresh style, screenshots, localization and behavior |
 | [Refresh-Icon-Animation.md](docs/Refresh-Icon-Animation.md) | 刷新图标动画：GIF、Lottie、PAG、Rive | Refresh icon animations: GIF, Lottie, PAG, Rive |
