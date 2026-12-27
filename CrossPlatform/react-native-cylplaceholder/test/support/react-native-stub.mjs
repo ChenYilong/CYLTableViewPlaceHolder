@@ -32,10 +32,13 @@ export const ActivityIndicator = host('ActivityIndicator');
 
 /** The calls the arrow animation makes: `timing` records its target and jumps there. */
 export const timings = [];
+/** Every Animated.Value made, in order: a re-render that makes a new one shows up here. */
+export const values = [];
 export const Animated = {
   Value: class {
     constructor(value) {
       this.value = value;
+      values.push(this);
     }
     interpolate({ inputRange, outputRange }) {
       return { inputRange, outputRange, of: this };
