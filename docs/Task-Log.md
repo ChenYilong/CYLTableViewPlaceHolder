@@ -5127,6 +5127,7 @@ Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and 
 | CrossPlatform/react-native-cylplaceholder | 69 | 1258 | 2271 | 0 | no |
 | CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
 
-- TODO: decide whether `.codegraph/` and `codegraph.json` go into `.gitignore` (owner's decision). Score 0.
+- Owner decided 2026-12-27: `.codegraph/` is in `.gitignore` (done, checked with `git check-ignore`).
+- TODO: decide whether `codegraph.json` goes into `.gitignore` or is committed (owner's decision). Score 0.
 - TODO: commit of this script is local only (task: no push), so there is no pull request yet. Score 0.
 - **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
