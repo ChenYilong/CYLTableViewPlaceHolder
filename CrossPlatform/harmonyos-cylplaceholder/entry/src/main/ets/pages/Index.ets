@@ -71,6 +71,7 @@ const TABS: Tab[] = [
 function plusButton(): CYLPlusButton {
   return {
     image: $rawfile('example/tab/plus.svg'),
+    title: t('CYLScenarioActionPublish'),
     index: 3,
     imageSize: 66,
     centerYOffset: -24,
