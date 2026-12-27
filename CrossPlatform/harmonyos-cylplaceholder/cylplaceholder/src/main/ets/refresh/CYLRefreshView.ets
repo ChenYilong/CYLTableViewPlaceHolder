@@ -769,17 +769,21 @@ export struct CYLRefreshContainer {
     }
     let left = 15;
     let last = Number.NaN;
-    this.pollTimer = setInterval(() => {
+    const timer: number = setInterval(() => {
       this.sample();
       // A long fling is followed until it stops, so the footer knows whether the list rests at its end.
       const y = this.scroller.currentOffset().yOffset;
       left = y === last ? left - 1 : 15;
       last = y;
-      if (left <= 0 && this.pollTimer >= 0) {
-        clearInterval(this.pollTimer);
-        this.pollTimer = -1;
+      if (left <= 0) {
+        // This tick's own timer: a newer poll may already hold the field.
+        clearInterval(timer);
+        if (this.pollTimer === timer) {
+          this.pollTimer = -1;
+        }
       }
     }, 100);
+    this.pollTimer = timer;
   }
 
   private panUpdate(event: GestureEvent): void {

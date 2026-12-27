@@ -58,7 +58,7 @@
       <slot></slot>
     </view>
     <!-- The footer's area: at least what a bar covers (bottomOverlayInset), also while the footer is hidden. -->
-    <view class="cyl-refresh__end" style="min-height: {{bottomOverlayInset}}">
+    <view class="cyl-refresh__end" style="{{bottomOverlayInset ? 'min-height: ' + bottomOverlayInset : ''}}">
       <view wx:if="{{footer !== 'none' && !footerHidden && !placeholderShown}}" class="cyl-refresh__footer" style="height: {{footerSize}}px"
             bindtap="onFooterTap" aria-role="{{footer !== 'back' && footer !== 'diyBack' && footerState === 'Idle' ? 'button' : 'text'}}" aria-label="{{texts.footerA11y}}">
         <slot wx:if="{{footer === 'diy' || footer === 'diyBack'}}" name="footer"></slot>
