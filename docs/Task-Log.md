@@ -5132,4 +5132,4 @@ The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. 
   - **Animations tab detail pages:** Explore, House, LightSwitch and RefreshSpace never moved on "Play all" or "Loop"; they got options in the example's `RIVE_OPTIONS` and now move.
   - **Still open:** `CYLScenarioExampleRefreshBow.riv` shows one frame at most, then black, with `strainLoop` (unchanged), and black with no options (it needs a refresh header driving `pull`).
   - **Not explained:** early in the run `CYLPlaceholderPullToRefresh.riv` stayed on its first frame after "Play all" while the player reported playing; minutes later the app and `render_service` froze (sysfreeze 07:44). On a fresh app it replayed 6 of 6 times, so no code was changed for it.
-  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages; unit tests.
+  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 153 of 153 passed (cylplaceholder 150, entry 3).
