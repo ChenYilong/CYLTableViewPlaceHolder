@@ -12,20 +12,24 @@ import com.facebook.react.uimanager.ReactOverflowViewWithInset;
  * changed. Java, because React Native declares this interface in Java up to some versions and in Kotlin in later ones.
  */
 public abstract class CYLRefreshOverflowHiddenLayout extends CYLRefreshLayout implements ReactOverflowViewWithInset {
+    /** A container in {@code context}. */
     protected CYLRefreshOverflowHiddenLayout(Context context) {
         super(context);
     }
 
+    /** Always "hidden": hit testing stops at this view's bounds. */
     @Override
     public String getOverflow() {
         return "hidden";
     }
 
+    /** No inset: nothing outside the bounds takes touches. */
     @Override
     public Rect getOverflowInset() {
         return new Rect();
     }
 
+    /** Ignored: the inset is always empty. */
     @Override
     public void setOverflowInset(int left, int top, int right, int bottom) {
     }
