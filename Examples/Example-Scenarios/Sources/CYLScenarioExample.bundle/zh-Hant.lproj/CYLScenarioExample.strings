@@ -3,6 +3,7 @@
 "CYLScenarioTabAnimations" = "動畫";
 "CYLScenarioSectionFlows" = "互動流程";
 "CYLScenarioTabFeed" = "動態";
+"CYLScenarioSectionWeb" = "網頁";
 "CYLScenarioSectionReadme" = "README 截圖場景";
 "CYLScenarioSectionBusiness" = "常見業務場景";
 "CYLScenarioFormatReadmeNumbers" = "README %@";

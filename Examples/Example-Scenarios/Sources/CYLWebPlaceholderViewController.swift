@@ -21,7 +21,7 @@ final class CYLWebPlaceholderViewController: UIViewController {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) is not supported")
     }
 
@@ -34,6 +34,7 @@ final class CYLWebPlaceholderViewController: UIViewController {
             WKUserScript(source: "window.cylDemo = \(Self.demoValues());", injectionTime: .atDocumentStart,
                          forMainFrameOnly: true))
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = self
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
         webView.accessibilityIdentifier = "webPlaceholder"
@@ -68,5 +69,15 @@ final class CYLWebPlaceholderViewController: UIViewController {
         }
         let json = (try? JSONSerialization.data(withJSONObject: values)) ?? Data("{}".utf8)
         return String(decoding: json, as: UTF8.self)
+    }
+}
+
+extension CYLWebPlaceholderViewController: WKNavigationDelegate {
+    /// Only the bundled page: it needs no other address.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+        let url = navigationAction.request.url?.standardizedFileURL
+        let page = Bundle.main.bundleURL.appendingPathComponent("example/index.html").standardizedFileURL
+        decisionHandler(url == page ? .allow : .cancel)
     }
 }

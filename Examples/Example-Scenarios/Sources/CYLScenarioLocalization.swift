@@ -49,6 +49,7 @@ enum CYLScenarioL10n: String, CaseIterable {
     case tabAnimations = "CYLScenarioTabAnimations"
     case tabFlows = "CYLScenarioSectionFlows"
     case tabFeed = "CYLScenarioTabFeed"
+    case sectionWeb = "CYLScenarioSectionWeb"
     case sectionHUD = "CYLScenarioSectionHUD"
     case titleHUD = "CYLScenarioTitleHUD"
     case hudSectionShow = "CYLScenarioHUDSectionShow"

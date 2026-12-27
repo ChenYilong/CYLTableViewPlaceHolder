@@ -23,7 +23,7 @@
       .title { color: var(--cyl-placeholder-title-color, #ffffff); }
       .hint { color: var(--cyl-placeholder-text-color, #98989f); }
     }
-    @supports (font: -apple-system-body) { :host { font: -apple-system-body; } }
+    @supports (font: -apple-system-body) { :host { font: -apple-system-body; font-family: -apple-system, sans-serif; } }
   `;
 
   /**

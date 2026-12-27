@@ -94,9 +94,9 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
         ])
     }
 
-    /// The web version of the placeholder view in a web view. The names are identifiers and are not translated.
+    /// The web version of the placeholder view in a web view. The entry's names are identifiers and are not translated.
     private func makeWebSection() -> CYLTagSection {
-        CYLTagSection(title: "Web", entries: [
+        CYLTagSection(title: CYLScenarioLocalizedString(.sectionWeb), entries: [
             CYLTagEntry(title: "cyl-placeholder", subtitle: "CrossPlatform/web-cylplaceholder · WKWebView",
                         symbol: "globe", accessibilityIdentifier: "webPlaceholderEntry") { [weak self] in
                 self?.showWebPlaceholder()

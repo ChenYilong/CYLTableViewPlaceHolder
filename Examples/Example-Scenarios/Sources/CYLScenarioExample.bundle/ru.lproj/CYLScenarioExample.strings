@@ -3,6 +3,7 @@
 "CYLScenarioTabAnimations" = "Анимации";
 "CYLScenarioSectionFlows" = "Сценарии взаимодействия";
 "CYLScenarioTabFeed" = "Лента";
+"CYLScenarioSectionWeb" = "Веб";
 "CYLScenarioSectionReadme" = "Скриншоты из README";
 "CYLScenarioSectionBusiness" = "Типичные бизнес-сценарии";
 "CYLScenarioFormatReadmeNumbers" = "README %@";
