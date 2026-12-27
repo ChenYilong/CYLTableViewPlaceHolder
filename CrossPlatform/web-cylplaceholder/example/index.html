@@ -13,6 +13,8 @@
   nav button { min-height: 44px; padding: 0 16px; font: inherit; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { padding: 12px 16px; border-bottom: 1px solid #8e8e9355; }
+  /* The example's icon is a black template image: white on a dark page. */
+  @media (prefers-color-scheme: dark) { cyl-placeholder::part(image) { filter: invert(1); } }
 </style>
 </head>
 <body>

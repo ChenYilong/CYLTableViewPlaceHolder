@@ -5107,7 +5107,7 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
-### 2026-12-27 web version of the placeholder view, hosted by Example-Scenarios (TODO)
+### 2026-12-27 Web version of the placeholder view, hosted by Example-Scenarios (TODO, 80/100)
 
 - **Date / branch:** 2026-12-27, `feat-example-cylweb-h5` from `master` (`c65fb38a`).
 - **Owner's prompt (verbatim, group chat, relayed by the coordinator):** "integrate cylweb in example to test h5 version in current example". Later, also relayed: once the web, html and H5 development is complete, publish the component to npm under the account elonchan, following the npm naming conventions; do not publish yet.
@@ -5116,3 +5116,6 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - **Full marks (100):** the package works in a browser and in the example's web view on a simulator (placeholder on an empty list, Retry loads rows, Clear shows it again); its test passes; `npm publish --dry-run` passes; license, localization and docs checks pass; README links a bilingual document with a screenshot; draft pull request open.
 - **Pass (60):** the placeholder shows in the example's web view on a simulator and Retry works; draft pull request open.
 - **Naming (owner, relayed by the coordinator, 2026-12-27):** use `web`, not `h5`, in every name: package `cyl-placeholder-web`, folder `CrossPlatform/web-cylplaceholder`. The branch name `feat-example-cylweb-h5` stays, because pull request #122 is open on it.
+- **Result (2026-12-27): score 80.** Verified on an iOS 26.5 simulator (Xcode 27.2): empty list shows the placeholder, Retry loads five rows, Clear brings it back, dark mode shows a white icon; the example's localization check passed; `npm test` 1 of 1; `npm publish --dry-run` passed for `cyl-placeholder-web@1.110.0` (not published). `scripts/ci-build-example.sh Examples/Example-Scenarios` built, then hung at `simctl launch` on a busy Mac and was stopped; the screen checks used a separate build.
+- **TODO:** screenshots in the image repository and in `docs/Web-Placeholder.md`; scenarios, built-in icons and texts in the web package; the Android and HarmonyOS web demos; npm publish (owner's approval).
+
