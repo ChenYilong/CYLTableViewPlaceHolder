@@ -6,7 +6,7 @@
 ```html
 <script src="node_modules/cyl-placeholder-web/src/cyl_placeholder.js"></script>
 <cyl-placeholder heading="Your network isn't working well" hint="Check whether your phone is online"
-                 button-title="Retry" image="cloud-off.png"></cyl-placeholder>
+                 button-title="Retry" image="node_modules/cyl-placeholder-web/src/images/cloud_off.png"></cyl-placeholder>
 <script>
   document.querySelector('cyl-placeholder').addEventListener('cylaction', () => { /* reload */ });
 </script>
@@ -25,7 +25,8 @@ import 'cyl-placeholder-web';
 | `loading`：显示转圈与 `heading`，隐藏图标、说明和按钮。 | `loading`: a spinner and `heading`; no icon, hint or button. |
 | `hidden`：列表有数据时隐藏。 | `hidden`: set it while the list has rows. |
 | 颜色变量：`--cyl-placeholder-title-color`、`--cyl-placeholder-text-color`、`--cyl-placeholder-tint-color`。 | Color variables: `--cyl-placeholder-title-color`, `--cyl-placeholder-text-color`, `--cyl-placeholder-tint-color`. |
-| 没有内置文字和图标，由页面提供本地化内容。支持深色模式、减弱动态效果、Apple 设备上的动态字体。 | No built-in texts or icons: the page supplies localized ones. Dark mode, Reduce Motion and Dynamic Type on Apple devices are supported. |
+| 核心图标随包发布在 `src/images/`（与 iOS 相同的文件），例如 `src/images/cloud_off.png`。 | The core icons ship in `src/images/` (the same files as iOS), for example `src/images/cloud_off.png`. |
+| 没有内置文字，默认也不设图标，由页面提供本地化内容。支持深色模式、减弱动态效果、Apple 设备上的动态字体。 | No built-in texts and no default icon: the page supplies localized texts and picks the icon. Dark mode, Reduce Motion and Dynamic Type on Apple devices are supported. |
 
 [CN] 浏览器里直接打开 `example/index.html` 即可试用。测试：`npm test`（需要 Chrome，没有则跳过）。
 [EN] Open `example/index.html` in a browser to try it. Test: `npm test` (needs Chrome, skipped without it).

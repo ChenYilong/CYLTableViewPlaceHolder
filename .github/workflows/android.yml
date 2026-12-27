@@ -4,10 +4,10 @@ name: Android
 
 on:
   pull_request:
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'CrossPlatform/web-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'CrossPlatform/web-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   workflow_dispatch:
 
 permissions:
@@ -179,3 +179,20 @@ jobs:
           node-version: '22'
       - name: React Native TypeScript tests
         run: bash scripts/ci-android-tests.sh rn-ts-tests
+
+  # The web element's tests (`npm test`, headless Chrome, which the Ubuntu runner ships). Local run: `bash scripts/ci-android-tests.sh web-tests`.
+  web-tests:
+    name: Web tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
+        with:
+          node-version: '22'
+      - name: Web tests
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: bash scripts/ci-android-tests.sh web-tests

@@ -33,6 +33,7 @@ Full text of the `resources` rule (owner's rule, 2026-11-30). Summary: [instruct
 | HarmonyOS | `CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder/images/<name>.png` | `.../rawfile/cylplaceholder/refresh/<iOS name>@2x.png` | `.../rawfile/cylplaceholder/animations/` (placeholder animations) |
 | WeChat Mini Program | `CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-placeholder/images/<name>.png` | `.../src/cyl-refresh/images/<iOS name>.png` | `.../src/cyl-placeholder/animations/` (Lottie JSON) |
 | Flutter | `CrossPlatform/flutter_cylplaceholder/assets/images/<name>.png` | `.../assets/images/<iOS name>.png` | none (the app passes the file) |
+| Web | `CrossPlatform/web-cylplaceholder/src/images/<name>.png` | none (no refresh component) | none (no player) |
 | React Native | none: the JavaScript API takes the app's own `image`, and the native halves use the native cores | none | none |
 
 `refresh_activity.gif` in the HarmonyOS and mini program icon folders is iOS `Animations/CYLRefreshActivity.gif`.
