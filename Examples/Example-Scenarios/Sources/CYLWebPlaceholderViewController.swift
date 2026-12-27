@@ -74,7 +74,7 @@ final class CYLWebPlaceholderViewController: UIViewController {
 
 extension CYLWebPlaceholderViewController: WKNavigationDelegate {
     /// Only the bundled page: it needs no other address.
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+    func webView(_: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         let url = navigationAction.request.url?.standardizedFileURL
         let page = Bundle.main.bundleURL.appendingPathComponent("example/index.html").standardizedFileURL
