@@ -131,6 +131,28 @@ export default function placeholderHUDStatusTest() {
       expect(hud.visible).assertTrue();
     });
 
+    it('hudDismissWithDelayDropsAWaitingShowEvenAfterTheGraceTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      let completions = 0;
+      hud.showProgress(0.4);
+      expect(hud.visible).assertFalse();
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      // The grace time ends at 1 s, while the delay still runs: the delayed dismiss has cancelled the wait.
+      clock.advance(1500);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(0);
+      // The delay ends at 2 s, after the grace time: the box still never appears, and the completion runs once.
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);
+      expect(completions).assertEqual(1);
+    });
+
     it('hudTopBarIsABarWithoutTheBox', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);
