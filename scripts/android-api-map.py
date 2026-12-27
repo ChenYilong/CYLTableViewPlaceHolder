@@ -10,7 +10,7 @@ or when the JSON holds an invalid status.
 
 Status values: done (the same behavior), partial (part of the behavior, see the note), planned (not ported yet),
 n/a (iOS only: UIKit categories with no Android counterpart, Lottie / PAG / Rive runtimes..., counted out of the score).
-Score = (done + 0.5 * partial) / (every symbol that is not n/a).
+Score = (done + 0.5 * partial) / (every symbol that is not n/a), rounded down.
 
 [CN] CYLTableViewPlaceHolder 的 iOS -> Android API 对照表（改编自同一作者 CYLTabBarController 的同名脚本）。
 
@@ -19,10 +19,11 @@ Android 状态（android/merged/api-map.json），写出 docs/Android-API-Map.md
 JSON 中的符号在头文件中已不存在、或 JSON 中的状态无效时失败。
 
 状态：done（行为相同）、partial（部分行为，见说明）、planned（尚未移植）、n/a（仅 iOS：没有 Android 对应物的 UIKit 分类、
-Lottie / PAG / Rive 运行库等，不计入完成率）。完成率 = (done + 0.5 * partial) / (所有非 n/a 的符号)。
+Lottie / PAG / Rive 运行库等，不计入完成率）。完成率 = (done + 0.5 * partial) / (所有非 n/a 的符号)，向下取整。
 """
 import importlib.util
 import json
+import math
 import os
 import re
 import sys
@@ -230,7 +231,8 @@ def score(rows, mapping):
             continue
         total += 1
         counted += {'done': 1.0, 'partial': 0.5}.get(status, 0.0)
-    return (round(100 * counted / total) if total else 0), total
+    # [EN] Rounded down, so a partial symbol never shows 100 (as ios-android-parity.py). [CN] 向下取整，有 partial 的符号不会显示 100。
+    return (math.floor(100 * counted / total) if total else 0), total
 
 
 def document(rows, mapping):
@@ -243,7 +245,7 @@ def document(rows, mapping):
         counts[mapping.get(row['key'], {}).get('status', 'planned')] += 1
     out += ['| 中文 | English |', '|:---|:---|',
             '| iOS 库的每个公开符号（`CYLTableViewPlaceHolder/` 下公开头文件中的类、协议、方法、属性、常量、枚举、函数，含 CYLRefresh）及其在 `android/merged` 中的 Android 对应项（Kotlin，见 [Android-Port.md](Android-Port.md)）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未对齐（TODO）；n/a 仅 iOS（没有 Android 对应物的 UIKit 分类、Lottie / PAG / Rive 运行库等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers under `CYLTableViewPlaceHolder/`, CYLRefresh included) with its Android counterpart in `android/merged` (Kotlin, see [Android-Port.md](Android-Port.md)). Status: done, the same behavior; partial, part of it (see the note); planned, not aligned yet (TODO); n/a, iOS only (UIKit categories with no Android counterpart, the Lottie / PAG / Rive runtimes...), left out of the score. |',
-            '| **迁移完成率：%d / 100**（done + 0.5 × partial，共 %d 个计入的符号；done %d、partial %d、planned %d、n/a %d）。 | **Migration score: %d / 100** (done + 0.5 × partial over %d counted symbols; done %d, partial %d, planned %d, n/a %d). |'
+            '| **迁移完成率：%d / 100**（done + 0.5 × partial，向下取整，共 %d 个计入的符号；done %d、partial %d、planned %d、n/a %d）。 | **Migration score: %d / 100** (done + 0.5 × partial, rounded down, over %d counted symbols; done %d, partial %d, planned %d, n/a %d). |'
             % (percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a'], percent, total, counts['done'], counts['partial'], counts['planned'], counts['n/a']),
             '']
     by_header = {}
