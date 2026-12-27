@@ -9,6 +9,10 @@
   progress updated in place is still hidden, both as on iOS. This reaches apps with the next Android release. /
   Android：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
   显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。下一个 Android 版本起生效。
+- Android: `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until
+  `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. /
+  Android：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。
+  顶部进度条达到 100 % 时结束其计数。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。

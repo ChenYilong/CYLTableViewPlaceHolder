@@ -256,13 +256,18 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private var generation = 0
     private var ending = false
 
-    // As iOS: a box update of a shown HUD is in place even when a top bar shows (iOS removes the bar); a top bar
+    // A box update of a shown HUD is in place even while a top bar shows: iOS's box path removes the bar first, then
+    // updates in place when the state matches. A top bar
     // update needs the bar shown; a fading HUD is not updated in place.
     private fun updatesInPlace(newState: CYLPlaceholderHUDState, topBarShown: Boolean) =
         visible && !ending && !topBarFading && state == newState && (!topBarShown || topBar.parent === this)
 
     // The pending show of a progress (the grace time); it shows [status], which the calls made meanwhile keep current.
     private var progressGrace: Runnable? = null
+    // Whether that pending progress is a top bar: iOS sets `topBarShown` before the grace time ends.
+    private var progressGraceIsBar = false
+    private val topBarWaiting: Boolean
+        get() = progressGraceIsBar && graceRunnable != null && graceRunnable === progressGrace
 
     // The top bar's end: it fills (topBarFill waits for that), then the HUD fades (topBarFading); topBarEndCompletion
     // holds the completions of the dismisses that asked for it.
@@ -429,10 +434,16 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         if (topBarStyle && this.progress >= 1f) {
             // Nothing to finish (a page that loaded within the grace time shows no bar), or the bar is already ending.
             if (!visible) {
+                // iOS's `showTopBar` at 100 % calls `dismissAnimated` for a bar shown or still waiting: the bar and its
+                // count end, and the pending show is cancelled.
+                if (topBarWaiting) {
+                    activityCount = 0
+                    generation++
+                }
                 cancelGrace()
                 return
             }
-            // As iOS (`dismissAnimated`, which `showProgress(1)` ends the bar with): the end ends the count, also while
+            // iOS's `showTopBar` at 100 % calls `dismissAnimated`, which resets the count first: the end ends the count, also while
             // the bar fills; a bar that already fades out is left alone.
             if (topBarFading) return
             activityCount = 0
@@ -451,6 +462,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                     presentProgress(this.status)
                 }
                 progressGrace = start
+                progressGraceIsBar = topBarStyle
                 graceRunnable = start
                 if (!waiting) generation++
                 handler.postDelayed(start, (graceTimeInterval * 1000).toLong())

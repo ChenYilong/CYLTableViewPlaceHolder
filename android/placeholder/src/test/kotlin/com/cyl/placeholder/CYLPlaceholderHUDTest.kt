@@ -137,6 +137,28 @@ class CYLPlaceholderHUDTest {
         assertEquals(1, hud.activityCount)
     }
 
+    // A top bar still waiting for its grace time that reaches 100 % ends with its count, as on iOS (`showTopBar` calls
+    // `dismissAnimated`); a show after it counts from 1.
+    @Test
+    fun aTopBarEndedWhileItWaitsForItsGraceTimeLeavesNoCount() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.3f)
+        idle(300)
+        hud.showProgress(1.0f)
+        idle(1500)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
+        hud.show()
+        idle(1200)
+        assertTrue(hud.visible)
+        assertEquals(1, hud.activityCount)
+        hud.popActivity()
+        idle(1000)
+        assertFalse(hud.visible)
+    }
+
     // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
     @Test
     fun aProgressCountsOnceUntilPopped() {
