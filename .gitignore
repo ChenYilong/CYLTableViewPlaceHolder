@@ -44,7 +44,7 @@ Pods/
 # can be compared section by section. Left out (paths of CYLTabBarController only, last compared with its .gitignore at
 # 04ecc3c6, 2026-12-17): the two CrossPlatform/flutter_cyltabbar Runner.xcworkspace lines, Example-Android/cylclassifymenu/,
 # the cylclassifymenu copies of harmonyos-cyltabbar and wechat-miniprogram-cyltabbar, and harmonyos-cyltabbar's
-# rawfile/pag/. Its other example-folder lines are listed further down, where they match nothing here.
+# rawfile/pag/, and the lines for Example-Shared/PAGResources, Example-SwiftUI-Rive and Example-loadTabBarIconsFroNework.
 # Re-check before every commit (instructions.md).
 # ---------------------------------------------------------------------------------------------------------------------
 .DS_Store
@@ -101,12 +101,6 @@ __pycache__/
 **/cyl_firebase_web_config.js
 **/.dart_tool/
 # Left out: its flutter_cyltabbar Runner.xcworkspace and cylclassifymenu lines (paths of that repository only).
-
-# Synced from CYLTabBarController .gitignore (its example folders; harmless here)
-Example-Shared/PAGResources/*/
-Example-SwiftUI-Rive/AnimatedApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
-Example-SwiftUI-Rive/SwiftUI Animations/
-Example-loadTabBarIconsFroNework/
 
 # From CYLTabBarController .gitignore (local mini program tool checkouts)
 CrossPlatform/LottieWMC/
