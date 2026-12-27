@@ -5126,7 +5126,9 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 | “只执行一次”的命令没有给出内容，未执行任何命令。 | The "only once" line has no command; nothing was run for it. |
 | 草稿 PR 仍会启动 CI；禁止草稿 PR 运行 CI 需修改工作流，等所有者决定。 | A draft PR still starts CI; stopping that needs a workflow edit, which waits for the owner's decision. |
 | 偏离：调查不改变文件，TODO 与结果合并为一次提交，避免草稿 PR 上跑两次 CI。已有多于两个开放 PR，本任务明确要求开新草稿 PR。 | Deviation: the investigation changed no files, so the TODO and its result are one commit, to avoid two CI runs on a draft PR. More than two PRs are open; this task asks for a new draft PR. |
-| 已完成 / Done，2026-12-27；得分 100。 | 已完成 / Done, 2026-12-27; score 100. |
+| Docs navigation 检查：`Docs navigation` 与 `Localization files` 在有绿色参照运行时会跳过仅文档推送。`master` 的 iOS 运行 51903214309（`c65fb38a`）因 5 个任务被取消而失败，故目前仅文档的 PR 会跑完整 CI。两者的修复都需改工作流，由所有者决定。 | Docs navigation check: `Docs navigation` and `Localization files` are skipped on a documents-only push that has a green reference run. `master`'s iOS run 51903214309 (`c65fb38a`) failed with 5 jobs cancelled, so documents-only PRs currently run full CI. Fixing either needs a workflow edit, the owner's decision. |
+| advisor 决定（依据任务原文、本日志、项目记忆、`Context/`、`git.md` 与 `workflow.md`）：草稿 PR 是否停跑 CI，记录中无决定，问所有者；“只执行一次”指哪条命令，记录中没有，问所有者；本次更正直接提交并推送（`git.md` 要求每轮结束时提交推送）。 | Advisor decisions (from the task text, this log, project memory, `Context/`, `git.md` and `workflow.md`): whether draft PRs stop running CI has no recorded decision, ask the owner; which command "only once" meant is not recorded, ask the owner; this correction is committed and pushed now (`git.md`: commit and push at the end of every turn). |
+| 已完成 / Done，2026-12-27；得分 100（评审发现的两处缺漏已补；GitHub CI 尚未跑完，不在评分项内）。 | 已完成 / Done, 2026-12-27; score 100 (the two gaps found in review are fixed; GitHub CI has not finished, not a rubric item). |
 
 | 内容 | 原位置 | 新位置 | 平台 |
 |---|---|---|---|
@@ -5134,7 +5136,8 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 | 导入 behavioral.md 与 AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
 | 仓库总说明（按标签） | `instructions.md` | `instructions.md` | none |
 | Copilot 入口 | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
-| 通用标签全文 | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | none |
+| 通用标签全文 | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | none |
+| Windows 会话规则 | `docs/instructions/windows.md` | `docs/instructions/windows.md` | Android, HarmonyOS, mini program |
 | macOS 会话规则 | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
 | HarmonyOS 规则 | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
 | 文档目录说明 | `docs/instructions.md` | `docs/instructions.md` | none |
@@ -5159,7 +5162,8 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 | Imports behavioral.md and AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
 | Repository instructions by tag | `instructions.md` | `instructions.md` | none |
 | Copilot entry point | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
-| Full text of general tags | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | none |
+| Full text of general tags | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | none |
+| Windows session rules | `docs/instructions/windows.md` | `docs/instructions/windows.md` | Android, HarmonyOS, mini program |
 | macOS session rules | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
 | HarmonyOS rules | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
 | Documentation folder instructions | `docs/instructions.md` | `docs/instructions.md` | none |
