@@ -5123,4 +5123,20 @@ Owner clarified (26 Dec): find the keyword https://github.com/ in the demo code 
 
 - **Requirements:** change only URLs that a demo screen loads or shows; keep attribution, licences, dependency metadata, tests and CI; open a draft pull request, do not merge.
 - **Rubric:** 100 = every demo `https://github.com/` URL replaced, matching page text updated, the rest listed with reasons, local light checks and GitHub CI green; 60 = the URLs replaced and the draft pull request open.
-- TODO: no local Android, HarmonyOS or iOS build and no on-screen check (load average above 40); GitHub CI builds Android and iOS, HarmonyOS has no CI build. Score 60; verify each web demo on a device or emulator.
+- **The web demos were not checked on screen** (no device, emulator, simulator or WeChat DevTools run).
+- **Checked by CI:** on `847bfb93`, the jobs `Demo Examples/Example-Scenarios` (iOS build and launch screenshot of the first screen, not the web page) and `Android unit tests` (builds `:merged-example`) passed.
+- **Checked by reading only:** the HarmonyOS `RefreshWebPage.ets` change (HarmonyOS has no CI job) and the Mini Program mock page text.
+- TODO: open each web demo on a device or emulator and check the page it shows. Score 60.
+
+- **`ddc41624` (same branch).** Prompts (coordinator, verbatim): task `task_6dd19cdd770b`, item 1, and follow-up `msg_2fb6bf5ae6dd`.
+
+```text
+(1) CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.wxml:22 calls tableView.cyl_reloadData(), which is the legacy API. Use the current WeChat API name that the other WeChat demos use.
+```
+
+```text
+PR 113 (head ddc41624) got a read-only review of 85/100, not merge-ready: medium finding at docs/Task-Log.md:5126: the entry does not say the web demos were checked on screen. Fix: in docs/Task-Log.md state only what was checked, by reading or by CI, and say plainly that the web demos were not checked on screen. Add an entry for ddc41624 at the same place. Do not change any URL or code. Push once and reply with the new head sha. Do not merge; the PR stays draft.
+```
+
+- **Change:** the Mini Program mock page shows the `<cyl-placeholder>` component tag in place of `cyl_reloadData()`, bound as page data.
+- **Checked:** by reading; locally `node --check` on `refresh-web.js` and `npm test` (108 tests, 107 pass, 0 fail, 1 skipped); on CI the `Mini Program tests` job passed. Not checked on screen. iOS jobs on `ddc41624` were still queued when this was written.
