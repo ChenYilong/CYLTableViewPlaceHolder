@@ -5106,3 +5106,14 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-28 HarmonyOS example PlusButton title (branch `ChenYilong/feat-harmony-plus-title`, PR #128)
+
+- **Prompts (verbatim):** the owner's room message relayed by the coordinator: "I expect HarmonyOS show more tabbar item, and title for PlusButton by default from cyltabbar." The coordinator's task text after the owner's answer (task `task_ca754ffd898a`): "Do now: add a title to the PlusButton in the HarmonyOS example (entry/src/main/ets/pages/Index.ets, the plusButton() setup). Use the same title text as the iOS example plus button, taken from its tabbar.json." and "The owner confirmed the tab list: keep the current five tabs." Review fixes (task `task_40a5add54c93`): correct the Layout note of the pull request at the 56 vp default, drop the ignored `centerYOffset` and fix the two comments, add this entry, check the change on the emulator if the lock can be had.
+- **Context:** base `origin/master` at `c65fb38a`; independent of draft PR #127 (library sync); PR #107's files are not touched. Five tabs and the vendored library stay unchanged (owner decision).
+- **Result:** `plusButton()` in `pages/Index.ets` has the title `t('CYLScenarioActionPublish')` ("Publish"; the key of `CYLTabBarControllerPlusButton` in the iOS example's `tabbar.json`). `centerYOffset: -24` is removed: with a title and the default `alignsTitle` the library draws the button with offset 0 (`cyltabbar/.../CYLTabBarController.ets`, `cylPlus`). At the 56 vp default bar the rise above the bar goes from 29 to 27 vp (flat) and from 26.5 to 24.5 vp (Liquid Glass), computed from `cyl_plusButtonOverhang`, not measured (56 vp: `CYLConstants.ets`; 61 vp Liquid Glass capsule: `CYLLiquidGlass.ets`).
+- **Rubric:** 100 = the title shows on a device in Liquid Glass and flat, HAPs build, host unit tests pass, review 90 or more; 60 = title added, build and host unit tests pass, pull request open.
+- **Score:** 60 (title added, build and host unit tests pass, pull request open).
+- TODO: check the title and the 27 / 24.5 vp rise on a device in Liquid Glass and flat. Score 0; verify with a screenshot and the layout bounds.
+- TODO: the `ohosTest` UI tests are built, not run. Score 0; run them on the emulator.
+- TODO: GitHub CI on the new head. Score 0; read the checks of pull request #128.
