@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, StyleSheet, Text, View } from 'react-native';
 import type { CYLRefreshComponent } from './component.ts';
 import { CYLRefreshPhase } from './refreshTypes.ts';
@@ -33,7 +33,7 @@ export function CYLRefreshClassicIndicator({ component }: CYLRefreshClassicIndic
   const armed = component.phase === CYLRefreshPhase.releaseToRefresh;
   const spinning = component.isRefreshing;
   // The arrow turns over (0 to 180 degrees and back) instead of jumping, as on iOS and Android.
-  const turn = useRef(new Animated.Value(armed ? 1 : 0)).current;
+  const [turn] = useState(() => new Animated.Value(armed ? 1 : 0));
   useEffect(() => {
     Animated.timing(turn, { toValue: armed ? 1 : 0, duration: 250, useNativeDriver: true }).start();
   }, [armed, turn]);
