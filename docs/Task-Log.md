@@ -140,6 +140,7 @@
 | [2026-12-11 iOS 示例的 TabBar 少了 Tab：改为 4 个 Tab + 加号，刷新成为“场景”页的入口 (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) | [2026-12-11 The iOS example's tab bar lacks tabs: four tabs and the plus button, Refresh becomes an entry of Scenarios (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) |
 | [2026-12-12 Windows 会话转发的两项 macOS 任务：PR #77 资源检查与发布脚本试运行 (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) | [2026-12-12 Two macOS tasks forwarded by the Windows session: PR #77 resource check and a dry run of the release script (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) |
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
+| [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
 
 <!-- docs-navigation:end -->
 
@@ -5106,3 +5107,73 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+## 2026-12-27 代理说明文件行数与分类核对（已完成） / 2026-12-27 Agent instruction files: line limit and categorisation check (DONE)
+
+用户原文 / Original prompt:
+
+> Repo: CYLTableViewPlaceHolder (default branch master). Use skills cyl-docs and cyl-git. Owner request (group room, 27 Dec): (1) Locate the relevant instruction files for this project, including the agent instruction file(s) in the repo root (AGENTS.md, CLAUDE.md). (2) Confirm the categorisation of the content. (3) If any agent instruction file exceeds 200 lines, move the relevant content into docs/instructions/ (the instructions folder inside docs), together with the skills files and the learn-codebase files. Keep each root agent file under 200 lines and point it at the moved content. (4) If docs/learn-codebase/README.md does not exist, create it, written entirely in English. (5) Where possible, include the platform (for example iOS, Android, HarmonyOS, React Native, mini program) only where it matches the details of this task; if no match, do not include a platform. (6) Before any git operation, read the repo git tag file in full, then proceed. (7) Before any CI/CD operation, read the repo ci cd tag file in full, then proceed. (8) Do NOT modify any GitHub workflow file in this task. If you think a workflow change is needed, stop and report it instead; the rule that CI must not run for draft or not-ready PRs needs an owner decision first. (9) The message also says to execute a command "only once" but no command follows it. Do not run anything for that line; report it. Deliverable: a branch with the change, pushed, and a PR opened as DRAFT (never ready for review). Check the Docs navigation CI job logic in the repo and keep every doc link valid. Report back: branch, PR link, head sha, line counts before and after for each root agent file, and a categorisation table (content, old location, new location, platform tag or none). Do not merge.
+
+| 中文 | English |
+|---|---|
+| 分支 `ChenYilong/docs-orca-task-55662373c7b3`（基于 `master` `c65fb38a`），2026-12-27。 | Branch `ChenYilong/docs-orca-task-55662373c7b3` (from `master` `c65fb38a`), 2026-12-27. |
+| 要求：定位说明文件；确认分类；超过 200 行的代理说明文件内容移入 `docs/instructions/`；缺少时创建英文版 learn-codebase README；平台标签仅在匹配时填写；不改工作流；开草稿 PR，不合并。 | Requirements: locate the instruction files; confirm the categorisation; move content of agent instruction files over 200 lines into `docs/instructions/`; create the English learn-codebase README if missing; platform tags only where they match; no workflow edits; draft PR, no merge. |
+| 评分：100 = 行数核对、分类表、链接检查通过并推送；60 = 行数核对与分类表。 | Score: 100 = line counts, categorisation table, link checks green and pushed; 60 = line counts and categorisation table. |
+| 结果：根代理文件行数不变且均低于 200：`AGENTS.md` 199、`CLAUDE.md` 2、`instructions.md` 150、`.github/copilot-instructions.md` 34。未移动任何内容。 | Result: root agent files are unchanged and all under 200 lines: `AGENTS.md` 199, `CLAUDE.md` 2, `instructions.md` 150, `.github/copilot-instructions.md` 34. Nothing moved. |
+| `CLAUDE.md` 经两个导入后共加载 272 行（2 + 71 + 199）；`AGENTS.md` 距上限仅 1 行。 | `CLAUDE.md` loads 272 lines through its two imports (2 + 71 + 199); `AGENTS.md` is one line below the limit. |
+| `docs/learn-codebase/README.md` 已存在且不含中文，未改动。 | `docs/learn-codebase/README.md` already exists with no Chinese characters; unchanged. |
+| 超过 200 行但不是代理入口文件（仅报告）：`docs/instructions/` 的 `ci` 308、`code` 593、`git` 331、`harmonyos` 247、`l10n-a11y` 244、`workflow` 201；`docs/learn-codebase/README.md` 395、`notes-android-1.md` 243、`notes-ios-refresh-2.md` 202；技能 `cyl-verify` 260、`ios-accessibility` 363、`ios-localization` 337。 | Over 200 lines but not agent entry files (reported only): in `docs/instructions/`, `ci` 308, `code` 593, `git` 331, `harmonyos` 247, `l10n-a11y` 244, `workflow` 201; `docs/learn-codebase/README.md` 395, `notes-android-1.md` 243, `notes-ios-refresh-2.md` 202; skills `cyl-verify` 260, `ios-accessibility` 363, `ios-localization` 337. |
+| “只执行一次”的命令没有给出内容，未执行任何命令。 | The "only once" line has no command; nothing was run for it. |
+| 草稿 PR 仍会启动 CI；禁止草稿 PR 运行 CI 需修改工作流，等所有者决定。 | A draft PR still starts CI; stopping that needs a workflow edit, which waits for the owner's decision. |
+| 偏离：调查不改变文件，TODO 与结果合并为一次提交，避免草稿 PR 上跑两次 CI。已有多于两个开放 PR，本任务明确要求开新草稿 PR。 | Deviation: the investigation changed no files, so the TODO and its result are one commit, to avoid two CI runs on a draft PR. More than two PRs are open; this task asks for a new draft PR. |
+| 已完成 / Done，2026-12-27；得分 100。 | 已完成 / Done, 2026-12-27; score 100. |
+
+| 内容 | 原位置 | 新位置 | 平台 |
+|---|---|---|---|
+| 根目录代理规则（按标签摘要与标签表） | `AGENTS.md` | `AGENTS.md` | none |
+| 导入 behavioral.md 与 AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
+| 仓库总说明（按标签） | `instructions.md` | `instructions.md` | none |
+| Copilot 入口 | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
+| 通用标签全文 | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | none |
+| macOS 会话规则 | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
+| HarmonyOS 规则 | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
+| 文档目录说明 | `docs/instructions.md` | `docs/instructions.md` | none |
+| 脚本目录说明 | `scripts/instructions.md` | `scripts/instructions.md` | none |
+| 核心库、刷新组件、示例与测试的目录说明 | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | iOS |
+| Android 目录说明 | `android/instructions.md` | `android/instructions.md` | Android |
+| HarmonyOS 目录说明 | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | HarmonyOS |
+| 小程序目录说明 | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | mini program |
+| 通用技能 | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | none |
+| iOS 技能 | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | iOS |
+| HarmonyOS 技能 | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | HarmonyOS |
+| 代码记忆规则与通用笔记 | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | none |
+| iOS 笔记 | `docs/learn-codebase/notes/notes-ios-*.md` | `docs/learn-codebase/notes/notes-ios-*.md` | iOS |
+| Android 笔记 | `docs/learn-codebase/notes/notes-android-*.md` | `docs/learn-codebase/notes/notes-android-*.md` | Android |
+| HarmonyOS 笔记 | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
+| 小程序与 Flutter 笔记 | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
+| React Native、脚本与 CI 笔记 | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
+
+| Content | Old location | New location | Platform |
+|---|---|---|---|
+| Root agent rules (summaries by tag, tag table) | `AGENTS.md` | `AGENTS.md` | none |
+| Imports behavioral.md and AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
+| Repository instructions by tag | `instructions.md` | `instructions.md` | none |
+| Copilot entry point | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
+| Full text of general tags | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`, `windows`) | none |
+| macOS session rules | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
+| HarmonyOS rules | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
+| Documentation folder instructions | `docs/instructions.md` | `docs/instructions.md` | none |
+| Scripts folder instructions | `scripts/instructions.md` | `scripts/instructions.md` | none |
+| Folder instructions for the core, refresh, examples and tests | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | iOS |
+| Android folder instructions | `android/instructions.md` | `android/instructions.md` | Android |
+| HarmonyOS folder instructions | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | HarmonyOS |
+| Mini program folder instructions | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | mini program |
+| General skills | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | none |
+| iOS skills | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | iOS |
+| HarmonyOS skills | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | HarmonyOS |
+| Codebase memory rules and general notes | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | none |
+| iOS notes | `docs/learn-codebase/notes/notes-ios-*.md` | `docs/learn-codebase/notes/notes-ios-*.md` | iOS |
+| Android notes | `docs/learn-codebase/notes/notes-android-*.md` | `docs/learn-codebase/notes/notes-android-*.md` | Android |
+| HarmonyOS notes | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
+| Mini program and Flutter notes | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
+| React Native, scripts and CI notes | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
