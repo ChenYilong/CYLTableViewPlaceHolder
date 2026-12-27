@@ -906,8 +906,9 @@ export class CYLPlaceholderViewModel {
 }
 
 /**
- * A bundled file given by its name, with the Rive options it needs to draw anything (iOS `scenarioAnimationOptions`).
- * Success's state machine waits for its "Trigger explosion" input: without it the icon stayed empty on every play.
+ * A bundled file given by its name, with the Rive options it needs to draw anything (as iOS `scenarioAnimationOptions`).
+ * iOS names only Success's state machine; this player also needs the "Trigger explosion" input to fire the burst:
+ * without it the icon stayed empty on every play.
  */
 function cylBundledAnimationURL(name: string, path: string): string {
   if (name !== 'CYLPlaceholderSuccess.riv') {

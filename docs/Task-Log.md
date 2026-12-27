@@ -5109,7 +5109,7 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
-- **Status:** TODO (score 0; 27 Dec: not reproduced so far, open. The coordinator asked the owner which platform, device and screen (item 62); no heavy lock until then).
+- **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
 - **Prompt (coordinator task `task_6ac049a06389`, verbatim):**
 
 ```text
@@ -5133,3 +5133,9 @@ The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. 
   - **Still open:** `CYLScenarioExampleRefreshBow.riv` shows one frame at most, then black, with `strainLoop` (unchanged), and black with no options (it needs a refresh header driving `pull`).
   - **Not explained:** early in the run `CYLPlaceholderPullToRefresh.riv` stayed on its first frame after "Play all" while the player reported playing; minutes later the app and `render_service` froze (sysfreeze 07:44). On a fresh app it replayed 6 of 6 times, so no code was changed for it.
   - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 153 of 153 passed (cylplaceholder 150, entry 3).
+  - **Why the fix sits where it does:** the Success file ships in the library, so the library adds its options; the four other `.riv` files ship in the example bundle, so only the example can know theirs. The engine (CYLTabBarController's) plays them once it gets the options, so nothing was changed there.
+  - **TODO:** RefreshBow shows black on its detail page.
+  - **TODO:** run on an arm64 device with the GPU renderer.
+  - **TODO:** run the TapToReload scenario page.
+  - **TODO:** Android (`android/placeholder`) and the mini program also list `CYLPlaceholderSuccess.riv` in their scenario catalogs and their libraries never pass "Trigger explosion"; check on both whether the Success placeholder has the same fault, and whether Explore, House, LightSwitch and RefreshSpace move there (not run, no code changed).
+  - **TODO:** the one-off first-frame freeze of `CYLPlaceholderPullToRefresh.riv`.
