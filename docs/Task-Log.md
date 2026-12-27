@@ -5106,3 +5106,27 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/dagon`)
+
+- **Prompt (coordinator task `task_39a39ed5db69`, verbatim):**
+
+```text
+Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and check the script catalog before creating anything. Goal: one script saved in the root scripts/ folder that does a full CodeGraph rebuild for the repo root and for every top-level platform project folder (for example CrossPlatform/*, Package, and any other folder that has its own build file), then run it now against the main checkout at /Volumes/obsidian/chenyilong/chenyilong/CYLTableViewPlaceHolder. Steps: (1) find existing .codegraph folders and list the top-level platform folders; (2) for a folder without an index, run codegraph init there first; for every folder run codegraph index (full rebuild from scratch) and then codegraph status; (3) check whether .codegraph is ignored by git; report it and do not edit .gitignore without asking; (4) the root has an untracked codegraph.json that maps .h to objc because some ObjC headers contain only @class and failed as C. For each folder, check the status output for parse failures (47 root files failed before the mapping); if a folder has the same failure, add the same extensions mapping to that folder codegraph.json and rebuild it; say which folders needed it. The script must take the repo root as an argument or default to the checkout path, must stop on the first hard error, and must print a per-folder summary (files, nodes, edges, parse failures). Save the script, run it, and report: the script path, the per-folder summary table, and any folder that still has parse failures. Do not push and do not merge. Do not commit unless the cyl-git rules require it for a script change; say what you committed, if anything.
+```
+
+- **Rubric:** 100 = script kept and catalogued, every platform folder rebuilt, parse failures reported per folder; 60 = script runs and prints the table.
+- **Result (main checkout at `2c35d708`, codegraph 1.6.7):** `.codegraph` is not ignored by the repository `.gitignore` (only its own inner `.gitignore` hides its contents, so `git status` lists each folder); `.gitignore` not edited. No folder needed a new mapping. There is no `Package/` folder; the root `Package.swift` is in the root index.
+
+| Folder | Files | Nodes | Edges | Parse failures | .h to objc mapping |
+|:---|---:|---:|---:|---:|:---|
+| . | 1006 | 27878 | 68181 | 0 | already there |
+| android | 127 | 6235 | 13665 | 0 | no |
+| CrossPlatform/flutter_cylplaceholder | 70 | 1046 | 3221 | 0 | no |
+| CrossPlatform/harmonyos-cylplaceholder | 296 | 11591 | 30332 | 0 | no |
+| CrossPlatform/react-native-cylplaceholder | 69 | 1258 | 2271 | 0 | no |
+| CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
+
+- TODO: decide whether `.codegraph/` and `codegraph.json` go into `.gitignore` (owner's decision). Score 0.
+- TODO: commit of this script is local only (task: no push), so there is no pull request yet. Score 0.
+- **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
