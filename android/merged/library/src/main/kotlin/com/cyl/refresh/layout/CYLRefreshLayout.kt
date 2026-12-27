@@ -151,6 +151,30 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     @JvmField protected var mFooterHeightStatus = DimensionStatus.DefaultUnNotify
     @JvmField protected var mHeaderInsetStart = 0
     @JvmField protected var mFooterInsetStart = 0
+
+    /**
+     * The height, in pixels, of a bar that floats over the layout's bottom edge (a tab bar with the navigation area
+     * below it). While the content is at its end, the footer rests at the bar's top instead of below the layout, so the
+     * bar's area is the footer's area. The content pads its own scroller by the same height. 0 (the default) for no bar.
+     */
+    var bottomOverlayInset: Int = 0
+        set(value) {
+            field = max(0, value)
+            invalidate()
+        }
+
+    // How far the footer is raised now: [bottomOverlayInset] at the content's end, else 0 (rows scroll under the bar).
+    private var mFooterOverlayShift = 0
+
+    private val mFooterOverlayCheck = ViewTreeObserver.OnPreDrawListener {
+        val atEnd = bottomOverlayInset > 0 && mRefreshContent?.scrollableView?.canScrollVertically(1) == false
+        val shift = if (atEnd) bottomOverlayInset else 0
+        if (shift != mFooterOverlayShift) {
+            mFooterOverlayShift = shift
+            requestLayout()
+        }
+        true
+    }
     @JvmField protected var mHeaderMaxDragRate = 2.5f
     @JvmField protected var mFooterMaxDragRate = 2.5f
     @JvmField protected var mHeaderTriggerRate = 1.0f
@@ -330,6 +354,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         super.onAttachedToWindow()
         mAttachedToWindow = true
         viewTreeObserver.addOnGlobalLayoutListener(mFollowingFooterCheck)
+        viewTreeObserver.addOnPreDrawListener(mFooterOverlayCheck)
         if (!isInEditMode) {
             if (mRefreshHeader == null) sHeaderCreator?.let { setRefreshHeader(it.createRefreshHeader(context, this)) }
             if (mRefreshFooter == null) {
@@ -550,6 +575,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 } else if (style.scale && mSpinner < 0) {
                     top -= max(if (isEnableRefreshOrLoadMore(mEnableLoadMore)) -mSpinner else 0, 0)
                 }
+                top -= mFooterOverlayShift
                 footerView.layout(left, top, left + footerView.measuredWidth, top + footerView.measuredHeight)
             }
         }
@@ -559,6 +585,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         super.onDetachedFromWindow()
         mAttachedToWindow = false
         viewTreeObserver.removeOnGlobalLayoutListener(mFollowingFooterCheck)
+        viewTreeObserver.removeOnPreDrawListener(mFooterOverlayCheck)
         mManualLoadMore = true
         animationRunnable = null
         reboundAnimator?.let {
@@ -1629,7 +1656,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                     val widthSpec = MeasureSpec.makeMeasureSpec(footerView.measuredWidth, MeasureSpec.EXACTLY)
                     footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(mFooterHeight - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
                     val left = mlp.leftMargin
-                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart - (if (style != SpinnerStyle.Translate) mFooterHeight else 0)
+                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart - mFooterOverlayShift - (if (style != SpinnerStyle.Translate) mFooterHeight else 0)
                     footerView.layout(left, top, left + footerView.measuredWidth, top + footerView.measuredHeight)
                 }
                 mFooterHeightStatus = DimensionStatus.CodeExact
@@ -2467,7 +2494,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                             val widthSpec = MeasureSpec.makeMeasureSpec(footerView.measuredWidth, MeasureSpec.EXACTLY)
                             footerView.measure(widthSpec, MeasureSpec.makeMeasureSpec(max(-mSpinner - mlp.bottomMargin - mlp.topMargin, 0), MeasureSpec.EXACTLY))
                             val left = mlp.leftMargin
-                            val bottom = mlp.topMargin + measuredHeight - mFooterInsetStart
+                            val bottom = mlp.topMargin + measuredHeight - mFooterInsetStart - mFooterOverlayShift
                             footerView.layout(left, bottom - footerView.measuredHeight, left + footerView.measuredWidth, bottom)
                         }
                         footer.onMoving(isDragging, percent, offset, footerHeight, maxDragHeight)
