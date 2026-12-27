@@ -241,7 +241,7 @@ jobs:
           - { linkage: static, pag: PAGEnterprise }
     steps:
       - uses: actions/checkout@v7
-      # CYLTabBarController is exactly the commit the Cartfile pins (the examples' Podfiles pin the same one).
+      # CYLTabBarController is exactly the commit the Cartfile pins (the iOS examples use the CYLTabBarController-Swift mirror).
       - name: Pinned CYLTabBarController commit
         id: cyltabbarcontroller
         if: needs.changes.outputs.code == 'true'

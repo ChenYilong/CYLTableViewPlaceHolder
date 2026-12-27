@@ -8,18 +8,15 @@ description: Maintain Xcode project format, deployment targets, schemes, and Coc
 Use this skill when changing an Xcode project, scheme, build configuration,
 deployment target, or podspec.
 
-- The library podspec minimum is iOS 15.0 (raised from 12.0 on 2026-11-20; CI builds and tests 15.0). Runnable projects' Podfiles follow
-  the iOS 15.0 and CocoaPods `post_install` checks in `instructions.md`;
-  these settings do not change the library's published minimum. Availability-check
+- The library podspec minimum is iOS 15.0 (raised from 12.0 on 2026-11-20; CI builds and tests 15.0). Availability-check
   newer APIs.
-- CYLTabBarController is a CocoaPods dependency in every Podfile that uses it: by commit
-  (`:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '<40 characters>'`), the
-  newest commit by committer timestamp on any branch, found before every build with
-  `scripts/resolve-cyltabbarcontroller-commit.sh [--write <Podfile>...]`; never a version, tag or branch.
-  Only a project named CYLTabBarController uses `:path` (relative, to the folder containing the podspec).
-  Run `pod install`, or `pod update CYLTabBarController` when a lock pins an older commit
-  (`instructions.md`, "Depending on CYLTabBarController").
-- Example Podfiles list no refresh pod besides CYLRefresh (`instructions.md`, "One refresh library: CYLRefresh").
+- The iOS examples (the root example and `Examples/`) use Swift Package Manager only: no `Podfile`, `Podfile.lock`
+  or `pod install` (`docs/instructions/examples.md`). CYLTabBarController comes from the mirror
+  `CYLTabBarController-Swift`, by version.
+- A Podfile that remains (the Flutter and React Native iOS examples, the ones `Tests/run-tests.rb` and
+  `run-animation-tests.rb` generate) pins CYLTabBarController by commit
+  (`instructions.md`, "Depending on CYLTabBarController") and follows the iOS 15.0 `post_install` check there.
+- Examples use no refresh library besides CYLRefresh (`instructions.md`, "One refresh library: CYLRefresh").
 - `CYLTableViewPlaceHolder.xcodeproj/project.pbxproj` uses object version 46
   and compatibility version `Xcode 3.2`. Keep explicit file references; do not
   silently switch to synchronized groups or a newer project format.
@@ -44,7 +41,7 @@ deployment target, or podspec.
 
 Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
 
-- **CocoaPods** (`CYLTableViewPlaceHolder.podspec:3,15,16`): version `2.0.5`, iOS 15.0 minimum, static framework, default subspec `Core`. `Core` depends on `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, so the Podfile must pin them (`:git` plus `:commit`; see `Examples/Example-Scenarios/Podfile`).
+- **CocoaPods** (`CYLTableViewPlaceHolder.podspec:3,15,16`): version `2.0.5`, iOS 15.0 minimum, static framework, default subspec `Core`. `Core` depends on `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, so a CocoaPods app's Podfile must pin them (`:git` plus `:commit`; see `docs/instructions/code.md`, "Depending on CYLTabBarController").
 - **Animation needs an animation subspec** of this pod (`Lottie`, `LottieSwift`, `PAG`, `PAGEnterprise`, `Rive`, `SVGA`, `GIF`); adding `CYLAnimatedItem/<Type>` alone shows still images only. `PAG` and `PAGEnterprise` exclude each other (`CYLTableViewPlaceHolder.podspec:62-117`).
 - **Swift Package Manager** (`Package.swift:1,15-30`): swift-tools-version 6.1 (Xcode 16.3 or later), iOS 15, product `CYLTableViewPlaceHolder`. The traits `Lottie`, `Rive`, `PAG` and `SVGA` are off by default; with none enabled, animations show their still image. Depend on the mirror `CYLTableViewPlaceHolder-Swift` with `from: "2.0.5"` (it works; `revision:` only pins one exact commit).
 - **Carthage:** `Cartfile` pins CYLTabBarController (`ca4caa27` at this commit); the XCFramework zip contains `CYLTableViewPlaceHolder.bundle`. An app that embeds only some of the dependency frameworks crashes in dyld with "Library not loaded" (`scripts/cyltabbarcontroller-xcframework.sh:98-100`).
