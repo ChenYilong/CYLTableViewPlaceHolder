@@ -213,9 +213,9 @@
   "note": "on the shared HUD"
  },
  "CYLPlaceholderHUD +isVisible": {
-  "status": "done",
+  "status": "partial",
   "android": "CYLPlaceholderHUD.isVisible(…) (companion)",
-  "note": "on the shared HUD"
+  "note": "on the shared HUD; TODO: false while a show waits for its grace time, where iOS is true (pendingShow counts as visible there)"
  },
  "CYLPlaceholderHUD +popActivity": {
   "status": "done",
@@ -401,8 +401,9 @@
   "android": "CYLPlaceholderHUD.foregroundColor"
  },
  "CYLPlaceholderHUD graceTimeInterval": {
-  "status": "done",
-  "android": "CYLPlaceholderHUD.graceTimeInterval"
+  "status": "partial",
+  "android": "CYLPlaceholderHUD.graceTimeInterval",
+  "note": "TODO: components, scenarios and results replace a waiting HUD at once here; iOS also delays them by the grace time"
  },
  "CYLPlaceholderHUD progressStyle": {
   "status": "done",

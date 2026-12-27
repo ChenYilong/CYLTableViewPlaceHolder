@@ -96,7 +96,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（`CYLTableViewPlaceHolder/` 下公开头文件中的类、协议、方法、属性、常量、枚举、函数，含 CYLRefresh）及其在 `android/merged` 中的 Android 对应项（Kotlin，见 [Android-Port.md](Android-Port.md)）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未对齐（TODO）；n/a 仅 iOS（没有 Android 对应物的 UIKit 分类、Lottie / PAG / Rive 运行库等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers under `CYLTableViewPlaceHolder/`, CYLRefresh included) with its Android counterpart in `android/merged` (Kotlin, see [Android-Port.md](Android-Port.md)). Status: done, the same behavior; partial, part of it (see the note); planned, not aligned yet (TODO); n/a, iOS only (UIKit categories with no Android counterpart, the Lottie / PAG / Rive runtimes...), left out of the score. |
-| **迁移完成率：100 / 100**（done + 0.5 × partial，共 649 个计入的符号；done 648、partial 1、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 649 counted symbols; done 648, partial 1, planned 0, n/a 211). |
+| **迁移完成率：100 / 100**（done + 0.5 × partial，共 649 个计入的符号；done 646、partial 3、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 649 counted symbols; done 646, partial 3, planned 0, n/a 211). |
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -138,7 +138,7 @@
 | `CYLPlaceholderHUD` `successImage` | `CYLPlaceholderHUD.successImage` | done |  |
 | `CYLPlaceholderHUD` `errorImage` | `CYLPlaceholderHUD.errorImage` | done |  |
 | `CYLPlaceholderHUD` `infoImage` | `CYLPlaceholderHUD.infoImage` | done |  |
-| `CYLPlaceholderHUD` `graceTimeInterval` | `CYLPlaceholderHUD.graceTimeInterval` | done |  |
+| `CYLPlaceholderHUD` `graceTimeInterval` | `CYLPlaceholderHUD.graceTimeInterval` | partial | TODO: components, scenarios and results replace a waiting HUD at once here; iOS also delays them by the grace time |
 | `CYLPlaceholderHUD` `progressStyle` | `CYLPlaceholderHUD.progressStyle` | done |  |
 | `CYLPlaceholderHUD` `topBarHeight` | `CYLPlaceholderHUD.topBarHeight` | done |  |
 | `CYLPlaceholderHUD` `minimumDismissTimeInterval` | `CYLPlaceholderHUD.minimumDismissTimeInterval` | done |  |
@@ -177,7 +177,7 @@
 | `CYLPlaceholderHUD` `+dismissWithCompletion:` | `CYLPlaceholderHUD.dismissWithCompletion(…) (companion)` | done | on the shared HUD |
 | `CYLPlaceholderHUD` `+dismissWithDelay:` | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` | done | on the shared HUD |
 | `CYLPlaceholderHUD` `+dismissWithDelay:completion:` | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` | done | on the shared HUD |
-| `CYLPlaceholderHUD` `+isVisible` | `CYLPlaceholderHUD.isVisible(…) (companion)` | done | on the shared HUD |
+| `CYLPlaceholderHUD` `+isVisible` | `CYLPlaceholderHUD.isVisible(…) (companion)` | partial | on the shared HUD; TODO: false while a show waits for its grace time, where iOS is true (pendingShow counts as visible there) |
 | `CYLPlaceholderHUD` `+displayDurationForString:` | `CYLPlaceholderHUD.displayDurationForString(…) (companion)` | done | on the shared HUD |
 | `CYLPlaceholderHUDProgressStyle` | `com.cyl.placeholder.CYLPlaceholderHUDProgressStyle` | done |  |
 

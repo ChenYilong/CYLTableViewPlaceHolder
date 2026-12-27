@@ -190,6 +190,161 @@ class CYLPlaceholderHUDTest {
         assertFalse(hud.visible)
     }
 
+    // The grace-time table (iOS `pendingShow`, `present` and its in-place branch). Each test fails on the previous commit.
+
+    // iOS keeps the first wait: a repeat spinner is in place, counts again, and shows at the first deadline.
+    @Test
+    fun aRepeatSpinnerKeepsTheFirstGraceDeadline() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.showWithStatus("a")
+        idle(300)
+        hud.showWithStatus("b")
+        idle(800)
+        assertTrue("shown at the first deadline, not a second wait", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        assertEquals(2, hud.activityCount)
+    }
+
+    // A progress that replaces a waiting spinner takes over its wait (iOS: a new kind is presented, the timer is kept).
+    @Test
+    fun aProgressReplacingAWaitingSpinnerKeepsTheFirstGraceDeadline() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.showProgress(0.3f, "Uploading")
+        idle(800)
+        assertTrue("shown at the first deadline", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+    }
+
+    // A spinner that replaces a waiting progress takes over its wait.
+    @Test
+    fun aSpinnerReplacingAWaitingProgressKeepsTheFirstGraceDeadline() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.showProgress(0.3f)
+        idle(300)
+        hud.show()
+        idle(800)
+        assertTrue("shown at the first deadline", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+    }
+
+    // A top bar that replaces a waiting spinner takes over its wait.
+    @Test
+    fun aTopBarReplacingAWaitingSpinnerKeepsTheFirstGraceDeadline() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.show()
+        idle(300)
+        hud.showProgress(0.3f)
+        idle(800)
+        assertTrue("shown at the first deadline", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+        assertTrue("the bar, not the box", hud.topBar.parent === hud)
+    }
+
+    // The Mac review's case 2: a delayed dismiss asked before a progress of another kind does not end it (iOS presents the
+    // new kind, which bumps the generation).
+    @Test
+    fun aProgressAfterADelayedDismissDuringTheGraceTimeStays() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(300)
+        hud.showProgress(0.5f)
+        idle(2500)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+    }
+
+    // The reverse: a spinner after a waiting progress and a delayed dismiss stays.
+    @Test
+    fun aSpinnerAfterADelayedDismissDuringTheGraceTimeStays() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.showProgress(0.3f)
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(300)
+        hud.show()
+        idle(2500)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+    }
+
+    // The Mac review's case 1: components shown while a spinner waits replace it at once (as master's timed results do);
+    // the spinner's deadline must not overwrite them.
+    @Test
+    fun aComponentsReplacingAWaitingSpinnerIsNotOverwritten() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.showComponents(listOf(CYLPlaceholderComponent.hintComponentWithText("Custom")), null)
+        idle(1500)
+        assertEquals(CYLPlaceholderHUDState.Custom, hud.state)
+        assertEquals(2, hud.activityCount)
+    }
+
+    @Test
+    fun aScenarioReplacingAWaitingSpinnerIsNotOverwritten() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.showScenario(CYLPlaceholderScenario.Success, null)
+        idle(1500)
+        assertEquals(CYLPlaceholderHUDState.Custom, hud.state)
+        assertEquals(2, hud.activityCount)
+    }
+
+    // iOS: a top bar at 100 % ends only a bar that shows or waits; a waiting spinner is left to show.
+    @Test
+    fun aTopBarAt100PercentLeavesAWaitingSpinnerToShow() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.show()
+        idle(300)
+        hud.showProgress(1.0f)
+        idle(1000)
+        assertTrue("the spinner still shows at its deadline", hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        assertEquals(1, hud.activityCount)
+    }
+
+    // iOS: a top bar at 100 % with no bar shown does nothing: the spinner stays and its count is unchanged.
+    @Test
+    fun aTopBarAt100PercentDoesNotEndAShownSpinner() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.show()
+        idle(300)
+        hud.showProgress(1.0f)
+        idle(1000)
+        assertTrue(hud.visible)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        assertEquals(1, hud.activityCount)
+    }
+
+    // iOS: setStatus updates the waiting HUD's text, so the deadline shows the newest text.
+    @Test
+    fun aStatusSetWhileTheSpinnerWaitsIsShownAtTheDeadline() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.showWithStatus("Loading")
+        idle(300)
+        hud.setStatus("Almost")
+        idle(1000)
+        assertEquals("Almost", hud.placeholderView?.textLabel?.text.toString())
+    }
+
     // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
     @Test
     fun aProgressCountsOnceUntilPopped() {
