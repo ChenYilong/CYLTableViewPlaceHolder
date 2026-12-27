@@ -26,6 +26,7 @@ import 'cyl-placeholder-web';
 | `hidden`：列表有数据时隐藏。 | `hidden`: set it while the list has rows. |
 | 颜色变量：`--cyl-placeholder-title-color`、`--cyl-placeholder-text-color`、`--cyl-placeholder-tint-color`。 | Color variables: `--cyl-placeholder-title-color`, `--cyl-placeholder-text-color`, `--cyl-placeholder-tint-color`. |
 | 核心图标随包发布在 `src/images/`（与 iOS 相同的文件），例如 `src/images/cloud_off.png`。 | The core icons ship in `src/images/` (the same files as iOS), for example `src/images/cloud_off.png`. |
+| 图标与 iOS 文件一致，未修改：`src/images/<name>.png` 即 iOS 的 `CYLPlaceholder<Name>@2x.png`。Material Design 图标为 Apache-2.0（`LICENSE.material-design-icons`、`NOTICE.material-design-icons`、`ICON-SOURCES.material-design-icons`）；`status_fail.png` 来自 CYLChatKit（MIT，`LICENSE.CYLChatKit`）。 | The icons are unmodified iOS files: `src/images/<name>.png` is iOS `CYLPlaceholder<Name>@2x.png`. The Material Design icons are Apache-2.0 (`LICENSE.material-design-icons`, `NOTICE.material-design-icons`, `ICON-SOURCES.material-design-icons`); `status_fail.png` is from CYLChatKit (MIT, `LICENSE.CYLChatKit`). |
 | 没有内置文字，默认也不设图标，由页面提供本地化内容。支持深色模式、减弱动态效果、Apple 设备上的动态字体。 | No built-in texts and no default icon: the page supplies localized texts and picks the icon. Dark mode, Reduce Motion and Dynamic Type on Apple devices are supported. |
 
 [CN] 浏览器里直接打开 `example/index.html` 即可试用。测试：`npm test`（需要 Chrome，没有则跳过）。

@@ -12,7 +12,7 @@
   },
   "keywords": ["web", "web-components", "custom-element", "placeholder", "empty-state", "CYLTableViewPlaceHolder"],
   "main": "src/cyl_placeholder.js",
-  "files": ["src", "README.md", "LICENSE"],
+  "files": ["src", "README.md", "LICENSE", "LICENSE.material-design-icons", "NOTICE.material-design-icons", "ICON-SOURCES.material-design-icons", "LICENSE.CYLChatKit"],
   "scripts": {
     "test": "node --test \"test/*.test.js\""
   }

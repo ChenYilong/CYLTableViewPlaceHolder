@@ -55,10 +55,10 @@
       this.icon = make('img', 'image', this.stack);
       this.icon.alt = '';
       // One status node for the element's life, so a screen reader announces its changes. It holds the texts only.
-      const status = make('div', '', this.stack);
-      status.setAttribute('role', 'status');
-      this.titleLine = make('h2', 'title', status);
-      this.hintLine = make('p', 'hint', status);
+      this.status = make('div', '', this.stack);
+      this.status.setAttribute('role', 'status');
+      this.titleLine = make('h2', 'title', this.status);
+      this.hintLine = make('p', 'hint', this.status);
       this.button = make('button', 'button', this.stack);
       this.button.type = 'button';
       this.button.addEventListener('click', () => {
@@ -82,7 +82,7 @@
         node.hidden = !text;
         if (node.textContent !== text) node.textContent = text;
       };
-      this.stack.setAttribute('aria-busy', String(loading));
+      this.status.setAttribute('aria-busy', String(loading));
       this.spinner.hidden = !loading;
       const image = loading ? null : this.getAttribute('image');
       this.icon.hidden = !image;

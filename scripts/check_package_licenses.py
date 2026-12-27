@@ -45,6 +45,14 @@ THIRD_PARTY = [
      'CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party'),
     ('CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder/refresh/LICENSE.MJRefresh',
      'CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/LICENSE.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/NOTICE.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/NOTICE.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/ICON-SOURCES.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/ICON-SOURCES.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.CYLChatKit',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/LICENSE.CYLChatKit'),
 ]
 
 # [EN] Packages of another project copied into this repository unchanged (their own LICENSE, not this project's): the
