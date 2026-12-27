@@ -4,6 +4,12 @@
 
 ### Fixed / 修复
 
+- HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
+  and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
+  was never sent. Both the bare file name and the bundled rawfile path get it. /
+  HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
+  此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
+
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does

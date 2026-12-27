@@ -503,7 +503,7 @@ export class CYLPlaceholderViewModel {
     this.cyl_releaseAnimation();
     this.animationAttachedFileName = name;
     const bundled = CYLPlaceholderViewModel.pathForBundledAnimation(name);
-    const path = bundled !== null ? CYLPlaceholderBundledAnimationURL(name, bundled) : name;
+    const path = CYLPlaceholderBundledAnimationURL(name, bundled !== null ? bundled : name);
     const side = Math.max(1, this.imageSide);
     if (CYLPlaceholderResourceReporter.enabled && !CYLPlaceholderAnimationFileExists(path)) {
       // The red status bar names it (CYLPlaceholderStatusController.cyl_showsMissingResources); the player is still tried.

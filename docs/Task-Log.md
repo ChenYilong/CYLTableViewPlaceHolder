@@ -5128,11 +5128,11 @@ The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. 
 
   - **Correction:** HarmonyOS x86_64 can play Rive in a debug HAP installed with the repository's engine kit (`cylanimateditem/tools/cyl_hap_x86_64.py install`), so the x86_64 emulator is a Rive-capable setup. No arm64 device is connected.
 - **Result 27 Dec (x86_64 emulator, debug Rive engine kit; status DOING until the owner confirms):**
-  - **Success placeholder (the reported symptom):** `CYLPlaceholderSuccess.riv` was loaded by bare name with no options, so its state machine waited for "Trigger explosion": "Play all" left the icon empty, then the still check; "Loop" left it empty. Fixed in the library (`CYLPlaceholderView.ets`, `cylBundledAnimationURL`): burst, then the check; "Loop" replays.
+  - **Success placeholder (the reported symptom):** `CYLPlaceholderSuccess.riv` was loaded by bare name with no options, so its state machine waited for "Trigger explosion": "Play all" left the icon empty, then the still check; "Loop" left it empty. Fixed in the library (`CYLPlaceholderAnimation.ets`, `CYLPlaceholderBundledAnimationURL`, for the bare name and the rawfile path): burst, then the check; "Loop" replays.
   - **Animations tab detail pages:** Explore, House, LightSwitch and RefreshSpace never moved on "Play all" or "Loop"; they got options in the example's `RIVE_OPTIONS` and now move.
   - **Still open:** `CYLScenarioExampleRefreshBow.riv` shows one frame at most, then black, with `strainLoop` (unchanged), and black with no options (it needs a refresh header driving `pull`).
   - **Not explained:** early in the run `CYLPlaceholderPullToRefresh.riv` stayed on its first frame after "Play all" while the player reported playing; minutes later the app and `render_service` froze (sysfreeze 07:44). On a fresh app it replayed 6 of 6 times, so no code was changed for it.
-  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 153 of 153 passed (cylplaceholder 150, entry 3).
+  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 154 of 154 passed (cylplaceholder 151, entry 3).
   - **Why the fix sits where it does:** the Success file ships in the library, so the library adds its options; the four other `.riv` files ship in the example bundle, so only the example can know theirs. The engine (CYLTabBarController's) plays them once it gets the options, so nothing was changed there.
   - **TODO:** RefreshBow shows black on its detail page.
   - **TODO:** run on an arm64 device with the GPU renderer.

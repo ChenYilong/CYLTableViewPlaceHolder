@@ -167,6 +167,11 @@ export default function placeholderAnimationTest() {
       // The same fragment the example's animation detail page passes for this file.
       expect(CYLPlaceholderBundledAnimationURL('CYLPlaceholderSuccess.riv', path))
         .assertEqual(path + '#stateMachine=State%20Machine%201&triggerInput=Trigger%20explosion');
+      // A caller may pass the rawfile path itself; a URL that already has options keeps them.
+      expect(CYLPlaceholderBundledAnimationURL(path, path))
+        .assertEqual(path + '#stateMachine=State%20Machine%201&triggerInput=Trigger%20explosion');
+      const own = path + '#stateMachine=Mine';
+      expect(CYLPlaceholderBundledAnimationURL(own, own)).assertEqual(own);
       const other = 'cylplaceholder/animations/CYLPlaceholderLoading.riv';
       expect(CYLPlaceholderBundledAnimationURL('CYLPlaceholderLoading.riv', other)).assertEqual(other);
     });
