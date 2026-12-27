@@ -140,6 +140,7 @@
 | [2026-12-11 iOS 示例的 TabBar 少了 Tab：改为 4 个 Tab + 加号，刷新成为“场景”页的入口 (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) | [2026-12-11 The iOS example's tab bar lacks tabs: four tabs and the plus button, Refresh becomes an entry of Scenarios (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) |
 | [2026-12-12 Windows 会话转发的两项 macOS 任务：PR #77 资源检查与发布脚本试运行 (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) | [2026-12-12 Two macOS tasks forwarded by the Windows session: PR #77 resource check and a dry run of the release script (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) |
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
+| [2026-12-27 iOS 示例全部改用 SwiftPM，移除 Podfile (TODO)](#2026-12-27-ios-示例全部改用-swiftpm移除-podfile-todo--2026-12-27-move-every-ios-example-to-swiftpm-and-remove-the-podfiles-todo) | [2026-12-27 Move every iOS example to SwiftPM and remove the Podfiles (TODO)](#2026-12-27-ios-示例全部改用-swiftpm移除-podfile-todo--2026-12-27-move-every-ios-example-to-swiftpm-and-remove-the-podfiles-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -5106,3 +5107,18 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+## 2026-12-27 iOS 示例全部改用 SwiftPM，移除 Podfile (TODO) / 2026-12-27 Move every iOS example to SwiftPM and remove the Podfiles (TODO)
+
+- **Branch:** `ChenYilong/chore-remove-ios-example`.
+- **Prompt (owner, room, 27 December, core, verbatim as the coordinator passed it on, task `task_1288cd90af3f`):**
+
+```text
+For the iOS example, delete all Podfiles and their associated files (such as Podfile.lock), remove all Objective-C code, and convert it to Swift. The example in the root directory must use SPM integration. All Xcode project files (including the Xcode Workspace) must use SPM. If SPM cannot be used, consider removing the Xcode Workspace file.
+```
+
+- **Requirements:** iOS examples only (`Examples/` and the root example); the Objective-C library stays; every demo keeps working; a draft pull request, no merge.
+- **Acceptance:** 100 = no Podfile or Pods reference in any iOS example, every demo builds, launches and passes its tests with SwiftPM; 60 = every demo builds.
+- **Found:** the examples already held no `.m`, `.mm` or `.h` file (the Swift conversion was done earlier), so nothing was converted. The `.m` files under `Tests/` test the Objective-C API and stay.
+- TODO: the Flutter and React Native iOS examples under `CrossPlatform/` still have a `Podfile` (React Native has no SwiftPM path; both are outside "the iOS example"). Score 0; decide with the owner.
+- TODO: `Tests/run-tests.rb` and `Tests/run-animation-tests.rb` (and the `ios15` and `animation` CI jobs) still install pods. Score 0.
