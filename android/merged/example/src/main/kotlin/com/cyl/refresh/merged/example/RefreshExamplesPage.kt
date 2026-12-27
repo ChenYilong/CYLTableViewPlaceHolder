@@ -57,6 +57,8 @@ private class RefreshExample(val header: Int, val titles: List<Int>, val methods
  */
 class RefreshExamplesPage : StackPage() {
 
+    override val listsEndAtBarTop: Boolean get() = true
+
     private val examples = listOf(
         RefreshExample(
             R.string.merged_mj_section_header,
@@ -124,7 +126,7 @@ class RefreshExamplesPage : StackPage() {
                     })
                 }
             })
-        })
+        }, endsAboveBarTop = listsEndAtBarTop)
         menu.tag = "refreshExamples"
         // Pull down to refresh, pull up to load: each ends 2 seconds later.
         return CYLRefreshLayout(context).apply {

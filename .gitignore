@@ -111,3 +111,12 @@ docs/todo/**/memory/
 
 # Kotlin compiler session files and error logs
 **/.kotlin/
+
+# Synced from CYLTabBarController's .gitignore (2026-12-28): Flutter tool state and the Firebase / Google client settings
+# (secrets: never committed). Its example folders, its cylclassifymenu copies and the Runner.xcworkspace exception are
+# paths of that repository only and are left out.
+**/.dart_tool/
+**/GoogleService-Info.plist
+**/google-services.json
+**/cyl_firebase_web_config.js
+**/cyl_firebase_web_config.json

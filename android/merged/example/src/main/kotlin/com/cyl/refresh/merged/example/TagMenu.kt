@@ -91,8 +91,9 @@ internal class MenuMapping(
 /**
  * The tag list of [sections] inside a scroll view (the tag list reports its height there, so a refresh layout or a page
  * can scroll it as before). Selection is off: a tap only reports the item, so no tag stays selected.
+ * [endsAboveBarTop] makes the scroll view count its bottom padding as scrollable, so the list reaches its end above the bar.
  */
-internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout {
+internal fun tagMenu(context: Context, sections: List<MenuSection>, endsAboveBarTop: Boolean = false): FrameLayout {
     val list = CYLTagListView(context)
     // The item styles copy the list style, so the mapping reads it from the list (set below, before the first reload).
     val mapping = MenuMapping(sections, { item -> item.icon?.let { GlyphDrawable(context, it) } }, { list.style },
@@ -130,7 +131,7 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
         menuDelegate = mapping
         reloadMenuData()
     }
-    val scroll = ScrollView(context).apply {
+    val scroll: ScrollView = (if (endsAboveBarTop) TagMenuScrollView(context) else ScrollView(context)).apply {
         addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     return FrameLayout(context).apply {
@@ -141,6 +142,15 @@ internal fun tagMenu(context: Context, sections: List<MenuSection>): FrameLayout
 
 /** The tag list inside [menu] made by [tagMenu] (for tests and callers that need it). */
 internal fun tagListOf(menu: FrameLayout): CYLTagListView = (menu.getChildAt(1) as ScrollView).getChildAt(0) as CYLTagListView
+
+/**
+ * The scroll view of a tag menu that ends above a bottom bar: its bottom padding is part of the scroll range. The framework's
+ * extent leaves the padding out, so `canScrollVertically(1)` turns false a padding too early and the refresh layout takes
+ * the next pull as a load: the list stops short of its end (API 37, Liquid Glass and flat).
+ */
+private class TagMenuScrollView(context: Context) : ScrollView(context) {
+    override fun computeVerticalScrollExtent(): Int = height - paddingTop - paddingBottom
+}
 
 internal const val BACKING_PLATE_TAG = "backingPlate"
 

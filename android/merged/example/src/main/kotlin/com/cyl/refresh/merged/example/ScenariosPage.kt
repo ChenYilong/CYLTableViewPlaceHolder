@@ -68,10 +68,13 @@ abstract class StackPage : Fragment() {
         return host
     }
 
+    /** Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only). */
+    protected open val listsEndAtBarTop: Boolean get() = false
+
     internal fun push(view: View) {
         pages.lastOrNull()?.visibility = View.GONE
         pages += view
-        view.cylEndAboveTabBar()
+        view.cylEndAboveTabBar(measuredFromBar = listsEndAtBarTop)
         host.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         back.isEnabled = pages.size > 1
     }
