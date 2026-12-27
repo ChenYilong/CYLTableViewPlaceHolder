@@ -82,7 +82,6 @@
         node.hidden = !text;
         if (node.textContent !== text) node.textContent = text;
       };
-      this.status.setAttribute('aria-busy', String(loading));
       this.spinner.hidden = !loading;
       const image = loading ? null : this.getAttribute('image');
       this.icon.hidden = !image;

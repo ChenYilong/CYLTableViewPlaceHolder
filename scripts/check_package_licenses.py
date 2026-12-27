@@ -53,6 +53,8 @@ THIRD_PARTY = [
      'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/ICON-SOURCES.material-design-icons'),
     ('CrossPlatform/web-cylplaceholder/LICENSE.CYLChatKit',
      'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/LICENSE.CYLChatKit'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.placeholder-third-party',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party'),
 ]
 
 # [EN] Packages of another project copied into this repository unchanged (their own LICENSE, not this project's): the

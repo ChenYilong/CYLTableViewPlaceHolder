@@ -71,14 +71,14 @@ test('cyl-placeholder renders, escapes, reports the button and loads', { skip },
   element.setAttribute('loading', '');
   element.setAttribute('heading', 'Loading');
   Object.assign(result, { actions, spinner: visible('.spinner'), button: visible('button'), image: visible('img'),
-    busy: status.getAttribute('aria-busy'), stackBusy: find('.stack').hasAttribute('aria-busy'), sameStatus: find('[role=status]') === status,
+    busy: element.shadowRoot.querySelectorAll('[aria-busy]').length, sameStatus: find('[role=status]') === status,
     statusText: status.textContent });
   element.hidden = true;
   result.display = getComputedStyle(element).display;
   return result;`);
   assert.deepStrictEqual(result, {
     title: '<b>x</b>', markup: false, alt: '', buttonInStatus: false, idle: false, actions: 1, spinner: true, button: false,
-    image: false, busy: 'true', stackBusy: false, sameStatus: true, statusText: 'Loading', display: 'none'
+    image: false, busy: 0, sameStatus: true, statusText: 'Loading', display: 'none'
   });
 });
 
