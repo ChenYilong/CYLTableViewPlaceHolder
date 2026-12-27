@@ -159,6 +159,37 @@ class CYLPlaceholderHUDTest {
         assertFalse(hud.visible)
     }
 
+    // The Mac review's sequence with a grace time: a show waiting for it, a delayed dismiss, then another show. iOS hides
+    // the HUD on time: the repeat show is in place, and the delayed dismiss still ends the HUD.
+    @Test
+    fun aShowAgainAfterADelayedDismissDuringTheGraceTimeIsHiddenOnTime() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 1.0
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(300)
+        hud.show()
+        idle(3000)
+        assertFalse(hud.visible)
+        assertEquals(0, hud.activityCount)
+    }
+
+    // As iOS: a delayed dismiss does not drop a show still waiting for its grace time; it drops it when it ends the HUD,
+    // so the show never appears after the dismiss.
+    @Test
+    fun aDelayedDismissDropsAShowThatIsStillWaiting() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.graceTimeInterval = 3.0
+        hud.show()
+        idle(300)
+        hud.dismissWithDelay(2.0)
+        idle(2500)
+        assertFalse(hud.visible)
+        idle(2000)
+        assertFalse(hud.visible)
+    }
+
     // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
     @Test
     fun aProgressCountsOnceUntilPopped() {

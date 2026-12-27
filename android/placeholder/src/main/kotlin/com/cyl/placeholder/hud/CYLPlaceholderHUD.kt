@@ -404,16 +404,20 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     /** Shows a spinner with [status] (`showWithStatus:`). */
     fun showWithStatus(status: CharSequence?) {
         activityCount++
+        // A show that waits for its grace time was counted when it was requested (the generation bump below); the grace
+        // time only shows it, as iOS fadeIn does.
+        var waited = false
         val start = Runnable {
             graceRunnable = null
             spinner.indeterminateTintList = android.content.res.ColorStateList.valueOf(contentColor)
             showContent(CYLPlaceholderHUDState.Loading, if (loadingAnimationFileName == null) spinner else null, status, null, loadingAnimationFileName,
-                updatesInPlace(CYLPlaceholderHUDState.Loading, false))
+                waited || updatesInPlace(CYLPlaceholderHUDState.Loading, false))
         }
         if (graceTimeInterval > 0 && !visible) {
             if (graceRunnable == null) generation++
             graceRunnable?.let { handler.removeCallbacks(it) }
             graceRunnable = start
+            waited = true
             handler.postDelayed(start, (graceTimeInterval * 1000).toLong())
         } else {
             start.run()
@@ -459,7 +463,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 val start = Runnable {
                     graceRunnable = null
                     progressGrace = null
-                    presentProgress(this.status)
+                    presentProgress(this.status, fromGrace = true)
                 }
                 progressGrace = start
                 progressGraceIsBar = topBarStyle
@@ -477,12 +481,12 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         graceRunnable = null
     }
 
-    private fun presentProgress(statusText: CharSequence?) {
+    private fun presentProgress(statusText: CharSequence?, fromGrace: Boolean = false) {
         if (progressStyle == CYLPlaceholderHUDProgressStyle.TopBar) {
-            showTopBar(statusText)
+            showTopBar(statusText, fromGrace)
         } else {
             showContent(CYLPlaceholderHUDState.Progress, bar, statusText, null, progressAnimationFileName,
-                updatesInPlace(CYLPlaceholderHUDState.Progress, false))
+                fromGrace || updatesInPlace(CYLPlaceholderHUDState.Progress, false))
         }
     }
 
@@ -494,8 +498,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             return if (found && value.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) value.data else TOP_BAR_DEFAULT_COLOR
         }
 
-    private fun showTopBar(statusText: CharSequence?) {
-        if (!updatesInPlace(CYLPlaceholderHUDState.Progress, true)) generation++
+    private fun showTopBar(statusText: CharSequence?, fromGrace: Boolean = false) {
+        if (!fromGrace && !updatesInPlace(CYLPlaceholderHUDState.Progress, true)) generation++
         ending = false
         handler.removeCallbacks(dismissRunnable)
         cancelTopBarEnd()
@@ -656,7 +660,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      */
     fun dismissWithDelay(delay: Double, completion: CYLPlaceholderHUDDismissCompletion?) {
         handler.removeCallbacks(dismissRunnable)
-        graceRunnable?.let { handler.removeCallbacks(it); graceRunnable = null }
+        // As iOS: an immediate dismiss drops a show still waiting for its grace time; a delayed one keeps it, and drops it
+        // only when it ends the HUD.
+        if (delay <= 0) cancelGrace()
         // At once, so a show() right after counts from 1 even though the queued dismiss below is then skipped.
         if (delay <= 0) {
             activityCount = 0
@@ -668,6 +674,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 completion?.invoke()
                 return@postDelayed
             }
+            cancelGrace()
             ending = true
             activityCount = 0
             val finish = dismissed(completion)
