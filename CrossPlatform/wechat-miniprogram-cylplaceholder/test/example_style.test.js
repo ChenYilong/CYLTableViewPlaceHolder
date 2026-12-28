@@ -43,9 +43,26 @@ test('the background is pale in light mode and deep in dark mode, the same every
 })
 
 test('a tab page reserves exactly the tab bar, in both styles', () => {
-  assert.strictEqual(style.tabBarInset(), 'calc(62px + max(8px, calc(env(safe-area-inset-bottom) - 13px)))')
+  // The covered height comes from the tab bar's own stylesheet, not from a copy of its numbers.
+  const css = fs.readFileSync(path.join(__dirname, '../example/miniprogram/libs/cyl-tab-bar-controller-miniprogram/cyl-tab-bar/index.wxss'), 'utf8')
+  const rule = (selector) => {
+    const match = css.match(new RegExp('\\n' + selector.replace(/\./g, '\\.') + ' \\{([^}]*)\\}'))
+    assert.ok(match, selector)
+    return match[1]
+  }
+  const declared = (body, property) => {
+    const match = body.match(new RegExp('(?:^|\\s)' + property + ':\\s*([^;]+);'))
+    assert.ok(match, property)
+    return match[1].trim()
+  }
+  const bar = rule('.cyl-tab-bar')
+  const liquid = rule('.cyl-style-liquidGlass')
+  assert.strictEqual(style.tabBarInset(), `calc(${declared(liquid, 'height')} + ${declared(liquid, 'bottom')})`)
   style.setFlat(true)
-  assert.strictEqual(style.tabBarInset(), 'calc(48px + env(safe-area-inset-bottom))')
+  // The flat bar keeps the classic height: the --cyl-bar-height fallback, plus the home indicator's safe area.
+  assert.ok(!/(?:^|\s)height:/.test(rule('.cyl-style-flatDesign')))
+  const barHeight = declared(bar, 'height').match(/var\(--cyl-bar-height, ([^)]+)\)/)[1]
+  assert.strictEqual(style.tabBarInset(), `calc(${barHeight} + ${declared(bar, 'padding-bottom')})`)
   style.setFlat(false)
   for (const page of ['scenarios', 'animations', 'flows']) {
     const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
