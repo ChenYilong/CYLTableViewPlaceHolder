@@ -155,7 +155,7 @@ Save this as a temporary file outside the repository (for example `add_watch_roo
 import json, os, pathlib, re, subprocess, sys, time
 
 repo = pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True, encoding="utf-8").strip())
-folder = repo / "docs" / "learn-codebase"
+folder = repo / "docs" / "instructions" / "learn-codebase"
 project = sys.argv[1] if len(sys.argv) > 1 else repo.name
 data_dir = pathlib.Path(os.environ.get("CLAUDE_MEM_DATA_DIR") or pathlib.Path.home() / ".claude-mem")
 settings = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else data_dir / "settings.json"
@@ -355,7 +355,7 @@ Rules:
 
 The skills integrators use are read from the **mirror repository**, not from the source repository. The mirror is named after the project plus `-Swift`: for `CYLTableViewPlaceHolder` it is `ChenYilong/CYLTableViewPlaceHolder-Swift`. By the owner's convention (2026-12-16) it already exists and this account can write to it. (The request spelled the suffix "-Swfit"; the example in the same request, and the real repository, use `-Swift`.)
 
-- **Where the skills are:** edited in `.agents/skills/` of the source repository (`SKILLS_DIR`, section 8); published at `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
+- **Where the skills are:** edited in `docs/instructions/skills/` of the source repository (`.agents/skills` is a symlink to it) (`SKILLS_DIR`, section 8); published at `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
 - **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `.agents/skills/` and `.claude-plugin/` into the mirror together with the Swift package files, and the release workflow runs it for every release tag. It **replaces everything** in the mirror except `.git`, so never edit the mirror by hand and never copy files into it: the next sync deletes them.
 - **After a `learn-codebase` run:**
   1. Open the pull request with the skill edits and get it merged into the source branch (the script only syncs a branch that is already pushed to `origin`).

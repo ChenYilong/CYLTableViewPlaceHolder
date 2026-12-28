@@ -121,6 +121,8 @@ so a draft runs no job. `push` and `workflow_dispatch` are unchanged. A new work
 the same two lines.
 
 - Marking the pull request ready starts the run. That run is the first CI result of the branch.
+- After a push to a draft there is nothing to watch. The local dry run still happens: its set is every job the ready
+  run would start, read from `.github/workflows/*.yml`, not from `gh pr checks` (all `skipped` on a draft).
 - A skipped matrix job is reported under its unexpanded name, so a draft does not report the required `Demo ...` and
   `Animation ...` contexts. A draft cannot be merged, and the ready run reports them.
 - Converting a pull request back to draft does not cancel a run that already started.
