@@ -6,6 +6,7 @@ name: iOS 15 runtime
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +20,8 @@ jobs:
   # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
   # run when skipped).
   changes:
+    # Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (iOS 15 runtime)
     runs-on: ubuntu-latest
     timeout-minutes: 5

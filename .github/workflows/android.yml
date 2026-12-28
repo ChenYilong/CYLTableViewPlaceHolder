@@ -4,6 +4,7 @@ name: Android
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
@@ -26,6 +27,8 @@ jobs:
   # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
   # run when skipped).
   changes:
+    # Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (Android)
     runs-on: ubuntu-latest
     timeout-minutes: 5

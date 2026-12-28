@@ -112,6 +112,19 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
 - **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision. **Since 2026-12-05** the job `pod lib lint` is replaced by `SPM build`, and since the same day `master` requires `SPM build` instead of `pod lib lint` (19 required checks, `strict` false; changed with `gh api -X PATCH repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks` on the owner's order). To undo: the same call with the two names swapped.
 
+## Draft pull requests run no CI
+
+Since 2026-12-28, as in CYLSearchViewController. `ios.yml`, `android.yml` and `ios15-runtime.yml` run on
+`pull_request` types `opened`, `synchronize`, `reopened` and `ready_for_review`, and their `changes` job has
+`if: github.event_name != 'pull_request' || github.event.pull_request.draft == false`. Every other job needs `changes`,
+so a draft runs no job. `push` and `workflow_dispatch` are unchanged. A new workflow with a `pull_request` trigger takes
+the same two lines.
+
+- Marking the pull request ready starts the run. That run is the first CI result of the branch.
+- A skipped matrix job is reported under its unexpanded name, so a draft does not report the required `Demo ...` and
+  `Animation ...` contexts. A draft cannot be merged, and the ready run reports them.
+- Converting a pull request back to draft does not cancel a run that already started.
+
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
 Owner's rule, 2026-12-02. Observed in CYLSearchViewController: a background watcher that polled `https://api.github.com/...` with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the machine). It got an error body, and one watcher version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited. The same limit broke a branch-protection lookup.
