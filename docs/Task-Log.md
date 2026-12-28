@@ -5137,3 +5137,4 @@ Owner task (group room, human), appended to PR 129. Work in your own worktree on
 - **Rubric:** 100 = a failing job stops the rest of its run, uploads still finish, verified on a failing run; 60 = the steps are in place and pass `actionlint`.
 - TODO: the cancel step has not run: no job has failed since it was added. Score 60; on the first failing run check that the run stops, the uploads finished and which jobs show `cancelled`.
 - **Owner decision (2026-12-28, item 108; coordinator task `task_205d823536d8`):** push approved; the jobs `SPM package tests` and `Example screenshots` lose the cancel step, so their failure does not cancel required jobs.
+- **Sonar fix (2026-12-28, coordinator task `task_67bf1f8ad6c5`):** the workflow-level `actions: write` in `ios.yml` and `android.yml` moved to the 15 jobs that carry the cancel step. Committed locally, not pushed; each new head needs the owner's approval.
