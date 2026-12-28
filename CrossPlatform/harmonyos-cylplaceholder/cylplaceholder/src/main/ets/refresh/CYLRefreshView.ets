@@ -712,6 +712,8 @@ export struct CYLRefreshContainer {
   private fingerBottom: number = 0;
   private fingerRight: number = 0;
   private pollTimer: number = -1;
+  /** True while a poll tick samples: a scroll request that tick makes must not restart the poll's count. */
+  private sampling: boolean = false;
   private onChange: () => void = () => {
     this.tick++;
   };
@@ -732,7 +734,9 @@ export struct CYLRefreshContainer {
       this.scroller.scrollTo({ xOffset: x, yOffset: y });
       // A scroll made by code (beginRefreshingWithDuration, the back footer) is sampled until it settles, as a fling is,
       // so atEnd is current when the footer is placed (Mac review item 5, owner decision on item 61).
-      this.pollAfterRelease();
+      if (!this.sampling) {
+        this.pollAfterRelease();
+      }
     };
     sv.dataCountProvider = sv.dataCountProvider;
     sv.cyl_setWindow(true);
@@ -773,7 +777,9 @@ export struct CYLRefreshContainer {
     let left = 15;
     let last = Number.NaN;
     const timer: number = setInterval(() => {
+      this.sampling = true;
       this.sample();
+      this.sampling = false;
       // A long fling is followed until it stops, so the footer knows whether the list rests at its end.
       const y = this.scroller.currentOffset().yOffset;
       left = y === last ? left - 1 : 15;
