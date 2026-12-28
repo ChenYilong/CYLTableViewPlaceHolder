@@ -46,6 +46,10 @@ include(":merged-rive")
 project(":merged-rive").projectDir = file("merged/library/rive")
 include(":merged-example")
 project(":merged-example").projectDir = file("merged/example")
+// An app with R8 on and none of the library's optional dependencies (no Material, no RecyclerView): assembleRelease
+// fails when the published consumer rules miss one.
+include(":merged-r8-check")
+project(":merged-r8-check").projectDir = file("merged/r8-check")
 
 // CollectionViewClassifyMenu's Android module (its tag list: the example's menu and index screens), at the commit pinned in
 // classifymenu.commit (commit c8e913ff, its master merge of PR #73, never a branch or a version). Only :merged-example uses it; the core modules

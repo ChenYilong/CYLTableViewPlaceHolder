@@ -2,12 +2,26 @@
 
 ## Unreleased / 未发布
 
+### Fixed / 修复
+
+- Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
+  "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
+  Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
+  not rename the animation engine that the missing-resource hook finds by name. This reaches apps with the next Android release; 1.101.2 on
+  Maven Central is unchanged. /
+  Android：开启 R8 的 App（Flutter 的 `flutter build apk --release` 默认开启）在没有 Material 库时会在 `minifyRelease`
+  报 `AppBarLayout` 缺失类而失败。库现在自带 consumer ProGuard 规则：Material 的类、`javax.annotation.Nullable`
+  （来自 App 自己引入的 Lottie 的 okio），以及让 R8 不改名动画引擎（缺失资源回调按名称查找它）的 keep 规则。
+  下一个 Android 版本起生效；Maven Central 上的 1.101.2 不变。
+
 ### Changed / 变更
 
 - Android: `CYLRefreshLayout` ends a `ScrollView` or `NestedScrollView` with bottom padding at its real end: the footer, the pull-up load, the bottom-edge drag start, the release of a held "no more data" footer and a parent's `canScrollVertically(1)` now use the padded end and wait until the padding is scrolled past (the framework's `canScrollVertically(1)` turned false one padding early). A list inside a non-scrolling wrapper is found as the layout's content and gets the same end. The example's Refresh tab lists end at the tab bar's top (owner, 2026-12-25).
   Android：`CYLRefreshLayout` 在带底部 padding 的 `ScrollView` / `NestedScrollView` 上以真正的末尾为准：页脚、上拉加载、底边拖动起点、“没有更多数据”页脚的释放，以及父视图的 `canScrollVertically(1)` 都以带 padding 的末尾为准，要滚过 padding 后才生效（框架的 `canScrollVertically(1)` 会提前一个 padding 返回 false）。包在非滚动容器里的列表同样被找到（作为布局的内容），并以同样的末尾为准。示例的刷新页列表在标签栏顶部结束（owner 2026-12-25）。
-- Versions (owner's decision, 2026-12-23): Android (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`; `-refresh-rive` is from source only and is not published in this release), React Native, the Mini Program and the HarmonyOS packages (`cylplaceholder` and the two adapter packages) are set to 1.101.2, the `s.version` floor of CYLTabBarController master; iOS (podspec) and Flutter (pubspec) are 2.0.5. Nothing is uploaded and no tag is created by this change; `scripts/publish-platforms.sh` now passes `--version` to `publish-android.sh`, so the version it checked is the one it uploads. /
-  版本（owner 2026-12-23 决定）：Android、React Native、小程序和 HarmonyOS 包设为 1.101.2（CYLTabBarController master 的 `s.version` 下限）；iOS（podspec）与 Flutter（pubspec）为 2.0.5。本改动不上传、不打标签；`scripts/publish-platforms.sh` 现在把 `--version` 传给 `publish-android.sh`，检查的版本就是上传的版本。`-refresh-rive` 本次不发布，只能从源码构建。
+- Versions (owner's decision, 2026-12-26): the React Native package and the Mini Program package are 1.110.0, because CYLTabBarController master's `s.version` is now 1.110.0 and their 1.101.2 publish jobs were refused (nothing of theirs reached npm). Android stays 1.101.2 (the React Native package keeps depending on it), iOS and Flutter stay 2.0.5. /
+  版本（owner 2026-12-26 决定）：React Native 包和小程序包为 1.110.0，因为 CYLTabBarController master 的 `s.version` 现在是 1.110.0，它们的 1.101.2 发布任务被拒绝（两个包都没有任何版本到达 npm）。Android 仍是 1.101.2（React Native 包继续依赖它），iOS 和 Flutter 仍是 2.0.5。
+- Versions (owner's decision, 2026-12-23): Android (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`; `-refresh-rive` is from source only and is not published in this release) and the HarmonyOS packages (`cylplaceholder` and the two adapter packages) are set to 1.101.2, the `s.version` floor of CYLTabBarController master (React Native and the Mini Program too, until the 2026-12-26 entry above); iOS (podspec) and Flutter (pubspec) are 2.0.5. Nothing is uploaded and no tag is created by this change; `scripts/publish-platforms.sh` now passes `--version` to `publish-android.sh`, so the version it checked is the one it uploads. /
+  版本（owner 2026-12-23 决定）：Android 和 HarmonyOS 包设为 1.101.2（CYLTabBarController master 的 `s.version` 下限；React Native 和小程序当时也是，见上面 2026-12-26 的条目）；iOS（podspec）与 Flutter（pubspec）为 2.0.5。本改动不上传、不打标签；`scripts/publish-platforms.sh` 现在把 `--version` 传给 `publish-android.sh`，检查的版本就是上传的版本。`-refresh-rive` 本次不发布，只能从源码构建。
 - React Native: the Android library applies the Kotlin plugin of the app's build when it has none (all its sources are Kotlin; the React Native template sets `android.builtInKotlin=false` from React Native 0.87; older versions use AGP 8, which has no built-in Kotlin; the opt-out is `react.internal.disableJavaVersionAlignment`), so autolinking finds `CYLPlaceholderPackage`; the iOS podspec asks for `CYLTableViewPlaceHolder >= 2.0.5` and the README gives the complete Podfile (CocoaPods trunk stops at 1.1.0). Flutter: iOS needs Flutter's SwiftPM support (no podspec in `cyl_tab_bar_controller`).
   React Native：Android 库在没有 Kotlin 插件时应用宿主构建的 Kotlin 插件（主源码全是 Kotlin，React Native 模板从 0.87 起设置 `android.builtInKotlin=false`；更早的版本使用没有内置 Kotlin 的 AGP 8；关闭方式是 `react.internal.disableJavaVersionAlignment`），自动链接才找得到 `CYLPlaceholderPackage`；iOS podspec 要求 `CYLTableViewPlaceHolder >= 2.0.5`，README 给出完整 Podfile（CocoaPods trunk 只到 1.1.0）。Flutter：iOS 需要 Flutter 的 SwiftPM 支持（`cyl_tab_bar_controller` 没有 podspec）。
 

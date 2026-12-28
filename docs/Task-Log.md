@@ -5185,3 +5185,39 @@ Open the pull request ready for review, not merged, and write in its description
 
 - **Context:** base `origin/master` at `52193c28` (pull request #104 is merged there; it changed none of the lines of this task).
 - **Rubric:** 100 = the four changes made, document checks pass, pull request ready for review and saying what it waits for; 60 = the section and its contents row removed.
+
+### 2026-12-26 Publish React Native and Mini Program as 1.110.0 (branch `ChenYilong/publish-react-native-mini`)
+
+- **Status:** TODO (score 90 of 100; waiting for CI on the head that carries this line, the owner's merge and the publish). Missing for 100: CI green, the publish, an app build with the packed React Native package. Reviewed by the advisor, two rounds, findings and replies on the pull request. Pull request #109, not merged; no tag, no publish run. Local: docs navigation and localization steps, React Native TypeScript tests (51 and 2 pass), Mini Program tests (107 pass, 1 skipped), dry run of both packages, install of both packed tarballs. Outside path read: none.
+- **Prompt (coordinator task `task_7c0f2f9d2023`, verbatim):**
+
+```text
+Owner decision, 26 Dec 2026 (ChenYilong/CYLTableViewPlaceHolder): publish the React Native and Mini Program packages as 1.110.0. Their 1.101.2 publish jobs (run 51734459090) failed because CYLTabBarController master's s.version is now 1.110.0 (scripts/check-min-version.sh). Nothing of theirs is on npm. Android 1.101.2, iOS 2.0.5 and Flutter 2.0.5 are public and must not change.
+
+Skills: cyl-git, cyl-docs, cyl-verify, cyl-ci-wait. Branch from current origin/master.
+1. Raise only the React Native and Mini Program packages to 1.110.0, with every text that names their version or the tag rn-1.101.2 as something to use (README, CHANGELOG, docs/Publishing-Platforms.md). The React Native package keeps the Android native dependency 1.101.2; say in the PR if that or anything else (version floor check in CI, peer dependency on cyl-tab-bar-controller-react-native, whose newest npm version is 1.101.2) stands in the way, and prove the install claim you write.
+2. Check, by reading the scripts and workflow, how these two get published after the merge (tag rn-1.110.0 on the merge commit, then publish-platforms.yml by dispatch; platform=all may run the Android job, which the floor could reject). Write the exact commands in the PR description.
+3. Open a pull request into master, run the fitting light checks and wait for CI. Review your diff to 90 or more.
+
+Do not merge, do not create any tag, do not dispatch or approve a publish run. Report: PR link, check state, the publish commands, and risks. No heavy Xcode or Gradle builds while the load average is above 40.
+```
+
+- **Context:** base `origin/master` at `7607bd12`. Pull requests #106, #107 and #108 are open (more than two); this one is opened because the task orders it. #106 (draft) also edits `CHANGELOG.md`, `README.md`, both package READMEs and `docs/Publishing-Platforms.md`.
+- **Rubric:** 100 = both versions and every live text at 1.110.0, install claim proved, publish commands checked against the workflow and the `release` environment policy, CI green, review 90 or more; 60 = both versions and the live texts raised and the pull request open.
+
+### 2026-12-26 Android R8 consumer rules (branch `fix/android-r8-consumer-rules`)
+
+- **Prompt (coordinator task `task_f469aa96fe11`, part 1, verbatim):**
+
+```text
+1) Android R8: first confirm whether a plain Android app with minify on fails the same way with the published 1.101.2 AARs, and report that. Fix with consumer rules in the core library (the -dontwarn rules for AppBarLayout, AppBarLayout$OnOffsetChangedListener, javax.annotation.Nullable, or better); prove flutter build apk --release --target-platform android-x64 then passes and the app runs; add a CI check if cheap.
+```
+
+- **Context:** base `origin/master` at `7607bd12`. Acceptance: 100 = the release build passes, the release app runs on an emulator, CI would catch a missing rule; 60 = the release build passes.
+- **Result:** a plain app with minify on and only the published `-refresh:1.101.2` fails at `minifyReleaseWithR8` on the two `AppBarLayout` classes. `javax.annotation.Nullable` comes from Lottie 6.6.2 (okio 1.17.6) alone: an app with only Lottie fails the same way. With the rules (artifacts built locally as `1.101.2-r8fix`) the Flutter release build passes and the app runs on an API 37 x86_64 emulator; all nine style chips of "Refresh styles" draw. `CYLAnimationEngines` was renamed by R8 before the keep rule and is kept with it (checked in `mapping.txt`; the missing-resource callback itself was not triggered in the app). Score 90: CI does not cover the `javax` rule.
+- TODO: add Lottie to `:merged-r8-check` so CI covers the `javax.annotation.Nullable` rule. Score 0; verify that the build fails without the rule.
+- TODO: R8 may drop the `Context` constructor that `CYLRefreshDrawnFooter(context, styleClass)` finds by reflection, when the app never calls it directly. Score 0; unverified, verify with a minified app before adding a keep rule.
+- **CI:** `:merged-r8-check:assembleRelease` (run by `scripts/ci-android-tests.sh build-example`) fails without the AppBarLayout rules. It has no Lottie, so only the Flutter build shows the `javax` rule.
+- TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
+- TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
+- TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.

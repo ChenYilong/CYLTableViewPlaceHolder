@@ -1,6 +1,6 @@
 {
   "name": "cyl-table-view-place-holder-react-native",
-  "version": "1.101.2",
+  "version": "1.110.0",
   "description": "CYLTableViewPlaceHolder for React Native: a placeholder item (animation plus title) over CYLTabBarController's CYLAnimationView",
   "main": "./src/index.tsx",
   "types": "./src/index.tsx",
