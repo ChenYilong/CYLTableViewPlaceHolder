@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # the last step of a job cancels its own run when the job failed
 
 jobs:
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
@@ -51,9 +52,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
@@ -78,9 +76,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/check_localizations.py
@@ -106,9 +101,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/update-docs-navigation.py --check
@@ -142,9 +134,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-build', github.ref) || format('ios-skip-{0}-spm-build', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Versions
@@ -181,9 +170,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework', github.ref) || format('ios-skip-{0}-framework', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Build and analyze CYLTableViewPlaceHolderFramework
@@ -219,9 +205,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-ios15', github.ref) || format('ios-skip-{0}-ios15', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # CocoaPods builds the CYLAnimatedItem pod with the selected Xcode (scripts/ios15-build.sh).
@@ -252,9 +235,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
@@ -291,9 +271,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-accessibility', github.ref) || format('ios-skip-{0}-accessibility', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
@@ -338,9 +315,6 @@ jobs:
           - { linkage: static, pag: PAG }
           - { linkage: dynamic, pag: PAG }
           - { linkage: static, pag: PAGEnterprise }
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # CYLTabBarController is exactly the commit the Cartfile pins (the examples' Podfiles pin the same one).
@@ -405,9 +379,6 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage', github.ref) || format('ios-skip-{0}-carthage', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Install Carthage
@@ -471,9 +442,6 @@ jobs:
           - Examples/Example-objc-02
           - Examples/Example-SwiftUI
           - Examples/Example-Scenarios
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # Only the root demo and Example-Scenarios still have a Podfile (PAG, Rive, SVGA and GIF have no SwiftPM path yet); the other demos use SwiftPM.
