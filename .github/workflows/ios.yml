@@ -81,12 +81,24 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
       # The documents-only decision (scripts/ci-changes.sh, scripts/ci-docs-only.sh) on a throwaway repository with real commits.
       - run: bash scripts/test-ci-docs-only.sh
       - run: bash scripts/test-check-min-version.sh
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # Every language's linters (lint/README.md): pinned tools, fails on any finding above lint/baseline.tsv. The same script
   # runs locally (`bash scripts/check-lint.sh`); only its ArkTS part needs DevEco Studio and is skipped here.
@@ -120,6 +132,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/check_localizations.py
@@ -127,6 +142,15 @@ jobs:
       - run: python3 scripts/check_package_licenses.py
       # Every port ships the iOS core's images unchanged (instructions.md, "Resource files").
       - run: python3 scripts/check_resources.py
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The navigation and binding tables of the bilingual README and docs are generated; fail when one is stale
   # (instructions.md, "Bilingual documentation"). Runs on every pull request, including documentation-only ones.
@@ -136,6 +160,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/update-docs-navigation.py --check
@@ -146,6 +173,15 @@ jobs:
       # The iOS -> Android maps: docs/Android-API-Map.md and table B, docs/iOS-Android-Parity.md (English).
       - run: python3 scripts/android-api-map.py --check
       - run: python3 scripts/ios-android-parity.py --check
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # SwiftPM replacement of `pod lib lint` (owner, 2026-12-04 and 2026-12-05): the root package builds for the simulator and
   # for generic iOS, Debug and Release. The package tests are the `SPM package tests` job. NOT covered, because SwiftPM has
@@ -160,6 +196,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-build', github.ref) || format('ios-skip-{0}-spm-build', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Versions
@@ -176,6 +215,15 @@ jobs:
           name: spm-build-logs
           path: build/spm-build-*.log
           if-no-files-found: ignore
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The framework target Carthage builds, then the static analyzer; a warning in the placeholder's sources fails the job.
   framework:
@@ -187,6 +235,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework', github.ref) || format('ios-skip-{0}-framework', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Build and analyze CYLTableViewPlaceHolderFramework
@@ -200,6 +251,15 @@ jobs:
             build/*.log
             build/analyzer
           if-no-files-found: ignore
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # iOS 15 is the lowest deployment target the Xcode 26/27 SDKs allow (iOS 12 is no longer buildable: the pinned
   # CYLAnimatedItem pod needs iOS 13+). Build Core at iOS 15.0 with the runner's newest Xcode, failing on any newer API
@@ -213,6 +273,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-ios15', github.ref) || format('ios-skip-{0}-ios15', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # CocoaPods builds the CYLAnimatedItem pod with the selected Xcode (scripts/ios15-build.sh).
@@ -223,6 +286,15 @@ jobs:
           ruby -e 'require "xcodeproj"' || sudo gem install xcodeproj
       - name: Build at iOS 15.0
         run: scripts/ios15-build.sh
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # Tests/run-tests.rb: placeholder, refresh, built-in GIF and the shared animation module on a simulator.
   unit-tests:
@@ -234,6 +306,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
@@ -250,6 +325,15 @@ jobs:
           name: unit-tests-log
           path: build/unit-tests.log
           if-no-files-found: ignore
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # XCUITests that read the accessibility tree VoiceOver reads, plus Apple's accessibility audit (iOS 17+).
   accessibility:
@@ -261,6 +345,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-accessibility', github.ref) || format('ios-skip-{0}-accessibility', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: xcodeproj gem
@@ -274,6 +361,15 @@ jobs:
           name: accessibility-log
           path: build/accessibility-tests.log
           if-no-files-found: ignore
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The optional animation libraries installed with CocoaPods, like CYLTabBarController's animation-tests.yml:
   # static and dynamic frameworks with PAG, and PAGEnterprise. Rive fixtures come from CYLTabBarController master; the
@@ -296,6 +392,9 @@ jobs:
           - { linkage: static, pag: PAG }
           - { linkage: dynamic, pag: PAG }
           - { linkage: static, pag: PAGEnterprise }
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # CYLTabBarController is exactly the commit the Cartfile pins (the examples' Podfiles pin the same one).
@@ -340,6 +439,15 @@ jobs:
           name: animation-${{ matrix.linkage }}-${{ matrix.pag }}-log
           path: build/animation-tests-*.log
           if-no-files-found: ignore
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }} (${{ matrix.linkage }} ${{ matrix.pag }})' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # Carthage: the XCFramework a release attaches, built as the Release workflow builds it.
   carthage:
@@ -351,6 +459,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage', github.ref) || format('ios-skip-{0}-carthage', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - name: Install Carthage
@@ -361,6 +472,15 @@ jobs:
           listing="$(unzip -l build/CYLTableViewPlaceHolder.xcframework.zip)"
           grep -q "CYLTableViewPlaceHolder.xcframework/Info.plist" <<< "$listing"
           grep -q "CYLTableViewPlaceHolder.bundle" <<< "$listing"
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # Swift Package Manager: the three test targets of Package.swift (bundle, placeholder, Objective-C categories, and the tab bar
   # product in one graph). Not a required check of master (docs/Swift-Package-Support.md, plan step 3).
@@ -385,7 +505,7 @@ jobs:
           path: build/spm-package-tests.log
           if-no-files-found: ignore
 
-  # Every demo, one job each; one failing demo does not stop the others.
+  # Every demo, one job each; a failing demo cancels the run, the others included.
   examples:
     name: Demo ${{ matrix.demo }}
     needs: changes
@@ -406,6 +526,9 @@ jobs:
           - Examples/Example-objc-02
           - Examples/Example-SwiftUI
           - Examples/Example-Scenarios
+    permissions:
+      contents: read
+      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       # Only the root demo and Example-Scenarios still have a Podfile (PAG, Rive, SVGA and GIF have no SwiftPM path yet); the other demos use SwiftPM.
@@ -452,6 +575,15 @@ jobs:
             echo
             echo "Screenshot artifact: \`${{ steps.artifact.outputs.name }}\` on the [run page](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
           } >> "$GITHUB_STEP_SUMMARY"
+      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
+      # Keep it the last step, so that the uploads above finish first.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::error::The job '${{ github.job }} (${{ matrix.demo }})' failed; cancelling the rest of this run."
+          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # Shows every demo's screenshot inline: in this job's summary and in one pull request comment updated in place.
   # The images are committed to the `ci-screenshots` branch, one folder per pull request or branch; a fork's

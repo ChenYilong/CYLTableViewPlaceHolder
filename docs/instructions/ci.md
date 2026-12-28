@@ -112,6 +112,24 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
 - **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision. **Since 2026-12-05** the job `pod lib lint` is replaced by `SPM build`, and since the same day `master` requires `SPM build` instead of `pod lib lint` (19 required checks, `strict` false; changed with `gh api -X PATCH repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks` on the owner's order). To undo: the same call with the two names swapped.
 
+## A failed job stops its run
+
+Since 2026-12-28 (owner). In `ios.yml` and `android.yml` every job after `changes` except `SPM package tests`, `Example screenshots` and `Lint` (not required
+contexts, so their failure must not cancel the required jobs) ends with a `failure()` step that
+runs `gh run cancel` on its own run; the workflows grant `actions: write`. It is the one exception to "never cancel the
+head's run by hand" below. It is not tested until a run fails. `ios15-runtime.yml` has one job after `changes`, so it
+has nothing to stop; `release.yml` and `publish-platforms.yml` publish, so they are not cancelled half way.
+
+- The failed job may itself show `cancelled` instead of `failure`; its error annotation names it.
+- Cancelled jobs have no result: only the local dry run covers them. Required contexts that were cancelled block the
+  merge until they are rerun.
+- After a failure there is no screenshot comment (`Example screenshots` does not run on a cancelled run).
+- `release.yml` `spm-check` needs `SPM build` and `SPM package tests` of the tagged commit to be `success` or `skipped`:
+  on a `master` run that cancelled itself they can be `cancelled`, and the gate fails. Rerun the run, or use
+  `scripts/release-tag.sh`.
+- A job that hits `timeout-minutes` is cancelled, not failed, so it does not stop the run. Other runs are not stopped.
+  A fork pull request's token is read-only, so the cancel step is refused there.
+
 ## Draft pull requests run no CI
 
 Since 2026-12-28, as in CYLSearchViewController. `ios.yml`, `android.yml` and `ios15-runtime.yml` run on
