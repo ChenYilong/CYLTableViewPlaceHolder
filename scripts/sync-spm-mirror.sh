@@ -67,6 +67,12 @@ if [ -d "$WORK/archive/docs/instructions/skills" ]; then
     mkdir -p "$WORK/archive/.agents"
     mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
     rm -rf "$WORK/archive/docs"
+    # plugin.json names the real folder in this repository; in the mirror the skills are at .agents/skills.
+    PLUGIN="$WORK/archive/.claude-plugin/plugin.json"
+    if [ -f "$PLUGIN" ]; then
+        sed 's#"\./docs/instructions/skills/#"./.agents/skills/#' "$PLUGIN" > "$WORK/plugin.json"
+        mv "$WORK/plugin.json" "$PLUGIN"
+    fi
 fi
 
 if "${MGIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then

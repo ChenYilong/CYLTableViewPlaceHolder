@@ -327,7 +327,7 @@ Per area, the agent does this in order:
 
 Ownership avoids edit conflicts: each skill has one owning area (the table's first column maps to it), and only the agent that reads that area edits that skill. A fact that belongs to another area's skill goes to `CHANGES.md` as a hand-off line, and the owner of that skill applies it. Skills are Markdown files, so keep every change small and local; never rewrite a whole skill.
 
-If the sandbox or a hook blocks writes to `SKILLS_DIR` (the `.agents/skills` folder can be protected), do not work around it: write the intended edits as a patch file in `OUTPUT_DIR`, list it in `CHANGES.md`, and ask the owner to apply it from an unrestricted session.
+If the sandbox or a hook blocks writes to `SKILLS_DIR` (a skills folder can be protected), do not work around it: write the intended edits as a patch file in `OUTPUT_DIR`, list it in `CHANGES.md`, and ask the owner to apply it from an unrestricted session.
 
 ### Which skill to update
 
@@ -356,7 +356,7 @@ Rules:
 The skills integrators use are read from the **mirror repository**, not from the source repository. The mirror is named after the project plus `-Swift`: for `CYLTableViewPlaceHolder` it is `ChenYilong/CYLTableViewPlaceHolder-Swift`. By the owner's convention (2026-12-16) it already exists and this account can write to it. (The request spelled the suffix "-Swfit"; the example in the same request, and the real repository, use `-Swift`.)
 
 - **Where the skills are:** edited in `docs/instructions/skills/` of the source repository (`.agents/skills` is a symlink to it) (`SKILLS_DIR`, section 8); published at `https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift/tree/<branch>/.agents/skills` in the mirror. Any link, path or instruction written for integrators points at the mirror, never at the source repository.
-- **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `.agents/skills/` and `.claude-plugin/` into the mirror together with the Swift package files, and the release workflow runs it for every release tag. It **replaces everything** in the mirror except `.git`, so never edit the mirror by hand and never copy files into it: the next sync deletes them.
+- **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `docs/instructions/skills/` (as `.agents/skills/` in the mirror) and `.claude-plugin/` into the mirror together with the Swift package files, rewrites the skill paths in `plugin.json` to match, and the release workflow runs it for every release tag. It **replaces everything** in the mirror except `.git`, so never edit the mirror by hand and never copy files into it: the next sync deletes them.
 - **After a `learn-codebase` run:**
   1. Open the pull request with the skill edits and get it merged into the source branch (the script only syncs a branch that is already pushed to `origin`).
   2. Run `scripts/sync-spm-mirror.sh <branch>` from the repository root, with `CYL_SPM_MIRROR_TOKEN` set (a fine-grained token with contents: write on the mirror only). It never forces a push.
@@ -372,7 +372,7 @@ The skills integrators use are read from the **mirror repository**, not from the
 
 ## 10. Use the skills with `claude plugin` (for integrators)
 
-The repository is also a Claude Code plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `cyltableviewplaceholder-skills`, whose `plugin.json` lists the **integrator-facing** skills one by one in `skills` (`cyl-api-map`, `cyl-xcode-compat`, `ios-accessibility`, `accessibility-audit`, `ios-localization`). The other skills in `.agents/skills/` (git, CI, session, script and release rules, example and HarmonyOS setup, resource and license upkeep) are maintainer process for this repository: they still reach the mirror, but the plugin does not load them into an integrator's session. `claude plugin validate .` accepted the manifest and listed exactly those five (checked 2026-12-16); nothing has been installed from the mirror yet. **A new skill is not exposed automatically:** when a run adds an integrator-facing skill, add its path to `.claude-plugin/plugin.json` in the same pull request.
+The repository is also a Claude Code plugin marketplace: `.claude-plugin/marketplace.json` lists one plugin, `cyltableviewplaceholder-skills`, whose `plugin.json` lists the **integrator-facing** skills one by one in `skills` (`cyl-api-map`, `cyl-xcode-compat`, `ios-accessibility`, `accessibility-audit`, `ios-localization`). The other skills in `docs/instructions/skills/` (git, CI, session, script and release rules, example and HarmonyOS setup, resource and license upkeep) are maintainer process for this repository: they still reach the mirror, but the plugin does not load them into an integrator's session. `claude plugin validate .` accepted the manifest and listed exactly those five (checked 2026-12-16); nothing has been installed from the mirror yet. **A new skill is not exposed automatically:** when a run adds an integrator-facing skill, add its path (`./docs/instructions/skills/<skill>`) to `.claude-plugin/plugin.json` in the same pull request.
 
 ```sh
 # add the marketplace once (user scope by default; --scope project writes it into the project's settings)

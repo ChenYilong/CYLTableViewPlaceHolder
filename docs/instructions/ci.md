@@ -93,7 +93,7 @@ the meantime: do not idle on the GitHub result.
 6. **Record** per job the command, the result, the commit and the session; a local result counts only for the code it ran
    on. Say plainly which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
 
-Skill: `.agents/skills/cyl-ci-wait/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-ci-wait/SKILL.md`.
 
 ## Documents-only pushes skip the CI jobs
 
@@ -320,4 +320,4 @@ Owner's prompt, 2026-12-16: verbatim in `docs/Task-Log.md`, entry "Release versi
 - **Consequence for the platform packages (2026-12-23: the owner decided the numbers, see `docs/Task-Log.md`; the packages below were raised to the floor 1.101.2 in the release preparation commit, nothing uploaded).** Each package had its own version (`docs/Publishing-Platforms.md`). The rule covers only a **new** version: a package whose version is already on its registry does nothing on a release tag, and a new version below the floor is refused at upload. On 2026-12-16 these are below the floor 1.101.2, so their next upload is refused until the owner decides their new version: Mini Program 0.2.1, React Native 0.0.1, Android (`cylPlaceholderVersion` in `android/placeholder/build.gradle.kts`), HarmonyOS modules with 0.1.0. iOS 2.0.4 and Flutter 2.0.4 pass. Raising a version is an owner decision (registry versions are permanent); this rule does not change any version number.
 - **Run it by hand:** `scripts/check-min-version.sh 2.0.5 "release 2.0.5"`.
 
-Skill: `.agents/skills/cyl-release/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-release/SKILL.md`.

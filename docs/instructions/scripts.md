@@ -2,7 +2,7 @@
 
 Full text of the `scripts` rule (owner's rule, 2026-12-14). Summary: [instructions.md](../../instructions.md), heading
 "Tag: Scripts". Folder: [`scripts/`](../../scripts/). Skill:
-[`.agents/skills/cyl-scripts/SKILL.md`](skills/cyl-scripts/SKILL.md). English only.
+[`docs/instructions/skills/cyl-scripts/SKILL.md`](skills/cyl-scripts/SKILL.md). English only.
 
 ## The rule
 
