@@ -44,8 +44,8 @@ The first step of every task, before the TODO entry and before any change:
 Rules change while a task runs (other sessions push them). After every `git pull` (and before every commit, which
 pulls first), check whether the pull changed a rule file and read the changed parts before going on:
 
-    git diff --stat ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' .agents/skills
-    git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' .agents/skills
+    git diff --stat ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' docs/instructions/skills
+    git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' docs/instructions/skills
 
 Apply a changed rule to the work in progress (redo what it affects) before committing. Never pull and commit in one
 command when the pull may bring rules: pull, read, then commit.

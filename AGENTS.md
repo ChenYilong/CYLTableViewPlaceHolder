@@ -165,7 +165,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Codebase memory (tag: `memory`)
 
-- **Before running `learn-codebase`, read `docs/learn-codebase/README.md` in full (owner's rule, 2026-11-29)**; also before changing claude-mem deliverables or `CLAUDE_MEM_MEMORY_WATCH_ROOTS`, or committing the notes.
+- **Before running `learn-codebase`, read `docs/instructions/learn-codebase/README.md` in full (owner's rule, 2026-11-29)**; also before changing claude-mem deliverables or `CLAUDE_MEM_MEMORY_WATCH_ROOTS`, or committing the notes.
 
 ## Attachments and images (tag: `assets`)
 
@@ -196,4 +196,4 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
 | `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `scripts` | Scripts | [reference](docs/instructions/scripts.md) (required before any script operation: read it in full first, owner 2026-12-14) |
-| `memory` | Codebase memory | [reference](docs/learn-codebase/README.md) (required before `learn-codebase`) |
+| `memory` | Codebase memory | [reference](docs/instructions/learn-codebase/README.md) (required before `learn-codebase`) |

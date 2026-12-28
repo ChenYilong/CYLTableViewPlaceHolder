@@ -2,7 +2,7 @@
 
 Full text of the `resources` rule (owner's rule, 2026-11-30). Summary: [instructions.md](../../instructions.md), heading
 "Tag: Resource files". Check: [`scripts/check_resources.py`](../../scripts/check_resources.py). Skill:
-[`.agents/skills/cyl-resources/SKILL.md`](../../.agents/skills/cyl-resources/SKILL.md). English only.
+[`.agents/skills/cyl-resources/SKILL.md`](skills/cyl-resources/SKILL.md). English only.
 
 ## The rule
 
