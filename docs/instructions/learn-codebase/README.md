@@ -90,7 +90,7 @@ The owner's request carries two parameters. Both are read before the first file 
 | Parameter | Meaning | Default |
 | --- | --- | --- |
 | `OUTPUT_DIR` | Folder, relative to the repository root (or absolute), where the notes, `report.md` and `CHANGES.md` are written | `docs/instructions/learn-codebase/notes/` |
-| `SKILLS_DIR` | Folder of the skills that are updated while reading | `.agents/skills/` |
+| `SKILLS_DIR` | Folder of the skills that are updated while reading | `docs/instructions/skills/` |
 
 Example request (replace the two values; a mode of `weekly` or `release <tag>` selects the routine in section 7):
 
@@ -98,7 +98,7 @@ Example request (replace the two values; a mode of `weekly` or `release <tag>` s
 Read AGENTS.md and docs/instructions/learn-codebase/README.md, then run learn-codebase for this repository.
 Mode: weekly            (or: release <tag>)
 OUTPUT_DIR: docs/instructions/learn-codebase/notes/
-SKILLS_DIR: .agents/skills/
+SKILLS_DIR: docs/instructions/skills/
 Update the notes in OUTPUT_DIR in place (stable file names, no dates in names); re-read only the areas changed since the commit in OUTPUT_DIR/report.md; append one entry to OUTPUT_DIR/CHANGES.md.
 While reading, update the matching skill in SKILLS_DIR as soon as a change is verified (README section 8), not at the end.
 Keep every file under 64 KB. Do not write into ~/.claude-mem/deliverables.
@@ -317,7 +317,7 @@ Two cautions that apply to B too:
 
 ## 8. Update the skills while reading
 
-The notes are for us; the skills in `SKILLS_DIR` (default `.agents/skills/`) are what integrators and agents use to integrate the latest version. **Update the skills during the run, one area at a time, not in a batch at the end.**
+The notes are for us; the skills in `SKILLS_DIR` (default `docs/instructions/skills/`) are what integrators and agents use to integrate the latest version. **Update the skills during the run, one area at a time, not in a batch at the end.**
 
 Per area, the agent does this in order:
 

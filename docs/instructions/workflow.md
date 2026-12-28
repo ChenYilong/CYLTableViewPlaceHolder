@@ -185,7 +185,7 @@ decisions. Skill: `.agents/skills/cyl-session-roles/SKILL.md`.
 
 ## AGENTS.md: Source of truth
 
-- Use the project skills in `.agents/skills/`: `cyl-api-map` for API locations,
+- Use the project skills in `docs/instructions/skills/`: `cyl-api-map` for API locations,
   `cyl-xcode-compat` for project settings, `cyl-verify` for verification, and
   `cyl-docs` for documentation changes, `cyl-package-licenses` for the license in every published package, `cyl-resources` for resource files; `ios-accessibility`, `accessibility-audit` and `ios-localization` (copied from
   CYLTabBarController, with their upstream licenses) for accessibility and localization work; `cyl-session-roles`

@@ -5120,3 +5120,5 @@ Owner asked in the group room (28 Dec): double check whether we have the same ta
 - **Rubric:** 100 = a draft runs no job, the ready run reports all 19 required contexts, job names unchanged, skills and `CLAUDE.md` load as before, the SwiftPM mirror keeps `.agents/skills` with real files; 60 = both changes in a draft pull request with the job names unchanged.
 - TODO: the ready path is not verified (the pull request stays draft by order). Score 90; verify on the `ready_for_review` run that every required context reports and no job is skipped as documents-only.
 - TODO: a checkout without symlink support (Windows with `core.symlinks=false`) sees `.agents/skills` as a text file. Score unverified; a `Win…` session checks that its agent lists the skills.
+- TODO: the build, test and demo jobs of `iOS`, `iOS 15 runtime` and `Android` were not run locally for this branch. Score 0; verify them on the `ready_for_review` run.
+- TODO: after the merge, each computer whose `CLAUDE_MEM_MEMORY_WATCH_ROOTS` watches `docs/learn-codebase` changes it to `docs/instructions/learn-codebase`. Score 0; verify with the preflight script of the learn-codebase guide.
