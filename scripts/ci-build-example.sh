@@ -103,6 +103,13 @@ run_localization_check() {
   fi
 }
 
+# Xcode 26.6 on CI can fail a cold package resolve ("binary target 'Lottie' could not be mapped"). Resolve first, up to
+# three times in the same derived data, so a later attempt continues from what was fetched; the build reports a real error.
+for attempt in 1 2 3; do
+  xcodebuild -resolvePackageDependencies "${CONTAINER[@]}" -scheme "$SCHEME" -derivedDataPath "$DERIVED_DATA" && break
+  echo "Package resolution failed (attempt $attempt)" >&2
+done
+
 build_status=0
 xcodebuild build "${CONTAINER[@]}" -scheme "$SCHEME" -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DERIVED_DATA" \
