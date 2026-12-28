@@ -26,6 +26,7 @@ import com.cyl.refresh.layout.simple.SimpleBoundaryDecider
 import com.cyl.refresh.layout.simple.SimpleComponent
 import com.cyl.refresh.layout.util.DesignUtil
 import com.cyl.refresh.layout.util.CYLRefreshUtil
+import com.cyl.refresh.layout.util.canScrollDownPastPadding
 import java.util.LinkedList
 
 /**
@@ -234,7 +235,7 @@ open class RefreshContentWrapper(view: View) : RefreshContent, CoordinatorLayout
     }
 
     override fun scrollContentWhenFinished(spinner: Int): AnimatorUpdateListener? {
-        if (spinner != 0 && ((spinner < 0 && mScrollableView.canScrollVertically(1)) || (spinner > 0 && mScrollableView.canScrollVertically(-1)))) {
+        if (spinner != 0 && ((spinner < 0 && mScrollableView.canScrollDownPastPadding()) || (spinner > 0 && mScrollableView.canScrollVertically(-1)))) {
             mLastSpinner = spinner
             return this
         }

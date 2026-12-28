@@ -59,6 +59,7 @@ import com.cyl.refresh.layout.listener.ScrollBoundaryDecider
 import com.cyl.refresh.layout.util.CYLRefreshUtil
 import com.cyl.refresh.layout.util.CYLRefreshUtil.Companion.dp2px
 import com.cyl.refresh.layout.util.CYLRefreshUtil.Companion.fling
+import com.cyl.refresh.layout.util.canScrollDownPastPadding
 import com.cyl.refresh.layout.wrapper.RefreshContentWrapper
 import com.cyl.refresh.layout.wrapper.RefreshFooterWrapper
 import com.cyl.refresh.layout.wrapper.RefreshHeaderWrapper
@@ -167,7 +168,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     private var mFooterOverlayShift = 0
 
     private val mFooterOverlayCheck = ViewTreeObserver.OnPreDrawListener {
-        val atEnd = bottomOverlayInset > 0 && mRefreshContent?.scrollableView?.canScrollVertically(1) == false
+        val atEnd = bottomOverlayInset > 0 && mRefreshContent?.scrollableView?.canScrollDownPastPadding() == false
         val shift = if (atEnd) bottomOverlayInset else 0
         if (shift != mFooterOverlayShift) {
             mFooterOverlayShift = shift
@@ -337,7 +338,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     private val mFollowingFooterCheck = ViewTreeObserver.OnGlobalLayoutListener { releaseFollowingFooterIfContentGrew() }
 
     /**
-     * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352).
+     * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352). The
+     * content's end is the padded end the hold uses (`canScrollDownPastPadding`), so growth smaller than the padding releases it too.
      */
     protected open fun releaseFollowingFooterIfContentGrew() {
         val content = mRefreshContent ?: return
@@ -345,7 +347,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         if (spinner >= 0 || mState != RefreshState.None || reboundAnimator != null || mIsBeingDragged || mNestedInProgress) return
         if (!(mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective)) return
         val scrollable = content.scrollableView
-        if (!scrollable.canScrollVertically(1)) return
+        if (!scrollable.canScrollDownPastPadding()) return
         mKernel.moveSpinner(0, false)
         scrollable.scrollBy(0, -spinner)
     }
@@ -971,7 +973,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * pull on the inner one refreshes the inner one only.
      */
     override fun canScrollVertically(direction: Int): Boolean {
-        if (mRefreshContent?.scrollableView?.canScrollVertically(direction) == true) return true
+        val scrollable = mRefreshContent?.scrollableView
+        // Downwards, the content's end is the padded end (canScrollDownPastPadding), the same one the footer and the load use.
+        val contentScrolls = if (direction > 0) scrollable?.canScrollDownPastPadding() else scrollable?.canScrollVertically(direction)
+        if (contentScrolls == true) return true
         if (!isEnabled) return false
         return if (direction < 0) {
             isEnableRefreshOrLoadMore(mEnableRefresh) || mEnableOverScrollDrag

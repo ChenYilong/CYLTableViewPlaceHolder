@@ -283,6 +283,51 @@ class CYLRefreshKotlinIssuesTest {
         assertEquals(RefreshState.None, layout.state)
     }
 
+    /**
+     * A padded list (214 px bottom padding) holds the footer at its padded end, which lies 214 px below the framework's end.
+     * Growth of 150 px (less than the padding) must release it: the growth check uses the same padded end as the hold.
+     */
+    @Test
+    fun theHeldFooterOfAPaddedListLetsGoWhenItGrowsByLessThanItsPadding() {
+        val list = content(3000).apply { setPadding(0, 0, 0, 214); clipToPadding = false }
+        val layout = show(layout(list))
+        layout.setEnableFooterFollowWhenNoMoreData(true)
+        idle(100)
+        val paddedEnd = (list.getChildAt(0) as ViewGroup).height - (list.height - list.paddingBottom)
+        list.scrollTo(0, paddedEnd)
+        idle(100)
+        drag(layout, -400f)
+        idle()
+        assertEquals(RefreshState.Loading, layout.state)
+        layout.finishLoadMoreWithNoMoreData()
+        idle(3000)
+        val footerHeight = layout.refreshFooter!!.view.height
+        assertEquals("the footer is held at the padded end", -footerHeight, spinner(layout))
+        val scrollBefore = list.scrollY
+        (list.getChildAt(0) as ViewGroup).getChildAt(0).apply { layoutParams.height = 3150; requestLayout() }
+        idle(100)
+        assertEquals("growth under the padding releases the footer", 0, spinner(layout))
+        assertTrue("the list scrolls on from where it was", list.scrollY > scrollBefore)
+    }
+
+    /**
+     * The canScrollVertically override that issue #1531 added: a parent asks a nested layout whether it can scroll down. For a
+     * padded list the padding band still scrolls, so the layout must answer yes and the parent leaves the gesture to it; at the
+     * padded end it answers no.
+     */
+    @Test
+    fun aPaddedListInALayoutStillScrollsInItsPaddingBand() {
+        val list = content(3000).apply { setPadding(0, 0, 0, 214); clipToPadding = false }
+        val layout = show(layout(list))
+        layout.setNoMoreData(true)
+        idle(100)
+        val paddedEnd = (list.getChildAt(0) as ViewGroup).height - (list.height - list.paddingBottom)
+        list.scrollTo(0, paddedEnd - 2)
+        assertTrue("inside the padding band the list can still scroll down", layout.canScrollVertically(1))
+        list.scrollTo(0, paddedEnd)
+        assertFalse("at the padded end nothing scrolls down", layout.canScrollVertically(1))
+    }
+
     @Test
     fun theNoMoreDataFooterCanBeSeenUnderShortContent() {
         // #1427: with load more on short content turned off, the "no more data" footer just below the screen could
