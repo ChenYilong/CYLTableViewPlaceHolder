@@ -126,7 +126,7 @@ class RefreshExamplesPage : StackPage() {
                     })
                 }
             })
-        }, endsAboveBarTop = listsEndAtBarTop)
+        })
         menu.tag = "refreshExamples"
         // Pull down to refresh, pull up to load: each ends 2 seconds later.
         return CYLRefreshLayout(context).apply {
