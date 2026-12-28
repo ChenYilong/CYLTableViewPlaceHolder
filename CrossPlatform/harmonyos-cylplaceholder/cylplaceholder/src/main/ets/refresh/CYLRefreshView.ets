@@ -730,6 +730,9 @@ export struct CYLRefreshContainer {
     };
     sv.scrollRequest = (x: number, y: number) => {
       this.scroller.scrollTo({ xOffset: x, yOffset: y });
+      // A scroll made by code (beginRefreshingWithDuration, the back footer) is sampled until it settles, as a fling is,
+      // so atEnd is current when the footer is placed (Mac review item 5, owner decision on item 61).
+      this.pollAfterRelease();
     };
     sv.dataCountProvider = sv.dataCountProvider;
     sv.cyl_setWindow(true);
@@ -762,7 +765,7 @@ export struct CYLRefreshContainer {
     this.scrollView.cyl_reportScroll(x, y, this.viewW, this.viewH, this.contentW, this.contentH);
   }
 
-  /** Keeps sampling while a fling settles, so an auto footer sees the end. */
+  /** Keeps sampling while a fling or a scroll made by code settles, so an auto footer and `atEnd` see the end. */
   private pollAfterRelease(): void {
     if (this.pollTimer >= 0) {
       clearInterval(this.pollTimer);
