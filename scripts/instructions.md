@@ -23,3 +23,6 @@ Every script of this project is saved in this folder. Read `docs/instructions/sc
 writing, editing or deleting one: it holds the catalog (what each script is for, when to use it, its arguments, how to
 change it) and the keep-or-delete rule. Skill: `cyl-scripts`.
 `codegraph-rebuild.sh [repo root]` rebuilds the CodeGraph indexes of the root and each platform folder.
+
+`check-lint.sh` runs every language's linters (helpers `lint-tool.sh`, `lint_gate.py`); rules and profiles are in
+`lint/README.md`.

@@ -281,6 +281,7 @@ export abstract class CYLRefreshComponent extends CYLRefreshNotifier {
   }
 
   /** Called after `endRefreshing`; subclasses record the result. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- subclasses override this hook and read `success`
   protected didEndRefreshing(_success: boolean): void {}
 
   /** Starts refreshing and calls `refreshingHandler`. */

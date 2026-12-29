@@ -97,7 +97,7 @@ done
 echo
 echo "| Folder | Files | Nodes | Edges | Parse failures | .h to objc mapping |"
 echo "|:---|---:|---:|---:|---:|:---|"
-printf '%s\n' "${ROWS[@]}"
+printf '%s\n' ${ROWS[@]+"${ROWS[@]}"}
 if [[ -n "$FAILURES" ]]; then
     echo
     echo "Files with parse failures:"

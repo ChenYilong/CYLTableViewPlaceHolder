@@ -32,7 +32,10 @@ class EasyScrollModeDemoTest {
         val root = page.easyPage("Scroll mode", "easyScrollMode")
         val list = findList(root)
         assertNotNull("the page has its list", list)
-        list!!.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY))
+        list!!.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY)
+        )
         list.layout(0, 0, 1080, 4000)
         return list
     }
@@ -61,7 +64,10 @@ class EasyScrollModeDemoTest {
     fun aTapOnAModeRowMarksThatModeAndNoOther() {
         val list = demoList()
         list.getChildAt(3).performClick()
-        list.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY))
+        list.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY)
+        )
         list.layout(0, 0, 1080, 4000)
         assertEquals("✓ Behind", rowText(list, 3))
         assertEquals("Move", rowText(list, 0))
@@ -76,11 +82,14 @@ class EasyScrollModeDemoTest {
     @Test
     fun everyLanguageOfTheExampleHasTheSixStrings() {
         val keys = listOf(
-            "merged_easy_scroll_mode", "merged_easy_scroll_move", "merged_easy_scroll_stretch", "merged_easy_scroll_front",
+            "merged_easy_scroll_mode", "merged_easy_scroll_move", "merged_easy_scroll_stretch",
+            "merged_easy_scroll_front",
             "merged_easy_scroll_behind", "merged_easy_scroll_mode_selected",
         )
         val res = File("src/main/res")
-        val folders = res.listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!.filter { File(it, "strings.xml").exists() }
+        val folders = res.listFiles { f ->
+            f.isDirectory && f.name.startsWith("values")
+        }!!.filter { File(it, "strings.xml").exists() }
         assertEquals("the example's 7 languages", 7, folders.size)
         for (folder in folders) {
             val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(folder, "strings.xml"))
