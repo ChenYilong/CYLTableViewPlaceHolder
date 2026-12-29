@@ -5,11 +5,11 @@
 //  A sectioned index screen drawn with CollectionViewClassifyMenu's tag list (`CYLTagListView`) instead of a grouped
 //  table (docs/instructions/examples.md, "Sectioned lists in demos use the tag list"): one tag list, one section per
 //  group, the section title is the header, a tag shows the main title and the icon only, a long section folds behind
-//  the core's tail fold control: the last tag of the section is the expand / collapse button (`.tail`, `.icon`: a circle
-//  with the chevron, no text; expanded, the chevron turned; sections that fit show none), a tap does what the
-//  replaced row did and leaves nothing selected, and a long press
-//  shows the secondary line in the tag list's own callout (`menuSubtitleForItem`, `CYLTagLongPressActions.callout`).
-//  Examples only: the library itself does not depend on CollectionViewClassifyMenu.
+//  the core's tail fold control: the last tag of the section is the expand / collapse button (`.tail`, `.icon`: a
+//  circle with the chevron, no text; expanded, the chevron turned; sections that fit show none), a tap does what the
+//  replaced row did and leaves nothing selected, and a long press shows the secondary line in the tag list's own
+//  callout (`menuSubtitleForItem`, `CYLTagLongPressActions.callout`). Examples only: the library itself does not depend
+//  on CollectionViewClassifyMenu.
 //
 
 import UIKit
@@ -66,8 +66,8 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
         super.viewDidLoad()
         CYLScenarioStyle.applyPageLook(to: self)
         // Glass shows what is behind it, so the page is the demo's gradient (examples only; the tag list itself stays
-        // transparent). The plate behind each section is the library's own section card (`sectionStyle` insetGrouped, the
-        // default).
+        // transparent). The plate behind each section is the library's own section card (`sectionStyle` insetGrouped,
+        // the default).
         CYLScenarioBackdropView.install(in: view)
         let style = tagList.style
         // 0 items per row: a tag is as wide as its content and a row holds as many tags as fit.
@@ -76,7 +76,8 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
         // A long section header wraps onto at most two lines instead of ending in an ellipsis.
         style.headerMaxLines = Self.headerMaxLines
         // Liquid Glass unless the demo's switch chose flat. The one Liquid Glass parameter (docs/tag-liquid-glass.md of
-        // CollectionViewClassifyMenu): glass where the system draws it (iOS 27 and later, iOS 26 without `UIDesignRequiresCompatibility`), the flat tag elsewhere.
+        // CollectionViewClassifyMenu): glass where the system draws it (iOS 27 and later, iOS 26 without
+        // `UIDesignRequiresCompatibility`), the flat tag elsewhere.
         style.backgroundStyle = CYLScenarioStyle.tagBackgroundStyle
         style.backgroundColor = .clear
         // The card behind each section's tags is the library's (docs/tag-section-style.md): Liquid Glass too, so the
@@ -92,14 +93,14 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
         tagList.menuDelegate = self
         tagList.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tagList)
-        // The list fills the whole screen, under the navigation bar and the tab bar: it scrolls, and the safe area (which
-        // includes the tab bar) becomes its content inset, so the last row still ends above the bar. Shortening the list's
-        // frame instead cut the rows off in a straight line above the tab bar.
+        // The list fills the whole screen, under the navigation bar and the tab bar: it scrolls, and the safe area
+        // (which includes the tab bar) becomes its content inset, so the last row still ends above the bar. Shortening
+        // the list's frame instead cut the rows off in a straight line above the tab bar.
         NSLayoutConstraint.activate([
             tagList.topAnchor.constraint(equalTo: view.topAnchor),
             tagList.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             tagList.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tagList.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            tagList.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         // The list is not the first subview (the backdrop is), so tell the bars which scroll view to follow: without
         // this the large title stays expanded on top of the scrolled rows.
@@ -153,19 +154,20 @@ class CYLTagListScreenViewController: UIViewController, CYLMenuDataSource, CYLMe
     }
 
     func menuImageForItem(at indexPath: IndexPath) -> UIImage? {
-        // System image on a tag: a row icon, not a placeholder, so CYLPlaceholderView does not apply. A template image: the
-        // colour comes from the tag style (`menuStyleForItem`), so the core can adapt it to the glass (dark mode).
+        // System image on a tag: a row icon, not a placeholder, so CYLPlaceholderView does not apply. A template image:
+        // the colour comes from the tag style (`menuStyleForItem`), so the core can adapt it to the glass (dark mode).
         entry(at: indexPath).symbol.flatMap { UIImage(systemName: $0) }?.withRenderingMode(.alwaysTemplate)
     }
 
-    /// The list style with the entry's icon colour; one copy per tag, kept until the next reload (the core asks for the same
-    /// object while nothing changes).
+    /// The list style with the entry's icon colour; one copy per tag, kept until the next reload (the core asks for the
+    /// same object while nothing changes).
     func menuStyleForItem(at indexPath: IndexPath) -> CYLMenuStyle? {
         if let style = itemStyles[indexPath] { return style }
+        // swiftlint:disable:next force_cast - NSCopying returns Any
         let style = tagList.style.copy() as! CYLMenuStyle
         // The lists use selection mode none, so the normal state is the only one drawn.
-        // A STATIC colour (the current appearance's value): the core adjusts only explicit static colours under dark glass; a
-        // dynamic system colour is left as it is (CYLIconContrast).
+        // A STATIC colour (the current appearance's value): the core adjusts only explicit static colours under dark
+        // glass; a dynamic system colour is left as it is (CYLIconContrast).
         style.setIconColor(entry(at: indexPath).tint.resolvedColor(with: traitCollection), for: .normal)
         itemStyles[indexPath] = style
         return style

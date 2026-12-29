@@ -2,10 +2,10 @@
 //  CYLMissingResourceViewController.swift
 //  Example-Scenarios
 //
-//  A placeholder whose animation file does not exist. The engine swallows that error; the core names the file in the red bar
-//  under the navigation bar (`cylShowsMissingResources`, `CYLPlaceholderResourceReporter`): one file reads
-//  "Missing resource: Demo.pag (file not found)", several read "Missing resources: Demo.pag +1 more". "Add" adds another
-//  missing file; "Load" gives the placeholder a file that exists, which clears its entry.
+//  A placeholder whose animation file does not exist. The engine swallows that error; the core names the file in the
+//  red bar under the navigation bar (`cylShowsMissingResources`, `CYLPlaceholderResourceReporter`): one file reads
+//  "Missing resource: Demo.pag (file not found)", several read "Missing resources: Demo.pag +1 more". "Add" adds
+//  another missing file; "Load" gives the placeholder a file that exists, which clears its entry.
 //
 
 import UIKit
@@ -44,7 +44,7 @@ final class CYLMissingResourceViewController: UITableViewController {
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
             let attributes: [String: Any] = [
                 CYLPlaceholderItemTitle: CYLScenarioLocalizedString(.titleMissingResource),
-                CYLPlaceholderItemAnimationFilePath: "/nonexistent/Animations/Demo.pag",
+                CYLPlaceholderItemAnimationFilePath: "/nonexistent/Animations/Demo.pag"
             ]
             let view = try? CYLPlaceholderView(itemAttributes: attributes, imageBundle: nil)
             self?.mainView = view

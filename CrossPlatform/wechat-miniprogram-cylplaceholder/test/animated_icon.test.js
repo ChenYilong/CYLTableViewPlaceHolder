@@ -43,7 +43,7 @@ test('the copied files are unchanged from that commit (when the CYLTabBarControl
   const git = (args, encoding) => execFileSync('git', ['-C', checkout, ...args], { encoding, stdio: ['ignore', 'pipe', 'ignore'] })
   try {
     git(['cat-file', '-e', `${pinned}^{commit}`])
-  } catch (error) {
+  } catch {
     t.skip(`no checkout with ${pinned} (bash scripts/cyltabbarcontroller-checkout.sh)`)
     return
   }

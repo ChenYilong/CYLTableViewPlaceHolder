@@ -75,17 +75,17 @@ final class CYLStatusBarViewController: UITableViewController, CYLPlaceholderSta
         navigationItem.rightBarButtonItems = [
             UIBarButtonItem(title: CYLScenarioLocalizedString(.actionShowFile), style: .plain, target: self,
                             action: #selector(showFiles)),
-            networkItem,
+            networkItem
         ]
         toolbarItems = [
             UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
             UIBarButtonItem(customView: modeControl),
-            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil),
+            UIBarButtonItem(barButtonSystemItem: .flexibleSpace, target: nil, action: nil)
         ]
         // The placeholder: the table's own, independent of the bar.
         tableView.cylPlaceholderViewBlock({ [weak self] _ in
             CYLPlaceholderStackView(scenario: .networkUnavailable, actions: [
-                .retry: { _, _ in self?.cylShowFeedback(CYLScenarioLocalizedString(.feedbackReconnect)) },
+                .retry: { _, _ in self?.cylShowFeedback(CYLScenarioLocalizedString(.feedbackReconnect)) }
             ])
         })
         // The bar: CYLChatKit's network bar; taps go to the delegate, as in CYLChatKit.

@@ -28,7 +28,9 @@ shot() {
 if [ "${1:-}" = "uitest" ]; then
   # The UI test suite (entry/src/ohosTest, built by `scripts/build.sh test`): installs the app and the test HAP, runs
   # the tests (launch, every tab, a scenario, the playback controls, Publish) and copies their screenshots.
+  # shellcheck disable=SC2012  # hvigor names these HAP files (no unusual characters); ls keeps its own order.
   "$HDC" install -r "$(ls "$OUT"/entry/build/default/outputs/default/entry-default-*.hap | head -1)"
+  # shellcheck disable=SC2012  # hvigor names these HAP files (no unusual characters); ls keeps its own order.
   "$HDC" install -r "$(ls "$OUT"/entry/build/default/outputs/ohosTest/entry-ohosTest-*.hap | head -1)"
   "$HDC" shell aa test -b "$BUNDLE" -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 60000
   # The tests write to the app context's files directory: entry's or entry_test's, depending on the runner.
@@ -46,6 +48,7 @@ fi
 "$HDC" list targets
 HAP=$(ls "$OUT"/entry/build/default/outputs/default/entry-default-signed.hap 2>/dev/null || ls "$OUT"/entry/build/default/outputs/default/entry-default-unsigned.hap)
 ABIS=$("$HDC" shell param get const.product.cpu.abilist 2>/dev/null | tr -d '\r' || true)
+# shellcheck disable=SC2012  # hvigor names these HAP files (no unusual characters); ls keeps its own order.
 EMULATOR_HAP=$(ls "$OUT"/entry/build/default/outputs/emulator/entry-emulator-*.hap 2>/dev/null | head -1 || true)
 case "$ABIS" in *arm64-v8a*) ;; *) [ -n "$EMULATOR_HAP" ] && HAP="$EMULATOR_HAP" ;; esac
 # The emulator takes the unsigned HAP (no signing needed for emulator tests); a signed one is used when present. The

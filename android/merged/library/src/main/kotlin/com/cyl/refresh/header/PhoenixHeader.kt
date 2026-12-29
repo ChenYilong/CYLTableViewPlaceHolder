@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber", "MaxLineLength") // drawing geometry and SVG path data of the translated header
 package com.cyl.refresh.header
 
 import com.cyl.refresh.merged.R
@@ -135,11 +136,14 @@ open class PhoenixHeader @JvmOverloads constructor(context: Context, attrs: Attr
         val ta = context.obtainStyledAttributes(attrs, R.styleable.PhoenixHeader)
         var primaryColor = ta.getColor(R.styleable.PhoenixHeader_srlPrimaryColor, 0)
         var accentColor = ta.getColor(R.styleable.PhoenixHeader_srlAccentColor, 0)
-        if (ta.hasValue(R.styleable.PhoenixHeader_phPrimaryColor)) primaryColor = ta.getColor(R.styleable.PhoenixHeader_phPrimaryColor, 0)
-        if (ta.hasValue(R.styleable.PhoenixHeader_phAccentColor)) accentColor = ta.getColor(R.styleable.PhoenixHeader_phAccentColor, 0)
+        if (ta.hasValue(R.styleable.PhoenixHeader_phPrimaryColor))
+            primaryColor = ta.getColor(R.styleable.PhoenixHeader_phPrimaryColor, 0)
+        if (ta.hasValue(R.styleable.PhoenixHeader_phAccentColor))
+            accentColor = ta.getColor(R.styleable.PhoenixHeader_phAccentColor, 0)
         if (primaryColor != 0) {
             mBackgroundColor = primaryColor
-            if (accentColor != 0) skyDrawable.parserColors(primaryColor, accentColor) else skyDrawable.parserColors(primaryColor)
+            if (accentColor != 0) skyDrawable.parserColors(primaryColor, accentColor)
+                else skyDrawable.parserColors(primaryColor)
         }
         ta.recycle()
         initRefreshAccessibility()

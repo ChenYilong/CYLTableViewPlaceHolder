@@ -1,5 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt; based on the
-// Android Open Source Project's PathParser, Apache-2.0) translated to Kotlin; the JVM signatures match the Java version.
+// Android Open Source Project's PathParser, Apache-2.0) translated to Kotlin; the JVM signatures match the Java
+// version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.drawable.path
 
 import android.graphics.Matrix
@@ -20,7 +22,9 @@ open class PathParser {
     /**
      * One command of the path data and its numbers (`PathParser.PathDataNode`).
      */
-    open class PathDataNode internal constructor(@JvmField internal var type: Char, @JvmField internal var params: FloatArray) {
+    open class PathDataNode internal constructor(
+        @JvmField internal var type: Char, @JvmField internal var params: FloatArray
+    ) {
 
         /**
          * Adds the nodes to a path.
@@ -197,14 +201,20 @@ open class PathParser {
                             currentY = v[k + 1]
                         }
                         'a' -> {
-                            drawArc(path, currentX, currentY, v[k + 5] + currentX, v[k + 6] + currentY, v[k], v[k + 1], v[k + 2], v[k + 3] != 0f, v[k + 4] != 0f)
+                            drawArc(
+                                path, currentX, currentY, v[k + 5] + currentX, v[k + 6] + currentY, v[k], v[k + 1],
+                                v[k + 2], v[k + 3] != 0f, v[k + 4] != 0f
+                            )
                             currentX += v[k + 5]
                             currentY += v[k + 6]
                             ctrlPointX = currentX
                             ctrlPointY = currentY
                         }
                         'A' -> {
-                            drawArc(path, currentX, currentY, v[k + 5], v[k + 6], v[k], v[k + 1], v[k + 2], v[k + 3] != 0f, v[k + 4] != 0f)
+                            drawArc(
+                                path, currentX, currentY, v[k + 5], v[k + 6], v[k], v[k + 1], v[k + 2], v[k + 3] != 0f,
+                                v[k + 4] != 0f
+                            )
                             currentX = v[k + 5]
                             currentY = v[k + 6]
                             ctrlPointX = currentX
@@ -222,7 +232,18 @@ open class PathParser {
                 current[5] = currentSegmentStartY
             }
 
-            private fun drawArc(p: Path, x0: Float, y0: Float, x1: Float, y1: Float, a: Float, b: Float, theta: Float, isMoreThanHalf: Boolean, isPositiveArc: Boolean) {
+            private fun drawArc(
+                p: Path,
+                x0: Float,
+                y0: Float,
+                x1: Float,
+                y1: Float,
+                a: Float,
+                b: Float,
+                theta: Float,
+                isMoreThanHalf: Boolean,
+                isPositiveArc: Boolean
+            ) {
                 val thetaD = Math.toRadians(theta.toDouble())
                 val cosTheta = cos(thetaD)
                 val sinTheta = sin(thetaD)
@@ -268,7 +289,18 @@ open class PathParser {
                 arcToBezier(p, cx, cy, a.toDouble(), b.toDouble(), x0.toDouble(), y0.toDouble(), thetaD, eta0, sweep)
             }
 
-            private fun arcToBezier(p: Path, cx: Double, cy: Double, a: Double, b: Double, startX: Double, startY: Double, theta: Double, start: Double, sweep: Double) {
+            private fun arcToBezier(
+                p: Path,
+                cx: Double,
+                cy: Double,
+                a: Double,
+                b: Double,
+                startX: Double,
+                startY: Double,
+                theta: Double,
+                start: Double,
+                sweep: Double
+            ) {
                 val numSegments = ceil(abs(sweep * 4 / Math.PI)).toInt()
                 var eta1 = start
                 var e1x = startX
@@ -280,7 +312,7 @@ open class PathParser {
                 var ep1x = -a * cosTheta * sinEta1 - b * sinTheta * cosEta1
                 var ep1y = -a * sinTheta * sinEta1 + b * cosTheta * cosEta1
                 val anglePerSegment = sweep / numSegments
-                for (i in 0 until numSegments) {
+                repeat(numSegments) {
                     val eta2 = eta1 + anglePerSegment
                     val sinEta2 = sin(eta2)
                     val cosEta2 = cos(eta2)
@@ -321,7 +353,9 @@ open class PathParser {
          * missing `break`).
          */
         @JvmStatic
-        fun transformScale(ratioWidth: Float, ratioHeight: Float, originPaths: List<Path>, orginSvgs: List<String>?): List<Path> {
+        fun transformScale(
+            ratioWidth: Float, ratioHeight: Float, originPaths: List<Path>, orginSvgs: List<String>?
+        ): List<Path> {
             val matrix = Matrix()
             matrix.setScale(ratioWidth, ratioHeight)
             return originPaths.map { path -> Path().also { path.transform(matrix, it) } }
@@ -382,7 +416,8 @@ open class PathParser {
                 while (startPosition < s.length) {
                     extract(s, startPosition, result)
                     val endPosition = result.mEndPosition
-                    if (startPosition < endPosition) results[count++] = s.substring(startPosition, endPosition).toFloat()
+                    if (startPosition < endPosition)
+                        results[count++] = s.substring(startPosition, endPosition).toFloat()
                     startPosition = if (result.mEndWithNegOrDot) endPosition else endPosition + 1
                 }
                 return results.copyOfRange(0, count)

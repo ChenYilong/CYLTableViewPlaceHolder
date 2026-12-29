@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.fungame
 
 import android.animation.Animator
@@ -30,7 +31,9 @@ import kotlin.math.max
 /**
  * The game headers' curtain and arena, from FunGameRefresh (`FunGameView`).
  */
-abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : FunGameBase(context, attrs, defStyleAttr) {
+abstract class FunGameView(
+    context: Context, attrs: AttributeSet?, defStyleAttr: Int
+) : FunGameBase(context, attrs, defStyleAttr) {
 
     /**
      * The dividing lines' width.
@@ -149,7 +152,8 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
 
     init {
         val ta = context.obtainStyledAttributes(attrs, R.styleable.FunGameView)
-        fun string(index: Int, fallback: String): String = if (ta.hasValue(index)) ta.getString(index) ?: fallback else fallback
+        fun string(index: Int, fallback: String): String = if (ta.hasValue(index)) ta.getString(index) ?: fallback
+            else fallback
         mMaskTextBottom = resources.getString(R.string.fgh_mask_bottom)
         mMaskTextTopPull = resources.getString(R.string.fgh_mask_top_pull)
         mMaskTextTopRelease = resources.getString(R.string.fgh_mask_top_release)
@@ -167,7 +171,8 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
         mMaskTextTopPull = string(R.styleable.FunGameView_fghMaskTextTopPull, mMaskTextTopPull)
         mMaskTextTopRelease = string(R.styleable.FunGameView_fghMaskTextTopRelease, mMaskTextTopRelease)
         mMaskTextBottom = string(R.styleable.FunGameView_fghMaskTextBottom, mMaskTextBottom)
-        var maskTextSizeTop = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics).toInt()
+        var maskTextSizeTop =
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics).toInt()
         var maskTextSizeBottom = maskTextSizeTop * 14 / 16
         maskTextSizeTop = ta.getDimensionPixelSize(R.styleable.FunGameView_srlMaskTextSizeTop, maskTextSizeTop)
         maskTextSizeBottom = ta.getDimensionPixelSize(R.styleable.FunGameView_srlMaskTextSizeBottom, maskTextSizeBottom)
@@ -200,10 +205,14 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
         lModelColor = ta.getColor(R.styleable.FunGameView_srlLeftColor, Color.BLACK)
         mModelColor = ta.getColor(R.styleable.FunGameView_srlMiddleColor, Color.BLACK)
         rModelColor = ta.getColor(R.styleable.FunGameView_srlRightColor, 0xFFA5A5A5.toInt())
-        if (ta.hasValue(R.styleable.FunGameView_fghBackColor)) mBackColor = ta.getColor(R.styleable.FunGameView_fghBackColor, 0)
-        if (ta.hasValue(R.styleable.FunGameView_fghLeftColor)) lModelColor = ta.getColor(R.styleable.FunGameView_fghLeftColor, Color.BLACK)
-        if (ta.hasValue(R.styleable.FunGameView_fghMiddleColor)) mModelColor = ta.getColor(R.styleable.FunGameView_fghMiddleColor, Color.BLACK)
-        if (ta.hasValue(R.styleable.FunGameView_fghRightColor)) rModelColor = ta.getColor(R.styleable.FunGameView_fghRightColor, 0xFFA5A5A5.toInt())
+        if (ta.hasValue(R.styleable.FunGameView_fghBackColor))
+            mBackColor = ta.getColor(R.styleable.FunGameView_fghBackColor, 0)
+        if (ta.hasValue(R.styleable.FunGameView_fghLeftColor))
+            lModelColor = ta.getColor(R.styleable.FunGameView_fghLeftColor, Color.BLACK)
+        if (ta.hasValue(R.styleable.FunGameView_fghMiddleColor))
+            mModelColor = ta.getColor(R.styleable.FunGameView_fghMiddleColor, Color.BLACK)
+        if (ta.hasValue(R.styleable.FunGameView_fghRightColor))
+            rModelColor = ta.getColor(R.styleable.FunGameView_fghRightColor, 0xFFA5A5A5.toInt())
         mTextGameOver = string(R.styleable.FunGameView_srlTextGameOver, mTextGameOver)
         mTextLoading = string(R.styleable.FunGameView_srlTextLoading, mTextLoading)
         mTextLoadingFinish = string(R.styleable.FunGameView_srlTextLoadingFinished, mTextLoadingFinish)
@@ -322,7 +331,7 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
 
     @Deprecated("Only called by the layout; use RefreshLayout.setPrimaryColorsId.")
     override fun setPrimaryColors(@ColorInt vararg colors: Int) {
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION") // overrides a deprecated member of the Java-compatible API
         super.setPrimaryColors(*colors)
         if (colors.isNotEmpty()) {
             mMaskViewTop.setTextColor(colors[0])
@@ -358,7 +367,11 @@ abstract class FunGameView(context: Context, attrs: AttributeSet?, defStyleAttr:
         val bottomView = mMaskViewBottom
         mCurtainAnimator = AnimatorSet().apply {
             play(ObjectAnimator.ofFloat(topView, "translationY", topView.translationY, -mHalfHeaderHeight.toFloat()))
-                .with(ObjectAnimator.ofFloat(bottomView, "translationY", bottomView.translationY, mHalfHeaderHeight.toFloat()))
+                .with(
+                    ObjectAnimator.ofFloat(
+                        bottomView, "translationY", bottomView.translationY, mHalfHeaderHeight.toFloat()
+                    )
+                )
                 .with(ObjectAnimator.ofFloat(shadowView, "alpha", shadowView.alpha, 0f))
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {

@@ -3,12 +3,12 @@
 //  CYLTableViewPlaceHolder
 //
 //  A refresh header drawn by a Rive file, the counterpart of flutter_easy_refresh's Rive style packages
-//  (easy_refresh_bow, _bubbles, _halloween, _skating, _space, _squats; https://github.com/xuelongqy/flutter_easy_refresh,
-//  MIT). The packages drive their files in two ways, both covered by CYLRefreshRiveStyle: state machine inputs (a pull
-//  number, release / finish / restart triggers, a loading boolean or number) or linear animations (a pull animation
-//  scrubbed by time, a trigger animation, a loading loop, an idle loop). The example passes each package's names; the
-//  .riv files belong to the example, not to the core.
-//  As a footer: CYLRefreshDrawnFooter(style: CYLRefreshRiveHeader(style: ...)).
+//  (easy_refresh_bow, _bubbles, _halloween, _skating, _space, _squats;
+//  https://github.com/xuelongqy/flutter_easy_refresh, MIT). The packages drive their files in two ways, both covered by
+//  CYLRefreshRiveStyle: state machine inputs (a pull number, release / finish / restart triggers, a loading boolean or
+//  number) or linear animations (a pull animation scrubbed by time, a trigger animation, a loading loop, an idle loop).
+//  The example passes each package's names; the .riv files belong to the example, not to the core. As a footer:
+//  CYLRefreshDrawnFooter(style: CYLRefreshRiveHeader(style: ...)).
 //
 
 #if canImport(RiveRuntime)
@@ -49,10 +49,10 @@ public final class CYLRefreshRiveStyle: NSObject {
      */
     @objc public var fitsWidth = false
     /**
-     * [EN] Longest time in seconds the header stays open after the refresh ends so that the end of the animation (`finishTrigger`
-     *      or the `loadingNumber` finished value) can play; it retracts earlier when the animation stops. Ignored when the style has
-     *      neither. Default 1.5. [CN] 刷新结束后为让动画的结束部分（`finishTrigger` 或 `loadingNumber` 的结束值）播放完，刷新头最长保持展开的秒数；
-     *      动画停止时会提前收回。两者都没有时忽略。默认 1.5。
+     * [EN] Longest time in seconds the header stays open after the refresh ends so that the end of the animation
+     *      (`finishTrigger` or the `loadingNumber` finished value) can play; it retracts earlier when the animation
+     *      stops. Ignored when the style has neither. Default 1.5. [CN] 刷新结束后为让动画的结束部分（`finishTrigger` 或
+     *      `loadingNumber` 的结束值）播放完，刷新头最长保持展开的秒数；动画停止时会提前收回。两者都没有时忽略。默认 1.5。
      */
     @objc public var finishTimeout: TimeInterval = 1.5
     /**
@@ -79,11 +79,12 @@ public final class CYLRefreshRiveStyle: NSObject {
      */
     @objc public var pullInputRefreshingValue: Double = -1
     /**
-     * [EN] Per-file table of [pullInput, drawnFraction] pairs sorted by input: the share of the header height the file draws at that input
-     *      (the rest, at the bottom, is black). Linear between pairs, the first fraction below the first pair, the last above the last. The Rive view is
-     *      moved down so that this share touches the bottom of the header (the black below the art falls outside; the slack shows above it); empty (default) means no change. [CN] 按文件的 [pullInput, drawnFraction] 数对表（按输入排序）：
-     *      文件在该输入下画出的刷新头高度比例（其余部分，在底部，为黑色）。数对之间线性插值，低于第一对取第一个比例，高于最后一对取最后一个比例。
-     *      Rive 视图下移，使该比例贴着刷新头底边（艺术图下方的黑色落在刷新头之外，空余显示在其上方）；为空（默认）表示不变。
+     * [EN] Per-file table of [pullInput, drawnFraction] pairs sorted by input: the share of the header height the file
+     *      draws at that input (the rest, at the bottom, is black). Linear between pairs, the first fraction below the
+     *      first pair, the last above the last. The Rive view is moved down so that this share touches the bottom of
+     *      the header (the black below the art falls outside; the slack shows above it); empty (default) means no
+     *      change. [CN] 按文件的 [pullInput, drawnFraction] 数对表（按输入排序）：文件在该输入下画出的刷新头高度比例（其余部分，在底部，为黑色）。数对之间线性插值，低于第一对取第一个比
+     *      例，高于最后一对取最后一个比例。 Rive 视图下移，使该比例贴着刷新头底边（艺术图下方的黑色落在刷新头之外，空余显示在其上方）；为空（默认）表示不变。
      */
     @objc public var drawnTable: [[Double]] = []
     /**
@@ -126,7 +127,8 @@ public final class CYLRefreshRiveStyle: NSObject {
      */
     @objc public var pullAnimation: String?
     /**
-     * [EN] Linear animation played once on release, before `loadingAnimation`. [CN] 松手时播放一次、在 `loadingAnimation` 之前的线性动画。
+     * [EN] Linear animation played once on release, before `loadingAnimation`.
+     * [CN] 松手时播放一次、在 `loadingAnimation` 之前的线性动画。
      */
     @objc public var triggerAnimation: String?
     /**
@@ -146,17 +148,18 @@ public final class CYLRefreshRiveStyle: NSObject {
         super.init()
     }
 
-    /**
-     * [EN] `pullInput` for a pull of `offset` points. [CN] 拉动 `offset` 点时 `pullInput` 的值。
-     */
     // [EN] YES when the end of a refresh has a part of the animation to wait for. [CN] 刷新结束时是否有动画的结束部分需要等待。
     var playsFinish: Bool { finishTrigger != nil || loadingNumber != nil }
 
-    // [EN] The share of the header height that is drawn at `input`; 1 without a table. [CN] `input` 处已绘制的刷新头高度比例；没有表时为 1。
+    // [EN] The share of the header height that is drawn at `input`; 1 without a table.
+    // [CN] `input` 处已绘制的刷新头高度比例；没有表时为 1。
     func drawnFraction(forInput input: Double) -> Double {
         CYLRefreshRiveDrawnTable.fraction(forInput: input, table: drawnTable)
     }
 
+    /**
+     * [EN] `pullInput` for a pull of `offset` points. [CN] 拉动 `offset` 点时 `pullInput` 的值。
+     */
     func pullValue(offset: CGFloat) -> Double {
         let trigger = Double(max(1, triggerOffset))
         let start = trigger * min(max(pullInputStart, 0), 0.99)
@@ -166,9 +169,9 @@ public final class CYLRefreshRiveStyle: NSObject {
     }
 }
 
-// [EN] A view model that tells when Rive paused or stopped (the state machine settled, a one-shot animation ended) after calling
-//      its own handling, which keeps the view model's play state right. [CN] 在 Rive 暂停或停止（状态机稳定、单次动画结束）时通知的
-//      ViewModel；先执行自身的处理，以保持 ViewModel 的播放状态正确。
+// [EN] A view model that tells when Rive paused or stopped (the state machine settled, a one-shot animation ended)
+//      after calling its own handling, which keeps the view model's play state right. [CN] 在 Rive 暂停或停止（状态机稳定、单次动画结束）时通
+//      知的 ViewModel；先执行自身的处理，以保持 ViewModel 的播放状态正确。
 @available(*, deprecated, message: "Uses Rive's legacy API.")
 private final class CYLRiveStopReportingViewModel: RiveViewModel {
     var onStop: (() -> Void)?
@@ -207,14 +210,16 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
     private let drawnMask = CALayer()
     // [EN] YES from the finish trigger until the animation stops or the hold ends. [CN] 从触发结束触发器到动画停止或停留结束期间为 YES。
     private var finishLatch = CYLRefreshRiveFinishLatch()
-    // [EN] The poll that ends the post-refresh retract (see `beginRetract`); nil when the header is not retracting. [CN] 结束刷新后收回阶段的轮询（见 `beginRetract`）；未收回时为 nil。
+    // [EN] The poll that ends the post-refresh retract (see `beginRetract`); nil when the header is not retracting.
+    // [CN] 结束刷新后收回阶段的轮询（见 `beginRetract`）；未收回时为 nil。
     private var retractTimer: Timer?
 
     /**
      * [EN] A header drawn by `style`; nil when the file cannot be read. [CN] 由 `style` 绘制的刷新头；文件无法读取时为 nil。
      */
     @objc public convenience init?(style: CYLRefreshRiveStyle) {
-        guard let data = try? Data(contentsOf: style.fileURL), let file = try? RiveFile(data: data, loadCdn: false) else {
+        guard let data = try? Data(contentsOf: style.fileURL),
+            let file = try? RiveFile(data: data, loadCdn: false) else {
             return nil
         }
         self.init(frame: .zero)
@@ -236,10 +241,12 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         let fit: RiveFit = style.fitsWidth ? .fitWidth : .cover
         let viewModel: CYLRiveStopReportingViewModel
         if style.stateMachineName != nil {
-            viewModel = CYLRiveStopReportingViewModel(model, stateMachineName: style.stateMachineName, fit: fit, alignment: .center,
+            viewModel = CYLRiveStopReportingViewModel(model, stateMachineName: style.stateMachineName, fit: fit,
+                                                      alignment: .center,
                                       autoPlay: true, artboardName: style.artboardName)
         } else {
-            viewModel = CYLRiveStopReportingViewModel(model, animationName: style.idleAnimation ?? style.pullAnimation, fit: fit,
+            viewModel = CYLRiveStopReportingViewModel(model, animationName: style.idleAnimation ?? style.pullAnimation,
+                                                      fit: fit,
                                       alignment: .center, autoPlay: style.idleAnimation != nil, artboardName: style.artboardName)
         }
         self.viewModel = viewModel
@@ -257,16 +264,18 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         placeRiveView()
     }
 
-    // [EN] Lays the Rive view out bottom-aligned in at least minimumHeight, so the art sits against the content while it grows.
-    //      With a `drawnTable` the view is also moved down by the part of the header the file does not draw at the current input
-    //      (`CYLRefreshRiveDrawnTable.slack`): the drawn art touches the first row, the slack shows above it, and the black the file
-    //      draws below its art falls outside the header (`clipsToBounds`), and a mask hides the slack above the art. The list's own slot is not changed, so the finish hold is
-    //      as before. Runs on every layout and input change, so it follows the pull, the hold and the retract.
+    // [EN] Lays the Rive view out bottom-aligned in at least minimumHeight, so the art sits against the content while
+    //      it grows. With a `drawnTable` the view is also moved down by the part of the header the file does not draw
+    //      at the current input (`CYLRefreshRiveDrawnTable.slack`): the drawn art touches the first row, the slack
+    //      shows above it, and the black the file draws below its art falls outside the header (`clipsToBounds`), and a
+    //      mask hides the slack above the art. The list's own slot is not changed, so the finish hold is as before.
+    //      Runs on every layout and input change, so it follows the pull, the hold and the retract.
     // [CN] 至少按 minimumHeight 布局并底部对齐，变高时动画贴着内容。有 `drawnTable` 时，Rive 视图还会下移文件在当前输入下没有画出的那部分
     //      刷新头高度（`CYLRefreshRiveDrawnTable.slack`）：画出的内容贴着第一行，空余在其上方，文件在内容下方画的黑色落在刷新头之外
     //      （`clipsToBounds`），遮罩隐藏艺术图上方的空余。列表自己的占位不变，所以结束停留与之前相同。每次布局与输入变化都会执行，因此随下拉、停留与收回变化。
     private func placeRiveView() {
-        // [EN] The art keeps its place while the header retracts (`beginRetract`). [CN] 刷新头收回期间，画面保持原位（见 `beginRetract`）。
+        // [EN] The art keeps its place while the header retracts (`beginRetract`).
+        // [CN] 刷新头收回期间，画面保持原位（见 `beginRetract`）。
         guard let style = riveStyle, let riveView = riveView, retractTimer == nil else { return }
         let minimum = style.minimumHeight > 0 ? style.minimumHeight : style.triggerOffset
         let height = max(bounds.height, minimum)
@@ -275,10 +284,11 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
             riveView.frame = CGRect(x: 0, y: bounds.height - height, width: bounds.width, height: height)
             return
         }
-        // [EN] While pulling or retracting (not refreshing) the input also follows the header's own height (stretch mode: the pulled distance), and the
-        //      smaller drawn fraction wins: a fast retract changes the height a frame before the input that was sent reaches the file, and the
-        //      stale larger fraction showed 5 to 6 rows of black at the bottom of the art in 3 frames. [CN] 下拉或收回（非刷新中）时，输入也按刷新头自身高度
-        //      （拉伸模式下即下拉距离）计算，取较小的已绘制比例：快速收回时高度比已发送的输入早一帧变化，过时的较大比例曾在 3 帧中让艺术图底部露出 5 到 6 行黑色。
+        // [EN] While pulling or retracting (not refreshing) the input also follows the header's own height (stretch
+        //      mode: the pulled distance), and the smaller drawn fraction wins: a fast retract changes the height a
+        //      frame before the input that was sent reaches the file, and the stale larger fraction showed 5 to 6 rows
+        //      of black at the bottom of the art in 3 frames. [CN] 下拉或收回（非刷新中）时，输入也按刷新头自身高度（拉伸模式下即下拉距离）计算，取较小的已绘制比例：快速收
+        //      回时高度比已发送的输入早一帧变化，过时的较大比例曾在 3 帧中让艺术图底部露出 5 到 6 行黑色。
         var fraction = style.drawnFraction(forInput: currentInput)
         if style.pullInput != nil && !rivePlaysRefresh {
             fraction = min(fraction, style.drawnFraction(forInput: style.pullValue(offset: bounds.height)))
@@ -288,8 +298,9 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         drawnMask.backgroundColor = UIColor.black.cgColor
-        // [EN] Keeps the top `visible` points of the header's share of the view (the file's art); the black below it is cut, and the view
-        //      was moved down by `slack`, so the art ends at the bottom of the header and the slack above it stays empty.
+        // [EN] Keeps the top `visible` points of the header's share of the view (the file's art); the black below it is
+        //      cut, and the view was moved down by `slack`, so the art ends at the bottom of the header and the slack
+        //      above it stays empty.
         // [CN] 保留 Rive 视图中刷新头那一段的顶部 `visible` 点（文件画出的部分），其下的黑色被裁掉；视图已下移 `slack`，所以内容止于刷新头底边，其上的空余保持为空。
         drawnMask.frame = CGRect(x: 0, y: height - bounds.height, width: bounds.width, height: bounds.height - slack)
         riveView.layer.mask = drawnMask
@@ -300,7 +311,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
 
     override public func onScrolling(withOffset offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
         super.onScrolling(withOffset: offset, percent: percent, drag: isDragging)
-        // [EN] A new drag during the retract ends the freeze at once, so the pull starts from the file's first state. [CN] 收回期间开始新的拖动时立即结束冻结，使下拉从文件的初始状态开始。
+        // [EN] A new drag during the retract ends the freeze at once, so the pull starts from the file's first state.
+        // [CN] 收回期间开始新的拖动时立即结束冻结，使下拉从文件的初始状态开始。
         if retractTimer != nil && isDragging && offset > 0.5 { endRetract() }
         guard let style = riveStyle, let viewModel = viewModel, !rivePlaysRefresh else { return }
         if let input = style.pullInput {
@@ -355,7 +367,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
             }
         case .finishing:
             stopLoadingNumber()
-            // [EN] The end of the animation plays while the header is held open (`onRefreshFinishing:`). [CN] 刷新头被保持展开（`onRefreshFinishing:`）期间播放动画的结束部分。
+            // [EN] The end of the animation plays while the header is held open (`onRefreshFinishing:`).
+            // [CN] 刷新头被保持展开（`onRefreshFinishing:`）期间播放动画的结束部分。
             finishLatch.arm(playsFinish: style.playsFinish)
             if let input = style.loadingNumber { viewModel.setInput(input, value: style.loadingNumberFinished) }
             if let trigger = style.finishTrigger { viewModel.triggerInput(trigger) }
@@ -376,7 +389,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
     // MARK: - The end of the refresh
 
     /**
-     * [EN] How long the header stays open after the refresh ends: `finishTimeout` when the style has an end part to play, else
+     * [EN] How long the header stays open after the refresh ends: `finishTimeout` when the style has an end part to
+     * play, else
      *      `finishDuration`. [CN] 刷新结束后刷新头保持展开的时间：样式有结束部分要播放时为 `finishTimeout`，否则为 `finishDuration`。
      */
     override public func onRefreshFinishing(_ success: Bool) -> CGFloat {
@@ -384,26 +398,31 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         return CGFloat(max(style.finishTimeout, finishDuration))
     }
 
-    // [EN] The state machine settled or the animation stopped after the finish trigger: the end part has played, retract now.
+    // [EN] The state machine settled or the animation stopped after the finish trigger: the end part has played,
+    // retract now.
     // [CN] 结束触发器之后状态机已稳定或动画已停止：结束部分已播放完，立即收回。
     private func finishAnimationStopped() {
         guard finishLatch.consumeStop() else { return }
         finishAnimationDidEnd()
     }
 
-    // [EN] After a refresh the header retracts while it is still on screen. Going back to the file's first state at once (`reset()`, the pull
-    //      input 0, the pull animation at 0) drew pure black over the whole header for the retract (Halloween's Pull at time 0 and Bow's state
-    //      machine at input 0 are black), and in a host that holds the slot (Flutter) before the retract. So the art stays as it is until the
-    //      header is out of view, then `reset()` runs; a new drag or release ends the wait at once. Only for a style whose art is a pull animation scrubbed
-    //      by the offset (Halloween); the state-machine styles keep their reset at once (their art is empty or hidden by the table at input 0). [CN] 刷新结束后，刷新头收回时仍在屏幕上。
-    //      若立刻回到文件的初始状态（`reset()`、下拉输入 0、Pull 动画 0），整个刷新头在收回期间会是纯黑（Halloween 的 Pull 在 0 秒、Bow 的状态机在输入 0
-    //      都是黑色），在先停留槽位再收回的宿主（Flutter）中则在收回之前就是黑色。所以画面保持原样直到刷新头离开视野，再执行 `reset()`；新的拖动或松手立即结束等待。
+    // [EN] After a refresh the header retracts while it is still on screen. Going back to the file's first state at
+    //      once (`reset()`, the pull input 0, the pull animation at 0) drew pure black over the whole header for the
+    //      retract (Halloween's Pull at time 0 and Bow's state machine at input 0 are black), and in a host that holds
+    //      the slot (Flutter) before the retract. So the art stays as it is until the header is out of view, then
+    //      `reset()` runs; a new drag or release ends the wait at once. Only for a style whose art is a pull animation
+    //      scrubbed by the offset (Halloween); the state-machine styles keep their reset at once (their art is empty or
+    //      hidden by the table at input 0). [CN] 刷新结束后，刷新头收回时仍在屏幕上。若立刻回到文件的初始状态（`reset()`、下拉输入 0、Pull 动画 0），整个刷新头在收回期间会
+    //      是纯黑（Halloween 的 Pull 在 0 秒、Bow 的状态机在输入 0 都是黑色），在先停留槽位再收回的宿主（Flutter）中则在收回之前就是黑色。所以画面保持原样直到刷新头离开视野，再执行
+    //      `reset()`；新的拖动或松手立即结束等待。
     private func beginRetract() {
         retractTimer?.invalidate()
         let started = Date()
         let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
             guard let self = self else { return }
-            let outOfView = CYLRefreshRiveRetract.isOutOfView(modelHeight: self.bounds.height, shownHeight: self.layer.presentation()?.bounds.height ?? 0,
+            let outOfView = CYLRefreshRiveRetract.isOutOfView(modelHeight: self.bounds.height,
+                                                              shownHeight: self.layer.presentation()?.bounds.height
+                                                              ?? 0,
                                                               elapsed: Date().timeIntervalSince(started), limit: 3)
             if outOfView || self.window == nil { self.endRetract() }
         }
@@ -420,7 +439,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         placeRiveView()
     }
 
-    // [EN] Back to the file's first state, as flutter_easy_refresh recreates the controller. [CN] 回到文件的初始状态，与 flutter_easy_refresh 重建控制器相同。
+    // [EN] Back to the file's first state, as flutter_easy_refresh recreates the controller.
+    // [CN] 回到文件的初始状态，与 flutter_easy_refresh 重建控制器相同。
     private func reset() {
         guard let style = riveStyle, let viewModel = viewModel else { return }
         stopLoadingNumber()
@@ -443,7 +463,8 @@ public final class CYLRefreshRiveHeader: CYLRefreshDrawnHeader {
         stopLoadingNumber()
         loadingStart = Date()
         let timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            guard let self = self, let style = self.riveStyle, let input = style.loadingNumber, let start = self.loadingStart else { return }
+            guard let self = self, let style = self.riveStyle, let input = style.loadingNumber,
+                let start = self.loadingStart else { return }
             let fraction = min(Date().timeIntervalSince(start) / max(0.01, style.loadingNumberDuration), 1)
             self.viewModel?.setInput(input, value: fraction * style.loadingNumberMaximum)
         }
