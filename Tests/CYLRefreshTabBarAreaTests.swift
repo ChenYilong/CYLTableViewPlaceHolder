@@ -745,6 +745,110 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5)
     }
 
+    // [EN] An input bar of the page's own ends the list exactly where the hidden tab bar starts: there is no tab bar.
+    // [CN] 页面自己的输入栏让列表恰好止于隐藏标签栏的起点：此时没有标签栏。
+    func testAnInputBarThatEndsTheListAtAHiddenBarsTopIsNotATabBar() throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("setTabBarHidden needs iOS 18") }
+        for never in [false, true] {
+            for bySetter in [true, false] {
+                let auto = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+                auto.isAutomaticallyRefresh = false
+                let autoName = "auto, never \(never), setTabBarHidden \(bySetter)"
+                let table = try listAboveInputBar(bySetter: bySetter, never: never, footer: auto, autoName)
+                scrollToEnd(table)
+                XCTAssertEqual(table.contentInset.bottom, auto.frame.height, accuracy: 0.5, autoName)
+                XCTAssertLessThanOrEqual(auto.convert(auto.bounds, to: nil).maxY,
+                                         table.convert(table.bounds, to: nil).maxY + 1,
+                                         "\(autoName): above the input bar")
+
+                let back = CYLRefreshBackNormalFooter(refreshingBlock: {})
+                let backName = "back, never \(never), setTabBarHidden \(bySetter)"
+                let list = try listAboveInputBar(bySetter: bySetter, never: never, footer: back, backName)
+                scrollToEnd(list)
+                XCTAssertEqual(list.contentInset.bottom, 0, accuracy: 0.5, "\(backName): at rest")
+                back.beginRefreshing()
+                for _ in 0..<20 where back.state != .refreshing { spin() }
+                spin()
+                XCTAssertEqual(list.contentInset.bottom, back.frame.height, accuracy: 0.5, "\(backName): loading")
+                back.endRefreshing()
+                for _ in 0..<20 where back.state != .idle { spin() }
+                spin()
+                XCTAssertEqual(list.contentInset.bottom, 0, accuracy: 0.5, "\(backName): loaded")
+                window?.isHidden = true
+            }
+        }
+    }
+
+    // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area, the list ends at it.
+    // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域，列表止于其顶部。
+    func testAListThatEndsAtAReplacedBarAddsNothing() throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("setTabBarHidden needs iOS 18") }
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        table.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(table)
+        let tabs = show(tabs: page)
+        NSLayoutConstraint.activate([
+            table.topAnchor.constraint(equalTo: page.view.topAnchor),
+            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
+        ])
+        tabs.setTabBarHidden(true, animated: false)
+        page.additionalSafeAreaInsets.bottom = 49
+        spin()
+        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        footer.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(footer.tabBarOverlap(of: table), 0)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+    }
+
+    // [EN] The list above a 49 pt input bar, ending at the hidden tab bar's top; the tab bar is hidden by
+    //      `setTabBarHidden`, or by `isHidden` with the input bar 34 pt above the screen's bottom.
+    // [CN] 位于 49 pt 输入栏上方、止于隐藏标签栏顶部的列表；标签栏由 `setTabBarHidden` 隐藏，或由 `isHidden` 隐藏且输入栏距屏幕底部 34 pt。
+    @available(iOS 18.0, *)
+    private func listAboveInputBar(bySetter: Bool, never: Bool, footer: CYLRefreshFooter,
+                                   _ name: String) throws -> UITableView {
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        if never { table.contentInsetAdjustmentBehavior = .never }
+        let input = UIView()
+        page.view.addSubview(table)
+        page.view.addSubview(input)
+        table.translatesAutoresizingMaskIntoConstraints = false
+        input.translatesAutoresizingMaskIntoConstraints = false
+        let tabs = show(tabs: page)
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        let screen = UIScreen.main.bounds.maxY
+        let below = bySetter
+            ? input.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
+            : input.bottomAnchor.constraint(equalTo: page.view.bottomAnchor, constant: barTop + 49 - screen)
+        NSLayoutConstraint.activate([
+            table.topAnchor.constraint(equalTo: page.view.topAnchor),
+            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            table.bottomAnchor.constraint(equalTo: input.topAnchor),
+            input.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            input.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            input.heightAnchor.constraint(equalToConstant: 49),
+            below
+        ])
+        if bySetter { tabs.setTabBarHidden(true, animated: false) } else { tabs.tabBar.isHidden = true }
+        spin()
+        table.cylFooter = footer
+        spin()
+        let hiddenBar = try XCTUnwrap(tabs.tabBar.superview).convert(tabs.tabBar.frame, to: nil)
+        // [EN] The coincidence under test. [CN] 本用例要覆盖的重合。
+        XCTAssertEqual(table.convert(table.bounds, to: nil).maxY, hiddenBar.minY, accuracy: 0.5, "\(name): setup")
+        XCTAssertNil(footer.tabBarOverlap(of: table), name)
+        return table
+    }
+
     @discardableResult
     private func show(tabs page: UIViewController) -> UITabBarController {
         self.window?.isHidden = true

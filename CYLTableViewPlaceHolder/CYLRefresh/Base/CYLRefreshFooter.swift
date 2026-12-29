@@ -243,11 +243,13 @@ extension CYLRefreshFooter {
     //      view
     //      is not under a bar (no bar, a pushed page that hides it, a view that ends above it).
     //      A container may hide the system bar and draw its own in the same place (CYLTabBarController's flat style):
-    //      then the view stops at the bar, or the selected page gets the bar as `additionalSafeAreaInsets`.
+    //      the selected page then gets that bar as `additionalSafeAreaInsets`. A hidden system bar alone is no bar,
+    //      also when the view ends where it would start (an input bar of the page's own).
     // [CN] 底部标签栏盖住 `scrollView` 的高度；视图止于标签栏顶部（不透明标签栏）时为 0，视图不在标签栏下（没有标签栏、
     //      push 的页面隐藏了标签栏、视图止于标签栏上方）时为 nil。
-    //      容器可能隐藏系统标签栏并在原处自绘（CYLTabBarController 的扁平样式）：这时视图止于标签栏，或选中页面通过
-    //      `additionalSafeAreaInsets` 得到标签栏高度。
+    //      容器可能隐藏系统标签栏并在原处自绘（CYLTabBarController 的扁平样式）：这时选中页面通过
+    //      `additionalSafeAreaInsets` 得到标签栏高度。只隐藏系统标签栏则没有标签栏，即使视图恰好止于其原起点（页面
+    //      自己的输入栏）。
     func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
         var responder: UIResponder? = scrollView
         while let next = responder?.next, !(next is UIViewController) { responder = next }
@@ -279,7 +281,7 @@ extension CYLRefreshFooter {
             let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
             if viewFrame.maxY >= safeBottom - 0.5 { return scrollView.safeAreaInsets.bottom }
         }
-        return barAtBottom && viewFrame.maxY <= barFrame.minY + 0.5 ? 0 : nil
+        return nil
     }
 }
 
