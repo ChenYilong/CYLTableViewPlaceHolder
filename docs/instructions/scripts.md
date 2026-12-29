@@ -81,7 +81,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `pod-lint.sh lib [options]`, `pod-lint.xcconfig` | `pod lib lint` of every subspec with the iOS 15 override. | Podspec changes only (examples and CI use SwiftPM). |
 | `cyltabbarcontroller-checkout.sh [--full]`, `cyltabbarcontroller-xcframework.sh [simulator\|all]`, `classifymenu-checkout.sh` | Check out or build the sibling libraries at the pinned commit. | When a build needs them. |
 | `resolve-cyltabbarcontroller-commit.sh [--write files]` | Prints the CYLTabBarController commit to use; `CYL_TABBAR_COMMIT` overrides it. | Android CI step `clone-tabbar`; change the pin through the env var, not the script. |
-| `codegraph-rebuild.sh [repo root]` | Full CodeGraph rebuild (`init` where missing, `index`, `status`) of the root and each platform project folder; prints files, nodes, edges and parse failures per folder. Default root: the owner's main checkout. Adds the `.h` to `objc` mapping to a folder `codegraph.json` when `.h` files with `@class` fail. Change the folder rule in its `FOLDERS` loop and header. | When the CodeGraph indexes are stale or a platform folder is added. |
+| `codegraph-rebuild.sh [repo root]` | Full CodeGraph rebuild (`init` where missing, `index`, `status`) of the root and each platform project folder; prints files, nodes, edges and parse failures per folder. Default root: the git worktree of the current directory. Adds the `.h` to `objc` mapping to a folder `codegraph.json` when `.h` files with `@class` fail. Change the folder rule in its `FOLDERS` loop and header. | When the CodeGraph indexes are stale or a platform folder is added. |
 
 ### Android, HarmonyOS, mini program and releases
 
