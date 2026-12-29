@@ -2,8 +2,8 @@
 //  CYLPlaceholderStackView.swift
 //  CYLTableViewPlaceHolder
 //
-//  [EN] Swift since 2026-11-19 with the same Objective-C API (see `CYLPlaceholderStackView.h`); the action handler block
-//       type stays in the header. It reads the internal members `kind` and `applyConfiguration(_:)` of
+//  [EN] Swift since 2026-11-19 with the same Objective-C API (see `CYLPlaceholderStackView.h`); the action handler
+//       block type stays in the header. It reads the internal members `kind` and `applyConfiguration(_:)` of
 //       `CYLPlaceholderComponent` (`CYLPlaceholderScenario.swift`).
 //  [CN] 自 2026-11-19 起用 Swift 编写，Objective-C API 不变（见 `CYLPlaceholderStackView.h`）；动作处理的 block 类型保留在头文件中。它读取
 //       `CYLPlaceholderComponent` 的内部成员 `kind` 与 `applyConfiguration(_:)`（`CYLPlaceholderScenario.swift`）。
@@ -41,17 +41,18 @@ private func CYLStackConfigurationError(_ description: String) -> NSError {
 @objc(CYLPlaceholderStackView)
 open class CYLPlaceholderStackView: UIView {
 
-    // [EN] CYLTabBarController's CYLAnimatedItemStackView (CYLPlaceholderItemStackView), every element a CYLAnimatedItemView
-    //      (each component is a CYLPlaceholderView): it lays the components out (centered vertical stack, side margins,
-    //      spacing before each component, titles wrapped to the width), groups them for VoiceOver, and runs the background
-    //      action, passing through every component whose own tap would not run. Item taps stay with the components
-    //      (`tapHandler`, `tapInteractionEnabled`; `dispatchesItemTaps` is NO).
+    // [EN] CYLTabBarController's CYLAnimatedItemStackView (CYLPlaceholderItemStackView), every element a
+    //      CYLAnimatedItemView (each component is a CYLPlaceholderView): it lays the components out (centered vertical
+    //      stack, side margins, spacing before each component, titles wrapped to the width), groups them for VoiceOver,
+    //      and runs the background action, passing through every component whose own tap would not run. Item taps stay
+    //      with the components (`tapHandler`, `tapInteractionEnabled`; `dispatchesItemTaps` is NO).
     // [CN] CYLTabBarController 的 CYLAnimatedItemStackView（CYLPlaceholderItemStackView），每个元素都是 CYLAnimatedItemView（每个组件是
     //      CYLPlaceholderView）：负责组件布局（居中的竖直堆叠、两侧边距、组件前的间距、标题按宽度换行）、为 VoiceOver 分组，并执行背景动作，
     //      穿过所有自己的点击不会执行的组件。条目点击仍由组件自己处理（`tapHandler`、`tapInteractionEnabled`；`dispatchesItemTaps` 为 NO）。
     private let itemStack = CYLPlaceholderItemStackView(frame: .zero)
     private var componentViewList = [CYLPlaceholderView]()
-    // [EN] Parallel to `componentViewList`: each component's action, or nil. [CN] 与 `componentViewList` 对应：每个组件的动作或 nil。
+    // [EN] Parallel to `componentViewList`: each component's action, or nil.
+    // [CN] 与 `componentViewList` 对应：每个组件的动作或 nil。
     private var componentActions = [CYLPlaceholderAction?]()
     // [EN] Each component view's kind ("item", "hint", "button", "separator"), for `hintLabel` and `button`.
     // [CN] 每个组件视图的种类，供 `hintLabel` 与 `button` 使用。
@@ -82,7 +83,7 @@ open class CYLPlaceholderStackView: UIView {
             itemStack.leadingAnchor.constraint(equalTo: leadingAnchor),
             itemStack.trailingAnchor.constraint(equalTo: trailingAnchor),
             itemStack.topAnchor.constraint(equalTo: topAnchor),
-            itemStack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            itemStack.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
         // [EN] VoiceOver reads the components together, top to bottom, before what is behind the placeholder.
         // [CN] VoiceOver 自上而下连续朗读这些组件，再朗读占位视图后面的内容。
@@ -107,7 +108,8 @@ open class CYLPlaceholderStackView: UIView {
      * [CN] 场景的组件，以及其动作的处理（例如 `CYLPlaceholderActionRetry` 与 `CYLPlaceholderActionContactSupport`）。没有处理的动作什么也不做。
      */
     @nonobjc
-    public convenience init(scenario: CYLPlaceholderScenario, actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
+    public convenience init(scenario: CYLPlaceholderScenario,
+                            actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) {
         self.init(components: CYLPlaceholderScenarioCatalog.components(for: scenario), actions: actions)
         self.scenario = scenario
         backgroundAction = CYLPlaceholderScenarioCatalog.backgroundAction(for: scenario)
@@ -122,7 +124,8 @@ open class CYLPlaceholderStackView: UIView {
      *      "backgroundAction"（动作名，"" 表示无）。处理来自 `actions`，以动作为键。配置无效时抛出错误。
      */
     @nonobjc
-    public convenience init(configuration: [String: Any], actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) throws {
+    public convenience init(configuration: [String: Any],
+                            actions: [CYLPlaceholderAction: CYLPlaceholderActionHandler]?) throws {
         var scenario = CYLPlaceholderScenario.count
         if let scenarioName = configuration["scenario"] {
             if let name = scenarioName as? String { scenario = CYLPlaceholderScenarioCatalog.scenario(named: name) }
@@ -145,6 +148,7 @@ open class CYLPlaceholderStackView: UIView {
             }
         } else if scenario != .count {
             for component in CYLPlaceholderScenarioCatalog.components(for: scenario) {
+                // swiftlint:disable:next force_cast - NSCopying returns Any
                 components.append(component.copy() as! CYLPlaceholderComponent)
             }
         } else {
@@ -196,8 +200,8 @@ open class CYLPlaceholderStackView: UIView {
     // MARK: - Creating from Objective-C
 
     /**
-     * [EN] Objective-C: `-initWithComponents:actions:`, the actions an `NSDictionary` of actions to blocks. Swift cannot
-     *      represent a dictionary of blocks in an Objective-C signature, so each block is converted here.
+     * [EN] Objective-C: `-initWithComponents:actions:`, the actions an `NSDictionary` of actions to blocks. Swift
+     *      cannot represent a dictionary of blocks in an Objective-C signature, so each block is converted here.
      * [CN] Objective-C：`-initWithComponents:actions:`，actions 是动作到 block 的 `NSDictionary`。Swift 无法在 Objective-C 签名中表示
      *      block 字典，因此在这里逐个转换 block。
      */
@@ -217,13 +221,14 @@ open class CYLPlaceholderStackView: UIView {
     }
 
     /**
-     * [EN] Objective-C: `-initWithConfiguration:actions:error:`. [CN] Objective-C：`-initWithConfiguration:actions:error:`。
+     * [EN] Objective-C: `-initWithConfiguration:actions:error:`.
+     * [CN] Objective-C：`-initWithConfiguration:actions:error:`。
      */
     @objc(initWithConfiguration:actions:error:)
     @available(swift, obsoleted: 1, message: "Use init(configuration:actions:)")
     public convenience init(objcConfiguration configuration: Any, actions: NSDictionary?) throws {
-        // [EN] Any object, as the Objective-C initializer took: anything but a dictionary is a configuration error, not a
-        //      crash in the Swift bridge. [CN] 与原 Objective-C 初始化方法一样接受任意对象：不是字典时返回配置错误，而不是在 Swift 桥接时崩溃。
+        // [EN] Any object, as the Objective-C initializer took: anything but a dictionary is a configuration error, not
+        //      a crash in the Swift bridge. [CN] 与原 Objective-C 初始化方法一样接受任意对象：不是字典时返回配置错误，而不是在 Swift 桥接时崩溃。
         guard let dictionary = configuration as? [String: Any] else {
             throw CYLStackConfigurationError("The configuration must be a dictionary.")
         }
@@ -231,7 +236,8 @@ open class CYLPlaceholderStackView: UIView {
     }
 
     /**
-     * [EN] Objective-C: `-initWithContentsOfURL:actions:error:`. [CN] Objective-C：`-initWithContentsOfURL:actions:error:`。
+     * [EN] Objective-C: `-initWithContentsOfURL:actions:error:`.
+     * [CN] Objective-C：`-initWithContentsOfURL:actions:error:`。
      */
     @objc(initWithContentsOfURL:actions:error:)
     @available(swift, obsoleted: 1, message: "Use init(contentsOf:actions:)")
@@ -330,8 +336,8 @@ open class CYLPlaceholderStackView: UIView {
     }
 
     /**
-     * [EN] The first button component (`buttonComponentWithTitle:style:action:`), or nil; `performTap` taps it. The same
-     *      as Android's `button`.
+     * [EN] The first button component (`buttonComponentWithTitle:style:action:`), or nil; `performTap` taps it. The
+     *      same as Android's `button`.
      * [CN] 第一个按钮组件（`buttonComponentWithTitle:style:action:`），没有则为 nil；`performTap` 可点击它。与 Android 的 `button` 相同。
      */
     @objc open var button: CYLPlaceholderView? {
@@ -339,7 +345,8 @@ open class CYLPlaceholderStackView: UIView {
     }
 
     /**
-     * [EN] Appends a component under the last one and returns its view; nil, with a log, when its attributes are invalid.
+     * [EN] Appends a component under the last one and returns its view; nil, with a log, when its attributes are
+     * invalid.
      * [CN] 在最后一个组件下追加组件并返回其视图；属性无效时返回 nil 并打印日志。
      */
     @objc(appendComponent:)
@@ -453,8 +460,8 @@ open class CYLPlaceholderStackView: UIView {
     private var storedBackgroundAction: CYLPlaceholderAction?
 
     private func applyBackgroundAction() {
-        // [EN] The inner stack runs the background tap (passing through components whose own tap would not run) and keeps
-        //      the reserved component a button; its handler performs this view's handler for the action.
+        // [EN] The inner stack runs the background tap (passing through components whose own tap would not run) and
+        //      keeps the reserved component a button; its handler performs this view's handler for the action.
         // [CN] 内部堆叠视图执行背景点击（穿过自己的点击不会执行的组件）并让保留组件保持按钮角色；其处理调用本视图对该动作的处理。
         itemStack.backgroundAction = backgroundAction?.rawValue
         if let action = backgroundAction {

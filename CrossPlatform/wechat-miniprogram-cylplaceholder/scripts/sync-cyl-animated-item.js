@@ -88,7 +88,7 @@ function main(args) {
   const checkout = process.env.CYL_TABBAR_DIR || path.join(repository, 'Carthage/Checkouts/CYLTabBarController')
   try {
     git(checkout, ['cat-file', '-e', `${commit}^{commit}`])
-  } catch (error) {
+  } catch {
     console.error(`CYLTabBarController commit ${commit} is not in ${checkout}. Run "bash scripts/cyltabbarcontroller-checkout.sh" ` +
       'in the repository root, or set CYL_TABBAR_DIR to a checkout that has it.')
     process.exit(1)

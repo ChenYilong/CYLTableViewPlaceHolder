@@ -117,7 +117,8 @@ open class CYLRefreshAutoNormalFooter: CYLRefreshAutoStateFooter {
 
     // MARK: - No more data image
 
-    // [EN] Shows noMoreDataImage beside the text only in the no-more-data state (one implementation in CYLRefreshFooter).
+    // [EN] Shows noMoreDataImage beside the text only in the no-more-data state (one implementation in
+    // CYLRefreshFooter).
     // [CN] 仅在无更多数据状态时，在文字旁显示 noMoreDataImage（CYLRefreshFooter 中的统一实现）。
     private func updateNoMoreDataImage() {
         updateNoMoreDataImage(noMoreDataImage)

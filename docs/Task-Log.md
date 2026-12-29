@@ -152,6 +152,8 @@
 | [2026-12-27 TODO: rotation shortfall under the tab bar, pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-rotation-shortfall-under-the-tab-bar-pull-request-108-branch-chenyilongacceptance-criterion) | [2026-12-27 TODO: rotation shortfall under the tab bar, pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-rotation-shortfall-under-the-tab-bar-pull-request-108-branch-chenyilongacceptance-criterion) |
 | [2026-12-27 TODO: review of ed3c5461 (82/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-ed3c5461-82100-pull-request-108-branch-chenyilongacceptance-criterion) | [2026-12-27 TODO: review of ed3c5461 (82/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-ed3c5461-82100-pull-request-108-branch-chenyilongacceptance-criterion) |
 | [2026-12-27 TODO: review of 13c2a8b1 (88/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-13c2a8b1-88100-pull-request-108-branch-chenyilongacceptance-criterion) | [2026-12-27 TODO: review of 13c2a8b1 (88/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-13c2a8b1-88100-pull-request-108-branch-chenyilongacceptance-criterion) |
+| [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
+| [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 
 <!-- docs-navigation:end -->
 
@@ -5220,3 +5222,53 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 | 日期 2026-12-27，分支 `ChenYilong/acceptance-criterion`（起点 `13c2a8b1`）。协调会话派发，原文见英文栏。只本地提交，不推送。 | Date 2026-12-27, branch `ChenYilong/acceptance-criterion` (from `13c2a8b1`). Task text, verbatim: "Head 13c2a8b1 is on GitHub and scores 88 (iOS). Fix in code; commit locally only and do NOT push. Send me the local sha; the reviewer scores that sha, and only a sha at 90 or more gets pushed.<br>Correction: your last message said both Gitar threads are resolved. GitHub still shows 2 unresolved: the debug print in assertArea (Tests/Rotation/CYLRefreshRotationTests.swift:166) and the header auto-hide window leak (Tests/CYLRefreshTabBarAreaTests.swift:503). Reviewer says neither is fixed in code. Fix both, then resolve them.<br>Findings to fix:<br>1. (-7) Sources/CYLRefreshBackFooter.swift:472-478: any differing write during a load or hold zeroes lastBottomDelta and the record, so relative writes leak. Default adjustment, app inset 300 (keyboard), load adds 44, contentInset.bottom -= 300: ends at 44, a 44 pt gap stays. ed3c5461 and master subtract correctly, so this is a regression. With .never: += 300, -= 300 mid-load, then remove or hide leaves 83. Fix and add a relative-write test for both cases.<br>2. (-1) CYLRefreshBackFooter.swift:585 and :618: an app write plus endRefreshing in the same run-loop turn skips detection, and the loading delta is subtracted from the app value. Fix and test.<br>3. (-3) Test gaps: rotateOnce never rotates during load or hold for opaque, replaced and auto-hide bars; auto-hide never under .never; no relative write during load. Add them.<br>4. (-1) Tests/CYLRefreshTabBarAreaTests.swift:208 still uses tabs!.tabBar; use a safe unwrap.<br>5. (0) CYLRefreshBackFooter.swift:56 holdsLoadingInset is never cleared at load end; state-gated, so inert. Clear it anyway for clarity.<br>Do not change the 19 pt tolerance. Run cyl-verify locally (252 cells, full unit tests). Report: local sha, test counts, and which of the 5 items you changed." |
 | 满分 100：五项完成、252 格不变、全部测试通过、复评不低于 90。及格 60：第 1、2 项修复并有测试。预期结果：默认调整下应用值 300、加载中 `-= 300`，结束后为 0（同一运行循环结束也为 0）；写 0 并同时结束加载为 0 而非 -44；`.never` 下加载中 `+= 300`、`-= 300` 后移除或隐藏为 0。 | Full marks (100): the five items done, 252 cells unchanged, all tests pass, review 90 or more. Pass (60): items 1 and 2 fixed with tests. Expected: default adjustment, app 300, `-= 300` mid-load ends at 0 (also with `endRefreshing` in the same turn); writing 0 and ending in one turn gives 0, not -44; under `.never`, `+= 300` then `-= 300` mid-load, then removal or hiding, leaves 0. |
 | 结果：五项已在 `e9937abd` 修复（仅本地，未推送）。借用自动刷新尾的覆盖规则：小于加载部分的应用值视为覆盖。UIKit 在 `contentInset` 赋值时立即通知 offset 观察者，因此第 2 项的竞态只在刷新尾观察关闭时出现（测试用 `isUserInteractionEnabled = false`，见 `cc0a5ddd`）。修复前新测试 15 处失败（含写 0 得 -44），修复后 469 项单元测试、5 项旋转测试 0 失败，252 格不变，15.0 部署目标编译通过。仍存在：加载中写入不小于加载部分的绝对值仍会扣减该部分（与 master 相同）。 | Result: the five items are fixed in `e9937abd` (local only, not pushed). The automatic footer's forget rule is borrowed: an app value smaller than the loading part replaced it. UIKit tells the offset observer inside the `contentInset` setter, so the race of item 2 appears only when the footer's observers are off (the tests use `isUserInteractionEnabled = false`, `cc0a5ddd`). The new tests failed 15 checks on the old library (a write of 0 gave -44); with the fix 469 unit tests and 5 rotation tests pass, the 252 cells are unchanged, and the targets build for 15.0. Still true: an absolute value at least as large as the loading part, written during a load, has that part subtracted (as on master). |
+
+## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
+
+Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
+https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/master/docs/Lint-Rules-Research.md, then add lint for all
+platforms of this repository, the way SonarCloud quality profiles and quality gates work. Cover every code language
+involved: Swift, Objective-C, Kotlin/Java (Android), Dart (Flutter), TypeScript/JavaScript (React Native, Mini Program),
+ArkTS (HarmonyOS), Bash scripts, and any other language in the repo." Constraints: draft pull request, no merge, no
+SonarCloud plan or quality gate change, no severity lowered, release jobs unchanged.
+
+- **Score:** 100: every language has a linter in CI with zero open findings and the gate is required. 60: every language
+  has a linter or a stated reason, the gate fails on new findings locally and in CI, own rules are proven on history.
+- **Done:** `lint/`, `scripts/check-lint.sh`, `scripts/lint-tool.sh`, `scripts/lint_gate.py`, CI job `Lint` (`ios.yml`);
+  nine hits of `bash-empty-array-nounset` in four release / CI scripts, none of them a bug: eight suppressed with a
+  reason each (comments only); the one in `ci-build-example.sh` sits on a continuation line, where ast-grep applies no
+  suppression comment, so it uses the guarded expansion (same behaviour).
+- **Pull request:** #114 (draft). The `Lint` job and the script pin Flutter 3.47.9; 3.50.3 (the `Flutter tests` job)
+  reports 39 `deprecated_member_use` for the `material.dart` / `cupertino.dart` imports.
+- **Outside files read (tag `file-scope`):** `~/.pub-cache/hosted/pub.dev/lints-6.1.0/lib/core.yaml` and
+  `recommended.yaml`, `flutter_lints-6.0.0/lib/flutter.yaml`, to count the Dart rules; advisor confirmed after reading.
+- **TODO (score 70):** findings on master stay in `lint/baseline.tsv`; no Objective-C style linter, no Android lint, no
+  ArkTS check in CI, no Ruby / PowerShell linter; whether `Lint` becomes a required check is the owner's decision.
+
+## TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)
+
+Owner answer to item 95 (26 Dec, relayed by the coordinator): "(1) Fix findings first, toward zero, do not keep the baseline
+as the end state. (2) Make the Lint job a required check. (3) ArkTS stays local only, no DevEco runner in CI. (4) Flutter
+material and cupertino migration: not now." Plan from the request: fix per language, largest first, each batch its own
+commit, draft pull requests (#114 stays the setup), none merged; the owner's session makes `Lint` required.
+
+- **Score:** 100: every finding is fixed, or suppressed or left with a reason the owner accepted. 60: auto-fixes, comment
+  wraps and locally testable languages done, CI green, every remainder reported with a reason.
+- **Owner decision (26 Dec, after item 95, relayed by the coordinator):** the remaining findings are accepted; no manual
+  refactor of the long lines and structural findings. It replaces the earlier ask-owner gate decision.
+- **TODO:** macOS CI on the consolidated head of #114. #114 stays a draft; the owner is asked before any merge to
+  `master`.
+
+**Results (2026-12-26).** Draft pull requests, children of #114, nothing merged.
+
+| Language | Before | After | Pull request |
+| --- | --- | --- | --- |
+| Swift | 1996 | 658 | #115 |
+| ArkTS (local only) | 33 | 11 | #116 |
+| Ruff / ShellCheck / actionlint / ESLint | 163 / 9 / 2 / 31 | 30 / 0 / 0 / 2 | #117 |
+| Kotlin (about half of the drop is suppression) | 3414 | 1021 | #118 |
+
+The four branches are merged into the branch of #114. `lint/baseline.tsv` there equals the base counts plus each
+branch's own change, and a full `scripts/check-lint.sh` run reports no new finding: SwiftLint 658, detekt 1021, ArkTS 11,
+Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
+Swift edits are proven only by CI.

@@ -91,7 +91,9 @@ interface OnMultiListener : OnRefreshLoadMoreListener, OnStateChangedListener {
     /**
      * The header moved.
      */
-    fun onHeaderMoving(header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int)
+    fun onHeaderMoving(
+        header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int
+    )
 
     /**
      * The header was released.
@@ -111,7 +113,9 @@ interface OnMultiListener : OnRefreshLoadMoreListener, OnStateChangedListener {
     /**
      * The footer moved.
      */
-    fun onFooterMoving(footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int)
+    fun onFooterMoving(
+        footer: RefreshFooter?, isDragging: Boolean, percent: Float, offset: Int, footerHeight: Int, maxDragHeight: Int
+    )
 
     /**
      * The footer was released.

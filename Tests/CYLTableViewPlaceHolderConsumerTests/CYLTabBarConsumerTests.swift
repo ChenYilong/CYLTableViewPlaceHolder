@@ -7,13 +7,15 @@ import CYLTabBarController
 import CYLTableViewPlaceHolder
 
 final class CYLTabBarConsumerTests: XCTestCase {
-    /// The tab bar controller and a placeholder live in one graph: a tab bar hosts a view controller whose view shows a placeholder.
+    /// The tab bar controller and a placeholder live in one graph: a tab bar hosts a view controller whose view shows a
+    /// placeholder.
     @MainActor
     func testTabBarAndPlaceholderShareOneGraph() throws {
         CYLPlaceholderLocalization.language = "en"
         defer { CYLPlaceholderLocalization.language = nil }
         let tabBarController = CYLTabBarController()
-        XCTAssertTrue((tabBarController as AnyObject) is UITabBarController, "CYLTabBarController is a UITabBarController")
+        XCTAssertTrue((tabBarController as AnyObject) is UITabBarController,
+                      "CYLTabBarController is a UITabBarController")
         let page = UIViewController()
         let placeholder = CYLPlaceholderStackView(scenario: .networkUnavailable, actions: nil)
         page.view.addSubview(placeholder)

@@ -4,11 +4,12 @@
 //
 //  [EN] The iOS halves of the React Native `CYLPlaceholderStack` view and `CYLPlaceholderHUD` module
 //       (CrossPlatform/react-native-cylplaceholder/ios) without a React Native runtime: the props as Android's
-//       CYLPlaceholderStackManager takes them (components, scenario, backgroundAction, restartToken), the `onAction` body, and the
-//       HUD `call(method, arguments)` dispatch to CYLPlaceholderHUDBridge.
-//  [CN] React Native `CYLPlaceholderStack` 视图与 `CYLPlaceholderHUD` 模块的 iOS 一侧（CrossPlatform/react-native-cylplaceholder/ios），
-//       不需要 React Native 运行时：属性与 Android 的 CYLPlaceholderStackManager 相同（components、scenario、backgroundAction、
-//       restartToken）、`onAction` 的内容，以及 HUD `call(method, arguments)` 到 CYLPlaceholderHUDBridge 的分发。
+//       CYLPlaceholderStackManager takes them (components, scenario, backgroundAction, restartToken), the `onAction`
+//       body, and the HUD `call(method, arguments)` dispatch to CYLPlaceholderHUDBridge.
+//  [CN] React Native `CYLPlaceholderStack` 视图与 `CYLPlaceholderHUD` 模块的 iOS 一侧
+//       （CrossPlatform/react-native-cylplaceholder/ios），不需要 React Native 运行时：属性与 Android 的 CYLPlaceholderStackManager 相
+//       同（components、scenario、backgroundAction、 restartToken）、`onAction` 的内容，以及 HUD `call(method, arguments)` 到
+//       CYLPlaceholderHUDBridge 的分发。
 //
 
 import XCTest
@@ -36,10 +37,11 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
 
     private func components() -> [Any] {
         [
-            ["type": "icon", "style": "cloudOff", "title": "Something went wrong", "animationLoops": true, "animationSpeed": 2],
+            ["type": "icon", "style": "cloudOff", "title": "Something went wrong", "animationLoops": true,
+             "animationSpeed": 2],
             ["type": "hint", "title": "Check your connection"],
             ["type": "button", "title": "Retry", "action": "retry"],
-            ["type": "button", "title": "Contact support", "action": "support", "buttonStyle": "outlined"],
+            ["type": "button", "title": "Contact support", "action": "support", "buttonStyle": "outlined"]
         ]
     }
 
@@ -142,7 +144,8 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
 
     // MARK: - HUD controller
 
-    private func makeController(onAction: @escaping (String) -> Void = { _ in }) -> (CYLPlaceholderHUDController, UIView) {
+    private func makeController(onAction: @escaping (String) -> Void = { _ in }) -> (CYLPlaceholderHUDController,
+        UIView) {
         let content = UIView(frame: window.bounds)
         window.addSubview(content)
         let controller = CYLPlaceholderHUDController(container: { [unowned content] in content }, onAction: onAction)
@@ -185,7 +188,7 @@ final class CYLPlaceholderReactBridgeTests: XCTestCase {
         let (controller, _) = makeController { received.append($0) }
         XCTAssertTrue(controller.handle(method: "showComponents", arguments: ["components": [
             ["type": "icon", "style": "warning", "title": "Custom HUD"],
-            ["type": "button", "title": "OK", "action": "done"],
+            ["type": "button", "title": "OK", "action": "done"]
         ]]))
         settle(controller)
         let view = try XCTUnwrap(controller.hud?.placeholderView)

@@ -26,8 +26,8 @@ class MainActivity : ReactActivity() {
   }
 
   /**
-   * The launch image over the whole window, scaled to fill it and centered, for a short time. A theme cannot draw it so:
-   * a window background cannot crop-scale a bitmap, and Android 12+ draws only an icon on a color.
+   * The launch image over the whole window, scaled to fill it and centered, for a short time. A theme cannot draw it
+   * so: a window background cannot crop-scale a bitmap, and Android 12+ draws only an icon on a color.
    */
   private fun cylShowLaunchImage() {
     val image = ImageView(this)

@@ -57,6 +57,14 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `make_svga_scenes.py` | Writes the SVGA twins of the Rive scenes. | When a Rive scene changes. |
 | `harmony-l10n-check.js`, `harmony-port-tables.js`, `harmony-quality-score.js`, `harmonyos-center-check.py` | HarmonyOS text keys, port tables, quality score and icon-title centre line. | HarmonyOS work (`node` or `python3`). |
 
+### Lint (every language; `lint/README.md`)
+
+| Script | What it does | Use when |
+|:---|:---|:---|
+| `check-lint.sh [--update-baseline] [linter...]` | Runs every linter on a clean copy of the working tree and fails (exit 1) on a finding above `lint/baseline.tsv`; exit 2 when a linter cannot run. | Before every push (CI job `Lint`); after editing a rule or a profile. `--update-baseline` only after fixing findings or with the owner's approval. |
+| `lint-tool.sh <tool>` | Downloads one pinned linter into `~/.cache/cyl-lint`, checks its SHA-256 and prints its path. | Called by `check-lint.sh`; edit it to change a version. |
+| `lint_gate.py copy\|gate ...` | Makes the clean copy and compares reports with the baseline. | Called by `check-lint.sh`, not by hand. |
+
 ### Build, test and CI (iOS, macOS)
 
 | Script | What it does | Use when |

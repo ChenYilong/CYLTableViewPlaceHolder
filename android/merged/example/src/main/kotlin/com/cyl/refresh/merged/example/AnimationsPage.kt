@@ -31,17 +31,23 @@ class AnimationsPage : StackPage() {
         val core = CYLPlaceholderStackView.ANIMATION_FOLDER
         val names = context.assets.list(core).orEmpty().sorted()
         val sections = ENGINES.mapNotNull { (extension, title) ->
-            names.filter { it.substringAfterLast('.') == extension }.takeIf { it.isNotEmpty() }?.let { Section(title, core, it) }
+            names.filter {
+                it.substringAfterLast('.') == extension
+            }.takeIf { it.isNotEmpty() }?.let { Section(title, core, it) }
         }.toMutableList()
         // The example's own animations: no placeholder meaning (a mascot, a scene, widget demos, refresh styles).
-        val own = context.assets.list(EXAMPLE_FOLDER).orEmpty().filter { it.substringAfterLast('.') in ENGINES.keys }.sorted()
+        val own =
+            context.assets.list(EXAMPLE_FOLDER).orEmpty().filter { it.substringAfterLast('.') in ENGINES.keys }.sorted()
         if (own.isNotEmpty()) sections += Section("assets/$EXAMPLE_FOLDER", EXAMPLE_FOLDER, own)
         return sections
     }
 
     override fun root(): View {
         val context = requireContext()
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start) }
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start)
+        }
         column.addView(LinearLayout(context).apply {
             gravity = Gravity.END
             addView(Button(context).apply {
@@ -53,7 +59,9 @@ class AnimationsPage : StackPage() {
         val sections = sections(context)
         if (sections.isEmpty()) {
             column.addView(header(context, context.t(R.string.merged_text_no_animations)))
-            return ScrollView(context).apply { setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start); addView(column) }
+            return ScrollView(context).apply {
+                setBackgroundColor(ExampleStyle.palette(context.resources.configuration).start); addView(column)
+            }
         }
         // One tag per file; the long press shows its size.
         column.addView(tagMenu(context, sections.map { section ->
@@ -61,7 +69,9 @@ class AnimationsPage : StackPage() {
                 val path = "${section.folder}/$name"
                 val bytes = runCatching { context.assets.openFd(path).use { it.length } }
                     .getOrElse { context.assets.open(path).use { it.available().toLong() } }
-                MenuItem(name, Formatter.formatShortFileSize(context, bytes), null) { push(detail(section.folder, name)) }
+                MenuItem(
+                    name, Formatter.formatShortFileSize(context, bytes), null
+                ) { push(detail(section.folder, name)) }
             })
         }), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return column
@@ -70,7 +80,9 @@ class AnimationsPage : StackPage() {
     private fun notice(): View {
         val context = requireContext()
         val text = runCatching {
-            context.assets.open("${CYLPlaceholderStackView.ANIMATION_FOLDER}/NOTICE.animations").bufferedReader().use { it.readText() }
+            context.assets.open(
+                "${CYLPlaceholderStackView.ANIMATION_FOLDER}/NOTICE.animations"
+            ).bufferedReader().use { it.readText() }
         }.getOrElse { context.t(R.string.merged_text_notice_missing) }
         val body = TextView(context).apply {
             this.text = text
@@ -115,7 +127,7 @@ class AnimationsPage : StackPage() {
             // Moonlight.pag dark backdrop task; the same on iOS, HarmonyOS and the mini program).
             item.setBackgroundColor(Color.BLACK)
             item.titleView.setTextColor(Color.WHITE)
-            val inset = context.dp(16f)
+            val inset = context.dp(ROW_PADDING_DP)
             item.setPadding(inset, inset, inset, inset)
         }
         val playable = item.isAnimationReady
@@ -124,10 +136,15 @@ class AnimationsPage : StackPage() {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            addView(item, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            if (playable) addView(playbackControls(context, onPlayAll = playFromStart, onSpeed = { item.animationSpeed = it },
+            addView(
+                item,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            )
+            if (playable)
+                addView(playbackControls(context, onPlayAll = playFromStart, onSpeed = { item.animationSpeed = it },
                 onLoop = { item.animationLoops = it; playFromStart() }), LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(24f) })
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = context.dp(24f) })
             addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) { if (playable) playFromStart() }
                 override fun onViewDetachedFromWindow(v: View) { item.stopAnimation() }

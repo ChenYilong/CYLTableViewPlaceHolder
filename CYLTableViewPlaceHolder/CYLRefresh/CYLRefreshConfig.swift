@@ -5,10 +5,10 @@
 //  Copyright © 2018 小码哥. All rights reserved.
 //
 
-// [EN] The shared settings of the refresh controls, in Swift since 2026-11-19 (docs/Swift-Migration.md, step 6) with the
-//      same Objective-C API: the class name, `+defaultConfig` (Swift `default`), the properties and their selectors.
-//      Objective-C code that messages it imports the umbrella header `CYLTableViewPlaceHolder.h`, which brings the
-//      generated Swift header; `CYLRefreshConfig.h` keeps the forward declaration.
+// [EN] The shared settings of the refresh controls, in Swift since 2026-11-19 (docs/Swift-Migration.md, step 6) with
+//      the same Objective-C API: the class name, `+defaultConfig` (Swift `default`), the properties and their
+//      selectors. Objective-C code that messages it imports the umbrella header `CYLTableViewPlaceHolder.h`, which
+//      brings the generated Swift header; `CYLRefreshConfig.h` keeps the forward declaration.
 // [CN] 刷新控件的共享设置，自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 6 步），Objective-C API 不变：类名、
 //      `+defaultConfig`（Swift 中为 `default`）、属性及其选择器。需要调用它的 Objective-C 代码请导入总头文件
 //      `CYLTableViewPlaceHolder.h`（其中导入生成的 Swift 头文件）；`CYLRefreshConfig.h` 保留前向声明。
