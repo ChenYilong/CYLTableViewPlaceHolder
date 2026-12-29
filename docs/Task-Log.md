@@ -5270,3 +5270,26 @@ The owner answered item 140: add a real pointer file in place of the old symlink
 
 - **Rubric:** 100 = the old address opens the pointer on `master`; 60 = git lists a regular file there on the branch and the checks pass.
 - **Done:** the symlink is a folder with one `SKILL.md` pointer; the sentence in `docs/skills/README.md` that called it a symlink now says it is a pointer file. The TODO above tracks the check on `master`.
+
+### 2026-12-29 Restore the owner's sentence in the merge conflict gate section (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_3e6edcb539be`, the work list verbatim):**
+
+```text
+The owner answered "Fix it first" on item 140. Fix docs/instructions/ci.md around line 132 on your PR 131 branch (chore/pr129-followup-2.0.6). Current head is 9f832099.
+
+The Mac review of 9f832099 scored 91 and took -2 for this line: the rewrite dropped the part of the owner's instruction that says no CI step goes on with a conflict.
+
+What to do:
+1. Restore the owner's instruction sentence exactly as master has it: "Owner's instruction (2026-12-28): check for merge conflicts before CI; with conflicts, no CI step starts or goes on." Do not reword it.
+2. Keep the accurate fact in its own sentence after it: the gate checks only when a run starts, so a conflict that appears later does not stop a run that already started. Say that the gate does not enforce the "goes on" part for conflicts that appear mid-run.
+3. Change nothing else in the section.
+4. Read docs/instructions/git.md in full before any git operation, and follow it: git cz style, English only, no CJK characters.
+5. Before pushing, read the cyl-ci-wait skill, because the push starts CI. Run the docs navigation check and the checks you ran before, and report pass or fail.
+6. Push fast-forward to the same branch. No force push. Do not merge. PR 131 is already ready for review: do not change its draft state.
+7. Report the new head SHA, the commit, and the check results.
+```
+
+- **Rubric:** 100 = the sentence matches `master`, the run-start limit follows it and the checks pass; 60 = the sentence matches `master`.
+- TODO: the gate does not stop a run when a conflict appears mid-run, so the owner's "goes on" part is not enforced. Score 50; enforcing it needs a workflow change (a check in later jobs, or cancelling the run when the base moves), to be verified with a real conflict on GitHub.
+
