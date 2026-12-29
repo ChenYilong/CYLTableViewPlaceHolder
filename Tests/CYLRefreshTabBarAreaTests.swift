@@ -925,6 +925,59 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         return tabs
     }
 
+    // [EN] A toolbar or an `additionalSafeAreaInsets` input bar above a visible tab bar is in the safe area: the footer
+    //      keeps its height above it, both at rest and while a spring-back footer loads.
+    // [CN] 可见标签栏上方的工具栏或 `additionalSafeAreaInsets` 输入栏位于安全区域内：刷新尾静止时与回弹刷新尾加载时都在其上方占自身高度。
+    func testAToolbarAboveTheTabBarKeepsTheFooterHeight() {
+        for back in [false, true] {
+            let page = UITableViewController(style: .plain)
+            page.toolbarItems = [UIBarButtonItem(barButtonSystemItem: .add, target: nil, action: nil)]
+            let navigation = UINavigationController(rootViewController: page)
+            navigation.isToolbarHidden = false
+            assertFooterAboveTheSafeArea(page.tableView, of: page, in: navigation, back: back, "toolbar, back \(back)")
+        }
+    }
+
+    func testAnInputBarAboveAVisibleTabBarKeepsTheFooterHeight() {
+        for back in [false, true] {
+            let page = UITableViewController(style: .plain)
+            page.additionalSafeAreaInsets.bottom = 49
+            assertFooterAboveTheSafeArea(page.tableView, of: page, in: page, back: back, "input bar, back \(back)")
+        }
+    }
+
+    private func assertFooterAboveTheSafeArea(_ table: UITableView, of page: UIViewController,
+                                              in root: UIViewController, back: Bool, _ name: String,
+                                              file: StaticString = #filePath, line: UInt = #line) {
+        table.dataSource = self
+        table.rowHeight = 50
+        table.estimatedRowHeight = 0
+        let tabs = show(tabs: root)
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        if back {
+            footer.beginRefreshing()
+            for _ in 0..<20 where footer.state != .refreshing { spin() }
+            XCTAssertEqual(footer.state, .refreshing, name, file: file, line: line)
+            // [EN] Let the loading animation finish. [CN] 等加载动画结束。
+            for _ in 0..<5 { spin() }
+        }
+        let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        XCTAssertLessThan(safeBottom, barTop - 0.5, "\(name): something sits above the bar", file: file, line: line)
+        let frame = footer.convert(footer.bounds, to: nil)
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertEqual(frame.maxY, safeBottom, accuracy: 1, "\(name): the footer ends at the safe area's edge",
+                       file: file, line: line)
+        XCTAssertEqual(lastRow.maxY, frame.minY, accuracy: 1, "\(name): the footer follows the last row", file: file,
+                       line: line)
+        if back { footer.endRefreshing() }
+    }
+
     // [EN] A spring-back footer stays in the bar's area while it loads, and leaves no inset behind.
     // [CN] 回弹刷新尾加载时仍在标签栏区域内，结束后不残留 inset。
     func testASpringBackFooterLoadsInTheBarArea() {

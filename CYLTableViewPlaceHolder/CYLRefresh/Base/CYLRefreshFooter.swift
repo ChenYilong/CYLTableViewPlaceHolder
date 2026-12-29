@@ -230,6 +230,14 @@ extension CYLRefreshFooter {
     func roomUnderTabBar(in scrollView: UIScrollView, added: CGFloat) -> CGFloat? {
         guard let overlap = tabBarOverlap(of: scrollView) else { return nil }
         let others = scrollView.cylInsetB - added
+        // [EN] A toolbar or an input bar made with `additionalSafeAreaInsets` sits in the safe area above a visible
+        //      bar: the footer needs its own height above it. A taller safe area alone proves nothing (iOS 26 in
+        //      landscape).
+        //      With inset adjustment off the safe area is not part of the insets, so it does not count.
+        // [CN] 工具栏或用 `additionalSafeAreaInsets` 做的输入栏位于可见标签栏上方的安全区域内：刷新尾需要在其上方占自身高度。仅安全区域
+        //      更高说明不了什么（iOS 26 横屏）。关闭 inset 调整时安全区域不计入 inset，因此不算。
+        if scrollView.contentInsetAdjustmentBehavior != .never && scrollView.safeAreaInsets.bottom > overlap + 0.5
+            && hasContentAboveTheTabBar(scrollView) { return cylH }
         // [EN] The app's own inset, at least as tall as the footer (keyboard, a toolbar) and on top of what the bar
         //      covers,
         //      holds something above the bar: the footer needs its own height there. A smaller one is only spacing.
@@ -237,6 +245,24 @@ extension CYLRefreshFooter {
         //      刷新尾需要自身高度。更小的 inset 只是间距。
         if scrollView.contentInset.bottom - added >= cylH && others > overlap + 0.5 { return cylH }
         return max(0, overlap - others)
+    }
+
+    // [EN] Whether the page under a visible tab bar adds its own bottom safe area: `additionalSafeAreaInsets` or a
+    //      shown navigation toolbar. A hidden bar's additional inset is the replaced bar itself (`tabBarOverlap`).
+    // [CN] 可见标签栏下的页面是否自己增加了底部安全区域：`additionalSafeAreaInsets` 或显示中的导航工具栏。标签栏隐藏时的额外 inset
+    //      就是替代它的自绘标签栏（见 `tabBarOverlap`）。
+    private func hasContentAboveTheTabBar(_ scrollView: UIScrollView) -> Bool {
+        var responder: UIResponder? = scrollView
+        while let next = responder?.next, !(next is UIViewController) { responder = next }
+        guard let owner = responder?.next as? UIViewController, let tabs = owner.tabBarController,
+              !tabs.tabBar.isHidden else { return false }
+        var page: UIViewController? = owner
+        while let current = page, current !== tabs {
+            if current.additionalSafeAreaInsets.bottom > 0 { return true }
+            if let navigation = current as? UINavigationController, !navigation.isToolbarHidden { return true }
+            page = current.parent
+        }
+        return false
     }
 
     // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil when the
