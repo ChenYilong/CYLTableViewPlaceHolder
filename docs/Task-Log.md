@@ -5212,7 +5212,7 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 ```
 
 - **Rubric:** 100 = the review's documentation findings are fixed and the description matches the head; 60 = the listed checks return 0.
-- TODO: an address under `docs/skills/cyl-integrate-placeholder/` still returns 404 on GitHub while that path is a symlink; `docs/skills/README.md` points to the current place. Score 50; a real pointer file there needs the symlink replaced, which this task excludes.
+- TODO: an address under `docs/skills/cyl-integrate-placeholder/` returns 404 on `master` until pull request 131 merges; the branch holds a real pointer file there (entry "Pointer file at the old skill address" below). Score 80; verify the address on `master` after the merge.
 
 ### 2026-12-29 Follow-up to pull request 129, for 2.0.6 (branch `chore/pr129-followup-2.0.6`)
 
@@ -5259,3 +5259,14 @@ Report: the new branch name, the draft PR number and link, the bumped version an
 - **Deductions 1 to 4:** link is `../../git.md`; both README files are bilingual; 3 is item 5; `.claude-plugin/plugin.json` already names `docs/instructions/skills/` and all five paths exist, so nothing changed there.
 - **Item 2:** `README.md` already used the new path; only the 2026-12 entry naming the old file as existing was changed. The quoted prompt, the 404 TODO above and `docs/skills/README.md` name the old address on purpose and stay.
 - TODO: the Windows symlink note in `AGENTS.md` is not tried on a checkout. Score 60; a `Win…` session makes a clone with `core.symlinks=true` and lists the skills.
+
+### 2026-12-29 Pointer file at the old skill address (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_aa57201a1f55`, verbatim):**
+
+```text
+The owner answered item 140: add a real pointer file in place of the old symlink. Mark ready is the owner decision too, but I will mark PR 131 ready myself after your push, so CI runs once on the final head. Work on the same branch chore/pr129-followup-2.0.6 only, fast-forward push, no force push. Steps: 1) Replace the symlink docs/skills/cyl-integrate-placeholder (a directory link to docs/instructions/integrator-skills/cyl-integrate-placeholder) with a real directory of the same name holding one SKILL.md. That file is a short bilingual pointer, Chinese and English, to docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md. Do not copy the skill body and do not add any other symlink. 2) If docs/skills/README.md names the old folder as a link, point it at the real path; keep the rest unchanged. 3) Verify locally that git sees a regular file at that path and that the file is listed in the tree; run the docs navigation check and the other checks you ran before, and report pass or fail for each. 4) Keep the PR a draft. Never mark it ready, never merge, never force push. Do not edit docs/instructions/docs.md. Read docs/instructions/git.md in full before any git operation. Commit in git cz style, English only, no CJK characters. 5) Report the new head SHA, the commit, and the files changed.
+```
+
+- **Rubric:** 100 = the old address opens the pointer on `master`; 60 = git lists a regular file there on the branch and the checks pass.
+- **Done:** the symlink is a folder with one `SKILL.md` pointer; the sentence in `docs/skills/README.md` that called it a symlink now says it is a pointer file. The TODO above tracks the check on `master`.
