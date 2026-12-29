@@ -53,13 +53,27 @@ if [ -n "$TAG" ]; then
         exit 1
     fi
 fi
-# The agent skills and their Claude Code plugin manifests travel with the mirror (docs/learn-codebase/README.md, sections 9 and 10);
+# The agent skills and their Claude Code plugin manifests travel with the mirror (docs/instructions/learn-codebase/README.md, sections 9 and 10);
 # a commit that predates them simply has neither.
 PATHS=(Package.swift Package.resolved CYLTableViewPlaceHolder Tests LICENSE)
-for extra in .agents/skills .claude-plugin; do
+for extra in .agents/skills docs/instructions/skills .claude-plugin; do
     if git cat-file -e "$SHA:$extra" 2> /dev/null; then PATHS+=("$extra"); fi
 done
 git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
+# Since 2026-12-28 the skills live in docs/instructions/skills and .agents/skills is a symlink to them. The mirror keeps the old
+# layout with real files: its install commands and plugin.json name that path.
+if [[ -d "$WORK/archive/docs/instructions/skills" ]]; then
+    rm -rf "$WORK/archive/.agents/skills"
+    mkdir -p "$WORK/archive/.agents"
+    mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
+    rm -rf "$WORK/archive/docs"
+    # plugin.json names the real folder in this repository; in the mirror the skills are at .agents/skills.
+    PLUGIN="$WORK/archive/.claude-plugin/plugin.json"
+    if [[ -f "$PLUGIN" ]]; then
+        sed 's#"\./docs/instructions/skills/#"./.agents/skills/#' "$PLUGIN" > "$WORK/plugin.json"
+        mv "$WORK/plugin.json" "$PLUGIN"
+    fi
+fi
 
 if "${MGIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${MGIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"

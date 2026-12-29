@@ -121,4 +121,4 @@ Open your project in Claude Code and work through these requests in order. Repla
 
 Report problems in the source repository, ChenYilong/CYLTableViewPlaceHolder. This mirror is replaced on every release and is not edited by hand.
 
-The skills are guidance for an agent, written from reading the source (`docs/learn-codebase/` in the source repository). Check what an agent does against the headers, the source repository's README and your own tests.
+The skills are guidance for an agent, written from reading the source (`docs/instructions/learn-codebase/` in the source repository). Check what an agent does against the headers, the source repository's README and your own tests.

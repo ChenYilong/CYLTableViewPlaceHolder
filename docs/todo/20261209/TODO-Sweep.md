@@ -109,7 +109,7 @@ PR #31 merged; releases 2.0.1–2.0.3 shipped on both repositories; PR #62 and #
 | iTerm2-Session-Title.md:62 | `/rename` name reaches the hook | MAC | dump the hook input once | 15 min |
 
 About 120 of the 1046 lines are not tasks (rule text about how to write a TODO, history tables, rows marked done later);
-`docs/todo/` hand-overs and `docs/learn-codebase/` notes are dated history and are not swept.
+`docs/todo/` hand-overs and `docs/instructions/learn-codebase/` notes are dated history and are not swept.
 
 ## 3. Order of work
 
