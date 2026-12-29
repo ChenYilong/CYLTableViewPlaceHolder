@@ -79,7 +79,7 @@ final class CYLPlaybackControlsView: UIView {
             column.topAnchor.constraint(equalTo: topAnchor),
             column.bottomAnchor.constraint(equalTo: bottomAnchor),
             column.leadingAnchor.constraint(equalTo: leadingAnchor),
-            column.trailingAnchor.constraint(equalTo: trailingAnchor),
+            column.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
     }
 
@@ -130,7 +130,7 @@ final class CYLPlaybackControlsView: UIView {
             topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
             bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -12),
             leadingAnchor.constraint(equalTo: container.layoutMarginsGuide.leadingAnchor),
-            trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor),
+            trailingAnchor.constraint(equalTo: container.layoutMarginsGuide.trailingAnchor)
         ])
         tableView.tableHeaderView = container
     }

@@ -3,8 +3,8 @@
 //  CYLTableViewPlaceHolder
 //
 //  [EN] The Rive half of the `rive` refresh style: turns the creation parameters of `CYLRefreshRiveOptions` into a
-//       `CYLRefreshRiveStyle` and a `CYLRefreshRiveHeader`. The core finds this class by its name (`CYLRefreshStyleFactory.riveBuilder`),
-//       so the core links no Rive runtime.
+//       `CYLRefreshRiveStyle` and a `CYLRefreshRiveHeader`. The core finds this class by its name
+//       (`CYLRefreshStyleFactory.riveBuilder`), so the core links no Rive runtime.
 //  [CN] `rive` 刷新样式的 Rive 一半：把 `CYLRefreshRiveOptions` 的创建参数变成 `CYLRefreshRiveStyle` 与 `CYLRefreshRiveHeader`。
 //       核心按名称找到本类（`CYLRefreshStyleFactory.riveBuilder`），所以核心不链接 Rive 运行时。
 //
@@ -13,7 +13,8 @@
 import UIKit
 
 /**
- * [EN] Makes the header or footer of the `rive` style (docs/Refresh-Library-Parity.md, "The rive style: creation parameters").
+ * [EN] Makes the header or footer of the `rive` style (docs/Refresh-Library-Parity.md, "The rive style: creation
+ * parameters").
  * [CN] 创建 `rive` 样式的刷新头或刷新尾（docs/Refresh-Library-Parity.md，“The rive style: creation parameters”）。
  */
 @available(*, deprecated, message: "Builds CYLRefreshRiveHeader, which uses Rive's legacy API.")
@@ -64,7 +65,8 @@ public final class CYLRefreshRiveBuilder: NSObject, CYLRefreshRiveBuilding {
     }
 
     /**
-     * [EN] A `CYLRefreshDrawnFooter` around that header; nil as for the header. [CN] 包着该刷新头的 `CYLRefreshDrawnFooter`；与刷新头一样可能为 nil。
+     * [EN] A `CYLRefreshDrawnFooter` around that header; nil as for the header.
+     * [CN] 包着该刷新头的 `CYLRefreshDrawnFooter`；与刷新头一样可能为 nil。
      */
     @objc public static func riveFooter(options: CYLRefreshRiveOptions) -> CYLRefreshFooter? {
         guard let header = riveStyle(options: options).flatMap({ CYLRefreshRiveHeader(style: $0) }) else { return nil }

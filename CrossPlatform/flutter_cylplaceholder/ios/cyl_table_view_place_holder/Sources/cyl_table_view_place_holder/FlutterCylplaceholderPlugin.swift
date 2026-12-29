@@ -3,8 +3,9 @@ import UIKit
 import CYLTableViewPlaceHolder
 
 /**
- * [EN] The iOS half of flutter_cylplaceholder, the counterpart of the Android `FlutterCylplaceholderPlugin`: it registers the
- *      platform view factories of the native `CYLPlaceholderView` and `CYLPlaceholderStackView` and the method channel
+ * [EN] The iOS half of flutter_cylplaceholder, the counterpart of the Android `FlutterCylplaceholderPlugin`: it
+ *      registers the platform view factories of the native `CYLPlaceholderView` and `CYLPlaceholderStackView` and the
+ *      method channel
  *      `flutter_cylplaceholder/hud` that drives the native `CYLPlaceholderHUD`, with the same channel names, method names and
  *      argument keys as Android. The native component is reached only through `CYLPlaceholderBridge` and `CYLPlaceholderHUDBridge`.
  * [CN] flutter_cylplaceholder 的 iOS 一半，对应 Android 的 `FlutterCylplaceholderPlugin`：注册原生 `CYLPlaceholderView` 与
@@ -23,9 +24,12 @@ public final class FlutterCylplaceholderPlugin: NSObject, FlutterPlugin {
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let messenger = registrar.messenger()
-        registrar.register(CYLPlaceholderPlatformViewFactory(messenger: messenger), withId: CYLPlaceholderPlatformViewFactory.viewType)
-        registrar.register(CYLPlaceholderStackPlatformViewFactory(messenger: messenger), withId: CYLPlaceholderStackPlatformViewFactory.viewType)
-        registrar.register(CYLRefreshPlatformViewFactory(messenger: messenger), withId: CYLRefreshPlatformViewFactory.viewType)
+        registrar.register(CYLPlaceholderPlatformViewFactory(messenger: messenger),
+                           withId: CYLPlaceholderPlatformViewFactory.viewType)
+        registrar.register(CYLPlaceholderStackPlatformViewFactory(messenger: messenger),
+                           withId: CYLPlaceholderStackPlatformViewFactory.viewType)
+        registrar.register(CYLRefreshPlatformViewFactory(messenger: messenger),
+                           withId: CYLRefreshPlatformViewFactory.viewType)
         let channel = FlutterMethodChannel(name: hudChannelName, binaryMessenger: messenger)
         let plugin = FlutterCylplaceholderPlugin(channel: channel)
         registrar.addMethodCallDelegate(plugin, channel: channel)

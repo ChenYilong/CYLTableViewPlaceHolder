@@ -145,7 +145,7 @@ export function CYLRefresh({
       }
     };
     // refreshOnStart is read once, at mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-attach only when components or host change
   }, [components, host]);
 
   const onScrollBeginDrag = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -195,7 +195,7 @@ export function CYLRefresh({
       right: 0,
     },
   };
-  const onLayout = useCallback((_event: LayoutChangeEvent) => {}, []);
+  const onLayout = useCallback<(event: LayoutChangeEvent) => void>(() => {}, []);
   return (
     <View style={[styles.fill, style]} onLayout={onLayout}>
       {header !== undefined ? <Indicator component={header} top /> : null}

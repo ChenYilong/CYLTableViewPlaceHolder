@@ -3,9 +3,10 @@
 //  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API: `CYLRefreshVectorElement`,
-//      converted with its subclass `CYLRefreshVectorPathElement` (Objective-C cannot subclass a Swift class).
-//      Public only so the module's Objective-C files can read them (internal helpers of the drawn styles, not API).
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API:
+//      `CYLRefreshVectorElement`, converted with its subclass `CYLRefreshVectorPathElement` (Objective-C cannot
+//      subclass a Swift class). Public only so the module's Objective-C files can read them (internal helpers of the
+//      drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变：`CYLRefreshVectorElement`，与其子类
 //      `CYLRefreshVectorPathElement` 一起转换（Objective-C 不能继承 Swift 类）。设为 public 只是为了让模块内的 Objective-C 文件读取
 //      （绘制样式的内部辅助类，不是 API）。
@@ -79,8 +80,8 @@ open class CYLRefreshVectorElement: NSObject {
     private var storedLayer: CALayer?
 
     /**
-     * [EN] The layer that draws the shape: `newLayer` while `changed` (the original does not clear `changed` there, so a
-     *      changed element makes a new layer on every read), else the layer set last. Setting it clears `changed`.
+     * [EN] The layer that draws the shape: `newLayer` while `changed` (the original does not clear `changed` there, so
+     *      a changed element makes a new layer on every read), else the layer set last. Setting it clears `changed`.
      * [CN] 绘制该图形的图层：`changed` 为 YES 时返回 `newLayer`（原实现在此不清除 `changed`，因此有变化的元素每次读取都会生成新图层），否则
      *      返回最后设置的图层。设置时清除 `changed`。
      */
