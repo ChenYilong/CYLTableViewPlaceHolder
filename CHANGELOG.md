@@ -7,8 +7,8 @@
 - Swift Package Manager: the `Rive` trait now also builds the `rive` refresh header (`CYLRefreshRiveHeader`). /
   Swift Package Manager：开启 `Rive` trait 后现在也编译 `rive` 刷新头（`CYLRefreshRiveHeader`）。
 
-- Examples: the main example and `Example-Scenarios` use Swift Package Manager; no example has a `Podfile`. /
-  示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；所有示例都不再有 `Podfile`。
+- Examples: the main example and `Example-Scenarios` use Swift Package Manager; no iOS example (root, `Examples/`) has a `Podfile`. /
+  示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；iOS 示例（根目录示例与 `Examples/`）都不再有 `Podfile`。
 
 ### Known issues / 已知问题
 
