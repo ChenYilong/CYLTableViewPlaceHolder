@@ -32,7 +32,9 @@ class TabBarInsetTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     private fun dispatch(view: View, bottom: Int) {
-        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 0, 0, bottom)).build()
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 0, 0, bottom))
+            .build()
         ViewCompat.dispatchApplyWindowInsets(view, insets)
     }
 
@@ -63,7 +65,9 @@ class TabBarInsetTest {
     fun atTheListsEndTheFooterRestsAtTheBarsTopOnTheWindowInsetPath() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val content = View(activity).apply { minimumHeight = 5000 }
-        val scroll = ScrollView(activity).apply { addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000)) }
+        val scroll = ScrollView(activity).apply {
+            addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000))
+        }
         val layout = CYLRefreshLayout(activity)
         layout.setRefreshContent(scroll)
         val footer = CYLRefreshBackNormalFooter(activity)
@@ -74,7 +78,10 @@ class TabBarInsetTest {
         dispatch(scroll, 214)
         fun footerTopAfterAFrame(): Int {
             repeat(2) {
-                layout.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
+                layout.measure(
+                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY)
+                )
                 layout.layout(0, 0, 1080, 2000)
                 layout.viewTreeObserver.dispatchOnPreDraw()
             }
@@ -94,18 +101,24 @@ class TabBarInsetTest {
     }
 
     /**
-     * The load gate: in the bottom padding a drag up scrolls the list, and the load starts one pixel before the real end (the
-     * framework's tolerance). The framework's extent alone would call the list at its end from 2999 (5000 - 2000 - 1), 215 px before 3214.
+     * The load gate: in the bottom padding a drag up scrolls the list, and the load starts one pixel before the real
+     * end (the framework's tolerance). The framework's extent alone would call the list at its end from 2999 (5000 -
+     * 2000 - 1), 215 px before 3214.
      */
     @Test
     fun aPaddedScrollViewLoadsOnlyAtItsRealEnd() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val content = View(activity).apply { minimumHeight = 5000 }
-        val scroll = ScrollView(activity).apply { addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000)) }
+        val scroll = ScrollView(activity).apply {
+            addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000))
+        }
         scroll.cylEndAboveTabBar()
         activity.setContentView(scroll)
         dispatch(scroll, 214)
-        scroll.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY)
+        )
         scroll.layout(0, 0, 1080, 2000)
         // 3100 lies in the padding band: not the list's end, so no load.
         scroll.scrollTo(0, 3100)
@@ -120,18 +133,25 @@ class TabBarInsetTest {
     }
 
     /**
-     * A NestedScrollView's own limit also counts its child's bottom margin, here 72 px: the list ends at 5000 + 72 - 2000 = 3072,
-     * so a drag up at 3070 still scrolls and the load waits until 3071 (the framework's one-pixel tolerance).
+     * A NestedScrollView's own limit also counts its child's bottom margin, here 72 px: the list ends at 5000 + 72 -
+     * 2000 = 3072, so a drag up at 3070 still scrolls and the load waits until 3071 (the framework's one-pixel
+     * tolerance).
      */
     @Test
     fun aNestedScrollViewLoadsOnlyPastTheChildBottomMargin() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val content = View(activity).apply { minimumHeight = 5000 }
         val scroll = NestedScrollView(activity).apply {
-            addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000).apply { bottomMargin = 72 })
+            addView(
+                content,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 5000).apply { bottomMargin = 72 }
+            )
         }
         activity.setContentView(scroll)
-        scroll.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY))
+        scroll.measure(
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.EXACTLY)
+        )
         scroll.layout(0, 0, 1080, 2000)
         scroll.scrollTo(0, 3070)
         assertFalse(CYLRefreshUtil.canLoadMore(scroll, null, true))
@@ -146,20 +166,31 @@ class TabBarInsetTest {
         assertTrue(CYLRefreshUtil.canLoadMore(scroll, null, true))
     }
 
-    /** The Feed page calls the helper on its list, which sits inside a frame inside its refresh layout: the layout's footer still rises. */
+    /**
+     * The Feed page calls the helper on its list, which sits inside a frame inside its refresh layout: the layout's
+     * footer still rises.
+     */
     @Test
     fun aListInsideARefreshLayoutRaisesTheLayoutsFooterWhenTheListIsTheReceiver() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         val layout = CYLRefreshLayout(activity)
-        layout.setRefreshContent(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) })
+        layout.setRefreshContent(FrameLayout(activity).apply {
+            addView(
+                list,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+        })
         activity.setContentView(layout)
         list.cylEndAboveTabBar()
         dispatch(layout, 214)
         assertEquals(214, layout.bottomOverlayInset)
     }
 
-    /** The Refresh tab measures from the bar, called on its list: the footer's space is the page's bottom minus the bar's top (231 px in this fixture). */
+    /**
+     * The Refresh tab measures from the bar, called on its list: the footer's space is the page's bottom minus the
+     * bar's top (231 px in this fixture).
+     */
     @Test
     fun aRefreshFooterRestsAtTheBarsTopWhenItMeasuresFromTheBar() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -174,15 +205,20 @@ class TabBarInsetTest {
     }
 
     /**
-     * The Refresh tab's lists take the bar's space as their bottom padding. The Refresh root is the receiver, as StackPage.push
-     * calls it, so the list's end stops at the bar's top (231 px in this fixture).
+     * The Refresh tab's lists take the bar's space as their bottom padding. The Refresh root is the receiver, as
+     * StackPage.push calls it, so the list's end stops at the bar's top (231 px in this fixture).
      */
     @Test
     fun aRefreshListPadsItsBottomToTheBarTop() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         val layout = CYLRefreshLayout(activity)
-        layout.setRefreshContent(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) })
+        layout.setRefreshContent(FrameLayout(activity).apply {
+            addView(
+                list,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+        })
         val page = pageWithBar(activity, layout)
         layout.cylEndAboveTabBar(measuredFromBar = true)
         layoutPage(page)
@@ -192,15 +228,20 @@ class TabBarInsetTest {
     }
 
     /**
-     * The helper may run before its page is attached (the Refresh tab builds its pages before they are pushed). Once the page
-     * leaves the window the bar's pre-draw check must be gone, so a later pass does not move the footer.
+     * The helper may run before its page is attached (the Refresh tab builds its pages before they are pushed). Once
+     * the page leaves the window the bar's pre-draw check must be gone, so a later pass does not move the footer.
      */
     @Test
     fun aRefreshFooterStopsFollowingTheBarOnceItsPageIsDetached() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         val layout = CYLRefreshLayout(activity)
-        layout.setRefreshContent(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) })
+        layout.setRefreshContent(FrameLayout(activity).apply {
+            addView(
+                list,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+        })
         val page = pageWithBar(activity, layout, attach = false)
         layout.cylEndAboveTabBar(measuredFromBar = true)
         activity.setContentView(page)
@@ -212,7 +253,10 @@ class TabBarInsetTest {
         assertEquals(PAGE_HEIGHT - BAR_TOP, layout.bottomOverlayInset)
     }
 
-    /** The Refresh tab's root is the refresh layout itself (StackPage.push calls the helper on it): its footer rests at the bar's top too. */
+    /**
+     * The Refresh tab's root is the refresh layout itself (StackPage.push calls the helper on it): its footer rests at
+     * the bar's top too.
+     */
     @Test
     fun aRefreshRootLayoutRestsItsFooterAtTheBarsTopWhenItIsTheReceiver() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -235,19 +279,32 @@ class TabBarInsetTest {
     }
 
     /**
-     * A refresh layout around a tag menu with a ScrollView inside, under a page that takes the window inset (the default path, not
-     * measuredFromBar). The Refresh tab's own call (StackPage.push, measuredFromBar) is covered by aRefreshTagMenuScrollViewPadsItsBottomToTheBarTop.
+     * A refresh layout around a tag menu with a ScrollView inside, under a page that takes the window inset (the
+     * default path, not measuredFromBar). The Refresh tab's own call (StackPage.push, measuredFromBar) is covered by
+     * aRefreshTagMenuScrollViewPadsItsBottomToTheBarTop.
      */
     @Test
     fun aRefreshRootsMenuEndsAboveTheBarWhenTheInsetArrivesAtThePage() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val tags = View(activity).apply { minimumHeight = 3000 }
-        val scroll = ScrollView(activity).apply { addView(tags, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 3000)) }
-        val menu = FrameLayout(activity).apply { addView(scroll, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
+        val scroll = ScrollView(activity).apply {
+            addView(tags, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 3000))
+        }
+        val menu = FrameLayout(activity).apply {
+            addView(
+                scroll,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+        }
         val layout = CYLRefreshLayout(activity)
         layout.setRefreshContent(menu)
         layout.cyl_footer = CYLRefreshBackNormalFooter(activity)
-        val page = FrameLayout(activity).apply { addView(layout, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
+        val page = FrameLayout(activity).apply {
+            addView(
+                layout,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+        }
         page.cylEndAboveTabBar()
         activity.setContentView(page)
         dispatch(page, 214)
@@ -257,12 +314,15 @@ class TabBarInsetTest {
 
     /**
      * The Refresh tab's root menu gets the measured-from-bar path (StackPage.push calls the helper on the root with
-     * measuredFromBar): the menu's ScrollView takes the bar's space as its bottom padding, so its end stops at the bar's top.
+     * measuredFromBar): the menu's ScrollView takes the bar's space as its bottom padding, so its end stops at the
+     * bar's top.
      */
     @Test
     fun aRefreshTagMenuScrollViewPadsItsBottomToTheBarTop() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val sections = List(40) { s -> MenuSection("Section $s", List(12) { i -> MenuItem("Tag $s-$i", null, null) {} }) }
+        val sections = List(40) { s ->
+            MenuSection("Section $s", List(12) { i -> MenuItem("Tag $s-$i", null, null) {} })
+        }
         val menu = tagMenu(activity, sections)
         val scroll = menu.getChildAt(1) as ScrollView
         val page = pageWithBar(activity, menu)
@@ -274,9 +334,9 @@ class TabBarInsetTest {
     }
 
     /**
-     * The Refresh tab's tag menu, in Liquid Glass and flat: the list keeps its height whatever the bottom padding is, and the load
-     * gate ([CYLRefreshUtil.canLoadMore]) stops at the padded end, the list's height less the viewport less the padding. The end is
-     * computed from that geometry, so this checks the gate against it; no device run.
+     * The Refresh tab's tag menu, in Liquid Glass and flat: the list keeps its height whatever the bottom padding is,
+     * and the load gate ([CYLRefreshUtil.canLoadMore]) stops at the padded end, the list's height less the viewport
+     * less the padding. The end is computed from that geometry, so this checks the gate against it; no device run.
      */
     @Test
     fun theTagMenuLoadsOnlyAtItsPaddedEndInGlassAndFlat() {
@@ -284,15 +344,22 @@ class TabBarInsetTest {
         try {
             for (flat in listOf(false, true)) {
                 ExampleStyle.isFlat = flat
-                val sections = List(40) { s -> MenuSection("Section $s", List(12) { i -> MenuItem("Tag $s-$i", null, null) {} }) }
+                val sections = List(40) { s ->
+                    MenuSection("Section $s", List(12) { i -> MenuItem("Tag $s-$i", null, null) {} })
+                }
                 val menu = tagMenu(activity, sections)
                 val scroll = menu.getChildAt(1) as ScrollView
                 val list = scroll.getChildAt(0)
-                activity.setContentView(FrameLayout(activity).apply { addView(menu, FrameLayout.LayoutParams(VIEWPORT_WIDTH, VIEWPORT_HEIGHT)) })
+                activity.setContentView(FrameLayout(activity).apply {
+                    addView(menu, FrameLayout.LayoutParams(VIEWPORT_WIDTH, VIEWPORT_HEIGHT))
+                })
                 fun layoutWithPadding(pad: Int) {
                     scroll.setPadding(0, 0, 0, pad)
                     scroll.clipToPadding = false
-                    menu.measure(View.MeasureSpec.makeMeasureSpec(VIEWPORT_WIDTH, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(VIEWPORT_HEIGHT, View.MeasureSpec.EXACTLY))
+                    menu.measure(
+                        View.MeasureSpec.makeMeasureSpec(VIEWPORT_WIDTH, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(VIEWPORT_HEIGHT, View.MeasureSpec.EXACTLY)
+                    )
                     menu.layout(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
                 }
                 layoutWithPadding(0)
@@ -301,12 +368,19 @@ class TabBarInsetTest {
                 for (pad in listOf(9, 231)) {
                     layoutWithPadding(pad)
                     assertEquals("the list keeps its height with padding $pad", listHeight, list.height)
-                    // The load gate uses the same padded end: a drag up stops 2 px short of it, and the load starts at it.
+                    // The load gate uses the same padded end: a drag up stops 2 px short of it, and the load starts at
+                    // it.
                     val end = list.height - (scroll.height - pad)
                     scroll.scrollTo(0, end - 2)
-                    assertFalse("flat=$flat padding $pad: ${end - 2} is inside the padding, no load", CYLRefreshUtil.canLoadMore(scroll, null, true))
+                    assertFalse(
+                        "flat=$flat padding $pad: ${end - 2} is inside the padding, no load",
+                        CYLRefreshUtil.canLoadMore(scroll, null, true)
+                    )
                     scroll.scrollTo(0, end)
-                    assertTrue("flat=$flat padding $pad: the padded end $end loads", CYLRefreshUtil.canLoadMore(scroll, null, true))
+                    assertTrue(
+                        "flat=$flat padding $pad: the padded end $end loads",
+                        CYLRefreshUtil.canLoadMore(scroll, null, true)
+                    )
                 }
             }
         } finally {
@@ -315,21 +389,31 @@ class TabBarInsetTest {
     }
 
     /**
-     * A refresh layout and a [BAR_HEIGHT] px tab bar in a [PAGE_HEIGHT] px page, attached to the activity. The bar's top is at
-     * [BAR_TOP] and its bottom stops short of the page's bottom, so the footer's space is the page's bottom minus the bar's top,
-     * not the bar's height.
+     * A refresh layout and a [BAR_HEIGHT] px tab bar in a [PAGE_HEIGHT] px page, attached to the activity. The bar's
+     * top is at [BAR_TOP] and its bottom stops short of the page's bottom, so the footer's space is the page's bottom
+     * minus the bar's top, not the bar's height.
      */
     private fun pageWithBar(activity: Activity, content: View, attach: Boolean = true): FrameLayout {
         val page = FrameLayout(activity).apply {
-            addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-            addView(CYLTabBar(activity), FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, BAR_HEIGHT).apply { topMargin = BAR_TOP })
+            addView(
+                content,
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            )
+            addView(
+                CYLTabBar(activity),
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, BAR_HEIGHT)
+                    .apply { topMargin = BAR_TOP }
+            )
         }
         if (attach) activity.setContentView(page)
         return page
     }
 
     private fun layoutPage(page: FrameLayout) {
-        page.measure(View.MeasureSpec.makeMeasureSpec(VIEWPORT_WIDTH, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(PAGE_HEIGHT, View.MeasureSpec.EXACTLY))
+        page.measure(
+            View.MeasureSpec.makeMeasureSpec(VIEWPORT_WIDTH, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(PAGE_HEIGHT, View.MeasureSpec.EXACTLY)
+        )
         page.layout(0, 0, VIEWPORT_WIDTH, PAGE_HEIGHT)
     }
 

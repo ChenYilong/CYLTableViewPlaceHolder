@@ -24,20 +24,22 @@ import com.cyl.refresh.layout.listener.CoordinatorLayoutListener
 import kotlin.math.exp
 
 /**
- * Whether a scroll view can scroll further down. A ScrollView's or NestedScrollView's framework extent leaves its bottom
- * padding out, so `canScrollVertically(1)` turns false a padding early, and the end (the footer and the pull-up load)
- * comes too soon. Its own scroll limit counts the padding: the child's height, plus for NestedScrollView the child's
- * vertical margins, less the padded viewport. This asks that limit, with the framework's one-pixel tolerance. Other views
- * keep the framework check. A subclass that overrides `canScrollVertically` to lock its own scrolling is not covered.
+ * Whether a scroll view can scroll further down. A ScrollView's or NestedScrollView's framework extent leaves its
+ * bottom padding out, so `canScrollVertically(1)` turns false a padding early, and the end (the footer and the pull-up
+ * load) comes too soon. Its own scroll limit counts the padding: the child's height, plus for NestedScrollView the
+ * child's vertical margins, less the padded viewport. This asks that limit, with the framework's one-pixel tolerance.
+ * Other views keep the framework check. A subclass that overrides `canScrollVertically` to lock its own scrolling is
+ * not covered.
  */
 internal fun View.canScrollDownPastPadding(): Boolean {
     if (this !is ScrollView && this !is NestedScrollView) return canScrollVertically(1)
     val scroller = this as ViewGroup
-    if (scroller.childCount == 0) return false
-    val child = scroller.getChildAt(0)
-    val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
-    val margins = if (this is NestedScrollView && lp != null) lp.topMargin + lp.bottomMargin else 0
-    return scrollY < child.height + margins - (height - paddingTop - paddingBottom) - 1
+    return scroller.childCount > 0 && run {
+        val child = scroller.getChildAt(0)
+        val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+        val margins = if (this is NestedScrollView && lp != null) lp.topMargin + lp.bottomMargin else 0
+        scrollY < child.height + margins - (height - paddingTop - paddingBottom) - 1
+    }
 }
 
 /**

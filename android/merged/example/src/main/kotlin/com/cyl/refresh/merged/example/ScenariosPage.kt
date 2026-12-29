@@ -69,8 +69,8 @@ abstract class StackPage : Fragment() {
     }
 
     /**
-     * Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only, for every page pushed
-     * in it). Each such list's bottom padding and the refresh footer of its layout rest at the bar's top.
+     * Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only, for every
+     * page pushed in it). Each such list's bottom padding and the refresh footer of its layout rest at the bar's top.
      */
     protected open val listsEndAtBarTop: Boolean get() = false
 

@@ -157,7 +157,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     /**
      * The height, in pixels, of a bar that floats over the layout's bottom edge (a tab bar with the navigation area
      * below it). While the content is at its end, the footer rests at the bar's top instead of below the layout, so the
-     * bar's area is the footer's area. The content pads its own scroller by the same height. 0 (the default) for no bar.
+     * bar's area is the footer's area. The content pads its own scroller by the same height. 0 (the default) for no
+     * bar.
      */
     var bottomOverlayInset: Int = 0
         set(value) {
@@ -378,7 +379,8 @@ open class CYLRefreshLayout @JvmOverloads constructor(
 
     /**
      * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352). The
-     * content's end is the padded end the hold uses (`canScrollDownPastPadding`), so growth smaller than the padding releases it too.
+     * content's end is the padded end the hold uses (`canScrollDownPastPadding`), so growth smaller than the padding
+     * releases it too.
      */
     protected open fun releaseFollowingFooterIfContentGrew() {
         val content = mRefreshContent ?: return
@@ -1089,8 +1091,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      */
     override fun canScrollVertically(direction: Int): Boolean {
         val scrollable = mRefreshContent?.scrollableView
-        // Downwards, the content's end is the padded end (canScrollDownPastPadding), the same one the footer and the load use.
-        val contentScrolls = if (direction > 0) scrollable?.canScrollDownPastPadding() else scrollable?.canScrollVertically(direction)
+        // Downwards, the content's end is the padded end (canScrollDownPastPadding), the same one the footer and the
+        // load use.
+        val contentScrolls =
+            if (direction > 0) scrollable?.canScrollDownPastPadding() else scrollable?.canScrollVertically(direction)
         if (contentScrolls == true) return true
         if (!isEnabled) return false
         return if (direction < 0) {

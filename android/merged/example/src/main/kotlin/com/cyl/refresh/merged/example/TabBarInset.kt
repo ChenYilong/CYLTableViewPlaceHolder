@@ -31,6 +31,7 @@ import com.cyl.tabbar.CYLTabBar
 internal fun View.cylEndAboveTabBar(measuredFromBar: Boolean = false) {
     val targets = ArrayList<View>().also { verticalScrollers(this, it) }.ifEmpty { listOf(this) }
     targets.forEach { if (measuredFromBar) it.cylPadToBarTop(this) else it.cylPadByBottomInset() }
+    fun View.isInside(ancestor: View): Boolean = generateSequence(parent) { it.parent }.any { it === ancestor }
     (refreshLayouts(this) + refreshLayoutsAbove()).distinct()
         .filter { layout -> targets.any { it !== layout && it.isInside(layout) } }
         .forEach { if (measuredFromBar) it.cylRaiseFooterToBarTop() else it.cylRaiseFooterByBottomInset() }
@@ -38,12 +39,12 @@ internal fun View.cylEndAboveTabBar(measuredFromBar: Boolean = false) {
 
 private fun refreshLayouts(view: View): List<CYLRefreshLayout> =
     listOfNotNull(view as? CYLRefreshLayout) +
-        (view as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { refreshLayouts(group.getChildAt(it)) } }.orEmpty()
+        (view as? ViewGroup)?.let { group ->
+            (0 until group.childCount).flatMap { refreshLayouts(group.getChildAt(it)) }
+        }.orEmpty()
 
 private fun View.refreshLayoutsAbove(): List<CYLRefreshLayout> =
     generateSequence(parent) { it.parent }.filterIsInstance<CYLRefreshLayout>().toList()
-
-private fun View.isInside(ancestor: View): Boolean = generateSequence(parent) { it.parent }.any { it === ancestor }
 
 private fun CYLRefreshLayout.cylRaiseFooterByBottomInset() {
     if (getTag(R.id.cyl_tab_bar_inset) != null) return
@@ -65,17 +66,22 @@ private fun CYLRefreshLayout.cylRaiseFooterToBarTop() {
 private fun verticalScrollers(view: View, into: MutableList<View>) {
     when {
         view is ScrollView || view is NestedScrollView -> into += view
-        view is RecyclerView -> if ((view.layoutManager as? LinearLayoutManager)?.orientation != RecyclerView.HORIZONTAL) into += view
+        view is RecyclerView ->
+            if ((view.layoutManager as? LinearLayoutManager)?.orientation != RecyclerView.HORIZONTAL) into += view
         view is HorizontalScrollView -> Unit
         view is ViewGroup -> for (i in 0 until view.childCount) verticalScrollers(view.getChildAt(i), into)
     }
 }
 
+/** Whether this view is a scroll view or a recycler view, whose bottom padding is part of its scroll range. */
+private val View.isScrollingList: Boolean
+    get() = this is ScrollView || this is NestedScrollView || this is RecyclerView
+
 private fun View.cylPadByBottomInset() {
     if (getTag(R.id.cyl_tab_bar_inset) != null) return
     setTag(R.id.cyl_tab_bar_inset, true)
     val base = paddingBottom
-    if (this is ViewGroup && (this is ScrollView || this is NestedScrollView || this is RecyclerView)) clipToPadding = false
+    if (this is ViewGroup && isScrollingList) clipToPadding = false
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         view.updatePadding(bottom = base + insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)
         insets
@@ -95,7 +101,7 @@ private fun View.cylPadToBarTop(page: View) {
     if (getTag(R.id.cyl_tab_bar_inset) != null) return
     setTag(R.id.cyl_tab_bar_inset, true)
     val base = paddingBottom
-    if (this is ViewGroup && (this is ScrollView || this is NestedScrollView || this is RecyclerView)) clipToPadding = false
+    if (this is ViewGroup && isScrollingList) clipToPadding = false
     trackBarTop(page) { space ->
         val pad = base + space
         if (paddingBottom != pad) updatePadding(bottom = pad)
@@ -103,10 +109,17 @@ private fun View.cylPadToBarTop(page: View) {
 }
 
 /**
- * Calls [apply] with the space from [page]'s bottom to the tab bar's top, on every pre-draw while this view is attached.
- * The space is 0 with no shown bar, or a bar that does not overlap the page. A pre-draw change is applied on the next pass.
+ * Calls [apply] with the space from [page]'s bottom to the tab bar's top, on every pre-draw while this view is
+ * attached. The space is 0 with no shown bar, or a bar that does not overlap the page. A pre-draw change is applied
+ * on the next pass.
  */
 private fun View.trackBarTop(page: View, apply: (space: Int) -> Unit) {
+    fun spaceBelowBarTop(reference: View, tabBar: View?): Int {
+        if (tabBar == null || !tabBar.isShown) return 0
+        val pageBottom = IntArray(2).also { reference.getLocationInWindow(it) }.let { it[1] + reference.height }
+        val barTop = IntArray(2).also { tabBar.getLocationInWindow(it) }[1]
+        return (pageBottom - barTop).coerceAtLeast(0)
+    }
     var tabBar: CYLTabBar? = null
     var observer: ViewTreeObserver? = null
     val check = ViewTreeObserver.OnPreDrawListener {
@@ -131,17 +144,11 @@ private fun View.trackBarTop(page: View, apply: (space: Int) -> Unit) {
     if (isAttachedToWindow) attachment.onViewAttachedToWindow(this)
 }
 
-private fun spaceBelowBarTop(reference: View, tabBar: View?): Int {
-    if (tabBar == null || !tabBar.isShown) return 0
-    val pageBottom = IntArray(2).also { reference.getLocationInWindow(it) }.let { it[1] + reference.height }
-    val barTop = IntArray(2).also { tabBar.getLocationInWindow(it) }[1]
-    return (pageBottom - barTop).coerceAtLeast(0)
-}
-
-private fun View.findTabBar(): CYLTabBar? = (rootView as? ViewGroup)?.let(::firstTabBar)
-
-private fun firstTabBar(view: View): CYLTabBar? = when (view) {
-    is CYLTabBar -> view
-    is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { firstTabBar(view.getChildAt(it)) }
-    else -> null
+private fun View.findTabBar(): CYLTabBar? {
+    fun firstTabBar(view: View): CYLTabBar? = when (view) {
+        is CYLTabBar -> view
+        is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { firstTabBar(view.getChildAt(it)) }
+        else -> null
+    }
+    return (rootView as? ViewGroup)?.let(::firstTabBar)
 }

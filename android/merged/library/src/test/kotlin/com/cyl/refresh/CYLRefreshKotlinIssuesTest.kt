@@ -297,8 +297,9 @@ class CYLRefreshKotlinIssuesTest {
     }
 
     /**
-     * A padded list (214 px bottom padding) holds the footer at its padded end, which lies 214 px below the framework's end.
-     * Growth of 150 px (less than the padding) must release it: the growth check uses the same padded end as the hold.
+     * A padded list (214 px bottom padding) holds the footer at its padded end, which lies 214 px below the framework's
+     * end. Growth of 150 px (less than the padding) must release it: the growth check uses the same padded end as the
+     * hold.
      */
     @Test
     fun theHeldFooterOfAPaddedListLetsGoWhenItGrowsByLessThanItsPadding() {
@@ -324,9 +325,9 @@ class CYLRefreshKotlinIssuesTest {
     }
 
     /**
-     * The canScrollVertically override that issue #1531 added: a parent asks a nested layout whether it can scroll down. For a
-     * padded list the padding band still scrolls, so the layout must answer yes and the parent leaves the gesture to it; at the
-     * padded end it answers no.
+     * The canScrollVertically override that issue #1531 added: a parent asks a nested layout whether it can scroll
+     * down. For a padded list the padding band still scrolls, so the layout must answer yes and the parent leaves the
+     * gesture to it; at the padded end it answers no.
      */
     @Test
     fun aPaddedListInALayoutStillScrollsInItsPaddingBand() {
