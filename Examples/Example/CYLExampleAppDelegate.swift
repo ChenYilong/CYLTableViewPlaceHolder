@@ -20,7 +20,7 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
         navigationBar.tintColor = .white
         navigationBar.titleTextAttributes = [
             .font: UIFont.boldSystemFont(ofSize: 18),
-            .foregroundColor: UIColor.white,
+            .foregroundColor: UIColor.white
         ]
         navigationBar.barTintColor = UIColor(red: 51 / 255, green: 171 / 255, blue: 160 / 255, alpha: 1)
         navigationBar.isTranslucent = false
@@ -37,10 +37,12 @@ final class CYLSceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 
-    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        // [EN] `-localizationCheck` shows the example table's lookup check instead of the demo (CYLPlaceholderExampleLocalization.swift).
+        // [EN] `-localizationCheck` shows the example table's lookup check instead of the demo
+        // (CYLPlaceholderExampleLocalization.swift).
         // [CN] `-localizationCheck` 时显示示例字符串表查找检查，而不是演示（见 CYLPlaceholderExampleLocalization.swift）。
         let root: UIViewController = ProcessInfo.processInfo.arguments.contains("-localizationCheck")
             ? CYLPlaceholderExampleLocalizationCheckViewController() : CYLExampleViewController()

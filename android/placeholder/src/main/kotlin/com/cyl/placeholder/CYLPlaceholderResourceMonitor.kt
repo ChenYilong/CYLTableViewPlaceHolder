@@ -54,9 +54,10 @@ object CYLPlaceholderResourceMonitor {
     private val handler by lazy { Handler(Looper.getMainLooper()) }
 
     /**
-     * The guard of the red bar's logic. null (the default): it runs only in a debuggable app ([ApplicationInfo.FLAG_DEBUGGABLE],
-     * which the app's build type sets when it is built; a library's own BuildConfig.DEBUG is always false once an app uses
-     * it), so a release build reports nothing. true / false force it (tests, or a host that wants the bar in a release build).
+     * The guard of the red bar's logic. null (the default): it runs only in a debuggable app
+     * ([ApplicationInfo.FLAG_DEBUGGABLE], which the app's build type sets when it is built; a library's own
+     * BuildConfig.DEBUG is always false once an app uses it), so a release build reports nothing. true / false force it
+     * (tests, or a host that wants the bar in a release build).
      */
     @JvmStatic
     var enabled: Boolean? = null
@@ -71,12 +72,12 @@ object CYLPlaceholderResourceMonitor {
     internal var enginesClassName = ENGINES_CLASS
 
     private val callbacks = object : Application.ActivityLifecycleCallbacks {
-        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) { /* not needed */ }
         override fun onActivityStarted(activity: Activity) { resumed = WeakReference(activity) }
         override fun onActivityResumed(activity: Activity) { resumed = WeakReference(activity) }
-        override fun onActivityPaused(activity: Activity) {}
-        override fun onActivityStopped(activity: Activity) {}
-        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+        override fun onActivityPaused(activity: Activity) { /* not needed */ }
+        override fun onActivityStopped(activity: Activity) { /* not needed */ }
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) { /* not needed */ }
         override fun onActivityDestroyed(activity: Activity) {
             states.remove(activity)
             if (resumed?.get() === activity) resumed = null
@@ -84,9 +85,9 @@ object CYLPlaceholderResourceMonitor {
     }
 
     /**
-     * Lists [resource] (a file or asset name, "asset:Folder/home.pag" becomes "home.pag") as missing for [reason] ("file
-     * not found", "unreadable", "no runtime") and shows it in [activity]'s status bar; a resource already listed is
-     * ignored. A null [activity] means the activity in front.
+     * Lists [resource] (a file or asset name, "asset:Folder/home.pag" becomes "home.pag") as missing for [reason]
+     * ("file not found", "unreadable", "no runtime") and shows it in [activity]'s status bar; a resource already listed
+     * is ignored. A null [activity] means the activity in front.
      */
     @JvmStatic
     fun report(activity: Activity?, resource: String, reason: String) = onMain {
@@ -124,9 +125,9 @@ object CYLPlaceholderResourceMonitor {
 
     /**
      * Sets the engine's global `CYLAnimationEngines.resourceMissingListener` so every missing resource of the engine
-     * reaches [report], for the activity in front. [context] (when it is, or wraps, an activity or the application) starts
-     * tracking the activity in front now rather than at the first report. False when the engine has no such listener
-     * (an older commit, or no engine class): nothing is changed and one debug line is logged.
+     * reaches [report], for the activity in front. [context] (when it is, or wraps, an activity or the application)
+     * starts tracking the activity in front now rather than at the first report. False when the engine has no such
+     * listener (an older commit, or no engine class): nothing is changed and one debug line is logged.
      */
     @JvmStatic
     @JvmOverloads
@@ -135,7 +136,8 @@ object CYLPlaceholderResourceMonitor {
         context?.let { observe(it) }
         return try {
             val type = Class.forName(enginesClassName)
-            val setter = type.methods.firstOrNull { it.name == "setResourceMissingListener" && it.parameterTypes.size == 1 }
+            val setter =
+                type.methods.firstOrNull { it.name == "setResourceMissingListener" && it.parameterTypes.size == 1 }
             if (setter == null) {
                 Log.d(TAG, "$enginesClassName has no resourceMissingListener; the engine is older than the hook")
                 return false
@@ -158,12 +160,14 @@ object CYLPlaceholderResourceMonitor {
     @JvmStatic
     fun attach(view: View): Boolean {
         if (!active(view.context)) return false
-        val setter = view.javaClass.methods.firstOrNull { it.name == "setOnResourceMissing" && it.parameterTypes.size == 1 }
+        val setter =
+            view.javaClass.methods.firstOrNull { it.name == "setOnResourceMissing" && it.parameterTypes.size == 1 }
         if (setter == null) {
             Log.d(TAG, "${view.javaClass.name} has no onResourceMissing; the engine is older than the hook")
             return false
         }
-        val listener: (String, String) -> Unit = { resource, reason -> report(activityOf(view.context), resource, reason) }
+        val listener: (String, String) ->
+            Unit = { resource, reason -> report(activityOf(view.context), resource, reason) }
         return try {
             setter.invoke(view, listener)
             true
@@ -214,7 +218,8 @@ object CYLPlaceholderResourceMonitor {
 
     private fun offlineBarShowing(activity: Activity): Boolean =
         activity.cyl_showsStatusViewWhenOffline &&
-            CYLPlaceholderNetworkMonitor.sharedMonitor(activity).networkStatus == CYLPlaceholderNetworkStatus.NotReachable
+            CYLPlaceholderNetworkMonitor.sharedMonitor(activity).networkStatus ==
+                CYLPlaceholderNetworkStatus.NotReachable
 
     private fun render(activity: Activity, state: State) {
         val banner = activity.cyl_statusView
@@ -224,7 +229,8 @@ object CYLPlaceholderResourceMonitor {
                 banner.text = state.savedText
                 state.overriding = false
             }
-            // Offline, the bar belongs to the network handler now; with nothing missing it goes if this monitor turned it on.
+            // Offline, the bar belongs to the network handler now; with nothing missing it goes if this monitor turned
+            // it on.
             if (offline) state.addedBar = false
             if (state.missing.isEmpty() && state.addedBar) {
                 state.addedBar = false
@@ -246,7 +252,9 @@ object CYLPlaceholderResourceMonitor {
     private fun messageOf(activity: Activity, missing: Map<String, String>): String {
         val context = CYLPlaceholderLocalization.localizedContext(activity)
         val first = missing.entries.first()
-        return if (missing.size == 1) context.getString(R.string.cyl_placeholder_resource_missing, first.key, first.value)
+        return if (missing.size == 1) context.getString(
+            R.string.cyl_placeholder_resource_missing, first.key, first.value
+        )
         else context.getString(R.string.cyl_placeholder_resources_missing, first.key, missing.size - 1)
     }
 }

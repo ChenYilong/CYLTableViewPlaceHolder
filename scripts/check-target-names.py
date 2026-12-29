@@ -21,7 +21,7 @@ def package_names():
 
 def project_targets(pbxproj):
     text = pbxproj.read_text(encoding="utf-8", errors="replace")
-    block = re.findall(r"isa = PBXNativeTarget;(.*?)\n\t\t\};", text, re.S)
+    block = re.findall(r"isa = PBXNativeTarget;(.*?)\n\t\t\};", text, re.DOTALL)
     return {m.group(1).strip('"') for b in block for m in [re.search(r"\bname = ([^;]+);", b)] if m}
 
 

@@ -8,8 +8,8 @@
 
 // [EN] Swift since 2026-11-20 (docs/Swift-Migration.md, step 10), with the same Objective-C API (`stateLabel`,
 //      `lastUpdatedTimeLabel`, `lastUpdatedTimeText`, `labelLeftInset`, `setTitle:forState:`, `titleForState:`, the
-//      last-updated formatter, spacing, result images and `iconOnTrailingSide`, `cyl_modifyLastUpdatedTimeText:`) and the
-//      same texts, time format and layout. The class factories (`+headerWithRefreshingBlock:`,
+//      last-updated formatter, spacing, result images and `iconOnTrailingSide`, `cyl_modifyLastUpdatedTimeText:`) and
+//      the same texts, time format and layout. The class factories (`+headerWithRefreshingBlock:`,
 //      `+headerWithRefreshingTarget:refreshingAction:`) are inherited and still return the class they are sent to.
 // [CN] 自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 10 步），Objective-C API（`stateLabel`、`lastUpdatedTimeLabel`、
 //      `lastUpdatedTimeText`、`labelLeftInset`、`setTitle:forState:`、`titleForState:`、上次更新时间的格式器、间距、结果图片与
@@ -57,7 +57,8 @@ open class CYLRefreshStateHeader: CYLRefreshHeader {
      */
     @objc open var lastUpdatedTimeLabel: UILabel! {
         if let label = storedLastUpdatedTimeLabel { return label }
-        // [EN] `+[UILabel cyl_label]`, which Swift calls `cylLabel()`. [CN] 即 `+[UILabel cyl_label]`，Swift 中为 `cylLabel()`。
+        // [EN] `+[UILabel cyl_label]`, which Swift calls `cylLabel()`.
+        // [CN] 即 `+[UILabel cyl_label]`，Swift 中为 `cylLabel()`。
         let label = UILabel.cylLabel()
         addSubview(label)
         storedLastUpdatedTimeLabel = label
@@ -353,8 +354,8 @@ open class CYLRefreshStateHeader: CYLRefreshHeader {
         if let resultImageView = resultImageView {
             imageView = resultImageView
         } else {
-            // [EN] A system UIImageView, not CYLPlaceholderView: it takes the place of arrowView / loadingView, which are
-            //      system views laid out by the same code, and shows one small image with no title.
+            // [EN] A system UIImageView, not CYLPlaceholderView: it takes the place of arrowView / loadingView, which
+            //      are system views laid out by the same code, and shows one small image with no title.
             // [CN] 用系统 UIImageView 而不是 CYLPlaceholderView：它代替的 arrowView / loadingView 本身就是系统视图、由同一段代码布局，
             //      且只显示一张小图、没有标题。
             imageView = UIImageView()
@@ -395,8 +396,8 @@ open class CYLRefreshStateHeader: CYLRefreshHeader {
 extension CYLRefreshStateHeader {
 
     /**
-     * [EN] Sets `lastUpdatedTimeText`, the block that turns the last refresh time (nil when there is none) into the text
-     *      shown, and returns the header.
+     * [EN] Sets `lastUpdatedTimeText`, the block that turns the last refresh time (nil when there is none) into the
+     *      text shown, and returns the header.
      * [CN] 设置 `lastUpdatedTimeText`（把上次刷新时间转换为显示文字的 block，没有记录时传入 nil），并返回刷新头本身。
      */
     @objc(cyl_modifyLastUpdatedTimeText:)

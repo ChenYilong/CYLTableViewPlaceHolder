@@ -3,8 +3,8 @@
 //  CYLTableViewPlaceHolder tests
 //
 //  [EN] The refresh control subclasses the tests use (Tests/CYLRefreshStylesAPITests.swift and
-//       Tests/CYLRefreshDrawnHeaderTests.swift). Objective-C cannot subclass a Swift class, so since the controls moved to
-//       Swift (docs/Swift-Migration.md, step 9) these helpers are Swift; the tests are Swift too since step 13.
+//       Tests/CYLRefreshDrawnHeaderTests.swift). Objective-C cannot subclass a Swift class, so since the controls moved
+//       to Swift (docs/Swift-Migration.md, step 9) these helpers are Swift; the tests are Swift too since step 13.
 //  [CN] 测试使用的刷新控件子类（Tests/CYLRefreshStylesAPITests.swift 与 Tests/CYLRefreshDrawnHeaderTests.swift）。Objective-C 不能继承
 //       Swift 类，因此在控件改为 Swift（docs/Swift-Migration.md 第 9 步）之后，这些辅助类用 Swift 编写；自第 13 步起测试本身也用 Swift 编写。
 //
@@ -67,7 +67,8 @@ public final class CYLHookHeader: CYLRefreshNormalHeader {
     }
 
     /**
-     * [EN] Records `phase` (without calling super, as the Objective-C helper did). [CN] 记录 `phase`（与 Objective-C 辅助类相同，不调用 super）。
+     * [EN] Records `phase` (without calling super, as the Objective-C helper did).
+     * [CN] 记录 `phase`（与 Objective-C 辅助类相同，不调用 super）。
      */
     public override func phaseDidChange(from oldPhase: CYLRefreshPhase, to phase: CYLRefreshPhase) {
         if phases == nil { phases = NSMutableArray() }

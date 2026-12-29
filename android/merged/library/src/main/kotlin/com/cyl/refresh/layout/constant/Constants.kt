@@ -3,7 +3,8 @@
 package com.cyl.refresh.layout.constant
 
 /**
- * Where a size came from and whether the component was told (`DimensionStatus`); a later source replaces an earlier one.
+ * Where a size came from and whether the component was told (`DimensionStatus`); a later source replaces an earlier
+ * one.
  */
 class DimensionStatus private constructor(
     /**
@@ -114,7 +115,9 @@ class DimensionStatus private constructor(
 /**
  * The refresh layout's state (`RefreshState`).
  */
-enum class RefreshState(role: Int, dragging: Boolean, opening: Boolean, finishing: Boolean, twoLevel: Boolean, releaseToOpening: Boolean) {
+enum class RefreshState(
+    role: Int, dragging: Boolean, opening: Boolean, finishing: Boolean, twoLevel: Boolean, releaseToOpening: Boolean
+) {
     /**
      * Idle.
      */
@@ -296,7 +299,7 @@ open class SpinnerStyle protected constructor(
         /**
          * Every style, by index.
          */
-        @Suppress("DEPRECATION")
+        @Suppress("DEPRECATION") // the list keeps the deprecated styles for index parity with the Java version
         @JvmField val values = arrayOf(Translate, Scale, FixedBehind, FixedFront, MatchLayout)
     }
 }

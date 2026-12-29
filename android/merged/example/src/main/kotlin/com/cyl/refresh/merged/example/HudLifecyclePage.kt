@@ -31,17 +31,19 @@ private class LifecycleRows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val density = parent.resources.displayMetrics.density
         val view = TextView(parent.context).apply {
-            textSize = 17f
+            textSize = ROW_TEXT_SP
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = (48 * density).toInt()
-            setPadding((16 * density).toInt(), 0, 0, 0)
-            layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            minHeight = (ROW_MIN_HEIGHT_DP * density).toInt()
+            setPadding((ROW_PADDING_DP * density).toInt(), 0, 0, 0)
+            layoutParams =
+                RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         return object : RecyclerView.ViewHolder(view) {}
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder.itemView as TextView).text = holder.itemView.context.t(R.string.merged_hud_lifecycle_row, items[position])
+        (holder.itemView as TextView).text =
+            holder.itemView.context.t(R.string.merged_hud_lifecycle_row, items[position])
     }
 }
 
@@ -55,7 +57,9 @@ internal fun ScenariosPage.hudLifecyclePage(): View {
     val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); tag = "hudLifecycle" }
     val rows = LifecycleRows()
     list.adapter = rows
-    frame.addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    frame.addView(
+        list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    )
     val hud = CYLPlaceholderHUD(context, frame).apply { minimumDismissTimeInterval = 1.0 }
     var attempts = 0
     fun reload(items: List<Int>) { rows.items = items; list.cyl_reloadData() }
@@ -77,7 +81,10 @@ internal fun ScenariosPage.hudLifecyclePage(): View {
     }
     // Failed: the placeholder with a "Retry" button, shown only while the list is empty.
     list.cyl_placeholderViewBlock {
-        CYLPlaceholderStackView(context, CYLPlaceholderScenario.RetryButton, mapOf(CYLPlaceholderAction.Retry to { _: String -> loadFirstPage() }))
+        CYLPlaceholderStackView(
+            context, CYLPlaceholderScenario.RetryButton,
+            mapOf(CYLPlaceholderAction.Retry to { _: String -> loadFirstPage() })
+        )
             .apply { setBackgroundColor(Color.WHITE) }
     }
     // Loaded: pull down to refresh, pull up to load more.

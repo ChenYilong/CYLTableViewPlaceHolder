@@ -24,7 +24,7 @@ final class CYLRefreshTableViewController: UITableViewController, CYLRefreshExam
     var method = ""
     /// The examples with animated icons, which get the playback controls (as the Android example).
     private static let animatedIconExamples: Set<String> = [
-        "example51", "example52", "example53", "example54", "example55", "example56", "example57",
+        "example51", "example52", "example53", "example54", "example55", "example56", "example57"
     ]
     private let controls = CYLPlaybackControlsView(loops: true)
     /// The fake data shown in the list.
@@ -250,7 +250,7 @@ final class CYLRefreshTableViewController: UITableViewController, CYLRefreshExam
             let resting: [String: Any] = [
                 CYLPlaceholderItemAnimationFilePath: path,
                 CYLPlaceholderItemAnimationSize: [32, 32],
-                CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"],
+                CYLPlaceholderItemAnimationOptions: ["legacy": "1", "artboard": "refresh", "animation": "idle"]
             ]
             var turning = resting
             turning[CYLPlaceholderItemAnimationOptions] = ["legacy": "1", "artboard": "refresh", "animation": "active"]
@@ -386,7 +386,7 @@ final class CYLRefreshTableViewController: UITableViewController, CYLRefreshExam
             "example17": example17, "example18": example18, "example19": example19, "example20": example20,
             "example21": example21, "example51": example51, "example52": example52, "example53": example53,
             "example54": example54, "example55": example55, "example56": example56,
-            "example57": example57,
+            "example57": example57
         ]
         examples[method]?()
     }

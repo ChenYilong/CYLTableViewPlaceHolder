@@ -140,6 +140,8 @@
 | [2026-12-11 iOS 示例的 TabBar 少了 Tab：改为 4 个 Tab + 加号，刷新成为“场景”页的入口 (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) | [2026-12-11 The iOS example's tab bar lacks tabs: four tabs and the plus button, Refresh becomes an entry of Scenarios (DONE)](#2026-12-11-ios-示例的-tabbar-少了-tab改为-4-个-tab--加号刷新成为场景页的入口-done--2026-12-11-the-ios-examples-tab-bar-lacks-tabs-four-tabs-and-the-plus-button-refresh-becomes-an-entry-of-scenarios-done) |
 | [2026-12-12 Windows 会话转发的两项 macOS 任务：PR #77 资源检查与发布脚本试运行 (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) | [2026-12-12 Two macOS tasks forwarded by the Windows session: PR #77 resource check and a dry run of the release script (DONE)](#2026-12-12-windows-会话转发的两项-macos-任务pr-77-资源检查与发布脚本试运行-done--2026-12-12-two-macos-tasks-forwarded-by-the-windows-session-pr-77-resource-check-and-a-dry-run-of-the-release-script-done) |
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
+| [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
+| [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 
 <!-- docs-navigation:end -->
 
@@ -158,6 +160,20 @@
 | 开始任何任务前，先在 `docs/` 中找到最合适的文档，把任务记为 TODO，写下任务的详细上下文、用户的要求和用户的原始提示词，然后才开始工作；任务结束后把该 TODO 标为已完成。这样任务中断后，下一次会话能从文档中找回上下文。没有更合适的文档时（例如流程、说明文件类任务），记在本文件。规则见 `instructions.md` 的 “Record every task in docs before starting it”。 | Before any task, find the most fitting document in `docs/`, record the task there as a TODO with its detailed context, the user's requirements and the user's original prompt, and only then start; when the task ends, mark that TODO done. If a task is interrupted, the next session finds its context in the document. Tasks with no better document (process or instruction changes, for example) are recorded here. The rule is "Record every task in docs before starting it" in `instructions.md`. |
 
 ## 任务 / Tasks
+
+### 2026-12-29 Merge origin/master into PR 107 after PR 114 (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`, pull request #107)
+
+- **Prompt (coordinator task `task_c56976ed3899`, dispatch `ctx_cdd9a33e6f15`, verbatim):** "Task: resolve the merge conflict on PR 107 (branch ChenYilong/fix-harmonyos-example-tabbar, head f04c1fc5, draft). Master moved when PR 114 merged (lint for every language, commit b89a0859, 03:37 UTC), so PR 107 is now CONFLICTING and DIRTY. Rules: 1. Read docs/instructions/git.md in full before any git operation and follow the cyl-git skill. 2. Fetch origin. Merge origin/master into the PR branch (a merge, not a rebase; never force push). Resolve each conflict so the PR intent is kept and the newer master changes are kept too. 3. Run only quick local checks for the files you touched; do not start full builds. 4. Commit with git cz style, English only. Push fast-forward to the PR own branch only. If the remote moved (for example a Gitar commit), fetch and merge that in; never force push. 5. Do not push to chore/remaining-todos-2026-12-24 or chore/release-prep-2026-12-23. Do not merge, do not mark ready, do not use --admin. Do not resolve review threads and do not click any Gitar apply-fix button. Keep the owner threads open. 6. If a conflict is in iOS-only files, stop and report it: iOS fixes belong to the Mac session. 7. Report the new head sha, the files you resolved, the checks you ran, and anything still unresolved."
+- **Requirements:** a merge commit of `origin/master` (`b89a0859`, the PR 114 lint commit) into `ChenYilong/fix-harmonyos-example-tabbar`; each conflict resolved with the PR's behaviour and master's newer lines kept; quick local checks only for the touched files; a fast-forward push to the PR branch; the PR stays a draft; no review thread resolved; no Gitar button; no push to the two `chore/` branches; stop on iOS-only conflicts.
+- **Context:** the merge base is `c65fb38a`. Master's commit changed 355 files, most of them lint reformatting (the lint gate of PR 114: `scripts/check-lint.sh`, `lint/baseline.tsv`, "no new findings"). Git reports two conflicts, both in Android Kotlin library files (`layout/CYLRefreshLayout.kt`, footer placement of `mFooterOverlayShift`; `layout/wrapper/Wrappers.kt`, the padded end of `scrollContentWhenFinished`). In both the PR changed the behaviour and master only rewrapped the line; the resolution keeps the PR's behaviour in master's wrapped form. No conflict is in an iOS-only file.
+- **Acceptance criteria:** full marks (100) = the merge commit is pushed as a fast-forward, the PR is `mergeable` (not `CONFLICTING`), the PR stays a draft, the touched files pass the quick local checks named under "Local checks", and the head sha is reported. A pass (60) = the merge is pushed with the conflicts resolved and the unrun checks stated.
+- **Local checks (quick, touched files only; no APK, Gradle compile, emulator or simulator run):**
+  - `scripts/update-docs-navigation.py --check`: rc 0, 29 documents.
+  - Lint gate `detekt` (pinned 1.23.8 jar, SHA-256 verified, JDK 17), run on a scratch copy of each tree and gated by `scripts/lint_gate.py gate detekt` with path keys normalized to `/` (this Windows machine's path separator). `origin/master`: 935 findings, 0 new, OK. Merged tree: 1079 findings, 58 new in 9 keys, FAIL. All 58 are in Kotlin this PR authored, in `example/.../TabBarInset.kt`, `example/src/test/.../TabBarInsetTest.kt`, `example/.../ScenariosPage.kt`, `library/.../CYLRefreshLayout.kt` (lines outside the two resolved hunks), `library/.../util/Utils.kt` and `library/src/test/.../CYLRefreshKotlinIssuesTest.kt`. The Lint job would fail on this branch after the merge. Not fixed here: outside the conflict scope.
+  - Lint gate `eslint` (cached ESLint for `lint/eslint/package-lock.json`): the merged tree and `origin/master` both give 71 findings and both gate as FAIL (69 "new") on this machine. Cause not diagnosed. The file this branch changes, `CrossPlatform/wechat-miniprogram-cylplaceholder/src/cyl-refresh/index.js`, has 0 findings on both trees.
+  - Lint gate `ast-grep`: not run. `scripts/lint-tool.sh` pins binaries only for Darwin-arm64 and Linux-x86_64.
+  - Not run: Kotlin compile and Android unit tests (a full build, out of scope for this task), the iOS jobs (no local equivalent here), and the full local dry-run CI of `docs/instructions/ci.md`.
+- **Status:** TODO until the push is verified. The Lint job is expected to fail on the merged head until the 58 detekt findings are fixed; the merge itself is complete.
 
 ### 2026-12-28 Android Refresh tag list stops a bottom padding short of its end (TODO, branch `ChenYilong/fix-harmonyos-example-tabbar`, pull request #107)
 
@@ -5228,3 +5244,53 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
+
+## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
+
+Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
+https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/master/docs/Lint-Rules-Research.md, then add lint for all
+platforms of this repository, the way SonarCloud quality profiles and quality gates work. Cover every code language
+involved: Swift, Objective-C, Kotlin/Java (Android), Dart (Flutter), TypeScript/JavaScript (React Native, Mini Program),
+ArkTS (HarmonyOS), Bash scripts, and any other language in the repo." Constraints: draft pull request, no merge, no
+SonarCloud plan or quality gate change, no severity lowered, release jobs unchanged.
+
+- **Score:** 100: every language has a linter in CI with zero open findings and the gate is required. 60: every language
+  has a linter or a stated reason, the gate fails on new findings locally and in CI, own rules are proven on history.
+- **Done:** `lint/`, `scripts/check-lint.sh`, `scripts/lint-tool.sh`, `scripts/lint_gate.py`, CI job `Lint` (`ios.yml`);
+  nine hits of `bash-empty-array-nounset` in four release / CI scripts, none of them a bug: eight suppressed with a
+  reason each (comments only); the one in `ci-build-example.sh` sits on a continuation line, where ast-grep applies no
+  suppression comment, so it uses the guarded expansion (same behaviour).
+- **Pull request:** #114 (draft). The `Lint` job and the script pin Flutter 3.47.9; 3.50.3 (the `Flutter tests` job)
+  reports 39 `deprecated_member_use` for the `material.dart` / `cupertino.dart` imports.
+- **Outside files read (tag `file-scope`):** `~/.pub-cache/hosted/pub.dev/lints-6.1.0/lib/core.yaml` and
+  `recommended.yaml`, `flutter_lints-6.0.0/lib/flutter.yaml`, to count the Dart rules; advisor confirmed after reading.
+- **TODO (score 70):** findings on master stay in `lint/baseline.tsv`; no Objective-C style linter, no Android lint, no
+  ArkTS check in CI, no Ruby / PowerShell linter; whether `Lint` becomes a required check is the owner's decision.
+
+## TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)
+
+Owner answer to item 95 (26 Dec, relayed by the coordinator): "(1) Fix findings first, toward zero, do not keep the baseline
+as the end state. (2) Make the Lint job a required check. (3) ArkTS stays local only, no DevEco runner in CI. (4) Flutter
+material and cupertino migration: not now." Plan from the request: fix per language, largest first, each batch its own
+commit, draft pull requests (#114 stays the setup), none merged; the owner's session makes `Lint` required.
+
+- **Score:** 100: every finding is fixed, or suppressed or left with a reason the owner accepted. 60: auto-fixes, comment
+  wraps and locally testable languages done, CI green, every remainder reported with a reason.
+- **Owner decision (26 Dec, after item 95, relayed by the coordinator):** the remaining findings are accepted; no manual
+  refactor of the long lines and structural findings. It replaces the earlier ask-owner gate decision.
+- **TODO:** macOS CI on the consolidated head of #114. #114 stays a draft; the owner is asked before any merge to
+  `master`.
+
+**Results (2026-12-26).** Draft pull requests, children of #114, nothing merged.
+
+| Language | Before | After | Pull request |
+| --- | --- | --- | --- |
+| Swift | 1996 | 658 | #115 |
+| ArkTS (local only) | 33 | 11 | #116 |
+| Ruff / ShellCheck / actionlint / ESLint | 163 / 9 / 2 / 31 | 30 / 0 / 0 / 2 | #117 |
+| Kotlin (about half of the drop is suppression) | 3414 | 1021 | #118 |
+
+The four branches are merged into the branch of #114. `lint/baseline.tsv` there equals the base counts plus each
+branch's own change, and a full `scripts/check-lint.sh` run reports no new finding: SwiftLint 658, detekt 1021, ArkTS 11,
+Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
+Swift edits are proven only by CI.

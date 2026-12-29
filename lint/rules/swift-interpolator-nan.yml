@@ -1,0 +1,14 @@
+id: swift-interpolator-nan
+language: swift
+severity: error
+message: 'A NaN input passes "input <= 0" and reaches the curve; NaN then spreads into layout.'
+note: 'Write "!(input > 0)". History: 9d7683e1 (CYLRefresh interpolators).'
+files: ['**/*.swift']
+rule:
+  pattern: input <= $ZERO
+  inside:
+    kind: function_declaration
+    stopBy: end
+    has: {field: name, regex: 'Interpolat|SlowValue|[Ee]ase'}
+constraints:
+  ZERO: {regex: '^0(\.0)?$'}

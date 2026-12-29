@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.animation.Animator
@@ -111,7 +112,8 @@ open class FlyRefreshHeader @JvmOverloads constructor(context: Context, attrs: A
                 it.updatePercent(percentNow)
                 it.postInvalidate()
             }
-            mFlyView?.rotation = if (height + maxDragHeight > 0) -45f * offsetNow / (height + maxDragHeight) else -45f * percentNow
+            mFlyView?.rotation = if (height + maxDragHeight > 0) -45f * offsetNow / (height + maxDragHeight)
+                else -45f * percentNow
         }
     }
 
@@ -168,8 +170,8 @@ open class FlyRefreshHeader @JvmOverloads constructor(context: Context, attrs: A
     }
 
     override fun onDetachedFromWindow() {
-        // Land the plane, so its animators do not outlive the page and refreshing is enabled again (the Java version left
-        // them running).
+        // Land the plane, so its animators do not outlive the page and refreshing is enabled again (the Java version
+        // left them running).
         mFlyAnimator?.end()
         mFlyAnimator = null
         super.onDetachedFromWindow()

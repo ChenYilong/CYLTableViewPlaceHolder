@@ -64,8 +64,8 @@ if [[ ${#SHOTS[@]} -eq 0 ]]; then
 elif [[ -z "$SHA" ]]; then
   BODY+="Screenshots: ${SHOTS[*]}. Download the \`example-screenshot-*\` artifacts from [this run]($RUN_URL)."$'\n'
 else
-  BODY+="| $(printf '%s | ' "${SHOTS[@]%.png}")"$'\n'"|$(printf ':---:|%.0s' "${SHOTS[@]}")"$'\n'"| "
-  for shot in "${SHOTS[@]}"; do
+  BODY+="| $(printf '%s | ' "${SHOTS[@]%.png}")"$'\n'"|$(printf ':---:|%.0s' "${SHOTS[@]}")"$'\n'"| "  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
+  for shot in "${SHOTS[@]}"; do  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
     BODY+="<img src=\"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$SHA/$FOLDER/$shot\" width=\"180\" alt=\"${shot%.png}\"> | "
   done
   BODY+=$'\n\n'"From [run $GITHUB_RUN_ID]($RUN_URL), commit ${HEAD:0:7}. Full size: the \`example-screenshot-*\` artifacts."$'\n'
