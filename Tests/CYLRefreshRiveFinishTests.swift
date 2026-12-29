@@ -2,11 +2,12 @@
 //  CYLRefreshRiveFinishTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The finish rule of the `rive` style (docs/Refresh-Library-Parity.md, "The rive style: creation parameters", `riveFinishTimeout`):
-//       when the refresh ends the style's finish part starts at once and the header keeps its refreshing height until the animation
-//       reports its end or the timeout passes, then it retracts. RiveRuntime is not part of this test target, so a drawn header that
-//       behaves as `CYLRefreshRiveHeader` does (it holds for `onRefreshFinishing:` and calls `finishAnimationDidEnd()` when
-//       Rive stops) stands in for it; the parameter is read by the real `CYLRefreshRiveOptions`.
+//  [EN] The finish rule of the `rive` style (docs/Refresh-Library-Parity.md, "The rive style: creation parameters",
+//       `riveFinishTimeout`): when the refresh ends the style's finish part starts at once and the header keeps its
+//       refreshing height until the animation reports its end or the timeout passes, then it retracts. RiveRuntime is
+//       not part of this test target, so a drawn header that behaves as `CYLRefreshRiveHeader` does (it holds for
+//       `onRefreshFinishing:` and calls `finishAnimationDidEnd()` when Rive stops) stands in for it; the parameter is
+//       read by the real `CYLRefreshRiveOptions`.
 //  [CN] `rive` 样式的结束规则（`riveFinishTimeout`）：刷新结束时样式的结束部分立即开始，刷新头保持刷新时的高度，直到动画报告结束或超时，
 //       然后收回。测试目标不含 RiveRuntime，所以用行为与 `CYLRefreshRiveHeader` 相同的绘制刷新头代替（按 `onRefreshFinishing:` 停留，
 //       Rive 停止时调用 `finishAnimationDidEnd()`）；参数由真实的 `CYLRefreshRiveOptions` 读取。
@@ -109,7 +110,8 @@ final class CYLRefreshRiveFinishTests: XCTestCase {
         XCTAssertEqual(header.phase, .finishing)
         header.finishAnimationDidEnd()
         XCTAssertNotEqual(header.phase, .finishing)
-        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3), "retracts without waiting for the 5 s timeout")
+        XCTAssertTrue(spin(until: { header.state == .idle }, timeout: 3),
+                      "retracts without waiting for the 5 s timeout")
         layout.removeFromSuperview()
     }
 

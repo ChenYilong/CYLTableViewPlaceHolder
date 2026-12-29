@@ -1,0 +1,33 @@
+id: bash-empty-array-nounset
+language: bash
+severity: error
+message: '"${array[@]}" of an array that can be empty stops a "set -u" script on macOS bash 3.2.'
+note: 'Write ${array[@]+"${array[@]}"}. History: db2f05aa (scripts/ci-android-tests.sh).'
+files: ['**/*.sh']
+rule:
+  # "all" fixes the order: $A is bound at the expansion first, then looked up among the assignments.
+  all:
+    - kind: expansion
+    - has:
+        kind: subscript
+        all:
+          - has: {field: name, pattern: $A}
+          - has: {field: index, regex: '^@$'}
+    # The guarded form ${a[@]+"${a[@]}"} (quoted or not) and what it guards, and ${#a[@]} / ${!a[@]}.
+    - not: {inside: {kind: expansion, stopBy: end}}
+    - not: {regex: '^\$\{[A-Za-z_][A-Za-z0-9_]*\[@\]:?[-+]'}
+    - not: {regex: '^\$\{[#!]'}
+    - inside:
+        kind: program
+        stopBy: end
+        all:
+          - has:
+              kind: command
+              stopBy: end
+              regex: '^set\s+-[a-z]*u'
+          - has:
+              kind: variable_assignment
+              stopBy: end
+              all:
+                - has: {field: name, pattern: $A}
+                - has: {field: value, regex: '^\(\s*\)$'}

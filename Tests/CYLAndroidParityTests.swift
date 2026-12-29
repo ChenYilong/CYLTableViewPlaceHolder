@@ -100,7 +100,8 @@ final class CYLAndroidParityTests: XCTestCase {
         let placeholder = UIView()
         table.cylPlaceholderViewBlock { _ in placeholder }
         table.reloadData()
-        XCTAssertTrue(waitFor { table.cylPlaceholderView === placeholder }, "an empty list reports the placeholder it shows")
+        XCTAssertTrue(waitFor { table.cylPlaceholderView === placeholder },
+                      "an empty list reports the placeholder it shows")
 
         rows.rows = 3
         table.reloadData()
@@ -137,7 +138,8 @@ final class CYLAndroidParityTests: XCTestCase {
         XCTAssertEqual(text.attributes[CYLPlaceholderItemTitle] as? String, "Hello")
         XCTAssertEqual(text.attributes[CYLPlaceholderItemTitleColor] as? UIColor, UIColor.red)
         let font = text.attributes[CYLPlaceholderItemTitleFont] as? UIFont
-        XCTAssertGreaterThanOrEqual(font?.pointSize ?? 0, 22 - 0.01, "at least the size asked (Dynamic Type may enlarge it)")
+        XCTAssertGreaterThanOrEqual(font?.pointSize ?? 0, 22 - 0.01,
+                                    "at least the size asked (Dynamic Type may enlarge it)")
         let plain = CYLPlaceholderComponent.text("Plain", fontSize: 0, color: nil)
         XCTAssertNil(plain.attributes[CYLPlaceholderItemTitleFont], "0 keeps the default look")
         XCTAssertNil(plain.attributes[CYLPlaceholderItemTitleColor])
@@ -154,8 +156,8 @@ final class CYLAndroidParityTests: XCTestCase {
         XCTAssertFalse(view.setAnimationFile("Missing.json"), "a missing file keeps the icon")
         XCTAssertNil(view.itemAttributes[CYLPlaceholderItemAnimationFilePath])
         #if CYL_ANIMATION_ENGINE_AVAILABLE
-        // [EN] Animations play through CYLTabBarController's engine: with no animator for GIF (the test build has the engine
-        //      and no animation library) the icon is kept; with one registered, the file replaces it.
+        // [EN] Animations play through CYLTabBarController's engine: with no animator for GIF (the test build has the
+        //      engine and no animation library) the icon is kept; with one registered, the file replaces it.
         // [CN] 动画通过 CYLTabBarController 的引擎播放：没有 GIF 的 animator 时（测试工程有引擎、没有动画库）保留图标；注册之后文件代替图标。
         XCTAssertFalse(view.setAnimationFile("CYLRefreshArrows.gif"))
         XCTAssertNil(view.itemAttributes[CYLPlaceholderItemAnimationFilePath])

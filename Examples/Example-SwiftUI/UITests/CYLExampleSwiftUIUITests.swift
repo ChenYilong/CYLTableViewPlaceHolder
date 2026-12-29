@@ -54,8 +54,8 @@ final class CYLExampleSwiftUIUITests: XCTestCase {
     }
 
     /// Taps `link` once it is hittable, and once more only when no push started: `destination` is missing and `link` is
-    /// still on screen. On a slow runner the first tap after launch can land before SwiftUI's navigation link takes taps,
-    /// and the navigation bar stays on the first screen (run 48388687370, 2026-12-09).
+    /// still on screen. On a slow runner the first tap after launch can land before SwiftUI's navigation link takes
+    /// taps, and the navigation bar stays on the first screen (run 48388687370, 2026-12-09).
     @MainActor
     private func push(_ link: XCUIElement, until destination: XCUIElement) -> Bool {
         let hittable = NSPredicate(format: "hittable == true")

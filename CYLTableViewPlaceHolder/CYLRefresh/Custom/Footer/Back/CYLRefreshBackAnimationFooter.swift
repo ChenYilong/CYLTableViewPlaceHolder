@@ -55,7 +55,8 @@ open class CYLRefreshBackAnimationFooter: CYLRefreshBackStateFooter, CYLRefreshI
     }
 
     /**
-     * [EN] Plays the animation file at `filePath` in `state` and returns the footer. [CN] 在 `state` 播放 `filePath` 的动画文件，并返回刷新尾。
+     * [EN] Plays the animation file at `filePath` in `state` and returns the footer.
+     * [CN] 在 `state` 播放 `filePath` 的动画文件，并返回刷新尾。
      */
     @discardableResult
     @objc(setIconAnimationFilePath:size:forState:)
@@ -65,7 +66,8 @@ open class CYLRefreshBackAnimationFooter: CYLRefreshBackStateFooter, CYLRefreshI
     }
 
     /**
-     * [EN] Plays the bundled icon `fileName` in `state` and returns the footer. [CN] 在 `state` 播放内置图标 `fileName`，并返回刷新尾。
+     * [EN] Plays the bundled icon `fileName` in `state` and returns the footer.
+     * [CN] 在 `state` 播放内置图标 `fileName`，并返回刷新尾。
      */
     @discardableResult
     @objc(setBundledIconAnimation:size:forState:)
@@ -89,8 +91,8 @@ open class CYLRefreshBackAnimationFooter: CYLRefreshBackStateFooter, CYLRefreshI
      */
     @objc open var animationView: UIImageView {
         if let animationView = storedAnimationView { return animationView }
-        // [EN] System image view: public API (`animationView`, `gifView`) kept for source compatibility. It stays hidden; the
-        //      images are drawn by the icon's CYLPlaceholderView (`-cyl_setIconImages:duration:forState:`).
+        // [EN] System image view: public API (`animationView`, `gifView`) kept for source compatibility. It stays
+        //      hidden; the images are drawn by the icon's CYLPlaceholderView (`-cyl_setIconImages:duration:forState:`).
         // [CN] 系统图片视图：为源码兼容保留的公开接口（`animationView`、`gifView`），始终隐藏；图片由图标的 CYLPlaceholderView 绘制
         //      （`-cyl_setIconImages:duration:forState:`）。
         let animationView = UIImageView()
@@ -102,14 +104,14 @@ open class CYLRefreshBackAnimationFooter: CYLRefreshBackStateFooter, CYLRefreshI
     // MARK: - Images
 
     /**
-     * [EN] Sets the images of `state`, played in `duration` seconds; a single image is shown still. The control grows to
-     *      the first image's height. [CN] 设置 `state` 状态的动画图片，在 `duration` 秒内播放一遍；只有一张时静止显示。控件高度随第一张图片增大。
+     * [EN] Sets the images of `state`, played in `duration` seconds; a single image is shown still. The control grows
+     *      to the first image's height. [CN] 设置 `state` 状态的动画图片，在 `duration` 秒内播放一遍；只有一张时静止显示。控件高度随第一张图片增大。
      */
     @discardableResult
     @objc(setAnimationImages:duration:forState:)
     open func setAnimationImages(_ images: [UIImage], duration: TimeInterval, for state: CYLRefreshState) -> Self {
-        // [EN] One implementation for the animation header and footers (CYLRefreshComponent): the images are drawn by the
-        //      icon's CYLPlaceholderView; `animationView` stays for compatibility and is hidden.
+        // [EN] One implementation for the animation header and footers (CYLRefreshComponent): the images are drawn by
+        //      the icon's CYLPlaceholderView; `animationView` stays for compatibility and is hidden.
         // [CN] 动画刷新头与尾部共用一个实现（CYLRefreshComponent）：图片由图标的 CYLPlaceholderView 绘制；`animationView` 为兼容保留并隐藏。
         applyAnimationImages(images, duration: duration, for: state)
         return self

@@ -67,7 +67,7 @@ lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 # The outermost .app bundle of every running program, from the executable path only (never from arguments).
 running_bundles() {
   # pgrep cannot print the full executable path.
-  # shellcheck disable=SC2009
+  # shellcheck disable=SC2009  # the comment above: pgrep cannot print the full executable path.
   ps -axo comm= | grep '\.app/' | sed 's#\.app/.*#.app#' | grep '^/' | sort -u
 }
 

@@ -2,13 +2,14 @@
 //  CYLRefreshPaging.swift
 //  CYLRefresh
 //
-//  The request rules follow flutter_easy_refresh's easy_paging (https://github.com/xuelongqy/flutter_easy_refresh, MIT).
+//  The request rules follow flutter_easy_refresh's easy_paging (https://github.com/xuelongqy/flutter_easy_refresh,
+//  MIT).
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API: the class name,
 //      `-initWithHeader:footer:loader:` (Swift `init(header:footer:loader:)`; `-init` unavailable), the properties and
-//      their getters (`isEmpty`, `isNoMore`), `-start`, `-refresh`, `-loadMore`. The block types `CYLRefreshPagingLoader`
-//      and `CYLRefreshPagingCompletion` stay in `CYLRefreshPaging.h`.
+//      their getters (`isEmpty`, `isNoMore`), `-start`, `-refresh`, `-loadMore`. The block types
+//      `CYLRefreshPagingLoader` and `CYLRefreshPagingCompletion` stay in `CYLRefreshPaging.h`.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变：类名、`-initWithHeader:footer:loader:`
 //      （Swift 中为 `init(header:footer:loader:)`；`-init` 不可用）、各属性及其 getter（`isEmpty`、`isNoMore`）、`-start`、`-refresh`、
 //      `-loadMore`。块类型 `CYLRefreshPagingLoader` 与 `CYLRefreshPagingCompletion` 保留在 `CYLRefreshPaging.h`。
@@ -100,8 +101,8 @@ public final class CYLRefreshPaging: NSObject {
     }
 
     /**
-     * [EN] Resets the footer's no-more-data state after a successful refresh (easy_paging's `resetAfterRefresh`). Default
-     *      YES.
+     * [EN] Resets the footer's no-more-data state after a successful refresh (easy_paging's `resetAfterRefresh`).
+     *      Default YES.
      * [CN] 刷新成功后重置刷新尾的“没有更多数据”状态（对应 easy_paging 的 `resetAfterRefresh`）。默认 YES。
      */
     @objc public var resetsFooterAfterRefresh = true
@@ -128,8 +129,8 @@ public final class CYLRefreshPaging: NSObject {
     }
 
     /**
-     * [EN] Starts a refresh through the header (easy_paging's `refreshOnStart`), or requests the first page directly when
-     *      there is no header.
+     * [EN] Starts a refresh through the header (easy_paging's `refreshOnStart`), or requests the first page directly
+     *      when there is no header.
      * [CN] 通过刷新头开始刷新（对应 easy_paging 的 `refreshOnStart`）；没有刷新头时直接请求第一页。
      */
     @objc public func start() {

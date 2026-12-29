@@ -210,7 +210,7 @@ function forFile(name, height, minimum) {
       scene(ctx, v.w, box, v.percent, refreshing ? (v.now - mem.start) / 1000 : 0, refreshing)
       ctx.restore()
     },
-    animating(mem, v) {
+    animating() {
       return name === 'Squats'
     },
   }

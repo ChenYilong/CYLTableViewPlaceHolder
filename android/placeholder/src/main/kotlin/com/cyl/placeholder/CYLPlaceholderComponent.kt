@@ -4,6 +4,9 @@ import android.graphics.Color
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 
+/** Converts the seconds of the iOS-parity API to the milliseconds Android takes. */
+internal const val MILLIS_PER_SECOND = 1000
+
 /**
  * The accent color of the components (iOS `CYLScenarioAccentColor`, system blue).
  */
@@ -82,8 +85,8 @@ class CYLPlaceholderComponent private constructor(
     /**
      * How often the item's animation repeats (`animationRepeatCount`), 0 for ever: the stack view's
      * CYLPlaceholderView plays it. A scenario's bundled animation plays once unless it is a spinner (iOS
-     * `componentWithBundledAnimation:`, 2026-11-19, [CYLPlaceholderScenarioCatalog.animationLoopsByDefault]); a value set
-     * here wins.
+     * `componentWithBundledAnimation:`, 2026-11-19, [CYLPlaceholderScenarioCatalog.animationLoopsByDefault]); a value
+     * set here wins.
      */
     var animationRepeatCount: Int = 0
         set(value) {
@@ -124,8 +127,9 @@ class CYLPlaceholderComponent private constructor(
 
     /**
      * The component's description with the iOS keys (`attributes`): "CYLPlaceholderItemTitle",
-     * "CYLPlaceholderItemImage" (a drawable resource), "CYLPlaceholderItemTitleColor", "CYLPlaceholderItemTitleFontSize",
-     * and every other item key given to [componentWithAttributes] (see [CYLPlaceholderView.Companion.fromItemAttributes]).
+     * "CYLPlaceholderItemImage" (a drawable resource), "CYLPlaceholderItemTitleColor",
+     * "CYLPlaceholderItemTitleFontSize", and every other item key given to [componentWithAttributes] (see
+     * [CYLPlaceholderView.Companion.fromItemAttributes]).
      */
     val attributes: Map<String, Any>
         get() = buildMap {
@@ -158,9 +162,11 @@ class CYLPlaceholderComponent private constructor(
          * when tapped (`componentWithAttributes:action:`).
          */
         @JvmStatic
-        fun componentWithAttributes(attributes: Map<String, Any>, action: String?): CYLPlaceholderComponent = CYLPlaceholderComponent(
+        fun componentWithAttributes(attributes: Map<String, Any>, action: String?): CYLPlaceholderComponent =
+            CYLPlaceholderComponent(
             Kind.Item, (attributes[IMAGE] as? Int) ?: 0, true, ICON_SIDE, attributes[TITLE] as? CharSequence,
-            (attributes[TITLE_FONT_SIZE] as? Number)?.toFloat() ?: 0f, (attributes[TITLE_COLOR] as? Int) ?: 0, null, action,
+            (attributes[TITLE_FONT_SIZE] as? Number)?.toFloat() ?: 0f, (attributes[TITLE_COLOR] as? Int) ?: 0, null,
+            action,
         ).apply { extraAttributes = attributes.filterKeys { it !in BASIC_KEYS } }
 
         /**
@@ -172,13 +178,19 @@ class CYLPlaceholderComponent private constructor(
          */
         @JvmStatic
         @JvmOverloads
-        fun componentWithBundledAnimation(fileName: String, fallbackStyle: CYLPlaceholderStyle, title: CharSequence?, side: Float = ICON_SIDE,
+        fun componentWithBundledAnimation(fileName: String, fallbackStyle: CYLPlaceholderStyle, title: CharSequence?,
+        side: Float = ICON_SIDE,
                                           action: String? = null): CYLPlaceholderComponent =
-            CYLPlaceholderComponent(Kind.Item, 0, fallbackStyle != CYLPlaceholderStyle.Empty, side, title, 0f, 0, null, action).apply {
+            CYLPlaceholderComponent(
+                Kind.Item, 0, fallbackStyle != CYLPlaceholderStyle.Empty, side, title, 0f, 0, null, action
+            ).apply {
                 extraAttributes = mapOf(
                     "CYLPlaceholderItemStyle" to fallbackStyle,
-                    "CYLPlaceholderItemAnimationFilePath" to "asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/$fileName",
-                    "CYLPlaceholderItemAnimationRepeatCount" to if (CYLPlaceholderScenarioCatalog.animationLoopsByDefault(fileName)) 0 else 1,
+                    "CYLPlaceholderItemAnimationFilePath" to
+                        "asset:${CYLPlaceholderStackView.ANIMATION_FOLDER}/$fileName",
+                    "CYLPlaceholderItemAnimationRepeatCount" to if (
+                        CYLPlaceholderScenarioCatalog.animationLoopsByDefault(fileName)
+                    ) 0 else 1,
                 )
             }
 
@@ -189,7 +201,13 @@ class CYLPlaceholderComponent private constructor(
          */
         @JvmStatic
         @JvmOverloads
-        fun icon(@DrawableRes image: Int, title: CharSequence?, side: Float = ICON_SIDE, tinted: Boolean = true, action: String? = null): CYLPlaceholderComponent =
+        fun icon(
+            @DrawableRes image: Int,
+            title: CharSequence?,
+            side: Float = ICON_SIDE,
+            tinted: Boolean = true,
+            action: String? = null
+        ): CYLPlaceholderComponent =
             CYLPlaceholderComponent(Kind.Item, image, tinted, side, title, 0f, 0, null, action)
 
         /**
@@ -211,7 +229,9 @@ class CYLPlaceholderComponent private constructor(
          * A button titled [title] in [style], running [action] (`buttonComponentWithTitle:style:action:`).
          */
         @JvmStatic
-        fun buttonComponentWithTitle(title: CharSequence, style: CYLPlaceholderButtonStyle, action: String?): CYLPlaceholderComponent =
+        fun buttonComponentWithTitle(
+            title: CharSequence, style: CYLPlaceholderButtonStyle, action: String?
+        ): CYLPlaceholderComponent =
             CYLPlaceholderComponent(Kind.Button, 0, false, 0f, title, 0f, 0, style, action)
 
         /**

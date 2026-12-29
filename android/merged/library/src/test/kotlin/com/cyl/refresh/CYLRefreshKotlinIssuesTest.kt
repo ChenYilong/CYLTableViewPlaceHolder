@@ -51,10 +51,15 @@ class CYLRefreshKotlinIssuesTest {
     private fun idle(ms: Long = 2000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     private fun content(height: Int) = ScrollView(activity).apply {
-        addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height)) })
+        addView(
+            LinearLayout(activity).apply {
+                addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
+            }
+        )
     }
 
-    private fun layout(contentView: View = content(3000), header: RefreshHeader = ClassicsHeader(activity)) = CYLRefreshLayout(activity).apply {
+    private fun layout(contentView: View = content(3000), header: RefreshHeader = ClassicsHeader(activity)) =
+        CYLRefreshLayout(activity).apply {
         setRefreshContent(contentView)
         setRefreshHeader(header)
         setRefreshFooter(ClassicsFooter(activity))
@@ -65,7 +70,9 @@ class CYLRefreshKotlinIssuesTest {
     /** Shows [view] as the activity's content, inside [parent] when given. */
     private fun <T : View> show(view: T, parent: ViewGroup? = null): T {
         if (parent != null) {
-            parent.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            parent.addView(
+                view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
             activity.setContentView(parent)
         } else {
             activity.setContentView(view)
@@ -107,7 +114,9 @@ class CYLRefreshKotlinIssuesTest {
 
         override fun onStartNestedScroll(child: View, target: View, axes: Int) = true
 
-        override fun onNestedScroll(target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int) {
+        override fun onNestedScroll(
+            target: View, dxConsumed: Int, dyConsumed: Int, dxUnconsumed: Int, dyUnconsumed: Int
+        ) {
             nestedDyUnconsumed += dyUnconsumed
         }
     }
@@ -150,7 +159,11 @@ class CYLRefreshKotlinIssuesTest {
         // nested scrolling. The content must keep nested scrolling on; turning it off also takes it from the parent.
         val parent = RecordingParent(activity)
         val list = NestedScrollView(activity).apply {
-            addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000)) })
+            addView(
+                LinearLayout(activity).apply {
+                    addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000))
+                }
+            )
         }
         val layout = show(layout(list), parent)
         layout.setEnableRefresh(false)
@@ -317,7 +330,10 @@ class CYLRefreshKotlinIssuesTest {
             org.robolectric.shadows.ShadowChoreographer.setPaused(false)
         }
         val before = spinner(layout)
-        assertTrue("before the refresh height: $before of ${layout.refreshHeader!!.view.height}", before > 0 && before < layout.refreshHeader!!.view.height)
+        assertTrue(
+            "before the refresh height: $before of ${layout.refreshHeader!!.view.height}",
+            before > 0 && before < layout.refreshHeader!!.view.height
+        )
         val t = SystemClock.uptimeMillis()
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 200f, 300f, 0))
         (layout.getChildAt(0) as? ViewGroup)?.requestDisallowInterceptTouchEvent(true)
@@ -349,7 +365,9 @@ class CYLRefreshKotlinIssuesTest {
             this.kernel = kernel
         }
 
-        override fun onReleased(refreshLayout: com.cyl.refresh.layout.api.RefreshLayout, height: Int, maxDragHeight: Int) {
+        override fun onReleased(
+            refreshLayout: com.cyl.refresh.layout.api.RefreshLayout, height: Int, maxDragHeight: Int
+        ) {
             super.onReleased(refreshLayout, height, maxDragHeight)
             kernel?.animSpinner(0)
         }
@@ -395,7 +413,9 @@ class CYLRefreshKotlinIssuesTest {
         drawable.parserPaths("M0,0 L10,0 L10,20 Z")
         drawable.setBounds(0, 0, 20000, 20000)
         drawable.alpha = 128
-        val canvas = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(10, 10, android.graphics.Bitmap.Config.ARGB_8888))
+        val canvas = android.graphics.Canvas(
+            android.graphics.Bitmap.createBitmap(10, 10, android.graphics.Bitmap.Config.ARGB_8888)
+        )
         drawable.draw(canvas)
         assertEquals("the paint keeps its alpha", 128, (field(drawable, "mPaint") as android.graphics.Paint).alpha)
         val empty = com.cyl.refresh.drawable.PathsDrawable()
@@ -413,7 +433,9 @@ class CYLRefreshKotlinIssuesTest {
             if (!armed) return
             armed = false
             val layout = parent as ViewGroup
-            (0 until layout.childCount).map { layout.getChildAt(it) }.filter { it !== this }.forEach { layout.removeView(it) }
+            (
+                0 until layout.childCount
+            ).map { layout.getChildAt(it) }.filter { it !== this }.forEach { layout.removeView(it) }
         }
     }
 
@@ -442,7 +464,14 @@ class CYLRefreshKotlinIssuesTest {
         list.scrollTo(0, 500)
         var removed = false
         layout.setOnMultiListener(object : com.cyl.refresh.layout.simple.SimpleMultiListener() {
-            override fun onHeaderMoving(header: RefreshHeader?, isDragging: Boolean, percent: Float, offset: Int, headerHeight: Int, maxDragHeight: Int) {
+            override fun onHeaderMoving(
+                header: RefreshHeader?,
+                isDragging: Boolean,
+                percent: Float,
+                offset: Int,
+                headerHeight: Int,
+                maxDragHeight: Int
+            ) {
                 if (!removed && !isDragging && offset in 1 until headerHeight) {
                     removed = true
                     parent.removeView(layout)
@@ -468,9 +497,14 @@ class CYLRefreshKotlinIssuesTest {
 
     // MARK: - The second floor (TwoLevelHeader)
 
-    private fun twoLevel(contentView: View = content(3000)): Pair<CYLRefreshLayout, com.cyl.refresh.header.TwoLevelHeader> {
+    private fun twoLevel(
+        contentView: View = content(3000)
+    ): Pair<CYLRefreshLayout, com.cyl.refresh.header.TwoLevelHeader> {
         val header = com.cyl.refresh.header.TwoLevelHeader(activity)
-        header.addView(View(activity), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        header.addView(
+            View(activity),
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         header.setRefreshHeader(ClassicsHeader(activity))
         return show(layout(contentView, header)) to header
     }
@@ -585,7 +619,11 @@ class CYLRefreshKotlinIssuesTest {
         // #1512: with a TwoLevelHeader, a content set by setRefreshContent (a CoordinatorLayout or NestedScrollView
         // root) would not scroll.
         val list = NestedScrollView(activity).apply {
-            addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000)) })
+            addView(
+                LinearLayout(activity).apply {
+                    addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000))
+                }
+            )
         }
         val (layout, _) = twoLevel(list)
         drag(layout, -300f)
@@ -598,7 +636,9 @@ class CYLRefreshKotlinIssuesTest {
     private fun title(component: View) = (field(component, "mTitleText") as android.widget.TextView).text.toString()
 
     private fun inLocale(locale: java.util.Locale): Context =
-        activity.createConfigurationContext(android.content.res.Configuration(activity.resources.configuration).apply { setLocale(locale) })
+        activity.createConfigurationContext(
+            android.content.res.Configuration(activity.resources.configuration).apply { setLocale(locale) }
+        )
 
     @Test
     fun theClassicTextFollowsTheDeviceLanguage() {
@@ -622,7 +662,9 @@ class CYLRefreshKotlinIssuesTest {
                 object : androidx.recyclerview.widget.RecyclerView.ViewHolder(View(parent.context).apply {
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100)
                 }) {}
-            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
+            // The rows are blank: nothing to bind.
+            override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) =
+                Unit
         }
     }
 
@@ -650,7 +692,9 @@ class CYLRefreshKotlinIssuesTest {
         // such a content, so it sees only touches, and it obeyed the list's request not to intercept them.
         val coordinator = androidx.coordinatorlayout.widget.CoordinatorLayout(activity)
         val list = recycler(activity, 8)
-        coordinator.addView(list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        coordinator.addView(
+            list, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         val layout = show(layout(coordinator))
         longDrag(layout, -1600f)
         idle()
@@ -703,7 +747,14 @@ class CYLRefreshKotlinIssuesTest {
         layout.setFooterTriggerRate(0.5f)
         var offset = 0
         layout.setOnMultiListener(object : com.cyl.refresh.layout.simple.SimpleMultiListener() {
-            override fun onFooterMoving(footer: com.cyl.refresh.layout.api.RefreshFooter?, isDragging: Boolean, percent: Float, offset2: Int, footerHeight: Int, maxDragHeight: Int) {
+            override fun onFooterMoving(
+                footer: com.cyl.refresh.layout.api.RefreshFooter?,
+                isDragging: Boolean,
+                percent: Float,
+                offset2: Int,
+                footerHeight: Int,
+                maxDragHeight: Int
+            ) {
                 if (isDragging) offset = maxOf(offset, offset2)
             }
             override fun onLoadMore(refreshLayout: com.cyl.refresh.layout.api.RefreshLayout) { loads++ }
@@ -712,7 +763,10 @@ class CYLRefreshKotlinIssuesTest {
         val footerHeight = layout.refreshFooter!!.view.height
         drag(layout, -footerHeight * 0.9f, release = false)
         assertTrue("onFooterMoving reports the offset: $offset", offset > 0)
-        assertTrue("past half the footer: ${layout.state}", layout.state == RefreshState.ReleaseToLoad || layout.state == RefreshState.Loading)
+        assertTrue(
+            "past half the footer: ${layout.state}",
+            layout.state == RefreshState.ReleaseToLoad || layout.state == RefreshState.Loading
+        )
     }
 
     @Test
@@ -750,7 +804,9 @@ class CYLRefreshKotlinIssuesTest {
         assertTrue(layout.performAccessibilityAction(refreshId, null))
         idle()
         assertEquals(1, refreshes)
-        assertFalse("no actions while refreshing", layout.createAccessibilityNodeInfo().actionList.any { it.id == refreshId })
+        assertFalse(
+            "no actions while refreshing", layout.createAccessibilityNodeInfo().actionList.any { it.id == refreshId }
+        )
     }
 
     // MARK: - MaterialHeader
@@ -885,8 +941,14 @@ class CYLRefreshKotlinIssuesTest {
         // #1212: srlAccentColor on the layout made the header's text white, but never the (Translate) footer's.
         val layout = show(layout())
         layout.setPrimaryColors(0, android.graphics.Color.WHITE)
-        assertEquals(android.graphics.Color.WHITE, (field(layout.refreshHeader!!.view, "mTitleText") as android.widget.TextView).currentTextColor)
-        assertEquals(android.graphics.Color.WHITE, (field(layout.refreshFooter!!.view, "mTitleText") as android.widget.TextView).currentTextColor)
+        assertEquals(
+            android.graphics.Color.WHITE,
+            (field(layout.refreshHeader!!.view, "mTitleText") as android.widget.TextView).currentTextColor
+        )
+        assertEquals(
+            android.graphics.Color.WHITE,
+            (field(layout.refreshFooter!!.view, "mTitleText") as android.widget.TextView).currentTextColor
+        )
     }
 
     @Test
@@ -937,7 +999,8 @@ class CYLRefreshKotlinIssuesTest {
     fun aFocusedTextFieldKeepsFocusWhenRefreshingEnds() {
         // #1157: finishRefresh / finishLoadMore closed the soft keyboard of a text field in the content.
         val field = android.widget.EditText(activity)
-        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; addView(field); addView(content(3000)) }
+        val box = LinearLayout(activity)
+            .apply { orientation = LinearLayout.VERTICAL; addView(field); addView(content(3000)) }
         val layout = show(layout(box))
         field.requestFocus()
         layout.autoRefresh(0)
@@ -963,12 +1026,15 @@ class CYLRefreshKotlinIssuesTest {
                     object : androidx.recyclerview.widget.RecyclerView.ViewHolder(View(parent.context).apply {
                         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 100)
                     }) {}
-                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) { binds++ }
+                override fun onBindViewHolder(
+                    holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int
+                ) { binds++ }
             }
         }
         val constraint = androidx.constraintlayout.widget.ConstraintLayout(activity)
         val layout = layout(list)
-        constraint.addView(layout, androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0).apply {
+        constraint.addView(layout,
+        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0).apply {
             topToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
             bottomToBottom = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
         })
@@ -985,7 +1051,11 @@ class CYLRefreshKotlinIssuesTest {
     /** An outer RecyclerView of 10 rows 300 pixels tall; row 2 is an inner NestedScrollView. */
     private fun listWithInnerList(): Pair<androidx.recyclerview.widget.RecyclerView, NestedScrollView> {
         val inner = NestedScrollView(activity).apply {
-            addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1000)) })
+            addView(
+                LinearLayout(activity).apply {
+                    addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1000))
+                }
+            )
         }
         val outer = androidx.recyclerview.widget.RecyclerView(activity).apply {
             layoutManager = androidx.recyclerview.widget.LinearLayoutManager(activity)
@@ -993,10 +1063,15 @@ class CYLRefreshKotlinIssuesTest {
                 override fun getItemCount() = 10
                 override fun getItemViewType(position: Int) = if (position == 2) 1 else 0
                 override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-                    object : androidx.recyclerview.widget.RecyclerView.ViewHolder((if (viewType == 1) inner else View(parent.context)).apply {
+                    object : androidx.recyclerview.widget.RecyclerView.ViewHolder((
+                        if (viewType == 1) inner else View(parent.context)
+                    ).apply {
                         layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300)
                     }) {}
-                override fun onBindViewHolder(holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int) = Unit // The rows are blank: nothing to bind.
+                // The rows are blank: nothing to bind.
+                override fun onBindViewHolder(
+                    holder: androidx.recyclerview.widget.RecyclerView.ViewHolder, position: Int
+                ) = Unit
             }
         }
         return outer to inner
@@ -1029,7 +1104,10 @@ class CYLRefreshKotlinIssuesTest {
         // #1351: a short vertical drag that started on a button pulled the header and also clicked the button.
         var clicks = 0
         val button = android.widget.Button(activity).apply { text = "Tap"; setOnClickListener { clicks++ } }
-        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600)) }
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 600))
+        }
         val layout = show(layout(box))
         drag(layout, 120f, fromY = 100f)
         idle()
@@ -1053,7 +1131,11 @@ class CYLRefreshKotlinIssuesTest {
     fun aChildGetsNoLiftWhileTheFingerIsDown() {
         // #1271: a refresh finished during a nested drag sent the list an ACTION_UP while the finger was still down.
         val list = RecordingScroll(activity).apply {
-            addView(LinearLayout(activity).apply { addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000)) })
+            addView(
+                LinearLayout(activity).apply {
+                    addView(View(activity), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 3000))
+                }
+            )
         }
         val layout = show(layout(list))
         layout.autoRefresh(0)
@@ -1063,7 +1145,9 @@ class CYLRefreshKotlinIssuesTest {
         list.actions.clear()
         layout.finishRefresh(0)
         idle()
-        assertFalse("no ACTION_UP before the finger lifts: ${list.actions}", list.actions.contains(MotionEvent.ACTION_UP))
+        assertFalse(
+            "no ACTION_UP before the finger lifts: ${list.actions}", list.actions.contains(MotionEvent.ACTION_UP)
+        )
     }
 
     @Test
@@ -1086,18 +1170,25 @@ class CYLRefreshKotlinIssuesTest {
         // Native graphics: the legacy shadows measure every character 1 pixel wide, so no text ever wraps.
         val text = android.widget.TextView(activity).apply {
             id = View.generateViewId()
-            text = "A long line of text that cannot fit on one line of a narrow screen, so it has to wrap onto more lines."
+            text =
+                "A long line of text that cannot fit on one line of a narrow screen, so it has to wrap onto more lines."
         }
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(
+                text,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            )
             addView(content(3000))
         }
         val layout = layout(box)
         layout.setFixedHeaderViewId(text.id)
         show(layout)
         idle(100)
-        assertTrue("wraps: ${text.lineCount} lines, ${text.height} px", text.lineCount > 1 && text.height >= text.lineCount * text.lineHeight * 0.9)
+        assertTrue(
+            "wraps: ${text.lineCount} lines, ${text.height} px",
+            text.lineCount > 1 && text.height >= text.lineCount * text.lineHeight * 0.9
+        )
     }
 
     @Test
@@ -1126,13 +1217,23 @@ class CYLRefreshKotlinIssuesTest {
     fun aSidewaysListInsideScrollsSideways() {
         // #1500: a sideways list inside the content (in a list's header) could not be scrolled on its own.
         val row = recycler(activity, 30).apply {
-            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(activity, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false)
+            layoutManager = androidx.recyclerview.widget.LinearLayoutManager(
+                activity, androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false
+            )
         }
-        val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200)); addView(content(3000)) }
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200))
+            addView(content(3000))
+        }
         val layout = show(layout(box))
         val t = SystemClock.uptimeMillis()
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 300f, 100f, 0))
-        repeat(10) { layout.dispatchTouchEvent(MotionEvent.obtain(t, t + 16L * (it + 1), MotionEvent.ACTION_MOVE, 300f - 20f * (it + 1), 102f, 0)); idle(16) }
+        repeat(10) {
+            layout.dispatchTouchEvent(
+                MotionEvent.obtain(t, t + 16L * (it + 1), MotionEvent.ACTION_MOVE, 300f - 20f * (it + 1), 102f, 0)
+            ); idle(16)
+        }
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t + 200, MotionEvent.ACTION_UP, 100f, 102f, 0))
         idle()
         assertTrue("scrolled sideways: ${row.computeHorizontalScrollOffset()}", row.computeHorizontalScrollOffset() > 0)
@@ -1171,7 +1272,11 @@ class CYLRefreshKotlinIssuesTest {
         idle(100)
         val t = SystemClock.uptimeMillis()
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, 200f, 400f, 0))
-        repeat(4) { layout.dispatchTouchEvent(MotionEvent.obtain(t, t + 8L * (it + 1), MotionEvent.ACTION_MOVE, 200f, 400f - 60f * (it + 1), 0)) }
+        repeat(4) {
+            layout.dispatchTouchEvent(
+                MotionEvent.obtain(t, t + 8L * (it + 1), MotionEvent.ACTION_MOVE, 200f, 400f - 60f * (it + 1), 0)
+            )
+        }
         layout.dispatchTouchEvent(MotionEvent.obtain(t, t + 40, MotionEvent.ACTION_UP, 200f, 160f, 0))
         idle(30)
         val before = list.scrollY
@@ -1217,7 +1322,11 @@ class CYLRefreshKotlinIssuesTest {
         val down = SystemClock.uptimeMillis()
         var y = 400f
         layout.dispatchTouchEvent(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, 200f, y, 0))
-        repeat(5) { y -= 30f; layout.dispatchTouchEvent(MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0)); idle(16) }
+        repeat(5) {
+            y -= 30f; layout.dispatchTouchEvent(
+                MotionEvent.obtain(down, down + 16L * (it + 1), MotionEvent.ACTION_MOVE, 200f, y, 0)
+            ); idle(16)
+        }
         layout.finishLoadMoreWithNoMoreData()
         layout.setEnableLoadMore(false)
         idle(1000)
@@ -1238,7 +1347,9 @@ class CYLRefreshKotlinIssuesTest {
     private fun field(obj: Any, name: String): Any? {
         var c: Class<*>? = obj.javaClass
         while (c != null) {
-            try { return c.getDeclaredField(name).apply { isAccessible = true }.get(obj) } catch (_: NoSuchFieldException) { c = c.superclass }
+            try {
+                return c.getDeclaredField(name).apply { isAccessible = true }.get(obj)
+            } catch (_: NoSuchFieldException) { c = c.superclass }
         }
         throw NoSuchFieldException(name)
     }
@@ -1252,7 +1363,8 @@ class CYLRefreshKotlinIssuesTest {
         val list = content(3000)
         val box = FrameLayout(activity).apply { addView(list) }
         val layout = show(layout(box))
-        val wrapper = CYLRefreshLayout::class.java.getDeclaredField("mRefreshContent").apply { isAccessible = true }.get(layout)
+        val wrapper =
+            CYLRefreshLayout::class.java.getDeclaredField("mRefreshContent").apply { isAccessible = true }.get(layout)
         assertEquals(list, wrapper.javaClass.getMethod("getScrollableView").invoke(wrapper))
         val pager = Class.forName("com.cyl.refresh.layout.util.CYLRefreshUtil").getMethod("isPager", View::class.java)
         assertFalse(pager.invoke(null, box) as Boolean)

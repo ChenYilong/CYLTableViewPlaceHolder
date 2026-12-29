@@ -4,6 +4,7 @@ name: Android
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'Cartfile', 'Examples/Example-Scenarios/Sources/CYLScenarioExample.bundle/Configurations/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
@@ -19,6 +20,35 @@ env:
   CYL_TABBAR_COMMIT: 57cbbee3dc6a81c0f5b19684b242f66c2617ec63
 
 jobs:
+  # First job: no other job starts when the base branch does not merge into the pull request head (docs/instructions/ci.md,
+  # "Merge conflict gate"). On push and workflow_dispatch the job runs with its steps skipped: a job skipped by its own `if`
+  # would also skip every job behind `changes`.
+  conflict-gate:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflicts (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The head itself: a pull request with conflicts has no refs/pull/N/merge.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Merge the base branch into the pull request head
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
+            exit 0
+          fi
+          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
+          git diff --name-only --diff-filter=U
+          exit 1
+
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
   # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
@@ -26,7 +56,10 @@ jobs:
   # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
   # run when skipped).
   changes:
+    # Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (Android)
+    needs: conflict-gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
