@@ -42,7 +42,8 @@ Pods/
 # (https://github.com/ChenYilong/CYLTabBarController/blob/master/.gitignore), with its project name replaced by
 # CYLTableViewPlaceHolder. Rules already listed above are repeated where CYLTabBarController lists them, so the two files
 # can be compared section by section. Paths that exist only in CYLTabBarController (Example-Shared/PAGResources,
-# Example-SwiftUI-Rive, Example-loadTabBarIconsFroNework) are left out. Re-check before every commit (instructions.md).
+# Example-SwiftUI-Rive, Example-loadTabBarIconsFroNework, CrossPlatform/flutter_cyltabbar) are left out. Re-check before
+# every commit (instructions.md).
 # ---------------------------------------------------------------------------------------------------------------------
 .DS_Store
 CYLTableViewPlaceHolder.xcodeproj/project.xcworkspace/xcuserdata/chenyilong.xcuserdatad/UserInterfaceState.xcuserstate
