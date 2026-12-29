@@ -62,14 +62,14 @@ done
 git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
 # Since 2026-12-28 the skills live in docs/instructions/skills and .agents/skills is a symlink to them. The mirror keeps the old
 # layout with real files: its install commands and plugin.json name that path.
-if [ -d "$WORK/archive/docs/instructions/skills" ]; then
+if [[ -d "$WORK/archive/docs/instructions/skills" ]]; then
     rm -rf "$WORK/archive/.agents/skills"
     mkdir -p "$WORK/archive/.agents"
     mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
     rm -rf "$WORK/archive/docs"
     # plugin.json names the real folder in this repository; in the mirror the skills are at .agents/skills.
     PLUGIN="$WORK/archive/.claude-plugin/plugin.json"
-    if [ -f "$PLUGIN" ]; then
+    if [[ -f "$PLUGIN" ]]; then
         sed 's#"\./docs/instructions/skills/#"./.agents/skills/#' "$PLUGIN" > "$WORK/plugin.json"
         mv "$WORK/plugin.json" "$PLUGIN"
     fi
