@@ -41,9 +41,11 @@ Pods/
 # Synced from CYLTabBarController's .gitignore
 # (https://github.com/ChenYilong/CYLTabBarController/blob/master/.gitignore), with its project name replaced by
 # CYLTableViewPlaceHolder. Rules already listed above are repeated where CYLTabBarController lists them, so the two files
-# can be compared section by section. Paths that exist only in CYLTabBarController (Example-Shared/PAGResources,
-# Example-SwiftUI-Rive, Example-loadTabBarIconsFroNework, CrossPlatform/flutter_cyltabbar) are left out. Re-check before
-# every commit (instructions.md).
+# can be compared section by section. Paths that exist only in CYLTabBarController are left out: its flutter_cyltabbar
+# Runner.xcworkspace (CrossPlatform/flutter_cyltabbar), its cylclassifymenu copies (HarmonyOS, WeChat mini program,
+# Example-Android) and its HarmonyOS rawfile/pag/. Its example folders (Example-Shared/PAGResources,
+# Example-SwiftUI-Rive, Example-loadTabBarIconsFroNework) are synced too, as listed below, and are harmless here.
+# Re-check before every commit (instructions.md).
 # ---------------------------------------------------------------------------------------------------------------------
 .DS_Store
 CYLTableViewPlaceHolder.xcodeproj/project.xcworkspace/xcuserdata/chenyilong.xcuserdatad/UserInterfaceState.xcuserstate
