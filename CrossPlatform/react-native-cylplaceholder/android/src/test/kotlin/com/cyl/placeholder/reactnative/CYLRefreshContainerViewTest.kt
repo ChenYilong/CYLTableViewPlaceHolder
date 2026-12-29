@@ -84,8 +84,8 @@ class CYLRefreshContainerViewTest {
         val view = CYLRefreshContainerView(activity)
         var passes = 0
         var asking = false
-        // Content that asks for a layout from its own onLayout, itself and the container; the limit keeps a repeat from hanging
-        // the test.
+        // Content that asks for a layout from its own onLayout, itself and the container; the limit keeps a repeat
+        // from hanging the test.
         val content = object : ScrollView(activity) {
             override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
                 super.onLayout(changed, l, t, r, b)
