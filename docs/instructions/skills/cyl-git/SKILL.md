@@ -5,7 +5,7 @@ description: Use before any git operation in this repository (commit, push, pull
 
 # Git operations in CYLTableViewPlaceHolder
 
-1. **Read [docs/instructions/git.md](../../../docs/instructions/git.md) in full** before every git operation (owner's rule,
+1. **Read [docs/instructions/git.md](/docs/instructions/git.md) in full** before every git operation (owner's rule,
    2026-11-22): commit, push, pull, branch, merge, rebase, tag, cherry-pick, or a pull request. Do not rely on the
    one-line summaries in `AGENTS.md` / `instructions.md`.
 2. Then run the git command following that file: among others, `touch .git/NO_AUTO_SYNC && mkdir -p .git/hooks &&

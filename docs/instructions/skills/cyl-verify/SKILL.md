@@ -246,7 +246,7 @@ component (hand it to the owning session); an example changes only by calling an
   `<sheet>.sheet.json` sidecar), originals are named `<platform>-...-<commit>-<yyyymmdd>`, and
   `python3 scripts/check_screenshots.py` must pass before every commit that adds an image (a local check; CI does not run it). Never add to
   `docs/assets/screenshot-legacy.txt`. After every pull, read the rule changes it brought
-  (`git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md .agents/skills`) before committing; never pull and commit in
+  (`git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md docs/instructions/skills`) before committing; never pull and commit in
   one command. See `instructions.md`, "Enforcement: every screenshot passes the checker" and "Re-read the rules a pull
   changes".
 
