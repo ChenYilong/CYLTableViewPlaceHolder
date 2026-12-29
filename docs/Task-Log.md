@@ -5183,3 +5183,58 @@ Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and 
 - TODO: decide whether `codegraph.json` goes into `.gitignore` or is committed (owner's decision). Score 0.
 - PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open as a draft, not merged. The `.gitignore` sentence in "Result" describes the run; the same pull request adds the rule.
 - **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
+
+### 2026-12-28 Parity with CYLSearchViewController: draft CI skip and agent files under docs/instructions (branch `ChenYilong/ci-draft-skip-agent-files`)
+
+- **Prompt (coordinator task `task_5e67c5551884`, verbatim except that the absolute path of the CYLSearchViewController clone is written relative):**
+
+```text
+Owner asked in the group room (28 Dec): double check whether we have the same tasks CYLSearch has done, namely (1) ci: skip CI on drafts and (2) move agent instruction files into docs/instructions. If not, create a PR to start the task. Already ruled out by the coordinator: no open or merged PR titled with draft CI; PR 121 is open and docs-only (docs/Task-Log.md); item 108 says the root agent files are all under 200 lines and nothing was moved. The workflows ios.yml, ios15-runtime.yml and android.yml are reported to trigger on draft PRs. Steps. 1. Read the CYLSearch repo at ../CYLSearchViewController: its git log (subjects of the draft-CI and agent-file commits), its .github/workflows draft conditions, and where its agent instruction files and skills now live. Record exact commit subjects. 2. Compare with this repo master: which workflows run on draft PRs, and where AGENTS.md, CLAUDE.md, skills and docs/learn-codebase live. Check gh pr list --state all for any existing PR that already does this. 3. If something is missing: branch from master, apply the same change adapted to this repo. Keep every job name unchanged, and keep the 19 branch-protection required contexts unchanged (gh api repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks). Keep root CLAUDE.md working by the agent tools (it imports AGENTS.md). Open a DRAFT PR with a conventional commit title. Do not mark it ready, do not merge, do not cancel or rerun any CI, and do not touch PR 106, PR 121 or any other open PR. If everything already exists, open no PR and say so. 4. Report: what CYLSearch has, what this repo had, the new PR number and link (if any), and what you could not verify. Name the cross-platform part (ci workflows that serve Android too, and the instruction-file move), because the owner split gives cross-platform work to the Android bot. Use skill cyl-git before any git operation and skill cyl-ci-wait before pushing.
+```
+
+- **Outside files read** (authorized by the advisor, 2026-12-28): `../CYLSearchViewController`, its git history, workflows and the paths of its agent files and skills, to copy the two changes.
+- **Source:** its pull request 109, open on 2026-12-28: `ci: 🎡 skip CI on draft pull requests`, `docs: 📝 move skills and learn-codebase to instructions`.
+- **Rubric:** 100 = a draft runs no job, the ready run reports all 19 required contexts, job names unchanged, skills and `CLAUDE.md` load as before, the SwiftPM mirror keeps `.agents/skills` with real files; 60 = both changes in a draft pull request with the job names unchanged.
+- TODO: the ready path is not verified. Score 90; verify on a ready run that every required context reports and no job is skipped as documents-only.
+- TODO: a checkout without symlink support (Windows with `core.symlinks=false`) sees `.agents/skills` as a text file. Score unverified; a `Win…` session checks that its agent lists the skills.
+- TODO: the build, test and demo jobs of `iOS`, `iOS 15 runtime` and `Android` were not run locally for this branch. Score 0; verify them on the `ready_for_review` run.
+- TODO: after the merge, each computer whose `CLAUDE_MEM_MEMORY_WATCH_ROOTS` watches `docs/learn-codebase` changes it to `docs/instructions/learn-codebase`. Score 0; verify with the preflight script of the learn-codebase guide.
+- **Follow-up (coordinator task `task_5cead0ffa700`, Windows findings on 0de3646):** references that went through the new symlinks now name the real folders (a checkout with `core.symlinks=false` turns a symlink into a one-line text file); the symlinks stay, and `sync-spm-mirror.sh` rewrites the `plugin.json` paths for the mirror.
+- TODO: an agent that only discovers skills in `.agents/skills` (Codex) finds none in a checkout without symlink support. Score 0; a `Win…` session checks it and the owner decides whether real copies are worth the duplication.
+- **Revert (2026-12-28, item 108; coordinator task `task_3997c9012cfb`):** the owner chose to revert the change that stopped a CI run after its first failed job (`aa35394`, `a0f0cae`); those commits' Task-Log lines went with the revert. The agent-file move and the draft-PR CI skip stay.
+- **Merge conflict gate (2026-12-28, coordinator task `task_f4b53b2af244`), the task verbatim:**
+
+```text
+Owner room instruction, appended to PR 129: before CI, check merge conflicts; if there are merge conflicts, do not start and do not continue CI steps. Base: PR 129 head 821c41326d6fac2783e434c713f9d2f16061ed58, the revert head. Work on ChenYilong/ci-draft-skip-agent-files. Read docs/instructions/git.md and docs/instructions/ci.md first. Do: 1. Add a conflict gate job to each workflow that runs CI on pull_request (ios.yml, ios15-runtime.yml, android.yml and any other CI workflow; list them). The gate runs first and only for pull_request. Check out the PR head explicitly (ref: github.event.pull_request.head.sha, fetch-depth: 0), then try to merge the base branch into it with --no-commit --no-ff. Fail with a clear message on conflict. Note that a PR with conflicts has no refs/pull/N/merge, so the default checkout can fail; do not rely on it. Keep permissions to contents: read. 2. Make the first real job of each workflow (the changes job, or the first job when there is none) need the gate, so with a conflict no CI job starts or continues. Keep job names, triggers, the draft guard, ready_for_review, concurrency and the 19 required contexts unchanged. 3. Push and workflow_dispatch runs must still start: the gate is skipped on push, and a skipped gate must not block dependents. Check this carefully (a needs on a skipped job skips the dependent unless the condition allows it). 4. Verify on a clean clone: actionlint or yamllint, and the five Docs navigation commands. Simulate the merge check on a conflicting and a clean sample branch in a scratch repo; push nothing. Use skill cyl-git for git and skill cyl-ci-wait before any push. Commit locally on top of 821c413 as a new commit (no amend, no force). Do NOT push; the coordinator will ask the owner for approval. Report: the commit hash; each workflow changed; the gate command; each needs: added; how push and workflow_dispatch still run; checks and results; what you could not verify (a real conflict on GitHub).
+```
+
+- **Done:** job `conflict-gate` added to `ios.yml`, `android.yml` and `ios15-runtime.yml`; `changes` needs it. Full marks: a conflict stops every job on GitHub and push runs are unchanged. Pass: the gate command is verified locally and actionlint passes.
+- TODO: the gate is not verified on GitHub (a real conflict, a push run, a fork pull request). Score 60 until the first ready run and the first push to `master` show it.
+- **Removed again (2026-12-29, item 132; coordinator task `task_9353eb8629a0`):** the owner keeps the change that stopped a CI run after its first failed job off this pull request; the lines of `f38123f7` and the text about it are removed. The merge conflict gate and the iOS 15 gate fix (`89191be8`, coordinator task `task_cf6e99ddc024`) stay.
+
+### 2026-12-29 Fix the documents and the description of pull request 129 (branch `ChenYilong/ci-draft-skip-agent-files`)
+
+- **Prompt (coordinator task `task_9f5c609c82ad`, verbatim):**
+
+```text
+Owner answer (item 108): fix docs and description now, new head. Approved push: one fast-forward commit on top of 89191be8, no force.
+
+Scope: docs and PR description only. Do not change any workflow file, any script, or the symlinks.
+
+Fix these, from the fresh review of 89191be8 (85/100, gate 90; review comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/129#pullrequestreview-6540596155):
+1. docs/instructions/ci.md, "Merge conflict gate": the "Every other job: needs: changes" line and the section must say that iOS 15 runtime now runs on ubuntu-latest and fails when the conflict gate fails or is cancelled, instead of being skipped. Name the exception.
+2. docs/instructions/ci.md lines 119-120: "the workflows grant actions: write" is stale; the permission is per job now. Fix the pointer "never cancel the head's run by hand below" (it points to line 109, which is above).
+3. docs/Task-Log.md, the two 2026-12-28 entries: drop the stale "stays draft by order" wording, and quote the conflict gate instruction and the re-apply task verbatim, not paraphrased.
+4. instructions.md: add index lines for "Merge conflict gate" and "A failed job stops its run".
+5. README.md:352: link text shows the old path; update it to the current path.
+6. docs/instructions/skills/cyl-git/SKILL.md:8: the relative link ../../git.md; make it resolve from the file's real location, and note in the PR description that .agents/skills and .claude/skills only work with core.symlinks true.
+7. docs/skills/cyl-integrate-placeholder: the old shared URL returns 404 after merge; point it at the current location.
+8. PR description (gh pr edit 129 --body-file): describe the conflict gate (three workflows), the stop-early cancel step (15 jobs in ios.yml and android.yml, actions: write per job), the iOS 15 runtime change, the draft state, and what is NOT verified: the cancel step on GitHub, a real conflict, a fork PR, a Windows checkout, the symlink limit with core.symlinks false. No ready_for_review claim.
+
+Checks before the push, all must return 0: actionlint on the workflows; update-docs-navigation.py --check; android-api-map.py --check; ios-android-parity.py --check; shellcheck; Localization scripts; check-lint.
+
+Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is already ready), do not merge, do not touch PRs 126 or 124. Report the new head sha, the check results, and the list of files changed. Then stop; a fresh review follows.
+```
+
+- **Rubric:** 100 = the review's documentation findings are fixed and the description matches the head; 60 = the listed checks return 0.
+- TODO: an address under `docs/skills/cyl-integrate-placeholder/` still returns 404 on GitHub while that path is a symlink; `docs/skills/README.md` points to the current place. Score 50; a real pointer file there needs the symlink replaced, which this task excludes.

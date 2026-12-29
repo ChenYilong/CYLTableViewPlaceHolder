@@ -1,6 +1,6 @@
 # FAQ：learn-codebase 笔记与 claude-mem 的路径
 
-> **历史问答（2026-11-29）。** 本文记录移动笔记之前的问答：下文提到的原路径、“未设置监听”和仓库状态描述的是当时的情况，之后文件夹已移到 `docs/learn-codebase/` 并加入监听。现行做法以 [`../README.md`](../README.md) 为准。提交到公开仓库前已删去本机路径、其他任务的文件名和本机记录编号。本文只有中文，是中英双语文档规则的例外。
+> **历史问答（2026-11-29）。** 本文记录移动笔记之前的问答：下文提到的原路径、“未设置监听”和仓库状态描述的是当时的情况，之后文件夹已移到 `docs/learn-codebase/` 并加入监听，2026-12-28 又移到 `docs/instructions/learn-codebase/`。现行做法以 [`../README.md`](../README.md) 为准。提交到公开仓库前已删去本机路径、其他任务的文件名和本机记录编号。本文只有中文，是中英双语文档规则的例外。
 
 > 编写日期：2026-11-29。依据：本机安装的 claude-mem 17.0.2 插件源码（压缩后的代码）、本机数据库（只读查询）和日志。没有做实际改配置的实验。标注“推断”的内容未经验证。
 
@@ -74,7 +74,7 @@ claude-mem 正常的交付物流程是反方向的（Stop 钩子 = 回合结束�
 可以用另一个功能：`CLAUDE_MEM_MEMORY_WATCH_ROOTS`（本机目前为空）。它是一个 JSON 数组的字符串，最多 8 项，每项含绝对路径 `path` 和项目名 `project`：
 
 ```json
-[{"path": "~/code/CYLTableViewPlaceHolder/docs/learn-codebase", "project": "CYLTableViewPlaceHolder"}]
+[{"path": "~/code/CYLTableViewPlaceHolder/docs/instructions/learn-codebase", "project": "CYLTableViewPlaceHolder"}]
 ```
 
 不想公开也不想移动文件时，`path` 可以直接指向现在这个笔记文件夹（现有笔记都小于 64 KB；路径中的 `.claude-mem` 不受“跳过点开头项目”影响，该规则只检查子项）。
