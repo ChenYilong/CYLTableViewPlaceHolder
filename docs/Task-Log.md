@@ -5216,10 +5216,14 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 
 ### 2026-12-29 Follow-up to pull request 129, for 2.0.6 (branch `chore/pr129-followup-2.0.6`)
 
-- **Prompt (coordinator task `task_e0be49107b1c`, the task and its work list verbatim):**
+- **Prompt (coordinator task `task_e0be49107b1c`, verbatim):**
 
 ```text
 Follow-up to PR 129 of ChenYilong/CYLTableViewPlaceHolder. Open a DRAFT PR on a NEW branch with a bumped version in the title. Stop once that draft PR is open.
+
+Context
+- PR 129 ("ci, learn-codebase, codegraph, conflict: skip CI on drafts, move agent files to instructions, stop on merge conflicts") was merged by the owner on GitHub at 10:06Z. Master is now 629453e5.
+- The owner decided (Orca item 138): fix the review deductions in a follow-up. The owner decided (Orca item 139): leftover TODOs from a merged PR go to a new branch and a draft PR, with a bumped version in the title. This is that follow-up.
 
 Work to do, in this order
 1. docs/instructions/ci.md, around line 132 on master (check the line number on the fresh master): the text says no CI step goes on after a conflict, but the merge conflict gate only checks when the run starts. Correct the sentence so it says what the gate really does. Change nothing else in that section.
@@ -5227,9 +5231,31 @@ Work to do, in this order
 3. .agents/skills and .claude/skills are symlinks. On a Windows checkout with core.symlinks false they become one-line text files, and an agent that finds skills only there finds none. Add a short note, in the setup or skills section that already explains skills, that Windows checkouts need git config core.symlinks true. Use the existing structure; do not add a new file.
 4. SonarCloud annotations: on PR 129, scripts/sync-spm-mirror.sh lines 65 and 72 were changed from [ to [[. The rest of that script still uses [ for its conditional tests (on master, for example lines 25, 30, 42, 44, 48, 87, 90, 104). Convert every remaining [ conditional test in that script to [[ with the same meaning. Keep bash -n and shellcheck clean.
 5. Do not change git history. The merged title named codegraph, though the diff had no codegraph change. Note that in the follow-up PR body only; do not alter any merged commit.
+
+Rules
+- Read docs/instructions/git.md in full before any git operation (fetch included), and follow it: git cz style, English only, no Chinese characters in commits, hooks and the .gitignore check.
+- Work from a fresh worktree started from origin/master. Create a new branch with the prefix chore/pr129-followup- and the version in its name.
+- Find how this project versions itself (the version file, the podspec or Package version, the changelog, and past release or bump titles). Choose the bumped version by that convention, and say in the report how you chose it.
+- Commit in one or a few git cz style commits. Push the new branch. Open a DRAFT PR against master. Put the bumped version in the PR title. The PR body lists the five items above and says item 5 is a note only.
+- Keep the PR a draft. Never mark it ready, never merge, never force push.
+- Do not edit docs/instructions/docs.md (owner rule). Keep every instruction file within its 200-line limit.
+- Never push to chore/remaining-todos-2026-12-24, chore/release-prep-2026-12-23, or PR 106's branch.
+- Verify before opening the PR: bash -n and shellcheck on scripts/sync-spm-mirror.sh; actionlint if you touch any workflow; the docs navigation check, and the localization and license checks that docs/instructions/git.md or ci.md name. Report each result as pass or fail.
+
+Report: the new branch name, the draft PR number and link, the bumped version and how you chose it, the commits, the verification results, and anything you could not do.
 ```
 
 - **Context:** the owner merged pull request 129 (`master` is `629453e5`) and chose to fix the review deductions in a follow-up draft pull request (Orca items 138 and 139). 2.0.6 is the next patch of the core line (podspec and tag 2.0.5); no version file changes, releases are the owner's.
 - **Rubric:** 100 = items 1 to 4 are done, the draft pull request lists all five, the checks pass, and the symlink note is proven on a Windows checkout; 60 = items 1 to 4 are done and the checks pass.
+- **Added by the coordinator (message `msg_dbbe32dbb1ad`, the four deductions verbatim):** review of `d510382c`, 91/100.
+
+```text
+1. cyl-git/SKILL.md line 8 has a root-absolute link. Make it a relative link.
+2. docs/skills/README.md and docs/learn-codebase/README.md are English only. The project rule for docs is bilingual Chinese and English. Add the Chinese part, or if that is out of scope, say why in the PR description.
+3. The PR title named codegraph but no codegraph change was made. Do not rename the merged PR. Say so in the follow-up PR description.
+4. The skills plugin.json docs: check plugin.json for paths to docs/learn-codebase or docs/skills and point them at docs/instructions/learn-codebase and the matching docs/instructions paths on master. The folder moved there when PR 129 merged.
+```
+
+- **Deductions 1 to 4:** link is `../../git.md`; both README files are bilingual; 3 is item 5; `.claude-plugin/plugin.json` already names `docs/instructions/skills/` and all five paths exist, so nothing changed there.
 - **Item 2:** `README.md` already used the new path; only the 2026-12 entry naming the old file as existing was changed. The quoted prompt, the 404 TODO above and `docs/skills/README.md` name the old address on purpose and stay.
 - TODO: the Windows symlink note in `AGENTS.md` is not tried on a checkout. Score 60; a `Win…` session makes a clone with `core.symlinks=true` and lists the skills.
