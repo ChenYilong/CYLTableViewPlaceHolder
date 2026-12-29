@@ -96,7 +96,7 @@ the lowest weight").
 
 ## Where integrators start, per platform
 
-Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/instructions/learn-codebase/notes/`); nothing was built or run.
 
 - **iOS / SwiftPM / CocoaPods:** public headers under `CYLTableViewPlaceHolder/`; SwiftPM glue in `CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift` and `CYLTableViewPlaceHolder/Package/ObjC/`; `Package.swift` at the root. `placeholderBadgeValue` and `badgeLabel` are deprecated: use `badgeAnchorView.cyl_badge` (`CYLPlaceholderView.swift:593,603`).
 - **HUD:** `CYLPlaceholderHUD` has a silent top bar (`progressStyle` `.box`/`.topBar`, `topBarHeight` default 3; `CYLPlaceholderHUD.h:113-122`). Android: `hud/CYLPlaceholderHUD.kt:64-74` (call `sharedHUD(container)` first, `:660`). HarmonyOS: set `CYLPlaceholderSharedHUD().containerView = this.getUIContext()` (`pages/Index.ets:99`).

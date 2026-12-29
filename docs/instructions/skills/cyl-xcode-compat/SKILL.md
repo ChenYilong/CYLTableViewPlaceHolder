@@ -39,7 +39,7 @@ deployment target, or podspec.
 
 ## Integration paths and minimum versions (for integrators)
 
-Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/instructions/learn-codebase/notes/`); nothing was built or run.
 
 - **CocoaPods** (`CYLTableViewPlaceHolder.podspec:3,15,16`): version `2.0.5`, iOS 15.0 minimum, static framework, default subspec `Core`. `Core` depends on `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, so a CocoaPods app's Podfile must pin them (`:git` plus `:commit`; see `docs/instructions/code.md`, "Depending on CYLTabBarController").
 - **Animation needs an animation subspec** of this pod (`Lottie`, `LottieSwift`, `PAG`, `PAGEnterprise`, `Rive`, `SVGA`, `GIF`); adding `CYLAnimatedItem/<Type>` alone shows still images only. `PAG` and `PAGEnterprise` exclude each other (`CYLTableViewPlaceHolder.podspec:62-117`).
