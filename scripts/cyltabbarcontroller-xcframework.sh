@@ -108,12 +108,12 @@ mkdir -p Carthage/Build
 # No .swiftinterface: the same Xcode builds this framework and its users, which then load the binary .swiftmodule. Swift 6.2
 # (Xcode 26.6) crashed rebuilding CYLTabBarController's module from its interface ("Redundant conformance requirements
 # in signature <Self where Self : CYLBadgeTextDisplaying>", Demo . on d214229; docs/Task-Log.md).
-xcodebuild -create-xcframework "${tabbar_args[@]}" -allow-internal-distribution -output "$OUTPUT"
+xcodebuild -create-xcframework "${tabbar_args[@]}" -allow-internal-distribution -output "$OUTPUT"  # ast-grep-ignore: bash-empty-array-nounset -- destinations has at least one entry, so the loop fills it
 if [[ "$split" == 1 ]]; then
-  xcodebuild -create-xcframework "${item_args[@]}" -allow-internal-distribution -output "$ITEM_OUTPUT"
+  xcodebuild -create-xcframework "${item_args[@]}" -allow-internal-distribution -output "$ITEM_OUTPUT"  # ast-grep-ignore: bash-empty-array-nounset -- filled for every destination when split is 1
 fi
 if [[ ${#package_args[@]} -gt 0 ]]; then
-  xcodebuild -create-xcframework "${package_args[@]}" -allow-internal-distribution -output "$PACKAGE_OUTPUT"
+  xcodebuild -create-xcframework "${package_args[@]}" -allow-internal-distribution -output "$PACKAGE_OUTPUT"  # ast-grep-ignore: bash-empty-array-nounset -- guarded by the count check above
 fi
 # lower_args holds "<scheme> -framework <path>" triples, one per scheme and destination: create one xcframework per scheme.
 for scheme in "${lower[@]+"${lower[@]}"}"; do
@@ -123,7 +123,7 @@ for scheme in "${lower[@]+"${lower[@]}"}"; do
     [[ "${lower_args[$i]}" != "$scheme" ]] || args+=("${lower_args[$((i + 1))]}" "${lower_args[$((i + 2))]}")
     i=$((i + 3))
   done
-  xcodebuild -create-xcframework "${args[@]}" -allow-internal-distribution -output "Carthage/Build/$scheme.xcframework"
+  xcodebuild -create-xcframework "${args[@]}" -allow-internal-distribution -output "Carthage/Build/$scheme.xcframework"  # ast-grep-ignore: bash-empty-array-nounset -- the lower schemes come with the split layout, which fills lower_args
 done
 # Diagnostic: what each simulator binary loads at run time, and which Swift package products were built as frameworks.
 # Apps that embed only the xcframeworks above stop at launch when one of these needs another dynamic framework.

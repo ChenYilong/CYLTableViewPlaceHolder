@@ -1,3 +1,4 @@
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh
 
 import android.content.Context
@@ -123,7 +124,8 @@ internal class CYLCupertinoHeaderView(context: Context) : SimpleComponent(contex
         if (!indicator.isAnimating) indicator.progress = percent
     }
 
-    override fun onStartAnimator(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) = indicator.startAnimating()
+    override fun onStartAnimator(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) =
+        indicator.startAnimating()
 
     override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int {
         indicator.stopAnimating()
@@ -188,11 +190,14 @@ open class CYLRefreshCupertinoFooter(context: Context) : CYLRefreshAutoFooter(CY
  * Forwards a footer's events to a header's view drawn upside down (iOS draws the header styles below the list the
  * same way): the layout's footer states become the header states they mirror.
  */
-internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : SimpleComponent(styleHeader.view.context, null, 0), RefreshFooter {
+internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : SimpleComponent(
+    styleHeader.view.context, null, 0
+), RefreshFooter {
 
     /**
-     * The "no more data" text (iOS `CYLRefreshDrawnFooter` shows the label only in that state, from `CYLRefresh.strings`): the same
-     * localized string as the classic footer's `srl_footer_nothing`; the hosted style is hidden while it shows.
+     * The "no more data" text (iOS `CYLRefreshDrawnFooter` shows the label only in that state, from
+     * `CYLRefresh.strings`): the same localized string as the classic footer's `srl_footer_nothing`; the hosted style
+     * is hidden while it shows.
      */
     internal val noMoreDataLabel = TextView(styleHeader.view.context).apply {
         text = context.getString(R.string.srl_footer_nothing)
@@ -205,8 +210,15 @@ internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : Simp
         // The header draws upside down, so its drawing grows from the footer's edge.
         styleHeader.view.scaleY = -1f
         (styleHeader.view.parent as? ViewGroup)?.removeView(styleHeader.view)
-        addView(styleHeader.view, RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        addView(noMoreDataLabel, RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { addRule(RelativeLayout.CENTER_IN_PARENT) })
+        addView(
+            styleHeader.view,
+            RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        addView(
+            noMoreDataLabel,
+            RelativeLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                .apply { addRule(RelativeLayout.CENTER_IN_PARENT) }
+        )
     }
 
     override val spinnerStyle: SpinnerStyle get() = styleHeader.spinnerStyle
@@ -223,22 +235,26 @@ internal class CYLDrawnFooterView(private val styleHeader: RefreshHeader) : Simp
 
     override fun setPrimaryColors(vararg colors: Int) = styleHeader.setPrimaryColors(*colors)
 
-    override fun onInitialized(kernel: RefreshKernel, height: Int, maxDragHeight: Int) = styleHeader.onInitialized(kernel, height, maxDragHeight)
+    override fun onInitialized(kernel: RefreshKernel, height: Int, maxDragHeight: Int) =
+        styleHeader.onInitialized(kernel, height, maxDragHeight)
 
     override fun onMoving(isDragging: Boolean, percent: Float, offset: Int, height: Int, maxDragHeight: Int) =
         styleHeader.onMoving(isDragging, percent, offset, height, maxDragHeight)
 
-    override fun onReleased(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) = styleHeader.onReleased(refreshLayout, height, maxDragHeight)
+    override fun onReleased(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) =
+        styleHeader.onReleased(refreshLayout, height, maxDragHeight)
 
-    override fun onStartAnimator(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) = styleHeader.onStartAnimator(refreshLayout, height, maxDragHeight)
+    override fun onStartAnimator(refreshLayout: RefreshLayout, height: Int, maxDragHeight: Int) =
+        styleHeader.onStartAnimator(refreshLayout, height, maxDragHeight)
 
-    override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int = styleHeader.onFinish(refreshLayout, success)
+    override fun onFinish(refreshLayout: RefreshLayout, success: Boolean): Int =
+        styleHeader.onFinish(refreshLayout, success)
 
     override fun onStateChanged(refreshLayout: RefreshLayout, oldState: RefreshState, newState: RefreshState) =
         styleHeader.onStateChanged(refreshLayout, headerStateOf(oldState), headerStateOf(newState))
 
-    // true: the layout then treats the footer as one that supports "no more data" (false printed a stack trace and left the
-    // footer drawing the style as if there were more).
+    // true: the layout then treats the footer as one that supports "no more data" (false printed a stack trace and left
+    // the footer drawing the style as if there were more).
     override fun setNoMoreData(noMoreData: Boolean): Boolean {
         styleHeader.view.visibility = if (noMoreData) INVISIBLE else VISIBLE
         noMoreDataLabel.visibility = if (noMoreData) VISIBLE else GONE
@@ -273,7 +289,8 @@ open class CYLRefreshDrawnFooter(
         this(styleClass.getConstructor(Context::class.java).newInstance(context))
 
     /**
-     * The header class this footer draws (`styleClass`): CYLRefreshMaterialHeader for CYLRefreshMaterialFooter, and so on.
+     * The header class this footer draws (`styleClass`): CYLRefreshMaterialHeader for CYLRefreshMaterialFooter, and so
+     * on.
      */
     val styleClass: Class<out CYLRefreshDrawnHeader> get() = style.javaClass
 }

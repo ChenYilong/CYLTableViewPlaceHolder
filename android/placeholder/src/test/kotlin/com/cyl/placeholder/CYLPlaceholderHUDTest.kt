@@ -125,7 +125,10 @@ class CYLPlaceholderHUDTest {
         idle(300)
         assertTrue("the second call did not start the wait again", hud.visible)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
-        assertEquals("a progress without a status keeps the waiting one", "Uploading", hud.placeholderView?.textLabel?.text.toString())
+        assertEquals(
+            "a progress without a status keeps the waiting one", "Uploading",
+            hud.placeholderView?.textLabel?.text.toString()
+        )
         assertEquals(0.6f, hud.progress)
         hud.showProgress(0.7f)
         assertTrue("shown: no new wait", hud.visible)
@@ -291,8 +294,18 @@ class CYLPlaceholderHUDTest {
     @Test
     fun hudInALinearLayoutCoversTheNearestOverlayingAncestor() {
         val page = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL }
-        page.addView(android.view.View(activity), android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
-        container.addView(page, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        page.addView(
+            android.view.View(activity),
+            android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        container.addView(
+            page,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
         val hud = CYLPlaceholderHUD(activity, page)
         hud.showWithStatus("Uploading tags…")
         org.robolectric.shadows.ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -309,7 +322,9 @@ class CYLPlaceholderHUDTest {
         val view = hud.placeholderView!!
         assertEquals(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, view.layoutParams.width)
         val density = activity.resources.displayMetrics.density
-        assertTrue(view.preferredMaxLayoutWidth in 1..((CYLPlaceholderHUD.MAXIMUM_WIDTH_DP - 32f) * density + 1).toInt())
+        assertTrue(
+            view.preferredMaxLayoutWidth in 1..((CYLPlaceholderHUD.MAXIMUM_WIDTH_DP - 32f) * density + 1).toInt()
+        )
         hud.dismiss()
     }
 }

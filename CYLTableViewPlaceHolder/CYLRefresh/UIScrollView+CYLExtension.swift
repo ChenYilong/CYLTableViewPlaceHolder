@@ -11,9 +11,9 @@
 //      stays in `UIScrollView+CYLExtension.h`. What Swift cannot express stays in `UIScrollView+CYLExtensionSupport.m`
 //      (rule 6): `+load`, which hands `cylInstallSideInsetWriter(_:reader:exceptionGuard:)` below the writer of the
 //      bottom, left and right insets, the reader of its depth (`cylIsWritingSideInset`, read by the Swift
-//      `CYLRefreshHeader`) and an `@try` / `@finally` guard for the header's own inset writes; the writer keeps the depth
-//      right with `@try` / `@finally` when a `contentInset` observer throws an Objective-C exception (Swift cannot catch
-//      one).
+//      `CYLRefreshHeader`) and an `@try` / `@finally` guard for the header's own inset writes; the writer keeps the
+//      depth right with `@try` / `@finally` when a `contentInset` observer throws an Objective-C exception (Swift
+//      cannot catch one).
 // [CN] 刷新控件使用的 inset、偏移、内容尺寸便捷访问与滚动采样，自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 6 步），
 //      Objective-C 存取方法不变。`CYLScrollDirection` 枚举保留在 `UIScrollView+CYLExtension.h`。Swift 无法表达的部分保留在
 //      `UIScrollView+CYLExtensionSupport.m`（第 6 条）：`+load` 把下、左、右 inset 的写入函数、其嵌套深度的读取函数（`cylIsWritingSideInset`，
@@ -28,7 +28,8 @@ import ObjectiveC
 // [CN] 写入 `contentInset`，并把这次写入计为侧边 inset 写入（`UIScrollView+CYLExtensionSupport.m`）。
 typealias CYLRefreshSideInsetWriter = @convention(block) (UIScrollView, UIEdgeInsets) -> Void
 
-// [EN] YES while a side-inset write runs (`UIScrollView+CYLExtensionSupport.m`). [CN] 侧边 inset 写入期间为 YES（`UIScrollView+CYLExtensionSupport.m`）。
+// [EN] YES while a side-inset write runs (`UIScrollView+CYLExtensionSupport.m`).
+// [CN] 侧边 inset 写入期间为 YES（`UIScrollView+CYLExtensionSupport.m`）。
 typealias CYLRefreshSideInsetWriteReader = @convention(block) () -> Bool
 
 // [EN] Runs `body`, then `cleanup` even when `body` throws an Objective-C exception (`@try` / `@finally` in
@@ -54,7 +55,8 @@ private enum CYLScrollExtensionKey {
 
 extension UIScrollView {
 
-    // [EN] Set once from `+load` (`UIScrollView+CYLExtensionSupport.m`). [CN] 由 `+load` 设置一次（`UIScrollView+CYLExtensionSupport.m`）。
+    // [EN] Set once from `+load` (`UIScrollView+CYLExtensionSupport.m`).
+    // [CN] 由 `+load` 设置一次（`UIScrollView+CYLExtensionSupport.m`）。
     private static var cylSideInsetWriter: CYLRefreshSideInsetWriter?
     // [EN] Set once from `+load`, with the writer. [CN] 由 `+load` 与写入函数一起设置一次。
     private static var cylSideInsetWriteReader: CYLRefreshSideInsetWriteReader?
@@ -66,14 +68,15 @@ extension UIScrollView {
 
     @objc(cyl_installSideInsetWriter:reader:exceptionGuard:)
     static func cylInstallSideInsetWriter(_ writer: @escaping CYLRefreshSideInsetWriter,
-                                           reader: @escaping CYLRefreshSideInsetWriteReader,
-                                           exceptionGuard: @escaping CYLRefreshExceptionGuard) {
+                                          reader: @escaping CYLRefreshSideInsetWriteReader,
+                                          exceptionGuard: @escaping CYLRefreshExceptionGuard) {
         cylSideInsetWriter = writer
         cylSideInsetWriteReader = reader
         cylRefreshExceptionGuard = exceptionGuard
     }
 
-    // [EN] Runs `body`, then `cleanup` even when `body` throws an Objective-C exception (the header's own inset writes).
+    // [EN] Runs `body`, then `cleanup` even when `body` throws an Objective-C exception (the header's own inset
+    // writes).
     // [CN] 执行 `body`，即使 `body` 抛出 Objective-C 异常也会执行 `cleanup`（刷新头自己写入 inset 时使用）。
     static func cylRefreshPerform(_ body: @escaping () -> Void, cleanup: @escaping () -> Void) {
         if let exceptionGuard = cylRefreshExceptionGuard {
@@ -107,7 +110,8 @@ extension UIScrollView {
      * [CN] 实际生效的内容 inset：iOS 11 及以后为 `adjustedContentInset`，否则为 `contentInset`。
      */
     @objc(cyl_inset) public dynamic var cylInset: UIEdgeInsets {
-        // [EN] The library needs iOS 15, so `adjustedContentInset` always exists. [CN] 库最低 iOS 15，`adjustedContentInset` 总是存在。
+        // [EN] The library needs iOS 15, so `adjustedContentInset` always exists.
+        // [CN] 库最低 iOS 15，`adjustedContentInset` 总是存在。
         adjustedContentInset
     }
 
@@ -126,8 +130,8 @@ extension UIScrollView {
     }
 
     /**
-     * [EN] The bottom of `cylInset`; setting it changes `contentInset.bottom` so that the effective bottom inset becomes
-     *      the value.
+     * [EN] The bottom of `cylInset`; setting it changes `contentInset.bottom` so that the effective bottom inset
+     *      becomes the value.
      * [CN] `cylInset` 的下边距；设置时修改 `contentInset.bottom`，使实际生效的下边距等于该值。
      */
     @objc(cyl_insetB) public dynamic var cylInsetB: CGFloat {
@@ -256,7 +260,8 @@ extension UIScrollView {
     }
 
     /**
-     * [EN] The direction of the last `cylUpdateScrollMetrics` sample; `CYLScrollDirectionNone` before the second sample.
+     * [EN] The direction of the last `cylUpdateScrollMetrics` sample; `CYLScrollDirectionNone` before the second
+     * sample.
      * [CN] 最近一次 `cylUpdateScrollMetrics` 采样的方向；第二次采样前为 `CYLScrollDirectionNone`。
      */
     @objc(cyl_scrollDirection) public dynamic var cylScrollDirection: CYLScrollDirection {

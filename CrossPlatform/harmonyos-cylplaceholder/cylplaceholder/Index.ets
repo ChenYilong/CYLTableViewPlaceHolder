@@ -8,7 +8,94 @@ export {
   CYLPlaceholderLanguageStorageKey,
   CYLPlaceholderLanguageObserver
 } from './src/main/ets/CYLPlaceholderLocalization';
-export * from './src/main/ets/CYLPlaceholderViewTypes';
+export {
+  CYLPlaceholderStyle,
+  CYLPlaceholderStyleNames,
+  CYLPlaceholderMessage,
+  CYLPlaceholderTapHighlightStyle,
+  CYLPlaceholderBadgeStyle,
+  CYLEdgeInsets,
+  CYLOffset,
+  CYLPlaceholderBadgeAppearance,
+  CYLPlaceholderSnakeCase,
+  CYLPlaceholderIconNameForStyle,
+  CYLPlaceholderImageNameForStyle,
+  CYLPlaceholderStyleNamed,
+  CYLPlaceholderStyleValues,
+  CYLPlaceholderLocalizedTextForMessage,
+  CYLPlaceholderItemTitle,
+  CYLPlaceholderItemImage,
+  CYLPlaceholderItemImageInsets,
+  CYLPlaceholderItemImagePositionAdjustment,
+  CYLPlaceholderItemTitlePositionAdjustment,
+  CYLPlaceholderItemStyle,
+  CYLPlaceholderItemMessage,
+  CYLPlaceholderItemAnimationURL,
+  CYLPlaceholderItemAnimationFilePath,
+  CYLPlaceholderItemAnimationSize,
+  CYLPlaceholderItemSelectedImage,
+  CYLPlaceholderItemDarkImage,
+  CYLPlaceholderItemSelectedDarkImage,
+  CYLPlaceholderItemImageURL,
+  CYLPlaceholderItemSelectedImageURL,
+  CYLPlaceholderItemImageURLSize,
+  CYLPlaceholderItemIdentifier,
+  CYLPlaceholderItemPageIdentifier,
+  CYLPlaceholderItemPageParameters,
+  CYLPlaceholderItemPlatforms,
+  CYLPlaceholderItemMinimumAppVersion,
+  CYLPlaceholderItemSelectedTitle,
+  CYLPlaceholderItemTitleColor,
+  CYLPlaceholderItemSelectedTitleColor,
+  CYLPlaceholderItemIconColor,
+  CYLPlaceholderItemSelectedIconColor,
+  CYLPlaceholderItemBackgroundColor,
+  CYLPlaceholderItemSelectedBackgroundColor,
+  CYLPlaceholderItemTitleFont,
+  CYLPlaceholderItemSelectedTitleFont,
+  CYLPlaceholderItemAccessibilityIdentifier,
+  CYLPlaceholderItemAccessibilityLabel,
+  CYLPlaceholderItemAccessibilityHint,
+  CYLPlaceholderItemAnimationDarkURL,
+  CYLPlaceholderItemAnimationDarkFilePath,
+  CYLPlaceholderItemAnimationColors,
+  CYLPlaceholderItemAnimationDarkColors,
+  CYLPlaceholderItemAnimationOptions,
+  CYLPlaceholderItemLottieURL,
+  CYLPlaceholderItemLottieFilePath,
+  CYLPlaceholderItemLottieSize,
+  CYLPlaceholderItemLottieDarkURL,
+  CYLPlaceholderItemLottieDarkFilePath,
+  CYLPlaceholderItemLottieDarkColors,
+  CYLPlaceholderItemLottieLoopsWhenUnselected,
+  CYLPlaceholderItemPAGURL,
+  CYLPlaceholderItemPAGFilePath,
+  CYLPlaceholderItemPAGSize,
+  CYLPlaceholderItemPAGDarkURL,
+  CYLPlaceholderItemPAGDarkFilePath,
+  CYLPlaceholderItemRiveURL,
+  CYLPlaceholderItemRiveFilePath,
+  CYLPlaceholderItemRiveSize,
+  CYLPlaceholderItemRiveDarkURL,
+  CYLPlaceholderItemRiveDarkFilePath,
+  CYLPlaceholderItemRiveDarkColors,
+  CYLPlaceholderItemGIFURL,
+  CYLPlaceholderItemGIFFilePath,
+  CYLPlaceholderItemGIFSize,
+  CYLPlaceholderItemGIFDarkURL,
+  CYLPlaceholderItemGIFDarkFilePath,
+  CYLPlaceholderItemTitleBackgroundImage,
+  CYLPlaceholderItemTitleBackgroundColor,
+  CYLPlaceholderItemTitleBorderColor,
+  CYLPlaceholderItemTitleBorderWidth,
+  CYLPlaceholderItemTitleCornerRadius,
+  CYLPlaceholderItemTitleContentInsets,
+  CYLPlaceholderItemTitleMinimumWidth,
+  CYLPlaceholderItemContentAxis,
+  CYLPlaceholderItemInteractionEnabled,
+  CYLPlaceholderItemTapHighlightStyle,
+  CYLPlaceholderItemAnimationRepeatCount
+} from './src/main/ets/CYLPlaceholderViewTypes';
 export {
   CYLPlaceholderImageNames,
   CYLPlaceholderImageResource,
@@ -118,12 +205,122 @@ export {
 } from './src/main/ets/hud/CYLPlaceholderHUDView';
 
 // CYLRefresh: the MJRefresh-compatible pull-to-refresh controls, with the iOS names (models + ArkUI container).
-export * from './src/main/ets/refresh/CYLRefreshConst';
-export * from './src/main/ets/refresh/CYLRefreshComponent';
-export * from './src/main/ets/refresh/CYLRefreshClassics';
-export * from './src/main/ets/refresh/CYLRefreshIconView';
-export * from './src/main/ets/refresh/CYLRefreshImage';
-export * from './src/main/ets/refresh/CYLRefreshPaging';
+export {
+  CYLRefreshLabelLeftInset,
+  CYLRefreshHeaderHeight,
+  CYLRefreshFooterHeight,
+  CYLRefreshTrailWidth,
+  CYLRefreshFastAnimationDuration,
+  CYLRefreshSlowAnimationDuration,
+  CYLRefreshKeyPathContentOffset,
+  CYLRefreshKeyPathContentSize,
+  CYLRefreshKeyPathContentInset,
+  CYLRefreshKeyPathPanState,
+  CYLRefreshHeaderLastUpdatedTimeKey,
+  CYLRefreshHeaderIdleText,
+  CYLRefreshHeaderPullingText,
+  CYLRefreshHeaderRefreshingText,
+  CYLRefreshTrailerIdleText,
+  CYLRefreshTrailerPullingText,
+  CYLRefreshAutoFooterIdleText,
+  CYLRefreshAutoFooterRefreshingText,
+  CYLRefreshAutoFooterNoMoreDataText,
+  CYLRefreshBackFooterIdleText,
+  CYLRefreshBackFooterPullingText,
+  CYLRefreshBackFooterRefreshingText,
+  CYLRefreshBackFooterNoMoreDataText,
+  CYLRefreshHeaderFinishedText,
+  CYLRefreshHeaderFailedText,
+  CYLRefreshFooterFinishedText,
+  CYLRefreshFooterFailedText,
+  CYLRefreshHeaderLastTimeText,
+  CYLRefreshHeaderDateTodayText,
+  CYLRefreshHeaderNoneLastDateText,
+  CYLRefreshDidChangeLanguageNotification,
+  CYLRefreshState,
+  CYLRefreshScrollMode,
+  CYLRefreshScrollModeFor,
+  CYLRefreshHeaderHeightFor,
+  CYLRefreshHeaderYFor,
+  CYLRefreshHeaderClipHeightFor,
+  CYLRefreshFooterYFor,
+  CYLRefreshTriggerMode,
+  CYLRefreshPhase,
+  CYLScrollDirection,
+  CYLRefreshComponentAction,
+  CYLRefreshComponentRefreshingBlock,
+  CYLRefreshComponentBeginRefreshingCompletionBlock,
+  CYLRefreshComponentEndRefreshingCompletionBlock,
+  CYLRefreshDateFormatter,
+  CYLRefreshLanguageObserver,
+  CYLRefreshI18nBundle,
+  CYLRefreshConfig,
+  CYLRefreshLocalizedString,
+  CYLRefreshLastUpdatedTimeText
+} from './src/main/ets/refresh/CYLRefreshConst';
+export {
+  CYLRefreshAnimator,
+  CYLRefreshChangeListener,
+  CYLRefreshComponentHandler,
+  CYLRefreshTargetAction,
+  CYLRefreshPhaseObserver,
+  CYLRefreshScrollObserver,
+  CYLRefreshDataCountProvider,
+  CYLRefreshPanState,
+  CYLSize,
+  CYLPoint,
+  CYLRefreshOffsetChange,
+  CYLRefreshViewModel,
+  CYLRefreshLabel,
+  CYLRefreshImageViewModel,
+  CYLRefreshActivityIndicatorModel,
+  CYLRefreshScrollViewModel,
+  CYLRefreshComponentModel,
+  CYLRefreshHeaderModel,
+  CYLRefreshFooterModel,
+  CYLRefreshAutoFooterModel,
+  CYLRefreshBackFooterModel,
+  CYLRefreshTrailerModel,
+  cylAutoFooterItemShown
+} from './src/main/ets/refresh/CYLRefreshComponent';
+export {
+  CYLRefreshLastUpdatedTimeTextBlock,
+  CYLRefreshIconAnimating,
+  CYLRefreshFrames,
+  CYLRefreshStateHeaderModel,
+  CYLRefreshNormalHeaderModel,
+  CYLRefreshAnimationHeaderModel,
+  CYLRefreshGifHeaderModel,
+  CYLRefreshCupertinoHeaderModel,
+  CYLRefreshAutoStateFooterModel,
+  CYLRefreshAutoNormalFooterModel,
+  CYLRefreshAutoAnimationFooterModel,
+  CYLRefreshAutoGifFooterModel,
+  CYLRefreshCupertinoFooterModel,
+  CYLRefreshBackStateFooterModel,
+  CYLRefreshBackNormalFooterModel,
+  CYLRefreshBackAnimationFooterModel,
+  CYLRefreshBackGifFooterModel,
+  CYLRefreshStateTrailerModel,
+  CYLRefreshNormalTrailerModel,
+  CYLRefreshClassicsConfig
+} from './src/main/ets/refresh/CYLRefreshClassics';
+export {
+  CYLRefreshIconSize,
+  CYLRefreshIconEngine,
+  CYLRefreshIconPlayback,
+  CYLRefreshIconPlaybackFor,
+  CYLRefreshIconAttributes,
+  CYLRefreshIconViewModel
+} from './src/main/ets/refresh/CYLRefreshIconView';
+export { CYLRefreshImage } from './src/main/ets/refresh/CYLRefreshImage';
+export {
+  CYLRefreshNotFound,
+  CYLRefreshPagingCompletion,
+  CYLRefreshPagingLoader,
+  CYLRefreshPagingItemsDidChange,
+  CYLRefreshPaging
+} from './src/main/ets/refresh/CYLRefreshPaging';
 export { CYLRefreshBundle } from './src/main/ets/refresh/CYLRefreshBundle';
 export {
   CYLRefreshContainer,
@@ -214,22 +411,108 @@ export {
 } from 'cyl-animated-item';
 
 // CYLRefresh drawn styles: CYLRefresh styles's headers and footers drawn on a Canvas, with their support classes.
-export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnSupport';
-export * from './src/main/ets/refresh/drawn/CYLRefreshValueAnimator';
-export * from './src/main/ets/refresh/drawn/CYLRefreshVectorPathsParser';
-export * from './src/main/ets/refresh/drawn/CYLRefreshVector';
-export * from './src/main/ets/refresh/drawn/CYLRefreshStoreHouse';
-export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnHeader';
-export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnShapes';
-export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnVectors';
-export * from './src/main/ets/refresh/drawn/CYLRefreshStoreHouseHeader';
-export * from './src/main/ets/refresh/drawn/CYLRefreshFly';
-export * from './src/main/ets/refresh/drawn/CYLRefreshGame';
-export * from './src/main/ets/refresh/drawn/CYLRefreshDrawnFooters';
-export * from './src/main/ets/refresh/drawn/CYLRefreshBallPulse';
+export {
+  CYLRefreshRect,
+  CYLRefreshAffineTransform,
+  CYLRefreshDrawnColor,
+  CYLRefreshDrawnEase,
+  CYLRefreshDrawnTween,
+  cylRefreshCubicBezier
+} from './src/main/ets/refresh/drawn/CYLRefreshDrawnSupport';
+export {
+  CYLRefreshAnimatorInterpolator,
+  CYLRefreshAnimatorRepeatMode,
+  CYLRefreshAnimatorInterpolatorBlock,
+  CYLRefreshValueAnimatorAction,
+  CYLRefreshValueAnimatorDelegate,
+  CYLRefreshValueAnimator
+} from './src/main/ets/refresh/drawn/CYLRefreshValueAnimator';
+export {
+  CYLRefreshCurveType,
+  CYLRefreshCurve,
+  CYLRefreshScanner,
+  CYLRefreshPathCommand,
+  CYLRefreshMutablePath,
+  CYLRefreshVectorPathsParser
+} from './src/main/ets/refresh/drawn/CYLRefreshVectorPathsParser';
+export {
+  CYLRefreshVectorLayer,
+  CYLRefreshVectorElement,
+  CYLRefreshVectorUtilities,
+  CYLRefreshVectorPathElement,
+  CYLRefreshVectorImage,
+  CYLRefreshVectorViewModel
+} from './src/main/ets/refresh/drawn/CYLRefreshVector';
+export {
+  CYLRefreshStoreHouseLine,
+  cylRefreshStoreHouseSetRandom,
+  CYLRefreshStoreHousePath
+} from './src/main/ets/refresh/drawn/CYLRefreshStoreHouse';
+export {
+  CYLRefreshDrawnTouch,
+  CYLRefreshDrawnHeaderModel,
+  CYLRefreshDrawnFooterModel
+} from './src/main/ets/refresh/drawn/CYLRefreshDrawnHeader';
+export {
+  CYLRefreshWaveShadowDefaultRadius,
+  CYLRefreshWaveShadowDefaultColor,
+  CYLRefreshWaveShadowBlur,
+  CYLRefreshBezierCircleHeaderModel,
+  CYLRefreshBezierRadarHeaderModel,
+  CYLRefreshMaterialSize,
+  CYLRefreshMaterialCircleSize,
+  CYLRefreshMaterialHeaderModel,
+  CYLRefreshOriginalHeaderModel,
+  CYLRefreshWaveSwipeHeaderModel,
+  cylRefreshEaseLinear
+} from './src/main/ets/refresh/drawn/CYLRefreshDrawnShapes';
+export {
+  CYLRefreshDeliveryHeaderModel,
+  CYLRefreshDropBoxHeaderModel,
+  CYLRefreshPhoenixHeaderModel,
+  CYLRefreshTaurusHeaderModel
+} from './src/main/ets/refresh/drawn/CYLRefreshDrawnVectors';
+export { CYLRefreshStoreHouseHeaderModel } from './src/main/ets/refresh/drawn/CYLRefreshStoreHouseHeader';
+export {
+  CYLRefreshFlyViewModel,
+  CYLRefreshFloatViewModel,
+  CYLRefreshMountainViewModel,
+  CYLRefreshFlyHeaderModel
+} from './src/main/ets/refresh/drawn/CYLRefreshFly';
+export {
+  CYLRefreshGameStartScene,
+  CYLRefreshGamePlayingScene,
+  CYLRefreshGameNode,
+  CYLRefreshGameHitBlockScene,
+  CYLRefreshGameBattleCityScene,
+  CYLRefreshGameHeaderModel,
+  CYLRefreshGameHitBlockHeaderModel,
+  CYLRefreshGameBattleCityHeaderModel
+} from './src/main/ets/refresh/drawn/CYLRefreshGame';
+export {
+  CYLRefreshBezierRadarFooterModel,
+  CYLRefreshMaterialFooterModel,
+  CYLRefreshDeliveryFooterModel,
+  CYLRefreshPhoenixFooterModel,
+  CYLRefreshTaurusFooterModel
+} from './src/main/ets/refresh/drawn/CYLRefreshDrawnFooters';
+export {
+  CYLRefreshBallPulseSpacing,
+  CYLRefreshBallPulsePeriod,
+  CYLRefreshBallPulseDelay,
+  CYLRefreshBallPulseRadius,
+  CYLRefreshBallPulseCenterX,
+  CYLRefreshBallPulseScale,
+  CYLRefreshBallPulseFooterModel
+} from './src/main/ets/refresh/drawn/CYLRefreshBallPulse';
 export { CYLRefreshBallPulseView } from './src/main/ets/refresh/drawn/CYLRefreshBallPulseView';
 export { CYLRefreshDrawnView, CYLRefreshVectorViewComponent, cylRefreshDrawnStyle } from './src/main/ets/refresh/drawn/CYLRefreshDrawnView';
-export * from './src/main/ets/refresh/drawn/CYLRefreshRiveHeader';
+export {
+  CYLRefreshRiveDrawnTable,
+  CYLRefreshRiveStyle,
+  CYLRefreshRiveDriver,
+  CYLRefreshRiveHeaderModel
+} from './src/main/ets/refresh/drawn/CYLRefreshRiveHeader';
 // The Rive refresh header's view is the app's (it needs a Rive runtime): registered with CYLRefreshRiveRegisterViewBuilder.
 export {
   cylRefreshRiveHeader,
@@ -242,5 +525,13 @@ export {
 // @ohos/rive and @ohos/lottie, so it lives with the example's engines (entry/src/main/ets/engines); the core keeps their
 // library-free helpers.
 export { CYLRiveColorInteger } from './src/main/ets/CYLRiveOptions';
-export * from './src/main/ets/CYLPlaceholderCompatibleLottieSupport';
+export {
+  CYLCompatibleLOTLoopValue,
+  CYLCompatibleLOTDurationOfData,
+  CYLCompatibleLOTProgressOfFrame,
+  CYLCompatibleLOTCopyData,
+  CYLCompatibleLOTColorNodes,
+  CYLCompatibleLOTSetColor,
+  CYLCompatibleLOTStaticColor
+} from './src/main/ets/CYLPlaceholderCompatibleLottieSupport';
 export { CYLPlaceholderAnimationFileExists, CYLPlaceholderAnimationReadFileSync } from './src/main/ets/CYLPlaceholderAnimation';

@@ -50,7 +50,8 @@ abstract class FalsifyAbstract protected constructor(context: Context, attrs: At
         }
         canvas.drawRect(d.toFloat(), d.toFloat(), (width - d).toFloat(), (bottom - d).toFloat(), paint)
         val textView = TextView(context)
-        textView.text = context.getString(R.string.srl_component_falsify, javaClass.simpleName, CYLRefreshUtil.px2dp(height))
+        textView.text =
+            context.getString(R.string.srl_component_falsify, javaClass.simpleName, CYLRefreshUtil.px2dp(height))
         textView.setTextColor(0xcccccccc.toInt())
         textView.gravity = Gravity.CENTER
         textView.measure(makeMeasureSpec(width, EXACTLY), makeMeasureSpec(height, EXACTLY))
