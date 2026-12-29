@@ -1,0 +1,18 @@
+id: swift-interpolator-nan
+valid:
+  - |
+    func getInterpolation(_ input: CGFloat) -> CGFloat {
+        if !(input > 0.0) { return 0 }
+        return input
+    }
+  - |
+    func clamp(_ input: CGFloat) -> CGFloat {
+        if input <= 0.0 { return 0 }
+        return input
+    }
+invalid:
+  - |
+    func getInterpolation(_ input: CGFloat) -> CGFloat {
+        if input <= 0.0 { return 0 }
+        return input
+    }

@@ -2,7 +2,7 @@
 //      leaf nodes only, and the stack has no child views). Props and event match `CYLPlaceholderStackProps` / `onAction` of the package.
 // [CN] 未验证（静态编写，2026-12-18）：占位栈作为 Fabric 叶子组件的 codegen 规格（RNOH 的 ArkTS 组件只支持叶子节点，占位栈没有子视图）。
 import type { ViewProps } from 'react-native';
-import type { DirectEventHandler, Double, Int32 } from 'react-native/Libraries/Types/CodegenTypes';
+import type { DirectEventHandler, Int32 } from 'react-native/Libraries/Types/CodegenTypes';
 import codegenNativeComponent from 'react-native/Libraries/Utilities/codegenNativeComponent';
 
 interface ActionEvent {

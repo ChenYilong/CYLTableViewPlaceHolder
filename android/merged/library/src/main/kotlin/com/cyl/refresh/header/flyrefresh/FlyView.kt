@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.flyrefresh
 
 import android.content.Context
@@ -10,7 +11,9 @@ import com.cyl.refresh.layout.util.CYLRefreshUtil
 /**
  * The paper plane (`FlyView`).
  */
-open class FlyView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : PathsView(context, attrs) {
+open class FlyView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : PathsView(context, attrs) {
 
     init {
         super.parserColors(0xffffffff.toInt())

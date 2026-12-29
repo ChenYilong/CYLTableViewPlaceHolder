@@ -47,7 +47,7 @@ final class CYLPlaceholderStyleDemoViewController: UITableViewController {
     /// Rows after the bundled styles, in order.
     private static let extras: [CYLPlaceholderExampleL10n] = [
         .styleCustomImage, .styleFlatDesignCode, .styleFlatDesignPlist,
-        .styleBadgeDot, .styleBadgeNumber, .styleBadgeText,
+        .styleBadgeDot, .styleBadgeNumber, .styleBadgeText
     ]
 
     override func viewDidLoad() {
@@ -123,7 +123,7 @@ final class CYLPlaceholderStyleDemoViewController: UITableViewController {
                     CYLPlaceholderItemMessage: CYLPlaceholderMessage.error.rawValue,
                     CYLPlaceholderItemImagePositionAdjustment: [8, -6],
                     CYLPlaceholderItemTitlePositionAdjustment: [0, 6],
-                    CYLPlaceholderItemAnimationFilePath: "reserved-animation.json",
+                    CYLPlaceholderItemAnimationFilePath: "reserved-animation.json"
                 ]
                 placeholder = try CYLPlaceholderView(itemAttributes: attributes, imageBundle: nil)
             }
@@ -231,7 +231,8 @@ final class CYLPlaceholderDemoViewController: UIViewController, UITableViewDataS
         collectionView.backgroundColor = .white
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.dataSource = self
-        collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: CYLPlaceholderDemoViewController.cellIdentifier)
+        collectionView.register(UICollectionViewCell.self,
+                                forCellWithReuseIdentifier: CYLPlaceholderDemoViewController.cellIdentifier)
         return collectionView
     }()
 
@@ -257,7 +258,7 @@ final class CYLPlaceholderDemoViewController: UIViewController, UITableViewDataS
             UIBarButtonItem(title: CYLPlaceholderExampleLocalizedString(.actionClear), style: .plain,
                             target: self, action: #selector(clearItems)),
             UIBarButtonItem(title: CYLPlaceholderExampleLocalizedString(.actionDisable), style: .plain,
-                            target: self, action: #selector(togglePlaceholder(_:))),
+                            target: self, action: #selector(togglePlaceholder(_:)))
         ]
 
         view.addSubview(tableView)
@@ -332,7 +333,8 @@ final class CYLPlaceholderDemoViewController: UIViewController, UITableViewDataS
         count
     }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: Self.cellIdentifier, for: indexPath)
         cell.backgroundColor = .lightGray
         // Each square is one element that reads its item number, like the table rows.
