@@ -26,11 +26,11 @@ internal fun RefreshExamplesPage.i18nPage(title: String): View {
     // The header and footer read their texts when they are made.
     fun makeComponents() {
         val header = CYLRefreshNormalHeader(context)
-        header.refreshingBlock = { later(2000) { header.endRefreshing() } }
+        header.refreshingBlock = { later(DEMO_LOAD_MILLIS) { header.endRefreshing() } }
         header.automaticallyChangeAlpha = true
         layout.cyl_header = header
         val footer = CYLRefreshAutoNormalFooter(context)
-        footer.refreshingBlock = { later(2000) { footer.endRefreshing() } }
+        footer.refreshingBlock = { later(DEMO_LOAD_MILLIS) { footer.endRefreshing() } }
         layout.cyl_footer = footer
     }
 

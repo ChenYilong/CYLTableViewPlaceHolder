@@ -3,7 +3,8 @@ import UIKit
 import CYLTableViewPlaceHolder
 
 /**
- * [EN] Creates the platform view of the native `CYLPlaceholderView`. The creation parameters are the item dictionary with the
+ * [EN] Creates the platform view of the native `CYLPlaceholderView`. The creation parameters are the item dictionary
+ * with the
  *      `CYLPlaceholderItem*` keys plus "animationLoops" and "animationSpeed" (and the Flutter-only flag "tappable").
  * [CN] 创建原生 `CYLPlaceholderView` 的 platform view。创建参数为带 `CYLPlaceholderItem*` 键的条目字典，外加 "animationLoops"、
  *      "animationSpeed"（以及仅 Flutter 使用的 "tappable"）。
@@ -23,14 +24,16 @@ final class CYLPlaceholderPlatformViewFactory: NSObject, FlutterPlatformViewFact
     }
 
     func create(withFrame frame: CGRect, viewIdentifier viewId: Int64, arguments args: Any?) -> FlutterPlatformView {
-        CYLPlaceholderPlatformView(frame: frame, viewId: viewId, messenger: messenger, params: args as? [String: Any] ?? [:])
+        CYLPlaceholderPlatformView(frame: frame, viewId: viewId, messenger: messenger,
+                                   params: args as? [String: Any] ?? [:])
     }
 }
 
 /**
- * [EN] One native placeholder in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderView/<id>` carries "update"
- *      from Dart (a name and a value, applied by `CYLPlaceholderBridge.updatePlaceholderView`) and "onTap" back. The view
- *      has the accessibility identifier `cyl.native.placeholder`, so a UI dump tells this view from the Dart fallback.
+ * [EN] One native placeholder in a Flutter widget. The channel `flutter_cylplaceholder/CYLPlaceholderView/<id>` carries
+ *      "update" from Dart (a name and a value, applied by `CYLPlaceholderBridge.updatePlaceholderView`) and "onTap"
+ *      back. The view has the accessibility identifier `cyl.native.placeholder`, so a UI dump tells this view from the
+ *      Dart fallback.
  * [CN] Flutter 控件里的一个原生占位视图。通道 `flutter_cylplaceholder/CYLPlaceholderView/<id>` 承载来自 Dart 的 "update"
  *      （名称与值，由 `CYLPlaceholderBridge.updatePlaceholderView` 应用）以及回传的 "onTap"。容器的 accessibilityIdentifier 为
  *      `cyl.native.placeholder`，便于在界面树里区分原生视图与 Dart 回退。
@@ -41,7 +44,8 @@ final class CYLPlaceholderPlatformView: NSObject, FlutterPlatformView {
     private let placeholder: CYLPlaceholderView?
 
     init(frame: CGRect, viewId: Int64, messenger: FlutterBinaryMessenger, params: [String: Any]) {
-        channel = FlutterMethodChannel(name: "\(CYLPlaceholderPlatformViewFactory.viewType)/\(viewId)", binaryMessenger: messenger)
+        channel = FlutterMethodChannel(name: "\(CYLPlaceholderPlatformViewFactory.viewType)/\(viewId)",
+                                       binaryMessenger: messenger)
         container = UIView(frame: frame)
         var item = params
         item["tappable"] = nil

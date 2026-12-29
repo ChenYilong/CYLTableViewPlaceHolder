@@ -8,8 +8,8 @@
 
 // [EN] Swift since 2026-11-20 (docs/Swift-Migration.md, step 10), with the same Objective-C API (`stateLabel`,
 //      `labelLeftInset`, `setTitle:forState:`, `titleForState:`) and the same texts. The class factories
-//      (`+footerWithRefreshingBlock:`, `+footerWithRefreshingTarget:refreshingAction:`) are inherited and still return the
-//      class they are sent to.
+//      (`+footerWithRefreshingBlock:`, `+footerWithRefreshingTarget:refreshingAction:`) are inherited and still return
+//      the class they are sent to.
 // [CN] 自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 10 步），Objective-C API（`stateLabel`、`labelLeftInset`、
 //      `setTitle:forState:`、`titleForState:`）与文字均不变。类工厂方法（`+footerWithRefreshingBlock:`、
 //      `+footerWithRefreshingTarget:refreshingAction:`）继承而来，仍返回接收消息的类。
@@ -39,7 +39,8 @@ open class CYLRefreshBackStateFooter: CYLRefreshBackFooter {
      */
     @objc open var stateLabel: UILabel! {
         if let label = storedStateLabel { return label }
-        // [EN] `+[UILabel cyl_label]`, which Swift calls `cylLabel()`. [CN] 即 `+[UILabel cyl_label]`，Swift 中为 `cylLabel()`。
+        // [EN] `+[UILabel cyl_label]`, which Swift calls `cylLabel()`.
+        // [CN] 即 `+[UILabel cyl_label]`，Swift 中为 `cylLabel()`。
         let label = UILabel.cylLabel()
         addSubview(label)
         storedStateLabel = label

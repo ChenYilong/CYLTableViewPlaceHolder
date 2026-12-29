@@ -22,7 +22,8 @@ import org.robolectric.annotation.Config
 
 /**
  * The example's menu screens as CollectionViewClassifyMenu tag lists: the pure mapping from rows to sections and items
- * (every header has a title, the subtitle goes to the long press, a tap runs the old row's action) and the list's settings.
+ * (every header has a title, the subtitle goes to the long press, a tap runs the old row's action) and the list's
+ * settings.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -102,7 +103,8 @@ class TagMenuMappingTest {
         // The library draws one Liquid Glass card per section; the example draws none.
         assertEquals(CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass, list.style!!.sectionBackgroundStyle)
         assertEquals(0, list.style!!.numberOfItemsPerRow)
-        // One shared style: the tail fold control copies the list style (CYLTagFoldButton.inlineStyleForFoldControl), so glass here is glass for the tail.
+        // One shared style: the tail fold control copies the list style (CYLTagFoldButton.inlineStyleForFoldControl),
+        // so glass here is glass for the tail.
         assertEquals(CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass, list.style!!.backgroundStyle)
         assertEquals(2, list.menuDataSource!!.numberOfSectionsInMenu())
     }

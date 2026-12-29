@@ -1,6 +1,7 @@
-// Runs only under Swift Package Manager. Runtime checks of the HUD, the scenario catalog, the network monitor and the refresh
-// strings, through the public API of the package (no @testable). Ported from the CocoaPods unit tests of the same names.
-// UNVERIFIED: written statically on 2026-12-04, never built (docs/Swift-Package-Support.md, "Static, not built").
+// Runs only under Swift Package Manager. Runtime checks of the HUD, the scenario catalog, the network monitor and the
+// refresh strings, through the public API of the package (no @testable). Ported from the CocoaPods unit tests of the
+// same names. UNVERIFIED: written statically on 2026-12-04, never built (docs/Swift-Package-Support.md, "Static, not
+// built").
 import XCTest
 import UIKit
 import CYLTableViewPlaceHolder
@@ -79,7 +80,8 @@ final class CYLSwiftPackageRuntimeTests: XCTestCase {
         }
     }
 
-    /// Every scenario but TextOnly shows an icon (an image or an animation view); every one shows real text, never a localization key.
+    /// Every scenario but TextOnly shows an icon (an image or an animation view); every one shows real text, never a
+    /// localization key.
     @MainActor
     func testEveryScenarioShowsAnIconAndRealText() {
         for number in CYLPlaceholderScenarioCatalog.allScenarios {
@@ -101,7 +103,8 @@ final class CYLSwiftPackageRuntimeTests: XCTestCase {
             // TextOnly is text by design: no icon (CI run 47286892275 showed it).
             if name != "TextOnly" { XCTAssertGreaterThan(visualViews, 0, "\(name) shows no icon") }
             XCTAssertFalse(texts.isEmpty, "\(name) shows no text")
-            XCTAssertFalse(texts.contains { $0.hasPrefix("CYLPlaceholder") || $0.hasPrefix("CYLRefresh") }, "\(name) shows a key: \(texts)")
+            XCTAssertFalse(texts.contains { $0.hasPrefix("CYLPlaceholder") || $0.hasPrefix("CYLRefresh") },
+                           "\(name) shows a key: \(texts)")
             stack.removeFromSuperview()
         }
     }

@@ -1,12 +1,12 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/VectorImage.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Vector/VectorImage.m (commit
+//  9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`elements`, `size`,
-//      `frame`, `viewport`, `opacity`, `-parserPaths:`, `-parserColors:`, `-scaleToFitInside:`, `-renderInContext:`, ...).
-//      The drawn styles (Objective-C) get it from the generated Swift header through the umbrella header. Public only so
-//      the module's Objective-C files can read it (an internal helper of the drawn styles, not API).
+//      `frame`, `viewport`, `opacity`, `-parserPaths:`, `-parserColors:`, `-scaleToFitInside:`, `-renderInContext:`,
+//      ...). The drawn styles (Objective-C) get it from the generated Swift header through the umbrella header. Public
+//      only so the module's Objective-C files can read it (an internal helper of the drawn styles, not API).
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API 不变（`elements`、`size`、`frame`、`viewport`、
 //      `opacity`、`-parserPaths:`、`-parserColors:`、`-scaleToFitInside:`、`-renderInContext:` 等）。绘制样式（Objective-C）通过总头文件中的
 //      生成 Swift 头文件获得它。设为 public 只是为了让模块内的 Objective-C 文件读取（绘制样式的内部辅助类，不是 API）。
@@ -59,7 +59,8 @@ public final class CYLRefreshVectorImage: NSObject {
     }
 
     /**
-     * [EN] Setting it sets the opacity of every element. Default 0 (the elements keep their own opacity until it is set).
+     * [EN] Setting it sets the opacity of every element. Default 0 (the elements keep their own opacity until it is
+     * set).
      * [CN] 设置时修改每个元素的不透明度。默认 0（设置之前元素保持自己的不透明度）。
      */
     @objc public var opacity: CGFloat = 0 {
@@ -140,8 +141,8 @@ public final class CYLRefreshVectorImage: NSObject {
     }
 
     /**
-     * [EN] Scales the size up or down to fit inside `maxSize`, keeping the aspect ratio; takes `maxSize` when either size
-     *      is zero.
+     * [EN] Scales the size up or down to fit inside `maxSize`, keeping the aspect ratio; takes `maxSize` when either
+     *      size is zero.
      * [CN] 保持宽高比，把尺寸放大或缩小到恰好放入 `maxSize`；任一尺寸为零时直接使用 `maxSize`。
      */
     @objc(scaleToFitInside:)
