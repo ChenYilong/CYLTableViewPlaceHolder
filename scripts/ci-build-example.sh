@@ -79,7 +79,7 @@ run_ui_tests() {
   # (reproduced locally, 2026-12-02, Xcode 27.2).
   local test_data="$DERIVED_DATA/ui-tests"
   TEST_RUNNER_CYL_SCREENSHOT_DIR="$ROOT/build/screenshots" xcodebuild test "${CONTAINER[@]}" -scheme "$SCHEME" \
-    -destination "id=$UDID" -derivedDataPath "$test_data" "${selection[@]}" 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
+    -destination "id=$UDID" -derivedDataPath "$test_data" ${selection[@]+"${selection[@]}"} 2>&1 | tee "$ROOT/build/$SCHEME-uitests.log"
 }
 
 # The example layer's localization self-check (the example's *Localization.swift): the app starts with

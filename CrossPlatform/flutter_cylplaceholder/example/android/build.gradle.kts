@@ -2,11 +2,13 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // [EN] The native placeholder (io.github.chenyilong:cyl-table-view-place-holder) and CYLTabBarController's animated item
-        //      are published to the local Maven repository first: scripts/publish-android-native-to-maven-local.sh.
+        // [EN] The native placeholder (io.github.chenyilong:cyl-table-view-place-holder) and CYLTabBarController's
+        //      animated item are published to the local Maven repository first:
+        // scripts/publish-android-native-to-maven-local.sh.
         // [CN] 原生占位图与 CYLTabBarController 的动画条目先发布到本地 Maven 仓库：scripts/publish-android-native-to-maven-local.sh。
         mavenLocal()
-        // CYLDeallocBlockExecutor (a dependency of CYLTabBarController's animated item, which the native placeholder uses) is only on JitPack.
+        // CYLDeallocBlockExecutor (a dependency of CYLTabBarController's animated item, which the native placeholder
+        // uses) is only on JitPack.
         maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
     }
 }
@@ -29,7 +31,8 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// CYLDeallocBlockExecutor at the released version 1.4.0, as in the repository's android/build.gradle.kts (JitPack builds the tag).
+// CYLDeallocBlockExecutor at the released version 1.4.0, as in the repository's android/build.gradle.kts (JitPack
+// builds the tag).
 allprojects {
     configurations.configureEach {
         resolutionStrategy.eachDependency {

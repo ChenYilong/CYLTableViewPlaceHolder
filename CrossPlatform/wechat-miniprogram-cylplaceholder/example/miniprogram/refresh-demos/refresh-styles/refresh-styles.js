@@ -58,7 +58,9 @@ function defaultBar() {
   let dark = false
   try {
     dark = (wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync()).theme === 'dark'
-  } catch (e) {}
+  } catch {
+    // The theme cannot be read: keep the light bar.
+  }
   return dark ? { frontColor: '#ffffff', backgroundColor: '#000000' } : { frontColor: '#000000', backgroundColor: '#f2f2f7' }
 }
 

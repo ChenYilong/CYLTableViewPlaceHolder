@@ -97,7 +97,7 @@ def movie(sprites):
     params = f32(1, W) + f32(2, H) + u32(3, FPS) + u32(4, FRAMES)
     out = blob(1, '2.0.0') + blob(2, params)
     for index, frames in enumerate(sprites):
-        sprite = blob(1, 'layer%d' % index)
+        sprite = blob(1, f'layer{index:d}')
         for shapes in frames:
             sprite += blob(2, frame(shapes))
         out += blob(4, sprite)
@@ -110,13 +110,13 @@ def layer(draw):
 
 
 def n(v):
-    return ('%.2f' % v).rstrip('0').rstrip('.')
+    return (f'{v:.2f}').rstrip('0').rstrip('.')
 
 
 def poly(points, close=True):
-    d = 'M%s %s' % (n(points[0][0]), n(points[0][1]))
+    d = f'M{n(points[0][0])} {n(points[0][1])}'
     for x, y in points[1:]:
-        d += ' L%s %s' % (n(x), n(y))
+        d += f' L{n(x)} {n(y)}'
     return d + (' Z' if close else '')
 
 
@@ -137,7 +137,7 @@ def bow():
     def draw_bow(t):
         pull = ease(t / 0.4) if t < 0.4 else (1 - ease((t - 0.4) / 0.08)) if t < 0.48 else 0.0
         sx = bx - 6 - 34 * pull
-        bow_d = 'M%s %s C%s %s %s %s %s %s' % (n(bx), n(cy - 55), n(bx + 40), n(cy - 30), n(bx + 40), n(cy + 30), n(bx), n(cy + 55))
+        bow_d = f'M{n(bx)} {n(cy - 55)} C{n(bx + 40)} {n(cy - 30)} {n(bx + 40)} {n(cy + 30)} {n(bx)} {n(cy + 55)}'
         return [path(bow_d, stroke=(139, 90, 43, 1.0), width=6),
                 path(poly([(bx, cy - 55), (sx, cy), (bx, cy + 55)], close=False), stroke=INK, width=1.5)]
 
@@ -198,7 +198,7 @@ def halloween():
         orange = (245, 124, 0, 1.0)
         shapes = [ellipse(cx - 22, y, 26, 34, fill=orange), ellipse(cx + 22, y, 26, 34, fill=orange),
                   ellipse(cx, y, 30, 36, fill=(251, 140, 0, 1.0)),
-                  path('M%s %s C%s %s %s %s %s %s' % (n(cx), n(y - 34), n(cx - 2), n(y - 46), n(cx + 6), n(y - 50), n(cx + 12), n(y - 50)),
+                  path(f'M{n(cx)} {n(y - 34)} C{n(cx - 2)} {n(y - 46)} {n(cx + 6)} {n(y - 50)} {n(cx + 12)} {n(y - 50)}',
                        stroke=(85, 139, 47, 1.0), width=5)]
         lit = (255, 235, 59, glow)
         shapes += [path(poly([(cx - 22, y - 6), (cx - 10, y - 6), (cx - 16, y - 18)]), fill=lit),
@@ -237,9 +237,7 @@ def skating():
         hop = 30 * math.sin(math.pi * min(1.0, max(0.0, (t - 0.4) / 0.2))) if 0.4 <= t <= 0.6 else 0.0
         tilt = 8 * math.sin(math.pi * (t - 0.4) / 0.2) if 0.4 <= t <= 0.6 else 0.0
         y = ground - hop
-        deck = path('M%s %s L%s %s Q%s %s %s %s L%s %s Q%s %s %s %s Z' % (
-            n(x - 40), n(y - 4 + tilt), n(x + 40), n(y - 4 - tilt), n(x + 50), n(y - 4 - tilt), n(x + 50), n(y - 12 - tilt),
-            n(x + 46), n(y - 12 - tilt), n(x - 50), n(y - 12 + tilt), n(x - 46), n(y - 12 + tilt)), fill=SKY)
+        deck = path(f'M{n(x - 40)} {n(y - 4 + tilt)} L{n(x + 40)} {n(y - 4 - tilt)} Q{n(x + 50)} {n(y - 4 - tilt)} {n(x + 50)} {n(y - 12 - tilt)} L{n(x + 46)} {n(y - 12 - tilt)} Q{n(x - 50)} {n(y - 12 + tilt)} {n(x - 46)} {n(y - 12 + tilt)} Z', fill=SKY)
         shapes = [deck]
         angle = t * 2 * math.pi * 6
         for wx in (x - 28, x + 28):
@@ -271,9 +269,7 @@ def space():
     def draw_rocket(t):
         y = cy + 6 * math.sin(2 * math.pi * t)
         flicker = 1 + 0.3 * math.sin(2 * math.pi * t * 8)
-        body = 'M%s %s C%s %s %s %s %s %s L%s %s L%s %s C%s %s %s %s %s %s Z' % (
-            n(cx + 50), n(y), n(cx + 30), n(y - 18), n(cx + 10), n(y - 18), n(cx - 20), n(y - 16),
-            n(cx - 30), n(y - 12), n(cx - 30), n(y + 12), n(cx - 20), n(y + 16), n(cx + 10), n(y + 18), n(cx + 30), n(y + 18))
+        body = f'M{n(cx + 50)} {n(y)} C{n(cx + 30)} {n(y - 18)} {n(cx + 10)} {n(y - 18)} {n(cx - 20)} {n(y - 16)} L{n(cx - 30)} {n(y - 12)} L{n(cx - 30)} {n(y + 12)} C{n(cx - 20)} {n(y + 16)} {n(cx + 10)} {n(y + 18)} {n(cx + 30)} {n(y + 18)} Z'
         return [path(poly([(cx - 30 - 30 * flicker, y), (cx - 30, y - 9), (cx - 30, y + 9)]), fill=(255, 152, 0, 0.9)),
                 path(poly([(cx - 30 - 16 * flicker, y), (cx - 30, y - 5), (cx - 30, y + 5)]), fill=(255, 235, 59, 1.0)),
                 path(poly([(cx - 22, y - 15), (cx - 36, y - 30), (cx - 8, y - 17)]), fill=(229, 57, 53, 1.0)),
@@ -299,7 +295,7 @@ def squats():
         neck = (hip[0] + torso * math.sin(lean), hip[1] - torso * math.cos(lean))
         arm_angle = math.radians(80 * depth)
         hand = (neck[0] + 30 * math.sin(arm_angle), neck[1] + 30 * math.cos(arm_angle))
-        limb = dict(stroke=INK, width=7)
+        limb = {'stroke': INK, 'width': 7}
         return [path(poly([(cx - 60, floor + 3), (cx + 60, floor + 3)], close=False), stroke=(189, 189, 189, 1.0), width=3),
                 path(poly([ankle, knee, hip], close=False), **limb),
                 path(poly([(ankle[0] - 2, floor), (ankle[0] + 14, floor)], close=False), **limb),
@@ -325,7 +321,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     for name, scene in SCENES.items():
         data = movie(scene())
-        target = os.path.join(out, 'CYLScenarioExampleRefresh%s.svga' % name)
+        target = os.path.join(out, f'CYLScenarioExampleRefresh{name}.svga')
         with open(target, 'wb') as handle:
             handle.write(data)
         print('wrote', target, len(data), 'bytes')

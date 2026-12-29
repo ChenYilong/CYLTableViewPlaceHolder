@@ -4,11 +4,13 @@
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 7), with the same Objective-C API (`+linesFromArray:`,
-//      `+linesFrom:scale:space:`, `+arrayAkta`, `+arrayStoreHouse`) and the same glyphs: the letter and digit tables that
+//      `+linesFrom:scale:space:`, `+arrayAkta`, `+arrayStoreHouse`) and the same glyphs: the letter and digit tables
+//      that
 //      `+initialize` built are built once, on first use, as a lazy static; the original maps '-' twice, the second time
 //      to the dot's stroke (its '.' entry used the '-' key), and that is kept. Public only so the module's Objective-C
 //      files can read it (an internal helper of the drawn styles, not API).
-// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API（`+linesFromArray:`、`+linesFrom:scale:space:`、
+// [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 7 步），Objective-C API（`+linesFromArray:`、
+// `+linesFrom:scale:space:`、
 //      `+arrayAkta`、`+arrayStoreHouse`）与字形均不变：原先由 `+initialize` 构建的字母与数字表改为首次使用时构建一次的惰性静态值；原实现给 '-'
 //      映射了两次，第二次映射为点的笔画（其 '.' 条目用了 '-' 的 key），这一点保持不变。设为 public 只是为了让模块内的 Objective-C 文件读取
 //      （绘制样式的内部辅助类，不是 API）。
@@ -30,7 +32,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{1,  22}", "{1, 72}",
             "{24,  0}", "{47, 22}",
             "{47, 22}", "{47, 72}",
-            "{1,  48}", "{47, 48}",
+            "{1,  48}", "{47, 48}"
         ],
         // B
         [
@@ -43,13 +45,13 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{38, 36}", "{47, 46}",
             "{47, 46}", "{47, 61}",
             "{47, 61}", "{38, 71}",
-            "{37, 72}", "{0, 72}",
+            "{37, 72}", "{0, 72}"
         ],
         // C
         [
             "{47, 0}", "{ 0, 0}",
             "{0,  0}", "{ 0, 72}",
-            "{0, 72}", "{47, 72}",
+            "{0, 72}", "{47, 72}"
         ],
         // D
         [
@@ -58,20 +60,20 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{24,  0}", "{47, 22}",
             "{47, 22}", "{47, 48}",
             "{47, 48}", "{23, 72}",
-            "{23, 72}", "{0,  72}",
+            "{23, 72}", "{0,  72}"
         ],
         // E
         [
             "{0,  0}", "{ 0, 72}",
             "{0,  0}", "{47,  0}",
             "{0, 36}", "{37, 36}",
-            "{0, 72}", "{47, 72}",
+            "{0, 72}", "{47, 72}"
         ],
         // F
         [
             "{0,  0}", "{ 0, 72}",
             "{0,  0}", "{47,  0}",
-            "{0, 36}", "{37, 36}",
+            "{0, 36}", "{37, 36}"
         ],
         // G
         [
@@ -80,63 +82,63 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0,   0}", "{ 0, 72}",
             "{0,  72}", "{47, 72}",
             "{47, 72}", "{47, 48}",
-            "{47, 48}", "{24, 48}",
+            "{47, 48}", "{24, 48}"
         ],
         // H
         [
             "{0,  0}", "{0,  72}",
             "{0, 36}", "{47, 36}",
-            "{47, 0}", "{47, 72}",
+            "{47, 0}", "{47, 72}"
         ],
         // I
         [
             "{0,  0}", "{47,  0}",
             "{24, 0}", "{24, 72}",
-            "{0, 72}", "{47, 72}",
+            "{0, 72}", "{47, 72}"
         ],
         // J
         [
             "{47,  0}", "{47, 72}",
             "{47, 72}", "{24, 72}",
-            "{24, 72}", "{ 0, 48}",
+            "{24, 72}", "{ 0, 48}"
         ],
         // K
         [
             "{0,  0}", "{ 0, 72}",
             "{47, 0}", "{ 3, 33}",
-            "{3, 38}", "{47, 72}",
+            "{3, 38}", "{47, 72}"
         ],
         // L
         [
             "{0,  0}", "{ 0, 72}",
-            "{0, 72}", "{47, 72}",
+            "{0, 72}", "{47, 72}"
         ],
         // M
         [
             "{0,   0}", "{ 0, 72}",
             "{0,   0}", "{24, 23}",
             "{24, 23}", "{47,  0}",
-            "{47,  0}", "{47, 72}",
+            "{47,  0}", "{47, 72}"
         ],
         // N
         [
             "{0,  0}", "{ 0, 72}",
             "{0,  0}", "{47, 72}",
-            "{47,72}", "{47,  0}",
+            "{47,72}", "{47,  0}"
         ],
         // O
         [
             "{0,  0}", "{ 0,72}",
             "{0, 72}", "{47,72}",
             "{47,72}", "{47, 0}",
-            "{47, 0}", "{ 0, 0}",
+            "{47, 0}", "{ 0, 0}"
         ],
         // P
         [
             "{0,  0}", "{ 0, 72}",
             "{0,  0}", "{47,  0}",
             "{47, 0}", "{47, 36}",
-            "{47,36}", "{ 0, 36}",
+            "{47,36}", "{ 0, 36}"
         ],
         // Q
         [
@@ -145,7 +147,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{23, 72}", "{47, 48}",
             "{47, 48}", "{47,  0}",
             "{47,  0}", "{ 0,  0}",
-            "{24, 28}", "{47, 71}",
+            "{24, 28}", "{47, 71}"
         ],
         // R
         [
@@ -153,7 +155,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0,  0}", "{47,  0}",
             "{47, 0}", "{47, 36}",
             "{47,36}", "{ 0, 36}",
-            "{0, 37}", "{47, 72}",
+            "{0, 37}", "{47, 72}"
         ],
         // S
         [
@@ -161,48 +163,48 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0,   0}", "{ 0, 36}",
             "{0,  36}", "{47, 36}",
             "{47, 36}", "{47, 72}",
-            "{47, 72}", "{ 0, 72}",
+            "{47, 72}", "{ 0, 72}"
         ],
         // T
         [
             "{0, 0}", "{47,  0}",
-            "{24,0}", "{24, 72}",
+            "{24,0}", "{24, 72}"
         ],
         // U
         [
             "{0,   0}", "{ 0, 72}",
             "{0,  72}", "{47, 72}",
-            "{47, 72}", "{47,  0}",
+            "{47, 72}", "{47,  0}"
         ],
         // V
         [
             "{0,   0}", "{24, 72}",
-            "{24, 72}", "{47,  0}",
+            "{24, 72}", "{47,  0}"
         ],
         // W
         [
             "{0,   0}", "{ 0, 72}",
             "{0,  72}", "{24, 49}",
             "{24, 49}", "{47, 72}",
-            "{47, 72}", "{47,  0}",
+            "{47, 72}", "{47,  0}"
         ],
         // X
         [
             "{0,  0}", "{47, 72}",
-            "{47, 0}", "{ 0, 72}",
+            "{47, 0}", "{ 0, 72}"
         ],
         // Y
         [
             "{0,   0}", "{24, 23}",
             "{47,  0}", "{24, 23}",
-            "{24, 23}", "{24, 72}",
+            "{24, 23}", "{24, 72}"
         ],
         // Z
         [
             "{0,  0}", "{47,  0}",
             "{47, 0}", "{ 0, 72}",
-            "{0, 72}", "{47, 72}",
-        ],
+            "{0, 72}", "{47, 72}"
+        ]
     ]
 
     // [EN] The digits 0-9. [CN] 数字 0-9。
@@ -212,11 +214,11 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0,  0}", "{ 0, 72}",
             "{0, 72}", "{47, 72}",
             "{47,72}", "{47,  0}",
-            "{47, 0}", "{ 0,  0}",
+            "{47, 0}", "{ 0,  0}"
         ],
         // 1
         [
-            "{24, 0}", "{24, 72}",
+            "{24, 0}", "{24, 72}"
         ],
         // 2
         [
@@ -224,7 +226,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{47, 0}", "{47, 36}",
             "{47,36}", "{ 0, 36}",
             "{0, 36}", "{ 0, 72}",
-            "{0, 72}", "{47, 72}",
+            "{0, 72}", "{47, 72}"
         ],
         // 3
         [
@@ -232,13 +234,13 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{47,  0}", "{47, 36}",
             "{47, 36}", "{ 0, 36}",
             "{47, 36}", "{47, 72}",
-            "{47, 72}", "{ 0, 72}",
+            "{47, 72}", "{ 0, 72}"
         ],
         // 4
         [
             "{0,   0}", "{ 0, 36}",
             "{0,  36}", "{47, 36}",
-            "{47,  0}", "{47, 72}",
+            "{47,  0}", "{47, 72}"
         ],
         // 5
         [
@@ -246,19 +248,19 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0,  36}", "{47, 36}",
             "{47, 36}", "{47, 72}",
             "{47, 72}", "{ 0, 72}",
-            "{0,   0}", "{47,  0}",
+            "{0,   0}", "{47,  0}"
         ],
         // 6
         [
             "{0,   0}", "{ 0, 72}",
             "{0,  72}", "{47, 72}",
             "{47, 72}", "{47, 36}",
-            "{47, 36}", "{ 0, 36}",
+            "{47, 36}", "{ 0, 36}"
         ],
         // 7
         [
             "{0,  0}", "{47,  0}",
-            "{47, 0}", "{47, 72}",
+            "{47, 0}", "{47, 72}"
         ],
         // 8
         [
@@ -266,15 +268,15 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{0, 72}", "{47, 72}",
             "{47,72}", "{47,  0}",
             "{47, 0}", "{0,   0}",
-            "{0, 36}", "{47, 36}",
+            "{0, 36}", "{47, 36}"
         ],
         // 9
         [
             "{47, 0}", "{ 0,  0}",
             "{0,  0}", "{ 0, 36}",
             "{0, 36}", "{47, 36}",
-            "{47, 0}", "{47, 72}",
-        ],
+            "{47, 0}", "{47, 72}"
+        ]
     ]
 
     // [EN] The strokes of each UTF-16 code unit. [CN] 每个 UTF-16 码元的笔画。
@@ -308,7 +310,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [CN] 由点列表（`CGPointFromString` 字符串，每两个点一笔）生成的笔画，带随机偏移。
      */
     @objc(linesFromArray:)
-    public class func linesFromArray(_ array: [String]) -> [CYLRefreshStoreHouseLine] {
+    public static func linesFromArray(_ array: [String]) -> [CYLRefreshStoreHouseLine] {
         var items = [CYLRefreshStoreHouseLine]()
         var i = 0
         while i * 2 + 1 < array.count {
@@ -319,7 +321,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             item.start = startPoint
             item.end = endPoint
             item.middle = CGPoint(x: (item.start.x + item.end.x) / 2, y: (item.start.y + item.end.y) / 2)
-            item.offset = CGFloat(Int(arc4random() % 200) - 100) / 100.0
+            item.offset = CGFloat(Int.random(in: 0..<200) - 100) / 100.0
             items.append(item)
             i += 1
         }
@@ -332,7 +334,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [CN] 用线条字体生成 `str` 的笔画，按 `scale` / 4 缩放，57 点宽的字形之间相隔 `space` 点；没有笔画的字符留出空位。
      */
     @objc(linesFrom:scale:space:)
-    public class func linesFrom(_ str: String, scale: CGFloat, space: Int) -> [CYLRefreshStoreHouseLine] {
+    public static func linesFrom(_ str: String, scale: CGFloat, space: Int) -> [CYLRefreshStoreHouseLine] {
         let scale = scale * 0.25
         var offsetX: CGFloat = 0
         var items = [CYLRefreshStoreHouseLine]()
@@ -346,7 +348,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
                     item.start = CGPoint(x: (offsetX + p.start.x) * scale, y: p.start.y * scale)
                     item.end = CGPoint(x: (offsetX + p.end.x) * scale, y: p.end.y * scale)
                     item.middle = CGPoint(x: (item.start.x + item.end.x) / 2, y: (item.start.y + item.end.y) / 2)
-                    item.offset = CGFloat(Int(arc4random() % 200) - 100) / 100.0
+                    item.offset = CGFloat(Int.random(in: 0..<200) - 100) / 100.0
                     items.append(item)
                 }
             }
@@ -359,7 +361,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [EN] The points of the Akta logo.
      * [CN] Akta 标志的点。
      */
-    @objc public class func arrayAkta() -> [String] {
+    @objc public static func arrayAkta() -> [String] {
         return [
             "{22,0}",
             "{0,30}",
@@ -392,7 +394,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{206,0}",
             "{228,30}",
             "{176,30}",
-            "{202,30}",
+            "{202,30}"
         ]
     }
 
@@ -400,7 +402,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
      * [EN] The points of the StoreHouse logo.
      * [CN] StoreHouse 标志的点。
      */
-    @objc public class func arrayStoreHouse() -> [String] {
+    @objc public static func arrayStoreHouse() -> [String] {
         return [
             "{0,35}",
             "{12,42}",
@@ -429,7 +431,7 @@ public final class CYLRefreshStoreHousePath: NSObject {
             "{24,7}",
             "{12,0}",
             "{0,7}",
-            "{12,0}",
+            "{12,0}"
         ]
     }
 }

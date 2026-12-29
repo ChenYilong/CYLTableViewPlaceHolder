@@ -1,3 +1,4 @@
+@file:Suppress("FunctionNaming") // cyl_ prefix and iOS-parity names, a documented project convention (AGENTS.md)
 package com.cyl.refresh
 
 import android.graphics.drawable.Drawable
@@ -11,7 +12,7 @@ import com.cyl.refresh.merged.R
  * header, the state footers and their subclasses) shows them; any other control keeps them, as iOS does.
  */
 
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
 private val CYLRefreshComponent.storedStateTitles: MutableMap<CYLRefreshState, String>
     get() = (view.view.getTag(R.id.cyl_refresh_state_titles) as? MutableMap<CYLRefreshState, String>)
         ?: mutableMapOf<CYLRefreshState, String>().also { view.view.setTag(R.id.cyl_refresh_state_titles, it) }
@@ -46,7 +47,8 @@ fun CYLRefreshComponent.cyl_setAnimationImages(images: List<Drawable>, duration:
 
 /**
  * One of the placeholder's bundled animation files, [name] in its `CYLPlaceholderAnimations` assets (the iOS
- * CYLTableViewPlaceHolder.bundle), as the icon of [state], [width] × [height] dp (`cyl_setBundledIconAnimation:size:forState:`).
+ * CYLTableViewPlaceHolder.bundle), as the icon of [state], [width] × [height] dp
+ * (`cyl_setBundledIconAnimation:size:forState:`).
  */
 fun CYLRefreshComponent.cyl_setBundledIconAnimation(name: String, width: Float, height: Float, state: CYLRefreshState) =
     cyl_setIconAnimationAttributes(

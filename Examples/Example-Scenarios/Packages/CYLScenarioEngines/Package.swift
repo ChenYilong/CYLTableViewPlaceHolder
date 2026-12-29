@@ -12,7 +12,8 @@ let package = Package(
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.1",
                  traits: ["Lottie", "Rive", "PAG", "SVGA"]),
         // The engines again, with no trait condition: Xcode 26.6 failed to resolve this graph on CI, leaving rive-ios,
-        // pag-ios and SVGAPlayer-Lite (the engines only the traits ask for) unresolved. Same ranges as the tab bar package.
+        // pag-ios and SVGAPlayer-Lite (the engines only the traits ask for) unresolved.
+        // Same ranges as the tab bar package.
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
         .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
         .package(url: "https://github.com/libpag/pag-ios.git", from: "4.5.106"),

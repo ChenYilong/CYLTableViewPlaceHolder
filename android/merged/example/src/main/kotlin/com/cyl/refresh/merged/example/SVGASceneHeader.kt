@@ -18,7 +18,9 @@ import kotlin.math.max
  * SVGAPlayer-Android). Like CYLRefreshRiveHeader it stretches with the pull and keeps the art laid out in at least
  * [SCENE_HEIGHT] dp at the bottom; SVGA has no state machine, so the pull scrubs the scene and refreshing loops it.
  */
-internal class SVGASceneHeader private constructor(private val sceneView: SVGASceneView) : CYLRefreshDrawnHeader(sceneView) {
+internal class SVGASceneHeader private constructor(
+    private val sceneView: SVGASceneView
+) : CYLRefreshDrawnHeader(sceneView) {
 
     constructor(context: Context, path: String) : this(SVGASceneView(context, path))
 
@@ -85,7 +87,10 @@ internal class SVGASceneView(context: Context, path: String) : SimpleComponent(c
         val height = b - t
         val target = max(height, minimum)
         if (scene.measuredWidth != width || scene.measuredHeight != target) {
-            scene.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(target, MeasureSpec.EXACTLY))
+            scene.measure(
+                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(target, MeasureSpec.EXACTLY)
+            )
         }
         scene.layout(0, height - scene.measuredHeight, width, height)
     }

@@ -19,7 +19,7 @@ def assets_dir(root):
 def asset_file(root, path):
     """[EN] The file in the assets folder that "docs/assets/<file>" stands for; anything else is an error. [CN] 附件目录中的文件。"""
     if not path.startswith(PREFIX) or not ASSET_NAME.fullmatch(path[len(PREFIX):]):
-        raise SystemExit("error: %s is not docs/assets/<plain file name>" % path)
+        raise SystemExit(f"error: {path} is not docs/assets/<plain file name>")
     return os.path.join(assets_dir(root), os.path.basename(path))
 
 
@@ -31,5 +31,5 @@ def resolve(root, path):
     base = os.path.realpath(root)
     target = os.path.realpath(os.path.join(base, path))
     if os.path.commonpath([base, target]) != base:
-        raise SystemExit("error: %s leaves %s" % (path, base))
+        raise SystemExit(f"error: {path} leaves {base}")
     return target
