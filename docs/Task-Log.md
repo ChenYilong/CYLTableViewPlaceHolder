@@ -5187,6 +5187,19 @@ Pull request 109 is now merged (d56bff01). Please, in your workspace for pull re
 - **Not run on this machine:** Xcode, simulator, Gradle and the cross-platform test jobs (load above the limit of 40).
 - **TODO:** iOS run 51907004842 on 4d785d20 still had queued macOS jobs when this was written; the open tasks are the unticked boxes of #106. Score 60 until CI is green.
 
+### 2026-12-29 PR #106: merge master (#129) into the draft tracker (branch `chore/remaining-todos-2026-12-24`)
+
+- **Prompt (coordinator task `task_a7184a76bdae`, verbatim):**
+
+```text
+Master moved to 629453e (PR 129 merged at 10:06Z), and this PR now conflicts with master (mergeable CONFLICTING, state DIRTY). Fix it: merge origin/master into this branch (no rebase, no force push), resolve conflicts keeping both sides where both are needed (docs/Task-Log.md conflicts often), run your local checks, push as a fast-forward, and report the new head sha. Keep PR 106 a draft tracker: do not mark ready, do not merge, no new branch.
+```
+
+- **Rubric:** 100 = merged, pushed as a fast-forward, PR mergeable and still a draft, document checks and the lint gate pass; 60 = merged and pushed.
+- **Result:** the one conflict was the trigger of `.github/workflows/android.yml`; kept master's `types:` and this branch's `paths`. The lint gate new on master found 7 new findings in the task 16 code (line length, `class func` in a final class); fixed. Document checks and `check-lint.sh` (ast-grep, swiftlint, eslint, ruff, shellcheck, actionlint) pass; the two Swift files parse; React Native TypeScript tests 51 and 7 pass.
+- **Not run:** detekt, dart and arkts lint (the branch changes no `.kt`, `.dart` or `.ets` file against master; `.kts` not checked), Xcode, Gradle and the other test jobs (load above the limit of 40). A draft runs no CI, so task 16's edited code is not yet compiled.
+- **TODO:** run the full local set and CI before the pull request is made ready. Score 60 until then.
+
 ### 2026-12-26 Android R8 consumer rules (branch `fix/android-r8-consumer-rules`)
 
 - **Prompt (coordinator task `task_f469aa96fe11`, part 1, verbatim):**
