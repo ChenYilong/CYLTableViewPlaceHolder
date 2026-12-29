@@ -100,7 +100,7 @@ final class CYLScenarioListViewController: CYLTagListScreenViewController {
             CYLTagEntry(title: "cyl-placeholder", subtitle: "CrossPlatform/web-cylplaceholder · WKWebView",
                         symbol: "globe", accessibilityIdentifier: "webPlaceholderEntry") { [weak self] in
                 self?.showWebPlaceholder()
-            },
+            }
         ])
     }
 

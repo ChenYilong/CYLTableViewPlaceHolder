@@ -44,7 +44,7 @@ final class CYLWebPlaceholderViewController: UIViewController {
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
 
         let root = Bundle.main.bundleURL
@@ -62,13 +62,14 @@ final class CYLWebPlaceholderViewController: UIViewController {
             "hint": core("CYLPlaceholderScenarioRetryWithHintHint", "Check whether your phone is online"),
             "retry": core("CYLPlaceholderActionRetryTitle", "Retry"),
             "loading": core("CYLPlaceholderLoadingText", "Loading"),
-            "clear": CYLScenarioLocalizedString(.actionClear),
+            "clear": CYLScenarioLocalizedString(.actionClear)
         ]
-        if let url = CYLPlaceholderResourceURLForPath("CYLPlaceholderCloudOff@2x.png"), let data = try? Data(contentsOf: url) {
+        if let url = CYLPlaceholderResourceURLForPath("CYLPlaceholderCloudOff@2x.png"),
+           let data = try? Data(contentsOf: url) {
             values["image"] = "data:image/png;base64," + data.base64EncodedString()
         }
         let json = (try? JSONSerialization.data(withJSONObject: values)) ?? Data("{}".utf8)
-        return String(decoding: json, as: UTF8.self)
+        return String(bytes: json, encoding: .utf8) ?? "{}"
     }
 }
 
