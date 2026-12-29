@@ -2,8 +2,9 @@
 //  CYLPlaceholderResourceReporterTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  A missing animation resource is named in the red status bar: the reporter (dedup, short names, clearing), the localized
-//  text in every language, the hook in CYLPlaceholderView, and the bar of a view controller (offline text first).
+//  A missing animation resource is named in the red status bar: the reporter (dedup, short names, clearing), the
+//  localized text in every language, the hook in CYLPlaceholderView, and the bar of a view controller (offline text
+//  first).
 //
 
 import XCTest
@@ -160,7 +161,8 @@ final class CYLPlaceholderResourceReporterTests: XCTestCase {
         cylWait(timeout: 5) { controller.cylStatusView.superview == nil }
         XCTAssertNil(controller.cylStatusView.superview, "cleared when the resource loads")
         XCTAssertEqual(controller.additionalSafeAreaInsets.top, 0, accuracy: 0.01)
-        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network", "the bar's own text is back")
+        XCTAssertEqual(controller.cylStatusView.text, "Network unavailable, Check network",
+                       "the bar's own text is back")
         controller.cylShowsStatusViewWhenOffline = false
         shared.stopMonitoring()
     }

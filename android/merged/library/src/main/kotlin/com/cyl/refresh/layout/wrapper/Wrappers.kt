@@ -85,7 +85,10 @@ open class RefreshContentWrapper(view: View) : RefreshContent, CoordinatorLayout
         var current = content
         var scrollableView: View? = null
         val isInEditMode = mContentView.isInEditMode
-        while (scrollableView == null || (scrollableView is NestedScrollingParent && scrollableView !is NestedScrollingChild)) {
+        while (
+            scrollableView == null
+                || (scrollableView is NestedScrollingParent && scrollableView !is NestedScrollingChild)
+        ) {
             current = findScrollableViewInternal(current, scrollableView == null)
             if (current === scrollableView) break
             if (!isInEditMode) DesignUtil.checkCoordinatorLayout(current, kernel, this)
@@ -174,7 +177,8 @@ open class RefreshContentWrapper(view: View) : RefreshContent, CoordinatorLayout
     override fun onActionDown(e: MotionEvent) {
         val point = PointF(e.x, e.y)
         point.offset(-mContentView.left.toFloat(), -mContentView.top.toFloat())
-        if (mScrollableView !== mContentView) mScrollableView = findScrollableViewByPoint(mContentView, point, mScrollableView)
+        if (mScrollableView !== mContentView)
+            mScrollableView = findScrollableViewByPoint(mContentView, point, mScrollableView)
         mBoundaryAdapter.mActionEvent = if (mScrollableView === mContentView) null else point
     }
 
@@ -187,7 +191,10 @@ open class RefreshContentWrapper(view: View) : RefreshContent, CoordinatorLayout
         val layout = kernel.refreshLayout.layout
         var index = layout.indexOfChild(mContentView)
         layout.removeView(mContentView)
-        frameLayout.addView(mContentView, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frameLayout.addView(
+            mContentView, 0,
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
         layout.addView(frameLayout, index, mContentView.layoutParams)
         mContentView = frameLayout
         if (fixedHeader != null) {
@@ -234,7 +241,12 @@ open class RefreshContentWrapper(view: View) : RefreshContent, CoordinatorLayout
     }
 
     override fun scrollContentWhenFinished(spinner: Int): AnimatorUpdateListener? {
-        if (spinner != 0 && ((spinner < 0 && mScrollableView.canScrollVertically(1)) || (spinner > 0 && mScrollableView.canScrollVertically(-1)))) {
+        if (
+            spinner != 0 && (
+                (spinner < 0 && mScrollableView.canScrollVertically(1))
+                    || (spinner > 0 && mScrollableView.canScrollVertically(-1))
+            )
+        ) {
             mLastSpinner = spinner
             return this
         }

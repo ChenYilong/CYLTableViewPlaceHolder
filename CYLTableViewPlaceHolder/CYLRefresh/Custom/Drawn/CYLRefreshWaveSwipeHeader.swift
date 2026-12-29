@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshWaveSwipeHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshWaveSwipeHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`waveShadowRadius`,
@@ -26,7 +26,7 @@ private let beginPoints: [[CGFloat]] = [
     // 2
     [f(0.4893), 0],
     [f(0.4893), 0],
-    [f(0.5), 0],
+    [f(0.5), 0]
 ]
 private let appearPoints: [[CGFloat]] = [
     // 1
@@ -36,7 +36,7 @@ private let appearPoints: [[CGFloat]] = [
     // 2
     [f(0.3908), f(0.1302)],
     [f(0.4303), f(0.2173)],
-    [f(0.5), f(0.2173)],
+    [f(0.5), f(0.2173)]
 ]
 private let expandPoints: [[CGFloat]] = [
     // 1
@@ -46,7 +46,7 @@ private let expandPoints: [[CGFloat]] = [
     // 2
     [f(0.3941), f(0.2061)],
     [f(0.4303), f(0.2889)],
-    [f(0.5), f(0.2889)],
+    [f(0.5), f(0.2889)]
 ]
 
 private let fastOutSlowValues: [Float] = [
@@ -68,8 +68,8 @@ private let fastOutSlowValues: [Float] = [
 ]
 
 /**
- * [EN] A wave pulled down from the top, with a spinner in its drop (after WaveSwipeRefreshLayout); floats in front of the
- *      content.
+ * [EN] A wave pulled down from the top, with a spinner in its drop (after WaveSwipeRefreshLayout); floats in front of
+ *      the content.
  * [CN] 从顶部拉下的波浪，水滴中带加载圈（参考 WaveSwipeRefreshLayout）；浮在内容前面。
  */
 @objc(CYLRefreshWaveSwipeHeader)
@@ -147,7 +147,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
     }
 
     /**
-     * [EN] The color of the wave's and the drop's shadow; default black at 30% (Android WaveView's `setShadow(radius, color)`).
+     * [EN] The color of the wave's and the drop's shadow; default black at 30% (Android WaveView's
+     * `setShadow(radius, color)`).
      * [CN] 波浪与水滴阴影的颜色；默认 30% 的黑色（对应 Android WaveView 的 `setShadow(radius, color)`）。
      */
     @objc open var waveShadowColor: UIColor {
@@ -262,11 +263,13 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
         arrowLayer?.path = arrowPath
     }
 
-    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1 is
-    //      0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under 0.3).
+    // [EN] origin: the circle's center; percent: the pull percent; begin / end: the arrow's start and end angle (0...1
+    //      is 0...360); rotate: the arrow's rotation (0...1 is 0...360); scale: the arrow head's scale (not drawn under
+    //      0.3).
     // [CN] origin 圆心点；percent 下拉百分比；begin / end 箭头开始、结束角度（0～1 代表 0～360）；rotate 箭头旋转角度
     //      （0～1 代表 0～360）；scale 箭头缩放比例（小于 0.3 时不绘制箭头）。
-    private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat, e end: CGFloat,
+    private func buildArrowPath(_ path: CGMutablePath, origin: CGPoint, p percent: CGFloat, b begin: CGFloat,
+                                e end: CGFloat,
                                 r rotate: CGFloat, s scale: CGFloat) {
         guard percent > 0 else { return }
         // Add the arrow shape
@@ -284,7 +287,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
         tf = tf.translatedBy(x: origin.x, y: origin.y)
         tf = tf.rotated(by: rotateAdjust + rotate * 2 * .pi)
         tf = tf.translatedBy(x: -origin.x, y: -origin.y)
-        path.addArc(center: origin, radius: arrowBigRadius, startAngle: angleAdjust, endAngle: 3 * .pi / 2, clockwise: false,
+        path.addArc(center: origin, radius: arrowBigRadius, startAngle: angleAdjust, endAngle: 3 * .pi / 2,
+                    clockwise: false,
                     transform: tf)
 
         if scale > 0.3 {
@@ -296,7 +300,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
             tf = tf.translatedBy(x: -centerX, y: -centerY)
 
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius - arrowSize), transform: tf)
-            path.addLine(to: CGPoint(x: origin.x + (2 * arrowSize), y: origin.y - arrowBigRadius + (arrowSize / 2)), transform: tf)
+            path.addLine(to: CGPoint(x: origin.x + (2 * arrowSize), y: origin.y - arrowBigRadius + (arrowSize / 2)),
+                         transform: tf)
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius + (2 * arrowSize)), transform: tf)
             path.addLine(to: CGPoint(x: origin.x, y: origin.y - arrowBigRadius + arrowSize), transform: tf)
 
@@ -305,7 +310,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
             tf = tf.translatedBy(x: -centerX, y: -centerY)
         }
 
-        path.addArc(center: origin, radius: arrowSmallRadius, startAngle: 3 * .pi / 2, endAngle: angleAdjust, clockwise: true,
+        path.addArc(center: origin, radius: arrowSmallRadius, startAngle: 3 * .pi / 2, endAngle: angleAdjust,
+                    clockwise: true,
                     transform: tf)
         path.closeSubpath()
     }
@@ -346,12 +352,16 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
         path.move(to: CGPoint(x: 0, y: 0))
 
         // left half
-        path.addCurve(to: CGPoint(x: width * max(b[2][0] - move2, a[2][0]), y: width * max(b[2][1] + move1 - move2, a[2][1])),
+        path.addCurve(to: CGPoint(x: width * max(b[2][0] - move2, a[2][0]),
+                                  y: width * max(b[2][1] + move1 - move2, a[2][1])),
                       control1: CGPoint(x: width * a[0][0], y: width * a[0][1]),
-                      control2: CGPoint(x: width * min(b[1][0] + move2, a[1][0]), y: width * max(b[1][1] + move1 - move2, a[1][1])))
+                      control2: CGPoint(x: width * min(b[1][0] + move2, a[1][0]),
+                                        y: width * max(b[1][1] + move1 - move2, a[1][1])))
         path.addCurve(to: CGPoint(x: width * a[5][0], y: width * min(b[0][1] + move1 + move2, a[5][1])),
-                      control1: CGPoint(x: width * max(b[3][0] - move2, a[3][0]), y: width * min(b[3][1] + move1 + move2, a[3][1])),
-                      control2: CGPoint(x: width * max(b[4][0] - move2, a[4][0]), y: width * min(b[4][1] + move1 + move2, a[4][1])))
+                      control1: CGPoint(x: width * max(b[3][0] - move2, a[3][0]),
+                                        y: width * min(b[3][1] + move1 + move2, a[3][1])),
+                      control2: CGPoint(x: width * max(b[4][0] - move2, a[4][0]),
+                                        y: width * min(b[4][1] + move1 + move2, a[4][1])))
         // right half
         path.addCurve(to: CGPoint(x: width - width * max(b[2][0] - move2, a[2][0]),
                                   y: width * max(b[2][1] + move1 - move2, a[2][1])),
@@ -380,7 +390,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
                       control1: CGPoint(x: width * e[0][0], y: width * e[0][1]),
                       control2: CGPoint(x: width * min(min(b[1][0] + move2, a[1][0]) + move3, e[1][0]),
                                         y: width * max(max(b[1][1] + move1 - move2, a[1][1]) - move3, e[1][1])))
-        path.addCurve(to: CGPoint(x: width * e[5][0], y: width * min(min(b[0][1] + move1 + move2, a[5][1]) + move3, e[5][1])),
+        path.addCurve(to: CGPoint(x: width * e[5][0],
+                                  y: width * min(min(b[0][1] + move1 + move2, a[5][1]) + move3, e[5][1])),
                       control1: CGPoint(x: width * min(max(b[3][0] - move2, a[3][0]) + move3, e[3][0]),
                                         y: width * min(min(b[3][1] + move1 + move2, a[3][1]) + move3, e[3][1])),
                       control2: CGPoint(x: width * max(b[4][0] - move2, e[4][0]),
@@ -620,7 +631,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
         if h > 0.008 {
             path.move(to: CGPoint(x: 0, y: 0))
             path.addQuadCurve(to: CGPoint(x: width * f(0.333), y: h * 0.5), control: CGPoint(x: width * 0.25, y: 0))
-            path.addQuadCurve(to: CGPoint(x: width * f(0.666), y: h * 0.5), control: CGPoint(x: width * 0.50, y: h * f(1.4)))
+            path.addQuadCurve(to: CGPoint(x: width * f(0.666), y: h * 0.5),
+                              control: CGPoint(x: width * 0.50, y: h * f(1.4)))
             path.addQuadCurve(to: CGPoint(x: width, y: 0), control: CGPoint(x: width * 0.75, y: 0))
         }
         setWavePath(path)
@@ -663,7 +675,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
     }
 
     /**
-     * [EN] An animator ended: forgets it; after the finishing shrink, the refreshing spin starts while still refreshing.
+     * [EN] An animator ended: forgets it; after the finishing shrink, the refreshing spin starts while still
+     * refreshing.
      * [CN] 动画器结束：释放它；结束收缩后，若仍在刷新则开始刷新旋转。
      */
     public func onAnimationEnd(_ animator: CYLRefreshValueAnimator) {
@@ -783,8 +796,8 @@ open class CYLRefreshWaveSwipeHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnim
             return 1.0
         }
         // FIX: issue MJRefresh#1615
-        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress test
-        //      (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
+        // [EN] Defensive: NaN is neither >= 1 nor <= 0, and Int(NaN) would trap; it counts as 0. The fast-pull stress
+        //      test (Tests/CYLRefreshFastPullTests.swift) did not reach this with NaN.
         // [CN] 防御性处理：NaN 既不 >= 1 也不 <= 0，Int(NaN) 会崩溃；按 0 处理。快速下拉压力测试（Tests/CYLRefreshFastPullTests.swift）未以 NaN 走到这里。
         if !(input > 0.0) {
             return 0.0

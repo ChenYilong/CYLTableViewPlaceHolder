@@ -18,6 +18,7 @@ A draft pull request runs no CI (`docs/instructions/ci.md`, "Draft pull requests
    | Docs navigation | `python3 scripts/update-docs-navigation.py --check`, `scripts/check_doc_comments.py`, `scripts/ios-api-map.py --check`, `scripts/android-api-map.py --check`, `scripts/ios-android-parity.py --check` |
    | Localization files | `python3 scripts/check_localizations.py`, `python3 scripts/check_package_licenses.py`, `python3 scripts/check_resources.py` |
    | shellcheck | `shellcheck scripts/*.sh`, then `bash scripts/test-ci-docs-only.sh` |
+   | Lint | `bash scripts/check-lint.sh` (JDK 17, npm, flutter; DevEco Studio adds the ArkTS check, which CI skips) |
    | SPM build (replaced pod lib lint, 2026-12-05) | `scripts/ci-spm-build.sh` |
    | Framework build and analyze | `scripts/framework-build.sh` |
    | Animation (3 matrix jobs) | `CYL_FIXTURES_ROOT=<root of a CYLTabBarController checkout at the Cartfile pin; a sparse checkout of Example-SwiftUI-Rive/AnimatedApp/RiveAssets is enough> scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` (the workflow's "Animation fixtures" step first; without it the job stops with "Missing animation fixture") |

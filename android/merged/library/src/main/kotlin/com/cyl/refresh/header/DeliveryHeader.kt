@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber", "MaxLineLength") // drawing geometry and SVG path data of the translated header
 package com.cyl.refresh.header
 
 import android.content.Context
@@ -147,7 +148,8 @@ open class DeliveryHeader @JvmOverloads constructor(context: Context, attrs: Att
         if (mState == RefreshState.Refreshing || mState == RefreshState.RefreshFinish) {
             val bounds = mUmbrellaDrawable.bounds
             val centerY = height - mHeaderHeight / 2 + shake
-            val centerYUmbrella = centerY - mHeaderHeight + min(mHeaderHeight, CYLRefreshUtil.dp2px(mAppreciation * 100))
+            val centerYUmbrella =
+                centerY - mHeaderHeight + min(mHeaderHeight, CYLRefreshUtil.dp2px(mAppreciation * 100))
             bounds.offsetTo(width / 2 - bounds.width() / 2, centerYUmbrella - bounds.height())
             mUmbrellaDrawable.draw(canvas)
         }
@@ -165,7 +167,10 @@ open class DeliveryHeader @JvmOverloads constructor(context: Context, attrs: Att
             mCloudDrawable.draw(canvas)
             bounds.offsetTo(mCloudX3, mHeaderHeight * 2 / 3)
             mCloudDrawable.draw(canvas)
-            canvas.rotate(5 * sin(mAppreciation / 2.0).toFloat(), width / 2f, mHeaderHeight / 2f - mUmbrellaDrawable.bounds.height())
+            canvas.rotate(
+                5 * sin(mAppreciation / 2.0).toFloat(), width / 2f,
+                mHeaderHeight / 2f - mUmbrellaDrawable.bounds.height()
+            )
             calculateFrame(width)
         }
     }

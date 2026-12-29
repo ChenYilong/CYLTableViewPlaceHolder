@@ -24,14 +24,15 @@ final class CYLRefreshDrivenLayoutTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
 
-    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions after it
-    //      report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
+    // [EN] Polls for a state an animation completion produces (a busy CI runner stretches animations); the assertions
+    //      after it report a timeout. [CN] 轮询由动画完成产生的状态（繁忙的 CI 机器会拉长动画）；超时由其后的断言报告。
     @discardableResult
     private func waitUntil(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
         return cylWait(timeout: timeout, until: condition)
     }
 
-    private func driven(_ header: CYLRefreshHeader = CYLRefreshHeader(refreshingBlock: {})) -> (CYLRefreshDrivenLayout, CYLRefreshHeader) {
+    private func driven(_ header: CYLRefreshHeader = CYLRefreshHeader(refreshingBlock: {})) -> (CYLRefreshDrivenLayout,
+        CYLRefreshHeader) {
         let layout = CYLRefreshDrivenLayout(frame: window.bounds)
         window.addSubview(layout)
         layout.header = header
@@ -205,7 +206,8 @@ final class CYLRefreshDrivenLayoutTests: XCTestCase {
         footer.endRefreshing()
         waitUntil { !footer.isRefreshing }
         XCTAssertEqual(calls, 1)
-        // [EN] The trigger count of the drag is used up: a release with no new drag does not load. [CN] 本次拖动的触发次数已用完：没有新拖动的抬起不再加载。
+        // [EN] The trigger count of the drag is used up: a release with no new drag does not load.
+        // [CN] 本次拖动的触发次数已用完：没有新拖动的抬起不再加载。
         layout.release()
         spin()
         XCTAssertEqual(calls, 1)

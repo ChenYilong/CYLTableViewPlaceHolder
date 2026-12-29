@@ -2,9 +2,9 @@
 //  CYLPlaceholderBridgeTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] CYLPlaceholderBridge and CYLPlaceholderHUDBridge, the dictionary entry points the Flutter and React Native iOS halves
-//       call (hand-off #10 of docs/Refresh-Library-Parity.md): the item and configuration keys, the live updates and every HUD
-//       method name, with the same names and keys as the Android bridge.
+//  [EN] CYLPlaceholderBridge and CYLPlaceholderHUDBridge, the dictionary entry points the Flutter and React Native iOS
+//       halves call (hand-off #10 of docs/Refresh-Library-Parity.md): the item and configuration keys, the live updates
+//       and every HUD method name, with the same names and keys as the Android bridge.
 //  [CN] CYLPlaceholderBridge 与 CYLPlaceholderHUDBridge：Flutter 与 React Native 的 iOS 一侧调用的字典入口（
 //       docs/Refresh-Library-Parity.md 交接 #10）：条目与配置的键、实时更新以及每个 HUD 方法名，名称与键均与 Android 桥接相同。
 //
@@ -46,9 +46,11 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
     func testAStyleGivenByNameIsTheSameAsTheNumber() throws {
         let byName = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemStyle: "wifiOff"]))
         let byNumber = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemStyle: CYLPlaceholderStyle.wifiOff.rawValue]))
-        XCTAssertEqual(byName.itemAttributes[CYLPlaceholderItemStyle] as? Int, byNumber.itemAttributes[CYLPlaceholderItemStyle] as? Int)
+        XCTAssertEqual(byName.itemAttributes[CYLPlaceholderItemStyle] as? Int,
+                       byNumber.itemAttributes[CYLPlaceholderItemStyle] as? Int)
         XCTAssertNotNil(byName.imageView.image)
-        XCTAssertNil(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemStyle: "noSuchStyle"]), "an unknown name is invalid")
+        XCTAssertNil(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemStyle: "noSuchStyle"]),
+                     "an unknown name is invalid")
     }
 
     func testAMessageThatIsTextBecomesTheTitleOrASecondLine() throws {
@@ -92,7 +94,8 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         XCTAssertFalse(defaults.animationLoops)
         XCTAssertEqual(defaults.animationSpeed, 1, accuracy: 0.001)
         // A speed that is not above 0 is ignored.
-        let bad = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemTitle: "Hi", "animationSpeed": 0]))
+        let bad = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemTitle: "Hi",
+            "animationSpeed": 0]))
         XCTAssertEqual(bad.animationSpeed, 1, accuracy: 0.001)
     }
 
@@ -105,7 +108,8 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         XCTAssertTrue(CYLPlaceholderBridge.updatePlaceholderView(view, name: "animationSpeed", value: 3))
         XCTAssertEqual(view.animationSpeed, 3, accuracy: 0.001)
         XCTAssertTrue(CYLPlaceholderBridge.updatePlaceholderView(view, name: "restartAnimation", value: 7))
-        XCTAssertFalse(CYLPlaceholderBridge.updatePlaceholderView(view, name: "animationLoops", value: "yes"), "a wrong type is not understood")
+        XCTAssertFalse(CYLPlaceholderBridge.updatePlaceholderView(view, name: "animationLoops", value: "yes"),
+                       "a wrong type is not understood")
         XCTAssertFalse(CYLPlaceholderBridge.updatePlaceholderView(view, name: "animationSpeed", value: -1))
         XCTAssertFalse(CYLPlaceholderBridge.updatePlaceholderView(view, name: "animationSpeed", value: nil))
         XCTAssertFalse(CYLPlaceholderBridge.updatePlaceholderView(view, name: "noSuchName", value: 1))
@@ -116,14 +120,16 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
 
     private func components() -> [[String: Any]] {
         [
-            ["type": "icon", "style": "cloudOff", "title": "Offline", "animation": "CYLPlaceholderLoadFailed.json", "animationLoops": true, "animationSpeed": 2],
+            ["type": "icon", "style": "cloudOff", "title": "Offline", "animation": "CYLPlaceholderLoadFailed.json",
+             "animationLoops": true, "animationSpeed": 2],
             ["type": "hint", "title": "Try again"],
-            ["type": "button", "title": "Retry", "action": "component-2"],
+            ["type": "button", "title": "Retry", "action": "component-2"]
         ]
     }
 
-    // [EN] restartAnimation() overrides the base class without super, so it raises animationRestartToken itself (docs sweep 2026-12-09,
-    //      Task-Log 2026-11-27 "All-platform API score review", step 3). [CN] restartAnimation() 重写父类且不调用 super，因此自己增加 animationRestartToken。
+    // [EN] restartAnimation() overrides the base class without super, so it raises animationRestartToken itself (docs
+    //      sweep 2026-12-09, Task-Log 2026-11-27 "All-platform API score review", step 3). [CN] restartAnimation() 重写父类
+    //      且不调用 super，因此自己增加 animationRestartToken。
     func testRestartAnimationRaisesTheRestartTokenOncePerCall() throws {
         let view = try XCTUnwrap(CYLPlaceholderBridge.placeholderView(params: [CYLPlaceholderItemTitle: "Hi"]))
         let before = view.animationRestartToken
@@ -140,7 +146,8 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         XCTAssertEqual(stack.componentViews.count, 3)
         XCTAssertEqual(stack.placeholderView.textLabel.text, "Offline")
         XCTAssertTrue(stack.placeholderView.animationLoops, "the component key animationLoops is applied")
-        XCTAssertEqual(stack.placeholderView.animationSpeed, 2, accuracy: 0.001, "the component key animationSpeed is applied")
+        XCTAssertEqual(stack.placeholderView.animationSpeed, 2, accuracy: 0.001,
+                       "the component key animationSpeed is applied")
         let component = try CYLPlaceholderComponent(dictionary: components()[0])
         XCTAssertTrue(component.animationLoops)
         XCTAssertEqual(component.animationSpeed, 2, accuracy: 0.001)
@@ -148,8 +155,10 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
 
     func testAnInvalidConfigurationMakesNoStack() {
         XCTAssertNil(CYLPlaceholderBridge.stackView(configuration: ["components": [["type": "mystery"]]]) { _ in })
-        XCTAssertNil(CYLPlaceholderBridge.stackView(configuration: ["components": [["type": "icon", "animationSpeed": 0]]]) { _ in })
-        XCTAssertNil(CYLPlaceholderBridge.stackView(configuration: ["components": [["type": "icon", "animationLoops": "yes"]]]) { _ in })
+        XCTAssertNil(CYLPlaceholderBridge.stackView(configuration: ["components": [["type": "icon",
+            "animationSpeed": 0]]]) { _ in })
+        XCTAssertNil(CYLPlaceholderBridge.stackView(configuration: ["components": [["type": "icon",
+            "animationLoops": "yes"]]]) { _ in })
     }
 
     func testAButtonActionComesBackByName() throws {
@@ -161,11 +170,12 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
     }
 
     func testACatalogActionNameComesBackAsGiven() throws {
-        // "retry" and "contactSupport" are catalog names: the component holds the catalog constant, and the handler must be keyed by it.
+        // "retry" and "contactSupport" are catalog names: the component holds the catalog constant, and the handler
+        // must be keyed by it.
         var received: [String] = []
         let configuration: [String: Any] = ["components": [
             ["type": "button", "title": "Retry", "action": "retry"],
-            ["type": "button", "title": "Support", "action": "contactSupport"],
+            ["type": "button", "title": "Support", "action": "contactSupport"]
         ], "backgroundAction": "done"]
         let stack = try XCTUnwrap(CYLPlaceholderBridge.stackView(configuration: configuration) { received.append($0) })
         XCTAssertTrue(try XCTUnwrap(stack.componentViews.first).performTap())
@@ -243,7 +253,8 @@ final class CYLPlaceholderBridgeTests: XCTestCase {
         bridge.handle(method: "show", arguments: nil)
         XCTAssertTrue(bridge.handle(method: "dismissWithDelay", arguments: ["delay": 0.2]))
         XCTAssertTrue(bridge.hud.isVisible, "still showing right after the call")
-        let gone = expectation(for: NSPredicate { _, _ in !bridge.hud.isVisible }, evaluatedWith: bridge.hud, handler: nil)
+        let gone = expectation(for: NSPredicate { _, _ in !bridge.hud.isVisible }, evaluatedWith: bridge.hud,
+                               handler: nil)
         wait(for: [gone], timeout: 5)
     }
 
