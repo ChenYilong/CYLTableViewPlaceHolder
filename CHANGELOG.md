@@ -7,11 +7,14 @@
 - iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
   The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
   spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now
-  adds its bottom inset when the list is in a window, not when the footer is set; an app inset written before that is kept.
+  adds its bottom inset when the list is in a window, not when the footer is set; an app inset written before that is kept. With
+  `contentInsetAdjustmentBehavior = .never` (and, for a spring-back footer, a safe area shorter than the bar) the footer
+  now adds the covered bar height to `contentInset.bottom` at rest; under `.never` an app inset larger than the bar, such
+  as the keyboard, is left as written, so the footer lies under it, not above it as before.
   See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
   iOS：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
   “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
-  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下大于标签栏的应用 inset（例如键盘）保持原样，刷新尾因此位于其下方，而不是像以前那样在其上方。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
