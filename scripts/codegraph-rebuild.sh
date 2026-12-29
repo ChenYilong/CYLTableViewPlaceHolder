@@ -73,6 +73,7 @@ PY
 needs_objc_mapping() {
     local folder="$1" failed="$2" file
     while IFS= read -r file; do
+        file=${file%$'\r'} # Python on Windows ends lines with CRLF
         case "$file" in
         *.h) grep -q '@class' "$folder/$file" && return 0 ;;
         *) ;;
