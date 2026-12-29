@@ -539,7 +539,7 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 
 | 中文 | English |
 | --- | --- |
-| 下表测于 2026-12-25：Feed 竖屏在提交 `a037fb52` 上复测；其余各行早于该提交，具体提交未记录。之后 12 月 26、27 日的 inset 改动由单元测试覆盖，Feed 与刷新菜单另在代码提交 `7e659c4c` 上复测（见下表）；其余页面未重新测量。 | Measured on 2026-12-25: Feed portrait was measured again at commit `a037fb52`; every other row is older than that commit, and its commit was not recorded. The inset changes of 26 and 27 December are covered by unit tests; Feed and the refresh menu were also measured again at code commit `7e659c4c` (table below), no other screen. |
+| Feed 与刷新菜单于 2026-12-30 在提交 `49779fa1` 上复测（见下表与自动隐藏结果）。Scenarios、Animations、Flows（无刷新尾）与 Publish（无列表）未重新测量，其“改动前 / 改动后”结果来自 2026-12-25。 | Feed and the refresh menu were measured again on 2026-12-30 at commit `49779fa1` (table and auto-hide result below). Scenarios, Animations, Flows (no footer) and Publish (no list) were not measured again; their before / after results are from 2026-12-25. |
 
 | 中文 | English |
 | --- | --- |
@@ -547,14 +547,30 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 
 | 中文 | English |
 | --- | --- |
-| 代码提交 `7e659c4c`，2026-12-27，iOS 26.5 模拟器，竖屏、横屏与转回竖屏（横屏只在临时副本里开启），液态玻璃、半透明标签栏；临时探针记录帧并截图（探针与截图未提交），Feed 上探针关闭了自动加载。刷新菜单的末行高出标签栏 37.5，是 inset grouped 分组自身的底部留白：刷新尾顶仍等于标签栏顶，即内容末端在标签栏顶部。 | Code commit `7e659c4c`, 2026-12-27, iOS 26.5 simulator, portrait, landscape and back to portrait (landscape enabled in a scratch copy only), Liquid Glass, translucent bar; a temporary probe recorded frames and took captures (neither is committed), with automatic loading turned off on Feed. The refresh menu's last row ends 37.5 above the bar: that is the inset grouped section's own bottom padding; the footer top equals the bar top, so the content ends at the bar's top. |
+| 代码提交 `49779fa1`，2026-12-30，iOS 26.5 模拟器 iPhone Air 与 iPhone SE（第三代），竖屏、横屏与转回竖屏（横屏只在临时副本里开启），液态玻璃与扁平、系统标签栏透明与不透明；48 种组合，临时探针记录帧（未提交），关闭了自动加载。每行含三种刷新尾：显示（`autoHideRefresh` 为默认值，即开启）、应用设 `isHidden = true`、`isAutomaticallyHidden = true`（已废弃、无效果）；未另列的数值三者相同。刷新菜单的末行高出标签栏 37.5，是 inset grouped 分组自身的底部留白。 | Code commit `49779fa1`, 2026-12-30, iOS 26.5 simulators iPhone Air and iPhone SE (3rd generation), portrait, landscape and back to portrait (landscape enabled in a scratch copy only), Liquid Glass and flat, translucent and opaque system tab bar; 48 variants, a temporary probe recorded frames (not committed), automatic loading off. Each row covers three footers: shown (`autoHideRefresh` at its default, on), hidden by the app with `isHidden = true`, and `isAutomaticallyHidden = true` (deprecated, no effect); where no separate row is given the three measured the same. The refresh menu's last row ends 37.5 above the bar: that is the inset grouped section's own bottom padding. |
 
-| 设备 / Device | 页面 / Screen | 竖屏 / Portrait | 横屏 / Landscape | 转回竖屏 / Rotated back |
-| --- | --- | --- | --- | --- |
-| iPhone Air | Feed | 829 / 829 / 829 | 356 / 356 / 356 | 829 / 829 / 829 |
-| iPhone Air | Refresh menu | 829 / 791.7 / 829 | 356 / 318.7 / 356 | 829 / 791.7 / 829 |
-| iPhone SE (3rd) | Feed | 584 / 584 / 584 | 311 / 311 / 311 | 584 / 584 / 584 |
-| iPhone SE (3rd) | Refresh menu | 584 / 546.5 / 584 | 311 / 273.5 / 311 | 584 / 546.5 / 584 |
+| 设备 / Device | 页面 / Screen | 样式，系统标签栏 / Style, system bar | 竖屏 / Portrait | 横屏 / Landscape | 转回竖屏 / Rotated back |
+| --- | --- | --- | --- | --- | --- |
+| iPhone Air | Feed | 液态玻璃 / liquid, 透明与不透明 / translucent and opaque | 829 / 829 / 829 | 356 / 356 / 356 | 829 / 829 / 829 |
+| iPhone Air | Feed | 扁平 / flat, 透明与不透明 / translucent and opaque | 829 / 829 / 829 | 351 / 351 / 351 | 829 / 829 / 829 |
+| iPhone Air | Refresh menu | 液态玻璃 / liquid, 透明与不透明 / translucent and opaque | 829 / 791.7 / 829 | 356 / 318.7 / 356 | 829 / 791.7 / 829 |
+| iPhone Air | Refresh menu | 扁平 / flat, 透明与不透明 / translucent and opaque | 829 / 791.7 / 829 | 351 / 313.7 / 351 | 829 / 791.7 / 829 |
+| iPhone SE (3rd) | Feed | 液态玻璃 / liquid, 透明与不透明 / translucent and opaque | 584 / 584 / 584 | 311 / 311 / 311 | 584 / 584 / 584 |
+| iPhone SE (3rd) | Feed | 扁平，透明 / flat, translucent | 618 / 618 / 618 | 326 / 326 / 326 | 618 / 618 / 618 |
+| iPhone SE (3rd) | Feed | 扁平，不透明（显示、`isAutomaticallyHidden`） / flat, opaque (shown, `isAutomaticallyHidden`) | **618 / 540 / 540** | **326 / 267 / 267** | **618 / 540 / 540** |
+| iPhone SE (3rd) | Feed | 扁平，不透明（`isHidden`） / flat, opaque (`isHidden`) | 618 / 584 / — | 326 / 311 / — | 618 / 584 / — |
+| iPhone SE (3rd) | Refresh menu | 液态玻璃 / liquid, 透明与不透明 / translucent and opaque | 584 / 546.5 / 584 | 311 / 273.5 / 311 | 584 / 546.5 / 584 |
+| iPhone SE (3rd) | Refresh menu | 扁平，透明 / flat, translucent | 618 / 580.5 / 618 | 326 / 288.5 / 326 | 618 / 580.5 / 618 |
+| iPhone SE (3rd) | Refresh menu | 扁平，不透明（显示、`isAutomaticallyHidden`） / flat, opaque (shown, `isAutomaticallyHidden`) | **618 / 546.5 / 584** | **326 / 273.5 / 311** | **618 / 546.5 / 584** |
+| iPhone SE (3rd) | Refresh menu | 扁平，不透明（`isHidden`） / flat, opaque (`isHidden`) | 618 / 546.5 / — | 326 / 273.5 / — | 618 / 546.5 / — |
+
+| 中文 | English |
+| --- | --- |
+| 每格依次为：标签栏顶 / 末行底部 / 刷新尾顶（pt）；— 表示刷新尾已被应用隐藏。单元测试（提交 `49779fa1`）：472 项单元测试与 5 项旋转测试 0 失败（iOS 26.5 与 iOS 17.5 模拟器）。iOS 15 本机没有可用运行时，只做了 15.0 部署目标编译。无 Home 指示条的设备只测了 iPhone SE（第三代）；iPhone SE（第一、二代）、iPhone 8 / 8 Plus 及更早机型未测。 | Each cell is bar top / last row end / footer top (pt); — means the app hid the footer. Unit tests (commit `49779fa1`): 472 unit tests and 5 rotation tests, 0 failures (iOS 26.5 and iOS 17.5 simulators). No iOS 15 runtime is available on this host, so iOS 15 was only built for (deployment target 15.0). Of the devices without a home indicator only iPhone SE (3rd generation) was tested; iPhone SE (1st and 2nd generation), iPhone 8 / 8 Plus and earlier are untested. |
+
+| 中文 | English |
+| --- | --- |
+| **已知限制：** iPhone SE（第三代），扁平样式，系统标签栏设为不透明。页面止于自绘标签栏之上（竖屏页面底部 584，标签栏顶 618），刷新尾顶在 Feed 上为 540、在刷新菜单上为 584，分别高出标签栏 78 与 34 pt。开启自动隐藏时，Feed 的刷新尾在此仍然可见（刷新菜单的回弹刷新尾仍被遮罩）。在页面上设 `extendedLayoutIncludesOpaqueBars = true` 后刷新尾顶移到 618（在 Feed 上测量）。基线 `ef35872c` 结果相同，因此不是 PR 108 引入的回归。探针把隐藏的系统标签栏设为不透明，示例本身不这样设置。 | **Known limit:** iPhone SE (3rd generation), flat style, opaque system tab bar. The page ends above the drawn bar (page bottom 584, bar top 618 in portrait), so the footer top is 540 on Feed and 584 on the refresh menu, 78 and 34 pt above the bar. With auto-hide on, the footer stays visible there on Feed (the refresh menu's spring-back footer is still masked). Setting `extendedLayoutIncludesOpaqueBars = true` on the page moves the footer top to 618 (measured on Feed). Base `ef35872c` measures the same, so this is not a PR 108 regression. The probe made the hidden system bar opaque; the example itself does not. |
 
 | 中文 | English |
 | --- | --- |
@@ -580,4 +596,4 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 
 | 中文 | English |
 | --- | --- |
-| 自动隐藏（Feed，修复后复测）：开启时停在末尾的刷新尾被遮住，关闭时显示；两种样式、透明与不透明一致。已知限制：自绘标签栏靠选中页面的 `additionalSafeAreaInsets.bottom > 0` 识别，其他做法的自绘栏（包括列表恰好止于它、但页面未得到该 inset 的自绘栏）不会被识别。反之，隐藏系统标签栏之下用该 inset 让位的应用输入栏会被当作标签栏（见上面“iOS 审计与已知限制”）。 | Auto-hide (Feed, measured again after the fix): the footer resting at the end is hidden with it on and shown with it off, in both styles, transparent and opaque. Known limit: a custom bar is recognized by `additionalSafeAreaInsets.bottom > 0` on the selected page; a bar made another way, including one the list ends at without that inset on the page, is not. The other way round, an input bar of the app that uses that inset under a hidden system bar is taken for a tab bar (see "iOS audit and known limits" above). |
+| 自动隐藏（Feed，修复后复测）：提交 `49779fa1`，Feed，竖屏：`footer.autoHideRefresh` 开启时停在末尾的刷新尾被遮罩、关闭时不被遮罩，iPhone Air 与 iPhone SE（第三代）、两种样式、透明与不透明共 8 种组合中 7 种成立。例外是 SE 扁平不透明：开启时也不被遮罩（见上面的已知限制）。“是否遮罩”读自图层，并非按像素判断。已知限制：自绘标签栏靠选中页面的 `additionalSafeAreaInsets.bottom > 0` 识别，其他做法的自绘栏（包括列表恰好止于它、但页面未得到该 inset 的自绘栏）不会被识别。反之，隐藏系统标签栏之下用该 inset 让位的应用输入栏会被当作标签栏（见上面“iOS 审计与已知限制”）。 | Auto-hide (Feed, measured again after the fix): at commit `49779fa1`, Feed, portrait: `footer.autoHideRefresh` masks the footer resting at the end when on and not when off in 7 of the 8 combinations of iPhone Air and iPhone SE (3rd generation), both styles, translucent and opaque. The exception is SE flat opaque, where it is not masked even when on (see the known limit above). "Masked" was read from the layer, not judged from pixels. Known limit: a custom bar is recognized by `additionalSafeAreaInsets.bottom > 0` on the selected page; a bar made another way, including one the list ends at without that inset on the page, is not. The other way round, an input bar of the app that uses that inset under a hidden system bar is taken for a tab bar (see "iOS audit and known limits" above). |
