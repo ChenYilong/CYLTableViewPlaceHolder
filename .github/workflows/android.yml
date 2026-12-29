@@ -90,9 +90,6 @@ jobs:
     defaults:
       run:
         working-directory: android
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -162,16 +159,6 @@ jobs:
           path: |
             android/**/build/reports/tests/
             CrossPlatform/react-native-cylplaceholder/android/build/reports/tests/
-      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
-      # Keep it the last step, so that the uploads above finish first.
-      - name: Cancel the run after a failure
-        if: failure()
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
-          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The WeChat Mini Program's Node tests: their own job, so a failure is named "Mini Program tests" and no JDK or Gradle time is spent
   # (PR #96 review, fix 2). sync-example copies from the CYLTabBarController checkout of clone-tabbar; the Mini Program folder is in this
@@ -182,9 +169,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
@@ -194,15 +178,6 @@ jobs:
         run: bash scripts/ci-android-tests.sh clone-tabbar
       - name: Mini Program tests
         run: bash scripts/ci-android-tests.sh miniprogram-tests
-      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
-      # Keep it the last step, so that the uploads above finish first.
-      - name: Cancel the run after a failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
-          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The Flutter package's headless tests (`flutter test`), which no workflow ran: the 2026-12-17 score rows quoted their counts without
   # a run anyone could repeat. The Flutter action is pinned by commit as in release.yml; the version is the one the tests were run with.
@@ -212,9 +187,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -224,15 +196,6 @@ jobs:
           cache: true
       - name: Flutter tests
         run: bash scripts/ci-android-tests.sh flutter-tests
-      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
-      # Keep it the last step, so that the uploads above finish first.
-      - name: Cancel the run after a failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
-          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
   # The React Native library's TypeScript tests (`npm test`, node --test with --experimental-strip-types, so node 22.6 or newer): their own
   # job like the Mini Program's, no JDK, Gradle or CYLTabBarController clone needed. Local run: `bash scripts/ci-android-tests.sh rn-ts-tests`.
@@ -242,9 +205,6 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: write   # the last step cancels this run when the job failed
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
@@ -252,12 +212,3 @@ jobs:
           node-version: '22'
       - name: React Native TypeScript tests
         run: bash scripts/ci-android-tests.sh rn-ts-tests
-      # Stops the rest of this run, which can no longer pass (docs/instructions/ci.md, "A failed job stops its run").
-      # Keep it the last step, so that the uploads above finish first.
-      - name: Cancel the run after a failure
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "::error::The job '${{ github.job }}' failed; cancelling the rest of this run."
-          gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
