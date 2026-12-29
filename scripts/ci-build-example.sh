@@ -92,8 +92,15 @@ run_localization_check() {
     *) return 0 ;;
   esac
   echo "Localization check: $BUNDLE_ID on $UDID"
-  output=$(xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE_ID" \
-    -localizationCheck -exitAfterLocalizationCheck 2>&1) || true
+  # A slow CI simulator can end the launch with no verdict line at all (seen on GitHub macos-26, 2026-12-28): launch
+  # again then. A printed FAIL is final.
+  local attempt
+  for attempt in 1 2 3; do
+    output=$(xcrun simctl launch --console-pty --terminate-running-process "$UDID" "$BUNDLE_ID" \
+      -localizationCheck -exitAfterLocalizationCheck 2>&1) || true
+    [[ "$output" == *CYL_LOCALIZATION_CHECK* ]] && break
+    echo "Localization check: no verdict (attempt $attempt)" >&2
+  done
   echo "$output" | grep "CYL_LOCALIZATION_CHECK" -A 40 | tee "$ROOT/build/$SCHEME-localization.log"
   if ! grep -q "CYL_LOCALIZATION_CHECK PASS" "$ROOT/build/$SCHEME-localization.log"; then
     # An app that stops at launch prints no result line: keep what it did print (dyld's "Library not loaded", for one).
