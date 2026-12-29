@@ -349,7 +349,7 @@ Page({
 
 | 文档 | 中文 | English |
 | --- | --- | --- |
-| [skills/cyl-integrate-placeholder/SKILL.md](docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md) | 给第三方集成方的 skill：安装、写法、与同系列项目一起使用 | The skill for third-party integrators: install, usage, using it with the sibling projects |
+| [instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md](docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md) | 给第三方集成方的 skill：安装、写法、与同系列项目一起使用 | The skill for third-party integrators: install, usage, using it with the sibling projects |
 | [Placeholder-Usage.md](docs/Placeholder-Usage.md) | 占位视图参考：block API、`CYLPlaceholderView` 配置、内置动画与子规格、安装细节、delegate API、应用场景图集 | Placeholder reference: the block API, `CYLPlaceholderView` configuration, bundled animations and subspecs, installation details, the delegate API and the scenario galleries |
 | [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md) | 36 个场景化占位、`CYLPlaceholderStackView`、配置文件、状态栏与无障碍 | The 36 scenario placeholders, `CYLPlaceholderStackView`, configuration files, the status bar and accessibility |
 | [Placeholder-HUD.md](docs/Placeholder-HUD.md) | `CYLPlaceholderHUD`：SVProgressHUD 风格的接口、状态与无障碍 | `CYLPlaceholderHUD`: the SVProgressHUD-style API, states and accessibility |
