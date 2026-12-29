@@ -4735,7 +4735,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 ### DONE: the skill section first in the README (2026-12-12, branch `docs/skill-first`)
 
 - **User prompt, verbatim:** 请确保skills文件已经生成 并加入readme，因为我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置，尽可能放在所有集成方式最前端。作为首选方式。尽可能2分钟内找到该章节。
-- **Done:** `docs/skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
+- **Done:** `docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
 - **Result (2026-12-12 evening):** Sonar on `ad3dadeb`: 0 annotations, the 3 issues are gone. Advisor review posted on PR #82: score 89, draft kept (Android -10 no emulator run or screenshot, -1 `rn-tests` red). `Android unit tests` fails only in `rn-tests`: CYLTabBarController PR #848 was merged into `feat/harmony-animated-item-engines` (17:22Z), so the resolver's newest commit `82aa9156` publishes the old artifact names (`cyltabbarcontroller-*`, 1.100.3) while this repository's POMs need `cyl-animated-item` / `cyl-badge`; every Android run fails until that branch carries the renamed packages. The message went to the macOS/CYLTabBarController session (`session_01RdzYwqyzPs6SYJ5uPtTeYN`, last active 2026-12-06): delivered, not acknowledged. Pinning `CYL_TABBAR_COMMIT` (last green: `57cbbee3`, 1.101.2) in `android.yml` is the owner's decision, not made. ci.md step 6: same steps, different input by time (the resolver picked a newer upstream tip); no YAML change. Merging stays with the owner.
 
 
@@ -5213,3 +5213,23 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 
 - **Rubric:** 100 = the review's documentation findings are fixed and the description matches the head; 60 = the listed checks return 0.
 - TODO: an address under `docs/skills/cyl-integrate-placeholder/` still returns 404 on GitHub while that path is a symlink; `docs/skills/README.md` points to the current place. Score 50; a real pointer file there needs the symlink replaced, which this task excludes.
+
+### 2026-12-29 Follow-up to pull request 129, for 2.0.6 (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_e0be49107b1c`, the task and its work list verbatim):**
+
+```text
+Follow-up to PR 129 of ChenYilong/CYLTableViewPlaceHolder. Open a DRAFT PR on a NEW branch with a bumped version in the title. Stop once that draft PR is open.
+
+Work to do, in this order
+1. docs/instructions/ci.md, around line 132 on master (check the line number on the fresh master): the text says no CI step goes on after a conflict, but the merge conflict gate only checks when the run starts. Correct the sentence so it says what the gate really does. Change nothing else in that section.
+2. The old skill address docs/skills/cyl-integrate-placeholder/SKILL.md returns 404 after the merge, because GitHub does not follow a symlinked folder. Find every link or text on master that points to docs/skills/cyl-integrate-placeholder and change it to docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md. Keep the docs/skills/README.md pointer if it exists. Do not add new symlinks.
+3. .agents/skills and .claude/skills are symlinks. On a Windows checkout with core.symlinks false they become one-line text files, and an agent that finds skills only there finds none. Add a short note, in the setup or skills section that already explains skills, that Windows checkouts need git config core.symlinks true. Use the existing structure; do not add a new file.
+4. SonarCloud annotations: on PR 129, scripts/sync-spm-mirror.sh lines 65 and 72 were changed from [ to [[. The rest of that script still uses [ for its conditional tests (on master, for example lines 25, 30, 42, 44, 48, 87, 90, 104). Convert every remaining [ conditional test in that script to [[ with the same meaning. Keep bash -n and shellcheck clean.
+5. Do not change git history. The merged title named codegraph, though the diff had no codegraph change. Note that in the follow-up PR body only; do not alter any merged commit.
+```
+
+- **Context:** the owner merged pull request 129 (`master` is `629453e5`) and chose to fix the review deductions in a follow-up draft pull request (Orca items 138 and 139). 2.0.6 is the next patch of the core line (podspec and tag 2.0.5); no version file changes, releases are the owner's.
+- **Rubric:** 100 = items 1 to 4 are done, the draft pull request lists all five, the checks pass, and the symlink note is proven on a Windows checkout; 60 = items 1 to 4 are done and the checks pass.
+- **Item 2:** `README.md` already used the new path; only the 2026-12 entry naming the old file as existing was changed. The quoted prompt, the 404 TODO above and `docs/skills/README.md` name the old address on purpose and stay.
+- TODO: the Windows symlink note in `AGENTS.md` is not tried on a checkout. Score 60; a `Win…` session makes a clone with `core.symlinks=true` and lists the skills.
