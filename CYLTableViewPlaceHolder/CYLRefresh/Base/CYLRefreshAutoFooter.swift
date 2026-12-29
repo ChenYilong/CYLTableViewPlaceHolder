@@ -525,4 +525,4 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 }
 
-// swiftlint:enable type_body_length
+// swiftlint:enable file_length type_body_length

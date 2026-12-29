@@ -793,9 +793,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     // [EN] An input bar of the page's own ends the list exactly where the hidden tab bar starts: there is no tab bar.
     // [CN] 页面自己的输入栏让列表恰好止于隐藏标签栏的起点：此时没有标签栏。
     func testAnInputBarThatEndsTheListAtAHiddenBarsTopIsNotATabBar() throws {
-        guard #available(iOS 18.0, *) else { throw XCTSkip("setTabBarHidden needs iOS 18") }
         for never in [false, true] {
-            for bySetter in [true, false] {
+            for bySetter in hidingWays {
                 let auto = CYLRefreshAutoNormalFooter(refreshingBlock: {})
                 auto.isAutomaticallyRefresh = false
                 let autoName = "auto, never \(never), setTabBarHidden \(bySetter)"
@@ -827,35 +826,53 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area, the list ends at it.
     // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域，列表止于其顶部。
     func testAListThatEndsAtAReplacedBarAddsNothing() throws {
-        guard #available(iOS 18.0, *) else { throw XCTSkip("setTabBarHidden needs iOS 18") }
-        let page = UIViewController()
-        let table = UITableView(frame: .zero, style: .plain)
-        table.dataSource = self
-        table.translatesAutoresizingMaskIntoConstraints = false
-        page.view.addSubview(table)
-        let tabs = show(tabs: page)
-        NSLayoutConstraint.activate([
-            table.topAnchor.constraint(equalTo: page.view.topAnchor),
-            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
-            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
-            table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
-        ])
-        tabs.setTabBarHidden(true, animated: false)
-        page.additionalSafeAreaInsets.bottom = 49
-        spin()
-        let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
-        footer.isAutomaticallyRefresh = false
-        table.cylFooter = footer
-        spin()
-        scrollToEnd(table)
-        XCTAssertEqual(footer.tabBarOverlap(of: table), 0)
-        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+        for bySetter in hidingWays {
+            let name = "setTabBarHidden \(bySetter)"
+            let page = UIViewController()
+            let table = UITableView(frame: .zero, style: .plain)
+            table.dataSource = self
+            table.translatesAutoresizingMaskIntoConstraints = false
+            page.view.addSubview(table)
+            let tabs = show(tabs: page)
+            NSLayoutConstraint.activate([
+                table.topAnchor.constraint(equalTo: page.view.topAnchor),
+                table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+                table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+                table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
+            ])
+            hideTabBar(of: tabs, bySetter: bySetter)
+            page.additionalSafeAreaInsets.bottom = 49
+            spin()
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            table.cylFooter = footer
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(footer.tabBarOverlap(of: table), 0, name)
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, name)
+            window?.isHidden = true
+        }
+    }
+
+    // [EN] The ways to hide the system tab bar here: `isHidden` always (the flat style's way below iOS 18),
+    //      `setTabBarHidden` from iOS 18.
+    // [CN] 本系统上隐藏系统标签栏的方式：`isHidden` 总是可用（iOS 18 以下扁平样式即用它），iOS 18 起另有 `setTabBarHidden`。
+    private var hidingWays: [Bool] {
+        if #available(iOS 18.0, *) { return [true, false] }
+        return [false]
+    }
+
+    private func hideTabBar(of tabs: UITabBarController, bySetter: Bool) {
+        if !bySetter {
+            tabs.tabBar.isHidden = true
+        } else if #available(iOS 18.0, *) {
+            tabs.setTabBarHidden(true, animated: false)
+        }
     }
 
     // [EN] The list above a 49 pt input bar, ending at the hidden tab bar's top; the tab bar is hidden by
     //      `setTabBarHidden`, or by `isHidden` with the input bar 34 pt above the screen's bottom.
     // [CN] 位于 49 pt 输入栏上方、止于隐藏标签栏顶部的列表；标签栏由 `setTabBarHidden` 隐藏，或由 `isHidden` 隐藏且输入栏距屏幕底部 34 pt。
-    @available(iOS 18.0, *)
     private func listAboveInputBar(bySetter: Bool, never: Bool, footer: CYLRefreshFooter,
                                    _ name: String) throws -> UITableView {
         let page = UIViewController()
@@ -883,7 +900,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             input.heightAnchor.constraint(equalToConstant: 49),
             below
         ])
-        if bySetter { tabs.setTabBarHidden(true, animated: false) } else { tabs.tabBar.isHidden = true }
+        hideTabBar(of: tabs, bySetter: bySetter)
         spin()
         table.cylFooter = footer
         spin()
