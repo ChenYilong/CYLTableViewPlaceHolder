@@ -22,6 +22,7 @@ import java.time.Duration
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@Suppress("LargeClass") // the grace-time tables share one setup, so they stay in this class with the HUD tests
 class CYLPlaceholderHUDTest {
 
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
@@ -48,7 +49,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(CYLPlaceholderHUDState.Hidden, hud.state)
     }
 
-    // As iOS (`generation`): a delayed dismiss asked for before a later show does not hide that show; its completion still runs.
+    // As iOS (`generation`): a delayed dismiss asked for before a later show does not hide that show; its completion
+    // still runs.
     @Test
     fun aLaterShowSurvivesAnEarlierDelayedDismiss() {
         val hud = CYLPlaceholderHUD(activity, container)
@@ -106,7 +108,8 @@ class CYLPlaceholderHUDTest {
         assertTrue(hud.visible)
     }
 
-    // As iOS: a box progress shown while a top bar shows updates in place, so the earlier delayed dismiss still hides it.
+    // As iOS: a box progress shown while a top bar shows updates in place, so the earlier delayed dismiss still hides
+    // it.
     @Test
     fun aBoxProgressReplacingATopBarIsStillDismissed() {
         val hud = CYLPlaceholderHUD(activity, container)
@@ -122,7 +125,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(0, hud.activityCount)
     }
 
-    // The normal top bar completion, showProgress(0.3) then showProgress(1.0), ends its count as iOS does; a later show counts
+    // The normal top bar completion, showProgress(0.3) then showProgress(1.0), ends its count as iOS does; a later show
+    // counts
     // from 1.
     @Test
     fun aTopBarEndedAt100PercentLeavesNoCount() {
@@ -160,7 +164,8 @@ class CYLPlaceholderHUDTest {
         assertFalse(hud.visible)
     }
 
-    // The Mac review's sequence with a grace time: a show waiting for it, a delayed dismiss, then another show. iOS hides
+    // The Mac review's sequence with a grace time: a show waiting for it, a delayed dismiss, then another show. iOS
+    // hides
     // the HUD on time: the repeat show is in place, and the delayed dismiss still ends the HUD.
     @Test
     fun aShowAgainAfterADelayedDismissDuringTheGraceTimeIsHiddenOnTime() {
@@ -176,7 +181,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(0, hud.activityCount)
     }
 
-    // As iOS: a delayed dismiss does not drop a show still waiting for its grace time; it drops it when it ends the HUD,
+    // As iOS: a delayed dismiss does not drop a show still waiting for its grace time; it drops it when it ends the
+    // HUD,
     // so the show never appears after the dismiss.
     @Test
     fun aDelayedDismissDropsAShowThatIsStillWaiting() {
@@ -191,7 +197,8 @@ class CYLPlaceholderHUDTest {
         assertFalse(hud.visible)
     }
 
-    // A delayed dismiss that ends after the grace time lets the waiting show appear at the grace deadline, then hides it
+    // A delayed dismiss that ends after the grace time lets the waiting show appear at the grace deadline, then hides
+    // it
     // at the dismiss's own time. Dropping the wait at once (as master did) would leave the HUD hidden at 1500 ms.
     @Test
     fun aDelayedDismissEndingAfterTheGraceTimeShowsTheWaitingHUDThenHidesIt() {
@@ -224,7 +231,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
     }
 
-    // The grace-time table (iOS `pendingShow`, `present` and its in-place branch). Each test fails on the previous commit.
+    // The grace-time table (iOS `pendingShow`, `present` and its in-place branch). Each test fails on the previous
+    // commit.
 
     // iOS keeps the first wait: a repeat spinner is in place, counts again, and shows at the first deadline.
     @Test
@@ -281,7 +289,8 @@ class CYLPlaceholderHUDTest {
         assertTrue("the bar, not the box", hud.topBar.parent === hud)
     }
 
-    // The Mac review's case 2: a delayed dismiss asked before a progress of another kind does not end it (iOS presents the
+    // The Mac review's case 2: a delayed dismiss asked before a progress of another kind does not end it (iOS presents
+    // the
     // new kind, which bumps the generation).
     @Test
     fun aProgressAfterADelayedDismissDuringTheGraceTimeStays() {
@@ -312,7 +321,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
     }
 
-    // The Mac review's case 1: components shown while a spinner waits replace it at once (as master's timed results do);
+    // The Mac review's case 1: components shown while a spinner waits replace it at once (as master's timed results
+    // do);
     // the spinner's deadline must not overwrite them.
     @Test
     fun aComponentsReplacingAWaitingSpinnerIsNotOverwritten() {
@@ -380,7 +390,8 @@ class CYLPlaceholderHUDTest {
     }
 
     // A HUD reused after a dismiss: the next wait's repeat show is in place (iOS `fadingOut` is cleared when a show is
-    // presented), so the delayed dismiss between the two shows still ends the HUD. Fails while the earlier dismiss's flag
+    // presented), so the delayed dismiss between the two shows still ends the HUD. Fails while the earlier dismiss's
+    // flag
     // stays set through the wait.
     @Test
     fun aReusedHUDsWaitingShowIsInPlaceAfterAnEarlierDismiss() {
@@ -400,7 +411,8 @@ class CYLPlaceholderHUDTest {
         assertEquals(0, hud.activityCount)
     }
 
-    // A top bar at 100 % returns before it touches anything (iOS `showTopBar`), so the spinner waiting for its deadline keeps
+    // A top bar at 100 % returns before it touches anything (iOS `showTopBar`), so the spinner waiting for its deadline
+    // keeps
     // its own text, not the status of the ignored call.
     @Test
     fun aTopBarAt100PercentLeavesAWaitingSpinnersTextAlone() {
@@ -415,7 +427,8 @@ class CYLPlaceholderHUDTest {
         assertEquals("Loading", hud.placeholderView?.textLabel?.text.toString())
     }
 
-    // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none does).
+    // A progress counts once for popActivity, however often it is updated (iOS: a determinate show counts when none
+    // does).
     @Test
     fun aProgressCountsOnceUntilPopped() {
         val hud = CYLPlaceholderHUD(activity, container)
@@ -523,7 +536,10 @@ class CYLPlaceholderHUDTest {
         idle(300)
         assertTrue("the second call did not start the wait again", hud.visible)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
-        assertEquals("a progress without a status keeps the waiting one", "Uploading", hud.placeholderView?.textLabel?.text.toString())
+        assertEquals(
+            "a progress without a status keeps the waiting one", "Uploading",
+            hud.placeholderView?.textLabel?.text.toString()
+        )
         assertEquals(0.6f, hud.progress)
         hud.showProgress(0.7f)
         assertTrue("shown: no new wait", hud.visible)
@@ -689,8 +705,18 @@ class CYLPlaceholderHUDTest {
     @Test
     fun hudInALinearLayoutCoversTheNearestOverlayingAncestor() {
         val page = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL }
-        page.addView(android.view.View(activity), android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
-        container.addView(page, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        page.addView(
+            android.view.View(activity),
+            android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        container.addView(
+            page,
+            android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
         val hud = CYLPlaceholderHUD(activity, page)
         hud.showWithStatus("Uploading tags…")
         org.robolectric.shadows.ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -707,11 +733,15 @@ class CYLPlaceholderHUDTest {
         val view = hud.placeholderView!!
         assertEquals(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, view.layoutParams.width)
         val density = activity.resources.displayMetrics.density
-        assertTrue(view.preferredMaxLayoutWidth in 1..((CYLPlaceholderHUD.MAXIMUM_WIDTH_DP - 32f) * density + 1).toInt())
+        assertTrue(
+            view.preferredMaxLayoutWidth in 1..((CYLPlaceholderHUD.MAXIMUM_WIDTH_DP - 32f) * density + 1).toInt()
+        )
         hud.dismiss()
     }
 
-    /** Guard: a timed result bumps the generation, so an earlier delayed dismiss does not hide a result shown after it. */
+    /**
+     * Guard: a timed result bumps the generation, so an earlier delayed dismiss does not hide a result shown after it.
+     */
     @Test
     fun aTimedResultShownAfterADelayedDismissIsNotHiddenByIt() {
         val hud = CYLPlaceholderHUD(activity, container)
@@ -726,7 +756,9 @@ class CYLPlaceholderHUDTest {
         assertEquals(CYLPlaceholderHUDState.Success, hud.state)
     }
 
-    /** Guard: a scenario bumps the generation, so an earlier delayed dismiss does not hide a scenario shown after it. */
+    /**
+     * Guard: a scenario bumps the generation, so an earlier delayed dismiss does not hide a scenario shown after it.
+     */
     @Test
     fun aScenarioShownAfterADelayedDismissIsNotHiddenByIt() {
         val hud = CYLPlaceholderHUD(activity, container)
@@ -741,8 +773,10 @@ class CYLPlaceholderHUDTest {
     }
 
     /**
-     * Guard: a top bar that reaches 100 % bumps the generation, so an earlier delayed dismiss runs its completion at its own
-     * deadline (300 ms) while the bar still shows, not when the bar has faded (about 1.2 s with the fade set to 1 s here).
+     * Guard: a top bar that reaches 100 % bumps the generation, so an earlier delayed dismiss runs its completion at
+     * its own
+     * deadline (300 ms) while the bar still shows, not when the bar has faded (about 1.2 s with the fade set to 1 s
+     * here).
      */
     @Test
     fun aTopBarEndingAt100PercentRunsAnEarlierDismissCompletionAtItsOwnTime() {

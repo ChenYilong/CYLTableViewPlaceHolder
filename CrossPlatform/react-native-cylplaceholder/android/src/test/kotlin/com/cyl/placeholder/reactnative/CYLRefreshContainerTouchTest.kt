@@ -18,7 +18,8 @@ import org.robolectric.annotation.Config
 class CYLRefreshContainerTouchTest {
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
 
-    // The header rests above the container; React Native's hit testing must not give it the touches of the view it lies over.
+    // The header rests above the container; React Native's hit testing must not give it the touches of the view it lies
+    // over.
     @Test
     fun theRestingHeaderDoesNotTakeTheTouchesOfTheViewAbove() {
         val page = FrameLayout(activity)

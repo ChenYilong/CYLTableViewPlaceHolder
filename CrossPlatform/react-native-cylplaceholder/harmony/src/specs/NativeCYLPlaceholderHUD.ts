@@ -5,6 +5,7 @@ import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
+  // eslint-disable-next-line @typescript-eslint/no-wrapper-object-types -- `Object` is the React Native codegen spelling
   call(method: string, args: Object | null): void;
   addListener(eventName: string): void;
   removeListeners(count: number): void;

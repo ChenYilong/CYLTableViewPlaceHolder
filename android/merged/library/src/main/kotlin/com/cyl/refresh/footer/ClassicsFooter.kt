@@ -79,7 +79,8 @@ open class ClassicsFooter @JvmOverloads constructor(context: Context, attrs: Att
         val ta = context.obtainStyledAttributes(attrs, R.styleable.ClassicsFooter)
         val lpArrow = arrowView.layoutParams as RelativeLayout.LayoutParams
         val lpProgress = progressView.layoutParams as RelativeLayout.LayoutParams
-        lpProgress.rightMargin = ta.getDimensionPixelSize(R.styleable.ClassicsFooter_srlDrawableMarginRight, CYLRefreshUtil.dp2px(20f))
+        lpProgress.rightMargin =
+            ta.getDimensionPixelSize(R.styleable.ClassicsFooter_srlDrawableMarginRight, CYLRefreshUtil.dp2px(20f))
         lpArrow.rightMargin = lpProgress.rightMargin
         lpArrow.width = ta.getLayoutDimension(R.styleable.ClassicsFooter_srlDrawableArrowSize, lpArrow.width)
         lpArrow.height = ta.getLayoutDimension(R.styleable.ClassicsFooter_srlDrawableArrowSize, lpArrow.height)
@@ -90,7 +91,8 @@ open class ClassicsFooter @JvmOverloads constructor(context: Context, attrs: Att
         lpProgress.width = ta.getLayoutDimension(R.styleable.ClassicsFooter_srlDrawableSize, lpProgress.width)
         lpProgress.height = ta.getLayoutDimension(R.styleable.ClassicsFooter_srlDrawableSize, lpProgress.height)
         mFinishDuration = ta.getInt(R.styleable.ClassicsFooter_srlFinishDuration, mFinishDuration)
-        mSpinnerStyle = SpinnerStyle.values[ta.getInt(R.styleable.ClassicsFooter_srlClassicsSpinnerStyle, mSpinnerStyle!!.ordinal)]
+        mSpinnerStyle =
+            SpinnerStyle.values[ta.getInt(R.styleable.ClassicsFooter_srlClassicsSpinnerStyle, mSpinnerStyle!!.ordinal)]
         if (ta.hasValue(R.styleable.ClassicsFooter_srlDrawableArrow)) {
             arrowView.setImageDrawable(ta.getDrawable(R.styleable.ClassicsFooter_srlDrawableArrow))
         } else if (arrowView.drawable == null) {
@@ -104,17 +106,32 @@ open class ClassicsFooter @JvmOverloads constructor(context: Context, attrs: Att
             progressView.setImageDrawable(mProgressDrawable)
         }
         if (ta.hasValue(R.styleable.ClassicsFooter_srlTextSizeTitle)) {
-            titleText.setTextSize(TypedValue.COMPLEX_UNIT_PX, ta.getDimensionPixelSize(R.styleable.ClassicsFooter_srlTextSizeTitle, CYLRefreshUtil.dp2px(16f)).toFloat())
+            titleText.setTextSize(
+                TypedValue.COMPLEX_UNIT_PX,
+                ta.getDimensionPixelSize(
+                    R.styleable.ClassicsFooter_srlTextSizeTitle, CYLRefreshUtil.dp2px(16f)
+                ).toFloat()
+            )
         }
-        if (ta.hasValue(R.styleable.ClassicsFooter_srlPrimaryColor)) super.setPrimaryColor(ta.getColor(R.styleable.ClassicsFooter_srlPrimaryColor, 0))
-        if (ta.hasValue(R.styleable.ClassicsFooter_srlAccentColor)) super.setAccentColor(ta.getColor(R.styleable.ClassicsFooter_srlAccentColor, 0))
-        mTextPulling = text(ta, R.styleable.ClassicsFooter_srlTextPulling, REFRESH_FOOTER_PULLING, R.string.srl_footer_pulling)
-        mTextRelease = text(ta, R.styleable.ClassicsFooter_srlTextRelease, REFRESH_FOOTER_RELEASE, R.string.srl_footer_release)
-        mTextLoading = text(ta, R.styleable.ClassicsFooter_srlTextLoading, REFRESH_FOOTER_LOADING, R.string.srl_footer_loading)
-        mTextRefreshing = text(ta, R.styleable.ClassicsFooter_srlTextRefreshing, REFRESH_FOOTER_REFRESHING, R.string.srl_footer_refreshing)
-        mTextFinish = text(ta, R.styleable.ClassicsFooter_srlTextFinish, REFRESH_FOOTER_FINISH, R.string.srl_footer_finish)
-        mTextFailed = text(ta, R.styleable.ClassicsFooter_srlTextFailed, REFRESH_FOOTER_FAILED, R.string.srl_footer_failed)
-        mTextNothing = text(ta, R.styleable.ClassicsFooter_srlTextNothing, REFRESH_FOOTER_NOTHING, R.string.srl_footer_nothing)
+        if (ta.hasValue(R.styleable.ClassicsFooter_srlPrimaryColor))
+            super.setPrimaryColor(ta.getColor(R.styleable.ClassicsFooter_srlPrimaryColor, 0))
+        if (ta.hasValue(R.styleable.ClassicsFooter_srlAccentColor))
+            super.setAccentColor(ta.getColor(R.styleable.ClassicsFooter_srlAccentColor, 0))
+        mTextPulling =
+            text(ta, R.styleable.ClassicsFooter_srlTextPulling, REFRESH_FOOTER_PULLING, R.string.srl_footer_pulling)
+        mTextRelease =
+            text(ta, R.styleable.ClassicsFooter_srlTextRelease, REFRESH_FOOTER_RELEASE, R.string.srl_footer_release)
+        mTextLoading =
+            text(ta, R.styleable.ClassicsFooter_srlTextLoading, REFRESH_FOOTER_LOADING, R.string.srl_footer_loading)
+        mTextRefreshing = text(
+            ta, R.styleable.ClassicsFooter_srlTextRefreshing, REFRESH_FOOTER_REFRESHING, R.string.srl_footer_refreshing
+        )
+        mTextFinish =
+            text(ta, R.styleable.ClassicsFooter_srlTextFinish, REFRESH_FOOTER_FINISH, R.string.srl_footer_finish)
+        mTextFailed =
+            text(ta, R.styleable.ClassicsFooter_srlTextFailed, REFRESH_FOOTER_FAILED, R.string.srl_footer_failed)
+        mTextNothing =
+            text(ta, R.styleable.ClassicsFooter_srlTextNothing, REFRESH_FOOTER_NOTHING, R.string.srl_footer_nothing)
         ta.recycle()
         progressView.animate().interpolator = null
         titleText.text = if (isInEditMode) mTextLoading else mTextPulling

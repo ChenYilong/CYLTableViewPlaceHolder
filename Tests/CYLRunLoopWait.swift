@@ -2,7 +2,8 @@
 //  CYLRunLoopWait.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] The one polling wait of the unit tests. It lives in a file of its own because every test file used to carry a copy.
+//  [EN] The one polling wait of the unit tests. It lives in a file of its own because every test file used to carry a
+//  copy.
 //  [CN] 单元测试共用的轮询等待。此前每个测试文件各有一份，现集中在此文件。
 //
 
@@ -11,10 +12,10 @@ import XCTest
 extension XCTestCase {
 
     /**
-     * [EN] Runs the main run loop until `condition` holds, or until the test has run for `timeout` seconds. One turn counts
-     *      at most 0.25 s: when a CI machine freezes the process (about 27 s on 2026-12-10, longer than the timeout), that
-     *      time is not charged, since no animation or timer could run in it. A condition that never holds still ends the
-     *      wait after `timeout` seconds of running.
+     * [EN] Runs the main run loop until `condition` holds, or until the test has run for `timeout` seconds. One turn
+     *      counts at most 0.25 s: when a CI machine freezes the process (about 27 s on 2026-12-10, longer than the
+     *      timeout), that time is not charged, since no animation or timer could run in it. A condition that never
+     *      holds still ends the wait after `timeout` seconds of running.
      * [CN] 运行主循环，直到 `condition` 成立，或测试实际运行满 `timeout` 秒。每一轮最多计 0.25 秒：CI 机器冻结进程时（2026-12-10 约
      *      27 秒，超过超时时间），动画与定时器都无法执行，这段时间不计入。条件一直不成立时，仍在实际运行 `timeout` 秒后结束等待。
      */
