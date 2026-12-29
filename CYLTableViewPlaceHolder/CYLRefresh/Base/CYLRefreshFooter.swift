@@ -251,6 +251,10 @@ extension CYLRefreshFooter {
     //      `additionalSafeAreaInsets` 得到标签栏高度。只隐藏系统标签栏则没有标签栏，即使视图恰好止于其原起点（页面
     //      自己的输入栏）。
     func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
+        // [EN] A driven layout's own scroll view is not the app's list: the host feeds the pull from the view's edge,
+        //      so a part reserved for the bar would move the arming point and the loading position.
+        // [CN] 驱动布局的自有滚动视图不是应用的列表：宿主从视图边缘输入拉动，为标签栏预留会改变就绪点和加载位置。
+        if scrollView is CYLRefreshDrivenScrollView { return nil }
         var responder: UIResponder? = scrollView
         while let next = responder?.next, !(next is UIViewController) { responder = next }
         guard let owner = responder?.next as? UIViewController, let tabs = owner.tabBarController,

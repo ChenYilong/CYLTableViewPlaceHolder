@@ -426,6 +426,51 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         window.isHidden = true
     }
 
+    // [EN] A driven layout in a tab controller arms and loads as without one: at the footer's height, and in view.
+    // [CN] 标签控制器中的驱动布局与没有标签栏时一样就绪和加载：按刷新尾高度，且保持可见。
+    func testADrivenLayoutUnderATabBarArmsAndLoadsAtTheFooterHeight() {
+        assertDrivenLoad(tabBar: false, translucent: true)
+        assertDrivenLoad(tabBar: true, translucent: true)
+        assertDrivenLoad(tabBar: true, translucent: false)
+    }
+
+    private func assertDrivenLoad(tabBar: Bool, translucent: Bool) {
+        let name = "tab bar \(tabBar), translucent \(translucent)"
+        let page = UIViewController()
+        self.window?.isHidden = true
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        if tabBar {
+            let tabs = UITabBarController()
+            page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+            tabs.viewControllers = [page]
+            tabs.tabBar.isTranslucent = translucent
+            window.rootViewController = tabs
+        } else {
+            window.rootViewController = page
+        }
+        self.window = window
+        window.makeKeyAndVisible()
+        spin()
+        let layout = CYLRefreshDrivenLayout(frame: page.view.bounds)
+        page.view.addSubview(layout)
+        var calls = 0
+        let footer = CYLRefreshBackNormalFooter(refreshingBlock: { calls += 1 })
+        layout.footer = footer
+        spin()
+        guard let scrollView = footer.superview as? UIScrollView else { return XCTFail(name) }
+        layout.drive(offset: -(footer.expandHeight + 5), dragging: true)
+        XCTAssertEqual(footer.state, .pulling, "\(name): armed")
+        layout.release()
+        cylWait(timeout: 15) { calls == 1 }
+        spin()
+        XCTAssertTrue(footer.isRefreshing, name)
+        XCTAssertEqual(scrollView.contentInset.bottom, footer.frame.height, accuracy: 0.5, "\(name): loading inset")
+        XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY,
+                                 layout.convert(layout.bounds, to: nil).maxY + 0.5, "\(name): in view while loading")
+        footer.endRefreshing()
+        cylWait(timeout: 15) { footer.state == .idle }
+    }
+
     // [EN] Removing the footer at the end of the list gives all of its inset back, also when it had to add the bar's
     //      height.
     // [CN] 在列表末尾移除刷新尾时归还全部 inset，包括它补上的标签栏高度。
