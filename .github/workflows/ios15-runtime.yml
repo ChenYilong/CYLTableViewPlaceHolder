@@ -76,14 +76,20 @@ jobs:
 
   probe:
     name: iOS 15 runtime
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    needs: [conflict-gate, changes]
+    # Also runs when the gate fails, to report a failure: a skipped required check counts as passing.
+    if: ${{ !cancelled() && (needs.conflict-gate.result == 'failure' || needs.conflict-gate.result == 'cancelled' || (needs.changes.result == 'success' && needs.changes.outputs.code == 'true')) }}
+    runs-on: ${{ needs.conflict-gate.result == 'success' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios15-{0}-probe', github.ref) || format('ios15-skip-{0}-probe', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 60
     steps:
+      - name: Conflict gate did not pass
+        if: needs.conflict-gate.result != 'success'
+        run: |
+          echo "::error::The merge conflict gate did not pass, so the iOS 15 runtime tests did not run. See the job 'Merge conflicts (iOS 15 runtime)'."
+          exit 1
       - uses: actions/checkout@v7
       - name: Environment
         run: |
