@@ -1,10 +1,10 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshOriginalHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshOriginalHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
-// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`enableAutoRefresh`) and the
-//      same drawing, colors and timing.
+// [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API (`enableAutoRefresh`)
+//      and the same drawing, colors and timing.
 // [CN] 自 2026-11-19 起用 Swift 编写（docs/Swift-Migration.md 第 8 步），Objective-C API（`enableAutoRefresh`）以及绘制、颜色与
 //      时序均不变。
 
@@ -46,8 +46,8 @@ open class CYLRefreshOriginalHeader: CYLRefreshDrawnHeader {
     private var lastOffset: CGFloat = 0
 
     /**
-     * [EN] YES (default): the drop snaps and refreshing starts as soon as it is fully stretched, without waiting for the
-     *      release. NO: the stretch slows down instead and refreshing starts on release.
+     * [EN] YES (default): the drop snaps and refreshing starts as soon as it is fully stretched, without waiting for
+     *      the release. NO: the stretch slows down instead and refreshing starts on release.
      * [CN] YES（默认）：水滴被完全拉长时立即断开并开始刷新，不等待松手。NO：改为越拉越慢，松手时开始刷新。
      */
     @objc open var enableAutoRefresh = true
@@ -130,12 +130,15 @@ open class CYLRefreshOriginalHeader: CYLRefreshDrawnHeader {
         let arrowBigRadius = currentArrowRadius + (currentArrowSize / 2)
         let arrowSmallRadius = currentArrowRadius - (currentArrowSize / 2)
         let arrowPath = CGMutablePath()
-        arrowPath.addArc(center: topOrigin, radius: arrowBigRadius, startAngle: 0, endAngle: 3 * (.pi / 2), clockwise: false)
+        arrowPath.addArc(center: topOrigin, radius: arrowBigRadius, startAngle: 0, endAngle: 3 * (.pi / 2),
+                         clockwise: false)
         arrowPath.addLine(to: CGPoint(x: topOrigin.x, y: topOrigin.y - arrowBigRadius - currentArrowSize))
-        arrowPath.addLine(to: CGPoint(x: topOrigin.x + (2 * currentArrowSize), y: topOrigin.y - arrowBigRadius + (currentArrowSize / 2)))
+        arrowPath.addLine(to: CGPoint(x: topOrigin.x + (2 * currentArrowSize),
+                                      y: topOrigin.y - arrowBigRadius + (currentArrowSize / 2)))
         arrowPath.addLine(to: CGPoint(x: topOrigin.x, y: topOrigin.y - arrowBigRadius + (2 * currentArrowSize)))
         arrowPath.addLine(to: CGPoint(x: topOrigin.x, y: topOrigin.y - arrowBigRadius + currentArrowSize))
-        arrowPath.addArc(center: topOrigin, radius: arrowSmallRadius, startAngle: 3 * (.pi / 2), endAngle: 0, clockwise: true)
+        arrowPath.addArc(center: topOrigin, radius: arrowSmallRadius, startAngle: 3 * (.pi / 2), endAngle: 0,
+                         clockwise: true)
         arrowPath.closeSubpath()
         arrowLayer?.path = arrowPath
         arrowLayer?.fillRule = .evenOdd
@@ -150,7 +153,8 @@ open class CYLRefreshOriginalHeader: CYLRefreshDrawnHeader {
         highlightLayer?.fillRule = .nonZero
     }
 
-    private func buildSemiCircle(_ bottomOrigin: CGPoint, currentBottomRadius: CGFloat, currentTopRadius: CGFloat, topOrigin: CGPoint) {
+    private func buildSemiCircle(_ bottomOrigin: CGPoint, currentBottomRadius: CGFloat, currentTopRadius: CGFloat,
+                                 topOrigin: CGPoint) {
         let path = CGMutablePath()
 
         // Top semicircle
@@ -245,7 +249,8 @@ open class CYLRefreshOriginalHeader: CYLRefreshDrawnHeader {
         originTop = topOrigin
         originBottom = bottomOrigin
 
-        buildSemiCircle(bottomOrigin, currentBottomRadius: currentBottomRadius, currentTopRadius: currentTopRadius, topOrigin: topOrigin)
+        buildSemiCircle(bottomOrigin, currentBottomRadius: currentBottomRadius, currentTopRadius: currentTopRadius,
+                        topOrigin: topOrigin)
 
         buildArrowShape(currentTopRadius, percentage: percentage, topOrigin: topOrigin)
 

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.animation.Animator
@@ -72,7 +73,8 @@ open class WaterDropHeader @JvmOverloads constructor(context: Context, attrs: At
         mImageView.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         mProgress = MaterialProgressDrawable(mImageView)
         mProgress.setColorSchemeColors(
-            0xffffffff.toInt(), 0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(), 0xffff8800.toInt(),
+            0xffffffff.toInt(), 0xff0099cc.toInt(), 0xffff4444.toInt(), 0xff669900.toInt(), 0xffaa66cc.toInt(),
+            0xffff8800.toInt(),
         )
         mImageView.setImageDrawable(mProgress)
         addView(mImageView, CYLRefreshUtil.dp2px(30f), CYLRefreshUtil.dp2px(30f))

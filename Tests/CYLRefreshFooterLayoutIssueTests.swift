@@ -10,7 +10,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { items }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "c", for: indexPath)
     }
 
@@ -59,8 +60,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
     }
 
     // FIX: issue MJRefresh#1595
-    // [EN] A flow layout that pins its section headers keeps the header visible at the top through a whole load more, with
-    //      an auto footer and with a back footer (the back footer's offset moves frame by frame since #1627).
+    // [EN] A flow layout that pins its section headers keeps the header visible at the top through a whole load more,
+    //      with an auto footer and with a back footer (the back footer's offset moves frame by frame since #1627).
     // [CN] 固定 section header 的 flow layout 在整个加载更多过程中保持 header 显示在顶部：auto footer 与 back footer 都是（#1627 起
     //      back footer 的 offset 逐帧移动）。
     func testPinnedFlowLayoutHeaderStaysVisibleThroughLoadMore() {
@@ -100,7 +101,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
                 XCTAssertNotNil(header, "the pinned header exists")
                 guard let header = header else { break }
                 XCTAssertFalse(header.isHidden)
-                let gap = (header.layer.presentation()?.frame.minY ?? 0) - (collection.layer.presentation()?.bounds.minY ?? 0)
+                let gap = (header.layer.presentation()?.frame.minY ?? 0) - (collection.layer.presentation()?.bounds.minY
+                    ?? 0)
                 XCTAssertLessThan(abs(gap), 1, "back=\(back): the header stays at the top")
             }
             window.isHidden = true
@@ -136,7 +138,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
         footer.endRefreshing()
         spin(0.8)
         let position = table.contentOffset.y / page
-        XCTAssertEqual(position, position.rounded(), accuracy: 0.001, "rests on a whole page (offset \(table.contentOffset.y))")
+        XCTAssertEqual(position, position.rounded(), accuracy: 0.001,
+                       "rests on a whole page (offset \(table.contentOffset.y))")
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
     }
 
@@ -169,7 +172,8 @@ final class CYLRefreshFooterLayoutIssueTests: XCTestCase, UICollectionViewDataSo
         table.simulatesDeceleration = true
         footer.endRefreshing()
         spin(0.8)
-        XCTAssertEqual(table.contentOffset.y, page * 2 + footer.frame.height, accuracy: 0.5, "not moved while decelerating")
+        XCTAssertEqual(table.contentOffset.y, page * 2 + footer.frame.height, accuracy: 0.5,
+                       "not moved while decelerating")
         table.simulatesDeceleration = false
         spin(0.8)
         XCTAssertEqual(table.contentOffset.y, page * 2, accuracy: 0.5, "aligned after the stop")
