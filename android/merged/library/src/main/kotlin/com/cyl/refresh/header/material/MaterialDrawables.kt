@@ -1,6 +1,7 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt; the progress
 // drawable is based on the Android Open Source Project's, Apache-2.0) translated to Kotlin; the JVM signatures match
 // the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.material
 
 import android.annotation.SuppressLint
@@ -100,7 +101,14 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
         setupAnimators()
     }
 
-    private fun setSizeParameters(progressCircleWidth: Int, progressCircleHeight: Int, centerRadius: Float, strokeWidth: Float, arrowWidth: Float, arrowHeight: Float) {
+    private fun setSizeParameters(
+        progressCircleWidth: Int,
+        progressCircleHeight: Int,
+        centerRadius: Float,
+        strokeWidth: Float,
+        arrowWidth: Float,
+        arrowHeight: Float
+    ) {
         val screenDensity = Resources.getSystem().displayMetrics.density
         mWidth = progressCircleWidth * screenDensity
         mHeight = progressCircleHeight * screenDensity
@@ -119,7 +127,10 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
      */
     open fun updateSizes(@ProgressDrawableSize size: Int) {
         if (size == LARGE.toInt()) {
-            setSizeParameters(CIRCLE_DIAMETER_LARGE, CIRCLE_DIAMETER_LARGE, CENTER_RADIUS_LARGE, STROKE_WIDTH_LARGE, ARROW_WIDTH_LARGE, ARROW_HEIGHT_LARGE)
+            setSizeParameters(
+                CIRCLE_DIAMETER_LARGE, CIRCLE_DIAMETER_LARGE, CENTER_RADIUS_LARGE, STROKE_WIDTH_LARGE,
+                ARROW_WIDTH_LARGE, ARROW_HEIGHT_LARGE
+            )
         } else {
             setSizeParameters(CIRCLE_DIAMETER, CIRCLE_DIAMETER, CENTER_RADIUS, STROKE_WIDTH, ARROW_WIDTH, ARROW_HEIGHT)
         }
@@ -181,7 +192,7 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
         c.restoreToCount(saveCount)
     }
 
-    override fun setAlpha(alpha: Int) {}
+    override fun setAlpha(alpha: Int) { /* not needed */ }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
         mRing.mPaint.colorFilter = colorFilter
@@ -229,7 +240,8 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
         mIsRunning = false
     }
 
-    internal fun getMinProgressArc(ring: Ring): Float = Math.toRadians(ring.mStrokeWidth / (2 * Math.PI * ring.mRingCenterRadius)).toFloat()
+    internal fun getMinProgressArc(ring: Ring): Float =
+        Math.toRadians(ring.mStrokeWidth / (2 * Math.PI * ring.mRingCenterRadius)).toFloat()
 
     private fun evaluateColorChange(fraction: Float, startValue: Int, endValue: Int): Int {
         val startA = startValue shr 24 and 0xff
@@ -249,7 +261,8 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
     internal fun updateRingColor(interpolatedTime: Float, ring: Ring) {
         if (interpolatedTime > COLOR_START_DELAY_OFFSET) {
             ring.mCurrentColor = evaluateColorChange(
-                (interpolatedTime - COLOR_START_DELAY_OFFSET) / (1.0f - COLOR_START_DELAY_OFFSET), ring.startingColor, ring.nextColor,
+                (interpolatedTime - COLOR_START_DELAY_OFFSET) / (1.0f - COLOR_START_DELAY_OFFSET), ring.startingColor,
+                ring.nextColor,
             )
         }
     }
@@ -258,7 +271,8 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
         updateRingColor(interpolatedTime, ring)
         val targetRotation = (floor(ring.mStartingRotation / MAX_PROGRESS_ARC) + 1f).toFloat()
         val minProgressArc = getMinProgressArc(ring)
-        val startTrim = ring.mStartingStartTrim + (ring.mStartingEndTrim - minProgressArc - ring.mStartingStartTrim) * interpolatedTime
+        val startTrim = ring.mStartingStartTrim +
+            (ring.mStartingEndTrim - minProgressArc - ring.mStartingStartTrim) * interpolatedTime
         setStartEndTrim(startTrim, ring.mStartingEndTrim)
         setProgressRotation(ring.mStartingRotation + (targetRotation - ring.mStartingRotation) * interpolatedTime)
     }
@@ -278,15 +292,19 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
                 updateRingColor(interpolatedTime, ring)
                 if (interpolatedTime <= START_TRIM_DURATION_OFFSET) {
                     val scaledTime = interpolatedTime / (1.0f - START_TRIM_DURATION_OFFSET)
-                    ring.mStartTrim = startingTrim + (MAX_PROGRESS_ARC - minProgressArc) * MATERIAL_INTERPOLATOR.getInterpolation(scaledTime)
+                    ring.mStartTrim = startingTrim +
+                        (MAX_PROGRESS_ARC - minProgressArc) * MATERIAL_INTERPOLATOR.getInterpolation(scaledTime)
                 }
                 if (interpolatedTime > END_TRIM_START_DELAY_OFFSET) {
                     val minArc = MAX_PROGRESS_ARC - minProgressArc
-                    val scaledTime = (interpolatedTime - START_TRIM_DURATION_OFFSET) / (1.0f - START_TRIM_DURATION_OFFSET)
+                    val scaledTime =
+                        (interpolatedTime - START_TRIM_DURATION_OFFSET) / (1.0f - START_TRIM_DURATION_OFFSET)
                     ring.mEndTrim = startingEndTrim + minArc * MATERIAL_INTERPOLATOR.getInterpolation(scaledTime)
                 }
                 setProgressRotation(startingRotation + 0.25f * interpolatedTime)
-                setRotation(FULL_ROTATION / NUM_POINTS * interpolatedTime + FULL_ROTATION * (mRotationCount / NUM_POINTS))
+                setRotation(
+                    FULL_ROTATION / NUM_POINTS * interpolatedTime + FULL_ROTATION * (mRotationCount / NUM_POINTS)
+                )
             }
         }
         animation.repeatCount = Animation.INFINITE
@@ -297,7 +315,7 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
                 mRotationCount = 0f
             }
 
-            override fun onAnimationEnd(animation: Animation) {}
+            override fun onAnimationEnd(animation: Animation) { /* not needed */ }
 
             override fun onAnimationRepeat(animation: Animation) {
                 ring.storeOriginals()
@@ -360,7 +378,8 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
 
         private fun drawTriangle(c: Canvas, startAngle: Float, sweepAngle: Float, bounds: Rect) {
             if (!mShowArrow) return
-            val arrow = mArrow?.apply { reset() } ?: Path().apply { fillType = Path.FillType.EVEN_ODD }.also { mArrow = it }
+            val arrow = mArrow?.apply { reset() }
+                ?: Path().apply { fillType = Path.FillType.EVEN_ODD }.also { mArrow = it }
             val inset = (mStrokeInset.toInt() / 2).toFloat() * mArrowScale
             val x = (mRingCenterRadius * cos(0.0) + bounds.exactCenterX()).toFloat()
             val y = (mRingCenterRadius * sin(0.0) + bounds.exactCenterY()).toFloat()
@@ -392,7 +411,8 @@ open class MaterialProgressDrawable(private val mParent: View) : Drawable(), Ani
 
         fun setInsets(width: Int, height: Int) {
             val minEdge = min(width, height).toFloat()
-            mStrokeInset = if (mRingCenterRadius <= 0 || minEdge < 0) ceil(mStrokeWidth / 2.0f) else (minEdge / 2.0f - mRingCenterRadius).toFloat()
+            mStrokeInset = if (mRingCenterRadius <= 0 || minEdge < 0) ceil(mStrokeWidth / 2.0f)
+                else (minEdge / 2.0f - mRingCenterRadius).toFloat()
         }
 
         fun storeOriginals() {

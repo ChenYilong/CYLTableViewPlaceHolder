@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header.flyrefresh
 
 import android.content.Context
@@ -19,7 +20,9 @@ import kotlin.math.max
 /**
  * Hills and trees behind the paper plane, from FlyRefresh (`MountainSceneView`).
  */
-open class MountainSceneView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+open class MountainSceneView @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null
+) : View(context, attrs) {
 
     /**
      * The sky's color.
@@ -264,7 +267,9 @@ open class MountainSceneView @JvmOverloads constructor(context: Context, attrs: 
         val min = (n * 0.4f).toInt()
         diff = (n - min).toFloat()
         mBranch.moveTo(xx[min] - branchSize, yy[min])
-        mBranch.addArc(RectF(xx[min] - branchSize, yy[min] - branchSize, xx[min] + branchSize, yy[min] + branchSize), 0f, 180f)
+        mBranch.addArc(
+            RectF(xx[min] - branchSize, yy[min] - branchSize, xx[min] + branchSize, yy[min] + branchSize), 0f, 180f
+        )
         for (i in min..n) {
             val f = (i - min) / diff
             mBranch.lineTo(xx[i] - branchSize + f * f * branchSize, yy[i])
@@ -278,7 +283,9 @@ open class MountainSceneView @JvmOverloads constructor(context: Context, attrs: 
     /**
      * Draws a tree at [scale] standing on ([baseX], [baseY]).
      */
-    protected open fun drawTree(canvas: Canvas, scale: Float, baseX: Float, baseY: Float, colorTrunk: Int, colorBranch: Int) {
+    protected open fun drawTree(
+        canvas: Canvas, scale: Float, baseX: Float, baseY: Float, colorTrunk: Int, colorBranch: Int
+    ) {
         canvas.save()
         canvas.translate(baseX - TREE_WIDTH * scale / 2, baseY - TREE_HEIGHT * scale)
         canvas.scale(scale, scale)
@@ -298,14 +305,29 @@ open class MountainSceneView @JvmOverloads constructor(context: Context, attrs: 
         canvas.drawPath(mMount1, mMountPaint)
         canvas.save()
         canvas.scale(-1f, 1f, width / 2f, 0f)
-        drawTree(canvas, 0.12f * mScaleX, 180 * mScaleX, (93 + 20 * mMoveFactor) * mScaleY, COLOR_TREE_3_BRINK, COLOR_TREE_3_BRANCH)
-        drawTree(canvas, 0.1f * mScaleX, 200 * mScaleX, (96 + 20 * mMoveFactor) * mScaleY, COLOR_TREE_3_BRINK, COLOR_TREE_3_BRANCH)
+        drawTree(
+            canvas, 0.12f * mScaleX, 180 * mScaleX, (93 + 20 * mMoveFactor) * mScaleY, COLOR_TREE_3_BRINK,
+            COLOR_TREE_3_BRANCH
+        )
+        drawTree(
+            canvas, 0.1f * mScaleX, 200 * mScaleX, (96 + 20 * mMoveFactor) * mScaleY, COLOR_TREE_3_BRINK,
+            COLOR_TREE_3_BRANCH
+        )
         canvas.restore()
         mMountPaint.color = COLOR_MOUNTAIN_2
         canvas.drawPath(mMount2, mMountPaint)
-        drawTree(canvas, 0.2f * mScaleX, 160 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_1_BRINK, COLOR_TREE_1_BRANCH)
-        drawTree(canvas, 0.14f * mScaleX, 180 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_2_BRINK, COLOR_TREE_2_BRANCH)
-        drawTree(canvas, 0.16f * mScaleX, 140 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_2_BRINK, COLOR_TREE_2_BRANCH)
+        drawTree(
+            canvas, 0.2f * mScaleX, 160 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_1_BRINK,
+            COLOR_TREE_1_BRANCH
+        )
+        drawTree(
+            canvas, 0.14f * mScaleX, 180 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_2_BRINK,
+            COLOR_TREE_2_BRANCH
+        )
+        drawTree(
+            canvas, 0.16f * mScaleX, 140 * mScaleX, (105 + 30 * mMoveFactor) * mScaleY, COLOR_TREE_2_BRINK,
+            COLOR_TREE_2_BRANCH
+        )
         mMountPaint.color = COLOR_MOUNTAIN_3
         canvas.drawPath(mMount3, mMountPaint)
     }

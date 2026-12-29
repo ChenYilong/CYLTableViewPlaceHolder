@@ -1,3 +1,4 @@
+@file:Suppress("MagicNumber") // data table: issue numbers and sizes of each scenario
 package com.cyl.placeholder
 
 import android.content.Context
@@ -187,8 +188,8 @@ enum class CYLPlaceholderScenario {
     /**
      * A page (a web page, for example) could not be loaded: an icon, a title, the caller's detail text (the address or
      * the error) and a filled "Retry" button. The detail is given to
-     * [CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed]; the scenario alone has none. Android and HarmonyOS so
-     * far; the other platforms are tracked in docs/Placeholder-Scenarios.md.
+     * [CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed]; the scenario alone has none. Android and HarmonyOS
+     * so far; the other platforms are tracked in docs/Placeholder-Scenarios.md.
      */
     PageLoadFailed,
 }
@@ -404,7 +405,8 @@ object CYLPlaceholderScenarioCatalog {
      * The localized title of an action's button, or null for an unknown action (`localizedTitleForAction:`).
      */
     @JvmStatic
-    fun localizedTitleForAction(context: Context, action: String): String? = localizedTitle(CYLPlaceholderLocalization.localizedContext(context), action)
+    fun localizedTitleForAction(context: Context, action: String): String? =
+        localizedTitle(CYLPlaceholderLocalization.localizedContext(context), action)
 
     private fun localizedTitle(context: Context, action: String): String? = when (action) {
         CYLPlaceholderAction.Retry -> context.getString(R.string.cyl_placeholder_action_retry_title)
@@ -422,7 +424,8 @@ object CYLPlaceholderScenarioCatalog {
     @JvmStatic
     fun localizedNameForScenario(context: Context, scenario: CYLPlaceholderScenario): String {
         // The resource names of scripts/import-ios-resources.py: "NoContent" -> no_content ("HUD" -> h_u_d).
-        val key = "cyl_placeholder_scenario_" + scenario.name.replace(Regex("(?<!^)(?=[A-Z])"), "_").lowercase() + "_name"
+        val key =
+            "cyl_placeholder_scenario_" + scenario.name.replace(Regex("(?<!^)(?=[A-Z])"), "_").lowercase() + "_name"
         val id = context.resources.getIdentifier(key, "string", context.packageName)
         return if (id != 0) CYLPlaceholderLocalization.localizedContext(context).getString(id) else scenario.name
     }
@@ -470,7 +473,8 @@ object CYLPlaceholderScenarioCatalog {
      */
     fun animationLoopsByDefault(fileName: String): Boolean = LOOPING_WORDS.any { fileName.contains(it) }
 
-    private val LOOPING_WORDS = listOf("Loading", "Spinner", "Progress", "Throbber", "Activity", "Ring", "Dots", "Cycle",
+    private val LOOPING_WORDS = listOf("Loading", "Spinner", "Progress", "Throbber", "Activity", "Ring", "Dots",
+    "Cycle",
         "Arc", "Clockwise", "Uploading", "Infinity")
 
     /**
@@ -490,8 +494,10 @@ object CYLPlaceholderScenarioCatalog {
         "CYLPlaceholderContactSupport.json", "CYLPlaceholderNoMessages.json", "CYLPlaceholderNoNotifications.json",
         "CYLPlaceholderSad.json", "CYLPlaceholderCloudOff.json", "CYLPlaceholderTapHint.json",
         "CYLPlaceholderSettings.json", "CYLPlaceholderLocationPermission.json", "CYLPlaceholderCameraPermission.json",
-        "CYLPlaceholderPhotoLibraryPermission.json", "CYLPlaceholderMicrophonePermission.json", "CYLPlaceholderContactsPermission.json",
-        "CYLPlaceholderCalendarPermission.json", "CYLPlaceholderBluetoothPermission.json", "CYLPlaceholderNotificationPermission.json",
+        "CYLPlaceholderPhotoLibraryPermission.json", "CYLPlaceholderMicrophonePermission.json",
+        "CYLPlaceholderContactsPermission.json",
+        "CYLPlaceholderCalendarPermission.json", "CYLPlaceholderBluetoothPermission.json",
+        "CYLPlaceholderNotificationPermission.json",
         "CYLRefreshSpinnerRing.json", "CYLRefreshArc.json", "CYLRefreshClockwise.json",
         "CYLRefreshCounterClockwise.json", "CYLRefreshPullCircle.json", "CYLRefreshMoreDots.json",
         "CYLRefreshDoneCircle.json", "CYLRefreshPullArrow.json", "CYLRefreshLoadMore.json",
@@ -500,7 +506,8 @@ object CYLPlaceholderScenarioCatalog {
 
     internal fun isScenarioLineIcon(fileName: String): Boolean = fileName in lineIconNames
 
-    internal fun allAnimationFileNames(): List<String> = CYLPlaceholderScenario.values().flatMap { animationFileNamesForScenario(it) }.distinct()
+    internal fun allAnimationFileNames(): List<String> =
+        CYLPlaceholderScenario.values().flatMap { animationFileNamesForScenario(it) }.distinct()
 
     /**
      * The animation files of the scenario, its own icon first (`animationFileNamesForScenario:`), in the assets folder
@@ -513,17 +520,25 @@ object CYLPlaceholderScenarioCatalog {
             CYLPlaceholderScenario.NoContent -> listOf("CYLPlaceholderNoDrafts.json")
             CYLPlaceholderScenario.TapToReload -> listOf("CYLPlaceholderPullToRefresh.riv")
             CYLPlaceholderScenario.RetryOrContactSupport -> listOf("CYLPlaceholderContactSupport.json")
-            CYLPlaceholderScenario.RefreshIcon -> listOf("CYLPlaceholderRefresh.json", "CYLPlaceholderPullToRefresh.riv")
+            CYLPlaceholderScenario.RefreshIcon ->
+                listOf("CYLPlaceholderRefresh.json", "CYLPlaceholderPullToRefresh.riv")
             CYLPlaceholderScenario.TitleAboveIllustration -> listOf("CYLPlaceholderPullToRefresh.riv")
             CYLPlaceholderScenario.TapMeRetry -> listOf("CYLPlaceholderNoInternet.json")
             CYLPlaceholderScenario.LocationPermissionDenied -> listOf("CYLPlaceholderLocation.json")
-            CYLPlaceholderScenario.NoFavorites -> listOf("CYLPlaceholderNoFavorites.gif", "CYLPlaceholderNoFavorites.json")
+            CYLPlaceholderScenario.NoFavorites ->
+                listOf("CYLPlaceholderNoFavorites.gif", "CYLPlaceholderNoFavorites.json")
             CYLPlaceholderScenario.NoPermission -> listOf("CYLPlaceholderSettings.json")
             CYLPlaceholderScenario.SyncFailed -> listOf("CYLPlaceholderLoadingInfinity.json")
-            CYLPlaceholderScenario.Loading -> listOf("CYLPlaceholderLoading.pag", "CYLPlaceholderLoading.riv", "CYLPlaceholderLoadingInfinity.json", "CYLPlaceholderProgress.pag")
+            CYLPlaceholderScenario.Loading -> listOf(
+                "CYLPlaceholderLoading.pag", "CYLPlaceholderLoading.riv", "CYLPlaceholderLoadingInfinity.json",
+                "CYLPlaceholderProgress.pag"
+            )
             CYLPlaceholderScenario.Uploading -> listOf("CYLPlaceholderProgress.pag")
             CYLPlaceholderScenario.Success -> listOf("CYLPlaceholderSuccess.json", "CYLPlaceholderCelebrate.json")
-            CYLPlaceholderScenario.HUD -> listOf("CYLRefreshMaterialSpinner.json", "CYLRefreshGradientSpinner.json", "CYLRefreshRing.gif", "CYLPlaceholderProgress.pag", "CYLRefreshIcon.riv")
+            CYLPlaceholderScenario.HUD -> listOf(
+                "CYLRefreshMaterialSpinner.json", "CYLRefreshGradientSpinner.json", "CYLRefreshRing.gif",
+                "CYLPlaceholderProgress.pag", "CYLRefreshIcon.riv"
+            )
             else -> emptyList()
         }
         return (own + variants).distinct()
@@ -571,14 +586,17 @@ object CYLPlaceholderScenarioCatalog {
      */
     @JvmStatic
     fun categoryForScenario(scenario: CYLPlaceholderScenario): CYLPlaceholderScenarioCategory = when {
-        scenario == CYLPlaceholderScenario.NoPermission || permissionForScenario(scenario) != CYLPlaceholderPermission.None ->
+        scenario == CYLPlaceholderScenario.NoPermission
+            || permissionForScenario(scenario) != CYLPlaceholderPermission.None ->
             CYLPlaceholderScenarioCategory.Permission
         scenario in setOf(
             CYLPlaceholderScenario.NoContent, CYLPlaceholderScenario.NoSearchResults, CYLPlaceholderScenario.EmptyCart,
             CYLPlaceholderScenario.NoOrders, CYLPlaceholderScenario.NoFavorites, CYLPlaceholderScenario.NoMessages,
             CYLPlaceholderScenario.NoNotifications,
         ) -> CYLPlaceholderScenarioCategory.Empty
-        scenario == CYLPlaceholderScenario.Loading || scenario == CYLPlaceholderScenario.Uploading || scenario == CYLPlaceholderScenario.HUD ->
+        scenario == CYLPlaceholderScenario.Loading
+            || scenario == CYLPlaceholderScenario.Uploading
+            || scenario == CYLPlaceholderScenario.HUD ->
             CYLPlaceholderScenarioCategory.Progress
         scenario == CYLPlaceholderScenario.Success -> CYLPlaceholderScenarioCategory.Success
         else -> CYLPlaceholderScenarioCategory.LoadFailed
@@ -597,7 +615,8 @@ object CYLPlaceholderScenarioCatalog {
      * The scenario of a missing [permission]; None gives the generic NoPermission (`scenarioForPermission:`).
      */
     @JvmStatic
-    fun scenarioForPermission(permission: CYLPlaceholderPermission): CYLPlaceholderScenario = permissionScenarios[permission.ordinal]
+    fun scenarioForPermission(permission: CYLPlaceholderPermission): CYLPlaceholderScenario =
+        permissionScenarios[permission.ordinal]
 
     /**
      * The scenario's components, in order, with its localized texts (`componentsForScenario:`); each icon is the static
@@ -612,19 +631,37 @@ object CYLPlaceholderScenarioCatalog {
             CYLPlaceholderComponent.icon(image, title?.let { t(it) }, side, tinted)
         fun hint(@StringRes id: Int) = CYLPlaceholderComponent.hintComponentWithText(t(id))
         fun button(action: String, style: CYLPlaceholderButtonStyle) =
-            CYLPlaceholderComponent.buttonComponentWithTitle(localizedTitleForAction(context, action).orEmpty(), style, action)
+            CYLPlaceholderComponent.buttonComponentWithTitle(
+                localizedTitleForAction(context, action).orEmpty(), style, action
+            )
         fun permission(@DrawableRes image: Int, @StringRes title: Int, @StringRes hintText: Int) =
-            listOf(icon(image, title), hint(hintText), button(CYLPlaceholderAction.OpenSettings, CYLPlaceholderButtonStyle.Filled))
+            listOf(
+                icon(image, title), hint(hintText),
+                button(CYLPlaceholderAction.OpenSettings, CYLPlaceholderButtonStyle.Filled)
+            )
         return when (scenario) {
-            CYLPlaceholderScenario.NetworkUnavailable -> listOf(icon(R.drawable.cyl_placeholder_wifi_off, R.string.cyl_placeholder_scenario_network_unavailable_title))
-            CYLPlaceholderScenario.NoContent -> listOf(icon(R.drawable.cyl_placeholder_empty, R.string.cyl_placeholder_scenario_no_content_title, ILLUSTRATION_SIDE, tinted = false))
-            CYLPlaceholderScenario.TapToReload -> listOf(icon(R.drawable.cyl_placeholder_refresh, R.string.cyl_placeholder_scenario_tap_to_reload_title))
+            CYLPlaceholderScenario.NetworkUnavailable -> listOf(
+                icon(R.drawable.cyl_placeholder_wifi_off, R.string.cyl_placeholder_scenario_network_unavailable_title)
+            )
+            CYLPlaceholderScenario.NoContent -> listOf(
+                icon(
+                    R.drawable.cyl_placeholder_empty, R.string.cyl_placeholder_scenario_no_content_title,
+                    ILLUSTRATION_SIDE, tinted = false
+                )
+            )
+            CYLPlaceholderScenario.TapToReload ->
+                listOf(icon(R.drawable.cyl_placeholder_refresh, R.string.cyl_placeholder_scenario_tap_to_reload_title))
             CYLPlaceholderScenario.LoadFailedWithHint -> listOf(
-                icon(R.drawable.cyl_placeholder_error_outline, R.string.cyl_placeholder_scenario_load_failed_with_hint_title),
+                icon(
+                    R.drawable.cyl_placeholder_error_outline,
+                    R.string.cyl_placeholder_scenario_load_failed_with_hint_title
+                ),
                 hint(R.string.cyl_placeholder_scenario_load_failed_with_hint_hint),
             )
             CYLPlaceholderScenario.TapToReconnect -> listOf(
-                icon(R.drawable.cyl_placeholder_signal_wifi_off, R.string.cyl_placeholder_scenario_tap_to_reconnect_title),
+                icon(
+                    R.drawable.cyl_placeholder_signal_wifi_off, R.string.cyl_placeholder_scenario_tap_to_reconnect_title
+                ),
                 hint(R.string.cyl_placeholder_scenario_tap_to_reconnect_hint),
             )
             CYLPlaceholderScenario.RetryButton -> listOf(
@@ -632,27 +669,42 @@ object CYLPlaceholderScenarioCatalog {
                 button(CYLPlaceholderAction.Retry, CYLPlaceholderButtonStyle.Filled),
             )
             CYLPlaceholderScenario.RetryOutlinedButton -> listOf(
-                icon(R.drawable.cyl_placeholder_report_problem, R.string.cyl_placeholder_scenario_retry_outlined_button_title),
+                icon(
+                    R.drawable.cyl_placeholder_report_problem,
+                    R.string.cyl_placeholder_scenario_retry_outlined_button_title
+                ),
                 button(CYLPlaceholderAction.Retry, CYLPlaceholderButtonStyle.Outlined),
             )
             CYLPlaceholderScenario.RetryWithHint -> listOf(
                 icon(R.drawable.cyl_placeholder_wifi_off, R.string.cyl_placeholder_scenario_retry_with_hint_title),
                 hint(R.string.cyl_placeholder_scenario_retry_with_hint_hint),
-                CYLPlaceholderComponent.buttonComponentWithTitle(t(R.string.cyl_placeholder_scenario_reload_title), CYLPlaceholderButtonStyle.Outlined, CYLPlaceholderAction.Retry),
+                CYLPlaceholderComponent.buttonComponentWithTitle(
+                    t(R.string.cyl_placeholder_scenario_reload_title), CYLPlaceholderButtonStyle.Outlined,
+                    CYLPlaceholderAction.Retry
+                ),
             )
             CYLPlaceholderScenario.RetryOrContactSupport -> listOf(
-                icon(R.drawable.cyl_placeholder_cloud_off, R.string.cyl_placeholder_scenario_retry_or_contact_support_title),
+                icon(
+                    R.drawable.cyl_placeholder_cloud_off,
+                    R.string.cyl_placeholder_scenario_retry_or_contact_support_title
+                ),
                 button(CYLPlaceholderAction.Retry, CYLPlaceholderButtonStyle.Filled),
                 CYLPlaceholderComponent.separatorComponentWithText(t(R.string.cyl_placeholder_scenario_or_separator)),
-                button(CYLPlaceholderAction.ContactSupport, CYLPlaceholderButtonStyle.Outlined).apply { spacingBefore = 14f },
+                button(CYLPlaceholderAction.ContactSupport, CYLPlaceholderButtonStyle.Outlined)
+                    .apply { spacingBefore = 14f },
             )
             CYLPlaceholderScenario.IllustrationRetry -> listOf(
                 icon(R.drawable.cyl_placeholder_cloud_off, null, ILLUSTRATION_SIDE),
-                CYLPlaceholderComponent.buttonComponentWithTitle(t(R.string.cyl_placeholder_scenario_tap_to_retry_title), CYLPlaceholderButtonStyle.Capsule, CYLPlaceholderAction.Retry),
+                CYLPlaceholderComponent.buttonComponentWithTitle(
+                    t(R.string.cyl_placeholder_scenario_tap_to_retry_title), CYLPlaceholderButtonStyle.Capsule,
+                    CYLPlaceholderAction.Retry
+                ),
             )
             CYLPlaceholderScenario.RefreshIcon -> listOf(
                 icon(R.drawable.cyl_placeholder_help, R.string.cyl_placeholder_scenario_refresh_icon_title),
-                CYLPlaceholderComponent.icon(R.drawable.cyl_placeholder_refresh, null, 44f, true, CYLPlaceholderAction.Retry).apply { spacingBefore = 28f },
+                CYLPlaceholderComponent.icon(
+                    R.drawable.cyl_placeholder_refresh, null, 44f, true, CYLPlaceholderAction.Retry
+                ).apply { spacingBefore = 28f },
             )
             CYLPlaceholderScenario.TitleAboveIllustration -> listOf(
                 CYLPlaceholderComponent.text(t(R.string.cyl_placeholder_scenario_title_above_illustration_title)),
@@ -665,7 +717,10 @@ object CYLPlaceholderScenarioCatalog {
             CYLPlaceholderScenario.TapMeRetry -> listOf(
                 CYLPlaceholderComponent.text(t(R.string.cyl_placeholder_scenario_tap_me_title), color = ACCENT),
                 icon(R.drawable.cyl_placeholder_info, null, 36f).apply { spacingBefore = 4f },
-                CYLPlaceholderComponent.buttonComponentWithTitle(t(R.string.cyl_placeholder_scenario_reload_now_title), CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry).apply { spacingBefore = 4f },
+                CYLPlaceholderComponent.buttonComponentWithTitle(
+                    t(R.string.cyl_placeholder_scenario_reload_now_title), CYLPlaceholderButtonStyle.Filled,
+                    CYLPlaceholderAction.Retry
+                ).apply { spacingBefore = 4f },
                 icon(R.drawable.cyl_placeholder_cloud_off, null, 96f).apply { spacingBefore = 12f },
             )
             CYLPlaceholderScenario.NoSearchResults -> listOf(
@@ -673,7 +728,10 @@ object CYLPlaceholderScenarioCatalog {
                 hint(R.string.cyl_placeholder_scenario_no_search_results_hint),
             )
             CYLPlaceholderScenario.EmptyCart -> listOf(
-                icon(R.drawable.cyl_placeholder_empty_cart, R.string.cyl_placeholder_scenario_empty_cart_title, ILLUSTRATION_SIDE),
+                icon(
+                    R.drawable.cyl_placeholder_empty_cart, R.string.cyl_placeholder_scenario_empty_cart_title,
+                    ILLUSTRATION_SIDE
+                ),
                 button(CYLPlaceholderAction.GoShopping, CYLPlaceholderButtonStyle.Outlined),
             )
             CYLPlaceholderScenario.NoOrders -> listOf(
@@ -681,12 +739,19 @@ object CYLPlaceholderScenarioCatalog {
                 button(CYLPlaceholderAction.GoShopping, CYLPlaceholderButtonStyle.Filled),
             )
             CYLPlaceholderScenario.NoFavorites -> listOf(
-                icon(R.drawable.cyl_placeholder_favorite, R.string.cyl_placeholder_scenario_no_favorites_title, ILLUSTRATION_SIDE),
+                icon(
+                    R.drawable.cyl_placeholder_favorite, R.string.cyl_placeholder_scenario_no_favorites_title,
+                    ILLUSTRATION_SIDE
+                ),
                 hint(R.string.cyl_placeholder_scenario_no_favorites_hint),
             )
-            CYLPlaceholderScenario.NoMessages -> listOf(icon(R.drawable.cyl_placeholder_inbox, R.string.cyl_placeholder_scenario_no_messages_title))
+            CYLPlaceholderScenario.NoMessages ->
+                listOf(icon(R.drawable.cyl_placeholder_inbox, R.string.cyl_placeholder_scenario_no_messages_title))
             CYLPlaceholderScenario.NoNotifications -> listOf(
-                icon(R.drawable.cyl_placeholder_notifications_off, R.string.cyl_placeholder_scenario_no_notifications_title),
+                icon(
+                    R.drawable.cyl_placeholder_notifications_off,
+                    R.string.cyl_placeholder_scenario_no_notifications_title
+                ),
                 hint(R.string.cyl_placeholder_scenario_no_notifications_hint),
             )
             CYLPlaceholderScenario.NoPermission -> listOf(
@@ -695,16 +760,47 @@ object CYLPlaceholderScenarioCatalog {
                 button(CYLPlaceholderAction.OpenSettings, CYLPlaceholderButtonStyle.Filled),
             )
             CYLPlaceholderScenario.LocationPermissionDenied -> permission(
-                R.drawable.cyl_placeholder_location_off, R.string.cyl_placeholder_scenario_location_permission_denied_title,
+                R.drawable.cyl_placeholder_location_off,
+                R.string.cyl_placeholder_scenario_location_permission_denied_title,
                 R.string.cyl_placeholder_scenario_location_permission_denied_hint,
-            ) + CYLPlaceholderComponent.buttonComponentWithTitle(t(R.string.cyl_placeholder_scenario_choose_address_title), CYLPlaceholderButtonStyle.Outlined, CYLPlaceholderAction.ChooseManually).apply { spacingBefore = 12f }
-            CYLPlaceholderScenario.CameraPermissionDenied -> permission(R.drawable.cyl_placeholder_video_off, R.string.cyl_placeholder_scenario_camera_permission_denied_title, R.string.cyl_placeholder_scenario_camera_permission_denied_hint)
-            CYLPlaceholderScenario.PhotoLibraryPermissionDenied -> permission(R.drawable.cyl_placeholder_photo_library, R.string.cyl_placeholder_scenario_photo_library_permission_denied_title, R.string.cyl_placeholder_scenario_photo_library_permission_denied_hint)
-            CYLPlaceholderScenario.MicrophonePermissionDenied -> permission(R.drawable.cyl_placeholder_music_off, R.string.cyl_placeholder_scenario_microphone_permission_denied_title, R.string.cyl_placeholder_scenario_microphone_permission_denied_hint)
-            CYLPlaceholderScenario.ContactsPermissionDenied -> permission(R.drawable.cyl_placeholder_group_off, R.string.cyl_placeholder_scenario_contacts_permission_denied_title, R.string.cyl_placeholder_scenario_contacts_permission_denied_hint)
-            CYLPlaceholderScenario.CalendarPermissionDenied -> permission(R.drawable.cyl_placeholder_event_busy, R.string.cyl_placeholder_scenario_calendar_permission_denied_title, R.string.cyl_placeholder_scenario_calendar_permission_denied_hint)
-            CYLPlaceholderScenario.BluetoothPermissionDenied -> permission(R.drawable.cyl_placeholder_bluetooth_disabled, R.string.cyl_placeholder_scenario_bluetooth_permission_denied_title, R.string.cyl_placeholder_scenario_bluetooth_permission_denied_hint)
-            CYLPlaceholderScenario.NotificationPermissionDenied -> permission(R.drawable.cyl_placeholder_notifications_off, R.string.cyl_placeholder_scenario_notification_permission_denied_title, R.string.cyl_placeholder_scenario_notification_permission_denied_hint)
+            ) + CYLPlaceholderComponent.buttonComponentWithTitle(
+                t(R.string.cyl_placeholder_scenario_choose_address_title), CYLPlaceholderButtonStyle.Outlined,
+                CYLPlaceholderAction.ChooseManually
+            ).apply { spacingBefore = 12f }
+            CYLPlaceholderScenario.CameraPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_video_off, R.string.cyl_placeholder_scenario_camera_permission_denied_title,
+                R.string.cyl_placeholder_scenario_camera_permission_denied_hint
+            )
+            CYLPlaceholderScenario.PhotoLibraryPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_photo_library,
+                R.string.cyl_placeholder_scenario_photo_library_permission_denied_title,
+                R.string.cyl_placeholder_scenario_photo_library_permission_denied_hint
+            )
+            CYLPlaceholderScenario.MicrophonePermissionDenied -> permission(
+                R.drawable.cyl_placeholder_music_off,
+                R.string.cyl_placeholder_scenario_microphone_permission_denied_title,
+                R.string.cyl_placeholder_scenario_microphone_permission_denied_hint
+            )
+            CYLPlaceholderScenario.ContactsPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_group_off,
+                R.string.cyl_placeholder_scenario_contacts_permission_denied_title,
+                R.string.cyl_placeholder_scenario_contacts_permission_denied_hint
+            )
+            CYLPlaceholderScenario.CalendarPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_event_busy,
+                R.string.cyl_placeholder_scenario_calendar_permission_denied_title,
+                R.string.cyl_placeholder_scenario_calendar_permission_denied_hint
+            )
+            CYLPlaceholderScenario.BluetoothPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_bluetooth_disabled,
+                R.string.cyl_placeholder_scenario_bluetooth_permission_denied_title,
+                R.string.cyl_placeholder_scenario_bluetooth_permission_denied_hint
+            )
+            CYLPlaceholderScenario.NotificationPermissionDenied -> permission(
+                R.drawable.cyl_placeholder_notifications_off,
+                R.string.cyl_placeholder_scenario_notification_permission_denied_title,
+                R.string.cyl_placeholder_scenario_notification_permission_denied_hint
+            )
             CYLPlaceholderScenario.ServerError -> listOf(
                 icon(R.drawable.cyl_placeholder_cloud_off, R.string.cyl_placeholder_scenario_server_error_title),
                 hint(R.string.cyl_placeholder_scenario_server_error_hint),
@@ -714,15 +810,29 @@ object CYLPlaceholderScenarioCatalog {
                 icon(R.drawable.cyl_placeholder_sync_problem, R.string.cyl_placeholder_scenario_sync_failed_title),
                 button(CYLPlaceholderAction.Retry, CYLPlaceholderButtonStyle.Outlined),
             )
-            CYLPlaceholderScenario.Loading -> listOf(icon(R.drawable.cyl_placeholder_hourglass, R.string.cyl_placeholder_scenario_loading_title, ILLUSTRATION_SIDE))
-            CYLPlaceholderScenario.Uploading -> listOf(icon(R.drawable.cyl_placeholder_upload_off, R.string.cyl_placeholder_scenario_uploading_title, ILLUSTRATION_SIDE))
+            CYLPlaceholderScenario.Loading -> listOf(
+                icon(
+                    R.drawable.cyl_placeholder_hourglass, R.string.cyl_placeholder_scenario_loading_title,
+                    ILLUSTRATION_SIDE
+                )
+            )
+            CYLPlaceholderScenario.Uploading -> listOf(
+                icon(
+                    R.drawable.cyl_placeholder_upload_off, R.string.cyl_placeholder_scenario_uploading_title,
+                    ILLUSTRATION_SIDE
+                )
+            )
             CYLPlaceholderScenario.Success -> listOf(
                 // [EN] CYLPlaceholderSuccess.json ends on an empty frame: the check mark shows once it has played.
-                icon(R.drawable.cyl_placeholder_check_circle, R.string.cyl_placeholder_scenario_success_title, ILLUSTRATION_SIDE)
+                icon(
+                    R.drawable.cyl_placeholder_check_circle, R.string.cyl_placeholder_scenario_success_title,
+                    ILLUSTRATION_SIDE
+                )
                     .apply { showsImageWhenAnimationEnds = true },
                 button(CYLPlaceholderAction.Done, CYLPlaceholderButtonStyle.Filled),
             )
-            CYLPlaceholderScenario.HUD -> listOf(icon(R.drawable.cyl_placeholder_hourglass, R.string.cyl_placeholder_scenario_h_u_d_title, 56f))
+            CYLPlaceholderScenario.HUD ->
+                listOf(icon(R.drawable.cyl_placeholder_hourglass, R.string.cyl_placeholder_scenario_h_u_d_title, 56f))
             CYLPlaceholderScenario.PageLoadFailed -> componentsForPageLoadFailed(context, null)
         }
     }
@@ -737,10 +847,14 @@ object CYLPlaceholderScenarioCatalog {
     fun componentsForPageLoadFailed(context: Context, detail: CharSequence?): List<CYLPlaceholderComponent> {
         val localized = CYLPlaceholderLocalization.localizedContext(context)
         return listOfNotNull(
-            CYLPlaceholderComponent.icon(R.drawable.cyl_placeholder_public_off, localized.getString(R.string.cyl_placeholder_scenario_page_load_failed_title)),
+            CYLPlaceholderComponent.icon(
+                R.drawable.cyl_placeholder_public_off,
+                localized.getString(R.string.cyl_placeholder_scenario_page_load_failed_title)
+            ),
             detail?.takeIf { it.isNotEmpty() }?.let { CYLPlaceholderComponent.hintComponentWithText(it) },
             CYLPlaceholderComponent.buttonComponentWithTitle(
-                localizedTitleForAction(context, CYLPlaceholderAction.Retry).orEmpty(), CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry,
+                localizedTitleForAction(context, CYLPlaceholderAction.Retry).orEmpty(),
+                CYLPlaceholderButtonStyle.Filled, CYLPlaceholderAction.Retry,
             ),
         )
     }

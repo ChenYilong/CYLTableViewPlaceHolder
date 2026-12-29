@@ -90,7 +90,7 @@ def replace_block(text: str, markers, body: str):
     start, end = markers
     if start not in text:
         return text
-    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
     return pattern.sub(lambda _: f"{start}\n\n{body}\n\n{end}", text, count=1)
 
 
