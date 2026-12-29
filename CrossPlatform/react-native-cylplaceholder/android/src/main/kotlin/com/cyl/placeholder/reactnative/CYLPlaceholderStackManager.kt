@@ -9,9 +9,9 @@ import com.facebook.react.uimanager.annotations.ReactProp
 import com.facebook.react.uimanager.events.RCTEventEmitter
 
 /**
- * The React Native view manager of [CYLPlaceholderStackHostView] ("CYLPlaceholderStack"): props `components` (an array of
- * component dictionaries), `scenario`, `backgroundAction` and `restartToken`, the command `restartAnimation` and the direct
- * event `onAction` ({ action }).
+ * The React Native view manager of [CYLPlaceholderStackHostView] ("CYLPlaceholderStack"): props `components` (an array
+ * of component dictionaries), `scenario`, `backgroundAction` and `restartToken`, the command `restartAnimation` and the
+ * direct event `onAction` ({ action }).
  */
 class CYLPlaceholderStackManager : SimpleViewManager<CYLPlaceholderStackHostView>() {
     override fun getName(): String = NAME
@@ -20,14 +20,15 @@ class CYLPlaceholderStackManager : SimpleViewManager<CYLPlaceholderStackHostView
         CYLPlaceholderStackHostView(context).also { view ->
             view.onAction = { name ->
                 val event = Arguments.createMap().apply { putString("action", name) }
-                @Suppress("DEPRECATION")
+                @Suppress("DEPRECATION") // RCTEventEmitter serves both React Native architectures
                 context.getJSModule(RCTEventEmitter::class.java).receiveEvent(view.id, "topAction", event)
             }
         }
 
     /** The `components` prop. */
     @ReactProp(name = "components")
-    fun setComponents(view: CYLPlaceholderStackHostView, components: ReadableArray?) = view.setComponents(components?.toArrayList())
+    fun setComponents(view: CYLPlaceholderStackHostView, components: ReadableArray?) =
+        view.setComponents(components?.toArrayList())
 
     /** The `scenario` prop. */
     @ReactProp(name = "scenario")

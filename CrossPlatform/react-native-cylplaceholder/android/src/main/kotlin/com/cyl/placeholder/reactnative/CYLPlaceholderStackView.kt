@@ -6,9 +6,9 @@ import com.cyl.placeholder.CYLPlaceholderStackView
 import com.cyl.placeholder.bridge.CYLPlaceholderBridge
 
 /**
- * The host view of the native [CYLPlaceholderStackView] in React Native ("CYLPlaceholderStack"). It owns one stack, built
- * through [CYLPlaceholderBridge.stackView] from the configuration dictionary (the "components" of `docs/Placeholder-Scenarios.md`,
- * or a "scenario" name); [onAction] receives the name of every tapped button action.
+ * The host view of the native [CYLPlaceholderStackView] in React Native ("CYLPlaceholderStack"). It owns one stack,
+ * built through [CYLPlaceholderBridge.stackView] from the configuration dictionary (the "components" of
+ * `docs/Placeholder-Scenarios.md`, or a "scenario" name); [onAction] receives the name of every tapped button action.
  */
 class CYLPlaceholderStackHostView(context: Context) : FrameLayout(context) {
     /** Called with the action name when a button, an icon or the background of the stack is tapped. */
@@ -24,7 +24,10 @@ class CYLPlaceholderStackHostView(context: Context) : FrameLayout(context) {
     private var dirty = false
     private var restartToken = 0
 
-    /** How many times the animations were restarted (the command and the `restartToken` rule), for the tests and for logs (as on iOS). */
+    /**
+     * How many times the animations were restarted (the command and the `restartToken` rule), for the tests and for
+     * logs (as on iOS).
+     */
     var restartCount = 0
         private set
 
@@ -38,8 +41,8 @@ class CYLPlaceholderStackHostView(context: Context) : FrameLayout(context) {
     fun setBackgroundAction(value: String?) { backgroundAction = value; dirty = true }
 
     /**
-     * The `restartToken` prop: a value above the last one plays every animation again from the start (as on iOS: the first value is a
-     * baseline, and an equal or smaller value, such as a reset to 0, never replays).
+     * The `restartToken` prop: a value above the last one plays every animation again from the start (as on iOS: the
+     * first value is a baseline, and an equal or smaller value, such as a reset to 0, never replays).
      */
     fun setRestartToken(value: Int) {
         if (value > restartToken && stack != null) restartAnimation()
@@ -53,8 +56,8 @@ class CYLPlaceholderStackHostView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * Rebuilds the stack when a configuration prop changed since the last call (the manager calls it after each update batch).
-     * Returns whether a native stack is shown.
+     * Rebuilds the stack when a configuration prop changed since the last call (the manager calls it after each update
+     * batch). Returns whether a native stack is shown.
      */
     fun applyPendingConfiguration(): Boolean {
         if (!dirty) return stack != null

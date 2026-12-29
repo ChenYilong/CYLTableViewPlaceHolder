@@ -1,0 +1,10 @@
+id: kotlin-restart-token-grows
+language: kotlin
+severity: error
+message: 'A restart token replays only when it grows; "!=" also replays when JavaScript resets it to a smaller value.'
+note: 'Compare with ">". History: eebe071e (React Native Android, CYLPlaceholderStackHostView).'
+files: ['**/*.kt']
+rule:
+  any:
+    - pattern: $V != restartToken
+    - pattern: restartToken != $V

@@ -58,7 +58,8 @@ dependencies {
     testImplementation(libs.androidx.test.core)
 }
 
-// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle 10.
+// [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle
+// 10.
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
