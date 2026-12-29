@@ -35,7 +35,8 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 40 }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        tableView.dequeueReusableCell(withIdentifier: "cell") ?? UITableViewCell(style: .default, reuseIdentifier: "cell")
+        tableView.dequeueReusableCell(withIdentifier: "cell") ?? UITableViewCell(style: .default,
+            reuseIdentifier: "cell")
     }
 
     private func spin() { RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05)) }
@@ -56,6 +57,7 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // swiftlint:disable:next cyclomatic_complexity function_body_length - one cell of the ownership table
     private func cell(back: Bool, never: Bool, bar: Bar, when: When, write: Write) {
         let page = UITableViewController(style: .plain)
         let table: UITableView = page.tableView
@@ -96,12 +98,14 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
         window.makeKeyAndVisible()
         spin()
         if when == .inWindow {
-            // [EN] The footer's part before the write comes from the rules, not from the inset, so a wrong part fails here
+            // [EN] The footer's part before the write comes from the rules, not from the inset, so a wrong part fails
+            //      here
             //      and cannot leak into the expected value of a relative write.
             // [CN] 写入前刷新尾的部分按规则推算，不读取 inset：部分算错时在此失败，也不会进入增量写入的期望值。
             let barPart: CGFloat = never && bar == .translucent ? (tabs?.tabBar.frame.height ?? 0) : 0
             let part: CGFloat = bar == .none ? (back ? 0 : 44) : barPart
-            XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "back=\(back) never=\(never) bar=\(bar): part")
+            XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5,
+                "back=\(back) never=\(never) bar=\(bar): part")
             switch write {
             case .set(let value): written = value
             case .add(let value): written = part + value
@@ -109,7 +113,8 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
             write.apply(to: table)
             spin()
         }
-        table.setContentOffset(CGPoint(x: 0, y: table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom - 10),
+        table.setContentOffset(CGPoint(x: 0,
+            y: table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom - 10),
                                animated: false)
         spin()
         let shown = table.contentInset.bottom

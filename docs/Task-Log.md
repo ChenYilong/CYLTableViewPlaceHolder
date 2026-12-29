@@ -154,6 +154,7 @@
 | [2026-12-27 TODO: review of 13c2a8b1 (88/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-13c2a8b1-88100-pull-request-108-branch-chenyilongacceptance-criterion) | [2026-12-27 TODO: review of 13c2a8b1 (88/100), pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-27-todo-review-of-13c2a8b1-88100-pull-request-108-branch-chenyilongacceptance-criterion) |
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
+| [2026-12-29 TODO: clear the new lint findings of pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-29-todo-clear-the-new-lint-findings-of-pull-request-108-branch-chenyilongacceptance-criterion) | [2026-12-29 TODO: clear the new lint findings of pull request #108 (branch `ChenYilong/acceptance-criterion`)](#2026-12-29-todo-clear-the-new-lint-findings-of-pull-request-108-branch-chenyilongacceptance-criterion) |
 
 <!-- docs-navigation:end -->
 
@@ -5272,3 +5273,11 @@ The four branches are merged into the branch of #114. `lint/baseline.tsv` there 
 branch's own change, and a full `scripts/check-lint.sh` run reports no new finding: SwiftLint 658, detekt 1021, ArkTS 11,
 Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
 Swift edits are proven only by CI.
+
+## 2026-12-29 TODO: clear the new lint findings of pull request #108 (branch `ChenYilong/acceptance-criterion`)
+
+| 中文 | English |
+| --- | --- |
+| 日期 2026-12-29，分支 `ChenYilong/acceptance-criterion`（起点 `dcd935de`）。协调会话派发，原文见英文栏。 | Date 2026-12-29, branch `ChenYilong/acceptance-criterion` (from `dcd935de`). Task text, verbatim: "Owner room: fix all CI errors. PR 108 head dcd935de is MERGEABLE after the master merge, but the Lint job fails: scripts/check-lint.sh (the lint gate from master) reports 70 new SwiftLint findings in the footer files and tests of this branch (line length, type, file and function size). Fix them on ChenYilong/acceptance-criterion without changing behaviour: run scripts/check-lint.sh locally until it passes on the branch, keep the footer tests and the 252 footer cells unchanged. Read docs/instructions/git.md first (cyl-git). Push once as a plain fast-forward (no force, no amend). Do not merge and do not change draft or ready state. Report the new head sha and the lint result." |
+| 满分 100：门禁通过、行为与测试不变、一次推送。及格 60：门禁通过。 | Full marks (100): the gate passes, behaviour and tests unchanged, one push. Pass (60): the gate passes. |
+| 结果：59 处超长行已换行；11 处结构类发现以带理由的 `swiftlint:disable` 抑制，未拆分代码。基线文件未改。469 项单元测试、5 项旋转测试 0 失败，252 格不变。 | Result: the 59 long lines are wrapped; the 11 structural findings are suppressed with a `swiftlint:disable` and a reason, no code was split. The baseline file is unchanged. 469 unit tests and 5 rotation tests pass, the 252 cells are unchanged. |

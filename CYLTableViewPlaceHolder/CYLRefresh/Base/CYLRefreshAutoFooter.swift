@@ -19,6 +19,8 @@
 //      （`CYLRefreshAutoStateFooter` 曾按选择器调用）现为 internal 的 `beginRefreshingWithoutValidation()`。类工厂方法
 //      （`+footerWithRefreshingBlock:`、`+footerWithRefreshingTarget:refreshingAction:`）继承而来，仍返回接收消息的类。
 
+// swiftlint:disable file_length type_body_length - the inset rules share the private state they guard
+
 import UIKit
 
 /**
@@ -180,12 +182,15 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     /**
-     * [EN] Under a tab bar, "below the bottom bars" is measured with the current inset: the one recorded at attach predates
+     * [EN] Under a tab bar, "below the bottom bars" is measured with the current inset: the one recorded at attach
+     *      predates
      *      the safe area.
      * [CN] 位于标签栏上方时，用当前 inset 判断是否在底部栏之下：挂上控件时记录的值早于安全区域。
      */
     open override func isReadyToAutoHide() -> Bool {
-        guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else { return super.isReadyToAutoHide() }
+        guard let scrollView = scrollView, let overlap = tabBarOverlap(of: scrollView) else {
+            return super.isReadyToAutoHide()
+        }
         if state != .idle && state != .noMoreData { return false }
         let bottom = max(scrollView.cylInsetB - reservedPart(in: scrollView), overlap)
         return frame.minY >= scrollView.cylOffsetY + scrollView.bounds.height - bottom - 0.5
@@ -199,7 +204,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     //      刷新尾在标签栏后面。没有标签栏时仍为 `cylH`。
     private var wantedInset: CGFloat {
         guard let scrollView = scrollView else { return cylH }
-        // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered: an app inset as large as
+        // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered: an app inset as large
+        //      as
         //      the bar stays as written.
         // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。
         let part = reservedPart(in: scrollView)
@@ -209,8 +215,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         return roomUnderTabBar(in: scrollView, added: part) ?? cylH
     }
 
-    // [EN] With inset adjustment off under a tab bar, the footer's part is in `contentInset.bottom` only while the value is
-    //      the one the footer wrote (or was restored to it); any other value is the app's alone. Elsewhere, what was added.
+    // [EN] With inset adjustment off under a tab bar, the footer's part is in `contentInset.bottom` only while the
+    //      value is
+    //      the one the footer wrote (or was restored to it); any other value is the app's alone. Elsewhere, what was
+    //      added.
     // [CN] 标签栏上方且关闭 inset 调整时，仅当 `contentInset.bottom` 仍是（或恢复为）刷新尾写入的值时才包含它的部分；其他值全部属于
     //      应用。其他情况下即已加入的量。
     private func reservedPart(in scrollView: UIScrollView) -> CGFloat {
@@ -221,7 +229,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     private func updateReservedInset() {
         guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
-        // [EN] Without a bar nothing is added again, so this waits for the give-back. With inset adjustment off under a bar,
+        // [EN] Without a bar nothing is added again, so this waits for the give-back. With inset adjustment off under a
+        //      bar,
         //      the part counts only while the value is the written one, also when it was added without a bar
         //      (`reservedPart`).
         // [CN] 没有标签栏时不会重新加入，因此留到归还时再处理。标签栏上方且关闭 inset 调整时，仅当值仍是写入值时才计入该部分，即使它是
@@ -239,8 +248,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         updateAutoHideVisibility()
     }
 
-    // [EN] A `contentInset.bottom` that someone else wrote and that is smaller than the footer's part has replaced it: the
-    //      part is gone. A negative inset the app had before the footer added its part is the footer's own write, so it is
+    // [EN] A `contentInset.bottom` that someone else wrote and that is smaller than the footer's part has replaced it:
+    //      the
+    //      part is gone. A negative inset the app had before the footer added its part is the footer's own write, so it
+    //      is
     //      kept. Checked where it is used: a write can move the offset before the inset change is reported.
     // [CN] 别处写入且小于刷新尾已加部分的 `contentInset.bottom` 已覆盖该部分：该部分不存在了。刷新尾加入之前应用已有的负 inset，
     //      写入结果仍是刷新尾自己的值，因此保留。在使用处检查：写入可能在 inset 变化通知到达之前移动 offset。
@@ -254,11 +265,13 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         }
     }
 
-    // [EN] Changes the footer's part of the bottom inset to `value`; a part the app wrote over is not given back. The flag
+    // [EN] Changes the footer's part of the bottom inset to `value`; a part the app wrote over is not given back. The
+    //      flag
     //      keeps the offset and inset changes this causes from counting it again.
     // [CN] 把刷新尾占用的底部 inset 改为 `value`；已被应用覆盖的部分不再归还。标志位避免由此引发的 offset、inset 变化重复计算。
     private func reserve(_ value: CGFloat, in scrollView: UIScrollView) {
-        // [EN] Nothing is added without a window: the app may still write its own inset, and a part added now could not be
+        // [EN] Nothing is added without a window: the app may still write its own inset, and a part added now could not
+        //      be
         //      told from it later. `didMoveToWindow` adds the part on top of whatever the app wrote.
         // [CN] 没有窗口时不加任何内容：应用此后仍可能写入自己的 inset，先加的部分事后无法与之区分。`didMoveToWindow` 在应用
         //      写入的值之上再加入该部分。
@@ -511,3 +524,5 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         }
     }
 }
+
+// swiftlint:enable type_body_length

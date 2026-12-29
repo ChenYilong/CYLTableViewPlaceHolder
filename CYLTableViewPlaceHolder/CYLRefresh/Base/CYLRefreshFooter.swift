@@ -223,13 +223,15 @@ open class CYLRefreshFooter: CYLRefreshComponent {
 // [CN] 位于标签栏上方时，刷新尾区域就是标签栏区域（docs/Refresh-Styles.md“标签栏下的刷新尾区域”）。
 extension CYLRefreshFooter {
 
-    // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the footer
+    // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the
+    //      footer
     //      itself has added; nil when the view is not under a tab bar.
     // [CN] 刷新尾需要在 `scrollView` 现有底部 inset 之上再增加多少；`added` 为刷新尾自己已增加的部分；不在标签栏下时为 nil。
     func roomUnderTabBar(in scrollView: UIScrollView, added: CGFloat) -> CGFloat? {
         guard let overlap = tabBarOverlap(of: scrollView) else { return nil }
         let others = scrollView.cylInsetB - added
-        // [EN] The app's own inset, at least as tall as the footer (keyboard, a toolbar) and on top of what the bar covers,
+        // [EN] The app's own inset, at least as tall as the footer (keyboard, a toolbar) and on top of what the bar
+        //      covers,
         //      holds something above the bar: the footer needs its own height there. A smaller one is only spacing.
         // [CN] 应用自己设置、不小于刷新尾高度、且叠加在标签栏覆盖范围之上的 inset（键盘、工具栏）在标签栏上方放有内容：
         //      刷新尾需要自身高度。更小的 inset 只是间距。
@@ -237,7 +239,8 @@ extension CYLRefreshFooter {
         return max(0, overlap - others)
     }
 
-    // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil when the view
+    // [EN] How far a bottom tab bar covers `scrollView`; 0 when the view stops at the bar (opaque bar), nil when the
+    //      view
     //      is not under a bar (no bar, a pushed page that hides it, a view that ends above it).
     //      A container may hide the system bar and draw its own in the same place (CYLTabBarController's flat style):
     //      then the view stops at the bar, or the selected page gets the bar as `additionalSafeAreaInsets`.
