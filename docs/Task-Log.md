@@ -5109,6 +5109,83 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/chore-cyl-scripts-catalog`)
+
+- **Prompt (coordinator task `task_39a39ed5db69`, verbatim):**
+
+```text
+Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and check the script catalog before creating anything. Goal: one script saved in the root scripts/ folder that does a full CodeGraph rebuild for the repo root and for every top-level platform project folder (for example CrossPlatform/*, Package, and any other folder that has its own build file), then run it now against the main checkout at /Volumes/obsidian/chenyilong/chenyilong/CYLTableViewPlaceHolder. Steps: (1) find existing .codegraph folders and list the top-level platform folders; (2) for a folder without an index, run codegraph init there first; for every folder run codegraph index (full rebuild from scratch) and then codegraph status; (3) check whether .codegraph is ignored by git; report it and do not edit .gitignore without asking; (4) the root has an untracked codegraph.json that maps .h to objc because some ObjC headers contain only @class and failed as C. For each folder, check the status output for parse failures (47 root files failed before the mapping); if a folder has the same failure, add the same extensions mapping to that folder codegraph.json and rebuild it; say which folders needed it. The script must take the repo root as an argument or default to the checkout path, must stop on the first hard error, and must print a per-folder summary (files, nodes, edges, parse failures). Save the script, run it, and report: the script path, the per-folder summary table, and any folder that still has parse failures. Do not push and do not merge. Do not commit unless the cyl-git rules require it for a script change; say what you committed, if anything.
+```
+
+- **Rubric:** 100 = script kept and catalogued, every platform folder rebuilt, parse failures reported per folder; 60 = script runs and prints the table.
+- **Result (main checkout at `2c35d708`, codegraph 1.6.7):** `.codegraph` is not ignored by the repository `.gitignore` (only its own inner `.gitignore` hides its contents, so `git status` lists each folder); `.gitignore` not edited. No folder needed a new mapping. There is no `Package/` folder; the root `Package.swift` is in the root index.
+
+Table measured at `2c35d708` (macOS):
+
+| Folder | Files | Nodes | Edges | Parse failures | .h to objc mapping |
+|:---|---:|---:|---:|---:|:---|
+| . | 1006 | 27878 | 68181 | 0 | already there |
+| android | 127 | 6235 | 13665 | 0 | no |
+| CrossPlatform/flutter_cylplaceholder | 70 | 1046 | 3221 | 0 | no |
+| CrossPlatform/harmonyos-cylplaceholder | 296 | 11591 | 30332 | 0 | no |
+| CrossPlatform/react-native-cylplaceholder | 69 | 1258 | 2271 | 0 | no |
+| CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
+
+- Owner decided 2026-12-27: `.codegraph/` is in `.gitignore` (done, checked with `git check-ignore`).
+- `codegraph.json` is in `.gitignore` since 2026-12-30 (review fix below); committing it instead stays the owner's choice.
+- PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open, not merged. The `.gitignore` sentence in "Result" describes the run; the same pull request adds the rule.
+- **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
+- **Review fix round (2026-12-30, coordinator task `task_4dec26e3bce4`), the task verbatim:**
+
+```text
+# PR 123 fix round: the owner's review on d1b41c9c
+
+PR 123, "chore: add the CodeGraph full rebuild script", branch chore-cyl-scripts-catalog. Current head d1b41c9caa0df98fdbb3f4797883e16deae7e787. The owner's review on this head (90, comment only, not an approval) lists findings that are still open. This is fix attempt 1 of 2.
+
+Skills: cyl-git. Read docs/instructions/git.md in full before any git command, including fetch. Follow it for commit style, the push and the local dry-run requirement.
+
+Fix these findings (numbers are from the owner's review):
+- Finding 2: post the local dry-run CI result for your pushed head, in the form docs/instructions/ci.md asks for. Say which steps you could run on Windows and which did not run.
+- Finding 3: reply to every finding. One line per finding in a PR comment or under the review, saying the fix commit or why there is no change.
+- Finding 4: docs/Task-Log.md line 5184 says the PR is a draft. It is not. Correct it.
+- Finding 5: the result table (docs/Task-Log.md from about line 5175) and the PR description were measured at 2c35d708. Either label the table with that commit or update the counts to your head. Include flutter_cylplaceholder_ohos.
+- Finding 6: scripts/codegraph-rebuild.sh line 15 defaults to the owner's main checkout, so a run with no argument from a worktree rebuilds another tree. Make the default the worktree you are in, or refuse a no-argument run from a linked worktree. Keep the explicit-argument form working.
+- Finding 7: the script writes codegraph.json, which is neither committed nor ignored, so it shows as untracked. Ignore it or write it outside the tree. Pick the smaller change and say which.
+- Finding 8: scripts/codegraph-rebuild.sh lines 74-75 index a new folder twice, because codegraph init already indexes it. Confirm that, then remove the second indexing.
+- Finding 9: line 77 does not check that the index state is complete. Add the check.
+- Finding 10: line 79 reports any .h mapping as "already there", whatever its value. Report the actual value.
+- Finding 11: docs/Task-Log.md line 5162 is a ### entry under the "TODO: Fix the lint findings" section (line 5134). Move it to its proper section.
+
+Do not decide this one; leave it as it is:
+- Finding 1: which of PR 123 and PR 124 keeps the .codegraph/ .gitignore block. Do not change the .gitignore block on this PR. The owner decides.
+
+Hard limits:
+1. Push only a fast-forward on ChenYilong/chore-cyl-scripts-catalog (the PR branch). No force push, no merge, no draft or ready change.
+2. Never push to chore/remaining-todos-2026-12-24 or chore/release-prep-2026-12-23. Do not edit docs/instructions/docs.md.
+3. No iOS build or test on this Windows machine. The script must stay bash 3.2 compatible.
+4. Commit messages are Commitizen style, English only, no CJK characters, including merge commits.
+5. Do not write the owner's email or other personal details into commits, comments or files.
+6. Do not start other workers or message other sessions.
+
+When you finish, your final message goes to the coordinator. Give: the new head sha, one line per finding (fixed with commit, or left with reason), the local dry-run result, the replies you posted, and anything you could not verify. Say plainly that nothing was merged or marked ready.
+```
+
+- **Rubric:** 100 = findings 2 to 11 fixed and verified, including a macOS `/bin/bash` 3.2 run; 60 = fixed, with the local dry run posted and every finding answered.
+- **Changes:** `d8fa8dd5` (default root is the current git worktree, one index for a new folder, stop on an incomplete index state, real `.h` mapping value, `codegraph.json` ignored); `50570f8b` (on Windows the CRLF output of Python kept the `.h` mapping from being added when more than one header failed; found while verifying, not a review finding).
+- **Result (clean export of `50570f8b`, Windows, Git Bash, codegraph 1.6.7, `python3` bound to `py -3`):**
+
+| Folder | Files | Nodes | Edges | Parse failures | .h mapping |
+|:---|---:|---:|---:|---:|:---|
+| . | 1046 | 28214 | 69139 | 0 | added: objc |
+| android | 130 | 6256 | 13688 | 0 | no |
+| CrossPlatform/flutter_cylplaceholder | 71 | 1051 | 3243 | 0 | no |
+| CrossPlatform/flutter_cylplaceholder_ohos | 5 | 63 | 81 | 0 | no |
+| CrossPlatform/harmonyos-cylplaceholder | 296 | 11591 | 30605 | 0 | no |
+| CrossPlatform/react-native-cylplaceholder | 88 | 1462 | 2697 | 0 | no |
+| CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
+
+- TODO: the fixed script was not run with `/bin/bash` 3.2 (no macOS here; only a search for bash 4 constructs). Score 80; a `Mac…` session runs it once.
+
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
 Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
@@ -5158,31 +5235,6 @@ The four branches are merged into the branch of #114. `lint/baseline.tsv` there 
 branch's own change, and a full `scripts/check-lint.sh` run reports no new finding: SwiftLint 658, detekt 1021, ArkTS 11,
 Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
 Swift edits are proven only by CI.
-
-### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/chore-cyl-scripts-catalog`)
-
-- **Prompt (coordinator task `task_39a39ed5db69`, verbatim):**
-
-```text
-Use the cyl-scripts skill. Read docs/instructions/scripts.md in full first, and check the script catalog before creating anything. Goal: one script saved in the root scripts/ folder that does a full CodeGraph rebuild for the repo root and for every top-level platform project folder (for example CrossPlatform/*, Package, and any other folder that has its own build file), then run it now against the main checkout at /Volumes/obsidian/chenyilong/chenyilong/CYLTableViewPlaceHolder. Steps: (1) find existing .codegraph folders and list the top-level platform folders; (2) for a folder without an index, run codegraph init there first; for every folder run codegraph index (full rebuild from scratch) and then codegraph status; (3) check whether .codegraph is ignored by git; report it and do not edit .gitignore without asking; (4) the root has an untracked codegraph.json that maps .h to objc because some ObjC headers contain only @class and failed as C. For each folder, check the status output for parse failures (47 root files failed before the mapping); if a folder has the same failure, add the same extensions mapping to that folder codegraph.json and rebuild it; say which folders needed it. The script must take the repo root as an argument or default to the checkout path, must stop on the first hard error, and must print a per-folder summary (files, nodes, edges, parse failures). Save the script, run it, and report: the script path, the per-folder summary table, and any folder that still has parse failures. Do not push and do not merge. Do not commit unless the cyl-git rules require it for a script change; say what you committed, if anything.
-```
-
-- **Rubric:** 100 = script kept and catalogued, every platform folder rebuilt, parse failures reported per folder; 60 = script runs and prints the table.
-- **Result (main checkout at `2c35d708`, codegraph 1.6.7):** `.codegraph` is not ignored by the repository `.gitignore` (only its own inner `.gitignore` hides its contents, so `git status` lists each folder); `.gitignore` not edited. No folder needed a new mapping. There is no `Package/` folder; the root `Package.swift` is in the root index.
-
-| Folder | Files | Nodes | Edges | Parse failures | .h to objc mapping |
-|:---|---:|---:|---:|---:|:---|
-| . | 1006 | 27878 | 68181 | 0 | already there |
-| android | 127 | 6235 | 13665 | 0 | no |
-| CrossPlatform/flutter_cylplaceholder | 70 | 1046 | 3221 | 0 | no |
-| CrossPlatform/harmonyos-cylplaceholder | 296 | 11591 | 30332 | 0 | no |
-| CrossPlatform/react-native-cylplaceholder | 69 | 1258 | 2271 | 0 | no |
-| CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
-
-- Owner decided 2026-12-27: `.codegraph/` is in `.gitignore` (done, checked with `git check-ignore`).
-- TODO: decide whether `codegraph.json` goes into `.gitignore` or is committed (owner's decision). Score 0.
-- PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open as a draft, not merged. The `.gitignore` sentence in "Result" describes the run; the same pull request adds the rule.
-- **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
 
 ### 2026-12-28 Parity with CYLSearchViewController: draft CI skip and agent files under docs/instructions (branch `ChenYilong/ci-draft-skip-agent-files`)
 
