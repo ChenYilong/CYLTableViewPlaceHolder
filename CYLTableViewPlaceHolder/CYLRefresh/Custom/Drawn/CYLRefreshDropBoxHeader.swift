@@ -1,6 +1,6 @@
 //
-//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDropBoxHeader.m (commit 9319448)
-//  into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
+//  Third-party refresh code (MIT, see LICENSE.refresh-third-party.txt), ported from Header/UIRefreshDropBoxHeader.m
+//  (commit 9319448) into CYLRefresh; identifiers renamed with the CYLRefresh prefix.
 //
 
 // [EN] Swift since 2026-11-19 (docs/Swift-Migration.md, step 8), with the same Objective-C API and the same drawing,
@@ -187,7 +187,8 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
     /**
      * [EN] Opens the lid with the pull. [CN] 随下拉打开盖子。
      */
-    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat, drag isDragging: Bool) {
+    open override func scrollView(_ scrollView: UIScrollView, didScroll offset: CGFloat, percent: CGFloat,
+                                  drag isDragging: Bool) {
         super.scrollView(scrollView, didScroll: offset, percent: percent, drag: isDragging)
         if !isDragging || status != .refreshing {
             percentRebound = min(1, max(0, (percent - 1) / 2))
@@ -255,7 +256,8 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
         context.fillPath()
     }
 
-    // [EN] `NSInteger * (float)sin(…)`: the product is a float, as in Objective-C. [CN] `NSInteger * (float)sin(…)`：乘积为 float，与 Objective-C 相同。
+    // [EN] `NSInteger * (float)sin(…)`: the product is a float, as in Objective-C.
+    // [CN] `NSInteger * (float)sin(…)`：乘积为 float，与 Objective-C 相同。
     private static func floatProduct(_ side: Int, _ value: Double) -> CGFloat {
         CGFloat(Float(side) * Float(value))
     }
@@ -273,7 +275,8 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
         let offsetLeftTopY = Self.floatProduct(sideLength, cos(3.1415926 / 3 - Double(offsetAngle) / 2))
         context.move(to: CGPoint(x: box.boxLeft, y: box.boxCenterTop))
         context.addLine(to: CGPoint(x: box.boxCenterX, y: box.boxTop))
-        context.addLine(to: CGPoint(x: CGFloat(box.boxCenterX) - offsetLeftTopX, y: CGFloat(box.boxTop) - offsetLeftTopY))
+        context.addLine(to: CGPoint(x: CGFloat(box.boxCenterX) - offsetLeftTopX,
+                                    y: CGFloat(box.boxTop) - offsetLeftTopY))
         context.addLine(to: CGPoint(x: CGFloat(box.boxLeft) - offsetLeftTopX, y: centerTop - offsetLeftTopY))
         context.closePath()
         context.fillPath()
@@ -293,7 +296,8 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
         let offsetRightTopY = Self.floatProduct(sideLength, cos(3.1415926 / 3 - Double(offsetAngle) / 2))
         context.move(to: CGPoint(x: box.boxRight, y: box.boxCenterTop))
         context.addLine(to: CGPoint(x: box.boxCenterX, y: box.boxTop))
-        context.addLine(to: CGPoint(x: CGFloat(box.boxCenterX) + offsetRightTopX, y: CGFloat(box.boxTop) - offsetRightTopY))
+        context.addLine(to: CGPoint(x: CGFloat(box.boxCenterX) + offsetRightTopX,
+                                    y: CGFloat(box.boxTop) - offsetRightTopY))
         context.addLine(to: CGPoint(x: CGFloat(box.boxRight) + offsetRightTopX, y: centerTop - offsetRightTopY))
         context.closePath()
         context.fillPath()
@@ -330,19 +334,22 @@ open class CYLRefreshDropBoxHeader: CYLRefreshDrawnHeader, CYLRefreshValueAnimat
         let centerY = CGFloat(box.boxCenterY)
         let percent1 = min(percentDropOut, 1)
         var frame1 = imageMovie?.frame ?? .zero
-        frame1.origin = CGPoint(x: width / 2 - imageSize / 2, y: ((centerY - imageSize / 2 + imageSize) * percent1) - imageSize)
+        frame1.origin = CGPoint(x: width / 2 - imageSize / 2,
+                                y: ((centerY - imageSize / 2 + imageSize) * percent1) - imageSize)
         imageMovie?.frame = frame1
         imageMovie?.render(in: context)
 
         let percent2 = min(max(percentDropOut - 1, 0), 1)
         var frame2 = imageFile?.frame ?? .zero
-        frame2.origin = CGPoint(x: width / 2 - imageSize / 2, y: ((centerY - imageSize / 2 + imageSize) * percent2) - imageSize)
+        frame2.origin = CGPoint(x: width / 2 - imageSize / 2,
+                                y: ((centerY - imageSize / 2 + imageSize) * percent2) - imageSize)
         imageFile?.frame = frame2
         imageFile?.render(in: context)
 
         let percent3 = min(max(percentDropOut - 2, 0), 1)
         var frame3 = imageMusic?.frame ?? .zero
-        frame3.origin = CGPoint(x: width / 2 - imageSize / 2, y: ((centerY - imageSize / 2 + imageSize) * percent3) - imageSize)
+        frame3.origin = CGPoint(x: width / 2 - imageSize / 2,
+                                y: ((centerY - imageSize / 2 + imageSize) * percent3) - imageSize)
         imageMusic?.frame = frame3
         imageMusic?.render(in: context)
 

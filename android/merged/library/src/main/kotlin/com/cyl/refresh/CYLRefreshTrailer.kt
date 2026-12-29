@@ -177,8 +177,12 @@ open class CYLRefreshTrailer(context: Context) : FrameLayout(context) {
      */
     private val flings = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-            if (!automaticallyRefresh || dx <= 0 || recyclerView.scrollState != RecyclerView.SCROLL_STATE_SETTLING) return
-            if (recyclerView.canScrollHorizontally(1) || recyclerView.computeHorizontalScrollRange() <= recyclerView.width) return
+            if (!automaticallyRefresh || dx <= 0 || recyclerView.scrollState != RecyclerView.SCROLL_STATE_SETTLING)
+                return
+            if (
+                recyclerView.canScrollHorizontally(1)
+                    || recyclerView.computeHorizontalScrollRange() <= recyclerView.width
+            ) return
             if (state == CYLRefreshState.Idle) beginRefreshing()
         }
     }
@@ -186,7 +190,7 @@ open class CYLRefreshTrailer(context: Context) : FrameLayout(context) {
     private fun animatePull(to: Float, end: () -> Unit) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(pull, to).apply {
-            duration = (CYLRefreshConst.CYLRefreshFastAnimationDuration * 1000).toLong()
+            duration = (CYLRefreshConst.CYLRefreshFastAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()
             addUpdateListener {
                 pull = it.animatedValue as Float
                 scrollView?.translationX = -pull
@@ -351,7 +355,7 @@ open class CYLRefreshNormalTrailer(context: Context) : CYLRefreshStateTrailer(co
     override fun stateDidChange(old: CYLRefreshState, new: CYLRefreshState) {
         super.stateDidChange(old, new)
         arrowView.animate().rotation(if (new == CYLRefreshState.Idle) 0f else 180f)
-            .setDuration((CYLRefreshConst.CYLRefreshFastAnimationDuration * 1000).toLong()).start()
+            .setDuration((CYLRefreshConst.CYLRefreshFastAnimationDuration * CYL_MILLIS_PER_SECOND).toLong()).start()
     }
 
     companion object {
@@ -393,8 +397,12 @@ var RecyclerView.cyl_trailer: CYLRefreshTrailer?
             host.removeView(this)
             host.addView(frame, index, params)
         }
-        frame.addView(this, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        frame.addView(trailer, FrameLayout.LayoutParams(trailer.trailerWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END))
+        frame.addView(
+            this, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        frame.addView(
+            trailer, FrameLayout.LayoutParams(trailer.trailerWidth, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END)
+        )
         trailer.translationX = trailer.trailerWidth.toFloat()
         trailer.attach(this)
     }

@@ -1,3 +1,4 @@
+@file:Suppress("FunctionNaming") // cyl_ prefix and iOS-parity names, a documented project convention (AGENTS.md)
 package com.cyl.placeholder
 
 import android.graphics.Rect
@@ -39,7 +40,8 @@ interface CYLTableViewPlaceHolderDelegate {
     fun makePlaceHolderView(): View
 
     /**
-     * Whether the empty list still scrolls, so a pull to refresh works on it (`enableScrollWhenPlaceHolderViewShowing`).
+     * Whether the empty list still scrolls, so a pull to refresh works on it
+     * (`enableScrollWhenPlaceHolderViewShowing`).
      */
     fun enableScrollWhenPlaceHolderViewShowing(): Boolean = false
 
@@ -115,7 +117,8 @@ private class PlaceholderState(val list: RecyclerView) : RecyclerView.AdapterDat
         (placeholder.parent as? ViewGroup)?.removeView(placeholder)
         val scrolls = delegate?.enableScrollWhenPlaceHolderViewShowing() == true
         val frame = delegate?.frameForPlaceHolderViewInTableView(list)
-        val content: ViewGroup = if (scrolls) NestedScrollView(list.context).apply { isFillViewport = true } else FrameLayout(list.context)
+        val content: ViewGroup = if (scrolls) NestedScrollView(list.context)
+            .apply { isFillViewport = true } else FrameLayout(list.context)
         val inner = if (frame == null) {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         } else {
@@ -132,7 +135,9 @@ private class PlaceholderState(val list: RecyclerView) : RecyclerView.AdapterDat
         // The placeholder takes the list's place: the same layout parameters, at the list's position, while the list
         // is gone.
         val params = list.layoutParams
-        val copy = runCatching { params.javaClass.getConstructor(params.javaClass).newInstance(params) as ViewGroup.LayoutParams }
+        val copy = runCatching {
+            params.javaClass.getConstructor(params.javaClass).newInstance(params) as ViewGroup.LayoutParams
+        }
             .getOrElse { ViewGroup.LayoutParams(params.width, params.height) }
         listVisibility = list.visibility
         list.visibility = View.GONE
@@ -179,7 +184,9 @@ fun RecyclerView.cyl_placeholderViewBlock(placeholderViewBlock: CYLTablePlacehol
  * As [cyl_placeholderViewBlock], calling [backToNormalBlock] when the list has data again (iOS
  * `cyl_placeholderViewBlock:backToNormalBlock:`).
  */
-fun RecyclerView.cyl_placeholderViewBlock(placeholderViewBlock: CYLTablePlaceholderViewBlock?, backToNormalBlock: CYLTablePlaceholderNormalBlock?) {
+fun RecyclerView.cyl_placeholderViewBlock(
+    placeholderViewBlock: CYLTablePlaceholderViewBlock?, backToNormalBlock: CYLTablePlaceholderNormalBlock?
+) {
     val state = placeholderState()
     state.viewBlock = placeholderViewBlock
     state.normalBlock = backToNormalBlock
@@ -190,7 +197,7 @@ fun RecyclerView.cyl_placeholderViewBlock(placeholderViewBlock: CYLTablePlacehol
  * Reloads the list and shows or removes its placeholder (iOS `cyl_reloadData`); an adapter that is a
  * [CYLTableViewPlaceHolderDelegate] gives the placeholder.
  */
-@Suppress("NotifyDataSetChanged")
+@Suppress("NotifyDataSetChanged") // the whole data set changes
 fun RecyclerView.cyl_reloadData() {
     val state = placeholderState()
     state.observe()

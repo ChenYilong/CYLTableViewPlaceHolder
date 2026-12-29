@@ -9,25 +9,27 @@
 
 // [EN] Swift since 2026-11-20 (docs/Swift-Migration.md, step 11), with the same Objective-C API (the factories
 //      `+headerWithRefreshingBlock:` / `+headerWithRefreshingTarget:refreshingAction:`, which Swift spells as the
-//      initializers `init(refreshingBlock:)` / `init(refreshingTarget:refreshingAction:)` as before, `lastUpdatedTimeKey`,
+//      initializers `init(refreshingBlock:)` / `init(refreshingTarget:refreshingAction:)` as before,
+//      `lastUpdatedTimeKey`,
 //      `lastUpdatedTime`, `ignoredScrollViewContentInsetTop`, `isCollectionViewAnimationBug`, `setExpandHeight:`, the
-//      refreshing inset, the scroll modes and the second floor) and the same behavior: the inset written by someone else
-//      during a refresh becomes the new baseline (issue MJRefresh#1628), a footer's or trailer's own side-inset write is
-//      not taken for a new top inset (issue MJRefresh#1483), rotation during a refresh rebuilds the original top from the
-//      header's own delta (MJRefresh PR #1444). The root `CYLRefreshComponent` (Swift since step 12) keeps the KVO of the
-//      scroll view; its internal members (`reportPhaseChange()`, `offset(forDragRate:happenOffset:)`, ...) are
-//      called directly.
+//      refreshing inset, the scroll modes and the second floor) and the same behavior: the inset written by someone
+//      else during a refresh becomes the new baseline (issue MJRefresh#1628), a footer's or trailer's own side-inset
+//      write is not taken for a new top inset (issue MJRefresh#1483), rotation during a refresh rebuilds the original
+//      top from the header's own delta (MJRefresh PR #1444). The root `CYLRefreshComponent` (Swift since step 12) keeps
+//      the KVO of the scroll view; its internal members (`reportPhaseChange()`, `offset(forDragRate:happenOffset:)`,
+//      ...) are called directly.
 // [CN] 自 2026-11-20 起用 Swift 编写（docs/Swift-Migration.md 第 11 步），Objective-C API（工厂方法 `+headerWithRefreshingBlock:` /
-//      `+headerWithRefreshingTarget:refreshingAction:`，Swift 仍写作初始化方法 `init(refreshingBlock:)` / `init(refreshingTarget:refreshingAction:)`；
-//      `lastUpdatedTimeKey`、`lastUpdatedTime`、`ignoredScrollViewContentInsetTop`、`isCollectionViewAnimationBug`、`setExpandHeight:`、刷新 inset、
-//      滚动模式与二楼）和行为均不变：刷新期间其他代码写入的 inset 成为新的基准（issue MJRefresh#1628），刷新尾或 trailer 写入自己那一侧的 inset
-//      不会被当作新的顶部 inset（issue MJRefresh#1483），刷新期间旋转时用刷新头自己的差值重建原始 top（MJRefresh PR #1444）。滚动视图的 KVO
-//      仍由根类 `CYLRefreshComponent`（自第 12 步起用 Swift 编写）负责；直接调用其 internal 成员。
+//      `+headerWithRefreshingTarget:refreshingAction:`，Swift 仍写作初始化方法 `init(refreshingBlock:)` /
+//      `init(refreshingTarget:refreshingAction:)`；
+//      `lastUpdatedTimeKey`、`lastUpdatedTime`、`ignoredScrollViewContentInsetTop`、`isCollectionViewAnimationBug`、
+//      `setExpandHeight:`、刷新 inset、滚动模式与二楼）和行为均不变：刷新期间其他代码写入的 inset 成为新的基准（issue MJRefresh#1628），刷新尾或 trailer 写入自己那一侧的
+//      inset 不会被当作新的顶部 inset（issue MJRefresh#1483），刷新期间旋转时用刷新头自己的差值重建原始 top（MJRefresh PR #1444）。滚动视图的 KVO 仍由根类
+//      `CYLRefreshComponent`（自第 12 步起用 Swift 编写）负责；直接调用其 internal 成员。
 
 import UIKit
 
-// [EN] The identities of the two bounds animations of `isCollectionViewAnimationBug` (private; the Objective-C globals of
-//      the same names were never declared in a header).
+// [EN] The identities of the two bounds animations of `isCollectionViewAnimationBug` (private; the Objective-C globals
+//      of the same names were never declared in a header).
 // [CN] `isCollectionViewAnimationBug` 两个 bounds 动画的标识（私有；同名的 Objective-C 全局常量从未在头文件中声明）。
 private let refreshHeaderRefreshing2IdleBoundsKey = "CYLRefreshHeaderRefreshing2IdleBounds"
 private let refreshHeaderRefreshingBoundsKey = "CYLRefreshHeaderRefreshingBounds"
@@ -66,7 +68,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     private var storedExpandHeight: CGFloat = 0
     // [EN] YES while this refresh added the header height to the top inset. [CN] 本次刷新把刷新头高度加到顶部 inset 期间为 YES。
     private var addedRefreshingInset = false
-    // [EN] Whether the current drag started with the list at the top edge (triggerMode). [CN] 当前拖动开始时列表是否在顶部边缘（triggerMode）。
+    // [EN] Whether the current drag started with the list at the top edge (triggerMode).
+    // [CN] 当前拖动开始时列表是否在顶部边缘（triggerMode）。
     var dragStartedAtEdge = false
     // [EN] Second floor: pulled past the trigger while dragging. [CN] 二楼：拖动中已拉过触发点。
     private var secondaryArmed = false
@@ -112,7 +115,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Objective-C: `+headerWithRefreshingTarget:refreshingAction:`; returns an instance of the class it is sent to.
+     * [EN] Objective-C: `+headerWithRefreshingTarget:refreshingAction:`; returns an instance of the class it is sent
+     * to.
      * [CN] Objective-C：`+headerWithRefreshingTarget:refreshingAction:`；返回接收消息的类的实例。
      */
     @objc(headerWithRefreshingTarget:refreshingAction:)
@@ -132,8 +136,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     @objc open var lastUpdatedTimeKey: String = CYLRefreshHeaderLastUpdatedTimeKey
 
     /**
-     * [EN] When the last refresh succeeded, stored under `lastUpdatedTimeKey`. Setting it stores the date (nil removes it)
-     *      and updates the time label of state headers.
+     * [EN] When the last refresh succeeded, stored under `lastUpdatedTimeKey`. Setting it stores the date (nil removes
+     *      it) and updates the time label of state headers.
      * [CN] 上一次刷新成功的时间，保存在 `lastUpdatedTimeKey` 下。设置后保存该日期（nil 表示删除），并更新带文字刷新头的时间文字。
      */
     @objc open var lastUpdatedTime: Date? {
@@ -219,8 +223,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     @objc open var secondaryCloseTriggerOffset: CGFloat = 80
 
     /**
-     * [EN] Releasing a pull at least this fast (points per second) opens the second floor once the pull is past the refresh
-     *      trigger, even short of `secondaryTriggerOffset`; 0 (default) turns it off (flutter_easy_refresh's
+     * [EN] Releasing a pull at least this fast (points per second) opens the second floor once the pull is past the
+     *      refresh trigger, even short of `secondaryTriggerOffset`; 0 (default) turns it off (flutter_easy_refresh's
      *      `secondaryVelocity`). [CN] 拉过刷新触发点后，以至少这个速度（点/秒）松手即打开二楼，即使未达到 `secondaryTriggerOffset`；
      *      0（默认）关闭（对应 flutter_easy_refresh 的 `secondaryVelocity`）。
      */
@@ -288,7 +292,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         cylH = CYLRefreshHeaderHeight
 
         // [EN] `addsRefreshingInset` (YES) and `secondaryCloseTriggerOffset` (80) start at their defaults, as the
-        //      Objective-C code wrote the ivars here. [CN] `addsRefreshingInset`（YES）与 `secondaryCloseTriggerOffset`（80）以默认值开始，
+        //      Objective-C code wrote the ivars here.
+        //      [CN] `addsRefreshingInset`（YES）与 `secondaryCloseTriggerOffset`（80）以默认值开始，
         //      与 Objective-C 代码在此直接写入实例变量相同。
         updateAutoHideVisibility()
     }
@@ -392,7 +397,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Opens the second floor (flutter_easy_refresh's `openHeaderSecondary`). [CN] 打开二楼（对应 flutter_easy_refresh 的 `openHeaderSecondary`）。
+     * [EN] Opens the second floor (flutter_easy_refresh's `openHeaderSecondary`).
+     * [CN] 打开二楼（对应 flutter_easy_refresh 的 `openHeaderSecondary`）。
      */
     @objc open func openSecondary() {
         if isSecondaryOpen || scrollView == nil || isRefreshing { return }
@@ -420,7 +426,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Closes the second floor (flutter_easy_refresh's `closeHeaderSecondary`). [CN] 关闭二楼（对应 flutter_easy_refresh 的 `closeHeaderSecondary`）。
+     * [EN] Closes the second floor (flutter_easy_refresh's `closeHeaderSecondary`).
+     * [CN] 关闭二楼（对应 flutter_easy_refresh 的 `closeHeaderSecondary`）。
      */
     @objc open func closeSecondary() {
         if !isSecondaryOpen || secondaryClosing { return }
@@ -466,13 +473,15 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         super.scrollViewPanStateDidChange(change)
         guard let scrollView = scrollView else { return }
         let pan = scrollView.panGestureRecognizer
-        // [EN] A push past the close trigger closes the floor when the finger lifts, even at rest (no deceleration means no later
-        //      offset change to notice it). [CN] 上推超过关闭触发距离后，手指抬起（即使静止，没有减速就没有后续偏移变化）即关闭二楼。
-        if (pan.state == .ended || pan.state == .cancelled) && isSecondaryOpen && secondaryClosePending && !secondaryClosing {
+        // [EN] A push past the close trigger closes the floor when the finger lifts, even at rest (no deceleration
+        //      means no later offset change to notice it). [CN] 上推超过关闭触发距离后，手指抬起（即使静止，没有减速就没有后续偏移变化）即关闭二楼。
+        if (pan.state == .ended || pan.state == .cancelled) && isSecondaryOpen && secondaryClosePending
+            && !secondaryClosing {
             closeSecondary()
             return
         }
-        if pan.state == .ended && secondaryVelocity > 0 && secondaryTriggerOffset > 0 && !isSecondaryOpen && !isRefreshing {
+        if pan.state == .ended && secondaryVelocity > 0 && secondaryTriggerOffset > 0 && !isSecondaryOpen
+            && !isRefreshing {
             // [EN] A fast release past the refresh trigger opens the second floor. [CN] 越过刷新触发点后快速松手即打开二楼。
             let velocity = pan.velocity(in: scrollView).y
             let pulled = -(scrollView.cylOffsetY + scrollViewOriginalInset.top)
@@ -504,8 +513,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Sets the open height (`expandHeight`). In `CYLRefreshScrollModeStretch` the frame follows the pull, so only the
-     *      open height changes; in the other modes the frame height changes too.
+     * [EN] Sets the open height (`expandHeight`). In `CYLRefreshScrollModeStretch` the frame follows the pull, so only
+     *      the open height changes; in the other modes the frame height changes too.
      * [CN] 设置展开高度（`expandHeight`）。拉伸模式下 frame 跟随下拉，只改变展开高度；其他模式同时改变 frame 高度。
      */
     @objc(setExpandHeight:)
@@ -543,7 +552,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         }
     }
 
-    // [EN] Places the header for `scrollMode`: stretched over the whole pulled distance, or in front at the visible top.
+    // [EN] Places the header for `scrollMode`: stretched over the whole pulled distance, or in front at the visible
+    // top.
     // [CN] 按 `scrollMode` 放置刷新头：拉伸铺满整个下拉距离，或位于可见区域顶部的内容前面。
     private func applyScrollMode() {
         guard scrollMode != .move, let scrollView = scrollView else { return }
@@ -573,9 +583,9 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             }
             if let superview = superview, superview.subviews.first !== self { superview.sendSubviewToBack(self) }
         } else {
-            // [EN] Front, as in CYLRefresh styles: pinned at the top of the visible area, in front of the content, which
-            //      never moves for it (no refreshing inset). [CN] 前置（与 CYLRefresh styles 相同）：固定在可见区域顶部、位于内容前面，
-            //      内容不会为它移动（不加刷新 inset）。
+            // [EN] Front, as in CYLRefresh styles: pinned at the top of the visible area, in front of the content,
+            //      which never moves for it (no refreshing inset). [CN] 前置（与 CYLRefresh styles 相同）：固定在可见区域顶部、位于内容前面，内容不
+            //      会为它移动（不加刷新 inset）。
             if abs(cylH - height) > 0.25 { cylH = height }
             cylY = visibleTop + insetStart
             layer.zPosition = 1
@@ -584,7 +594,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     // [EN] Writes the top inset as the header's own write (`updatingRefreshInset`), reset even when a `contentInset`
-    //      observer throws an Objective-C exception (the guard is `@try` / `@finally` in `UIScrollView+CYLExtensionSupport.m`).
+    //      observer throws an Objective-C exception (the guard is `@try` / `@finally` in
+    //      `UIScrollView+CYLExtensionSupport.m`).
     // [CN] 以刷新头自己的写入（`updatingRefreshInset`）写入顶部 inset；即使 `contentInset` 的观察者抛出 Objective-C 异常也会复位
     //      （保护是 `UIScrollView+CYLExtensionSupport.m` 中的 `@try` / `@finally`）。
     private func setRefreshingInsetTop(_ insetTop: CGFloat) {
@@ -605,10 +616,10 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         guard let scrollView = scrollView else { return }
 
         // FIX: MJRefresh PR #1444 (device rotation)
-        // [EN] insetTDelta (original top - current top) is what the header added, and stays right when the system part of
-        //      the inset changes (a rotation changes the bars and the safe area, both sides move together). The saved
-        //      original top does not: rebuild it from the current top, or the header works from the old system inset and
-        //      leaves the difference behind as a gap when the refresh ends.
+        // [EN] insetTDelta (original top - current top) is what the header added, and stays right when the system part
+        //      of the inset changes (a rotation changes the bars and the safe area, both sides move together). The
+        //      saved original top does not: rebuild it from the current top, or the header works from the old system
+        //      inset and leaves the difference behind as a gap when the refresh ends.
         // [CN] insetTDelta（原始 top - 当前 top）是刷新头增加的量，系统部分的 inset 变化时（旋转会改变栏与安全区，两边一起变）它仍然正确；
         //      保存的原始 top 则不会。用当前 top 重新得出它，否则刷新头会按旧的系统 inset 计算，并在刷新结束后留下差值作为空隙。
         var original = scrollViewOriginalInset
@@ -626,7 +637,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     /**
-     * [EN] Follows the pull: arms, refreshes on release, keeps the refreshing inset, the second floor and the scroll mode.
+     * [EN] Follows the pull: arms, refreshes on release, keeps the refreshing inset, the second floor and the scroll
+     * mode.
      * [CN] 跟随下拉：触发、松手刷新，维持刷新 inset、二楼与滚动模式。
      */
     open override func scrollViewContentOffsetDidChange(_ change: [AnyHashable: Any]?) {
@@ -692,7 +704,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             if state == .idle && isRefreshEnabled && mayArm && canTrigger() && offsetY < normal2pullingOffsetY {
                 // 转为即将刷新状态
                 state = .pulling
-                // [EN] triggersWhenReached: refresh now, without waiting for the release. [CN] triggersWhenReached：立即刷新，不等松手。
+                // [EN] triggersWhenReached: refresh now, without waiting for the release.
+                // [CN] triggersWhenReached：立即刷新，不等松手。
                 if triggersWhenReached { beginRefreshing() }
             } else if state == .pulling && offsetY >= normal2pullingOffsetY {
                 // 转为普通状态
@@ -707,10 +720,11 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     }
 
     // FIX: issue MJRefresh#1628
-    // [EN] Someone else wrote the content inset during a refresh (SwiftUI's ScrollView resets its inset and offset when its
-    //      data changes; an app may set a new inset). The written top becomes the new original inset, the refreshing inset
-    //      is added on top of it again, and a list resting at its top edge moves back to show the header. Writes of the
-    //      header itself (`updatingRefreshInset`) and refreshes that add no inset (front scroll mode) are left alone.
+    // [EN] Someone else wrote the content inset during a refresh (SwiftUI's ScrollView resets its inset and offset when
+    //      its data changes; an app may set a new inset). The written top becomes the new original inset, the
+    //      refreshing inset is added on top of it again, and a list resting at its top edge moves back to show the
+    //      header. Writes of the header itself (`updatingRefreshInset`) and refreshes that add no inset (front scroll
+    //      mode) are left alone.
     // [CN] 刷新期间有其他代码写入了 contentInset（SwiftUI 的 ScrollView 在数据变化时会重置 inset 和 offset；应用也可能设置新的 inset）。
     //      写入的 top 作为新的原始 inset，在其上重新加上刷新 inset；停在顶部边缘的列表移回到能看到刷新头的位置。刷新头自己的写入
     //      （`updatingRefreshInset`）和不增加 inset 的刷新（前置滚动模式）不受影响。
@@ -723,9 +737,9 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         guard !updatingRefreshInset, state == .refreshing, addedRefreshingInset, movesContentWhileRefreshing,
               let scrollView = scrollView else { return }
         // FIX: issue MJRefresh#1483
-        // [EN] A footer or trailer that starts or ends loading writes its own side (cylInsetB / L / R). Taking that write
-        //      for a new original top made the refreshing top the "original" and added the header's height again, so each
-        //      refresh during a footer load left the content one header height lower.
+        // [EN] A footer or trailer that starts or ends loading writes its own side (cylInsetB / L / R). Taking that
+        //      write for a new original top made the refreshing top the "original" and added the header's height again,
+        //      so each refresh during a footer load left the content one header height lower.
         // [CN] 刷新尾或 trailer 开始或结束加载时写入自己那一侧（cylInsetB / L / R）。把这次写入当作新的原始 top，会把刷新中的 top 当作
         //      “原始值”并再次加上刷新头高度，于是每次在刷新尾加载期间刷新，内容都下移一个刷新头高度。
         if UIScrollView.cylIsWritingSideInset { return }
@@ -796,7 +810,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             let from = scrollView.cylOffsetY
             setRefreshingInsetTop(scrollView.cylInsetT + insetTDelta)
             scrollView.cylOffsetY = from
-            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions, animations: {
+            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions,
+                           animations: {
                 self.endRefreshingAnimationBeginAction?()
                 if self.isAutomaticallyChangeAlpha { self.alpha = 0.0 }
             })
@@ -813,7 +828,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         // 默认使用 UIViewAnimation 动画
         if !isCollectionViewAnimationBug {
             // 恢复inset和offset
-            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions, animations: {
+            UIView.animate(withDuration: slowAnimationDuration, delay: 0, options: reboundAnimationOptions,
+                           animations: {
                 self.setRefreshingInsetTop((self.scrollView?.cylInsetT ?? 0) + self.insetTDelta)
 
                 self.endRefreshingAnimationBeginAction?()
@@ -845,11 +861,11 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         // 禁用交互, 如果不禁用可能会引起渲染问题.
         scrollView?.isUserInteractionEnabled = false
 
-        //CAAnimation keyPath 不支持 contentInset 用Bounds的动画代替
+        // CAAnimation keyPath 不支持 contentInset 用Bounds的动画代替
         let boundsAnimation = CABasicAnimation(keyPath: "bounds")
         boundsAnimation.fromValue = NSValue(cgRect: (scrollView?.bounds ?? .zero).offsetBy(dx: 0, dy: insetTDelta))
         boundsAnimation.duration = slowAnimationDuration
-        //在delegate里移除
+        // 在delegate里移除
         boundsAnimation.isRemovedOnCompletion = false
         boundsAnimation.fillMode = .both
         boundsAnimation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -883,7 +899,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
         }
         addedRefreshingInset = true
         // FIX: MJRefresh #1568: see CYLRefreshOffsetDriver.isNeeded(for:).
-        if !isCollectionViewAnimationBug, !startsRefreshingWithoutAnimation, fastAnimationDuration > 0, let scrollView = scrollView,
+        if !isCollectionViewAnimationBug, !startsRefreshingWithoutAnimation, fastAnimationDuration > 0,
+            let scrollView = scrollView,
            CYLRefreshOffsetDriver.isNeeded(for: scrollView), scrollView.panGestureRecognizer.state != .cancelled {
             let top = scrollViewOriginalInset.top + expandHeight
             insetTDelta = scrollViewOriginalInset.top - top
@@ -902,8 +919,8 @@ open class CYLRefreshHeader: CYLRefreshComponent {
                 // [CN] 没有滚动视图时 Objective-C 的检查同样通过（nil 的状态不是“已取消”）。
                 if self.scrollView?.panGestureRecognizer.state != .cancelled {
                     let top = self.scrollViewOriginalInset.top + self.expandHeight
-                    // [EN] From the original top, not the current one: resetInset may already have moved the inset while
-                    //      the pull was released, and a delta measured from there is wrong by that much.
+                    // [EN] From the original top, not the current one: resetInset may already have moved the inset
+                    //      while the pull was released, and a delta measured from there is wrong by that much.
                     // [CN] 以原始 top 计算，而不是当前 top：松手时 resetInset 可能已移动过 inset，从那里量出的差值会差出同样的量。
                     self.insetTDelta = self.scrollViewOriginalInset.top - top
                     // 增加滚动区域top
@@ -934,7 +951,7 @@ open class CYLRefreshHeader: CYLRefreshComponent {
             boundsAnimation.fromValue = NSValue(cgRect: fromBounds)
             boundsAnimation.toValue = NSValue(cgRect: bounds)
             boundsAnimation.duration = fastAnimationDuration
-            //在delegate里移除
+            // 在delegate里移除
             boundsAnimation.isRemovedOnCompletion = false
             boundsAnimation.fillMode = .both
             boundsAnimation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)

@@ -2,12 +2,12 @@
 //  CYLRefreshRiveStopTests.swift
 //  CYLTableViewPlaceHolder tests
 //
-//  [EN] Rive's own stop callback reaching the finish hold of CYLRefreshRiveHeader: the private CYLRiveStopReportingViewModel
-//       reports `player(pausedWithModel:)` / `player(stoppedWithModel:)` as `onStop`, and the header ends its hold early instead
-//       of waiting for `finishTimeout`. The unit runner has no RiveRuntime (CYLRefreshRiveFinishLatchTests covers the latch
-//       without it), so this test runs in the animation runner with a real file: the trigger fixture of
-//       Tests/run-animation-tests.rb (CYLTabBarController's check.riv). Its first state machine and first trigger input are
-//       read from the file, so the test does not depend on their names.
+//  [EN] Rive's own stop callback reaching the finish hold of CYLRefreshRiveHeader: the private
+//       CYLRiveStopReportingViewModel reports `player(pausedWithModel:)` / `player(stoppedWithModel:)` as `onStop`, and
+//       the header ends its hold early instead of waiting for `finishTimeout`. The unit runner has no RiveRuntime
+//       (CYLRefreshRiveFinishLatchTests covers the latch without it), so this test runs in the animation runner with a
+//       real file: the trigger fixture of Tests/run-animation-tests.rb (CYLTabBarController's check.riv). Its first
+//       state machine and first trigger input are read from the file, so the test does not depend on their names.
 //  [CN] Rive 自身的停止回调到达 CYLRefreshRiveHeader 的结束停留：私有的 CYLRiveStopReportingViewModel 把
 //       `player(pausedWithModel:)` / `player(stoppedWithModel:)` 报告为 `onStop`，刷新头提前结束停留，而不是等到 `finishTimeout`。
 //       单元测试运行器没有 RiveRuntime（CYLRefreshRiveFinishLatchTests 在没有它的情况下覆盖 latch），所以本测试在动画测试运行器中用真实文件
@@ -65,7 +65,8 @@ final class CYLRefreshRiveStopTests: XCTestCase {
         header.beginRefreshing()
         waitUntil(timeout: 5) { header.phase == .refreshing }
         XCTAssertEqual(header.phase, .refreshing, "the header refreshes")
-        // [EN] Let the state machine settle in its refreshing state first, so the stop that follows belongs to the finish.
+        // [EN] Let the state machine settle in its refreshing state first, so the stop that follows belongs to the
+        // finish.
         // [CN] 先让状态机在刷新状态下稳定，之后的停止才属于结束动画。
         spin(1.5)
 

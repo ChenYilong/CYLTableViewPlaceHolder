@@ -36,7 +36,10 @@ class CYLPlaceholderBridgeTest {
     fun aPlaceholderViewComesFromAnItemMapWithTheLoopAndSpeedKeys() {
         val view = CYLPlaceholderBridge.placeholderView(
             activity,
-            mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemStyle" to "wifiOff", "animationLoops" to true, "animationSpeed" to 2.0),
+            mapOf(
+                "CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemStyle" to "wifiOff", "animationLoops" to true,
+                "animationSpeed" to 2.0
+            ),
         )
         assertNotNull(view)
         assertTrue(view!!.animationLoops)
@@ -51,14 +54,21 @@ class CYLPlaceholderBridgeTest {
         )!!
         assertEquals("Offline", view.itemAttributes["CYLPlaceholderItemTitle"].toString())
         assertEquals(0xFFFF0000.toInt(), view.defaultTitleColor)
-        val both = CYLPlaceholderBridge.placeholderView(activity, mapOf("CYLTabBarItemTitle" to "ios", "CYLPlaceholderItemTitle" to "android"))!!
+        val both = CYLPlaceholderBridge.placeholderView(
+            activity, mapOf("CYLTabBarItemTitle" to "ios", "CYLPlaceholderItemTitle" to "android")
+        )!!
         assertEquals("android", both.itemAttributes["CYLPlaceholderItemTitle"].toString())
     }
 
     @Test
     fun aTextMessageBecomesTheTitleOrASecondLineAsOnIos() {
-        fun titleOf(params: Map<String, Any?>) = CYLPlaceholderBridge.placeholderView(activity, params)?.itemAttributes?.get("CYLPlaceholderItemTitle")?.toString()
-        assertEquals("Offline\nTry again later", titleOf(mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemMessage" to "Try again later")))
+        fun titleOf(params: Map<String, Any?>) = CYLPlaceholderBridge.placeholderView(
+            activity, params
+        )?.itemAttributes?.get("CYLPlaceholderItemTitle")?.toString()
+        assertEquals(
+            "Offline\nTry again later",
+            titleOf(mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemMessage" to "Try again later"))
+        )
         assertEquals("Try again later", titleOf(mapOf("CYLPlaceholderItemMessage" to "Try again later")))
         assertEquals("Offline", titleOf(mapOf("CYLTabBarItemTitle" to "Offline", "CYLPlaceholderItemMessage" to "")))
         // A message name still gives the built-in localized text.
@@ -113,7 +123,9 @@ class CYLPlaceholderBridgeTest {
         assertEquals(2f, component.animationSpeed, 0f)
         var reason: String? = null
         assertNull(
-            CYLPlaceholderComponent.componentWithDictionary(activity, mapOf("type" to "icon", "animationSpeed" to -1)) { reason = it.message },
+            CYLPlaceholderComponent.componentWithDictionary(
+                activity, mapOf("type" to "icon", "animationSpeed" to -1)
+            ) { reason = it.message },
         )
         assertEquals("animationSpeed must be a positive number.", reason)
     }
@@ -140,7 +152,17 @@ class CYLPlaceholderBridgeTest {
         val actions = ArrayList<String>()
         val bridge = CYLPlaceholderHUDBridge(activity, container) { actions += it }
         assertFalse(bridge.handle("showComponents", null))
-        assertTrue(bridge.handle("showComponents", mapOf("components" to listOf(mapOf("type" to "hint", "title" to "Hello"), mapOf("type" to "button", "title" to "OK", "action" to "ok")))))
+        assertTrue(
+            bridge.handle(
+                "showComponents",
+                mapOf(
+                    "components" to listOf(
+                        mapOf("type" to "hint", "title" to "Hello"),
+                        mapOf("type" to "button", "title" to "OK", "action" to "ok")
+                    )
+                )
+            )
+        )
         idle(300)
         assertEquals(CYLPlaceholderHUDState.Custom, bridge.hud.state)
     }
@@ -148,7 +170,9 @@ class CYLPlaceholderBridgeTest {
     @Test
     fun aCatalogActionNameComesBackAsTheNameThatWasGiven() {
         val actions = ArrayList<String>()
-        val stack = CYLPlaceholderBridge.stackView(activity, mapOf("components" to listOf(mapOf("type" to "button", "title" to "Retry", "action" to "retry")))) { actions += it }
+        val stack = CYLPlaceholderBridge.stackView(
+            activity, mapOf("components" to listOf(mapOf("type" to "button", "title" to "Retry", "action" to "retry")))
+        ) { actions += it }
         stack!!.button!!.performClick()
         assertEquals(listOf("retry"), actions)
     }

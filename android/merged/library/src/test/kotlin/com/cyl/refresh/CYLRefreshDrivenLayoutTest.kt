@@ -30,9 +30,12 @@ class CYLRefreshDrivenLayoutTest {
     private fun idle(ms: Long = 2000) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     private fun texts(view: View): List<String> =
-        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
+        if (view is TextView) listOf(view.text.toString()) else (view as? ViewGroup)
+            ?.let { g -> (0 until g.childCount).flatMap { texts(g.getChildAt(it)) } } ?: emptyList()
 
-    private fun driven(header: CYLRefreshHeader = CYLRefreshNormalHeader(activity)): Pair<CYLRefreshDrivenLayout, CYLRefreshHeader> {
+    private fun driven(
+        header: CYLRefreshHeader = CYLRefreshNormalHeader(activity)
+    ): Pair<CYLRefreshDrivenLayout, CYLRefreshHeader> {
         val layout = CYLRefreshDrivenLayout(activity)
         layout.cyl_header = header
         // On screen, as a host puts it: a view posted to a detached layout (triggersWhenReached) would never run.
@@ -57,7 +60,9 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(CYLRefreshState.Pulling, header.state)
         layout.drive(0, dragging = true)
         assertEquals(CYLRefreshPhase.Idle, header.phase)
-        assertEquals(listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases)
+        assertEquals(
+            listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases
+        )
     }
 
     @Test
@@ -142,8 +147,8 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun theHeaderViewDrawsFromTheDrivenPhase() {
-        // The spike (CYLRefreshDrivenModeSpikeTest) found the classic header's text follows the layout's state callbacks;
-        // the driven layout calls them, so the text now changes with the pull.
+        // The spike (CYLRefreshDrivenModeSpikeTest) found the classic header's text follows the layout's state
+        // callbacks; the driven layout calls them, so the text now changes with the pull.
         val (layout, header) = driven()
         val rest = texts(header.view.view)
         layout.drive(header.expandHeight + 5, dragging = true)
@@ -156,18 +161,21 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun anAttachedDrivenLayoutShowsNoEmptyContentWarning() {
-        // The base layout draws an orange warning text when it has no content view; the host's content is Flutter's, so the
-        // driven layout supplies an empty content of its own and no child shows the warning.
+        // The base layout draws an orange warning text when it has no content view; the host's content is Flutter's, so
+        // the driven layout supplies an empty content of its own and no child shows the warning.
         val (layout, _) = driven()
         assertTrue(layout.isAttachedToWindow)
         val warning = activity.getString(com.cyl.refresh.merged.R.string.srl_content_empty)
         assertFalse(texts(layout).any { it == warning })
         fun anyOrange(view: View): Boolean =
-            (view is TextView && view.currentTextColor == 0xffff6600.toInt()) || (view as? ViewGroup)?.let { g -> (0 until g.childCount).any { anyOrange(g.getChildAt(it)) } } == true
+            (view is TextView && view.currentTextColor == 0xffff6600.toInt())
+                || (view as? ViewGroup)?.let { g -> (0 until g.childCount).any { anyOrange(g.getChildAt(it)) } } == true
         assertFalse(anyOrange(layout))
     }
 
-    private fun drivenFooter(footer: CYLRefreshFooter = CYLRefreshBackNormalFooter(activity)): Pair<CYLRefreshDrivenLayout, CYLRefreshFooter> {
+    private fun drivenFooter(
+        footer: CYLRefreshFooter = CYLRefreshBackNormalFooter(activity)
+    ): Pair<CYLRefreshDrivenLayout, CYLRefreshFooter> {
         val layout = CYLRefreshDrivenLayout(activity)
         layout.cyl_footer = footer
         activity.setContentView(layout)
@@ -190,7 +198,9 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(CYLRefreshPhase.ReleaseToRefresh, footer.phase)
         layout.drive(0, dragging = true)
         assertEquals(CYLRefreshPhase.Idle, footer.phase)
-        assertEquals(listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases)
+        assertEquals(
+            listOf(CYLRefreshPhase.PullToRefresh, CYLRefreshPhase.ReleaseToRefresh, CYLRefreshPhase.Idle), phases
+        )
     }
 
     @Test
@@ -273,7 +283,8 @@ class CYLRefreshDrivenLayoutTest {
         assertEquals(10, loud.dragOffset)
     }
 
-    // The footer's visible band inside the layout, before the next frame (a Translate footer rests below the layout until pulled).
+    // The footer's visible band inside the layout, before the next frame (a Translate footer rests below the layout
+    // until pulled).
     private fun visibleFooterBand(layout: CYLRefreshDrivenLayout, footer: CYLRefreshFooter): Pair<Float, Float> {
         layout.viewTreeObserver.dispatchOnPreDraw()
         val view = footer.view.view
@@ -283,7 +294,8 @@ class CYLRefreshDrivenLayoutTest {
 
     @Test
     fun noMoreDataFooterStaysInsideTheLayoutAtRest() {
-        // Flutter keeps the footer's space open after "no more data", but the footer rested below the layout: no label showed.
+        // Flutter keeps the footer's space open after "no more data", but the footer rested below the layout: no label
+        // showed.
         val (layout, footer) = drivenFooter()
         layout.drive(-80, dragging = true)
         layout.release()
@@ -292,7 +304,9 @@ class CYLRefreshDrivenLayoutTest {
         idle()
         assertEquals(CYLRefreshState.NoMoreData, footer.state)
         val (top, bottom) = visibleFooterBand(layout, footer)
-        assertTrue("footer top $top inside layout height ${layout.height}", top < layout.height - footer.view.view.height / 2f)
+        assertTrue(
+            "footer top $top inside layout height ${layout.height}", top < layout.height - footer.view.view.height / 2f
+        )
         assertTrue("footer bottom $bottom inside layout height ${layout.height}", bottom <= layout.height)
         assertTrue(texts(footer.view.view).contains("No More Data"))
     }
@@ -305,7 +319,9 @@ class CYLRefreshDrivenLayoutTest {
         assertTrue(visibleFooterBand(layout, footer).second <= layout.height)
         footer.resetNoMoreData()
         idle()
-        assertTrue("cleared: the footer rests below the layout again", visibleFooterBand(layout, footer).first >= layout.height)
+        assertTrue(
+            "cleared: the footer rests below the layout again", visibleFooterBand(layout, footer).first >= layout.height
+        )
     }
 
     @Test

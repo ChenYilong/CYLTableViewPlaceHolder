@@ -35,23 +35,36 @@ class CYLPlaceholderStatusTest {
     fun theLanguageSwitchChangesTheBuiltInTexts() {
         assertEquals(7, CYLPlaceholderLocalization.supportedLanguages.size)
         assertEquals("en", CYLPlaceholderLocalization.effectiveLanguage)
-        assertEquals("Nothing here yet", CYLPlaceholderView.localizedTextForMessage(activity, CYLPlaceholderMessage.Empty))
+        assertEquals(
+            "Nothing here yet", CYLPlaceholderView.localizedTextForMessage(activity, CYLPlaceholderMessage.Empty)
+        )
         CYLPlaceholderLocalization.language = "ja"
         assertEquals("ja", CYLPlaceholderLocalization.effectiveLanguage)
         val japanese = CYLPlaceholderView.localizedTextForMessage(activity, CYLPlaceholderMessage.Empty)
         assertFalse(japanese == "Nothing here yet")
-        assertEquals(japanese, CYLPlaceholderLocalization.localizedStringForKey(activity, "CYLPlaceholderEmptyText", null))
-        assertEquals("fallback", CYLPlaceholderLocalization.localizedStringForKey(activity, "CYLPlaceholderNoSuchKey", "fallback"))
-        assertFalse(CYLPlaceholderScenarioCatalog.localizedTitleForAction(activity, CYLPlaceholderAction.Retry) == "Retry")
+        assertEquals(
+            japanese, CYLPlaceholderLocalization.localizedStringForKey(activity, "CYLPlaceholderEmptyText", null)
+        )
+        assertEquals(
+            "fallback",
+            CYLPlaceholderLocalization.localizedStringForKey(activity, "CYLPlaceholderNoSuchKey", "fallback")
+        )
+        assertFalse(
+            CYLPlaceholderScenarioCatalog.localizedTitleForAction(activity, CYLPlaceholderAction.Retry) == "Retry"
+        )
     }
 
-    // [EN] The system locale maps to a supported language; an explicit script wins over the region (docs sweep 2026-12-09).
+    // [EN] The system locale maps to a supported language; an explicit script wins over the region (docs sweep
+    // 2026-12-09).
     // [CN] 系统语言映射到受支持的语言；明确的书写系统优先于地区。
     @Test
     fun theSystemChineseScriptWinsOverTheRegion() {
         val saved = java.util.Locale.getDefault()
         try {
-            val expected = mapOf("zh-Hans-HK" to "zh-Hans", "zh-Hant-CN" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-TW" to "zh-Hant", "zh-CN" to "zh-Hans")
+            val expected = mapOf(
+                "zh-Hans-HK" to "zh-Hans", "zh-Hant-CN" to "zh-Hant", "zh-HK" to "zh-Hant", "zh-TW" to "zh-Hant",
+                "zh-CN" to "zh-Hans"
+            )
             for ((tag, language) in expected) {
                 java.util.Locale.setDefault(java.util.Locale.forLanguageTag(tag))
                 assertEquals(tag, language, CYLPlaceholderLocalization.effectiveLanguage)
@@ -96,7 +109,9 @@ class CYLPlaceholderStatusTest {
     @Test
     fun theMonitorNamesStatusesAndStartsAndStops() {
         assertEquals("Wi-Fi", CYLPlaceholderNetworkMonitor.nameForStatus(CYLPlaceholderNetworkStatus.ReachableViaWiFi))
-        assertEquals("not reachable", CYLPlaceholderNetworkMonitor.nameForStatus(CYLPlaceholderNetworkStatus.NotReachable))
+        assertEquals(
+            "not reachable", CYLPlaceholderNetworkMonitor.nameForStatus(CYLPlaceholderNetworkStatus.NotReachable)
+        )
         val monitor = CYLPlaceholderNetworkMonitor.sharedMonitor(activity)
         monitor.startMonitoring()
         assertTrue(monitor.monitoring)
@@ -119,7 +134,10 @@ class CYLPlaceholderStatusTest {
         activity.cyl_placeholderScrollView = list
         activity.cyl_statusDisplay = CYLPlaceholderStatusDisplay.All
         assertEquals("the placeholder is in the list's frame", 2, frame.childCount)
-        assertEquals("the bar is in the content", activity.findViewById<ViewGroup>(android.R.id.content), activity.cyl_statusView.parent)
+        assertEquals(
+            "the bar is in the content", activity.findViewById<ViewGroup>(android.R.id.content),
+            activity.cyl_statusView.parent
+        )
         activity.cyl_statusDisplay = CYLPlaceholderStatusDisplay.StatusBar
         assertEquals("and goes from the frame again", 1, frame.childCount)
     }

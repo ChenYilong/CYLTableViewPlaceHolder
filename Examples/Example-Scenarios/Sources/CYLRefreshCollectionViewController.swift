@@ -164,7 +164,7 @@ final class CYLRefreshPinHeaderCollectionViewController: CYLRefreshCollectionVie
     }
 }
 
-/// PinHeaderFlowLayout (its pinning is a TODO in MJRefresh too).
+/// PinHeaderFlowLayout (MJRefresh has not finished its pinning either).
 final class CYLRefreshPinHeaderFlowLayout: UICollectionViewFlowLayout {
     override var flipsHorizontallyInOppositeLayoutDirection: Bool {
         true

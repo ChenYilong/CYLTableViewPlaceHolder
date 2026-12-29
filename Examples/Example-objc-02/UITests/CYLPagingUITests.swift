@@ -123,7 +123,8 @@ final class CYLPagingUITests: XCTestCase {
             return
         }
         table.swipeUp()
-        XCTAssertTrue(completed.waitForExistence(timeout: 8), "the automatic footer loaded after a swipe on the last page")
+        XCTAssertTrue(completed.waitForExistence(timeout: 8),
+                      "the automatic footer loaded after a swipe on the last page")
     }
 
     /// Waits up to `timeout` seconds for `element` to start at `table`'s top edge (2 pt accuracy); the caller asserts.
@@ -140,7 +141,8 @@ final class CYLPagingUITests: XCTestCase {
 
     /// One of the pages in `range` starts exactly at the table's top edge (paging alignment).
     @MainActor
-    private func assertAlignedPage(app: XCUIApplication, table: XCUIElement, among range: ClosedRange<Int>, step: String) {
+    private func assertAlignedPage(app: XCUIApplication, table: XCUIElement, among range: ClosedRange<Int>,
+                                   step: String) {
         let tops = range.compactMap { index -> (Int, CGFloat)? in
             let cell = app.cells["page-\(index)"]
             return cell.exists ? (index, cell.frame.minY - table.frame.minY) : nil
@@ -149,7 +151,8 @@ final class CYLPagingUITests: XCTestCase {
         XCTAssertTrue(tops.contains { abs($0.1) <= 2 }, "\(step): no page is aligned to the table top: \(tops)")
     }
 
-    /// Prints the table and page frames and saves a screenshot (see scripts/ci-build-example.sh), to locate #1430's offset.
+    /// Prints the table and page frames and saves a screenshot (see scripts/ci-build-example.sh), to locate #1430's
+    /// offset.
     private func log(_ step: String, _ table: XCUIElement, _ page: XCUIElement) {
         print("CYLPAGING \(step) table=\(table.frame) page-7=\(page.exists ? page.frame : .zero) hittable=\(page.exists && page.isHittable)")
         let screenshot = XCUIScreen.main.screenshot()
@@ -157,7 +160,8 @@ final class CYLPagingUITests: XCTestCase {
         attachment.name = step
         attachment.lifetime = .keepAlways
         add(attachment)
-        guard let directory = ProcessInfo.processInfo.environment["CYL_SCREENSHOT_DIR"], !directory.isEmpty else { return }
+        guard let directory = ProcessInfo.processInfo.environment["CYL_SCREENSHOT_DIR"],
+            !directory.isEmpty else { return }
         let url = URL(fileURLWithPath: directory).appendingPathComponent("ExampleObjC02-paging-\(step).png")
         try? screenshot.pngRepresentation.write(to: url)
     }

@@ -1,5 +1,6 @@
 // Third-party refresh code (Apache-2.0, see the package's LICENSE.refresh-third-party.txt) translated to
 // Kotlin; the JVM signatures match the Java version.
+@file:Suppress("MagicNumber") // geometry and timing of the translated drawing code
 package com.cyl.refresh.header
 
 import android.animation.Animator
@@ -157,7 +158,8 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
             mRadarAngle = 270
         }
         val ta = context.obtainStyledAttributes(attrs, R.styleable.BezierRadarHeader)
-        mEnableHorizontalDrag = ta.getBoolean(R.styleable.BezierRadarHeader_srlEnableHorizontalDrag, mEnableHorizontalDrag)
+        mEnableHorizontalDrag =
+            ta.getBoolean(R.styleable.BezierRadarHeader_srlEnableHorizontalDrag, mEnableHorizontalDrag)
         setAccentColor(ta.getColor(R.styleable.BezierRadarHeader_srlAccentColor, 0xFFffffff.toInt()))
         setPrimaryColor(ta.getColor(R.styleable.BezierRadarHeader_srlPrimaryColor, 0xFF222222.toInt()))
         mManualAccentColor = ta.hasValue(R.styleable.BezierRadarHeader_srlAccentColor)
@@ -196,7 +198,10 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
     protected open fun drawWave(canvas: Canvas, width: Int) {
         mPath.reset()
         mPath.lineTo(0f, mWaveTop.toFloat())
-        mPath.quadTo(if (mWaveOffsetX >= 0) mWaveOffsetX.toFloat() else width / 2f, (mWaveTop + mWaveHeight).toFloat(), width.toFloat(), mWaveTop.toFloat())
+        mPath.quadTo(
+            if (mWaveOffsetX >= 0) mWaveOffsetX.toFloat() else width / 2f, (mWaveTop + mWaveHeight).toFloat(),
+            width.toFloat(), mWaveTop.toFloat()
+        )
         mPath.lineTo(width.toFloat(), 0f)
         mPaint.color = mPrimaryColor
         canvas.drawPath(mPath, mPaint)
@@ -210,7 +215,8 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
         mPaint.color = mAccentColor
         val num = 7
         val x = CYLRefreshUtil.px2dp(height)
-        val wide = (1f * width / num) * mDotFraction - if (mDotFraction > 1) (mDotFraction - 1) * (1f * width / num) / mDotFraction else 0f
+        val wide = (1f * width / num) * mDotFraction -
+            if (mDotFraction > 1) (mDotFraction - 1) * (1f * width / num) / mDotFraction else 0f
         val high = height - if (mDotFraction > 1) (mDotFraction - 1) * height / 2 / mDotFraction else 0f
         for (i in 0 until num) {
             // Centered index: -3 … 3; alpha falls off to the sides and with the drag; the radius grows with it.
@@ -276,7 +282,8 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
             interpolator = decelerate
             addUpdateListener(AnimatorUpdater(PROPERTY_DOT_ALPHA))
         }
-        val radarScale = ValueAnimator.ofFloat(0f, 1f).apply { addUpdateListener(AnimatorUpdater(PROPERTY_RADAR_SCALE)) }
+        val radarScale =
+            ValueAnimator.ofFloat(0f, 1f).apply { addUpdateListener(AnimatorUpdater(PROPERTY_RADAR_SCALE)) }
         val radar = ValueAnimator.ofInt(0, 360).apply {
             duration = 720
             repeatCount = ValueAnimator.INFINITE
@@ -361,12 +368,14 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
     /**
      * The wave's color, as a resource.
      */
-    open fun setPrimaryColorId(@ColorRes colorId: Int): BezierRadarHeader = setPrimaryColor(ContextCompat.getColor(context, colorId))
+    open fun setPrimaryColorId(@ColorRes colorId: Int): BezierRadarHeader =
+        setPrimaryColor(ContextCompat.getColor(context, colorId))
 
     /**
      * The accent color, as a resource.
      */
-    open fun setAccentColorId(@ColorRes colorId: Int): BezierRadarHeader = setAccentColor(ContextCompat.getColor(context, colorId))
+    open fun setAccentColorId(@ColorRes colorId: Int): BezierRadarHeader =
+        setAccentColor(ContextCompat.getColor(context, colorId))
 
     /**
      * Moves the wave's peak with a horizontal drag.
@@ -380,7 +389,9 @@ open class BezierRadarHeader @JvmOverloads constructor(context: Context, attrs: 
     /**
      * Applies an animated value to one property and redraws.
      */
-    protected inner class AnimatorUpdater internal constructor(@JvmField internal var propertyName: Byte) : ValueAnimator.AnimatorUpdateListener {
+    protected inner class AnimatorUpdater internal constructor(
+        @JvmField internal var propertyName: Byte
+    ) : ValueAnimator.AnimatorUpdateListener {
         override fun onAnimationUpdate(animation: ValueAnimator) {
             when (propertyName) {
                 PROPERTY_RADAR_SCALE -> mRadarScale = animation.animatedValue as Float

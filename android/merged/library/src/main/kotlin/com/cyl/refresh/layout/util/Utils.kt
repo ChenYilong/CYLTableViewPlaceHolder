@@ -55,7 +55,9 @@ object DesignUtil {
                     val view = content.getChildAt(i)
                     if (view is AppBarLayout) {
                         view.addOnOffsetChangedListener { appBarLayout, verticalOffset ->
-                            listener.onCoordinatorUpdate(verticalOffset >= 0, appBarLayout.totalScrollRange + verticalOffset <= 0)
+                            listener.onCoordinatorUpdate(
+                                verticalOffset >= 0, appBarLayout.totalScrollRange + verticalOffset <= 0
+                            )
                         }
                     }
                 }
@@ -114,7 +116,8 @@ class CYLRefreshUtil(private val type: Int) : Interpolator {
          */
         @JvmStatic
         fun measureViewHeight(view: View): Int {
-            val p = view.layoutParams ?: ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            val p = view.layoutParams
+                ?: ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             val childWidthSpec = ViewGroup.getChildMeasureSpec(0, 0, p.width)
             val childHeightSpec = if (p.height > 0) View.MeasureSpec.makeMeasureSpec(p.height, View.MeasureSpec.EXACTLY)
             else View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -136,7 +139,11 @@ class CYLRefreshUtil(private val type: Int) : Interpolator {
         @JvmStatic
         fun isScrollableView(view: View): Boolean {
             if (view is RefreshComponent) return false
-            return view is AbsListView || view is ScrollView || view is ScrollingView || view is WebView || view is NestedScrollingChild
+            return view is AbsListView
+                || view is ScrollView
+                || view is ScrollingView
+                || view is WebView
+                || view is NestedScrollingChild
         }
 
         /**
@@ -157,7 +164,10 @@ class CYLRefreshUtil(private val type: Int) : Interpolator {
         fun isPager(view: View): Boolean {
             var type: Class<*>? = view.javaClass
             while (type != null) {
-                if (type.name == "androidx.viewpager2.widget.ViewPager2" || type.name == "androidx.viewpager.widget.ViewPager") return true
+                if (
+                    type.name == "androidx.viewpager2.widget.ViewPager2"
+                        || type.name == "androidx.viewpager.widget.ViewPager"
+                ) return true
                 type = type.superclass
             }
             return false
@@ -228,7 +238,9 @@ class CYLRefreshUtil(private val type: Int) : Interpolator {
          * True when ([x], [y]) in [group] is inside [child]; [outLocalPoint] gets the offset into the child.
          */
         @JvmStatic
-        fun isTransformedTouchPointInView(group: View, child: View, x: Float, y: Float, outLocalPoint: PointF?): Boolean {
+        fun isTransformedTouchPointInView(
+            group: View, child: View, x: Float, y: Float, outLocalPoint: PointF?
+        ): Boolean {
             if (child.visibility != View.VISIBLE) return false
             val px = x + group.scrollX - child.left
             val py = y + group.scrollY - child.top
