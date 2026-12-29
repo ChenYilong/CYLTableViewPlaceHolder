@@ -11,10 +11,15 @@
   `contentInsetAdjustmentBehavior = .never` (and, for a spring-back footer, a safe area shorter than the bar) the footer
   now adds the covered bar height to `contentInset.bottom` at rest; under `.never` an app inset larger than the bar, such
   as the keyboard, is left as written, so the footer lies under it, not above it as before.
+  A navigation toolbar or an `additionalSafeAreaInsets` input bar above a visible tab bar keeps the footer above it.
+  Under a hidden tab bar such an input bar is taken for a drawn tab bar: the footer lies behind it, where it was
+  above before. Without a tab bar, too, a relative write the app makes while the automatic footer is there can
+  differ: after `contentInset.bottom -= 10` and removing the footer 34 is left (it was -10), and after the same write,
+  hiding and showing the footer gives 78 (it was 34).
   See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
   iOS：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
   “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
-  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下大于标签栏的应用 inset（例如键盘）保持原样，刷新尾因此位于其下方，而不是像以前那样在其上方。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下大于标签栏的应用 inset（例如键盘）保持原样，刷新尾因此位于其下方，而不是像以前那样在其上方。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时这种输入栏被当作自绘标签栏：刷新尾位于其后面，而以前在其上方。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
   "Missing class" `AppBarLayout` when it had no Material library. The libraries now ship consumer ProGuard rules: the
   Material classes, `javax.annotation.Nullable` (from the okio of an app's own Lottie), and a keep rule so R8 does
