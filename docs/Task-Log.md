@@ -165,6 +165,7 @@
 | [2026-12-30 pull request #108：扁平样式下导航控制器标签页内的输入栏](#2026-12-30-pull-request-108扁平样式下导航控制器标签页内的输入栏--2026-12-30-pull-request-108-input-bar-inside-a-navigation-tab-in-the-flat-style) | [2026-12-30 pull request #108: input bar inside a navigation tab in the flat style](#2026-12-30-pull-request-108扁平样式下导航控制器标签页内的输入栏--2026-12-30-pull-request-108-input-bar-inside-a-navigation-tab-in-the-flat-style) |
 | [2026-12-30 pull request #108：应用隐藏刷新尾时末行在不透明标签栏之上](#2026-12-30-pull-request-108应用隐藏刷新尾时末行在不透明标签栏之上--2026-12-30-pull-request-108-last-row-above-an-opaque-bar-with-a-hidden-footer) | [2026-12-30 pull request #108: last row above an opaque bar with a hidden footer](#2026-12-30-pull-request-108应用隐藏刷新尾时末行在不透明标签栏之上--2026-12-30-pull-request-108-last-row-above-an-opaque-bar-with-a-hidden-footer) |
 | [2026-12-31 pull request #108：刷新尾文档与注释修正](#2026-12-31-pull-request-108刷新尾文档与注释修正--2026-12-31-pull-request-108-docs-and-comment-fixes-for-the-footer-area) | [2026-12-31 pull request #108: docs and comment fixes for the footer area](#2026-12-31-pull-request-108刷新尾文档与注释修正--2026-12-31-pull-request-108-docs-and-comment-fixes-for-the-footer-area) |
+| [2026-12-31 pull request #108：把已接受的限制写入验收标准](#2026-12-31-pull-request-108把已接受的限制写入验收标准--2026-12-31-pull-request-108-state-the-accepted-limits-with-the-criterion) | [2026-12-31 pull request #108: state the accepted limits with the criterion](#2026-12-31-pull-request-108把已接受的限制写入验收标准--2026-12-31-pull-request-108-state-the-accepted-limits-with-the-criterion) |
 
 <!-- docs-navigation:end -->
 
@@ -5516,4 +5517,12 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 | 日期 2026-12-31，分支 `ChenYilong/acceptance-criterion`（起点 `91b003a4`）。协调会话派发给 Mac 会话，原文见英文栏。 | Date 2026-12-31, branch `ChenYilong/acceptance-criterion` (from `91b003a4`), a Mac session. Excerpts of the task text, verbatim: "PR 108: docs and comment fixes on head 91b003a4c6547755c1fa07fc48c7619eb6fb58bb. Comment and docs only. No behaviour change. One push, then stop."; "this PR covers iOS only, as its title says. The other platforms are in their own PRs, tracked by the Windows sessions. Docs must not claim the criterion holds on every platform in this PR." |
 | 满分 100：文档列全无标签栏差异并限定为 iOS，注释换行修正，代码行不变，lint 通过，复评不低于 90。及格 60：修改已推送。 | Full marks (100): the docs list every no-tab-bar difference and are scoped to iOS, the comments are rewrapped, no code line changes, lint passes, review 90 or more. Pass (60): the edits are pushed. |
 | 结果：已修改。TODO（分数 0）：复评扣分 1 至 4 仅记录，行为未改。 | Result: done. TODO (score 0): review deductions 1 to 4 are documented only; behaviour is unchanged. |
+
+## 2026-12-31 pull request #108：把已接受的限制写入验收标准 / 2026-12-31 pull request #108: state the accepted limits with the criterion
+
+| 中文 | English |
+| --- | --- |
+| 日期 2026-12-31，分支 `ChenYilong/acceptance-criterion`（起点 `9390f53b`）。协调会话派发给 Mac 会话，原文见英文栏。 | Date 2026-12-31, branch `ChenYilong/acceptance-criterion` (from `9390f53b`), a Mac session. Excerpts of the task text, verbatim: "PR 108: docs fix on head 9390f53ba3c45ce519ddc421063c6acbb748d177. Docs and CHANGELOG only. No code change. One push, then stop."; "the owner has accepted four limits (see below)." |
+| 满分 100：验收标准行与各限制一致，示例层步骤写明宿主要求，代码不变，导航检查通过。及格 60：修改已推送。 | Full marks (100): the criterion row agrees with every limit, the example steps state the host requirement, no code change, the navigation check passes. Pass (60): the edits are pushed. |
+| 结果：已修改。TODO（分数 0）：限制 (a) 至 (d) 与横屏高出 19 pt 仅记录，行为未改。 | Result: done. TODO (score 0): limits (a) to (d) and the 19 pt in landscape are documented only; behaviour is unchanged. |
 
