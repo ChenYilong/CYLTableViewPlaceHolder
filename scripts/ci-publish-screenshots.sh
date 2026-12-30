@@ -42,7 +42,8 @@ publish() {
     mkdir -p "$work/$FOLDER"
     cp "${SHOT_PATHS[@]}" "$work/$FOLDER/"
     git -C "$work" add -A
-    git -C "$work" commit -q -m "Screenshots of $FOLDER from run $GITHUB_RUN_ID" || true
+    # stdout of publish is the commit hash only: "nothing to commit" goes to stderr, not into the image URLs.
+    git -C "$work" commit -q -m "Screenshots of $FOLDER from run $GITHUB_RUN_ID" >&2 || true
     if git -C "$work" push -q origin "$BRANCH" 2>/dev/null; then
       git -C "$work" rev-parse HEAD
       return 0
