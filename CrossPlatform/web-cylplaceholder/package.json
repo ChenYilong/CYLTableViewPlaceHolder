@@ -1,6 +1,6 @@
 {
   "name": "cyl-placeholder-web",
-  "version": "1.110.0",
+  "version": "1.120.0",
   "description": "CYLTableViewPlaceHolder's placeholder view for web: the <cyl-placeholder> custom element with an icon, a title, a hint and a button, for empty, error and loading states; no dependencies",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",
