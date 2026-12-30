@@ -44,10 +44,11 @@ publish() {
     found=0
     git -C "$work" ls-remote --exit-code --heads origin "$BRANCH" >/dev/null || found=$?
     if [[ $found -eq 0 ]]; then
-      git -C "$work" fetch -q --depth 1 origin "$BRANCH" || return 1
+      git -C "$work" fetch -q --depth 1 origin "$BRANCH" || { sleep $((attempt * 2)); continue; }
       git -C "$work" checkout -q -B "$BRANCH" FETCH_HEAD
     elif [[ $found -ne 2 ]]; then
-      return 1
+      sleep $((attempt * 2))
+      continue
     else
       git -C "$work" checkout -q --orphan "$BRANCH"
       git -C "$work" rm -rq --cached . 2>/dev/null || true
