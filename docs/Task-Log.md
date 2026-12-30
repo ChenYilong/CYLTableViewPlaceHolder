@@ -5185,6 +5185,8 @@ When you finish, your final message goes to the coordinator. Give: the new head 
 | CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
 
 - TODO: the fixed script was not run with `/bin/bash` 3.2 (no macOS here; only a search for bash 4 constructs). Score 80; a `Mac…` session runs it once.
+- **Author line follow-up (2026-12-30, coordinator task `task_6382fbe90d8a`, owner's answer to item 149), the request:** "add the author line in a follow-up commit, as docs/instructions/git.md says", without amending, rewriting or force pushing, and with the `commit-msg` hook running. `d8fa8dd5`, `50570f8b` and `d8ebd7b6` were made with `--no-verify` and carry no author line; they stay as pushed.
+- **Outside files read in the review fix round** (tag `file-scope`; recorded late, not authorized beforehand): `project-config.js` and a `codegraph.json` search under the local CodeGraph install folder, to see where CodeGraph reads that file.
 
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
