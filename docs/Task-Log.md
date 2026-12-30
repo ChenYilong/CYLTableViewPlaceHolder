@@ -143,6 +143,7 @@
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
+| [TODO: iPhone Duo auto-hide CYLRefresh header (2026-12-31, branch `ChenYilong/iphone-duo-autohide-header`)](#todo-iphone-duo-auto-hide-cylrefresh-header-2026-12-31-branch-chenyilongiphone-duo-autohide-header) | [TODO: iPhone Duo auto-hide CYLRefresh header (2026-12-31, branch `ChenYilong/iphone-duo-autohide-header`)](#todo-iphone-duo-auto-hide-cylrefresh-header-2026-12-31-branch-chenyilongiphone-duo-autohide-header) |
 
 <!-- docs-navigation:end -->
 
@@ -5303,3 +5304,15 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 | HarmonyOS notes | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
 | Mini program and Flutter notes | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
 | React Native, scripts and CI notes | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
+
+## TODO: iPhone Duo auto-hide CYLRefresh header (2026-12-31, branch `ChenYilong/iphone-duo-autohide-header`)
+
+- Owner's prompt: "fix iphone duo, auto hide cylrefresh header bug". Screenshot: iPhone Duo, iOS 27.2, main example; the header ("Last update: Today 02:27") stays partly visible under the navigation bar after a refresh.
+- Requirements (coordinator's task): reproduce on the iPhone Duo simulator, find the cause with evidence, fix at the narrowest library layer, add a regression test where the layer can be unit tested, show before and after captures, check another iPhone simulator is unchanged, open a draft pull request against `master` (not ready, not merged).
+- Score: 100 = cause shown by measurements, header hidden at rest on iPhone Duo iOS 27.2, regression test, other iPhone unchanged, unit tests and lint green locally. 60 = header hidden on iPhone Duo with a stated cause.
+- Progress (2026-12-31), iPhone Duo simulator, iOS 27.2 (`24B91016s`), 466 x 678 pt, main example built from `ce429b6`:
+  - Current code hides the header at rest. Measured after the launch refresh: header state idle, content offset -24, stored top inset 24, header mask set. Table frame in the window y = 58, navigation bar frame y = 24...82, safe area top 24.
+  - A 24 pt yellow band stays between y = 58 and y = 82. It is the table's own background (the example sets `view.backgroundColor = .yellow`) under the navigation bar; the masked header draws nothing there.
+  - The app behind the owner's screenshot is most likely a stale build: the `CYLTableViewPlaceHolder.app` installed on the already booted Duo simulator is the Objective-C example (`ViewController.m`), its binary holds the screenshot's row strings, and it contains no `autoHideRefresh` symbol (the property was added on 2026-11-12).
+  - A unit test that changes the top safe area passed without any change: the header is checked against the old stored inset for one call and corrected within the same callback. No library defect found.
+  - Not verified yet: rotation and fold or unfold on the Duo, and the same probe on another iPhone simulator.
