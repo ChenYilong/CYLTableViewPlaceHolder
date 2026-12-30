@@ -27,3 +27,28 @@ export const View = host('View');
 export const Text = host('Text');
 export const Pressable = host('Pressable');
 export const StyleSheet = { create: (styles) => styles, flatten: (style) => style };
+
+export const ActivityIndicator = host('ActivityIndicator');
+
+/** The calls the arrow animation makes: `timing` records its target and jumps there. */
+export const timings = [];
+/** Every Animated.Value made, in order: a re-render that makes a new one shows up here. */
+export const values = [];
+export const Animated = {
+  Value: class {
+    constructor(value) {
+      this.value = value;
+      values.push(this);
+    }
+    interpolate({ inputRange, outputRange }) {
+      return { inputRange, outputRange, of: this };
+    }
+  },
+  timing: (value, config) => ({
+    start() {
+      timings.push(config);
+      value.value = config.toValue;
+    },
+  }),
+  Text: host('Text'),
+};
