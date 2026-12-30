@@ -311,11 +311,30 @@ extension CYLRefreshFooter {
         if page.additionalSafeAreaInsets.bottom > 0 {
             let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
             if viewFrame.maxY >= safeBottom - 0.5
-                && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2) {
+                && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
+                && !hasContentAboveTheReplacedBar(from: owner, to: page, in: tabs) {
                 return scrollView.safeAreaInsets.bottom
             }
         }
         return nil
+    }
+
+    // [EN] Under a hidden system bar, only the tab's own child (`page`) carries the drawn bar's inset. A further
+    //      `additionalSafeAreaInsets` below it, or a shown navigation toolbar, is content above that bar. The selected
+    //      controller is skipped: in the More list the drawn bar's inset is on it too.
+    // [CN] 系统标签栏隐藏时，只有标签页的直接子控制器（`page`）带有自绘标签栏的 inset。其下层再加的 `additionalSafeAreaInsets`，
+    //      或显示中的导航工具栏，都是自绘栏上方的内容。跳过选中控制器：More 列表中它同样带有自绘栏的 inset。
+    private func hasContentAboveTheReplacedBar(from owner: UIViewController, to page: UIViewController,
+                                               in tabs: UITabBarController) -> Bool {
+        var current: UIViewController? = owner
+        while let controller = current, controller !== tabs {
+            if controller !== page && controller !== tabs.selectedViewController
+                && controller.additionalSafeAreaInsets.bottom > 0 { return true }
+            if let navigation = controller as? UINavigationController, !navigation.isToolbarHidden { return true }
+            if controller === page { break }
+            current = controller.parent
+        }
+        return false
     }
 
     // [EN] Whether `view` shows a view of its own wholly below `edge` (window coordinates), at least `minWidth` wide:

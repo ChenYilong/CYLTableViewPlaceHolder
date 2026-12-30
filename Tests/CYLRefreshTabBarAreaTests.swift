@@ -880,6 +880,87 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         window?.isHidden = true
     }
 
+    // [EN] The flat style with a navigation tab: the drawn bar is the navigation controller's inset, and the inner
+    //      page's input bar (its own inset) or the toolbar is above it: the footer keeps its room above that.
+    // [CN] 扁平样式且标签页为导航控制器：自绘栏是导航控制器的 inset，内层页面的输入栏（自身 inset）或工具栏在其上方：
+    //      刷新尾仍在它们上方占位。
+    func testContentAboveAReplacedBarInANavigationTabKeepsTheFooterAboveIt() {
+        for bySetter in hidingWays {
+            for toolbar in [false, true] {
+                for back in [false, true] {
+                    assertFooterAboveContentOnAReplacedBar(bySetter: bySetter, toolbar: toolbar, back: back)
+                }
+            }
+        }
+    }
+
+    private func assertFooterAboveContentOnAReplacedBar(bySetter: Bool, toolbar: Bool, back: Bool) {
+        let name = "setTabBarHidden \(bySetter), toolbar \(toolbar), back \(back)"
+        let input = UIView()
+        let (page, table) = listPage(inputBar: toolbar ? nil : input)
+        let navigation = UINavigationController(rootViewController: page)
+        if toolbar {
+            page.toolbarItems = [UIBarButtonItem(barButtonSystemItem: .add, target: nil, action: nil)]
+            navigation.isToolbarHidden = false
+        }
+        let tabs = show(tabs: navigation)
+        hideTabBar(of: tabs, bySetter: bySetter)
+        navigation.additionalSafeAreaInsets.bottom = 49
+        spin()
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        XCTAssertNil(footer.tabBarOverlap(of: table), name)
+        if back {
+            footer.beginRefreshing()
+            for _ in 0..<20 where footer.state != .refreshing { spin() }
+            spin()
+            spin()
+        }
+        XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5, name)
+        // [EN] The footer ends at the safe area's end or above, and so above what the page put below it.
+        // [CN] 刷新尾止于安全区域下缘或其上方，因而在页面放在其下的内容之上。
+        let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
+        XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY, safeBottom + 1, name)
+        if !toolbar {
+            XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY,
+                                     input.convert(input.bounds, to: nil).minY + 1, "\(name): above the input bar")
+        }
+        if back { footer.endRefreshing() }
+        window?.isHidden = true
+    }
+
+    // [EN] A page whose list fills it, with an optional 49 pt input bar made with `additionalSafeAreaInsets`.
+    // [CN] 列表铺满页面，可选带一个用 `additionalSafeAreaInsets` 做的 49 pt 输入栏。
+    private func listPage(inputBar input: UIView?) -> (UIViewController, UITableView) {
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        table.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(table)
+        NSLayoutConstraint.activate([
+            table.topAnchor.constraint(equalTo: page.view.topAnchor),
+            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            table.bottomAnchor.constraint(equalTo: page.view.bottomAnchor)
+        ])
+        if let input = input {
+            page.additionalSafeAreaInsets.bottom = 49
+            input.translatesAutoresizingMaskIntoConstraints = false
+            page.view.addSubview(input)
+            NSLayoutConstraint.activate([
+                input.topAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor),
+                input.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+                input.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+                input.heightAnchor.constraint(equalToConstant: 49)
+            ])
+        }
+        return (page, table)
+    }
+
     // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area, the list ends at it.
     // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域，列表止于其顶部。
     func testAListThatEndsAtAReplacedBarAddsNothing() throws {
