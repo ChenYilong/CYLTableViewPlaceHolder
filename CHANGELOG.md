@@ -4,6 +4,11 @@
 
 ### Fixed / 修复
 
+- iOS: a refresh footer the app hides (`isHidden = true`) no longer leaves the last row behind an opaque tab bar when the
+  safe area leaves the bar out (a page that extends under the bar, right after a push). It adds only the missing part of
+  the bar and gives it back at the next scroll once the safe area covers it. /
+  iOS：应用隐藏的刷新尾（`isHidden = true`）在安全区域不含不透明标签栏时（页面延伸到标签栏下方、刚 push 进来），不再让最后一行
+  留在标签栏后面：只补标签栏缺少的部分，安全区域覆盖标签栏后在下次滚动时归还。
 - iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
   The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
   spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now
