@@ -4,9 +4,10 @@ import XCTest
 import UIKit
 
 // [EN] The acceptance criterion "footer area under a tab bar" (docs/Refresh-Styles.md): at the end of a long list the
-//      last row ends at the tab bar's top and the footer lies in the bar's area; without a tab bar nothing changes.
+//      last row ends at the tab bar's top and the footer lies in the bar's area; without a tab bar the footer keeps its
+//      own height, apart from the differences of limit (a) there and in the CHANGELOG.
 // [CN] 验收标准“标签栏下的刷新尾区域”（docs/Refresh-Styles.md）：长列表滚到末尾时，最后一行止于标签栏顶部，刷新尾位于标签栏区域内；
-//      没有标签栏时行为不变。
+//      没有标签栏时刷新尾仍占自身高度，该文档限制 (a) 与 CHANGELOG 记录的差异除外。
 // swiftlint:disable:next type_body_length - one test class per behaviour, tab bar area
 final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     private var window: UIWindow?
@@ -54,7 +55,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         return (page.tableView, tabs)
     }
 
-    private func scrollToEnd(_ table: UITableView) {
+    private func scrollToEnd(_ table: UIScrollView) {
         for _ in 0..<2 {
             let end = table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom
             // [EN] A real scroll: setting the same offset again reports nothing. [CN] 真正滚动一次：重复设置相同 offset 不会有通知。
@@ -464,9 +465,56 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         window?.isHidden = true
     }
 
+    // [EN] A collection view under a visible tab bar, as a table view: the last item ends at the bar's top and the
+    //      footer starts there, at rest and while loading.
+    // [CN] 可见标签栏下的 collection view 与 table view 相同：静止和加载时最后一个 item 都止于标签栏顶部，刷新尾从那里开始。
+    func testACollectionViewUnderATabBarEndsItsLastItemAtTheBar() {
+        for back in [false, true] {
+            assertCollectionEndsAtTheBar(back: back)
+        }
+    }
+
+    private func assertCollectionEndsAtTheBar(back: Bool) {
+        let page = UIViewController()
+        let tabs = show(tabs: page)
+        let layout = UICollectionViewFlowLayout()
+        layout.itemSize = CGSize(width: page.view.bounds.width, height: 50)
+        layout.minimumLineSpacing = 0
+        let list = UICollectionView(frame: page.view.bounds, collectionViewLayout: layout)
+        list.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "item")
+        list.dataSource = self
+        page.view.addSubview(list)
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        list.cylFooter = footer
+        spin()
+        scrollToEnd(list)
+        assertLastItem(of: list, and: footer, endAt: tabs, "back \(back), at rest")
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        spin()
+        scrollToEnd(list)
+        assertLastItem(of: list, and: footer, endAt: tabs, "back \(back), loading")
+        footer.endRefreshing()
+        window?.isHidden = true
+    }
+
+    private func assertLastItem(of list: UICollectionView, and footer: CYLRefreshFooter,
+                                endAt tabs: UITabBarController, _ name: String) {
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        let last = IndexPath(item: list.numberOfItems(inSection: 0) - 1, section: 0)
+        guard let item = list.layoutAttributesForItem(at: last) else { return XCTFail(name) }
+        XCTAssertEqual(list.convert(item.frame, to: nil).maxY, barTop, accuracy: 1,
+                       "\(name): the last item ends at the bar")
+        XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                       "\(name): the footer starts at the bar")
+    }
+
     // [EN] An automatic footer at rest, or a spring-back footer while it loads, scrolled to the list's end.
     // [CN] 静止的自动刷新尾，或加载中的回弹刷新尾，列表滚到末尾。
-    private func restingFooter(back: Bool, in table: UITableView) -> CYLRefreshFooter {
+    private func restingFooter(back: Bool, in table: UIScrollView) -> CYLRefreshFooter {
         let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
             : CYLRefreshAutoNormalFooter(refreshingBlock: {})
         (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
@@ -1390,5 +1438,14 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5)
         table.cylFooter = nil
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+    }
+}
+
+extension CYLRefreshTabBarAreaTests: UICollectionViewDataSource {
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 40 }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        collectionView.dequeueReusableCell(withReuseIdentifier: "item", for: indexPath)
     }
 }
