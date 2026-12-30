@@ -34,7 +34,7 @@ rule: instruction files by tag, at most 200 lines each). Summaries: [instruction
   junction or a `subst` drive does not work around a non-ASCII path (hvigor resolves both back to the real path with
   Node's native `realpath`: "Invalid project path" / "Path not found"); use a clone at an ASCII path instead. Scripts
   with non-ASCII text for Windows PowerShell 5.1 must be saved as UTF-8 with a BOM, or they read `文档` as `鏂囨。`.
-- **IDE and emulator setup:** follow the skill `cyl-harmonyos-setup` (`.agents/skills/cyl-harmonyos-setup/SKILL.md`)
+- **IDE and emulator setup:** follow the skill `cyl-harmonyos-setup` (`docs/instructions/skills/cyl-harmonyos-setup/SKILL.md`)
   before building or running. Emulator prerequisites: a Huawei developer account signed in to DevEco Studio; VT-x /
   AMD-V enabled in the BIOS; Hyper-V and Windows Hypervisor Platform turned on (`HypervisorPresent` is `True`);
   16 GB RAM or more and free disk space for the image; `compatibleSdkVersion` 5.1.0(18) so phone images are listed;
@@ -64,7 +64,7 @@ rule: instruction files by tag, at most 200 lines each). Summaries: [instruction
   (`ON.description`) or its localized text (`ON.text`), in any of the example's languages, and fall back to component
   ids only when needed; trigger taps, complex flows and consecutive operations through those lookups
   (`entry/src/ohosTest/ets/test/ExampleUi.test.ets`).
-- Checklists and the test pattern: skill `cyl-harmonyos-a11y-l10n` (`.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md`).
+- Checklists and the test pattern: skill `cyl-harmonyos-a11y-l10n` (`docs/instructions/skills/cyl-harmonyos-a11y-l10n/SKILL.md`).
 
 ## HarmonyOS: IDE preparation and emulator prerequisites (added 2026-11-16)
 

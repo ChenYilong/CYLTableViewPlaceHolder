@@ -329,7 +329,7 @@ Use Xcode scheme settings to override the app language without changing device l
 
 ## CYLTableViewPlaceHolder specifics
 
-Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/learn-codebase/notes/`); nothing was built or run.
+Verified in the source at commit `2ee30e88` on 2026-12-16 (learn-codebase run, `docs/instructions/learn-codebase/notes/`); nothing was built or run.
 
 - Core languages: en, zh-Hans, zh-Hant, ja, ko, ru, uk (7). `.strings` files live only inside `<language>.lproj` folders of a `.bundle`, with the same keys and format specifiers as `en` (`scripts/check_localizations.py`; CI runs `-localizationCheck` on three demos).
 - Language chain: `CYLRefreshConfig.default.languageCode`, else `CYLPlaceholderLocalization.language`, else the preferred language; setting the placeholder language also drives refresh texts and posts `CYLRefreshDidChangeLanguage` (`CYLPlaceholderLocalization.swift:58-66`).

@@ -294,7 +294,7 @@ first, then build and test in one batch.
    simulator and generic iOS, Debug and Release, with each engine trait off and on once the mirror has them, plus the package
    tests (scripts/ci-spm-package-tests.sh). scripts/pod-lint.sh, Tests/run-tests.rb, Tests/run-animation-tests.rb and
    scripts/ios15-build.sh, framework-build.sh, ci-build-example.sh move to SwiftPM; the podspec files stay (trunk consumers)
-   but are no longer a CI gate. Update docs/CI-CD.md and the skill table in .agents/skills/cyl-ci-wait/SKILL.md.
+   but are no longer a CI gate. Update docs/CI-CD.md and the skill table in docs/instructions/skills/cyl-ci-wait/SKILL.md.
 3. Release script (.github/workflows/release.yml and the mirror job, scripts/sync-spm-mirror.sh): after the iOS move works, do
    the same for Flutter: the plugin's Package.swift (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/, written
    on Windows, unbuilt) uses `branch: "master"` for the native package until the first tag that carries the root Package.swift;
