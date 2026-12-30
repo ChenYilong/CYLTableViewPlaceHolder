@@ -321,9 +321,9 @@ class CYLRefreshKotlinIssuesTest {
         (list.getChildAt(0) as ViewGroup).getChildAt(0).apply { layoutParams.height = 3150; requestLayout() }
         idle(100)
         assertEquals("growth under the padding releases the footer", 0, spinner(layout))
-        // The release scrolls the list by the footer's height, with no limit of its own (see
-        // releaseFollowingFooterIfContentGrew). The exact position also depends on the footer's height in pixels,
-        // which follows the display density, so this asserts only that the list moved on.
+        // The release scrolls the list by the footer's height, and ScrollView.scrollTo clamps that scroll to the
+        // padded end (the content grew by 150 px). Which limit applies depends on the footer's height in pixels,
+        // and that follows the display density, so this asserts only that the list moved on.
         assertTrue("the list scrolls on from where it was", list.scrollY > scrollBefore)
     }
 
