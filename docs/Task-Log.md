@@ -5315,4 +5315,6 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
   - A 24 pt yellow band stays between y = 58 and y = 82. It is the table's own background (the example sets `view.backgroundColor = .yellow`) under the navigation bar; the masked header draws nothing there.
   - The app behind the owner's screenshot is most likely a stale build: the `CYLTableViewPlaceHolder.app` installed on the already booted Duo simulator is the Objective-C example (`ViewController.m`), its binary holds the screenshot's row strings, and it contains no `autoHideRefresh` symbol (the property was added on 2026-11-12).
   - A unit test that changes the top safe area passed without any change: the header is checked against the old stored inset for one call and corrected within the same callback. No library defect found.
-  - Not verified yet: rotation and fold or unfold on the Duo, and the same probe on another iPhone simulator.
+  - Rotation to landscape and back: the header stays masked on the Duo and on an iPhone 17 (iOS 27.2). On the iPhone 17 the table starts at the navigation bar's bottom (y = 116, safe area 0), so it has no band.
+  - Captures: image repository, `ios-27.2-iphone-duo-autohide-header-ce429b6-20261231-sheet.png`.
+  - Not verified: fold and unfold on the Duo.
