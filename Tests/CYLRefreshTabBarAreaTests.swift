@@ -426,6 +426,44 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): the safe area is the footer's room")
     }
 
+    // [EN] A nested list reaching below the screen, inset adjustment off: only what the tab bar covers on screen is
+    //      reserved, not the part below it. A list that ends on screen still ends its last row at the bar.
+    // [CN] 延伸到屏幕下方、关闭 inset 调整的嵌套列表：只预留标签栏在屏幕上盖住的高度，不含屏幕之外部分。止于屏幕内的列表末行仍止于标签栏。
+    func testAListReachingBelowTheScreenReservesOnlyWhatTheBarCovers() {
+        for back in [false, true] {
+            for below in [CGFloat(-40), 0, 500] {
+                assertOnlyTheBarIsReserved(below: below, back: back)
+            }
+        }
+    }
+
+    private func assertOnlyTheBarIsReserved(below: CGFloat, back: Bool) {
+        let name = "back \(back), \(below) below the screen"
+        let page = UIViewController()
+        let tabs = show(tabs: page)
+        let outer = UIScrollView(frame: page.view.bounds)
+        outer.contentInsetAdjustmentBehavior = .never
+        let table = UITableView(frame: page.view.bounds, style: .plain)
+        table.frame.size.height += below
+        table.dataSource = self
+        table.contentInsetAdjustmentBehavior = .never
+        outer.contentSize = table.frame.size
+        outer.addSubview(table)
+        page.view.addSubview(outer)
+        spin()
+        let footer = restingFooter(back: back, in: table)
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        let covered = min(table.convert(table.bounds, to: nil).maxY, UIScreen.main.bounds.maxY) - barTop
+        XCTAssertEqual(footer.tabBarOverlap(of: table) ?? -1, covered, accuracy: 0.5, name)
+        XCTAssertEqual(table.contentInset.bottom, covered, accuracy: 0.5, name)
+        if below <= 0 {
+            let lastRow = IndexPath(row: table.numberOfRows(inSection: 0) - 1, section: 0)
+            XCTAssertEqual(table.convert(table.rectForRow(at: lastRow), to: nil).maxY, barTop, accuracy: 1,
+                           "\(name): the last row ends at the bar")
+        }
+        window?.isHidden = true
+    }
+
     // [EN] An automatic footer at rest, or a spring-back footer while it loads, scrolled to the list's end.
     // [CN] 静止的自动刷新尾，或加载中的回弹刷新尾，列表滚到末尾。
     private func restingFooter(back: Bool, in table: UITableView) -> CYLRefreshFooter {

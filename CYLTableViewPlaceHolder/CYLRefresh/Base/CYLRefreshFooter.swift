@@ -344,7 +344,9 @@ extension CYLRefreshFooter {
         let barAtBottom = barFrame.minY < area.maxY - 0.5 && barFrame.maxY >= area.maxY - 0.5
             && barFrame.minY > area.midY && viewFrame.maxY >= barFrame.minY - 0.5
         if !bar.isHidden {
-            return barAtBottom ? max(0, viewFrame.maxY - barFrame.minY) : nil
+            // [EN] A list reaching below the tab controller: what lies below that controller is not under the bar.
+            // [CN] 列表延伸到标签控制器下方时：该控制器下方的部分不算被标签栏盖住。
+            return barAtBottom ? max(0, min(viewFrame.maxY, area.maxY) - barFrame.minY) : nil
         }
         // [EN] A replaced bar: only for a view that reaches the page's safe area edge, not one that ends above it.
         // [CN] 自绘标签栏：仅限到达页面安全区域下缘的视图，止于其上方的视图不算。
