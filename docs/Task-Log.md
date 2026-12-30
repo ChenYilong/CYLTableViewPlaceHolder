@@ -5303,3 +5303,22 @@ Task prompt (verbatim):
 ```text
 Owner room request (30 Dec): learn how CYLTableViewPlaceHolder appends screenshots to pull requests as comments, then add a git bot and a GitHub Action that commits screenshots as PR comments on pull requests that need them. Reference comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989 . Skills to use: cyl-git (read docs/instructions/git.md in full before any git step), cyl-ci-wait (read docs/instructions/ci.md before adding or changing CI), cyl-scripts (any script goes in the root scripts folder and is documented). Steps: (1) Learn: read the reference comment with gh, then read the existing screenshot path in the workflows (there is an Example screenshots job in the iOS CI run) and any PR comments that carry screenshots; write down how they are produced, uploaded and linked. (2) Build the smallest working addition: a workflow under .github/workflows triggered by pull_request, plus a script, that collects the screenshots CI produced and posts them as one PR comment with gh (or updates that comment on later pushes). Keep the existing CI jobs unchanged. Use no secrets in code and no tokens in files. (3) Git rules: branch from master on a new branch, owner line on every commit as defined in docs/instructions/git.md, fast-forward pushes only, never force push, never commit AppleDouble ._ files, never --admin. (4) Open a DRAFT pull request only. Do not mark it ready, do not merge, do not approve, do not change other PRs. Run the local checks the docs require before pushing. (5) Final report: the PR link, how the existing screenshot flow works, what the new bot posts and when, and any open question for the owner (ask one short question only if the design cannot be decided from the repo).
 ```
+
+### Screenshots move to the image repository (same branch, 2026-12-30)
+
+TODO until a CI run posts the comment with inline images from `ChenYilong/ChenYilong`. Both publish steps (`ios.yml`, `fork-screenshots.yml`) use the shared script, so the existing job changes too; this replaces "keep the existing CI jobs unchanged". The script edit repeats the line of pull request 132 unchanged. A temporary probe job (run 52677539431) showed `push: true` and an allowed dry-run push for `SWIFT_MIRROR_TOKEN`.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered in the room (faae167b): the screenshots repo is ChenYilong/ChenYilong (public, not empty). SWIFT_MIRROR_TOKEN is set as a secret on ChenYilong/CYLTableViewPlaceHolder. Show the screenshots inline in the PR comment, from that repo.
+
+Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), draft PR, only the screenshot publish step:
+1. The publish step writes the screenshot files to ChenYilong/ChenYilong on a dedicated branch, using secrets.SWIFT_MIRROR_TOKEN. Pick a branch name that does not clash with existing ones there, and check it exists or create it on first run.
+2. The PR comment embeds those images inline with their raw URLs from ChenYilong/ChenYilong.
+3. Token handling is strict: never echo, log or print the value, never put it in a git remote URL or any command line. Pass it through an env var and an http.extraheader or a GIT_ASKPASS helper, and reference it only as secrets.SWIFT_MIRROR_TOKEN.
+4. Before writing anything, check its scope with one step that prints only the repo permissions object: gh api repos/ChenYilong/ChenYilong --jq .permissions, with GH_TOKEN from the secret. If push is false, stop and report; do not fall back to github.token silently.
+5. Fast-forward pushes only. Follow the repo commit rules. Do not mark PR 133 ready and do not merge it.
+
+Report back: the commit, the branch written in ChenYilong/ChenYilong, the permissions result (booleans only), and the CI result on the new head.
+```

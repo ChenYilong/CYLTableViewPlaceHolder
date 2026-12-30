@@ -1,6 +1,6 @@
 # The example screenshot comment for pull requests from forks. The `Example screenshots` job of ios.yml comments on
 # pull requests of this repository; a fork's token is read-only there, so this workflow posts after the iOS run.
-# workflow_run takes this file and the scripts from the default branch and gives a write token: never check out or run
+# workflow_run takes this file and the scripts from the default branch and gives a write token and the secrets: never check out or run
 # the fork's code here; its artifacts are untrusted (scripts/ci-fork-screenshots.sh). See docs/CI-CD.md.
 name: Fork screenshots
 
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       actions: read
-      contents: write
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
@@ -37,9 +37,18 @@ jobs:
           path: ${{ runner.temp }}/screenshots
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
+      # Booleans only; nothing is written unless the token may push to the image repository.
+      - name: Screenshot repository permissions
+        env:
+          GH_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then echo "::notice::No screenshot token in this run."; exit 0; fi
+          permissions=$(gh api repos/ChenYilong/ChenYilong --jq .permissions)
+          echo "$permissions"
+          [[ "$permissions" == *'"push":true'* ]] || { echo "::error::The token cannot push to ChenYilong/ChenYilong."; exit 1; }
       - name: Publish screenshots
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          SCREENSHOT_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
           HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}

@@ -5,7 +5,7 @@
 # fork's token is read-only, so `Example screenshots` cannot comment; this runs afterwards from the default branch with
 # a write token. The folder is untrusted: only regular .png files with a plain name, at most 5 MB each and 50 in all,
 # are passed on to scripts/ci-publish-screenshots.sh, which commits them and writes or updates the one comment.
-# Needs GITHUB_TOKEN, GH_TOKEN, GITHUB_REPOSITORY, GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY and, from the finished iOS
+# Needs SCREENSHOT_TOKEN, GH_TOKEN, GITHUB_REPOSITORY, GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY and, from the finished iOS
 # run, SOURCE_RUN_ID, HEAD_OWNER, HEAD_BRANCH, HEAD_SHA.
 # Exit 0 also when there is nothing to post (no screenshot, or no open pull request with that head any more).
 set -euo pipefail

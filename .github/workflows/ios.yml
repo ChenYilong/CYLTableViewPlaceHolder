@@ -454,8 +454,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Shows every demo's screenshot inline: in this job's summary and in one pull request comment updated in place.
-  # The images are committed to the `ci-screenshots` branch, one folder per pull request or branch; a fork's
-  # read-only token cannot push, so its run only links the artifacts. See docs/CI-CD.md.
+  # The images are committed to a branch of ChenYilong/ChenYilong with the secret SWIFT_MIRROR_TOKEN, one folder per pull
+  # request or branch; a fork's run has no secret, so it only links the artifacts. See docs/CI-CD.md.
   screenshots:
     name: Example screenshots
     needs: [ changes, examples ]
@@ -464,7 +464,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
@@ -473,9 +473,18 @@ jobs:
           pattern: example-screenshot-*
           merge-multiple: true
           path: build/screenshots
+      # Booleans only; nothing is written unless the token may push to the image repository.
+      - name: Screenshot repository permissions
+        env:
+          GH_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then echo "::notice::No screenshot token in this run."; exit 0; fi
+          permissions=$(gh api repos/ChenYilong/ChenYilong --jq .permissions)
+          echo "$permissions"
+          [[ "$permissions" == *'"push":true'* ]] || { echo "::error::The token cannot push to ChenYilong/ChenYilong."; exit 1; }
       - name: Publish screenshots
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          SCREENSHOT_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
