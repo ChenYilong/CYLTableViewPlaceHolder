@@ -823,6 +823,63 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] An input bar the page adds with `additionalSafeAreaInsets` under a hidden tab bar is not a drawn tab bar:
+    //      the footer keeps its room above it, also with the page inside a navigation controller.
+    // [CN] 标签栏隐藏时页面用 `additionalSafeAreaInsets` 加的输入栏不是自绘标签栏：刷新尾仍在其上方占位，页面位于导航控制器内时亦然。
+    func testAnInputBarUnderAHiddenTabBarKeepsTheFooterAboveIt() {
+        for inNavigation in [false, true] {
+            for bySetter in hidingWays {
+                for back in [false, true] {
+                    assertFooterAboveAnInputBar(inNavigation: inNavigation, bySetter: bySetter, back: back)
+                }
+            }
+        }
+    }
+
+    private func assertFooterAboveAnInputBar(inNavigation: Bool, bySetter: Bool, back: Bool) {
+        let name = "navigation \(inNavigation), setTabBarHidden \(bySetter), back \(back)"
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        let input = UIView()
+        page.view.addSubview(table)
+        page.view.addSubview(input)
+        table.translatesAutoresizingMaskIntoConstraints = false
+        input.translatesAutoresizingMaskIntoConstraints = false
+        page.additionalSafeAreaInsets.bottom = 49
+        NSLayoutConstraint.activate([
+            table.topAnchor.constraint(equalTo: page.view.topAnchor),
+            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            table.bottomAnchor.constraint(equalTo: page.view.bottomAnchor),
+            input.topAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor),
+            input.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            input.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            input.heightAnchor.constraint(equalToConstant: 49)
+        ])
+        let tabs = show(tabs: inNavigation ? UINavigationController(rootViewController: page) : page)
+        hideTabBar(of: tabs, bySetter: bySetter)
+        spin()
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        XCTAssertNil(footer.tabBarOverlap(of: table), name)
+        if back {
+            footer.beginRefreshing()
+            for _ in 0..<20 where footer.state != .refreshing { spin() }
+            spin()
+            spin()
+        }
+        XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5, name)
+        XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY,
+                                 input.convert(input.bounds, to: nil).minY + 1, "\(name): above the input bar")
+        if back { footer.endRefreshing() }
+        window?.isHidden = true
+    }
+
     // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area, the list ends at it.
     // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域，列表止于其顶部。
     func testAListThatEndsAtAReplacedBarAddsNothing() throws {

@@ -270,12 +270,13 @@ extension CYLRefreshFooter {
     //      is not under a bar (no bar, a pushed page that hides it, a view that ends above it).
     //      A container may hide the system bar and draw its own in the same place (CYLTabBarController's flat style):
     //      the selected page then gets that bar as `additionalSafeAreaInsets`. A hidden system bar alone is no bar,
-    //      also when the view ends where it would start (an input bar of the page's own).
+    //      also when the view ends where it would start (an input bar of the page's own). An input bar the page adds
+    //      with `additionalSafeAreaInsets` is a view of the page below its safe area: no tab bar either.
     // [CN] 底部标签栏盖住 `scrollView` 的高度；视图止于标签栏顶部（不透明标签栏）时为 0，视图不在标签栏下（没有标签栏、
     //      push 的页面隐藏了标签栏、视图止于标签栏上方）时为 nil。
     //      容器可能隐藏系统标签栏并在原处自绘（CYLTabBarController 的扁平样式）：这时选中页面通过
     //      `additionalSafeAreaInsets` 得到标签栏高度。只隐藏系统标签栏则没有标签栏，即使视图恰好止于其原起点（页面
-    //      自己的输入栏）。
+    //      自己的输入栏）。页面用 `additionalSafeAreaInsets` 加的输入栏是页面自身位于安全区域下方的视图，同样不算标签栏。
     func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
         // [EN] A driven layout's own scroll view is not the app's list: the host feeds the pull from the view's edge,
         //      so a part reserved for the bar would move the arming point and the loading position.
@@ -309,9 +310,29 @@ extension CYLRefreshFooter {
         // [CN] 自绘标签栏：仅限到达页面安全区域下缘的视图，止于其上方的视图不算。
         if page.additionalSafeAreaInsets.bottom > 0 {
             let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
-            if viewFrame.maxY >= safeBottom - 0.5 { return scrollView.safeAreaInsets.bottom }
+            if viewFrame.maxY >= safeBottom - 0.5
+                && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2) {
+                return scrollView.safeAreaInsets.bottom
+            }
         }
         return nil
+    }
+
+    // [EN] Whether `view` shows a view of its own wholly below `edge` (window coordinates), at least `minWidth` wide:
+    //      an input bar of the page. A drawn tab bar belongs to the tab bar controller, outside the page. Scroll views
+    //      are not searched: their content reaches below the edge.
+    // [CN] `view` 是否有整体位于 `edge`（窗口坐标）下方、宽度不小于 `minWidth` 的自身视图，即页面的输入栏。自绘标签栏属于
+    //      标签栏控制器，不在页面内。不搜索滚动视图：其内容本就延伸到该边缘下方。
+    private func hasOwnBar(in view: UIView, under edge: CGFloat, minWidth: CGFloat) -> Bool {
+        if view is UIScrollView { return false }
+        return view.subviews.contains { subview in
+            if subview.isHidden || subview.alpha < 0.01 { return false }
+            let frame = view.convert(subview.frame, to: nil)
+            if !(subview is UIScrollView), frame.minY >= edge - 0.5, frame.height > 0.5, frame.width >= minWidth {
+                return true
+            }
+            return hasOwnBar(in: subview, under: edge, minWidth: minWidth)
+        }
     }
 }
 
