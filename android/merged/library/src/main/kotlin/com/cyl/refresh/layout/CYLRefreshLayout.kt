@@ -391,6 +391,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         ) return
         if (!(mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective)) return
         val scrollable = content.scrollableView
+        // For a ScrollView or NestedScrollView, the padded end moves with the padding. The example's Refresh tab
+        // sets that padding on each pre-draw when the tab bar moves, so a held footer can be released then. This is
+        // intended: the padding gives the list room to scroll, as added items do.
         if (!scrollable.canScrollDownPastPadding()) return
         mKernel.moveSpinner(0, false)
         scrollable.scrollBy(0, -spinner)
@@ -1091,8 +1094,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      */
     override fun canScrollVertically(direction: Int): Boolean {
         val scrollable = mRefreshContent?.scrollableView
-        // Downwards, the content's end is the padded end (canScrollDownPastPadding), the same one the footer and the
-        // load use.
+        // Downwards, the content's end is the one canScrollDownPastPadding checks, the same one the footer uses.
+        // For a ScrollView or NestedScrollView that end is the padded end, and the check answers no from one pixel
+        // before it (its one-pixel tolerance). This layout then answers for itself, so the gesture goes to a parent
+        // only when this layout cannot scroll down either. This does not change where the list stops.
         val contentScrolls =
             if (direction > 0) scrollable?.canScrollDownPastPadding() else scrollable?.canScrollVertically(direction)
         if (contentScrolls == true) return true

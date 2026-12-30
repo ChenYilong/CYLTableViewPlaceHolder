@@ -259,6 +259,9 @@ class TabBarInsetTest {
      */
     @Test
     fun aRefreshRootLayoutRestsItsFooterAtTheBarsTopWhenItIsTheReceiver() {
+        // StackPage.push calls the helper on the Refresh tab's root, the refresh layout itself
+        // (RefreshExamplesPage.root), so this test uses the layout as receiver. The list as receiver
+        // has its own test, aRefreshFooterRestsAtTheBarsTopWhenItMeasuresFromTheBar.
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = RecyclerView(activity).apply { layoutManager = LinearLayoutManager(activity) }
         val layout = CYLRefreshLayout(activity)
