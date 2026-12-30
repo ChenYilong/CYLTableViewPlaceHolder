@@ -162,6 +162,7 @@
 | [2026-12-30 pull request #108 的 Mac 验证（`49779fa1`）](#2026-12-30-pull-request-108-的-mac-验证49779fa1--2026-12-30-mac-verification-of-pull-request-108-at-49779fa1) | [2026-12-30 Mac verification of pull request #108 at `49779fa1`](#2026-12-30-pull-request-108-的-mac-验证49779fa1--2026-12-30-mac-verification-of-pull-request-108-at-49779fa1) |
 | [2026-12-30 pull request #108：可见标签栏之上的工具栏与输入栏](#2026-12-30-pull-request-108可见标签栏之上的工具栏与输入栏--2026-12-30-pull-request-108-toolbar-and-input-bar-above-a-visible-tab-bar) | [2026-12-30 pull request #108: toolbar and input bar above a visible tab bar](#2026-12-30-pull-request-108可见标签栏之上的工具栏与输入栏--2026-12-30-pull-request-108-toolbar-and-input-bar-above-a-visible-tab-bar) |
 | [2026-12-30 pull request #108：不透明标签栏下的示例页与隐藏标签栏下的输入栏](#2026-12-30-pull-request-108不透明标签栏下的示例页与隐藏标签栏下的输入栏--2026-12-30-pull-request-108-example-pages-under-an-opaque-bar-and-an-input-bar-under-a-hidden-bar) | [2026-12-30 pull request #108: example pages under an opaque bar and an input bar under a hidden bar](#2026-12-30-pull-request-108不透明标签栏下的示例页与隐藏标签栏下的输入栏--2026-12-30-pull-request-108-example-pages-under-an-opaque-bar-and-an-input-bar-under-a-hidden-bar) |
+| [2026-12-30 TODO pull request #108：扁平样式下导航控制器标签页内的输入栏](#2026-12-30-todo-pull-request-108扁平样式下导航控制器标签页内的输入栏--2026-12-30-pull-request-108-input-bar-inside-a-navigation-tab-in-the-flat-style) | [2026-12-30 pull request #108: input bar inside a navigation tab in the flat style](#2026-12-30-todo-pull-request-108扁平样式下导航控制器标签页内的输入栏--2026-12-30-pull-request-108-input-bar-inside-a-navigation-tab-in-the-flat-style) |
 
 <!-- docs-navigation:end -->
 
@@ -5486,3 +5487,12 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 | 满分 100：两个问题都修复，新测试在无修复时失败，iOS 26.5 与 17.5 测试、门禁、构建通过，文档与代码一致。及格 60：复现与限制已记录。 | Full marks (100): both are fixed, new tests fail without the fix, tests on iOS 26.5 and 17.5, gates and builds pass, docs match the code. Pass (60): reproduction and limits are recorded. |
 | 结果：`022937e`（示例页）、`0895368`（库与测试）。475 项单元测试与 5 项旋转测试在两个系统上 0 失败；上一条的两项 TODO 已处理。 | Result: `022937e` (example pages) and `0895368` (library and test). 475 unit tests and 5 rotation tests, 0 failures on both systems; both TODOs of the entry above are addressed. |
 | TODO（分数 0）：页面视图之外（窗口、标签控制器视图）的输入栏在隐藏标签栏下仍遮住刷新尾。TODO（分数 0）：示例之外的页面在不透明标签栏下需自行设置 `extendedLayoutIncludesOpaqueBars`。 | TODO (score 0): an input bar outside the page's view (window, tab controller view) under a hidden tab bar still covers the footer. TODO (score 0): pages other than the two examples need their own `extendedLayoutIncludesOpaqueBars` under an opaque tab bar. |
+
+## 2026-12-30 TODO pull request #108：扁平样式下导航控制器标签页内的输入栏 / 2026-12-30 pull request #108: input bar inside a navigation tab in the flat style
+
+| 中文 | English |
+| --- | --- |
+| 日期 2026-12-30，分支 `ChenYilong/acceptance-criterion`（起点 `2887de48`）。协调会话派发给 Mac 会话，原文见英文栏。 | Date 2026-12-30, branch `ChenYilong/acceptance-criterion` (from `2887de48`), a Mac session. Excerpts of the task text, verbatim: "A fresh non-author review scored it 86/100 (gate 90)."; "Top finding (-8): in FLAT style with a navigation-controller tab, an inner page input bar made with additionalSafeAreaInsets covers the footer"; "Owner rule (item 76): a case that is worse than master must be fixed before merge. Apply it here."; "Commit LOCALLY only. Do NOT push." |
+| 满分 100：在 master 与 `2887de48` 上复现；若更差则修复并有无修复即失败的测试，iOS 26.5 与 17.5 测试、门禁、15.0 编译通过，文档一致。及格 60：复现结果已记录。 | Full marks (100): reproduced on master and `2887de48`; if worse, fixed with a test that fails without the fix, tests on iOS 26.5 and 17.5, gates and the 15.0 build pass, docs match. Pass (60): the reproduction is recorded. |
+| 仓库外读取：评审报告 `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-octopus/8a7708aa-b2ee-4c50-be94-18329a83aeb7/scratchpad/pr108-review-2887de48.md`（顾问授权：任务指定先读，用于复现首要问题）。 | Outside read: the review report at the path in the Chinese column, authorized by the advisor (named by the task as the first thing to read; needed to reproduce its top finding). |
+
