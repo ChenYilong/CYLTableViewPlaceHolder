@@ -336,10 +336,13 @@ extension CYLRefreshFooter {
         guard bar.window === window || bar.isHidden, let barContainer = bar.superview else { return nil }
         let barFrame = barContainer.convert(bar.frame, to: nil)
         let viewFrame = container.convert(scrollView.frame, to: nil)
-        // [EN] A bar at the top (iPad) or below the screen, or a view that ends above the bar, is not under it.
-        // [CN] 顶部标签栏（iPad）、已移出屏幕的标签栏，或止于标签栏上方的视图，都不算。
-        let barAtBottom = barFrame.minY < window.bounds.maxY - 0.5 && barFrame.maxY >= window.bounds.maxY - 0.5
-            && barFrame.minY > window.bounds.midY && viewFrame.maxY >= barFrame.minY - 0.5
+        // [EN] A bar at the top (iPad) or below the tab controller, or a view that ends above the bar, is not under it.
+        //      The tab controller's view, not the window: it can end above the window's bottom (embedded).
+        // [CN] 顶部标签栏（iPad）、已移出标签控制器的标签栏，或止于标签栏上方的视图，都不算。以标签控制器的视图而非窗口为准：
+        //      它可能止于窗口底部之上（嵌入）。
+        let area = tabs.viewIfLoaded.map { $0.convert($0.bounds, to: nil) } ?? window.bounds
+        let barAtBottom = barFrame.minY < area.maxY - 0.5 && barFrame.maxY >= area.maxY - 0.5
+            && barFrame.minY > area.midY && viewFrame.maxY >= barFrame.minY - 0.5
         if !bar.isHidden {
             return barAtBottom ? max(0, viewFrame.maxY - barFrame.minY) : nil
         }
@@ -349,6 +352,7 @@ extension CYLRefreshFooter {
             let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
             if viewFrame.maxY >= safeBottom - 0.5
                 && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
+                && !hasPinnedBar(on: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
                 && !hasContentAboveTheReplacedBar(from: owner, to: page, in: tabs) {
                 return scrollView.safeAreaInsets.bottom
             }
@@ -376,9 +380,9 @@ extension CYLRefreshFooter {
 
     // [EN] Whether `view` shows a view of its own wholly below `edge` (window coordinates), at least `minWidth` wide:
     //      an input bar of the page. A drawn tab bar belongs to the tab bar controller, outside the page. Scroll views
-    //      are not searched: their content reaches below the edge.
+    //      are not searched: their content reaches below the edge (`hasPinnedBar` handles a page that is one).
     // [CN] `view` 是否有整体位于 `edge`（窗口坐标）下方、宽度不小于 `minWidth` 的自身视图，即页面的输入栏。自绘标签栏属于
-    //      标签栏控制器，不在页面内。不搜索滚动视图：其内容本就延伸到该边缘下方。
+    //      标签栏控制器，不在页面内。不搜索滚动视图：其内容本就延伸到该边缘下方（页面本身是滚动视图时见 `hasPinnedBar`）。
     private func hasOwnBar(in view: UIView, under edge: CGFloat, minWidth: CGFloat) -> Bool {
         if view is UIScrollView { return false }
         return view.subviews.contains { subview in
@@ -388,6 +392,33 @@ extension CYLRefreshFooter {
                 return true
             }
             return hasOwnBar(in: subview, under: edge, minWidth: minWidth)
+        }
+    }
+
+    // [EN] An input bar pinned to a scroll-view page: a direct subview whose top or bottom is constrained to the bottom
+    //      of the frame or safe area layout guide, placed under `edge`. Its position comes from that constraint: a
+    //      scroll is reported before Auto Layout moves the bar, so its frame is stale then. Others are not recognized.
+    // [CN] 固定在滚动视图页面上的输入栏：直接子视图，顶部或底部约束到 frame 或安全区域布局参考线的底部，且位于 `edge`
+    //      之下。位置由该约束推算：滚动通知早于自动布局移动输入栏，此时它的 frame 是旧值。其他摆放方式不被识别。
+    private func hasPinnedBar(on view: UIView, under edge: CGFloat, minWidth: CGFloat) -> Bool {
+        guard let list = view as? UIScrollView else { return false }
+        let frameBottom = list.convert(list.bounds, to: nil).maxY
+        return list.constraints.contains { pin in
+            let barFirst = pin.firstItem is UIView
+            guard let bar = (barFirst ? pin.firstItem : pin.secondItem) as? UIView, bar.superview === list,
+                  !bar.isHidden, bar.alpha >= 0.01, bar.frame.height > 0.5, bar.frame.width >= minWidth,
+                  (barFirst ? pin.secondAttribute : pin.firstAttribute) == .bottom else { return false }
+            let barEdge = barFirst ? pin.firstAttribute : pin.secondAttribute
+            let guide = barFirst ? pin.secondItem : pin.firstItem
+            var bottom = frameBottom
+            if guide === list.safeAreaLayoutGuide {
+                bottom -= list.safeAreaInsets.bottom
+            } else if guide !== list.frameLayoutGuide {
+                return false
+            }
+            bottom += barFirst ? pin.constant : -pin.constant
+            guard barEdge == .top || barEdge == .bottom else { return false }
+            return bottom - (barEdge == .bottom ? bar.frame.height : 0) >= edge - 0.5
         }
     }
 }

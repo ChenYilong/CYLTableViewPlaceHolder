@@ -4,6 +4,12 @@
 
 ### Fixed / 修复
 
+- iOS: a tab controller that does not reach the window bottom (embedded above other content) now has its bar measured against its
+  own view, so the refresh footer uses the bar's area there too instead of adding its height above the bar. /
+  iOS：底部未到达窗口底部的标签控制器（嵌在其他内容上方），其标签栏现在相对控制器自身视图判断，刷新尾在那里同样使用标签栏区域，不再在标签栏上方叠加自身高度。
+- iOS: under a hidden tab bar, an input bar pinned to a `UITableViewController` page (a direct subview constrained to
+  the bottom of the table's frame or safe area layout guide) is no longer taken for a drawn tab bar: the footer stays above it. /
+  iOS：隐藏标签栏时，固定在 `UITableViewController` 页面上的输入栏（表格的直接子视图，约束到其 frame 或安全区域布局参考线底部）不再被当作自绘标签栏：刷新尾位于其上方。
 - iOS: a refresh footer the app hides (`isHidden = true`) no longer leaves the last row behind an opaque tab bar when the
   safe area leaves the bar out (a page that extends under the bar, right after a push; not with `contentInsetAdjustmentBehavior = .never`, where a
   hidden footer still reserves nothing). It adds only the missing part of

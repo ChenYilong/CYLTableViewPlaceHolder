@@ -388,6 +388,110 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): the safe area is the footer's room")
     }
 
+    // [EN] A tab controller that ends above the window's bottom (embedded): its bar is measured against its
+    //      own view, so the list ends at that bar.
+    // [CN] 底部未到达窗口底部的标签控制器（嵌入）：标签栏相对它自己的视图判断，列表止于该标签栏。
+    func testATabControllerEndingAboveTheWindowsBottomKeepsTheBarArea() {
+        for back in [false, true] {
+            assertEmbeddedListEndsAtItsBar(back: back)
+        }
+    }
+
+    private func assertEmbeddedListEndsAtItsBar(back: Bool) {
+        let name = "back \(back)"
+        let (page, table) = listPage(inputBar: nil)
+        page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+        let tabs = UITabBarController()
+        tabs.viewControllers = [page]
+        let container = UIViewController()
+        self.window?.isHidden = true
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = container
+        self.window = window
+        window.makeKeyAndVisible()
+        container.addChild(tabs)
+        tabs.view.frame = CGRect(x: 0, y: 0, width: window.bounds.width, height: window.bounds.height - 200)
+        tabs.view.autoresizingMask = []
+        container.view.addSubview(tabs.view)
+        tabs.didMove(toParent: container)
+        spin()
+        let footer = restingFooter(back: back, in: table)
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        XCTAssertLessThan(barTop, window.bounds.maxY - 200, name)
+        let lastRow = IndexPath(row: table.numberOfRows(inSection: 0) - 1, section: 0)
+        XCTAssertEqual(table.convert(table.rectForRow(at: lastRow), to: nil).maxY, barTop, accuracy: 1,
+                       "\(name): the last row ends at the bar")
+        XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                       "\(name): the footer starts at the bar")
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): the safe area is the footer's room")
+    }
+
+    // [EN] An automatic footer at rest, or a spring-back footer while it loads, scrolled to the list's end.
+    // [CN] 静止的自动刷新尾，或加载中的回弹刷新尾，列表滚到末尾。
+    private func restingFooter(back: Bool, in table: UITableView) -> CYLRefreshFooter {
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        if back {
+            footer.beginRefreshing()
+            for _ in 0..<20 where footer.state != .refreshing { spin() }
+            spin()
+            spin()
+        }
+        scrollToEnd(table)
+        return footer
+    }
+
+    // [EN] The tab's child is a table view controller, so its view is the list: an input bar pinned to that view's
+    //      frame under a hidden tab bar is still the page's own bar.
+    // [CN] 标签页的子控制器是表格控制器，其视图就是列表：隐藏标签栏时固定在该视图框架上的输入栏仍是页面自己的输入栏。
+    func testAnInputBarPinnedToATableViewControllerKeepsTheFooterAboveIt() {
+        for bySetter in hidingWays {
+            for back in [false, true] {
+                assertFooterAboveAPinnedInputBar(bySetter: bySetter, back: back)
+            }
+        }
+    }
+
+    private func assertFooterAboveAPinnedInputBar(bySetter: Bool, back: Bool) {
+        let name = "setTabBarHidden \(bySetter), back \(back)"
+        let page = UITableViewController(style: .plain)
+        page.tableView.dataSource = self
+        page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+        let tabs = show(tabs: page)
+        hideTabBar(of: tabs, bySetter: bySetter)
+        page.additionalSafeAreaInsets.bottom = 49
+        let table: UITableView = page.tableView
+        let input = pinInputBar(to: table)
+        spin()
+        let footer = restingFooter(back: back, in: table)
+        let inputFrame = input.convert(input.bounds, to: nil)
+        table.setContentOffset(CGPoint(x: 0, y: table.contentOffset.y - 100), animated: false)
+        spin()
+        XCTAssertEqual(input.convert(input.bounds, to: nil).minY, inputFrame.minY, accuracy: 0.5,
+                       "\(name): the input bar does not scroll")
+        scrollToEnd(table)
+        XCTAssertNil(footer.tabBarOverlap(of: table), name)
+        XCTAssertEqual(table.contentInset.bottom, footer.frame.height, accuracy: 0.5, name)
+        XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY, inputFrame.minY + 1,
+                                 "\(name): above the input bar")
+    }
+
+    private func pinInputBar(to table: UITableView) -> UIView {
+        let input = UIView()
+        input.translatesAutoresizingMaskIntoConstraints = false
+        table.addSubview(input)
+        NSLayoutConstraint.activate([
+            input.topAnchor.constraint(equalTo: table.safeAreaLayoutGuide.bottomAnchor),
+            input.leadingAnchor.constraint(equalTo: table.frameLayoutGuide.leadingAnchor),
+            input.trailingAnchor.constraint(equalTo: table.frameLayoutGuide.trailingAnchor),
+            input.heightAnchor.constraint(equalToConstant: 49)
+        ])
+        return input
+    }
+
     // [EN] UIKit leaves an opaque bar out of the safe area of a page that extends under it. A hidden footer then adds
     //      the missing part, never its own height, and gives it back once the safe area covers the bar.
     // [CN] 页面延伸到不透明标签栏下方时，UIKit 的安全区域不含标签栏。隐藏的刷新尾此时只补缺少的部分，不加自身高度；安全区域覆盖标签栏后归还。
