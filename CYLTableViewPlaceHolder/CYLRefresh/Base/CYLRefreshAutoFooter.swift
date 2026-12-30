@@ -96,14 +96,14 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      *      content. [CN] 把刷新尾的底部 inset 从旧滚动视图移到新滚动视图，并把刷新尾放在内容之后。
      */
     open override func willMove(toSuperview newSuperview: UIView?) {
-        if let oldScrollView = scrollView, !isHidden {
+        if let oldScrollView = scrollView, !isHidden || reservedInset != 0 {
             reserve(0, in: oldScrollView)
         }
         super.willMove(toSuperview: newSuperview)
 
         // 新的父控件
         if let scrollView = scrollView {
-            if !isHidden {
+            if !isHidden || wantedInset > 0 {
                 reserve(wantedInset, in: scrollView)
             }
 
@@ -209,6 +209,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         //      the bar stays as written.
         // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。
         let part = reservedPart(in: scrollView)
+        if isHidden { return barShortfall(in: scrollView, without: part) }
         if scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
             return max(0, overlap - (scrollView.cylInsetB - part))
         }
@@ -227,7 +228,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     private func updateReservedInset() {
-        guard !updatingReservedInset, !isHidden, superview === scrollView, let scrollView = scrollView,
+        guard !updatingReservedInset, superview === scrollView, let scrollView = scrollView,
               scrollView.window != nil else { return }
         // [EN] Without a bar nothing is added again, so this waits for the give-back. With inset adjustment off under a
         //      bar,
@@ -292,8 +293,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      * [CN] 刷新尾滚动到可见时自动加载（`triggerAutomaticallyRefreshPercent`）。
      */
     open override func scrollViewContentOffsetDidChange(_ change: [AnyHashable: Any]?) {
-        super.scrollViewContentOffsetDidChange(change)
-        updateReservedInset()
+        sharingTabBarOverlap {
+            super.scrollViewContentOffsetDidChange(change)
+            updateReservedInset()
+        }
 
         if state != .idle || !isAutomaticallyRefresh || !isRefreshEnabled || cylY == 0 ||
             scrollView?.cylHeader?.isRefreshing == true { return }
@@ -318,6 +321,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 beginRefreshing()
             }
         }
+    }
+
+    override func hiddenContentOffsetDidChange() {
+        if reservedInset != 0 { sharingTabBarOverlap { updateReservedInset() } }
     }
 
     /**
@@ -501,8 +508,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     /**
-     * [EN] Hiding gives the footer's bottom inset back (and ends a load); showing takes it again.
-     * [CN] 隐藏时归还刷新尾的底部 inset（并结束加载）；显示时重新占用。
+     * [EN] Hiding gives the footer's bottom inset back (and ends a load), keeping only a part of the tab bar the safe
+     *      area misses; showing takes it again.
+     * [CN] 隐藏时归还刷新尾的底部 inset（并结束加载），仅保留安全区域缺少的标签栏部分；显示时重新占用。
      */
     open override var isHidden: Bool {
         get { super.isHidden }
@@ -514,7 +522,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             if !lastHidden && newValue {
                 state = .idle
 
-                if let scrollView = scrollView { reserve(0, in: scrollView) }
+                if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
             } else if lastHidden && !newValue {
                 if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
 

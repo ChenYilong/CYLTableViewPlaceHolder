@@ -22,6 +22,8 @@
 
 import UIKit
 
+// swiftlint:disable file_length - the tab bar area rules share the footer state they read
+
 /**
  * [EN] The base class of the pull-up (load more) controls; set one as a scroll view's `cylFooter`.
  * [CN] 上拉加载更多控件的基类；设为滚动视图的 `cylFooter` 使用。
@@ -32,6 +34,10 @@ open class CYLRefreshFooter: CYLRefreshComponent {
     // [EN] The view of `cyl_updateNoMoreDataImage:`. [CN] `cyl_updateNoMoreDataImage:` 的视图。
     fileprivate weak var noMoreDataImageView: UIImageView?
     private var storedAutomaticallyHidden = false
+    // [EN] `tabBarOverlap` inside `sharingTabBarOverlap`: computed once, reused, dropped when the outermost one ends.
+    // [CN] `sharingTabBarOverlap` 内的 `tabBarOverlap`：只计算一次并复用，最外层结束时丢弃。
+    fileprivate var overlapSharers = 0
+    fileprivate var sharedOverlap: CGFloat??
 
     // MARK: - Factories
 
@@ -247,6 +253,30 @@ extension CYLRefreshFooter {
         return max(0, overlap - others)
     }
 
+    // [EN] A hidden footer reserves nothing of its own. It still adds the part of the bar the safe area misses (an
+    //      opaque bar over a page that extends below it), so the last row stays above the bar; `own` is its part of the
+    //      current inset. With inset adjustment off the app's insets handle the bar.
+    // [CN] 隐藏的刷新尾不为自身保留空间，但仍补上安全区域缺少的标签栏部分（不透明标签栏下方的延伸页面），使最后一行停在标签栏
+    //      上方；`own` 为它在当前 inset 中的部分。关闭 inset 调整时由应用的 inset 处理标签栏。
+    func barShortfall(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
+        guard scrollView.contentInsetAdjustmentBehavior != .never, let overlap = tabBarOverlap(of: scrollView),
+              scrollView.safeAreaInsets.bottom < overlap - 0.5 else { return 0 }
+        return max(0, overlap - (scrollView.cylInsetB - own))
+    }
+
+    // [EN] Runs `body` with one `tabBarOverlap` of this footer's scroll view: it walks the responder chain and, under a
+    //      replaced bar, the page's views, and one offset change asks several times. `body` must not move the bar.
+    // [CN] 在 `body` 内本刷新尾滚动视图的 `tabBarOverlap` 只计算一次：它会遍历响应链（自绘标签栏下还遍历页面视图），而一次
+    //      offset 变化会多次询问。`body` 不得移动标签栏。
+    func sharingTabBarOverlap(_ body: () -> Void) {
+        overlapSharers += 1
+        defer {
+            overlapSharers -= 1
+            if overlapSharers == 0 { sharedOverlap = nil }
+        }
+        body()
+    }
+
     // [EN] Whether the page under a visible tab bar adds its own bottom safe area: `additionalSafeAreaInsets` or a
     //      shown navigation toolbar. A hidden bar's additional inset is the replaced bar itself (`tabBarOverlap`).
     // [CN] 可见标签栏下的页面是否自己增加了底部安全区域：`additionalSafeAreaInsets` 或显示中的导航工具栏。标签栏隐藏时的额外 inset
@@ -278,6 +308,14 @@ extension CYLRefreshFooter {
     //      `additionalSafeAreaInsets` 得到标签栏高度。只隐藏系统标签栏则没有标签栏，即使视图恰好止于其原起点（页面
     //      自己的输入栏）。页面用 `additionalSafeAreaInsets` 加的输入栏是页面自身位于安全区域下方的视图，同样不算标签栏。
     func tabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
+        guard overlapSharers > 0, scrollView === self.scrollView else { return measuredTabBarOverlap(of: scrollView) }
+        if let shared = sharedOverlap { return shared }
+        let overlap = measuredTabBarOverlap(of: scrollView)
+        sharedOverlap = .some(overlap)
+        return overlap
+    }
+
+    private func measuredTabBarOverlap(of scrollView: UIScrollView) -> CGFloat? {
         // [EN] A driven layout's own scroll view is not the app's list: the host feeds the pull from the view's edge,
         //      so a part reserved for the bar would move the arming point and the loading position.
         // [CN] 驱动布局的自有滚动视图不是应用的列表：宿主从视图边缘输入拉动，为标签栏预留会改变就绪点和加载位置。

@@ -1310,7 +1310,10 @@ open class CYLRefreshComponent: UIView {
         }
 
         // 看不见
-        if isHidden && !notifiesWhenHidden { return }
+        if isHidden && !notifiesWhenHidden {
+            if keyPath == CYLRefreshKeyPathContentOffset { hiddenContentOffsetDidChange() }
+            return
+        }
         if keyPath == CYLRefreshKeyPathContentOffset {
             scrollViewContentOffsetDidChange(dictionary)
             let dragging = scrollView?.isDragging == true
@@ -1329,6 +1332,10 @@ open class CYLRefreshComponent: UIView {
     }
 
     // MARK: Subclass hooks
+
+    // [EN] The offset moved while hidden: a footer that still holds a part of the bottom inset checks it again.
+    // [CN] 隐藏时 offset 变化：仍占用部分底部 inset 的刷新尾重新检查该部分。
+    func hiddenContentOffsetDidChange() {}
 
     /**
      * [EN] Called after the control is attached to `scrollView`; call super.

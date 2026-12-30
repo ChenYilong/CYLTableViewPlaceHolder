@@ -346,6 +346,100 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             line: line)
     }
 
+    // [EN] Flat style in a navigation tab: the tab's own child is the navigation controller, so its added inset is the
+    //      drawn bar, not content above it. The last row and the footer's top sit at the drawn bar's top.
+    // [CN] 导航控制器标签页中的扁平样式：标签页的直接子控制器是导航控制器，它增加的 inset 就是自绘标签栏而非其上方内容。最后一行与
+    //      刷新尾顶部都位于自绘标签栏顶部。
+    func testAReplacedBarInANavigationTabEndsTheListAtItsTop() {
+        for bySetter in hidingWays {
+            for back in [false, true] {
+                assertListEndsAtTheReplacedBar(bySetter: bySetter, back: back)
+            }
+        }
+    }
+
+    private func assertListEndsAtTheReplacedBar(bySetter: Bool, back: Bool) {
+        let name = "setTabBarHidden \(bySetter), back \(back)"
+        let (page, table) = listPage(inputBar: nil)
+        let navigation = UINavigationController(rootViewController: page)
+        let tabs = show(tabs: navigation)
+        hideTabBar(of: tabs, bySetter: bySetter)
+        navigation.additionalSafeAreaInsets.bottom = 49
+        spin()
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        if back {
+            footer.beginRefreshing()
+            for _ in 0..<20 where footer.state != .refreshing { spin() }
+            spin()
+            spin()
+        }
+        scrollToEnd(table)
+        guard let window = window else { return XCTFail(name) }
+        let barTop = window.bounds.maxY - navigation.view.safeAreaInsets.bottom
+        let lastRow = IndexPath(row: table.numberOfRows(inSection: 0) - 1, section: 0)
+        XCTAssertEqual(table.convert(table.rectForRow(at: lastRow), to: nil).maxY, barTop, accuracy: 1,
+                       "\(name): the last row ends at the bar")
+        XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                       "\(name): the footer starts at the bar")
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): the safe area is the footer's room")
+    }
+
+    // [EN] UIKit leaves an opaque bar out of the safe area of a page that extends under it. A hidden footer then adds
+    //      the missing part, never its own height, and gives it back once the safe area covers the bar.
+    // [CN] 页面延伸到不透明标签栏下方时，UIKit 的安全区域不含标签栏。隐藏的刷新尾此时只补缺少的部分，不加自身高度；安全区域覆盖标签栏后归还。
+    func testAHiddenFooterKeepsTheLastRowAboveAnOpaqueBarTheSafeAreaMisses() throws {
+        for back in [false, true] {
+            for hideFirst in [false, true] {
+                try assertHiddenFooterAboveAnOpaqueBar(back: back, hideFirst: hideFirst)
+            }
+        }
+    }
+
+    private func assertHiddenFooterAboveAnOpaqueBar(back: Bool, hideFirst: Bool) throws {
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        let name = "back \(back), hidden before attach \(hideFirst)"
+        let page = UITableViewController(style: .plain)
+        page.tableView.dataSource = self
+        page.tableView.rowHeight = 50
+        page.tableView.estimatedRowHeight = 0
+        page.extendedLayoutIncludesOpaqueBars = true
+        page.tabBarItem = UITabBarItem(title: "a", image: nil, tag: 0)
+        if hideFirst { footer.isHidden = true }
+        page.tableView.cylFooter = footer
+        let tabs = UITabBarController()
+        tabs.viewControllers = [UINavigationController(rootViewController: page)]
+        tabs.tabBar.isTranslucent = false
+        self.window?.isHidden = true
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = tabs
+        self.window = window
+        window.makeKeyAndVisible()
+        spin()
+        if !hideFirst { footer.isHidden = true }
+        spin()
+        let table: UITableView = page.tableView
+        let barHeight = window.bounds.maxY - tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        let missing = barHeight - table.safeAreaInsets.bottom
+        try XCTSkipIf(missing <= 0.5, "this runtime's safe area covers an opaque bar")
+        assertRowClearsTheBar(table, tabs, "\(name), hidden")
+        XCTAssertEqual(table.contentInset.bottom, missing, accuracy: 0.5, "\(name): only the missing part")
+        page.additionalSafeAreaInsets.bottom = missing
+        spin()
+        spin()
+        // [EN] Given back at the next scroll, as a shown footer does. [CN] 下次滚动时归还，与显示中的刷新尾一致。
+        assertRowClearsTheBar(table, tabs, "\(name), covered")
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): the safe area covers the bar")
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): nothing is counted twice")
+    }
+
     // [EN] Limit: an app write equal to the bar height, over the footer's own 83, has the same value as the footer's
     //      write.
     // [CN] 限制：覆盖刷新尾自身 83 且等于标签栏高度的应用写入，与刷新尾写入的值相同。

@@ -179,8 +179,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
      * [EN] Follows the pull-up: arms, loads on release, and the second floor. [CN] 跟随上拉：触发、松手加载以及二楼。
      */
     open override func scrollViewContentOffsetDidChange(_ change: [AnyHashable: Any]?) {
-        super.scrollViewContentOffsetDidChange(change)
-        updateRestingInset()
+        sharingTabBarOverlap {
+            super.scrollViewContentOffsetDidChange(change)
+            updateRestingInset()
+        }
 
         // 如果正在刷新，直接返回
         if state == .refreshing { return }
@@ -370,6 +372,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         }
     }
 
+    override func hiddenContentOffsetDidChange() {
+        if restingInset != 0 { sharingTabBarOverlap { updateRestingInset() } }
+    }
+
     // MARK: - 刷新结束：归还底部 inset
 
 
@@ -403,8 +409,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     }
 
     /**
-     * [EN] A hidden footer reserves nothing.
-     * [CN] 隐藏的刷新尾不保留任何空间。
+     * [EN] A hidden footer reserves nothing of its own, only a part of the tab bar the safe area misses.
+     * [CN] 隐藏的刷新尾不为自身保留空间，只补安全区域缺少的标签栏部分。
      */
     open override var isHidden: Bool {
         get { super.isHidden }
@@ -448,7 +454,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     // [EN] What the footer has to reserve at rest, `own` being its part of the current inset.
     // [CN] 静止时刷新尾需要保留的高度，`own` 为当前 inset 中属于它的部分。
     private func restingPart(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
-        guard !isHidden, let overlap = tabBarOverlap(of: scrollView),
+        if isHidden { return barShortfall(in: scrollView, without: own) }
+        guard let overlap = tabBarOverlap(of: scrollView),
               scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
         else { return 0 }
         return max(0, overlap - (scrollView.cylInsetB - own))
