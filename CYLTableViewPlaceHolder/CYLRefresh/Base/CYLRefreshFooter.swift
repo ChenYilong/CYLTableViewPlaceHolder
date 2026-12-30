@@ -230,8 +230,7 @@ open class CYLRefreshFooter: CYLRefreshComponent {
 extension CYLRefreshFooter {
 
     // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the
-    //      footer
-    //      itself has added; nil when the view is not under a tab bar.
+    //      footer itself has added; nil when the view is not under a tab bar.
     // [CN] 刷新尾需要在 `scrollView` 现有底部 inset 之上再增加多少；`added` 为刷新尾自己已增加的部分；不在标签栏下时为 nil。
     func roomUnderTabBar(in scrollView: UIScrollView, added: CGFloat) -> CGFloat? {
         guard let overlap = tabBarOverlap(of: scrollView) else { return nil }

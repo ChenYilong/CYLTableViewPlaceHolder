@@ -217,9 +217,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     // [EN] With inset adjustment off under a tab bar, the footer's part is in `contentInset.bottom` only while the
-    //      value is
-    //      the one the footer wrote (or was restored to it); any other value is the app's alone. Elsewhere, what was
-    //      added.
+    //      value is the one the footer wrote (or was restored to it); any other value is the app's alone. Elsewhere,
+    //      what was added.
     // [CN] 标签栏上方且关闭 inset 调整时，仅当 `contentInset.bottom` 仍是（或恢复为）刷新尾写入的值时才包含它的部分；其他值全部属于
     //      应用。其他情况下即已加入的量。
     private func reservedPart(in scrollView: UIScrollView) -> CGFloat {
@@ -250,10 +249,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     // [EN] A `contentInset.bottom` that someone else wrote and that is smaller than the footer's part has replaced it:
-    //      the
-    //      part is gone. A negative inset the app had before the footer added its part is the footer's own write, so it
-    //      is
-    //      kept. Checked where it is used: a write can move the offset before the inset change is reported.
+    //      the part is gone. A negative inset the app had before the footer added its part is the footer's own write,
+    //      so it is kept. Checked where it is used: a write can move the offset before the inset change is reported.
     // [CN] 别处写入且小于刷新尾已加部分的 `contentInset.bottom` 已覆盖该部分：该部分不存在了。刷新尾加入之前应用已有的负 inset，
     //      写入结果仍是刷新尾自己的值，因此保留。在使用处检查：写入可能在 inset 变化通知到达之前移动 offset。
     private func forgetOverwrittenInset(in scrollView: UIScrollView) {
