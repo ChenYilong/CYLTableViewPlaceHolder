@@ -5292,7 +5292,7 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 
 ## 2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)
 
-TODO. Score 90/100: 100 is a fork pull request receiving the comment after the merge, 60 is a local dry run of the script and a draft pull request (done).
+TODO. Score 90/100: 100 is a same-repository pull request whose comment shows inline images from `ChenYilong/ChenYilong`; 60 is the local dry run and an open pull request (done).
 
 Context: the screenshot comment bot already exists (`ios.yml`, job `Example screenshots`, `scripts/ci-publish-screenshots.sh`). It comments on same-repository pull requests only, because a fork's token is read-only; pull requests 4, 5, 12 and 14 came from forks. Its broken image URLs are fixed separately in pull request 132, which this change does not repeat. Deviation from the prompt: the new workflow is triggered by `workflow_run` after `iOS`, not by `pull_request`, which has the same read-only token on a fork; a second `pull_request` bot would only duplicate the comment. No existing job changed in this first step (the image repository change below does change one). The publish script here carries the line of pull request 132 unchanged, so either merge order works.
 
@@ -5321,4 +5321,21 @@ Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), draft PR, 
 5. Fast-forward pushes only. Follow the repo commit rules. Do not mark PR 133 ready and do not merge it.
 
 Report back: the commit, the branch written in ChenYilong/ChenYilong, the permissions result (booleans only), and the CI result on the new head.
+```
+
+### Fork publishing removed (same branch, 2026-12-30)
+
+Owner's answer to item 255: publish screenshots for same-repository pull requests only; fork pull requests get no publish. This replaces the fork path described in this entry: `.github/workflows/fork-screenshots.yml` and `scripts/ci-fork-screenshots.sh` are deleted. `ios.yml` is unchanged. The owner creates the narrowed token. TODO until a CI run posts the comment with inline images.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered item 255: publish screenshots for same-repo PRs only into ChenYilong/ChenYilong. Fork PRs get no publish. Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), fast-forward push only, owner line on the commit per repo rules.
+
+1. Remove the fork publish path: delete .github/workflows/fork-screenshots.yml and scripts/ci-fork-screenshots.sh. ios.yml keeps its same-repo publish steps with secrets.SWIFT_MIRROR_TOKEN unchanged.
+2. Fix the docs that describe the fork path (docs/CI-CD.md, docs/Publishing-Platforms.md, docs/instructions/ci.md, docs/instructions/scripts.md, docs/issue-progress.md, docs/Task-Log.md, scripts/instructions.md) so they describe same-repo publishing only. Keep edits minimal.
+3. Retitle PR 133 with gh pr edit 133 to a same-repo title, for example: ci: publish same-repo screenshots to the image repository. Keep the PR ready; do not change draft state and do not merge.
+4. Do not change the secret. The owner creates the narrowed token themselves.
+
+Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
 ```

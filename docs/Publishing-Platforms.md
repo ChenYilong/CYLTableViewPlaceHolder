@@ -44,7 +44,7 @@
 
 | 名字 / Name | 类型 / Kind | 内容 / What | 用于 / Needed for | 状态 / State |
 | --- | --- | --- | --- | --- |
-| `SWIFT_MIRROR_TOKEN` | 密钥 / secret | 细粒度令牌，只对 `ChenYilong/CYLTableViewPlaceHolder-Swift` 有 contents: write / fine-grained token, contents: write on `ChenYilong/CYLTableViewPlaceHolder-Swift` only | iOS 镜像；CI 截图任务也用它推送到 `ChenYilong/ChenYilong` / iOS mirror; the CI screenshot jobs also push to `ChenYilong/ChenYilong` with it | 已存在（2026-12-03）；`release.yml` 读取它，旧名 `SPM_MIRROR_TOKEN` 作后备 / exists (2026-12-03); read by `release.yml`, the old name `SPM_MIRROR_TOKEN` is the fallback |
+| `SWIFT_MIRROR_TOKEN` | 密钥 / secret | 细粒度令牌，只对 `ChenYilong/CYLTableViewPlaceHolder-Swift` 有 contents: write / fine-grained token, contents: write on `ChenYilong/CYLTableViewPlaceHolder-Swift` only | iOS 镜像；本仓库拉取请求和推送的 CI 截图任务也用它推送到 `ChenYilong/ChenYilong` / iOS mirror; the CI screenshot job of same-repository pull requests and pushes also pushes to `ChenYilong/ChenYilong` with it | 已存在（2026-12-03）；`release.yml` 读取它，旧名 `SPM_MIRROR_TOKEN` 作后备 / exists (2026-12-03); read by `release.yml`, the old name `SPM_MIRROR_TOKEN` is the fallback |
 | `CYL_TRUNK_PUSH` | 变量 / variable | `1` 才运行 trunk 步骤 / `1` runs the trunk step | CocoaPods | 不设置（trunk 只读） / leave unset (trunk is read-only) |
 | `COCOAPODS_TRUNK_TOKEN` | 密钥 / secret | trunk 令牌 / trunk token | CocoaPods | 现在用不上 / unused now |
 | `MAVEN_CENTRAL_USERNAME` | 密钥 / secret | Central Portal 用户令牌的用户名一半 / username half of the Portal user token | Android | 已存在（2026-12-06） / exists (2026-12-06) |
