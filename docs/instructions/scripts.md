@@ -74,6 +74,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `ci-build-example.sh <demo folder>` | Builds and runs one example's UI tests and screenshot. | Dry run of a `Demo` job. |
 | `ci-spm-build.sh`, `ci-spm-package-tests.sh [simulator]` | SwiftPM build and package tests. | Dry run of `SPM build` / `SPM package tests`. |
 | `ci-publish-screenshots.sh <folder>` | Publishes CI screenshots. | In the screenshot job only. |
+| `ci-fork-screenshots.sh <artifact folder>` | Posts a fork pull request's screenshots: keeps only safe `.png` files, finds the pull request from `HEAD_OWNER`, `HEAD_BRANCH`, `HEAD_SHA`, then calls `ci-publish-screenshots.sh`; exit 0 when there is nothing to post. | In `fork-screenshots.yml` only; keep its `env` names in step with the workflow. |
 | `framework-build.sh`, `ios15-build.sh`, `unit-tests.sh [simulator]` | Framework build and analyze, iOS 15 deployment build, unit tests. | Dry run of the matching jobs. |
 | `accessibility-tests.sh [simulator]`, `animation-tests.sh [static\|dynamic] [PAG\|PAGEnterprise] [simulator]` | Accessibility and animation tests. | Dry run of the matching jobs. |
 | `device-tests.sh <UDID> <team ID> [target]` | Tests on a real device. | Only with a device and a team ID. |
