@@ -129,6 +129,3 @@ docs/todo/**/memory/
 **/cyl_firebase_web_config.json
 **/cyl_firebase_web_config.js
 **/.dart_tool/
-
-# CodeGraph indexes (machine-local), in the root and in every platform folder
-.codegraph/

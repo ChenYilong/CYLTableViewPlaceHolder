@@ -5131,9 +5131,9 @@ Table measured at `2c35d708` (macOS):
 | CrossPlatform/react-native-cylplaceholder | 69 | 1258 | 2271 | 0 | no |
 | CrossPlatform/wechat-miniprogram-cylplaceholder | 133 | 1200 | 3424 | 0 | no |
 
-- Owner decided 2026-12-27: `.codegraph/` is in `.gitignore` (done, checked with `git check-ignore`).
+- Owner decided 2026-12-27: `.codegraph/` is ignored. Owner decided 2026-12-30 (item 151): the rule comes from PR 124, and this pull request no longer adds it.
 - `codegraph.json` is in `.gitignore` since 2026-12-30 (review fix below); committing it instead stays the owner's choice.
-- PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open, not merged. The `.gitignore` sentence in "Result" describes the run; the same pull request adds the rule.
+- PR 123 (https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/123) is open, not merged. The `.gitignore` sentence in "Result" describes the run.
 - **Detector check:** a scratch copy of the 90 root headers without the mapping reports 47 parse failures (the known count), so a 0 in the table is a real 0.
 - **Review fix round (2026-12-30, coordinator task `task_4dec26e3bce4`), the task verbatim:**
 
@@ -5187,6 +5187,8 @@ When you finish, your final message goes to the coordinator. Give: the new head 
 - TODO: the fixed script was not run with `/bin/bash` 3.2 (no macOS here; only a search for bash 4 constructs). Score 80; a `Mac…` session runs it once.
 - **Author line follow-up (2026-12-30, coordinator task `task_6382fbe90d8a`, owner's answer to item 149), the request:** "add the author line in a follow-up commit, as docs/instructions/git.md says", without amending, rewriting or force pushing, and with the `commit-msg` hook running. `d8fa8dd5`, `50570f8b` and `d8ebd7b6` were made with `--no-verify` and carry no author line; they stay as pushed.
 - **Outside files read in the review fix round** (tag `file-scope`; recorded late, not authorized beforehand): `project-config.js` and a `codegraph.json` search under the local CodeGraph install folder, to see where CodeGraph reads that file.
+- **Ignore block dropped (2026-12-30, coordinator task `task_9025b6adcbd9`, owner's answer to item 151), the request:** "PR 124 keeps the .codegraph/ ignore block, and PR 123 drops its block." The `codegraph.json` entry stays.
+- TODO: until PR 124 is merged, `master` and this branch have no `.codegraph/` rule. Score 50; after that merge, check `git check-ignore -v .codegraph/x`.
 
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
