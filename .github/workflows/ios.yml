@@ -107,6 +107,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -122,6 +125,11 @@ jobs:
           flutter-version: '3.47.9' # pinned like every linter (lint/README.md); 3.50 adds deprecation findings
           cache: true
       - run: bash scripts/check-lint.sh
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
 
   # Every .bundle's tables: same keys and format specifiers in every language, macros match keys, no loose .strings
   # (instructions.md, "Localization"). Runs on every pull request, including documentation-only ones.
