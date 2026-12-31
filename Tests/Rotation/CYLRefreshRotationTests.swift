@@ -219,12 +219,9 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         rotateScene(scene, window, landscape: false)
         table.contentInset.bottom -= 300
         spin()
-        // [EN] Under `.never` the automatic footer keeps its own height above the bar here: the app wrote while the
-        //      footer held its part. [CN] `.never` 下自动刷新尾此时在标签栏之上多留自身高度：应用在刷新尾持有自身部分时写入过。
-        let kept = never && !back ? footer.frame.height : 0
-        assertArea(table, tabs, never, "\(name), loading, after a write and its undo", kept: kept)
+        assertArea(table, tabs, never, "\(name), loading, after a write and its undo")
         finish(footer)
-        assertArea(table, tabs, never, "\(name), loaded after a write and its undo", kept: kept)
+        assertArea(table, tabs, never, "\(name), loaded after a write and its undo")
 
         // [EN] The app writes an inset during a load: it survives the rotation and the end of the load.
         // [CN] 应用在加载中写入 inset：旋转和加载结束后仍保留。
@@ -281,7 +278,7 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
     }
 
     private func assertArea(_ table: UITableView, _ tabs: UITabBarController, _ never: Bool, _ name: String,
-                            kept: CGFloat = 0, file: StaticString = #filePath, line: UInt = #line) {
+                            file: StaticString = #filePath, line: UInt = #line) {
         for _ in 0..<2 {
             let end = table.contentSize.height - table.bounds.height + table.adjustedContentInset.bottom
             table.setContentOffset(CGPoint(x: 0, y: end - 10), animated: false)
@@ -305,7 +302,7 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         let state =
             "\(name): covered \(covered), safe \(table.safeAreaInsets.bottom), inset \(table.contentInset.bottom), "
             + "row end \(lastRow.maxY), bar top \(barTop)"
-        XCTAssertEqual(table.contentInset.bottom, part + kept, accuracy: 0.5, "\(state): the footer's part", file: file,
+        XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "\(state): the footer's part", file: file,
             line: line)
         XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(state): the last row clears the bar", file: file,
             line: line)
@@ -317,7 +314,7 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         //      刷新尾不从系统安全区域中扣减。
         let excess = never ? 0 : max(0, table.safeAreaInsets.bottom - covered)
         XCTAssertLessThanOrEqual(excess, 19, "\(state): the system's extra safe area", file: file, line: line)
-        XCTAssertEqual(barTop - lastRow.maxY, excess + kept, accuracy: 1, "\(state): no gap of the footer's own",
+        XCTAssertEqual(barTop - lastRow.maxY, excess, accuracy: 1, "\(state): no gap of the footer's own",
             file: file, line: line)
         XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, lastRow.maxY, accuracy: 1,
                        "\(state): the footer follows the last row", file: file, line: line)

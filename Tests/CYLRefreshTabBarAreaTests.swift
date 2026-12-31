@@ -1075,6 +1075,127 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] With inset adjustment off, a footer set over the keyboard's inset, shown or hidden at that time, stays above
+    //      it through hiding and showing, without growing.
+    // [CN] 关闭 inset 调整时，在键盘 inset 之上设置的刷新尾（设置时显示或隐藏）经隐藏、显示后仍在其上方，且不累积。
+    func testAFooterShownAgainStaysAboveAKeyboardInsetAlreadyThere() {
+        for hidden in [false, true] {
+            let table = keyboardTable()
+            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            footer.isAutomaticallyRefresh = false
+            footer.isHidden = hidden
+            table.cylFooter = footer
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, hidden ? 336 : 336 + footer.frame.height, accuracy: 0.5,
+                           "set hidden \(hidden)")
+            for cycle in 1...3 {
+                footer.isHidden = false
+                spin()
+                XCTAssertEqual(table.contentInset.bottom, 336 + footer.frame.height, accuracy: 0.5,
+                               "hidden \(hidden), shown \(cycle)")
+                footer.isHidden = true
+                spin()
+                XCTAssertEqual(table.contentInset.bottom, 336, accuracy: 0.5, "hidden \(hidden), hidden \(cycle)")
+            }
+            table.cylFooter = nil
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, 336, accuracy: 0.5, "removed, set hidden \(hidden)")
+        }
+    }
+
+    // [EN] Taking that app inset back exactly leaves the footer the bar's area, and removing it then leaves nothing.
+    // [CN] 原样撤销该应用 inset 后，刷新尾占用标签栏区域；此后移除刷新尾不留任何 inset。
+    func testTakingBackAKeyboardInsetAlreadyThereThenRemovingLeavesNothing() throws {
+        let table = keyboardTable()
+        let footer = restingFooter(back: false, in: table)
+        table.contentInset.bottom -= 336
+        spin()
+        scrollToEnd(table)
+        let bar = try XCTUnwrap(footer.tabBarOverlap(of: table))
+        XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "taken back")
+        table.cylFooter = nil
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removed")
+    }
+
+    // [EN] A turn without the bar while the app's inset sits on the footer's part does not lose that part: once the
+    //      app takes its inset back and the footer is removed, nothing is left.
+    // [CN] 应用 inset 叠加在刷新尾部分之上时经过无标签栏的回合，该部分不丢失：应用撤销其 inset 并移除刷新尾后不留任何 inset。
+    func testHidingTheBarUnderAnAppInsetWrittenDuringALoadLeavesNothingBehind() throws {
+        for bySetter in hidingWays {
+            let page = UITableViewController(style: .plain)
+            page.tableView.dataSource = self
+            page.tableView.rowHeight = 50
+            page.tableView.estimatedRowHeight = 0
+            let tabs = show(tabs: page)
+            let table: UITableView = page.tableView
+            table.contentInsetAdjustmentBehavior = .never
+            let footer = restingFooter(back: false, in: table)
+            let resting = table.contentInset.bottom
+            footer.beginRefreshing()
+            spin()
+            table.contentInset.bottom += 300
+            spin()
+            hideTabBar(of: tabs, bySetter: bySetter)
+            spin()
+            showTabBar(of: tabs, bySetter: bySetter)
+            spin()
+            table.contentInset.bottom -= 300
+            spin()
+            footer.endRefreshing()
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "setTabBarHidden \(bySetter): ended")
+            table.cylFooter = nil
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "setTabBarHidden \(bySetter): removed")
+            window?.isHidden = true
+        }
+    }
+
+    private func keyboardTable() -> UITableView {
+        let page = UITableViewController(style: .plain)
+        page.tableView.dataSource = self
+        page.tableView.rowHeight = 50
+        page.tableView.estimatedRowHeight = 0
+        show(tabs: page)
+        page.tableView.contentInsetAdjustmentBehavior = .never
+        page.tableView.contentInset.bottom = 336
+        spin()
+        return page.tableView
+    }
+
+    // [EN] The flat style on a table view controller with a view pinned wholly below the page: it is parked, not an
+    //      input bar, so the footer takes the drawn bar's area.
+    // [CN] 扁平样式的 table view controller 上固定在页面下缘之下的视图：它是停放的视图而非输入栏，刷新尾使用自绘标签栏区域。
+    func testAViewPinnedBelowAScrollViewPageIsNotAnInputBar() {
+        for never in [false, true] {
+            let page = UITableViewController(style: .plain)
+            let table: UITableView = page.tableView
+            table.dataSource = self
+            if never { table.contentInsetAdjustmentBehavior = .never }
+            let tabs = show(tabs: page)
+            tabs.tabBar.isHidden = true
+            page.additionalSafeAreaInsets.bottom = 49
+            let parked = UIView()
+            parked.translatesAutoresizingMaskIntoConstraints = false
+            table.addSubview(parked)
+            NSLayoutConstraint.activate([
+                parked.topAnchor.constraint(equalTo: table.frameLayoutGuide.bottomAnchor),
+                parked.leadingAnchor.constraint(equalTo: table.frameLayoutGuide.leadingAnchor),
+                parked.widthAnchor.constraint(equalTo: table.frameLayoutGuide.widthAnchor),
+                parked.heightAnchor.constraint(equalToConstant: 100)
+            ])
+            spin()
+            let footer = restingFooter(back: false, in: table)
+            XCTAssertEqual(footer.tabBarOverlap(of: table) ?? -1, table.safeAreaInsets.bottom, accuracy: 0.5,
+                           "never \(never): under the drawn bar")
+            XCTAssertEqual(table.contentInset.bottom, never ? table.safeAreaInsets.bottom : 0, accuracy: 0.5,
+                           "never \(never): the bar's area")
+            window?.isHidden = true
+        }
+    }
+
     // [EN] The usual `viewDidLoad` order: inset adjustment off, the footer, then the app's inset, all before the table
     //      is in a
     //      window. The app's inset stays as written, also after the footer is removed.
@@ -1432,6 +1553,14 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             tabs.tabBar.isHidden = true
         } else if #available(iOS 18.0, *) {
             tabs.setTabBarHidden(true, animated: false)
+        }
+    }
+
+    private func showTabBar(of tabs: UITabBarController, bySetter: Bool) {
+        if !bySetter {
+            tabs.tabBar.isHidden = false
+        } else if #available(iOS 18.0, *) {
+            tabs.setTabBarHidden(false, animated: false)
         }
     }
 
