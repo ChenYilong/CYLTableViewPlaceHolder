@@ -57,30 +57,33 @@
     <view class="cyl-refresh__content" style="{{mode === 'front' && pull > 0 ? 'transform: translateY(-' + pull + 'px);' : ''}}">
       <slot></slot>
     </view>
-    <view wx:if="{{footer !== 'none' && !footerHidden && !placeholderShown}}" class="cyl-refresh__footer" style="height: {{footerSize}}px"
-          bindtap="onFooterTap" aria-role="{{footer !== 'back' && footer !== 'diyBack' && footerState === 'Idle' ? 'button' : 'text'}}" aria-label="{{texts.footerA11y}}">
-      <slot wx:if="{{footer === 'diy' || footer === 'diyBack'}}" name="footer"></slot>
-      <block wx:else>
-        <block wx:if="{{footerState === 'Refreshing' || footerIcon}}">
-          <view wx:if="{{footerIcon && footerIcon.type !== 'unsupported'}}" class="cyl-refresh__icon-wrap" aria-hidden="true"
-                style="width: {{footerIcon.width}}px; height: {{footerIcon.height}}px">
-            <cyl-animated-item class="cyl-refresh__animated-icon" image="{{footerIcon.image}}" animation-url="{{footerIcon.animationUrl}}"
-                               icon-size="{{footerIcon.width > footerIcon.height ? footerIcon.width : footerIcon.height}}" loop="{{iconLoop}}" speed="{{iconSpeed}}"
-                               pag-wasm-path="{{pagWasmPath}}" rive-wasm-path="{{riveWasmPath}}"
-                               accessibility-label="{{texts.footerA11y}}"
-                               generic:cyl-lottie-view="animation" generic:cyl-pag-view="cyl-pag-view"
-                               generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view" />
-          </view>
-          <view wx:elif="{{footer === 'cupertino'}}" class="cyl-refresh__activity cyl-refresh__activity--spinning">
-            <view wx:for="{{ticks}}" wx:key="*this" class="cyl-refresh__tick" style="transform: rotate({{item * 30}}deg); opacity: {{0.25 + item * 0.0625}}" />
-          </view>
-          <view wx:else class="cyl-refresh__spinner" />
+    <!-- The footer's area: at least what a bar covers (bottomOverlayInset), also while the footer is hidden. -->
+    <view class="cyl-refresh__end" style="{{bottomOverlayInset ? 'min-height: ' + bottomOverlayInset : ''}}">
+      <view wx:if="{{footer !== 'none' && !footerHidden && !placeholderShown}}" class="cyl-refresh__footer" style="height: {{footerSize}}px"
+            bindtap="onFooterTap" aria-role="{{footer !== 'back' && footer !== 'diyBack' && footerState === 'Idle' ? 'button' : 'text'}}" aria-label="{{texts.footerA11y}}">
+        <slot wx:if="{{footer === 'diy' || footer === 'diyBack'}}" name="footer"></slot>
+        <block wx:else>
+          <block wx:if="{{footerState === 'Refreshing' || footerIcon}}">
+            <view wx:if="{{footerIcon && footerIcon.type !== 'unsupported'}}" class="cyl-refresh__icon-wrap" aria-hidden="true"
+                  style="width: {{footerIcon.width}}px; height: {{footerIcon.height}}px">
+              <cyl-animated-item class="cyl-refresh__animated-icon" image="{{footerIcon.image}}" animation-url="{{footerIcon.animationUrl}}"
+                                 icon-size="{{footerIcon.width > footerIcon.height ? footerIcon.width : footerIcon.height}}" loop="{{iconLoop}}" speed="{{iconSpeed}}"
+                                 pag-wasm-path="{{pagWasmPath}}" rive-wasm-path="{{riveWasmPath}}"
+                                 accessibility-label="{{texts.footerA11y}}"
+                                 generic:cyl-lottie-view="animation" generic:cyl-pag-view="cyl-pag-view"
+                                 generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view" />
+            </view>
+            <view wx:elif="{{footer === 'cupertino'}}" class="cyl-refresh__activity cyl-refresh__activity--spinning">
+              <view wx:for="{{ticks}}" wx:key="*this" class="cyl-refresh__tick" style="transform: rotate({{item * 30}}deg); opacity: {{0.25 + item * 0.0625}}" />
+            </view>
+            <view wx:else class="cyl-refresh__spinner" />
+          </block>
+          <view wx:elif="{{footer === 'back' && footerState !== 'NoMoreData' && !footerFinishing}}" class="cyl-refresh__arrow cyl-refresh__arrow--small {{footerState === 'Pulling' ? '' : 'cyl-refresh__arrow--up'}}" aria-hidden="true">
+              <cyl-animated-item class="cyl-refresh__arrow-image" image="{{arrowImage}}" icon-size="32" icon-width="12" icon-height="32" icon-tint="#666666" />
+            </view>
+          <text wx:if="{{texts.footer}}" class="cyl-refresh__footer-text" style="{{footerLabelStyle}}">{{texts.footer}}</text>
         </block>
-        <view wx:elif="{{footer === 'back' && footerState !== 'NoMoreData' && !footerFinishing}}" class="cyl-refresh__arrow cyl-refresh__arrow--small {{footerState === 'Pulling' ? '' : 'cyl-refresh__arrow--up'}}" aria-hidden="true">
-            <cyl-animated-item class="cyl-refresh__arrow-image" image="{{arrowImage}}" icon-size="32" icon-width="12" icon-height="32" icon-tint="#666666" />
-          </view>
-        <text wx:if="{{texts.footer}}" class="cyl-refresh__footer-text" style="{{footerLabelStyle}}">{{texts.footer}}</text>
-      </block>
+      </view>
     </view>
   </scroll-view>
 </view>
