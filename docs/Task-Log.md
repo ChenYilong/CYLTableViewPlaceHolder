@@ -5299,6 +5299,40 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
+
+- **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
+- **Prompt (coordinator task `task_6ac049a06389`, verbatim):**
+
+```text
+Bug (owner report, 26 Dec): in the CYLRefresh example, in the rive animation tab bar item (index), most of the rive animations cannot play after clicking "playall" or "loop". Platform is not stated: first find every example that has a rive animation tab with "playall" and "loop" controls (grep the examples on all platforms: Android, Flutter, React Native, HarmonyOS, mini program; iOS is handled on the Mac, report it as not checked if you find it there), then reproduce on the affected platform(s) with the local environment (emulator if needed; use the heavy.lock protocol: slot scripts or acq.sh, release right after). Find the root cause (not a symptom), fix it, and prove the fix with a capture or test. Use skills cyl-examples and cyl-verify where they apply. Open a pull request into master from your OWN branch, do NOT merge it, no tag, no publishing, no approval of any run. Keep captures local. Report: affected platforms, reproduction, root cause, fix commit, proof, PR link. If the bug is not reproducible on any local platform, say so with what you tried.
+```
+
+- **Requirements and context:** base `origin/master` at `c65fb38a`. Android (`android/merged`), HarmonyOS and the mini program have an Animations tab with a Rive section whose detail pages have "Play all" and "Loop"; the iOS example is left to a Mac session. Rive playback is CYLTabBarController's animated item engine (Cartfile pin `ca4caa27`). Pull requests #106 to #114 are open; this one is opened because the task orders it.
+- **Rubric:** 100 = reproduced, root cause found, every bundled Rive file plays after "Play all" and both loop states on the affected platform(s), proved by a capture or test, pull request open; 60 = root cause found and fixed on one platform with a proof.
+- **Findings so far (27 Dec, not reproduced, no code changed):** Android emulator: the four core `.riv` files play on open, after "Play all" and with "Loop" back on; the example's own files are not measured on a device yet (the shared emulator stopped responding, a private one did not boot). Headless render with the mini program's pinned Rive runtime (distinct frames in 3 s, default playback without options): `Explore` and `LightSwitch` stay still, `Rating` stays still only when its state machine is played; the other example files move. So the data alone does not explain "most cannot play".
+- **Outside-repository reads (file-scope):** none; the CYLTabBarController sources read are the pinned checkout under `Carthage/Checkouts/` that `scripts/cyltabbarcontroller-checkout.sh` creates (authorized by the advisor for this task).
+- **Update 27 Dec, owner answered item 62: the bug is on HarmonyOS** (status stays TODO, score 0). Coordinator task `task_9d4113c54ef5`, prompt verbatim:
+
+```text
+The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. Your earlier note said HarmonyOS x86_64 cannot play Rive at all, so check that against the owner device before concluding. Plan: 1) Read the HarmonyOS Animations tab and detail page code under CrossPlatform/harmonyos-cylplaceholder for how Play all and Loop reset or reuse the Rive state. The HarmonyOS arrow bug came from an @Builder that took its model by value, so look for the same stale-state pattern. 2) If an arm64 HarmonyOS device or a Rive-capable setup is available, reproduce there, following the cyl-harmonyos-setup skill. If not, say so and state what is blocked. 3) Use heavy.lock only through the coordinator queue. Do not reboot emulator 5558. Do not change the Android or Mini Program code for this item. Report by mail: the cause if found, the proof, and what you could not measure.
+```
+
+  - **Correction:** HarmonyOS x86_64 can play Rive in a debug HAP installed with the repository's engine kit (`cylanimateditem/tools/cyl_hap_x86_64.py install`), so the x86_64 emulator is a Rive-capable setup. No arm64 device is connected.
+- **Result 27 Dec (x86_64 emulator, debug Rive engine kit; status DOING until the owner confirms):**
+  - **Success placeholder (the reported symptom):** `CYLPlaceholderSuccess.riv` was loaded by bare name with no options, so its state machine waited for "Trigger explosion": "Play all" left the icon empty, then the still check; "Loop" left it empty. Fixed in the library (`CYLPlaceholderAnimation.ets`, `CYLPlaceholderBundledAnimationURL`, for the bare name and the rawfile path): burst, then the check; "Loop" replays.
+  - **Animations tab detail pages:** Explore, House, LightSwitch and RefreshSpace never moved on "Play all" or "Loop"; they got options in the example's `RIVE_OPTIONS` and now move.
+  - **Still open:** `CYLScenarioExampleRefreshBow.riv` shows one frame at most, then black, with `strainLoop` (unchanged), and black with no options (it needs a refresh header driving `pull`).
+  - **Not explained:** early in the run `CYLPlaceholderPullToRefresh.riv` stayed on its first frame after "Play all" while the player reported playing; minutes later the app and `render_service` froze (sysfreeze 07:44). On a fresh app it replayed 6 of 6 times, so no code was changed for it.
+  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 154 of 154 passed (cylplaceholder 151, entry 3).
+  - **Why the fix sits where it does:** the Success file ships in the library, so the library adds its options; the four other `.riv` files ship in the example bundle, so only the example can know theirs. The engine (CYLTabBarController's) plays them once it gets the options, so nothing was changed there.
+  - **TODO:** RefreshBow shows black on its detail page.
+  - **TODO:** run on an arm64 device with the GPU renderer.
+  - **TODO:** run the TapToReload and RefreshIcon scenario pages.
+  - **TODO:** the HUD page cycles through `CYLRefreshIcon.riv`, which the HarmonyOS library does not ship.
+  - **TODO:** Android (`android/placeholder`) and the mini program also list `CYLPlaceholderSuccess.riv` in their scenario catalogs and their libraries never pass "Trigger explosion"; check on both whether the Success placeholder has the same fault, and whether Explore, House, LightSwitch and RefreshSpace move there (not run, no code changed).
+  - **TODO:** the one-off first-frame freeze of `CYLPlaceholderPullToRefresh.riv`.
+
 ### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
 
 - **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**

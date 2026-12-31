@@ -25,8 +25,9 @@ import { UiColor } from '../common/Ui';
 const DARK_BACKDROP_FILES: string[] = ['CYLScenarioExampleMoonlight.pag'];
 
 /**
- * The options some Rive files need, written into the URL's fragment (iOS CYLScenarioAnimationOptions; the same table
- * as Android's AnimationsPage.RIVE_OPTIONS and the mini program's). Success's state machine waits for its "Trigger
+ * The options some Rive files need, written into the URL's fragment (iOS CYLScenarioAnimationOptions; the table of
+ * Android's AnimationsPage.RIVE_OPTIONS and the mini program's, plus Explore, House, LightSwitch and RefreshSpace,
+ * which only HarmonyOS lists so far). Success's state machine waits for its "Trigger
  * explosion" input; the Bow refresh style's file stays black until a refresh header drives its "pull" number, so on its
  * own it plays "strainLoop", the pulled bow, looping.
  */
@@ -34,6 +35,10 @@ const RIVE_OPTIONS: Record<string, string> = {
   'CYLPlaceholderSuccess.riv': 'stateMachine=State%20Machine%201&triggerInput=Trigger%20explosion',
   'CYLRefreshIcon.riv': 'artboard=refresh&animation=active',
   'CYLScenarioExampleRefreshBow.riv': 'animation=strainLoop',
+  'CYLScenarioExampleExplore.riv': 'animation=Select%20black',
+  'CYLScenarioExampleHouse.riv': 'stateMachine=State%20Machine%201&numberInput=Rooms&values=3,4,5,6',
+  'CYLScenarioExampleLightSwitch.riv': 'stateMachine=Switch&input=On',
+  'CYLScenarioExampleRefreshSpace.riv': 'stateMachine=Reload&input=Start',
 };
 
 @Component

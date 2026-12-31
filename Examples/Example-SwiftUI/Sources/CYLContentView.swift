@@ -49,9 +49,15 @@ struct CYLContentView: View {
             .introspect(.scrollView, on: .iOS(.v13...)) { scrollView in
                 scrollReference.scrollView = scrollView
                 if reproducesOriginalIssue {
+                    let replacesRefreshingHeader = scrollView.cylHeader?.isRefreshing == true
                     scrollView.contentInsetAdjustmentBehavior = .automatic
                     scrollView.contentInset = .zero
                     configureRefresh(for: scrollView)
+                    // The bug itself, reported when it happens rather than after a delay (a slow runner replaces the
+                    // header late). Async: this closure runs during a SwiftUI view update.
+                    if replacesRefreshingHeader {
+                        DispatchQueue.main.async { refreshStatus = "Lost refresh" }
+                    }
                 } else if scrollView.cylHeader == nil && scrollView.cylFooter == nil {
                     scrollView.contentInsetAdjustmentBehavior = .automatic
                     configureRefresh(for: scrollView)
