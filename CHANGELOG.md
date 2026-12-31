@@ -20,6 +20,12 @@
 
 ### Fixed / 修复
 
+- HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
+  and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
+  was never sent. Both the bare file name and the bundled rawfile path get it. /
+  HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
+  此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
+
 - iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
   The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
   spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now

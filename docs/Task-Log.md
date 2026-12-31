@@ -173,6 +173,7 @@
 | [2026-12-31 pull request #108：第二次评审（68 分）修复轮](#2026-12-31-pull-request-108第二次评审68-分修复轮--2026-12-31-pull-request-108-fix-round-after-the-68-point-review) | [2026-12-31 pull request #108: fix round after the 68 point review](#2026-12-31-pull-request-108第二次评审68-分修复轮--2026-12-31-pull-request-108-fix-round-after-the-68-point-review) |
 | [2027-01-01 pull request #108：所有者决定的两项修复](#2027-01-01-pull-request-108所有者决定的两项修复--2027-01-01-pull-request-108-two-fixes-the-owner-decided) | [2027-01-01 pull request #108: two fixes the owner decided](#2027-01-01-pull-request-108所有者决定的两项修复--2027-01-01-pull-request-108-two-fixes-the-owner-decided) |
 | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
+| [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
 
 <!-- docs-navigation:end -->
 
@@ -5355,6 +5356,40 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
+
+- **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
+- **Prompt (coordinator task `task_6ac049a06389`, verbatim):**
+
+```text
+Bug (owner report, 26 Dec): in the CYLRefresh example, in the rive animation tab bar item (index), most of the rive animations cannot play after clicking "playall" or "loop". Platform is not stated: first find every example that has a rive animation tab with "playall" and "loop" controls (grep the examples on all platforms: Android, Flutter, React Native, HarmonyOS, mini program; iOS is handled on the Mac, report it as not checked if you find it there), then reproduce on the affected platform(s) with the local environment (emulator if needed; use the heavy.lock protocol: slot scripts or acq.sh, release right after). Find the root cause (not a symptom), fix it, and prove the fix with a capture or test. Use skills cyl-examples and cyl-verify where they apply. Open a pull request into master from your OWN branch, do NOT merge it, no tag, no publishing, no approval of any run. Keep captures local. Report: affected platforms, reproduction, root cause, fix commit, proof, PR link. If the bug is not reproducible on any local platform, say so with what you tried.
+```
+
+- **Requirements and context:** base `origin/master` at `c65fb38a`. Android (`android/merged`), HarmonyOS and the mini program have an Animations tab with a Rive section whose detail pages have "Play all" and "Loop"; the iOS example is left to a Mac session. Rive playback is CYLTabBarController's animated item engine (Cartfile pin `ca4caa27`). Pull requests #106 to #114 are open; this one is opened because the task orders it.
+- **Rubric:** 100 = reproduced, root cause found, every bundled Rive file plays after "Play all" and both loop states on the affected platform(s), proved by a capture or test, pull request open; 60 = root cause found and fixed on one platform with a proof.
+- **Findings so far (27 Dec, not reproduced, no code changed):** Android emulator: the four core `.riv` files play on open, after "Play all" and with "Loop" back on; the example's own files are not measured on a device yet (the shared emulator stopped responding, a private one did not boot). Headless render with the mini program's pinned Rive runtime (distinct frames in 3 s, default playback without options): `Explore` and `LightSwitch` stay still, `Rating` stays still only when its state machine is played; the other example files move. So the data alone does not explain "most cannot play".
+- **Outside-repository reads (file-scope):** none; the CYLTabBarController sources read are the pinned checkout under `Carthage/Checkouts/` that `scripts/cyltabbarcontroller-checkout.sh` creates (authorized by the advisor for this task).
+- **Update 27 Dec, owner answered item 62: the bug is on HarmonyOS** (status stays TODO, score 0). Coordinator task `task_9d4113c54ef5`, prompt verbatim:
+
+```text
+The owner answered item 62: the Rive tab Play all and Loop bug is on HarmonyOS. Your earlier note said HarmonyOS x86_64 cannot play Rive at all, so check that against the owner device before concluding. Plan: 1) Read the HarmonyOS Animations tab and detail page code under CrossPlatform/harmonyos-cylplaceholder for how Play all and Loop reset or reuse the Rive state. The HarmonyOS arrow bug came from an @Builder that took its model by value, so look for the same stale-state pattern. 2) If an arm64 HarmonyOS device or a Rive-capable setup is available, reproduce there, following the cyl-harmonyos-setup skill. If not, say so and state what is blocked. 3) Use heavy.lock only through the coordinator queue. Do not reboot emulator 5558. Do not change the Android or Mini Program code for this item. Report by mail: the cause if found, the proof, and what you could not measure.
+```
+
+  - **Correction:** HarmonyOS x86_64 can play Rive in a debug HAP installed with the repository's engine kit (`cylanimateditem/tools/cyl_hap_x86_64.py install`), so the x86_64 emulator is a Rive-capable setup. No arm64 device is connected.
+- **Result 27 Dec (x86_64 emulator, debug Rive engine kit; status DOING until the owner confirms):**
+  - **Success placeholder (the reported symptom):** `CYLPlaceholderSuccess.riv` was loaded by bare name with no options, so its state machine waited for "Trigger explosion": "Play all" left the icon empty, then the still check; "Loop" left it empty. Fixed in the library (`CYLPlaceholderAnimation.ets`, `CYLPlaceholderBundledAnimationURL`, for the bare name and the rawfile path): burst, then the check; "Loop" replays.
+  - **Animations tab detail pages:** Explore, House, LightSwitch and RefreshSpace never moved on "Play all" or "Loop"; they got options in the example's `RIVE_OPTIONS` and now move.
+  - **Still open:** `CYLScenarioExampleRefreshBow.riv` shows one frame at most, then black, with `strainLoop` (unchanged), and black with no options (it needs a refresh header driving `pull`).
+  - **Not explained:** early in the run `CYLPlaceholderPullToRefresh.riv` stayed on its first frame after "Play all" while the player reported playing; minutes later the app and `render_service` froze (sysfreeze 07:44). On a fresh app it replayed 6 of 6 times, so no code was changed for it.
+  - **Not measured:** an arm64 device and its GPU renderer; the TapToReload and RefreshIcon scenario pages. HarmonyOS unit tests (`scripts/build.sh test`): 154 of 154 passed (cylplaceholder 151, entry 3).
+  - **Why the fix sits where it does:** the Success file ships in the library, so the library adds its options; the four other `.riv` files ship in the example bundle, so only the example can know theirs. The engine (CYLTabBarController's) plays them once it gets the options, so nothing was changed there.
+  - **TODO:** RefreshBow shows black on its detail page.
+  - **TODO:** run on an arm64 device with the GPU renderer.
+  - **TODO:** run the TapToReload and RefreshIcon scenario pages.
+  - **TODO:** the HUD page cycles through `CYLRefreshIcon.riv`, which the HarmonyOS library does not ship.
+  - **TODO:** Android (`android/placeholder`) and the mini program also list `CYLPlaceholderSuccess.riv` in their scenario catalogs and their libraries never pass "Trigger explosion"; check on both whether the Success placeholder has the same fault, and whether Explore, House, LightSwitch and RefreshSpace move there (not run, no code changed).
+  - **TODO:** the one-off first-frame freeze of `CYLPlaceholderPullToRefresh.riv`.
+
 ### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
 
 - **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**
@@ -5936,4 +5971,43 @@ Owner answered item 255: publish screenshots for same-repo PRs only into ChenYil
 4. Do not change the secret. The owner creates the narrowed token themselves.
 
 Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
+```
+
+## 2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)
+
+Status: fixed in `scripts/ci-publish-screenshots.sh`; TODO until a CI run posts the comment with working images. Score 90/100: 100 is that comment on a real pull request, 60 is a local dry run that reproduces the broken URL and shows it fixed (done on Windows).
+
+Merged `master` 2026-12-31: pull request 133 had already put the same `>&2` line into the script, so this pull request now adds only this entry.
+
+Cause: `publish()` runs inside `SHA=$(publish)`. When the screenshots equal the ones already on `ci-screenshots`, `git commit -q` prints "On branch ci-screenshots / nothing to commit, working tree clean" to stdout, so that text became part of `SHA` and of every image URL. Fix: the commit's stdout goes to stderr.
+
+Dry run: the script against a local bare repository, published twice with the same two PNGs. Before the fix the second run had the text in its URLs; after it both runs had clean 40-digit commit URLs.
+
+Task prompt (verbatim):
+
+```text
+Task: fix the broken image links in the CI "Example screenshots" comment, in a separate draft PR against master.
+
+Repo: ChenYilong/CYLTableViewPlaceHolder
+Base: master. Read docs/instructions/git.md in full before any git operation, fetch included.
+New branch: ChenYilong/fix-screenshot-comment-urls (from origin/master). Do not touch PR 119's branch.
+
+The problem (owner linked the comment): https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989
+It is posted by github-actions[bot] with the marker "<!-- cyl-example-screenshots -->". Each image src is broken: the text "On branch ci-screenshots" / "nothing to commit, working tree clean" is pasted into the middle of every URL, between "raw.githubusercontent.com/ChenYilong/CYLTableViewPlaceHolder/" and "<commit>/pr-119/...". The likely cause is a git status (or other command) whose output is captured into the URL variable instead of only the commit hash.
+
+What to do:
+1. Find the workflow step that builds this comment and the image URLs (search .github/workflows for cyl-example-screenshots and raw.githubusercontent). Read it in full.
+2. Find where the git status output leaks into the URL. Fix it so the URL contains only the commit hash and the path. Keep the rest of the comment's behaviour.
+3. Check the fix with a local dry run of the URL-building step if the machine allows it. If you cannot run it, say so.
+4. Do not edit the existing comment on PR 119 and do not change the PR 119 branch. Do not rerun any CI job.
+
+Rules:
+- Push fast-forward only on the new branch. No force push, no --no-verify, no --admin.
+- Open a DRAFT pull request against master. Do not mark it ready, do not merge.
+- Do not edit docs/instructions/docs.md. Do not remove another session's lock.
+
+Report back in your final message:
+- the new PR number and URL, the head SHA, and the files changed
+- the exact line that leaked, and what you changed
+- how you checked the URLs (dry run or not), and anything you could not verify
 ```
