@@ -6,7 +6,8 @@ rule: instruction files by tag, at most 200 lines each). Summaries: [instruction
 
 ## Xcode and CocoaPods project checks
 
-When working on a runnable Xcode project, check its Podfile. At the top, use
+The iOS examples have no Podfile (they use Swift Package Manager). When working on a runnable Xcode project that has one
+(a Flutter or React Native example, a scratch project), check it. At the top, use
 the `.xcodeproj` filename in the same folder:
 
 ```ruby
@@ -50,8 +51,8 @@ iOS examples are written in Swift; the library stays Objective-C. The core adapt
 - The rule covers example apps and their UI tests. It does not cover the library
   source, its Objective-C header API, or the library's XCTest suite under `Tests/`, which
   exercises that API.
-- Examples import the library as a module (`import CYLTableViewPlaceHolder`; the
-  Podfiles already use `use_frameworks!`) and need no bridging header.
+- Examples import the library as a module (`import CYLTableViewPlaceHolder`, from the
+  root Swift package) and need no bridging header.
 - Directory names such as `Example-objc-01` are tied to schemes, CI matrix entries and
   artifact names. Do not rename a folder because its language changed; note the mismatch in
   the folder's `instructions.md`.
@@ -148,8 +149,8 @@ cross-platform rule in [testing.md, "Emulator run rules"](testing.md#emulator-ru
 
 - The library supports iOS 15.0 and later (raised from 12.0 on 2026-11-20, the owner's decision: "raise iOS .spec the
   minimum to iOS 15"; CHANGELOG.md); the podspec says `15.0`. Guard APIs newer than 15 with `@available`; there are no
-  iOS 12-14 branches any more. Runnable projects' Podfiles follow the iOS 15.0 rules in
-  `instructions.md`; their CocoaPods dependencies consequently require iOS 15.
+  iOS 12-14 branches any more. The iOS examples' deployment target is 15.0; a remaining
+  Podfile follows the iOS 15.0 rules in `instructions.md`.
 
 - Preserve the Xcode project format: `objectVersion = 46`,
   `compatibilityVersion = "Xcode 3.2"`, explicit file references, and a shared
@@ -158,10 +159,9 @@ cross-platform rule in [testing.md, "Emulator run rules"](testing.md#emulator-ru
 
 ## AGENTS.md: Project and verification
 
-- The main example (`Examples/Example`, Swift) embeds the project's own framework target
-  (`CYLTableViewPlaceHolderFramework`, module `CYLTableViewPlaceHolder`) and does not require
-  `pod install`. Keep the source files, the resource bundle,
-  privacy manifest, and third-party license in the framework target, the app and the podspec.
+- The main example (`Examples/Example`, Swift) links the `CYLTableViewPlaceHolder` product of the root `Package.swift`
+  and does not require `pod install`. Keep the source files, the resource bundle, privacy manifest, and third-party
+  license in the framework target (Carthage), the app and the podspec.
 
 - Examples contain no Objective-C. When Swift needs a better spelling of a core API, add a Swift
   naming macro (`NS_SWIFT_NAME`, `NS_REFINED_FOR_SWIFT`, `NS_SWIFT_UNAVAILABLE`) next to the

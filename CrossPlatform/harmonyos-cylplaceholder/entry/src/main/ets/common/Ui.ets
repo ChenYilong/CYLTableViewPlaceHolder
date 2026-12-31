@@ -2,6 +2,8 @@
 // program's app.wxss. Colors are iOS system colors as color resources (resources/base and resources/dark), so the
 // example follows the system light / dark appearance like the iOS example.
 
+import { CYLBottomOverlayInsetStorageKey } from 'cyl-tab-bar-controller';
+
 export class UiColor {
   static readonly teal: ResourceColor = $r('app.color.cyl_teal'); // UIColor.systemTeal
   static readonly gray: ResourceColor = $r('app.color.cyl_gray');
@@ -103,8 +105,9 @@ export function SectionFooter(title: string) {
 }
 
 /**
- * Space after a tab's list so its last row clears the plus button, which rises about 34 vp above the tab bar
- * (a 66 vp image centred 24 vp above the bar's centre). Without it the last row ended under the plus button.
+ * Space after the list of an InsetTable that is not a tab's root page. A tab's root page reserves exactly the tab
+ * bar instead (the height the controller reports, AppStorage CYLBottomOverlayInsetStorageKey): that area is the
+ * refresh footer area, and the raised plus button may overlap the rows above it (owner, 2026-12-25).
  */
 export const TAB_LIST_END_INSET: number = 36;
 
@@ -187,6 +190,8 @@ export struct InsetTable {
   @Prop sections: TableSection[] = [];
   /** A tab's root page: clear, so the gradient behind the tab bar controller shows. */
   onGradient: boolean = false;
+  /** How much of the page the tab bar covers; only a tab's root page (onGradient) lies under it. */
+  @StorageProp(CYLBottomOverlayInsetStorageKey) barInset: number = 0;
   @BuilderParam header: () => void = EmptyHeader;
   onRow: TableRowAction = (section: number, row: number) => {
   };
@@ -220,7 +225,7 @@ export struct InsetTable {
         }
       }, (section: TableSection, s: number) => s + section.title + section.rows.length)
       ListItem() {
-        Column().height(24 + TAB_LIST_END_INSET)
+        Column().height(this.onGradient ? this.barInset : 24 + TAB_LIST_END_INSET)
       }
     }
     .width('100%')
