@@ -91,6 +91,9 @@ fastlane/screenshots
 # Python bytecode of the scripts
 __pycache__/
 
+# Written by scripts/codegraph-rebuild.sh when a folder needs the .h to objc mapping (machine-local)
+codegraph.json
+
 # Synced 2026-12-26: Firebase configuration files and Dart tool caches.
 **/google-services.json
 **/GoogleService-Info.plist
