@@ -35,12 +35,18 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
+          rc=0
+          git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF" || rc=$?
+          if [ "$rc" = 0 ]; then
             exit 0
           fi
-          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
-          git diff --name-only --diff-filter=U
-          exit 1
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          echo "::error::git merge of $BASE_REF failed (exit $rc), with no conflicting file; see the git output above. No CI job runs."
+          exit "$rc"
 
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
