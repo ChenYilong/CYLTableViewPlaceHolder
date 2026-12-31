@@ -51,10 +51,8 @@ xcodebuild -project CYLTableViewPlaceHolder.xcodeproj -scheme CYLTableViewPlaceH
 XCODE_XCCONFIG_FILE="$PWD/scripts/pod-lint.xcconfig" pod lib lint CYLTableViewPlaceHolder.podspec --allow-warnings --platforms=ios
 ```
 
-Before building anything that depends on CYLTabBarController (the demos), run
-`scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/*/Podfile` so the Podfiles point at its newest
-commit on any branch, then `pod install` (`pod update CYLTabBarController` if a lock pins an older commit);
-report the commit that was used.
+The demos resolve CYLTabBarController with Swift Package Manager (no Podfile, no `pod install`): build each one with
+`scripts/ci-build-example.sh <folder>`, and report the version SwiftPM resolved.
 Examples use no refresh library besides CYLRefresh ("One refresh library: CYLRefresh" in `instructions.md`).
 
 The test runner requires the `xcodeproj` Ruby gem and an available simulator.
@@ -64,7 +62,7 @@ temporary project. It uses PAG and Rive fixtures from the sibling
 `RIVE_FIXTURE`, `RIVE_TRIGGER_FIXTURE`, and `RIVE_LINEAR_FIXTURE`. Set `LINKAGE=dynamic` to test dynamic frameworks; static is
 the default. Set `PAG_SUBSPEC=PAGEnterprise` to test the enterprise PAG
 subspec instead of `PAG`. CocoaPods needs `LANG=en_US.UTF-8`. Build the
-example through `CYLTableViewPlaceHolder.xcworkspace`, not the project. The fixtures must be named `tab_home.pag` and `icons.riv` and
+example with `scripts/ci-build-example.sh .`. The fixtures must be named `tab_home.pag` and `icons.riv` and
 have the expected Rive artboard and state machine. Trigger and linear fixtures
 must be named `check.riv` and `button.riv` and contain the corresponding
 `Check` trigger and `active` animation used by the tests.

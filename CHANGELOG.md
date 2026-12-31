@@ -2,6 +2,22 @@
 
 ## Unreleased / 未发布
 
+### Added / 新增
+
+- Swift Package Manager: the `Rive` trait now also builds the `rive` refresh header (`CYLRefreshRiveHeader`). /
+  Swift Package Manager：开启 `Rive` trait 后现在也编译 `rive` 刷新头（`CYLRefreshRiveHeader`）。
+
+- Examples: the main example and `Example-Scenarios` use Swift Package Manager; no iOS example (root, `Examples/`) has a `Podfile`. /
+  示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；iOS 示例（根目录示例与 `Examples/`）都不再有 `Podfile`。
+
+### Known issues / 已知问题
+
+- Carthage source builds (a branch or commit pin, or `--no-use-binaries`) may fail with an `xcodebuild -list` timeout:
+  Carthage lists every Xcode project in the checkout, and `Example-Scenarios` resolves its animation engine packages
+  to be listed. A tagged release with the default binaries is not affected. /
+  Carthage 源码构建（按分支或提交固定版本，或 `--no-use-binaries`）可能因 `xcodebuild -list` 超时失败：Carthage 会列出
+  检出目录里的每个 Xcode 工程，而 `Example-Scenarios` 需要先解析动画引擎包。带 tag 的发布版本使用默认二进制时不受影响。
+
 ### Fixed / 修复
 
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /

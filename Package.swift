@@ -30,7 +30,9 @@ let package = Package(
                 .trait(name: "PAG", condition: .when(traits: ["PAG"])),
                 .trait(name: "SVGA", condition: .when(traits: ["SVGA"]))
             ]
-        )
+        ),
+        // The tab bar package's own requirement; used only by the Rive trait.
+        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0")
     ],
     targets: [
         // C half: the Objective-C declarations Swift imports (enums, block typedefs, constants), through forwarding
@@ -81,7 +83,10 @@ let package = Package(
                 "CYLTableViewPlaceHolderObjC",
                 .product(name: "CYLAnimatedItem", package: tabBar),
                 .product(name: "CYLBadge", package: tabBar),
-                .product(name: "CYLUtilsKit", package: tabBar)
+                .product(name: "CYLUtilsKit", package: tabBar),
+                // The `rive` refresh style (CYLRefresh/Custom/Rive, guarded by `canImport(RiveRuntime)`),
+                // only with the Rive trait.
+                .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"]))
             ],
             path: "CYLTableViewPlaceHolder",
             exclude: [
@@ -97,7 +102,8 @@ let package = Package(
                 "CYLTableViewPlaceHolder/CYLPlaceholderViewSupport.m",
                 "CYLTableViewPlaceHolder/UIScrollView+CYLPlaceholderSupport.m",
                 "CYLRefresh/CYLRefreshConst.m",
-                "CYLRefresh/Custom/Rive",
+                "CYLRefresh/Custom/Rive/instructions.md",
+                "CYLRefresh/Custom/Rive/Rive.base",
                 "Package"
             ],
             resources: [
