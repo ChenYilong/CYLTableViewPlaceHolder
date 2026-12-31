@@ -356,7 +356,8 @@ extension CYLRefreshFooter {
             let safeBottom = pageBottom - page.view.safeAreaInsets.bottom
             if viewFrame.maxY >= safeBottom - 0.5
                 && !hasOwnBar(in: page.view, under: safeBottom, above: pageBottom, minWidth: page.view.bounds.width / 2)
-                && !hasPinnedBar(on: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
+                && !hasPinnedBar(on: page.view, under: safeBottom, above: pageBottom,
+                                 minWidth: page.view.bounds.width / 2)
                 && !hasContentAboveTheReplacedBar(from: owner, to: page, in: tabs) {
                 // [EN] A list ending at the drawn bar's top (no safe area of its own) clips a footer put in the
                 //      bar's area: no bar for the footer. The hidden system bar says nothing about the drawn one.
@@ -419,9 +420,12 @@ extension CYLRefreshFooter {
     // [EN] An input bar pinned to a scroll-view page: a direct subview whose top or bottom is constrained to the bottom
     //      of the frame or safe area layout guide, placed under `edge`. Its position comes from that constraint: a
     //      scroll is reported before Auto Layout moves the bar, so its frame is stale then. Others are not recognized.
+    //      One that starts at or below `pageBottom` is parked off the page.
     // [CN] 固定在滚动视图页面上的输入栏：直接子视图，顶部或底部约束到 frame 或安全区域布局参考线的底部，且位于 `edge`
     //      之下。位置由该约束推算：滚动通知早于自动布局移动输入栏，此时它的 frame 是旧值。其他摆放方式不被识别。
-    private func hasPinnedBar(on view: UIView, under edge: CGFloat, minWidth: CGFloat) -> Bool {
+    //      起点在页面下缘 `pageBottom` 处或其下方的视图停放在页面之外。
+    private func hasPinnedBar(on view: UIView, under edge: CGFloat, above pageBottom: CGFloat,
+                              minWidth: CGFloat) -> Bool {
         guard let list = view as? UIScrollView else { return false }
         let frameBottom = list.convert(list.bounds, to: nil).maxY
         return list.constraints.contains { pin in
@@ -439,7 +443,8 @@ extension CYLRefreshFooter {
             }
             bottom += barFirst ? pin.constant : -pin.constant
             guard barEdge == .top || barEdge == .bottom else { return false }
-            return bottom - (barEdge == .bottom ? bar.frame.height : 0) >= edge - 0.5
+            let top = bottom - (barEdge == .bottom ? bar.frame.height : 0)
+            return top >= edge - 0.5 && top < pageBottom - 0.5
         }
     }
 }
