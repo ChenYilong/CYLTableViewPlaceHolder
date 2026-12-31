@@ -143,6 +143,7 @@
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
+| [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 
 <!-- docs-navigation:end -->
 
@@ -5323,3 +5324,53 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 | HarmonyOS notes | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
 | Mini program and Flutter notes | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
 | React Native, scripts and CI notes | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
+
+## 2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)
+
+TODO. Score 90/100: 100 is a same-repository pull request whose comment shows inline images from `ChenYilong/ChenYilong`; 60 is the local dry run and an open pull request (done).
+
+Context: the screenshot comment bot already exists (`ios.yml`, job `Example screenshots`, `scripts/ci-publish-screenshots.sh`). It comments on same-repository pull requests only, because a fork's token is read-only; pull requests 4, 5, 12 and 14 came from forks. Its broken image URLs are fixed separately in pull request 132, which this change does not repeat. Deviation from the prompt: the new workflow is triggered by `workflow_run` after `iOS`, not by `pull_request`, which has the same read-only token on a fork; a second `pull_request` bot would only duplicate the comment. No existing job changed in this first step (the image repository change below does change one). The publish script here carries the line of pull request 132 unchanged, so either merge order works.
+
+Dry run of `ci-fork-screenshots.sh` (stub `gh`, local bare repository): input `A.png`, `screenshots/B-1.png`, a name with a quote, a symlink `link.png`. Output: `skipped a file with an unsafe name`, `Found 2 screenshot(s): A.png B-1.png`, rc=0; the branch then holds `pr-77/A.png` and `pr-77/B-1.png` (the symlink is left out). Empty folder: `No screenshot to post.`, rc=0.
+
+Task prompt (verbatim):
+
+```text
+Owner room request (30 Dec): learn how CYLTableViewPlaceHolder appends screenshots to pull requests as comments, then add a git bot and a GitHub Action that commits screenshots as PR comments on pull requests that need them. Reference comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989 . Skills to use: cyl-git (read docs/instructions/git.md in full before any git step), cyl-ci-wait (read docs/instructions/ci.md before adding or changing CI), cyl-scripts (any script goes in the root scripts folder and is documented). Steps: (1) Learn: read the reference comment with gh, then read the existing screenshot path in the workflows (there is an Example screenshots job in the iOS CI run) and any PR comments that carry screenshots; write down how they are produced, uploaded and linked. (2) Build the smallest working addition: a workflow under .github/workflows triggered by pull_request, plus a script, that collects the screenshots CI produced and posts them as one PR comment with gh (or updates that comment on later pushes). Keep the existing CI jobs unchanged. Use no secrets in code and no tokens in files. (3) Git rules: branch from master on a new branch, owner line on every commit as defined in docs/instructions/git.md, fast-forward pushes only, never force push, never commit AppleDouble ._ files, never --admin. (4) Open a DRAFT pull request only. Do not mark it ready, do not merge, do not approve, do not change other PRs. Run the local checks the docs require before pushing. (5) Final report: the PR link, how the existing screenshot flow works, what the new bot posts and when, and any open question for the owner (ask one short question only if the design cannot be decided from the repo).
+```
+
+### Screenshots move to the image repository (same branch, 2026-12-30)
+
+TODO until a CI run posts the comment with inline images from `ChenYilong/ChenYilong`. Both publish steps (`ios.yml`, `fork-screenshots.yml`) use the shared script, so the existing job changes too; this replaces "keep the existing CI jobs unchanged". The script edit repeats the line of pull request 132 unchanged. A temporary probe job (run 52677539431) showed `push: true` and an allowed dry-run push for `SWIFT_MIRROR_TOKEN`.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered in the room (faae167b): the screenshots repo is ChenYilong/ChenYilong (public, not empty). SWIFT_MIRROR_TOKEN is set as a secret on ChenYilong/CYLTableViewPlaceHolder. Show the screenshots inline in the PR comment, from that repo.
+
+Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), draft PR, only the screenshot publish step:
+1. The publish step writes the screenshot files to ChenYilong/ChenYilong on a dedicated branch, using secrets.SWIFT_MIRROR_TOKEN. Pick a branch name that does not clash with existing ones there, and check it exists or create it on first run.
+2. The PR comment embeds those images inline with their raw URLs from ChenYilong/ChenYilong.
+3. Token handling is strict: never echo, log or print the value, never put it in a git remote URL or any command line. Pass it through an env var and an http.extraheader or a GIT_ASKPASS helper, and reference it only as secrets.SWIFT_MIRROR_TOKEN.
+4. Before writing anything, check its scope with one step that prints only the repo permissions object: gh api repos/ChenYilong/ChenYilong --jq .permissions, with GH_TOKEN from the secret. If push is false, stop and report; do not fall back to github.token silently.
+5. Fast-forward pushes only. Follow the repo commit rules. Do not mark PR 133 ready and do not merge it.
+
+Report back: the commit, the branch written in ChenYilong/ChenYilong, the permissions result (booleans only), and the CI result on the new head.
+```
+
+### Fork publishing removed (same branch, 2026-12-30)
+
+Owner's answer to item 255: publish screenshots for same-repository pull requests only; fork pull requests get no publish. This replaces the fork path described in this entry: `.github/workflows/fork-screenshots.yml` and `scripts/ci-fork-screenshots.sh` are deleted. `ios.yml` is unchanged. The owner creates the narrowed token. TODO until a CI run posts the comment with inline images.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered item 255: publish screenshots for same-repo PRs only into ChenYilong/ChenYilong. Fork PRs get no publish. Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), fast-forward push only, owner line on the commit per repo rules.
+
+1. Remove the fork publish path: delete .github/workflows/fork-screenshots.yml and scripts/ci-fork-screenshots.sh. ios.yml keeps its same-repo publish steps with secrets.SWIFT_MIRROR_TOKEN unchanged.
+2. Fix the docs that describe the fork path (docs/CI-CD.md, docs/Publishing-Platforms.md, docs/instructions/ci.md, docs/instructions/scripts.md, docs/issue-progress.md, docs/Task-Log.md, scripts/instructions.md) so they describe same-repo publishing only. Keep edits minimal.
+3. Retitle PR 133 with gh pr edit 133 to a same-repo title, for example: ci: publish same-repo screenshots to the image repository. Keep the PR ready; do not change draft state and do not merge.
+4. Do not change the secret. The owner creates the narrowed token themselves.
+
+Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
+```
