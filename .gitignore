@@ -41,8 +41,11 @@ Pods/
 # Synced from CYLTabBarController's .gitignore
 # (https://github.com/ChenYilong/CYLTabBarController/blob/master/.gitignore), with its project name replaced by
 # CYLTableViewPlaceHolder. Rules already listed above are repeated where CYLTabBarController lists them, so the two files
-# can be compared section by section. Paths that exist only in CYLTabBarController (Example-Shared/PAGResources,
-# Example-SwiftUI-Rive, Example-loadTabBarIconsFroNework) are left out. Re-check before every commit (instructions.md).
+# can be compared section by section. Left out (paths of CYLTabBarController only, last compared with its .gitignore at
+# 04ecc3c6, 2026-12-17): the two CrossPlatform/flutter_cyltabbar Runner.xcworkspace lines, Example-Android/cylclassifymenu/,
+# the cylclassifymenu copies of harmonyos-cyltabbar and wechat-miniprogram-cyltabbar, and harmonyos-cyltabbar's
+# rawfile/pag/, and the lines for Example-Shared/PAGResources, Example-SwiftUI-Rive and Example-loadTabBarIconsFroNework.
+# Re-check before every commit (instructions.md).
 # ---------------------------------------------------------------------------------------------------------------------
 .DS_Store
 CYLTableViewPlaceHolder.xcodeproj/project.xcworkspace/xcuserdata/chenyilong.xcuserdatad/UserInterfaceState.xcuserstate
@@ -102,12 +105,6 @@ codegraph.json
 **/.dart_tool/
 # Left out: its flutter_cyltabbar Runner.xcworkspace and cylclassifymenu lines (paths of that repository only).
 
-# Synced from CYLTabBarController .gitignore (its example folders; harmless here)
-Example-Shared/PAGResources/*/
-Example-SwiftUI-Rive/AnimatedApp.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
-Example-SwiftUI-Rive/SwiftUI Animations/
-Example-loadTabBarIconsFroNework/
-
 # From CYLTabBarController .gitignore (local mini program tool checkouts)
 CrossPlatform/LottieWMC/
 CrossPlatform/RiveViewer-miniapp/
@@ -129,3 +126,6 @@ docs/todo/**/memory/
 **/cyl_firebase_web_config.json
 **/cyl_firebase_web_config.js
 **/.dart_tool/
+
+# CodeGraph local index, at the root and in any platform folder
+.codegraph/
