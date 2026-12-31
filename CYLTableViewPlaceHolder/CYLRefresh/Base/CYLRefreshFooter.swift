@@ -346,7 +346,8 @@ extension CYLRefreshFooter {
         if !bar.isHidden {
             // [EN] A list reaching below the tab controller: what lies below that controller is not under the bar.
             // [CN] 列表延伸到标签控制器下方时：该控制器下方的部分不算被标签栏盖住。
-            return barAtBottom ? max(0, min(viewFrame.maxY, area.maxY) - barFrame.minY) : nil
+            let shownBottom = min(viewFrame.maxY, area.maxY)
+            return barAtBottom ? coveredByVisibleBar(bar, top: barFrame.minY, viewBottom: shownBottom) : nil
         }
         // [EN] A replaced bar: only for a view that reaches the page's safe area edge, not one that ends above it.
         // [CN] 自绘标签栏：仅限到达页面安全区域下缘的视图，止于其上方的视图不算。
@@ -360,6 +361,15 @@ extension CYLRefreshFooter {
             }
         }
         return nil
+    }
+
+    // [EN] A list ending at a translucent bar's top (pinned to the safe area) clips a footer put in the bar's area: no
+    //      bar for the footer. `isTranslucent` is what lets a list reach under the bar at all.
+    // [CN] 止于半透明标签栏顶部的列表（固定到安全区域）会裁掉放进标签栏区域的刷新尾：对刷新尾视为没有标签栏。
+    //      `isTranslucent` 决定列表能否延伸到标签栏下方。
+    private func coveredByVisibleBar(_ bar: UITabBar, top: CGFloat, viewBottom: CGFloat) -> CGFloat? {
+        let covered = max(0, viewBottom - top)
+        return covered < 0.5 && bar.isTranslucent ? nil : covered
     }
 
     // [EN] Under a hidden system bar, only the tab's own child (`page`) carries the drawn bar's inset. A further

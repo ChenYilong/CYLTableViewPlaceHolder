@@ -512,6 +512,60 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                        "\(name): the footer starts at the bar")
     }
 
+    // [EN] A list pinned to the safe area above a translucent bar ends at the bar's top, so a footer in the bar's area
+    //      would be clipped away: it keeps its own height, as without a bar. Under an opaque bar nothing changes.
+    // [CN] 固定到安全区域、位于半透明标签栏上方的列表止于标签栏顶部，放进标签栏区域的刷新尾会被整个裁掉：因此像没有标签栏一样
+    //      占自身高度。不透明标签栏下行为不变。
+    func testAListPinnedAboveATranslucentBarKeepsItsFooterInView() {
+        for translucent in [true, false] {
+            for back in [false, true] {
+                assertPinnedList(translucent: translucent, back: back)
+            }
+        }
+    }
+
+    private func assertPinnedList(translucent: Bool, back: Bool) {
+        let name = "translucent \(translucent), back \(back)"
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        table.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(table)
+        show(tabs: page).tabBar.isTranslucent = translucent
+        NSLayoutConstraint.activate([
+            table.topAnchor.constraint(equalTo: page.view.topAnchor),
+            table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
+        ])
+        spin()
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        table.cylFooter = footer
+        spin()
+        scrollToEnd(table)
+        // [EN] A spring-back footer is out of sight at rest, with or without a bar.
+        // [CN] 回弹刷新尾静止时本就不可见，有无标签栏都一样。
+        assertVisible(translucent && !back, footer, in: table, "\(name), at rest")
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        spin()
+        scrollToEnd(table)
+        assertVisible(translucent, footer, in: table, "\(name), loading")
+        footer.endRefreshing()
+        window?.isHidden = true
+    }
+
+    private func assertVisible(_ visible: Bool, _ footer: CYLRefreshFooter, in table: UITableView, _ name: String) {
+        let frame = footer.convert(footer.bounds, to: nil)
+        let shown = frame.intersection(table.convert(table.bounds, to: nil))
+        let height: CGFloat = visible ? footer.frame.height : 0
+        XCTAssertEqual(shown.isNull ? 0 : shown.height, height, accuracy: 0.5, "\(name): footer in view")
+        XCTAssertEqual(table.contentInset.bottom, height, accuracy: 0.5, "\(name): inset")
+    }
+
     // [EN] An automatic footer at rest, or a spring-back footer while it loads, scrolled to the list's end.
     // [CN] 静止的自动刷新尾，或加载中的回弹刷新尾，列表滚到末尾。
     private func restingFooter(back: Bool, in table: UIScrollView) -> CYLRefreshFooter {
