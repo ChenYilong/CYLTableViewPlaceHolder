@@ -145,6 +145,7 @@
 | [2026-12-27 iOS 示例全部改用 SwiftPM，移除 Podfile (TODO, 80/100)](#2026-12-27-ios-示例全部改用-swiftpm移除-podfile-todo-80100--2026-12-27-move-every-ios-example-to-swiftpm-and-remove-the-podfiles-todo) | [2026-12-27 Move every iOS example to SwiftPM and remove the Podfiles (TODO)](#2026-12-27-ios-示例全部改用-swiftpm移除-podfile-todo-80100--2026-12-27-move-every-ios-example-to-swiftpm-and-remove-the-podfiles-todo) |
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
 | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
+| [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
 
 <!-- docs-navigation:end -->
 
@@ -5659,4 +5660,43 @@ Owner answered item 255: publish screenshots for same-repo PRs only into ChenYil
 4. Do not change the secret. The owner creates the narrowed token themselves.
 
 Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
+```
+
+## 2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)
+
+Status: fixed in `scripts/ci-publish-screenshots.sh`; TODO until a CI run posts the comment with working images. Score 90/100: 100 is that comment on a real pull request, 60 is a local dry run that reproduces the broken URL and shows it fixed (done on Windows).
+
+Merged `master` 2026-12-31: pull request 133 had already put the same `>&2` line into the script, so this pull request now adds only this entry.
+
+Cause: `publish()` runs inside `SHA=$(publish)`. When the screenshots equal the ones already on `ci-screenshots`, `git commit -q` prints "On branch ci-screenshots / nothing to commit, working tree clean" to stdout, so that text became part of `SHA` and of every image URL. Fix: the commit's stdout goes to stderr.
+
+Dry run: the script against a local bare repository, published twice with the same two PNGs. Before the fix the second run had the text in its URLs; after it both runs had clean 40-digit commit URLs.
+
+Task prompt (verbatim):
+
+```text
+Task: fix the broken image links in the CI "Example screenshots" comment, in a separate draft PR against master.
+
+Repo: ChenYilong/CYLTableViewPlaceHolder
+Base: master. Read docs/instructions/git.md in full before any git operation, fetch included.
+New branch: ChenYilong/fix-screenshot-comment-urls (from origin/master). Do not touch PR 119's branch.
+
+The problem (owner linked the comment): https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989
+It is posted by github-actions[bot] with the marker "<!-- cyl-example-screenshots -->". Each image src is broken: the text "On branch ci-screenshots" / "nothing to commit, working tree clean" is pasted into the middle of every URL, between "raw.githubusercontent.com/ChenYilong/CYLTableViewPlaceHolder/" and "<commit>/pr-119/...". The likely cause is a git status (or other command) whose output is captured into the URL variable instead of only the commit hash.
+
+What to do:
+1. Find the workflow step that builds this comment and the image URLs (search .github/workflows for cyl-example-screenshots and raw.githubusercontent). Read it in full.
+2. Find where the git status output leaks into the URL. Fix it so the URL contains only the commit hash and the path. Keep the rest of the comment's behaviour.
+3. Check the fix with a local dry run of the URL-building step if the machine allows it. If you cannot run it, say so.
+4. Do not edit the existing comment on PR 119 and do not change the PR 119 branch. Do not rerun any CI job.
+
+Rules:
+- Push fast-forward only on the new branch. No force push, no --no-verify, no --admin.
+- Open a DRAFT pull request against master. Do not mark it ready, do not merge.
+- Do not edit docs/instructions/docs.md. Do not remove another session's lock.
+
+Report back in your final message:
+- the new PR number and URL, the head SHA, and the files changed
+- the exact line that leaked, and what you changed
+- how you checked the URLs (dry run or not), and anything you could not verify
 ```
