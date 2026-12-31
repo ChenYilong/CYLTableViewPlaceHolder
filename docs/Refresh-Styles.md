@@ -536,19 +536,11 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 | --- | --- |
 | 端口到其他平台时只需满足同一个结果：列表末尾保留的高度 = 标签栏实际盖住的高度（含安全区域），刷新尾画在这块区域里，且不在其上再叠加自身高度。 | A port to another platform only has to give the same result: the space reserved after the list's end equals the height the bar actually covers (safe area included), the footer is drawn in that space, and its own height is not added on top of it. |
 
-#### 逐屏结果（iOS，2026-12-30） / Per-screen results (iOS, 2026-12-30)
+#### 逐屏结果（iOS，2026-12-31） / Per-screen results (iOS, 2026-12-31)
 
 | 中文 | English |
 | --- | --- |
-| Feed 与刷新菜单于 2026-12-30 在提交 `57ffc40` 上复测 48 种组合（见下表；下面的自动隐藏结果仍是此前的测量）。Scenarios、Animations、Flows（无刷新尾）与 Publish（无列表）未重新测量，其“改动前 / 改动后”结果来自 2026-12-25。 | Feed and the refresh menu were measured again on 2026-12-30 at commit `57ffc40`, all 48 variants (table below; the auto-hide result below is from the earlier run). Scenarios, Animations, Flows (no footer) and Publish (no list) were not measured again; their before / after results are from 2026-12-25. |
-
-| 中文 | English |
-| --- | --- |
-| 2026-12-25 的改动前 / 改动后测量：iOS 26.5 模拟器（iPhone 17），临时探针记录帧并截图。变体：液态玻璃与扁平、透明与不透明、竖屏与横屏；Feed 和刷新菜单另测关闭自动隐藏。示例本身只支持竖屏，横屏只在临时副本里开启。改动前 = `7607bd12` 的库。 | Before / after run of 2026-12-25: iOS 26.5 simulator (iPhone 17); a temporary probe recorded frames and took captures. Variants: Liquid Glass and flat, transparent and opaque, portrait and landscape; Feed and the refresh menu also with auto-hide off. The example is portrait only; landscape was enabled in a scratch copy. Before = the library at `7607bd12`. |
-
-| 中文 | English |
-| --- | --- |
-| 代码提交 `57ffc40`（示例的 Feed 与刷新菜单自 `022937e` 起设了 `extendedLayoutIncludesOpaqueBars = true`），2026-12-30，iOS 26.5 模拟器 iPhone Air 与 iPhone SE（第三代），竖屏、横屏与转回竖屏（横屏只在临时副本里开启），液态玻璃与扁平、系统标签栏透明与不透明；48 种组合，临时探针记录帧（未提交），关闭了自动加载。每行含三种刷新尾：显示（`autoHideRefresh` 为默认值，即开启）、应用设 `isHidden = true`、`isAutomaticallyHidden = true`（已废弃、无效果）；未另列的数值三者相同。刷新菜单的末行高出标签栏 37.5，是 inset grouped 分组自身的底部留白。 | Code commit `57ffc40` (since `022937e` the Feed and refresh menu example pages set `extendedLayoutIncludesOpaqueBars = true`), 2026-12-30, iOS 26.5 simulators iPhone Air and iPhone SE (3rd generation), portrait, landscape and back to portrait (landscape enabled in a scratch copy only), Liquid Glass and flat, translucent and opaque system tab bar; 48 variants, a temporary probe recorded frames (not committed), automatic loading off. Each row covers three footers: shown (`autoHideRefresh` at its default, on), hidden by the app with `isHidden = true`, and `isAutomaticallyHidden = true` (deprecated, no effect); where no separate row is given the three measured the same. The refresh menu's last row ends 37.5 above the bar: that is the inset grouped section's own bottom padding. |
+| 代码提交 `4555d76b`，2026-12-31，iOS 26.5 模拟器 iPhone Air 与 iPhone SE（第三代），Feed 与刷新菜单，竖屏、横屏与转回竖屏（横屏只在临时副本里开启，示例本身只支持竖屏），液态玻璃与扁平、系统标签栏透明与不透明；48 种组合，临时探针记录帧（未提交），关闭了自动加载。每行含三种刷新尾：显示（`autoHideRefresh` 为默认值，即开启）、应用设 `isHidden = true`、`isAutomaticallyHidden = true`（已废弃、无效果）；三者数值相同。刷新菜单的末行高出标签栏约 37.5，是 inset grouped 分组自身的底部留白。 | Code commit `4555d76b`, 2026-12-31, iOS 26.5 simulators iPhone Air and iPhone SE (3rd generation), Feed and the refresh menu, portrait, landscape and back to portrait (landscape enabled in a scratch copy only; the example itself is portrait only), Liquid Glass and flat, translucent and opaque system tab bar; 48 variants, a temporary probe recorded frames (not committed), automatic loading off. Each row covers three footers: shown (`autoHideRefresh` at its default, on), hidden by the app with `isHidden = true`, and `isAutomaticallyHidden = true` (deprecated, no effect); the three measured the same. The refresh menu's last row ends about 37.5 above the bar: that is the inset grouped section's own bottom padding. |
 
 | 设备 / Device | 页面 / Screen | 样式，系统标签栏 / Style, system bar | 竖屏 / Portrait | 横屏 / Landscape | 转回竖屏 / Rotated back |
 | --- | --- | --- | --- | --- | --- |
@@ -563,30 +555,17 @@ tableView.cylFooter = CYLRefreshAutoNormalFooter { [weak self] in
 
 | 中文 | English |
 | --- | --- |
-| 每格依次为：标签栏顶 / 末行底部 / 刷新尾顶（pt）。`2981fbc5` 及之前，刷新菜单、液态玻璃、不透明标签栏、应用设 `isHidden = true` 时首次竖屏的末行在标签栏后面（iPhone Air 末行 840.7、标签栏顶 829；SE 629.5、584）：CYLTabBarController 对不透明标签栏的修正只在标签控制器布局时运行，push 不会触发，首次布局时安全区域不含标签栏。`57ffc40` 起隐藏的刷新尾补上缺少的部分。单元测试（提交 `57ffc40` 的代码）：478 项单元测试与 5 项旋转测试 0 失败（iOS 26.5 与 iOS 17.5 模拟器）。iOS 15 本机没有可用运行时，只做了 15.0 部署目标编译。无 Home 指示条的设备只测了 iPhone SE（第三代）；iPhone SE（第一、二代）、iPhone 8 / 8 Plus 及更早机型未测。 | Each cell is bar top / last row end / footer top (pt). Up to `2981fbc5`, on the refresh menu with Liquid Glass, an opaque bar and `isHidden = true`, the last row of the first portrait layout was behind the bar (iPhone Air row end 840.7, bar top 829; SE 629.5, 584): CYLTabBarController's opaque bar fix runs only at a tab controller layout, which a push does not cause, so the safe area of the first layout left the bar out. Since `57ffc40` the hidden footer adds the missing part. Unit tests (the code of commit `57ffc40`): 478 unit tests and 5 rotation tests, 0 failures (iOS 26.5 and iOS 17.5 simulators). No iOS 15 runtime is available on this host, so iOS 15 was only built for (deployment target 15.0). Of the devices without a home indicator only iPhone SE (3rd generation) was tested; iPhone SE (1st and 2nd generation), iPhone 8 / 8 Plus and earlier are untested. |
+| 每格依次为：标签栏顶 / 末行底部 / 刷新尾顶（pt）。Feed 上显示的刷新尾（`autoHideRefresh` 开启）在 8 种设备、样式、标签栏组合的三个方向都带遮罩（读自图层，并非按像素判断）。测试（同一代码）：iOS 26.5 上 484 项单元测试与 5 项旋转测试 0 失败，标签栏测试类 42 项在 iOS 26.5 与 17.5 上 0 失败。iOS 15 只做了 15.0 部署目标编译。 | Each cell is bar top / last row end / footer top (pt). On Feed the shown footer (`autoHideRefresh` on) is masked in all three orientations of the 8 combinations of device, style and bar (read from the layer, not judged from pixels). Tests (same code): 484 unit tests and 5 rotation tests on iOS 26.5, 0 failures; the 42 tab bar class tests on iOS 26.5 and 17.5, 0 failures. iOS 15 was only built for (deployment target 15.0). |
 
 | 中文 | English |
 | --- | --- |
-| **示例页面（已修复）：** 在 iPhone SE（第三代）扁平样式、系统标签栏不透明时，页面原先止于自绘标签栏之上，刷新尾高出标签栏（Feed 540、刷新菜单 584，标签栏顶 618）。示例的这两个页面现在设 `extendedLayoutIncludesOpaqueBars = true`，刷新尾顶为 618。同样配置（不透明标签栏）的宿主应用需要在自己的页面上设置它；库的行为未改，页面止于标签栏之上时刷新尾仍保持自身 44 pt。 | **Example pages (fixed):** on iPhone SE (3rd generation), flat style with an opaque system tab bar, the page used to end above the drawn bar and the footer sat above the bar (540 on Feed, 584 on the refresh menu, bar top 618). Both example pages now set `extendedLayoutIncludesOpaqueBars = true` and the footer top is 618. A host app with that setup (opaque tab bar) has to set it on its own pages; the library is unchanged, and on a page that ends above the bar the footer still keeps its own 44 pt. |
+| **示例页面：** Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars = true`。不透明标签栏的宿主应用需要在自己的页面上设置它；页面止于标签栏之上时刷新尾仍保持自身 44 pt。已知限制：自绘标签栏靠选中页面的 `additionalSafeAreaInsets.bottom > 0` 识别，其他做法的自绘栏不会被识别。页面之外的输入栏见上面“iOS 审计与已知限制”。 | **Example pages:** Feed and the refresh menu set `extendedLayoutIncludesOpaqueBars = true`. A host app with an opaque tab bar has to set it on its own pages; on a page that ends above the bar the footer keeps its own 44 pt. Known limit: a custom bar is recognized by `additionalSafeAreaInsets.bottom > 0` on the selected page; a bar made another way is not. For an input bar outside the page see "iOS audit and known limits" above. |
 
 | 示例 / Example | CYLTabBar | 使用本库 / Uses this library |
 | --- | --- | --- |
 | `Examples/Example-Scenarios` | 是 / yes | 是 / yes |
 | `Examples/Example`, `Example-objc-01`, `Example-objc-02`, `Example-SwiftUI` | 否 / no | 是 / yes |
 
-| `Example-Scenarios` 页面 / screen | 刷新尾 / Footer | 改动前 / Before | 改动后 / After |
-| --- | --- | --- | --- |
-| Scenarios | 无 / none | 通过 / pass | 通过 / pass |
-| Animations | 无 / none | 通过 / pass | 通过 / pass |
-| Flows | 无 / none | 通过（内容不足一屏） / pass (short content) | 通过 / pass |
-| Publish (plus) | 无列表 / no list | 不适用 / n/a | 不适用 / n/a |
-| Feed | 自动 / automatic | **失败**：高出 44 pt / **fail**: 44 pt above the bar | 通过 / pass |
-| Refresh menu | 回弹 / spring-back | 通过 / pass | 通过 / pass |
-
 | 中文 | English |
 | --- | --- |
-| 其他带刷新尾的页面 push 时隐藏标签栏（`hidesBottomBarWhenPushed`），不适用。未测：真机、除上述之外的无 Home 指示条设备、iOS 15–18 的逐屏结果（CI 以 15.0 部署目标编译单元测试；因运行器装不上 iOS 15 模拟器，测试实际在较新的模拟器上运行，尚未在 iOS 15 上运行过）、iPad 顶部标签栏。 | The other screens with a footer hide the tab bar when pushed (`hidesBottomBarWhenPushed`), so the rule does not apply. Not tested: a real device, the devices without a home indicator named above, the per-screen results on iOS 15 to 18 (CI builds the unit tests for deployment target 15.0; its runner could not install an iOS 15 simulator, so they ran on a newer one, never on iOS 15), iPad's top tab bar. |
-
-| 中文 | English |
-| --- | --- |
-| 自动隐藏（Feed）：提交 `022937e`，竖屏，`footer.autoHideRefresh` 开启时停在末尾的刷新尾在 iPhone Air 与 iPhone SE（第三代）、两种样式、透明与不透明共 8 种组合中都被遮罩。关闭时不遮罩最后一次测于 `49779fa1`。“是否遮罩”读自图层，并非按像素判断。已知限制：自绘标签栏靠选中页面的 `additionalSafeAreaInsets.bottom > 0` 识别，其他做法的自绘栏（包括列表恰好止于它、但页面未得到该 inset 的自绘栏）不会被识别。页面之外的输入栏见上面“iOS 审计与已知限制”。 | Auto-hide (Feed): at commit `022937e`, portrait, with `footer.autoHideRefresh` on the footer resting at the end is masked in all 8 combinations of iPhone Air and iPhone SE (3rd generation), both styles, translucent and opaque. Not masked with it off was last measured at `49779fa1`. "Masked" was read from the layer, not judged from pixels. Known limit: a custom bar is recognized by `additionalSafeAreaInsets.bottom > 0` on the selected page; a bar made another way, including one the list ends at without that inset on the page, is not. For an input bar outside the page see "iOS audit and known limits" above. |
+| 本节只测了 Feed 与刷新菜单；其他带刷新尾的页面 push 时隐藏标签栏（`hidesBottomBarWhenPushed`），Scenarios、Animations、Flows 没有刷新尾，Publish 没有列表。未测：真机、其他无 Home 指示条的设备、iOS 15–18 的逐屏结果、iPad 顶部标签栏。 | Only Feed and the refresh menu were measured for this section; the other screens with a footer hide the tab bar when pushed (`hidesBottomBarWhenPushed`), Scenarios, Animations and Flows have no footer and Publish has no list. Not tested: a real device, other devices without a home indicator, the per-screen results on iOS 15 to 18, iPad's top tab bar. |
