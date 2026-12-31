@@ -143,6 +143,7 @@
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
+| [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
 
 <!-- docs-navigation:end -->
@@ -5111,6 +5112,21 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
+
+- **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**
+
+```text
+Arrow icon type pull to refresh cannot play animation of arrow to make arrow upside down as what ios and android do.
+```
+
+- **Requirements:** check every arrow style on Android, Flutter, React Native, HarmonyOS and the mini program (iOS not checked: Mac sessions), fix the platforms that do not flip, prove it, open a pull request into `master`, do not merge.
+- **Rubric:** 100 = every non-iOS platform's arrow flips at the threshold and back with a capture or test per fixed platform; 60 = the broken platforms fixed and the pull request open.
+- **Status (2026-12-27):** fixed and pushed, pull request #119. HarmonyOS reproduced on the Mate 70 Pro emulator (unfixed build: on the first pull after the page's opening refresh the stale spinner stays, no arrow, only the text changes) and verified fixed (arrow down below the threshold, up above it; `setImages` example02 frames follow the state). The 250 ms turn itself and the turn back below the threshold were not captured; they are inferred from the `.animation()` on the same rotation property. React Native: renderer test, `npm test` 54 of 54, not run on a device. Android, Flutter and the mini program flip in code (read only). iOS not checked. Score 90: TODO capture or test the flip back on HarmonyOS; TODO run the React Native arrow on a device.
+- **Update (2026-12-27, Mac review 88, head `8a081a2c` plus logging-only probes, Mate 70 Pro emulator):** one finger down past the threshold and back: the turn and the turn back are both captured. The frame ring of example02 logged one `ImageAnimator` start and 19 repeats about 835 ms apart while the header redrew 879 times, so redraws do not restart it. example52 (Lottie views per state) keeps playing the `Refreshing` animation during the next pull: the view does not follow the state. Likely cause, not proven by an attach log: `CYLPlaceholderAnimationContent` gets the new view through `@ObjectLink` but `aboutToAppear` / `cyl_attach` do not run again. CHANGELOG narrowed; outside path run under the lock coordinator's authorization: `C:\w\restart-emulator-r22.ps1`, `C:\w\lk.sh`, `C:\w\r43\acq.sh`.
+- **Test added (2026-12-27, Mac fresh review 89 of 100, bar 90):** `test/renderer/refresh_classic_arrow.test.tsx` now asserts that the arrow makes one `Animated.Value` at mount, that neither the pulls nor the re-renders make another one, and that the rotation it reads is the value the animation drives (`values` in `test/support/react-native-stub.mjs` records each one made). Mutation check: an eager `useState(new Animated.Value(...))` fails it (expected 4, actual 6). Local equivalent of the CI job: `bash scripts/ci-android-tests.sh rn-ts-tests`, Node v22.23.5, 51 and 4 pass. No HarmonyOS CI job and no heavy lock in this change; the score stays as the reviewer gave it until a review re-reads this test.
+- TODO: make the HarmonyOS Lottie / PAG / Rive icon view follow the state (idea: key the content component by view so a swap recreates it); a follow-up item the coordinator decided on, not part of pull request #119. TODO: run the React Native arrow on a device.
+
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
 Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
@@ -5290,9 +5306,61 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 | Mini program and Flutter notes | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
 | React Native, scripts and CI notes | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
 
+## 2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)
+
+TODO. Score 90/100: 100 is a same-repository pull request whose comment shows inline images from `ChenYilong/ChenYilong`; 60 is the local dry run and an open pull request (done).
+
+Context: the screenshot comment bot already exists (`ios.yml`, job `Example screenshots`, `scripts/ci-publish-screenshots.sh`). It comments on same-repository pull requests only, because a fork's token is read-only; pull requests 4, 5, 12 and 14 came from forks. Its broken image URLs are fixed separately in pull request 132, which this change does not repeat. Deviation from the prompt: the new workflow is triggered by `workflow_run` after `iOS`, not by `pull_request`, which has the same read-only token on a fork; a second `pull_request` bot would only duplicate the comment. No existing job changed in this first step (the image repository change below does change one). The publish script here carries the line of pull request 132 unchanged, so either merge order works.
+
+Dry run of `ci-fork-screenshots.sh` (stub `gh`, local bare repository): input `A.png`, `screenshots/B-1.png`, a name with a quote, a symlink `link.png`. Output: `skipped a file with an unsafe name`, `Found 2 screenshot(s): A.png B-1.png`, rc=0; the branch then holds `pr-77/A.png` and `pr-77/B-1.png` (the symlink is left out). Empty folder: `No screenshot to post.`, rc=0.
+
+Task prompt (verbatim):
+
+```text
+Owner room request (30 Dec): learn how CYLTableViewPlaceHolder appends screenshots to pull requests as comments, then add a git bot and a GitHub Action that commits screenshots as PR comments on pull requests that need them. Reference comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989 . Skills to use: cyl-git (read docs/instructions/git.md in full before any git step), cyl-ci-wait (read docs/instructions/ci.md before adding or changing CI), cyl-scripts (any script goes in the root scripts folder and is documented). Steps: (1) Learn: read the reference comment with gh, then read the existing screenshot path in the workflows (there is an Example screenshots job in the iOS CI run) and any PR comments that carry screenshots; write down how they are produced, uploaded and linked. (2) Build the smallest working addition: a workflow under .github/workflows triggered by pull_request, plus a script, that collects the screenshots CI produced and posts them as one PR comment with gh (or updates that comment on later pushes). Keep the existing CI jobs unchanged. Use no secrets in code and no tokens in files. (3) Git rules: branch from master on a new branch, owner line on every commit as defined in docs/instructions/git.md, fast-forward pushes only, never force push, never commit AppleDouble ._ files, never --admin. (4) Open a DRAFT pull request only. Do not mark it ready, do not merge, do not approve, do not change other PRs. Run the local checks the docs require before pushing. (5) Final report: the PR link, how the existing screenshot flow works, what the new bot posts and when, and any open question for the owner (ask one short question only if the design cannot be decided from the repo).
+```
+
+### Screenshots move to the image repository (same branch, 2026-12-30)
+
+TODO until a CI run posts the comment with inline images from `ChenYilong/ChenYilong`. Both publish steps (`ios.yml`, `fork-screenshots.yml`) use the shared script, so the existing job changes too; this replaces "keep the existing CI jobs unchanged". The script edit repeats the line of pull request 132 unchanged. A temporary probe job (run 52677539431) showed `push: true` and an allowed dry-run push for `SWIFT_MIRROR_TOKEN`.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered in the room (faae167b): the screenshots repo is ChenYilong/ChenYilong (public, not empty). SWIFT_MIRROR_TOKEN is set as a secret on ChenYilong/CYLTableViewPlaceHolder. Show the screenshots inline in the PR comment, from that repo.
+
+Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), draft PR, only the screenshot publish step:
+1. The publish step writes the screenshot files to ChenYilong/ChenYilong on a dedicated branch, using secrets.SWIFT_MIRROR_TOKEN. Pick a branch name that does not clash with existing ones there, and check it exists or create it on first run.
+2. The PR comment embeds those images inline with their raw URLs from ChenYilong/ChenYilong.
+3. Token handling is strict: never echo, log or print the value, never put it in a git remote URL or any command line. Pass it through an env var and an http.extraheader or a GIT_ASKPASS helper, and reference it only as secrets.SWIFT_MIRROR_TOKEN.
+4. Before writing anything, check its scope with one step that prints only the repo permissions object: gh api repos/ChenYilong/ChenYilong --jq .permissions, with GH_TOKEN from the secret. If push is false, stop and report; do not fall back to github.token silently.
+5. Fast-forward pushes only. Follow the repo commit rules. Do not mark PR 133 ready and do not merge it.
+
+Report back: the commit, the branch written in ChenYilong/ChenYilong, the permissions result (booleans only), and the CI result on the new head.
+```
+
+### Fork publishing removed (same branch, 2026-12-30)
+
+Owner's answer to item 255: publish screenshots for same-repository pull requests only; fork pull requests get no publish. This replaces the fork path described in this entry: `.github/workflows/fork-screenshots.yml` and `scripts/ci-fork-screenshots.sh` are deleted. `ios.yml` is unchanged. The owner creates the narrowed token. TODO until a CI run posts the comment with inline images.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered item 255: publish screenshots for same-repo PRs only into ChenYilong/ChenYilong. Fork PRs get no publish. Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), fast-forward push only, owner line on the commit per repo rules.
+
+1. Remove the fork publish path: delete .github/workflows/fork-screenshots.yml and scripts/ci-fork-screenshots.sh. ios.yml keeps its same-repo publish steps with secrets.SWIFT_MIRROR_TOKEN unchanged.
+2. Fix the docs that describe the fork path (docs/CI-CD.md, docs/Publishing-Platforms.md, docs/instructions/ci.md, docs/instructions/scripts.md, docs/issue-progress.md, docs/Task-Log.md, scripts/instructions.md) so they describe same-repo publishing only. Keep edits minimal.
+3. Retitle PR 133 with gh pr edit 133 to a same-repo title, for example: ci: publish same-repo screenshots to the image repository. Keep the PR ready; do not change draft state and do not merge.
+4. Do not change the secret. The owner creates the narrowed token themselves.
+
+Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
+```
+
 ## 2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)
 
 Status: fixed in `scripts/ci-publish-screenshots.sh`; TODO until a CI run posts the comment with working images. Score 90/100: 100 is that comment on a real pull request, 60 is a local dry run that reproduces the broken URL and shows it fixed (done on Windows).
+
+Merged `master` 2026-12-31: pull request 133 had already put the same `>&2` line into the script, so this pull request now adds only this entry.
 
 Cause: `publish()` runs inside `SHA=$(publish)`. When the screenshots equal the ones already on `ci-screenshots`, `git commit -q` prints "On branch ci-screenshots / nothing to commit, working tree clean" to stdout, so that text became part of `SHA` and of every image URL. Fix: the commit's stdout goes to stderr.
 
