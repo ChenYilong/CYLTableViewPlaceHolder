@@ -1758,7 +1758,8 @@ extension CYLRefreshTabBarAreaTests: UICollectionViewDataSource {
         XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row is above the bar")
     }
 
-    // [EN] Turning inset adjustment off after the footer is hidden, with no inset write: the next scroll reserves the bar.
+    // [EN] Turning inset adjustment off after the footer is hidden, with no inset write: the next scroll reserves
+    //      the bar.
     // [CN] 刷新尾隐藏之后才关闭 inset 调整且没有写入 inset：下一次滚动时保留标签栏区域。
     func testAFooterHiddenBeforeAdjustmentIsTurnedOffReservesTheBar() {
         for back in [false, true] {
