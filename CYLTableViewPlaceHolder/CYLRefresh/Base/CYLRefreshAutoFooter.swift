@@ -173,7 +173,14 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
      */
     open override func scrollViewContentInsetDidChange(_ change: [AnyHashable: Any]?) {
         super.scrollViewContentInsetDidChange(change)
-        if !updatingReservedInset { setNeedsLayout() }
+        if updatingReservedInset { return }
+        // [EN] The app wrote the very value the footer had left there: it is the app's now, and stays after removal.
+        // [CN] 应用写入了与刷新尾留下的相同的值：该值从此属于应用，移除刷新尾后保留。
+        if reservedUnderBar && scrollView?.contentInsetAdjustmentBehavior == .never && isRewrite(change) {
+            reservedInset = 0
+            recordUnderBar = nil
+        }
+        setNeedsLayout()
     }
 
     /**
@@ -320,7 +327,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         }
         reservedInset = value
         reservedUnderBar = underBar
-        scrollView.cylInsetB += delta
+        writingInset { scrollView.cylInsetB += delta }
         writtenInset = scrollView.contentInset.bottom
         updatingReservedInset = wasUpdating
     }
@@ -358,10 +365,6 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 beginRefreshing()
             }
         }
-    }
-
-    override func hiddenContentInsetDidChange() {
-        if !updatingReservedInset { setNeedsLayout() }
     }
 
     override func hiddenContentOffsetDidChange() {

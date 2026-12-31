@@ -38,6 +38,13 @@ open class CYLRefreshFooter: CYLRefreshComponent {
     // [CN] `sharingTabBarOverlap` 内的 `tabBarOverlap`：只计算一次并复用，最外层结束时丢弃。
     fileprivate var overlapSharers = 0
     fileprivate var sharedOverlap: CGFloat??
+    // [EN] Whether the footer is writing the inset, its writes so far, and their count when the latest write from
+    //      outside began (see `isRewrite`).
+    // [CN] 刷新尾是否正在写入 inset、至今写入次数，以及最近一次外部写入开始时的次数（见 `isRewrite`）。
+    private var writingOwnInset = false
+    private var ownInsetWrites = 0
+    private var ownInsetWritesBeforeAppWrite = 0
+    private var insetWillChange: NSKeyValueObservation?
 
     // MARK: - Factories
 
@@ -169,6 +176,19 @@ open class CYLRefreshFooter: CYLRefreshComponent {
     }
 
     /**
+     * [EN] Also watches the start of each `contentInset` write of the new scroll view.
+     * [CN] 同时监听新滚动视图每次 `contentInset` 写入的开始。
+     */
+    open override func willMove(toSuperview newSuperview: UIView?) {
+        super.willMove(toSuperview: newSuperview)
+        let list = newSuperview as? UIScrollView
+        insetWillChange = list?.observe(\.contentInset, options: [.prior]) { [weak self] _, change in
+            guard let self = self, change.isPrior, !self.isLibraryInsetWrite else { return }
+            self.ownInsetWritesBeforeAppWrite = self.ownInsetWrites
+        }
+    }
+
+    /**
      * [EN] Sets the footer as `scrollView.cylFooter` and returns it. [CN] 设为 `scrollView.cylFooter` 并返回自身。
      */
     open override func link(to scrollView: UIScrollView) -> Self {
@@ -228,6 +248,35 @@ open class CYLRefreshFooter: CYLRefreshComponent {
 // [EN] Under a tab bar the footer's area is the bar's area (docs/Refresh-Styles.md, "footer area under a tab bar").
 // [CN] 位于标签栏上方时，刷新尾区域就是标签栏区域（docs/Refresh-Styles.md“标签栏下的刷新尾区域”）。
 extension CYLRefreshFooter {
+
+    // [EN] The library's bottom and side writes go through `cylInsetB` / `cylInsetL` / `cylInsetR`, the header flags
+    //      its top.
+    // [CN] 本库的底部与侧边写入经由 `cylInsetB` / `cylInsetL` / `cylInsetR`，刷新头为顶部写入打标记。
+    private var isLibraryInsetWrite: Bool {
+        writingOwnInset || UIScrollView.cylIsWritingSideInset || scrollView?.cylHeader?.updatingRefreshInset == true
+    }
+
+    // [EN] Runs one bottom inset write of the footer's own, also one that changes nothing.
+    // [CN] 执行刷新尾自己的一次底部 inset 写入（包括没有任何改变的写入）。
+    func writingInset(_ write: () -> Void) {
+        let wasWriting = writingOwnInset
+        writingOwnInset = true
+        defer { writingOwnInset = wasWriting }
+        ownInsetWrites += 1
+        write()
+    }
+
+    // [EN] YES when the app assigned the `contentInset` already there: comparing values cannot tell that from the
+    //      footer's own write, the notification can. A write that moves the offset lets the footer top up before the
+    //      notification arrives, which then also reads old == new: not a rewrite, the footer wrote in between.
+    // [CN] 应用赋了原本就在的 `contentInset` 时返回 YES：只比较数值无法与刷新尾自己的写入区分，通知可以。改变 offset 的写入会让刷新尾
+    //      在通知到达之前补足，此时通知同样是旧值等于新值：期间刷新尾写入过，不算重写。
+    func isRewrite(_ change: [AnyHashable: Any]?) -> Bool {
+        guard !isLibraryInsetWrite, ownInsetWrites == ownInsetWritesBeforeAppWrite,
+              let old = (change?["old"] as? NSValue)?.uiEdgeInsetsValue,
+              let new = (change?["new"] as? NSValue)?.uiEdgeInsetsValue else { return false }
+        return old == new
+    }
 
     // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the
     //      footer itself has added; nil when the view is not under a tab bar.

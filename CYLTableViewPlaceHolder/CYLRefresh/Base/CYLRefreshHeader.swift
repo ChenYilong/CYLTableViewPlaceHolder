@@ -61,7 +61,7 @@ open class CYLRefreshHeader: CYLRefreshComponent {
     // MARK: - Private state
 
     private var insetTDelta: CGFloat = 0
-    private var updatingRefreshInset = false
+    private(set) var updatingRefreshInset = false
     // [EN] YES while the header retracts after a refresh. [CN] 刷新结束后刷新头收回期间为 YES。
     private var retracting = false
     // [EN] The open height kept while `scrollMode` changes the frame. [CN] `scrollMode` 改变 frame 时保留的展开高度。

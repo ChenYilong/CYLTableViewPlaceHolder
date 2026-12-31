@@ -728,24 +728,54 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): nothing is counted twice")
     }
 
-    // [EN] Limit: an app write equal to the bar height, over the footer's own 83, has the same value as the footer's
-    //      write.
-    // [CN] 限制：覆盖刷新尾自身 83 且等于标签栏高度的应用写入，与刷新尾写入的值相同。
-    func testAnAppInsetEqualToTheBarCannotBeToldFromTheFootersWithoutInsetAdjustment() {
+    // [EN] An app write equal to the bar height, over the footer's own write of the same value, is the app's: removing
+    //      the footer, shown or hidden, leaves it, so the last row stays above the bar.
+    // [CN] 应用写入的值等于标签栏高度、与刷新尾自己写入的值相同时，该值属于应用：移除显示或隐藏的刷新尾后保留，末行仍在标签栏上方。
+    func testAnAppInsetEqualToTheBarStaysAfterRemovalWithoutInsetAdjustment() {
         for back in [false, true] {
-            let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
-                : CYLRefreshAutoNormalFooter(refreshingBlock: {})
-            (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
-            let (table, tabs) = makeTable(footer: footer, tabBar: true)
+            for hidden in [false, true] {
+                let name = "back \(back), hidden \(hidden)"
+                let footer = restingFooterView(back: back)
+                let (table, tabs) = makeTable(footer: footer, tabBar: true)
+                table.contentInsetAdjustmentBehavior = .never
+                footer.setNeedsLayout()
+                spin()
+                footer.isHidden = hidden
+                spin()
+                guard let bar = tabs?.tabBar.frame.height else { return XCTFail(name) }
+                XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "\(name): the footer's part")
+                table.contentInset.bottom = bar
+                spin()
+                table.cylFooter = nil
+                XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "\(name): the app's value stays")
+                assertRowClearsTheBar(table, tabs, name)
+                window?.isHidden = true
+            }
+        }
+    }
+
+    // [EN] The header's own writes, also ones that change nothing, take nothing from the footer: removal leaves 0.
+    // [CN] 刷新头自己的写入（包括没有任何改变的写入）不会拿走刷新尾的部分：移除后剩 0。
+    func testAHeaderRefreshLeavesTheFooterItsOwnInsetWithoutInsetAdjustment() {
+        for back in [false, true] {
+            let footer = restingFooterView(back: back)
+            let (table, _) = makeTable(footer: footer, tabBar: true)
             table.contentInsetAdjustmentBehavior = .never
             footer.setNeedsLayout()
             spin()
-            guard let bar = tabs?.tabBar.frame.height else { window?.isHidden = true; return XCTFail("back \(back)") }
-            XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "back \(back): the footer's part")
-            table.contentInset.bottom = bar
+            let header = CYLRefreshNormalHeader(refreshingBlock: {})
+            table.cylHeader = header
             spin()
+            header.beginRefreshing()
+            for _ in 0..<20 where header.state != .refreshing { spin() }
+            spin()
+            header.endRefreshing()
+            for _ in 0..<20 where header.state != .idle { spin() }
+            spin()
+            scrollToEnd(table)
             table.cylFooter = nil
-            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "back \(back): taken for the footer's")
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "back \(back)")
+            window?.isHidden = true
         }
     }
 
