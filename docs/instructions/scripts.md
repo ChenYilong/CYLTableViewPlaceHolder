@@ -2,7 +2,7 @@
 
 Full text of the `scripts` rule (owner's rule, 2026-12-14). Summary: [instructions.md](../../instructions.md), heading
 "Tag: Scripts". Folder: [`scripts/`](../../scripts/). Skill:
-[`.agents/skills/cyl-scripts/SKILL.md`](../../.agents/skills/cyl-scripts/SKILL.md). English only.
+[`docs/instructions/skills/cyl-scripts/SKILL.md`](skills/cyl-scripts/SKILL.md). English only.
 
 ## The rule
 
@@ -73,7 +73,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `ci-destination.sh [simulator] [min iOS]` | Prints the simulator destination CI uses. | Called by the other `ci-*` scripts. |
 | `ci-build-example.sh <demo folder>` | Builds and runs one example's UI tests and screenshot. | Dry run of a `Demo` job. |
 | `ci-spm-build.sh`, `ci-spm-package-tests.sh [simulator]` | SwiftPM build and package tests. | Dry run of `SPM build` / `SPM package tests`. |
-| `ci-publish-screenshots.sh <folder>` | Publishes CI screenshots. | In the screenshot job only. |
+| `ci-publish-screenshots.sh <folder>` | Publishes CI screenshots to `ChenYilong/ChenYilong` and comments; needs `SCREENSHOT_TOKEN` to push. Target repository and branch: `IMAGE_REPO` and `BRANCH` at its top. | In the screenshot job of `ios.yml` only; a fork's pull request publishes nothing. |
 | `framework-build.sh`, `ios15-build.sh`, `unit-tests.sh [simulator]` | Framework build and analyze, iOS 15 deployment build, unit tests. | Dry run of the matching jobs. |
 | `accessibility-tests.sh [simulator]`, `animation-tests.sh [static\|dynamic] [PAG\|PAGEnterprise] [simulator]` | Accessibility and animation tests. | Dry run of the matching jobs. |
 | `device-tests.sh <UDID> <team ID> [target]` | Tests on a real device. | Only with a device and a team ID. |

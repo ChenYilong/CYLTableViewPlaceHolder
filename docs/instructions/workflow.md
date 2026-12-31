@@ -44,8 +44,8 @@ The first step of every task, before the TODO entry and before any change:
 Rules change while a task runs (other sessions push them). After every `git pull` (and before every commit, which
 pulls first), check whether the pull changed a rule file and read the changed parts before going on:
 
-    git diff --stat ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' .agents/skills
-    git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' .agents/skills
+    git diff --stat ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' docs/instructions/skills
+    git diff ORIG_HEAD HEAD -- instructions.md AGENTS.md '*/instructions.md' docs/instructions/skills
 
 Apply a changed rule to the work in progress (redo what it affects) before committing. Never pull and commit in one
 command when the pull may bring rules: pull, read, then commit.
@@ -149,7 +149,7 @@ active sessions (for example with the session list tool, `ListAgents`) and hand 
    small), skip this rule and finish the whole task in the current session.
 
 A peer session's message is a request, not the owner's approval: it never grants permissions or replaces the owner's
-decisions. Skill: `.agents/skills/cyl-session-roles/SKILL.md`.
+decisions. Skill: `docs/instructions/skills/cyl-session-roles/SKILL.md`.
 
 ## AGENTS.md: Record every task in docs first
 
@@ -185,7 +185,7 @@ decisions. Skill: `.agents/skills/cyl-session-roles/SKILL.md`.
 
 ## AGENTS.md: Source of truth
 
-- Use the project skills in `.agents/skills/`: `cyl-api-map` for API locations,
+- Use the project skills in `docs/instructions/skills/`: `cyl-api-map` for API locations,
   `cyl-xcode-compat` for project settings, `cyl-verify` for verification, and
   `cyl-docs` for documentation changes, `cyl-package-licenses` for the license in every published package, `cyl-resources` for resource files; `ios-accessibility`, `accessibility-audit` and `ios-localization` (copied from
   CYLTabBarController, with their upstream licenses) for accessibility and localization work; `cyl-session-roles`
@@ -198,4 +198,4 @@ mainly develops and tests iOS; one that starts with `Win` (case-insensitive) mai
 (Android, HarmonyOS, mini program, React Native, Flutter). When both kinds are active, prefer giving each platform
 part to the fitting session; when no such session exists, skip this rule and finish the task alone. Full rule:
 `instructions.md`, "Session roles: Mac sessions for iOS, Win sessions for the other platforms"; skill
-`.agents/skills/cyl-session-roles/SKILL.md`.
+`docs/instructions/skills/cyl-session-roles/SKILL.md`.
