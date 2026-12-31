@@ -252,14 +252,15 @@ extension CYLRefreshFooter {
         return max(0, overlap - others)
     }
 
-    // [EN] A hidden footer reserves nothing of its own. It still adds the part of the bar the safe area misses (an
-    //      opaque bar over a page that extends below it), so the last row stays above the bar; `own` is its part of the
-    //      current inset. With inset adjustment off the app's insets handle the bar.
-    // [CN] 隐藏的刷新尾不为自身保留空间，但仍补上安全区域缺少的标签栏部分（不透明标签栏下方的延伸页面），使最后一行停在标签栏
-    //      上方；`own` 为它在当前 inset 中的部分。关闭 inset 调整时由应用的 inset 处理标签栏。
+    // [EN] A hidden footer reserves no height of its own. It still adds the part of the bar that nothing else covers
+    //      (inset adjustment off, or an opaque bar over a page that extends below it), so the last row stays above the
+    //      bar; `own` is its part of the current inset. With inset adjustment off the safe area is not in the insets.
+    // [CN] 隐藏的刷新尾不为自身高度保留空间，但仍补上没有其他来源覆盖的标签栏部分（关闭 inset 调整，或不透明标签栏下方的延伸
+    //      页面），使最后一行停在标签栏上方；`own` 为它在当前 inset 中的部分。关闭 inset 调整时安全区域不计入 inset。
     func barShortfall(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
-        guard scrollView.contentInsetAdjustmentBehavior != .never, let overlap = tabBarOverlap(of: scrollView),
-              scrollView.safeAreaInsets.bottom < overlap - 0.5 else { return 0 }
+        guard let overlap = tabBarOverlap(of: scrollView),
+              scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
+        else { return 0 }
         return max(0, overlap - (scrollView.cylInsetB - own))
     }
 
@@ -365,8 +366,29 @@ extension CYLRefreshFooter {
                 //      无法说明自绘栏是否透明。
                 return scrollView.safeAreaInsets.bottom < 0.5 ? nil : scrollView.safeAreaInsets.bottom
             }
+            return nil
         }
-        return nil
+        return coveredByUnsignalledBar(in: tabs, over: scrollView, viewFrame: viewFrame, area: area)
+    }
+
+    // [EN] A replaced bar that no `additionalSafeAreaInsets` announces: with the system bar hidden, a view of the tab
+    //      controller's own view (not the one holding the list) that starts in its lower half, reaches its bottom edge
+    //      and is at least half as wide. A narrower view (a raised button) or a list ending above it is no bar.
+    // [CN] 没有用 `additionalSafeAreaInsets` 声明的自绘标签栏：系统标签栏隐藏时，标签控制器视图上（不含列表所在视图）起点位于
+    //      下半部、到达其下缘且宽度不小于一半的视图。更窄的视图（凸起按钮）或止于其上方的列表不算。
+    private func coveredByUnsignalledBar(in tabs: UITabBarController, over scrollView: UIScrollView,
+                                         viewFrame: CGRect, area: CGRect) -> CGFloat? {
+        let tops = tabs.view.subviews.compactMap { view -> CGFloat? in
+            guard !view.isHidden, view.alpha >= 0.01, !(view is UITabBar), !tabs.tabBar.isDescendant(of: view),
+                  !scrollView.isDescendant(of: view) else { return nil }
+            let frame = tabs.view.convert(view.frame, to: nil)
+            guard frame.maxY >= area.maxY - 0.5, frame.minY > area.midY, frame.minY < area.maxY - 0.5,
+                  frame.width >= area.width / 2 else { return nil }
+            return frame.minY
+        }
+        guard let top = tops.min() else { return nil }
+        let covered = min(viewFrame.maxY, area.maxY) - top
+        return covered > 0.5 ? covered : nil
     }
 
     // [EN] A list ending at a translucent bar's top (pinned to the safe area) clips a footer put in the bar's area: no

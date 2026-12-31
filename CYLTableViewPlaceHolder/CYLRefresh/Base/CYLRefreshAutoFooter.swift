@@ -219,8 +219,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         guard let scrollView = scrollView else { return cylH }
         // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered: an app inset as large
         //      as
-        //      the bar stays as written.
-        // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。
+        //      the bar stays as written. A hidden footer does this too, so the last row stays above the bar.
+        // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。隐藏的刷新尾同样如此，
+        //      使最后一行停在标签栏上方。
         let part = reservedPart(in: scrollView)
         if scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
             let others = scrollView.cylInsetB - part
@@ -235,7 +236,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 keyboardInset = others
                 return isHidden ? 0 : cylH
             }
-            return isHidden ? 0 : max(0, overlap - others)
+            return max(0, overlap - others)
         }
         if isHidden { return barShortfall(in: scrollView, without: part) }
         return roomUnderTabBar(in: scrollView, added: part) ?? cylH
@@ -357,6 +358,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 beginRefreshing()
             }
         }
+    }
+
+    override func hiddenContentInsetDidChange() {
+        if !updatingReservedInset { setNeedsLayout() }
     }
 
     override func hiddenContentOffsetDidChange() {
@@ -544,9 +549,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     }
 
     /**
-     * [EN] Hiding gives the footer's bottom inset back (and ends a load), keeping only a part of the tab bar the safe
-     *      area misses; showing takes it again.
-     * [CN] 隐藏时归还刷新尾的底部 inset（并结束加载），仅保留安全区域缺少的标签栏部分；显示时重新占用。
+     * [EN] Hiding gives the footer's bottom inset back (and ends a load), keeping only the part of the tab bar nothing
+     *      else covers; showing takes it again.
+     * [CN] 隐藏时归还刷新尾的底部 inset（并结束加载），仅保留没有其他来源覆盖的标签栏部分；显示时重新占用。
      */
     open override var isHidden: Bool {
         get { super.isHidden }

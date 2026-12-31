@@ -375,6 +375,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         }
     }
 
+    override func hiddenContentInsetDidChange() {
+        if !updatingRestingInset { setNeedsLayout() }
+    }
+
     override func hiddenContentOffsetDidChange() {
         if restingInset != 0 { sharingTabBarOverlap { updateRestingInset() } }
     }
@@ -412,8 +416,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     }
 
     /**
-     * [EN] A hidden footer reserves nothing of its own, only a part of the tab bar the safe area misses.
-     * [CN] 隐藏的刷新尾不为自身保留空间，只补安全区域缺少的标签栏部分。
+     * [EN] A hidden footer reserves no height of its own, only the part of the tab bar nothing else covers.
+     * [CN] 隐藏的刷新尾不为自身高度保留空间，只补没有其他来源覆盖的标签栏部分。
      */
     open override var isHidden: Bool {
         get { super.isHidden }

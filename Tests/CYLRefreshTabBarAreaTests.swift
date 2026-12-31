@@ -328,7 +328,9 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         } else {
             table.cylFooter = nil
         }
-        XCTAssertEqual(table.contentInset.bottom, removed, accuracy: 0.5, "\(name): without the footer")
+        // [EN] With inset adjustment off a hidden footer keeps the bar reserved. [CN] 关闭 inset 调整时，隐藏的刷新尾仍保留标签栏区域。
+        XCTAssertEqual(table.contentInset.bottom, hide && never ? bar : removed, accuracy: 0.5,
+                       "\(name): without the footer")
         window?.isHidden = true
     }
 
@@ -908,7 +910,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             }
             footer.isHidden = true
             spin()
-            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never \(never): hidden")
+            XCTAssertEqual(table.contentInset.bottom, never ? resting : 0, accuracy: 0.5, "never \(never): hidden")
             footer.isHidden = false
             spin()
             XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never \(never): shown again")
@@ -962,7 +964,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, after loading")
         footer.isHidden = true
         spin()
-        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "never, hidden")
+        XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, hidden: the bar stays reserved")
         footer.isHidden = false
         spin()
         XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "never, shown again")
@@ -1716,6 +1718,104 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
 }
 
 extension CYLRefreshTabBarAreaTests: UICollectionViewDataSource {
+    // [EN] With inset adjustment off a hidden footer still keeps the last row above the bar, also after app writes made
+    //      while it is hidden. The inset is checked at rest, before any scroll.
+    // [CN] 关闭 inset 调整时，隐藏的刷新尾仍让最后一行停在标签栏上方，隐藏期间应用写入 inset 后也是如此。在任何滚动之前检查静止时的 inset。
+    func testAHiddenFooterKeepsTheBarReservedWithoutInsetAdjustment() {
+        for back in [false, true] {
+            for translucent in [true, false] {
+                for hideFirst in [false, true] { assertHiddenWithoutAdjustment(back, translucent, hideFirst) }
+            }
+        }
+    }
+
+    private func assertHiddenWithoutAdjustment(_ back: Bool, _ translucent: Bool, _ hideFirst: Bool) {
+        let name = "back \(back), translucent \(translucent), hidden first \(hideFirst)"
+        let footer = restingFooterView(back: back)
+        let (table, tabs) = makeTable(footer: footer, tabBar: true, translucent: translucent, toEnd: false)
+        if hideFirst { footer.isHidden = true }
+        table.contentInsetAdjustmentBehavior = .never
+        // [EN] The write tells the footer to check again, hidden or not. [CN] 这次写入让刷新尾重新检查，无论是否隐藏。
+        table.contentInset.bottom = 0
+        spin()
+        guard let bar = tabs?.tabBar else { return XCTFail(name) }
+        let barTop = bar.convert(bar.bounds, to: nil).minY
+        let covered = max(0, table.convert(table.bounds, to: nil).maxY - barTop)
+        if translucent { XCTAssertGreaterThan(covered, 0, name) }
+        footer.isHidden = true
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, covered, accuracy: 0.5, "\(name): hidden")
+        for (write, expected) in [(CGFloat(0), covered), (300, 300), (0, covered)] {
+            table.contentInset.bottom = write
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, expected, accuracy: 0.5, "\(name): app writes \(write)")
+        }
+        table.contentInset.bottom -= 10
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, covered, accuracy: 0.5, "\(name): app takes 10 away")
+        scrollToEnd(table)
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row is above the bar")
+    }
+
+    private func restingFooterView(back: Bool) -> CYLRefreshFooter {
+        let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+            : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        (footer as? CYLRefreshAutoFooter)?.isAutomaticallyRefresh = false
+        return footer
+    }
+
+    // [EN] A bar drawn on the tab controller's view, with the system bar hidden and no `additionalSafeAreaInsets`.
+    // [CN] 绘制在标签控制器视图上的标签栏：系统标签栏隐藏，且没有 `additionalSafeAreaInsets`。
+    func testACustomBarWithoutAdditionalSafeAreaInsetsIsTheFooterArea() {
+        for back in [false, true] {
+            for never in [false, true] {
+                for hidden in [false, true] { assertCustomBar(back: back, never: never, hidden: hidden) }
+            }
+        }
+    }
+
+    private func assertCustomBar(back: Bool, never: Bool, hidden: Bool) {
+        let name = "back \(back), never \(never), hidden \(hidden)"
+        let footer = restingFooterView(back: back)
+        let (table, tabs) = makeTable(footer: footer, tabBar: true, toEnd: false)
+        guard let tabs = tabs, let view = tabs.view else { return XCTFail(name) }
+        if never { table.contentInsetAdjustmentBehavior = .never }
+        tabs.tabBar.isHidden = true
+        let custom = UIView(frame: CGRect(x: 0, y: view.bounds.maxY - 90, width: view.bounds.width, height: 90))
+        view.addSubview(custom)
+        footer.isHidden = hidden
+        table.setNeedsLayout()
+        footer.setNeedsLayout()
+        spin()
+        scrollToEnd(table)
+        let barTop = custom.convert(custom.bounds, to: nil).minY
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+        XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(name): the last row ends at the custom bar's top")
+    }
+
+    // [EN] A narrow view (a raised button) or one parked below the screen is not a bar.
+    // [CN] 窄视图（凸起按钮）或停放在屏幕下方的视图不是标签栏。
+    func testANarrowOrParkedViewOnTheTabControllerIsNotABar() {
+        for back in [false, true] {
+            for parked in [false, true] {
+                let footer = restingFooterView(back: back)
+                let (table, tabs) = makeTable(footer: footer, tabBar: true, toEnd: false)
+                guard let tabs = tabs, let view = tabs.view else { return XCTFail("back \(back)") }
+                tabs.tabBar.isHidden = true
+                let width = parked ? view.bounds.width : 80
+                view.addSubview(UIView(frame: CGRect(x: 0, y: view.bounds.maxY - (parked ? 0 : 90),
+                                                     width: width, height: 90)))
+                table.setNeedsLayout()
+                footer.setNeedsLayout()
+                spin()
+                scrollToEnd(table)
+                XCTAssertEqual(table.contentInset.bottom, back ? 0 : footer.frame.height, accuracy: 0.5,
+                               "back \(back), parked \(parked)")
+            }
+        }
+    }
+
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 40 }
 
     func collectionView(_ collectionView: UICollectionView,

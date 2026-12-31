@@ -1312,6 +1312,7 @@ open class CYLRefreshComponent: UIView {
         // 看不见
         if isHidden && !notifiesWhenHidden {
             if keyPath == CYLRefreshKeyPathContentOffset { hiddenContentOffsetDidChange() }
+            if keyPath == CYLRefreshKeyPathContentInset { hiddenContentInsetDidChange() }
             return
         }
         if keyPath == CYLRefreshKeyPathContentOffset {
@@ -1336,6 +1337,10 @@ open class CYLRefreshComponent: UIView {
     // [EN] The offset moved while hidden: a footer that still holds a part of the bottom inset checks it again.
     // [CN] 隐藏时 offset 变化：仍占用部分底部 inset 的刷新尾重新检查该部分。
     func hiddenContentOffsetDidChange() {}
+
+    // [EN] The inset was written while hidden: a footer checks the tab bar area again.
+    // [CN] 隐藏时 inset 被写入：刷新尾重新检查标签栏区域。
+    func hiddenContentInsetDidChange() {}
 
     /**
      * [EN] Called after the control is attached to `scrollView`; call super.

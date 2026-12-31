@@ -175,6 +175,7 @@
 | [2027-01-01 pull request #108：刷新尾 inset 回归修复](#2027-01-01-pull-request-108刷新尾-inset-回归修复--2027-01-01-pull-request-108-footer-inset-regression-fix) | [2027-01-01 pull request #108: footer inset regression fix](#2027-01-01-pull-request-108刷新尾-inset-回归修复--2027-01-01-pull-request-108-footer-inset-regression-fix) |
 | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
+| [2027-01-01 pull request #108：隐藏刷新尾与自绘标签栏](#2027-01-01-pull-request-108隐藏刷新尾与自绘标签栏--2027-01-01-pull-request-108-hidden-footer-and-custom-bar) | [2027-01-01 pull request #108: hidden footer and custom bar](#2027-01-01-pull-request-108隐藏刷新尾与自绘标签栏--2027-01-01-pull-request-108-hidden-footer-and-custom-bar) |
 
 <!-- docs-navigation:end -->
 
@@ -6021,3 +6022,11 @@ Report back in your final message:
 - the exact line that leaked, and what you changed
 - how you checked the URLs (dry run or not), and anything you could not verify
 ```
+
+## 2027-01-01 pull request #108：隐藏刷新尾与自绘标签栏 / 2027-01-01 pull request #108: hidden footer and custom bar
+
+| 中文 | English |
+| --- | --- |
+| 日期 2027-01-01，分支 `ChenYilong/acceptance-criterion`（起点 `ae891d30`）。协调会话派发给 Mac 会话，原文见英文栏。 | Date 2027-01-01, branch `ChenYilong/acceptance-criterion` (from `ae891d30`), a Mac session. Task text, verbatim: "Fix round for PR 108 (ChenYilong/CYLTableViewPlaceHolder, branch ChenYilong/acceptance-criterion, base master). Item 76: make the tab bar area equal the refresh footer area on every platform and style; the last row must stay fully visible above the tab bar, with transparency on or off and with a hidden footer." and "Fix the code paths that can still hide the last row: .never footer with hidden footer and app inset writes; custom bar not signalled through additionalSafeAreaInsets." |
+| 满分 100：两条路径修复并有测试，文档与 PR 描述一致，复评不低于 90。及格 60：修复已推送。 | Full marks (100): both paths fixed with tests, docs and pull request body match the code, review 90 or more. Pass (60): the fixes are pushed. |
+| TODO（分数 0）：item 76 要求所有平台，本 PR 只覆盖 iOS。TODO（分数 0）：逐屏结果未对本次代码复测。 | TODO (score 0): item 76 asks for every platform; this pull request covers iOS only. TODO (score 0): the per-screen results were not measured again for this code. |
