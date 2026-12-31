@@ -5561,3 +5561,12 @@ Owner answered item 255: publish screenshots for same-repo PRs only into ChenYil
 
 Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
 ```
+
+### 2026-12-31 Carry the unpushed PR 129 fixes to a new draft pull request (branch `ChenYilong/pr129-local-fixes`)
+
+- **Prompt (owner's answer to item 98, verbatim):** "Push them as a new draft PR against master." The coordinator task `task_c6a1119f1fdb` asks to carry only the net change that is not already on `master` from the local branch `fix/pr129-review-findings` (pull request 129 is merged as `629453e5`), with no merge, no ready mark and no push to an existing branch.
+- **Acceptance:** 100 = every unpushed change that `master` lacks and that does not undo merged work is in a draft pull request, `actionlint` passes and the gate script gives the expected results; 60 = the gate error fix is in the draft pull request.
+- **Carried:** `12981afd` (the gate reports a conflict only for unmerged files; its comment edits are left out, because the `ci.md` section they pointed at is still on `master`) and the `ci.md` line of `28ceaeb2` (`conflict-gate` is the first job).
+- **Already on `master`:** the `iOS 15 runtime` job of `7d1b977d`, its `ci.md` sentence, and the README label of `d6beefb1`.
+- TODO: not carried, because they come from the owner decisions of 2026-12-28 and the pull request 129 merged on 2026-12-29 kept the opposite: move the skills and `learn-codebase` files back to their old paths (`b7e9b2cf`), drop the "Draft pull requests run no CI" and "Merge conflict gate" sections of `ci.md` (`f622f4c2`, `cac5027e`) and the text that pointed at them (`26f64500`). Pull request 131 edits the same files. Score 0; the owner decides whether they still apply. The local branch is kept.
+- TODO: the gate with the error fix has not run on GitHub (a draft runs no CI). Score 60 until a ready run shows it.
