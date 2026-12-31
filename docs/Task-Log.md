@@ -5111,6 +5111,21 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
+
+- **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**
+
+```text
+Arrow icon type pull to refresh cannot play animation of arrow to make arrow upside down as what ios and android do.
+```
+
+- **Requirements:** check every arrow style on Android, Flutter, React Native, HarmonyOS and the mini program (iOS not checked: Mac sessions), fix the platforms that do not flip, prove it, open a pull request into `master`, do not merge.
+- **Rubric:** 100 = every non-iOS platform's arrow flips at the threshold and back with a capture or test per fixed platform; 60 = the broken platforms fixed and the pull request open.
+- **Status (2026-12-27):** fixed and pushed, pull request #119. HarmonyOS reproduced on the Mate 70 Pro emulator (unfixed build: on the first pull after the page's opening refresh the stale spinner stays, no arrow, only the text changes) and verified fixed (arrow down below the threshold, up above it; `setImages` example02 frames follow the state). The 250 ms turn itself and the turn back below the threshold were not captured; they are inferred from the `.animation()` on the same rotation property. React Native: renderer test, `npm test` 54 of 54, not run on a device. Android, Flutter and the mini program flip in code (read only). iOS not checked. Score 90: TODO capture or test the flip back on HarmonyOS; TODO run the React Native arrow on a device.
+- **Update (2026-12-27, Mac review 88, head `8a081a2c` plus logging-only probes, Mate 70 Pro emulator):** one finger down past the threshold and back: the turn and the turn back are both captured. The frame ring of example02 logged one `ImageAnimator` start and 19 repeats about 835 ms apart while the header redrew 879 times, so redraws do not restart it. example52 (Lottie views per state) keeps playing the `Refreshing` animation during the next pull: the view does not follow the state. Likely cause, not proven by an attach log: `CYLPlaceholderAnimationContent` gets the new view through `@ObjectLink` but `aboutToAppear` / `cyl_attach` do not run again. CHANGELOG narrowed; outside path run under the lock coordinator's authorization: `C:\w\restart-emulator-r22.ps1`, `C:\w\lk.sh`, `C:\w\r43\acq.sh`.
+- **Test added (2026-12-27, Mac fresh review 89 of 100, bar 90):** `test/renderer/refresh_classic_arrow.test.tsx` now asserts that the arrow makes one `Animated.Value` at mount, that neither the pulls nor the re-renders make another one, and that the rotation it reads is the value the animation drives (`values` in `test/support/react-native-stub.mjs` records each one made). Mutation check: an eager `useState(new Animated.Value(...))` fails it (expected 4, actual 6). Local equivalent of the CI job: `bash scripts/ci-android-tests.sh rn-ts-tests`, Node v22.23.5, 51 and 4 pass. No HarmonyOS CI job and no heavy lock in this change; the score stays as the reviewer gave it until a review re-reads this test.
+- TODO: make the HarmonyOS Lottie / PAG / Rive icon view follow the state (idea: key the content component by view so a swap recreates it); a follow-up item the coordinator decided on, not part of pull request #119. TODO: run the React Native arrow on a device.
+
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
 Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
