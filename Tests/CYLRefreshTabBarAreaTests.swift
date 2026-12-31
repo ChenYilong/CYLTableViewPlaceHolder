@@ -1138,8 +1138,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             spin()
             hideTabBar(of: tabs, bySetter: bySetter)
             spin()
+            scrollToEnd(table)
             showTabBar(of: tabs, bySetter: bySetter)
             spin()
+            scrollToEnd(table)
             table.contentInset.bottom -= 300
             spin()
             footer.endRefreshing()
