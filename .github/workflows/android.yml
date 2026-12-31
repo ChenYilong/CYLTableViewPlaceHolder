@@ -19,6 +19,9 @@ permissions:
 env:
   CYL_TABBAR_COMMIT: 57cbbee3dc6a81c0f5b19684b242f66c2617ec63
 
+# A failed job means the run cannot pass, so in a pull request run every job after `changes` ends with a step that cancels
+# this run (only this one; push runs finish, release.yml reads their results). Keep it the last step, after the
+# `if: always()` uploads. A failed `changes` already skips the other jobs.
 jobs:
   # First job: no other job starts when the base branch does not merge into the pull request head (docs/instructions/ci.md,
   # "Merge conflict gate"). On push and workflow_dispatch the job runs with its steps skipped: a job skipped by its own `if`
@@ -87,6 +90,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     defaults:
       run:
         working-directory: android
@@ -159,6 +165,12 @@ jobs:
           path: |
             android/**/build/reports/tests/
             CrossPlatform/react-native-cylplaceholder/android/build/reports/tests/
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
 
   # The WeChat Mini Program's Node tests: their own job, so a failure is named "Mini Program tests" and no JDK or Gradle time is spent
   # (PR #96 review, fix 2). sync-example copies from the CYLTabBarController checkout of clone-tabbar; the Mini Program folder is in this
@@ -169,6 +181,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
@@ -178,6 +193,11 @@ jobs:
         run: bash scripts/ci-android-tests.sh clone-tabbar
       - name: Mini Program tests
         run: bash scripts/ci-android-tests.sh miniprogram-tests
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
 
   # The Flutter package's headless tests (`flutter test`), which no workflow ran: the 2026-12-17 score rows quoted their counts without
   # a run anyone could repeat. The Flutter action is pinned by commit as in release.yml; the version is the one the tests were run with.
@@ -187,6 +207,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -196,6 +219,11 @@ jobs:
           cache: true
       - name: Flutter tests
         run: bash scripts/ci-android-tests.sh flutter-tests
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
 
   # The React Native library's TypeScript tests (`npm test`, node --test with --experimental-strip-types, so node 22.6 or newer): their own
   # job like the Mini Program's, no JDK, Gradle or CYLTabBarController clone needed. Local run: `bash scripts/ci-android-tests.sh rn-ts-tests`.
@@ -205,6 +233,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
@@ -212,3 +243,8 @@ jobs:
           node-version: '22'
       - name: React Native TypeScript tests
         run: bash scripts/ci-android-tests.sh rn-ts-tests
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
