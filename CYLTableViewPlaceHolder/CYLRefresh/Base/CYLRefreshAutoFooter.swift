@@ -91,6 +91,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
 
     // MARK: - Overrides of CYLRefreshComponent
 
+    // [EN] The app's bottom inset when the footer was set, until the footer's first turn in a window.
+    // [CN] 设置刷新尾时应用的底部 inset，保留到刷新尾首次在窗口中处理为止。
+    private var insetWhenSet: CGFloat?
+
     /**
      * [EN] Moves the footer's bottom inset from the old scroll view to the new one and places the footer after the
      *      content. [CN] 把刷新尾的底部 inset 从旧滚动视图移到新滚动视图，并把刷新尾放在内容之后。
@@ -102,6 +106,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         super.willMove(toSuperview: newSuperview)
 
         // 新的父控件
+        insetWhenSet = scrollView?.contentInset.bottom
         if let scrollView = scrollView {
             if !isHidden || wantedInset > 0 {
                 reserve(wantedInset, in: scrollView)
@@ -211,7 +216,13 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         let part = reservedPart(in: scrollView)
         if isHidden { return barShortfall(in: scrollView, without: part) }
         if scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
-            return max(0, overlap - (scrollView.cylInsetB - part))
+            let others = scrollView.cylInsetB - part
+            // [EN] An app inset taller than the bar (keyboard) that was already there when the footer was set keeps the
+            //      footer's height above it. One written later replaced the footer's part and stays as written.
+            // [CN] 设置刷新尾时已存在、且高于标签栏的应用 inset（键盘）之上保留刷新尾高度。之后写入的值覆盖了刷新尾部分，保持原样。
+            let wasThere = insetWhenSet.map { abs(scrollView.contentInset.bottom - $0) < 0.5 } ?? false
+            if (part > 0 || wasThere) && others >= cylH && others > overlap + 0.5 { return cylH }
+            return max(0, overlap - others)
         }
         return roomUnderTabBar(in: scrollView, added: part) ?? cylH
     }
@@ -243,6 +254,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             }
         }
         let wanted = wantedInset
+        insetWhenSet = nil
         if abs(wanted - reservedPart(in: scrollView)) < 0.5 { return }
         reserve(wanted, in: scrollView)
         updateAutoHideVisibility()
@@ -274,6 +286,7 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         // [CN] 没有窗口时不加任何内容：应用此后仍可能写入自己的 inset，先加的部分事后无法与之区分。`didMoveToWindow` 在应用
         //      写入的值之上再加入该部分。
         if value > 0 && scrollView.window == nil { return }
+        if scrollView.window != nil { insetWhenSet = nil }
         let wasUpdating = updatingReservedInset
         updatingReservedInset = true
         forgetOverwrittenInset(in: scrollView)

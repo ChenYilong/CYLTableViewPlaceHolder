@@ -352,9 +352,10 @@ extension CYLRefreshFooter {
         // [EN] A replaced bar: only for a view that reaches the page's safe area edge, not one that ends above it.
         // [CN] 自绘标签栏：仅限到达页面安全区域下缘的视图，止于其上方的视图不算。
         if page.additionalSafeAreaInsets.bottom > 0 {
-            let safeBottom = page.view.convert(page.view.bounds, to: nil).maxY - page.view.safeAreaInsets.bottom
+            let pageBottom = page.view.convert(page.view.bounds, to: nil).maxY
+            let safeBottom = pageBottom - page.view.safeAreaInsets.bottom
             if viewFrame.maxY >= safeBottom - 0.5
-                && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
+                && !hasOwnBar(in: page.view, under: safeBottom, above: pageBottom, minWidth: page.view.bounds.width / 2)
                 && !hasPinnedBar(on: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
                 && !hasContentAboveTheReplacedBar(from: owner, to: page, in: tabs) {
                 // [EN] A list ending at the drawn bar's top (no safe area of its own) clips a footer put in the
@@ -395,19 +396,23 @@ extension CYLRefreshFooter {
     }
 
     // [EN] Whether `view` shows a view of its own wholly below `edge` (window coordinates), at least `minWidth` wide:
-    //      an input bar of the page. A drawn tab bar belongs to the tab bar controller, outside the page. Scroll views
+    //      an input bar of the page. One that starts at or below `bottom`, the page's bottom edge, is parked off the
+    //      page (a sheet, a toast): no bar. A drawn tab bar belongs to the tab bar
+    //      controller, outside the page. Scroll views
     //      are not searched: their content reaches below the edge (`hasPinnedBar` handles a page that is one).
     // [CN] `view` 是否有整体位于 `edge`（窗口坐标）下方、宽度不小于 `minWidth` 的自身视图，即页面的输入栏。自绘标签栏属于
-    //      标签栏控制器，不在页面内。不搜索滚动视图：其内容本就延伸到该边缘下方（页面本身是滚动视图时见 `hasPinnedBar`）。
-    private func hasOwnBar(in view: UIView, under edge: CGFloat, minWidth: CGFloat) -> Bool {
+    //      标签栏控制器，不在页面内。起点在页面下缘 `bottom` 处或其下方的视图停放在页面之外（sheet、toast），不算输入栏。
+    //      不搜索滚动视图：其内容本就延伸到该边缘下方（页面本身是滚动视图时见 `hasPinnedBar`）。
+    private func hasOwnBar(in view: UIView, under edge: CGFloat, above bottom: CGFloat, minWidth: CGFloat) -> Bool {
         if view is UIScrollView { return false }
         return view.subviews.contains { subview in
             if subview.isHidden || subview.alpha < 0.01 { return false }
             let frame = view.convert(subview.frame, to: nil)
-            if !(subview is UIScrollView), frame.minY >= edge - 0.5, frame.height > 0.5, frame.width >= minWidth {
+            if !(subview is UIScrollView), frame.minY >= edge - 0.5, frame.minY < bottom - 0.5,
+               frame.height > 0.5, frame.width >= minWidth {
                 return true
             }
-            return hasOwnBar(in: subview, under: edge, minWidth: minWidth)
+            return hasOwnBar(in: subview, under: edge, above: bottom, minWidth: minWidth)
         }
     }
 

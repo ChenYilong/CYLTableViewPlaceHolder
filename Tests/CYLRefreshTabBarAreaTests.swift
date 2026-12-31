@@ -1042,6 +1042,39 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] The keyboard's inset is already there when the footer is set, inset adjustment off: the footer stays above
+    //      it. Taking it back leaves the bar covered, and later relative writes do not grow the inset.
+    // [CN] 关闭 inset 调整时，设置刷新尾前键盘 inset 已存在：刷新尾位于其上方。撤销后仍盖住标签栏，之后的增量写入不会使 inset 累积。
+    func testAKeyboardInsetAlreadyThereKeepsTheFooterAboveIt() {
+        let page = UITableViewController(style: .plain)
+        page.tableView.dataSource = self
+        page.tableView.rowHeight = 50
+        page.tableView.estimatedRowHeight = 0
+        show(tabs: page)
+        let table: UITableView = page.tableView
+        table.contentInsetAdjustmentBehavior = .never
+        table.contentInset.bottom = 336
+        spin()
+        let footer = restingFooter(back: false, in: table)
+        XCTAssertEqual(table.contentInset.bottom, 336 + footer.frame.height, accuracy: 0.5, "set over the keyboard")
+        let keyboardTop = UIScreen.main.bounds.maxY - 336
+        XCTAssertEqual(footer.convert(footer.bounds, to: nil).maxY, keyboardTop, accuracy: 1, "above the keyboard")
+        table.contentInset.bottom -= 336
+        spin()
+        scrollToEnd(table)
+        let resting = table.contentInset.bottom
+        for round in 1...3 {
+            table.contentInset.bottom += 336
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, resting + 336, accuracy: 0.5, "added \(round)")
+            table.contentInset.bottom -= 336
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "taken back \(round)")
+        }
+    }
+
     // [EN] The usual `viewDidLoad` order: inset adjustment off, the footer, then the app's inset, all before the table
     //      is in a
     //      window. The app's inset stays as written, also after the footer is removed.
@@ -1257,6 +1290,38 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY,
                                  input.convert(input.bounds, to: nil).minY + 1, "\(name): above the input bar")
         if back { footer.endRefreshing() }
+        window?.isHidden = true
+    }
+
+    // [EN] The flat style with a view parked below the page (a closed sheet, a toast): it is not an input bar, so the
+    //      footer still takes the drawn bar's area.
+    // [CN] 扁平样式下有停放在页面下方的视图（未弹出的 sheet、toast）：它不是输入栏，刷新尾仍使用自绘标签栏区域。
+    func testAViewParkedBelowThePageIsNotAnInputBar() {
+        for bySetter in hidingWays {
+            for back in [false, true] {
+                assertParkedViewIsNoBar(bySetter: bySetter, back: back)
+            }
+        }
+    }
+
+    private func assertParkedViewIsNoBar(bySetter: Bool, back: Bool) {
+        let name = "setTabBarHidden \(bySetter), back \(back)"
+        let page = UIViewController()
+        let table = UITableView(frame: .zero, style: .plain)
+        table.dataSource = self
+        table.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        let tabs = show(tabs: page)
+        table.frame = page.view.bounds
+        page.view.addSubview(table)
+        let parked = UIView(frame: CGRect(x: 0, y: page.view.bounds.height, width: page.view.bounds.width / 2,
+                                          height: 200))
+        page.view.addSubview(parked)
+        hideTabBar(of: tabs, bySetter: bySetter)
+        page.additionalSafeAreaInsets.bottom = 49
+        spin()
+        let footer = restingFooter(back: back, in: table)
+        XCTAssertEqual(footer.tabBarOverlap(of: table) ?? -1, table.safeAreaInsets.bottom, accuracy: 0.5, name)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): no footer room")
         window?.isHidden = true
     }
 
