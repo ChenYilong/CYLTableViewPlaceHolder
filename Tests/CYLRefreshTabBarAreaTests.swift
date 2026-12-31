@@ -1758,6 +1758,23 @@ extension CYLRefreshTabBarAreaTests: UICollectionViewDataSource {
         XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(name): the last row is above the bar")
     }
 
+    // [EN] Turning inset adjustment off after the footer is hidden, with no inset write: the next scroll reserves the bar.
+    // [CN] 刷新尾隐藏之后才关闭 inset 调整且没有写入 inset：下一次滚动时保留标签栏区域。
+    func testAFooterHiddenBeforeAdjustmentIsTurnedOffReservesTheBar() {
+        for back in [false, true] {
+            let footer = restingFooterView(back: back)
+            let (table, tabs) = makeTable(footer: footer, tabBar: true, toEnd: false)
+            footer.isHidden = true
+            spin()
+            table.contentInsetAdjustmentBehavior = .never
+            spin()
+            scrollToEnd(table)
+            guard let bar = tabs?.tabBar else { return XCTFail("back \(back)") }
+            let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+            XCTAssertLessThanOrEqual(lastRow.maxY, bar.convert(bar.bounds, to: nil).minY + 1, "back \(back)")
+        }
+    }
+
     private func restingFooterView(back: Bool) -> CYLRefreshFooter {
         let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
             : CYLRefreshAutoNormalFooter(refreshingBlock: {})
