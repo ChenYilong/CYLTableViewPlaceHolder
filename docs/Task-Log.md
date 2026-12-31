@@ -142,6 +142,8 @@
 | [2026-12-12 释放 RAM：按文档执行 macOS 章节，补齐缺失的应用，亮度 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) | [2026-12-12 Free RAM: run the macOS section of the document, add the missing apps, brightness 10% (DONE)](#2026-12-12-释放-ram按文档执行-macos-章节补齐缺失的应用亮度-10-done--2026-12-12-free-ram-run-the-macos-section-of-the-document-add-the-missing-apps-brightness-10-done) |
 | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) | [TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)](#todo-lint-for-every-platform-2026-12-26-branch-chenyilongdocs-cyldeallocblock-research-review) |
 | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) | [TODO: Fix the lint findings toward zero (2026-12-26, branches `lint-fix/*`)](#todo-fix-the-lint-findings-toward-zero-2026-12-26-branches-lint-fix) |
+| [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
+| [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 
 <!-- docs-navigation:end -->
 
@@ -5125,6 +5127,35 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - **Proof of the long list (2026-12-27, same emulator and scratch app, the change of this commit):** the short list is sized to its rows; 40 rows stay inside the panel, scroll to the last button and its tap runs.
 - **Not verifiable from this repository:** the captures exist only on the Windows build machine and are not committed (captures stay local): `android-rn-pr112-hud-components-08f2e6d6-20261227.png`, `android-rn-pr112-hud-long-short-20261227.png` and the before image `android-rn-nonative-hud-Components-7607bd12-20261226.png`. What can be checked here is the test above. Score 100.
 
+### 2026-12-31 TODO: merge master into the HUD height fix (task `task_c660a273cb31`, branch `fix/rn-hud-components-height`)
+
+- **Prompt (coordinator task `task_c660a273cb31`, verbatim):**
+
+```text
+PR 112 (fix/rn-hud-components-height, head 62b1f6fd) shows CONFLICTING with master. Merge master into this branch and resolve the conflicts so the PR is mergeable again. PR 112 stays draft. Report on item 96. Read docs/instructions/git.md in full before any git operation. Merge origin/master into the PR branch, resolve the conflicts, and push fast-forward only: no force push, no rebase of pushed commits, no draft change, no merge, no mark ready, no job rerun. Commit style: Commitizen, English only, with the owner author line on its own line at the end of the body. Run the build and tests that the touched code needs before pushing. Then post the new head SHA and the conflict files you resolved on the item.
+```
+
+- **Requirements:** merge only; keep the PR a draft; no reruns, no merge, no force push.
+- **Score:** 100 = master merged in, every conflict resolved with both sides kept, the local checks for the touched code green, pushed fast-forward, and the head and conflict files reported; 60 = merged and pushed with the conflicts resolved, checks reported as partly run.
+- **Conflict files:** `docs/Task-Log.md` and `CHANGELOG.md` (both sides kept, this branch first), and `test/support/react-native-stub.mjs` (this branch's `ScrollView`, `ActivityIndicator` and `StyleSheet` fields, plus master's `Animated` stub; one `ActivityIndicator`).
+- **Local checks (2026-12-31, merge commit):** docs navigation, `check_doc_comments.py`, the API maps and the parity table, `check_localizations.py`, `check_package_licenses.py`, `check_resources.py`: all pass. React Native TypeScript tests (`scripts/ci-android-tests.sh rn-ts-tests`): 51 of 51 and 6 of 6 renderer tests pass; one React key warning comes from `CYLRefreshClassicIndicator.tsx`, which master changed and this branch does not touch. ESLint (the Lint job's TypeScript rule) on the React Native package: 58 files, no finding, no baseline row. Not run here: the Lint job's other linters (`scripts/check-lint.sh` calls `python3`, which this machine lacks), the iOS jobs (Mac session), and the Android, Flutter and Mini Program jobs (their inputs are not changed by this merge).
+- **TODO:** the iOS checks of the new head (queued behind the macOS runners); a fresh review of the new head; the Mac session's local runs; the React key warning on master's `CYLRefreshClassicIndicator.tsx` (not this pull request's code).
+
+### 2026-12-26 Arrow pull-to-refresh does not flip on non-iOS platforms (branch `ChenYilong/fix-arrow-pull-refresh`)
+
+- **Prompt (owner report relayed by the coordinator, task `task_a04322ccc768`):**
+
+```text
+Arrow icon type pull to refresh cannot play animation of arrow to make arrow upside down as what ios and android do.
+```
+
+- **Requirements:** check every arrow style on Android, Flutter, React Native, HarmonyOS and the mini program (iOS not checked: Mac sessions), fix the platforms that do not flip, prove it, open a pull request into `master`, do not merge.
+- **Rubric:** 100 = every non-iOS platform's arrow flips at the threshold and back with a capture or test per fixed platform; 60 = the broken platforms fixed and the pull request open.
+- **Status (2026-12-27):** fixed and pushed, pull request #119. HarmonyOS reproduced on the Mate 70 Pro emulator (unfixed build: on the first pull after the page's opening refresh the stale spinner stays, no arrow, only the text changes) and verified fixed (arrow down below the threshold, up above it; `setImages` example02 frames follow the state). The 250 ms turn itself and the turn back below the threshold were not captured; they are inferred from the `.animation()` on the same rotation property. React Native: renderer test, `npm test` 54 of 54, not run on a device. Android, Flutter and the mini program flip in code (read only). iOS not checked. Score 90: TODO capture or test the flip back on HarmonyOS; TODO run the React Native arrow on a device.
+- **Update (2026-12-27, Mac review 88, head `8a081a2c` plus logging-only probes, Mate 70 Pro emulator):** one finger down past the threshold and back: the turn and the turn back are both captured. The frame ring of example02 logged one `ImageAnimator` start and 19 repeats about 835 ms apart while the header redrew 879 times, so redraws do not restart it. example52 (Lottie views per state) keeps playing the `Refreshing` animation during the next pull: the view does not follow the state. Likely cause, not proven by an attach log: `CYLPlaceholderAnimationContent` gets the new view through `@ObjectLink` but `aboutToAppear` / `cyl_attach` do not run again. CHANGELOG narrowed; outside path run under the lock coordinator's authorization: `C:\w\restart-emulator-r22.ps1`, `C:\w\lk.sh`, `C:\w\r43\acq.sh`.
+- **Test added (2026-12-27, Mac fresh review 89 of 100, bar 90):** `test/renderer/refresh_classic_arrow.test.tsx` now asserts that the arrow makes one `Animated.Value` at mount, that neither the pulls nor the re-renders make another one, and that the rotation it reads is the value the animation drives (`values` in `test/support/react-native-stub.mjs` records each one made). Mutation check: an eager `useState(new Animated.Value(...))` fails it (expected 4, actual 6). Local equivalent of the CI job: `bash scripts/ci-android-tests.sh rn-ts-tests`, Node v22.23.5, 51 and 4 pass. No HarmonyOS CI job and no heavy lock in this change; the score stays as the reviewer gave it until a review re-reads this test.
+- TODO: make the HarmonyOS Lottie / PAG / Rive icon view follow the state (idea: key the content component by view so a swap recreates it); a follow-up item the coordinator decided on, not part of pull request #119. TODO: run the React Native arrow on a device.
+
 ## TODO: Lint for every platform (2026-12-26, branch `ChenYilong/docs-cyldeallocblock-research-review`)
 
 Owner request (group chat, 26 Dec, relayed by the coordinator): "read the research page
@@ -5174,3 +5205,182 @@ The four branches are merged into the branch of #114. `lint/baseline.tsv` there 
 branch's own change, and a full `scripts/check-lint.sh` run reports no new finding: SwiftLint 658, detekt 1021, ArkTS 11,
 Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
 Swift edits are proven only by CI.
+
+### 2026-12-28 Parity with CYLSearchViewController: draft CI skip and agent files under docs/instructions (branch `ChenYilong/ci-draft-skip-agent-files`)
+
+- **Prompt (coordinator task `task_5e67c5551884`, verbatim except that the absolute path of the CYLSearchViewController clone is written relative):**
+
+```text
+Owner asked in the group room (28 Dec): double check whether we have the same tasks CYLSearch has done, namely (1) ci: skip CI on drafts and (2) move agent instruction files into docs/instructions. If not, create a PR to start the task. Already ruled out by the coordinator: no open or merged PR titled with draft CI; PR 121 is open and docs-only (docs/Task-Log.md); item 108 says the root agent files are all under 200 lines and nothing was moved. The workflows ios.yml, ios15-runtime.yml and android.yml are reported to trigger on draft PRs. Steps. 1. Read the CYLSearch repo at ../CYLSearchViewController: its git log (subjects of the draft-CI and agent-file commits), its .github/workflows draft conditions, and where its agent instruction files and skills now live. Record exact commit subjects. 2. Compare with this repo master: which workflows run on draft PRs, and where AGENTS.md, CLAUDE.md, skills and docs/learn-codebase live. Check gh pr list --state all for any existing PR that already does this. 3. If something is missing: branch from master, apply the same change adapted to this repo. Keep every job name unchanged, and keep the 19 branch-protection required contexts unchanged (gh api repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks). Keep root CLAUDE.md working by the agent tools (it imports AGENTS.md). Open a DRAFT PR with a conventional commit title. Do not mark it ready, do not merge, do not cancel or rerun any CI, and do not touch PR 106, PR 121 or any other open PR. If everything already exists, open no PR and say so. 4. Report: what CYLSearch has, what this repo had, the new PR number and link (if any), and what you could not verify. Name the cross-platform part (ci workflows that serve Android too, and the instruction-file move), because the owner split gives cross-platform work to the Android bot. Use skill cyl-git before any git operation and skill cyl-ci-wait before pushing.
+```
+
+- **Outside files read** (authorized by the advisor, 2026-12-28): `../CYLSearchViewController`, its git history, workflows and the paths of its agent files and skills, to copy the two changes.
+- **Source:** its pull request 109, open on 2026-12-28: `ci: 🎡 skip CI on draft pull requests`, `docs: 📝 move skills and learn-codebase to instructions`.
+- **Rubric:** 100 = a draft runs no job, the ready run reports all 19 required contexts, job names unchanged, skills and `CLAUDE.md` load as before, the SwiftPM mirror keeps `.agents/skills` with real files; 60 = both changes in a draft pull request with the job names unchanged.
+- TODO: the ready path is not verified. Score 90; verify on a ready run that every required context reports and no job is skipped as documents-only.
+- TODO: a checkout without symlink support (Windows with `core.symlinks=false`) sees `.agents/skills` as a text file. Score unverified; a `Win…` session checks that its agent lists the skills.
+- TODO: the build, test and demo jobs of `iOS`, `iOS 15 runtime` and `Android` were not run locally for this branch. Score 0; verify them on the `ready_for_review` run.
+- TODO: after the merge, each computer whose `CLAUDE_MEM_MEMORY_WATCH_ROOTS` watches `docs/learn-codebase` changes it to `docs/instructions/learn-codebase`. Score 0; verify with the preflight script of the learn-codebase guide.
+- **Follow-up (coordinator task `task_5cead0ffa700`, Windows findings on 0de3646):** references that went through the new symlinks now name the real folders (a checkout with `core.symlinks=false` turns a symlink into a one-line text file); the symlinks stay, and `sync-spm-mirror.sh` rewrites the `plugin.json` paths for the mirror.
+- TODO: an agent that only discovers skills in `.agents/skills` (Codex) finds none in a checkout without symlink support. Score 0; a `Win…` session checks it and the owner decides whether real copies are worth the duplication.
+- **Revert (2026-12-28, item 108; coordinator task `task_3997c9012cfb`):** the owner chose to revert the change that stopped a CI run after its first failed job (`aa35394`, `a0f0cae`); those commits' Task-Log lines went with the revert. The agent-file move and the draft-PR CI skip stay.
+- **Merge conflict gate (2026-12-28, coordinator task `task_f4b53b2af244`), the task verbatim:**
+
+```text
+Owner room instruction, appended to PR 129: before CI, check merge conflicts; if there are merge conflicts, do not start and do not continue CI steps. Base: PR 129 head 821c41326d6fac2783e434c713f9d2f16061ed58, the revert head. Work on ChenYilong/ci-draft-skip-agent-files. Read docs/instructions/git.md and docs/instructions/ci.md first. Do: 1. Add a conflict gate job to each workflow that runs CI on pull_request (ios.yml, ios15-runtime.yml, android.yml and any other CI workflow; list them). The gate runs first and only for pull_request. Check out the PR head explicitly (ref: github.event.pull_request.head.sha, fetch-depth: 0), then try to merge the base branch into it with --no-commit --no-ff. Fail with a clear message on conflict. Note that a PR with conflicts has no refs/pull/N/merge, so the default checkout can fail; do not rely on it. Keep permissions to contents: read. 2. Make the first real job of each workflow (the changes job, or the first job when there is none) need the gate, so with a conflict no CI job starts or continues. Keep job names, triggers, the draft guard, ready_for_review, concurrency and the 19 required contexts unchanged. 3. Push and workflow_dispatch runs must still start: the gate is skipped on push, and a skipped gate must not block dependents. Check this carefully (a needs on a skipped job skips the dependent unless the condition allows it). 4. Verify on a clean clone: actionlint or yamllint, and the five Docs navigation commands. Simulate the merge check on a conflicting and a clean sample branch in a scratch repo; push nothing. Use skill cyl-git for git and skill cyl-ci-wait before any push. Commit locally on top of 821c413 as a new commit (no amend, no force). Do NOT push; the coordinator will ask the owner for approval. Report: the commit hash; each workflow changed; the gate command; each needs: added; how push and workflow_dispatch still run; checks and results; what you could not verify (a real conflict on GitHub).
+```
+
+- **Done:** job `conflict-gate` added to `ios.yml`, `android.yml` and `ios15-runtime.yml`; `changes` needs it. Full marks: a conflict stops every job on GitHub and push runs are unchanged. Pass: the gate command is verified locally and actionlint passes.
+- TODO: the gate is not verified on GitHub (a real conflict, a push run, a fork pull request). Score 60 until the first ready run and the first push to `master` show it.
+- **Removed again (2026-12-29, item 132; coordinator task `task_9353eb8629a0`):** the owner keeps the change that stopped a CI run after its first failed job off this pull request; the lines of `f38123f7` and the text about it are removed. The merge conflict gate and the iOS 15 gate fix (`89191be8`, coordinator task `task_cf6e99ddc024`) stay.
+
+### 2026-12-29 Fix the documents and the description of pull request 129 (branch `ChenYilong/ci-draft-skip-agent-files`)
+
+- **Prompt (coordinator task `task_9f5c609c82ad`, verbatim):**
+
+```text
+Owner answer (item 108): fix docs and description now, new head. Approved push: one fast-forward commit on top of 89191be8, no force.
+
+Scope: docs and PR description only. Do not change any workflow file, any script, or the symlinks.
+
+Fix these, from the fresh review of 89191be8 (85/100, gate 90; review comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/129#pullrequestreview-6540596155):
+1. docs/instructions/ci.md, "Merge conflict gate": the "Every other job: needs: changes" line and the section must say that iOS 15 runtime now runs on ubuntu-latest and fails when the conflict gate fails or is cancelled, instead of being skipped. Name the exception.
+2. docs/instructions/ci.md lines 119-120: "the workflows grant actions: write" is stale; the permission is per job now. Fix the pointer "never cancel the head's run by hand below" (it points to line 109, which is above).
+3. docs/Task-Log.md, the two 2026-12-28 entries: drop the stale "stays draft by order" wording, and quote the conflict gate instruction and the re-apply task verbatim, not paraphrased.
+4. instructions.md: add index lines for "Merge conflict gate" and "A failed job stops its run".
+5. README.md:352: link text shows the old path; update it to the current path.
+6. docs/instructions/skills/cyl-git/SKILL.md:8: the relative link ../../git.md; make it resolve from the file's real location, and note in the PR description that .agents/skills and .claude/skills only work with core.symlinks true.
+7. docs/skills/cyl-integrate-placeholder: the old shared URL returns 404 after merge; point it at the current location.
+8. PR description (gh pr edit 129 --body-file): describe the conflict gate (three workflows), the stop-early cancel step (15 jobs in ios.yml and android.yml, actions: write per job), the iOS 15 runtime change, the draft state, and what is NOT verified: the cancel step on GitHub, a real conflict, a fork PR, a Windows checkout, the symlink limit with core.symlinks false. No ready_for_review claim.
+
+Checks before the push, all must return 0: actionlint on the workflows; update-docs-navigation.py --check; android-api-map.py --check; ios-android-parity.py --check; shellcheck; Localization scripts; check-lint.
+
+Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is already ready), do not merge, do not touch PRs 126 or 124. Report the new head sha, the check results, and the list of files changed. Then stop; a fresh review follows.
+```
+
+- **Rubric:** 100 = the review's documentation findings are fixed and the description matches the head; 60 = the listed checks return 0.
+- TODO: an address under `docs/skills/cyl-integrate-placeholder/` still returns 404 on GitHub while that path is a symlink; `docs/skills/README.md` points to the current place. Score 50; a real pointer file there needs the symlink replaced, which this task excludes.
+
+## 2026-12-27 代理说明文件行数与分类核对（已完成） / 2026-12-27 Agent instruction files: line limit and categorisation check (DONE)
+
+用户原文 / Original prompt:
+
+> Repo: CYLTableViewPlaceHolder (default branch master). Use skills cyl-docs and cyl-git. Owner request (group room, 27 Dec): (1) Locate the relevant instruction files for this project, including the agent instruction file(s) in the repo root (AGENTS.md, CLAUDE.md). (2) Confirm the categorisation of the content. (3) If any agent instruction file exceeds 200 lines, move the relevant content into docs/instructions/ (the instructions folder inside docs), together with the skills files and the learn-codebase files. Keep each root agent file under 200 lines and point it at the moved content. (4) If docs/learn-codebase/README.md does not exist, create it, written entirely in English. (5) Where possible, include the platform (for example iOS, Android, HarmonyOS, React Native, mini program) only where it matches the details of this task; if no match, do not include a platform. (6) Before any git operation, read the repo git tag file in full, then proceed. (7) Before any CI/CD operation, read the repo ci cd tag file in full, then proceed. (8) Do NOT modify any GitHub workflow file in this task. If you think a workflow change is needed, stop and report it instead; the rule that CI must not run for draft or not-ready PRs needs an owner decision first. (9) The message also says to execute a command "only once" but no command follows it. Do not run anything for that line; report it. Deliverable: a branch with the change, pushed, and a PR opened as DRAFT (never ready for review). Check the Docs navigation CI job logic in the repo and keep every doc link valid. Report back: branch, PR link, head sha, line counts before and after for each root agent file, and a categorisation table (content, old location, new location, platform tag or none). Do not merge.
+
+| 中文 | English |
+|---|---|
+| 分支 `ChenYilong/docs-orca-task-55662373c7b3`（基于 `master` `c65fb38a`），2026-12-27。 | Branch `ChenYilong/docs-orca-task-55662373c7b3` (from `master` `c65fb38a`), 2026-12-27. |
+| 要求：定位说明文件；确认分类；超过 200 行的代理说明文件内容移入 `docs/instructions/`；缺少时创建英文版 learn-codebase README；平台标签仅在匹配时填写；不改工作流；开草稿 PR，不合并。 | Requirements: locate the instruction files; confirm the categorisation; move content of agent instruction files over 200 lines into `docs/instructions/`; create the English learn-codebase README if missing; platform tags only where they match; no workflow edits; draft PR, no merge. |
+| 评分：100 = 行数核对、分类表、链接检查通过并推送；60 = 行数核对与分类表。 | Score: 100 = line counts, categorisation table, link checks green and pushed; 60 = line counts and categorisation table. |
+| 结果：根代理文件行数不变且均低于 200：`AGENTS.md` 199、`CLAUDE.md` 2、`instructions.md` 150、`.github/copilot-instructions.md` 34。未移动任何内容。 | Result: root agent files are unchanged and all under 200 lines: `AGENTS.md` 199, `CLAUDE.md` 2, `instructions.md` 150, `.github/copilot-instructions.md` 34. Nothing moved. |
+| `CLAUDE.md` 经两个导入后共加载 272 行（2 + 71 + 199）；`AGENTS.md` 距上限仅 1 行。 | `CLAUDE.md` loads 272 lines through its two imports (2 + 71 + 199); `AGENTS.md` is one line below the limit. |
+| `docs/learn-codebase/README.md` 已存在且不含中文，未改动。 | `docs/learn-codebase/README.md` already exists with no Chinese characters; unchanged. |
+| 超过 200 行但不是代理入口文件（仅报告）：`docs/instructions/` 的 `ci` 308、`code` 593、`git` 331、`harmonyos` 247、`l10n-a11y` 244、`workflow` 201；`docs/learn-codebase/README.md` 395、`notes-android-1.md` 243、`notes-ios-refresh-2.md` 202；技能 `cyl-verify` 260、`ios-accessibility` 363、`ios-localization` 337。 | Over 200 lines but not agent entry files (reported only): in `docs/instructions/`, `ci` 308, `code` 593, `git` 331, `harmonyos` 247, `l10n-a11y` 244, `workflow` 201; `docs/learn-codebase/README.md` 395, `notes-android-1.md` 243, `notes-ios-refresh-2.md` 202; skills `cyl-verify` 260, `ios-accessibility` 363, `ios-localization` 337. |
+| “只执行一次”的命令没有给出内容，未执行任何命令。 | The "only once" line has no command; nothing was run for it. |
+| 草稿 PR 仍会启动 CI；禁止草稿 PR 运行 CI 需修改工作流，等所有者决定。 | A draft PR still starts CI; stopping that needs a workflow edit, which waits for the owner's decision. |
+| 偏离：调查不改变文件，TODO 与结果合并为一次提交，避免草稿 PR 上跑两次 CI。已有多于两个开放 PR，本任务明确要求开新草稿 PR。 | Deviation: the investigation changed no files, so the TODO and its result are one commit, to avoid two CI runs on a draft PR. More than two PRs are open; this task asks for a new draft PR. |
+| Docs navigation 检查：`Docs navigation` 与 `Localization files` 在有绿色参照运行时会跳过仅文档推送。`master` 的 iOS 运行 51903214309（`c65fb38a`）因 5 个任务被取消而失败，故目前仅文档的 PR 会跑完整 CI。两者的修复都需改工作流，由所有者决定。 | Docs navigation check: `Docs navigation` and `Localization files` are skipped on a documents-only push that has a green reference run. `master`'s iOS run 51903214309 (`c65fb38a`) failed with 5 jobs cancelled, so documents-only PRs currently run full CI. Fixing either needs a workflow edit, the owner's decision. |
+| advisor 决定（依据任务原文、本日志、项目记忆、`Context/`、`git.md` 与 `workflow.md`）：草稿 PR 是否停跑 CI，记录中无决定，问所有者；“只执行一次”指哪条命令，记录中没有，问所有者；本次更正直接提交并推送（`git.md` 要求每轮结束时提交推送）。 | Advisor decisions (from the task text, this log, project memory, `Context/`, `git.md` and `workflow.md`): whether draft PRs stop running CI has no recorded decision, ask the owner; which command "only once" meant is not recorded, ask the owner; this correction is committed and pushed now (`git.md`: commit and push at the end of every turn). |
+| 已完成 / Done，2026-12-27；得分 90。TODO（-10）：“偏离”一行已过时（实际不止一次提交和 CI 运行），且 GitHub CI 尚未跑完。 | 已完成 / Done, 2026-12-27; score 90. TODO (-10): the "Deviation" row is stale (there is more than one commit and CI run), and GitHub CI has not finished. |
+
+| 内容 | 原位置 | 新位置 | 平台 |
+|---|---|---|---|
+| 根目录代理规则（按标签摘要与标签表） | `AGENTS.md` | `AGENTS.md` | none |
+| 导入 behavioral.md 与 AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
+| 仓库总说明（按标签） | `instructions.md` | `instructions.md` | none |
+| Copilot 入口 | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
+| 通用标签全文 | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | none |
+| Windows 会话规则 | `docs/instructions/windows.md` | `docs/instructions/windows.md` | Android, HarmonyOS, mini program |
+| macOS 会话规则 | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
+| HarmonyOS 规则 | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
+| 文档目录说明 | `docs/instructions.md` | `docs/instructions.md` | none |
+| 脚本目录说明 | `scripts/instructions.md` | `scripts/instructions.md` | none |
+| 核心库、刷新组件、示例与测试的目录说明 | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | iOS |
+| Android 目录说明 | `android/instructions.md` | `android/instructions.md` | Android |
+| HarmonyOS 目录说明 | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | HarmonyOS |
+| 小程序目录说明 | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | mini program |
+| 通用技能 | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | none |
+| iOS 技能 | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | iOS |
+| HarmonyOS 技能 | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | HarmonyOS |
+| 代码记忆规则与通用笔记 | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | none |
+| iOS 笔记 | `docs/learn-codebase/notes/notes-ios-*.md` | `docs/learn-codebase/notes/notes-ios-*.md` | iOS |
+| Android 笔记 | `docs/learn-codebase/notes/notes-android-*.md` | `docs/learn-codebase/notes/notes-android-*.md` | Android |
+| HarmonyOS 笔记 | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
+| 小程序与 Flutter 笔记 | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
+| React Native、脚本与 CI 笔记 | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
+
+| Content | Old location | New location | Platform |
+|---|---|---|---|
+| Root agent rules (summaries by tag, tag table) | `AGENTS.md` | `AGENTS.md` | none |
+| Imports behavioral.md and AGENTS.md | `CLAUDE.md` | `CLAUDE.md` | none |
+| Repository instructions by tag | `instructions.md` | `instructions.md` | none |
+| Copilot entry point | `.github/copilot-instructions.md` | `.github/copilot-instructions.md` | none |
+| Full text of general tags | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | `docs/instructions/` (`behavioral`, `workflow`, `testing`, `ci`, `code`, `examples`, `l10n-a11y`, `docs`, `git`, `docs-lookup`, `reply-greeting`, `assets`, `resources`, `scripts`) | none |
+| Windows session rules | `docs/instructions/windows.md` | `docs/instructions/windows.md` | Android, HarmonyOS, mini program |
+| macOS session rules | `docs/instructions/macos.md` | `docs/instructions/macos.md` | iOS |
+| HarmonyOS rules | `docs/instructions/harmonyos.md` | `docs/instructions/harmonyos.md` | HarmonyOS |
+| Documentation folder instructions | `docs/instructions.md` | `docs/instructions.md` | none |
+| Scripts folder instructions | `scripts/instructions.md` | `scripts/instructions.md` | none |
+| Folder instructions for the core, refresh, examples and tests | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | `CYLTableViewPlaceHolder/**/instructions.md`, `Examples/**/instructions.md`, `Tests/instructions.md` | iOS |
+| Android folder instructions | `android/instructions.md` | `android/instructions.md` | Android |
+| HarmonyOS folder instructions | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | `CrossPlatform/harmonyos-cylplaceholder/instructions.md` | HarmonyOS |
+| Mini program folder instructions | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | `CrossPlatform/wechat-miniprogram-cylplaceholder/instructions.md` | mini program |
+| General skills | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | `.agents/skills/` (`cyl-ci-wait`, `cyl-docs`, `cyl-examples`, `cyl-git`, `cyl-package-licenses`, `cyl-release`, `cyl-resources`, `cyl-scripts`, `cyl-session-roles`) | none |
+| iOS skills | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | `.agents/skills/` (`accessibility-audit`, `cyl-api-map`, `cyl-verify`, `cyl-xcode-compat`, `ios-accessibility`, `ios-localization`), `docs/skills/cyl-integrate-placeholder/` | iOS |
+| HarmonyOS skills | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | `.agents/skills/` (`cyl-harmonyos-a11y-l10n`, `cyl-harmonyos-setup`) | HarmonyOS |
+| Codebase memory rules and general notes | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | `docs/learn-codebase/` (`README.md`, `notes/CHANGES.md`, `notes/FAQ.md`, `notes/report.md`) | none |
+| iOS notes | `docs/learn-codebase/notes/notes-ios-*.md` | `docs/learn-codebase/notes/notes-ios-*.md` | iOS |
+| Android notes | `docs/learn-codebase/notes/notes-android-*.md` | `docs/learn-codebase/notes/notes-android-*.md` | Android |
+| HarmonyOS notes | `docs/learn-codebase/notes/notes-harmonyos-*.md` | `docs/learn-codebase/notes/notes-harmonyos-*.md` | HarmonyOS |
+| Mini program and Flutter notes | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | `docs/learn-codebase/notes/notes-miniprogram-flutter-*.md` | mini program, Flutter |
+| React Native, scripts and CI notes | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | `docs/learn-codebase/notes/notes-rn-scripts-ci.md` | React Native |
+
+## 2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)
+
+TODO. Score 90/100: 100 is a same-repository pull request whose comment shows inline images from `ChenYilong/ChenYilong`; 60 is the local dry run and an open pull request (done).
+
+Context: the screenshot comment bot already exists (`ios.yml`, job `Example screenshots`, `scripts/ci-publish-screenshots.sh`). It comments on same-repository pull requests only, because a fork's token is read-only; pull requests 4, 5, 12 and 14 came from forks. Its broken image URLs are fixed separately in pull request 132, which this change does not repeat. Deviation from the prompt: the new workflow is triggered by `workflow_run` after `iOS`, not by `pull_request`, which has the same read-only token on a fork; a second `pull_request` bot would only duplicate the comment. No existing job changed in this first step (the image repository change below does change one). The publish script here carries the line of pull request 132 unchanged, so either merge order works.
+
+Dry run of `ci-fork-screenshots.sh` (stub `gh`, local bare repository): input `A.png`, `screenshots/B-1.png`, a name with a quote, a symlink `link.png`. Output: `skipped a file with an unsafe name`, `Found 2 screenshot(s): A.png B-1.png`, rc=0; the branch then holds `pr-77/A.png` and `pr-77/B-1.png` (the symlink is left out). Empty folder: `No screenshot to post.`, rc=0.
+
+Task prompt (verbatim):
+
+```text
+Owner room request (30 Dec): learn how CYLTableViewPlaceHolder appends screenshots to pull requests as comments, then add a git bot and a GitHub Action that commits screenshots as PR comments on pull requests that need them. Reference comment: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/119#issuecomment-8142608989 . Skills to use: cyl-git (read docs/instructions/git.md in full before any git step), cyl-ci-wait (read docs/instructions/ci.md before adding or changing CI), cyl-scripts (any script goes in the root scripts folder and is documented). Steps: (1) Learn: read the reference comment with gh, then read the existing screenshot path in the workflows (there is an Example screenshots job in the iOS CI run) and any PR comments that carry screenshots; write down how they are produced, uploaded and linked. (2) Build the smallest working addition: a workflow under .github/workflows triggered by pull_request, plus a script, that collects the screenshots CI produced and posts them as one PR comment with gh (or updates that comment on later pushes). Keep the existing CI jobs unchanged. Use no secrets in code and no tokens in files. (3) Git rules: branch from master on a new branch, owner line on every commit as defined in docs/instructions/git.md, fast-forward pushes only, never force push, never commit AppleDouble ._ files, never --admin. (4) Open a DRAFT pull request only. Do not mark it ready, do not merge, do not approve, do not change other PRs. Run the local checks the docs require before pushing. (5) Final report: the PR link, how the existing screenshot flow works, what the new bot posts and when, and any open question for the owner (ask one short question only if the design cannot be decided from the repo).
+```
+
+### Screenshots move to the image repository (same branch, 2026-12-30)
+
+TODO until a CI run posts the comment with inline images from `ChenYilong/ChenYilong`. Both publish steps (`ios.yml`, `fork-screenshots.yml`) use the shared script, so the existing job changes too; this replaces "keep the existing CI jobs unchanged". The script edit repeats the line of pull request 132 unchanged. A temporary probe job (run 52677539431) showed `push: true` and an allowed dry-run push for `SWIFT_MIRROR_TOKEN`.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered in the room (faae167b): the screenshots repo is ChenYilong/ChenYilong (public, not empty). SWIFT_MIRROR_TOKEN is set as a secret on ChenYilong/CYLTableViewPlaceHolder. Show the screenshots inline in the PR comment, from that repo.
+
+Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), draft PR, only the screenshot publish step:
+1. The publish step writes the screenshot files to ChenYilong/ChenYilong on a dedicated branch, using secrets.SWIFT_MIRROR_TOKEN. Pick a branch name that does not clash with existing ones there, and check it exists or create it on first run.
+2. The PR comment embeds those images inline with their raw URLs from ChenYilong/ChenYilong.
+3. Token handling is strict: never echo, log or print the value, never put it in a git remote URL or any command line. Pass it through an env var and an http.extraheader or a GIT_ASKPASS helper, and reference it only as secrets.SWIFT_MIRROR_TOKEN.
+4. Before writing anything, check its scope with one step that prints only the repo permissions object: gh api repos/ChenYilong/ChenYilong --jq .permissions, with GH_TOKEN from the secret. If push is false, stop and report; do not fall back to github.token silently.
+5. Fast-forward pushes only. Follow the repo commit rules. Do not mark PR 133 ready and do not merge it.
+
+Report back: the commit, the branch written in ChenYilong/ChenYilong, the permissions result (booleans only), and the CI result on the new head.
+```
+
+### Fork publishing removed (same branch, 2026-12-30)
+
+Owner's answer to item 255: publish screenshots for same-repository pull requests only; fork pull requests get no publish. This replaces the fork path described in this entry: `.github/workflows/fork-screenshots.yml` and `scripts/ci-fork-screenshots.sh` are deleted. `ios.yml` is unchanged. The owner creates the narrowed token. TODO until a CI run posts the comment with inline images.
+
+Coordinator's message (verbatim):
+
+```text
+Owner answered item 255: publish screenshots for same-repo PRs only into ChenYilong/ChenYilong. Fork PRs get no publish. Do this on the PR 133 branch (ChenYilong/ci-fork-screenshot-comment), fast-forward push only, owner line on the commit per repo rules.
+
+1. Remove the fork publish path: delete .github/workflows/fork-screenshots.yml and scripts/ci-fork-screenshots.sh. ios.yml keeps its same-repo publish steps with secrets.SWIFT_MIRROR_TOKEN unchanged.
+2. Fix the docs that describe the fork path (docs/CI-CD.md, docs/Publishing-Platforms.md, docs/instructions/ci.md, docs/instructions/scripts.md, docs/issue-progress.md, docs/Task-Log.md, scripts/instructions.md) so they describe same-repo publishing only. Keep edits minimal.
+3. Retitle PR 133 with gh pr edit 133 to a same-repo title, for example: ci: publish same-repo screenshots to the image repository. Keep the PR ready; do not change draft state and do not merge.
+4. Do not change the secret. The owner creates the narrowed token themselves.
+
+Report back: the commit sha, the files changed, the new PR 133 title, and the CI result on the new head. Do not print or log the token value.
+```
