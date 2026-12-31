@@ -103,7 +103,8 @@ final class CYLCollectionViewController: UICollectionViewController {
     @objc(collectionView:cellForItemAtIndexPath:)
     override func collectionView(_ collectionView: UICollectionView,
                                  cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CYLCollectionViewCellIdentifier, for: indexPath)
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CYLCollectionViewCellIdentifier,
+                                                      for: indexPath)
         cell.backgroundColor = colors[indexPath.row]
         cell.isAccessibilityElement = true
         cell.accessibilityLabel = CYLObjC02LocalizedFormat(.formatItem, indexPath.row + 1)

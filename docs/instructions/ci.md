@@ -93,7 +93,7 @@ the meantime: do not idle on the GitHub result.
 6. **Record** per job the command, the result, the commit and the session; a local result counts only for the code it ran
    on. Say plainly which jobs have no local equivalent or never finished, including jobs still queued when the hour ends.
 
-Skill: `.agents/skills/cyl-ci-wait/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-ci-wait/SKILL.md`.
 
 ## Documents-only pushes skip the CI jobs
 
@@ -102,8 +102,8 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **What a document is:** any Markdown file (README, `AGENTS.md`, `CLAUDE.md`, `instructions.md`, every `SKILL.md`), anything under `docs/`, `LICENSE`, the README images in the top-level `assets/` folder and the Obsidian `*.base` files (the last two are this repository's addition to the reference list). Workflows, scripts, sources, resources, build files and lock files are code. Add a path only if it is a pure document, in `scripts/ci-docs-only.sh` and here.
 - **`scripts/ci-docs-only.sh <reference> <head>`:** `git diff --no-renames --name-only`, so moving code into `docs/` or renaming it to `.md` still counts as code. An empty, all-zero or unknown reference, or no change at all, gives `docs_only=false`.
 - **`scripts/ci-changes.sh <workflow file>`** (copied from CollectionViewClassifyMenu, English only): `code=false` only when every file changed since the reference commit is a document and the reference has a completed successful run of the same workflow. `code=false` needs a commit of the head's history with a successful run of this workflow from which the head differs in documents only, or not at all (the same files): `before`, then the pull request's base (compared from the merge base when the base moved on, and then the base's own run must be green), then up to 50 commits through every parent, and every green one is tried, not only the nearest (a merge's own run may not be green while the pull request head behind its second parent is; found in CYLSearchViewController run 1044, 2026-12-03). `scripts/test-ci-docs-only.sh` tests both scripts and runs in the `shellcheck` job. `workflow_dispatch` always gives `code=true`. No such commit, or code changed since it: CI runs. A documents commit therefore never turns a red, cancelled or unfinished state green, and it does not run the full CI just because the commit before it never finished.
-- **The `changes` job:** the first job of every workflow that runs on pushes and pull requests (`ios.yml`, `android.yml`, `ios15-runtime.yml`), ubuntu, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`. The first step is `id: decide` and runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with `GH_TOKEN`, `BEFORE`, `HEAD_SHA` and `BASE_SHA` (`github.event.pull_request.base.sha`).
-- **Every other job:** `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job itself, never only on its steps (a job skipped by its job-level `if` needs no runner and reports success, so required checks pass).
+- **The `changes` job:** in every workflow that runs on pushes and pull requests (`ios.yml`, `android.yml`, `ios15-runtime.yml`) the first job after `conflict-gate` ("Merge conflict gate"), ubuntu, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`. The first step is `id: decide` and runs `bash scripts/ci-changes.sh <workflow file> >> "$GITHUB_OUTPUT"` with `GH_TOKEN`, `BEFORE`, `HEAD_SHA` and `BASE_SHA` (`github.event.pull_request.base.sha`).
+- **Every other job:** `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job itself, never only on its steps (a job skipped by its job-level `if` needs no runner and reports success, so required checks pass). **Exception: `iOS 15 runtime`** (`ios15-runtime.yml`, job `probe`) needs `conflict-gate` and `changes`; when the gate fails or is cancelled it is not skipped, it runs on `ubuntu-latest` and fails ("Merge conflict gate").
 - **Matrix jobs** (`Demo ...`, `Animation ...`): a skipped matrix job is reported under its unexpanded name, which would leave the required checks with the expanded names waiting for ever. Deviation from the reference (which splits the matrix into one job per entry): they are not skipped as a whole; with `code=false` they run on `ubuntu-latest` (no macOS wait, a few seconds) and each step is skipped by its own `if`. Check names stay the same.
 - **Concurrency:** no workflow-level `concurrency` in these three workflows (`release.yml` keeps its own). A workflow-level group with `cancel-in-progress: true` cancelled the previous run on every push, so a documents push killed the code run that would have been its green reference, and every later documents push ran the full CI again. The macOS jobs carry a job-level group instead: `group: ${{ needs.changes.outputs.code == 'true' && format('<wf>-{0}-<job>', github.ref) || format('<wf>-skip-{0}-<job>', github.run_id) }}` (matrix jobs add the matrix values) with `cancel-in-progress: false`; a skipped job gets a group of its own run.
 - **Never cancel** a documents-only run or the head's run by hand: a cancelled job fails its required check and blocks the merge. Cancel only superseded runs of code commits; re-run a run cancelled by mistake.
@@ -111,6 +111,40 @@ Owner's rule, 2026-12-02, in the form of CollectionViewClassifyMenu (`docs/promp
 - **Waiting for CI after a documents-only push:** there is nothing to watch. The checks show `skipped` and the run is green. Do not wait an hour for it and do not report it as a CI result of the code: the last code run counts.
 - **Check on change:** run the decision script on real commits and show the table: documents on top of a green run (false), on top of a cancelled or failed run (true when no earlier green commit), a code change (true), a pull request's first run with only documents (false when the base is green), a script renamed into `docs/` (true), `workflow_dispatch` (true); `shellcheck` on both scripts and `actionlint` on the workflows. After pushing, push one documents-only commit on top of a green code run and show from the GitHub MCP that `Changes` passed and every other job is `skipped` within about a minute, and that the pull request is mergeable.
 - **Required checks:** skipped jobs count as passing. The required check names of `master` (19 on 2026-12-02) all belong to `ios.yml` jobs and keep their names, so none is left without a result. Whether to keep only `Changes` required is the owner's decision. **Since 2026-12-05** the job `pod lib lint` is replaced by `SPM build`, and since the same day `master` requires `SPM build` instead of `pod lib lint` (19 required checks, `strict` false; changed with `gh api -X PATCH repos/ChenYilong/CYLTableViewPlaceHolder/branches/master/protection/required_status_checks` on the owner's order). To undo: the same call with the two names swapped.
+
+## Draft pull requests run no CI
+
+Since 2026-12-28, as in CYLSearchViewController. `ios.yml`, `android.yml` and `ios15-runtime.yml` run on
+`pull_request` types `opened`, `synchronize`, `reopened` and `ready_for_review`, and their `changes` job has
+`if: github.event_name != 'pull_request' || github.event.pull_request.draft == false`. `conflict-gate` has the same `if`, and every other job needs
+`changes` (`iOS 15 runtime` also needs the gate, and both are skipped on a draft), so a draft runs no job. `push` and `workflow_dispatch` are unchanged. A new workflow with a `pull_request` trigger takes
+the same two lines.
+
+- Marking the pull request ready starts the run. That run is the first CI result of the branch.
+- After a push to a draft there is nothing to watch. The local dry run still happens: its set is every job the ready
+  run would start, read from `.github/workflows/*.yml`, not from `gh pr checks` (all `skipped` on a draft).
+- A skipped matrix job is reported under its unexpanded name, so a draft does not report the required `Demo ...` and
+  `Animation ...` contexts. A draft cannot be merged, and the ready run reports them.
+- Converting a pull request back to draft does not cancel a run that already started.
+
+## Merge conflict gate
+
+Owner's instruction (2026-12-28): check for merge conflicts before CI; with conflicts, no CI step starts or goes on.
+
+- **Before a push or any CI step by hand:** check that the branch merges with its base (`git merge-tree --write-tree origin/<base> HEAD`
+  exits 0, or `gh pr view <number> --json mergeable`). With a conflict, resolve it first.
+- **In CI:** `ios.yml`, `android.yml` and `ios15-runtime.yml` start with the job `conflict-gate`, and `changes` needs it, so
+  a failed gate skips every other job, with one exception. On a pull request it checks out the head commit and merges the base branch with
+  `--no-commit --no-ff`; a conflict fails it and lists the files.
+- **Exception, `iOS 15 runtime`:** its context is required, and a skipped required check counts as passing. So when the gate
+  fails or is cancelled, the job `iOS 15 runtime` runs on `ubuntu-latest` and fails in its first step, instead of being
+  skipped. It is still skipped when the gate passes and `Changes (iOS 15 runtime)` fails. The other required jobs of
+  `ios.yml` are skipped on a failed gate; there only the unreported `Demo ...` and `Animation ...` contexts block a merge.
+- **Push and `workflow_dispatch`:** the gate job succeeds with its steps skipped. Do not move that condition to the job:
+  a skipped job also skips every job that needs `changes`, because their `if` implies `success()` of all earlier jobs.
+- **What GitHub does by itself:** it starts no `pull_request` run for a pull request that already has conflicts, so the gate
+  matters for a conflict that appears later (a moved base, a rerun). The gate is not a required context. A workflow with a
+  new `pull_request` trigger takes the same job.
 
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
@@ -305,4 +339,4 @@ Owner's prompt, 2026-12-16: verbatim in `docs/Task-Log.md`, entry "Release versi
 - **Consequence for the platform packages (2026-12-23: the owner decided the numbers, see `docs/Task-Log.md`; the packages below were raised to the floor 1.101.2 in the release preparation commit, nothing uploaded).** Each package had its own version (`docs/Publishing-Platforms.md`). The rule covers only a **new** version: a package whose version is already on its registry does nothing on a release tag, and a new version below the floor is refused at upload. On 2026-12-16 these are below the floor 1.101.2, so their next upload is refused until the owner decides their new version: Mini Program 0.2.1, React Native 0.0.1, Android (`cylPlaceholderVersion` in `android/placeholder/build.gradle.kts`), HarmonyOS modules with 0.1.0. iOS 2.0.4 and Flutter 2.0.4 pass. Raising a version is an owner decision (registry versions are permanent); this rule does not change any version number.
 - **Run it by hand:** `scripts/check-min-version.sh 2.0.5 "release 2.0.5"`.
 
-Skill: `.agents/skills/cyl-release/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-release/SKILL.md`.
