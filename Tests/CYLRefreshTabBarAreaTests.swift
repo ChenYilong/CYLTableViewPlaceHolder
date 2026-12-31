@@ -524,20 +524,29 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
-    private func assertPinnedList(translucent: Bool, back: Bool) {
-        let name = "translucent \(translucent), back \(back)"
+    private func assertPinnedList(translucent: Bool, back: Bool, replacedBySetter: Bool? = nil) {
+        let way = String(describing: replacedBySetter)
+        let name = "translucent \(translucent), back \(back), replaced by setter \(way)"
+        // [EN] A visible opaque bar keeps a spring-back footer's load out of the list; a drawn bar does not.
+        // [CN] 可见的不透明标签栏下回弹刷新尾加载时不进入列表；自绘标签栏下进入。
+        let inView = translucent || replacedBySetter != nil
         let page = UIViewController()
         let table = UITableView(frame: .zero, style: .plain)
         table.dataSource = self
         table.translatesAutoresizingMaskIntoConstraints = false
         page.view.addSubview(table)
-        show(tabs: page).tabBar.isTranslucent = translucent
+        let tabs = show(tabs: page)
+        tabs.tabBar.isTranslucent = translucent
         NSLayoutConstraint.activate([
             table.topAnchor.constraint(equalTo: page.view.topAnchor),
             table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
             table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
             table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
         ])
+        if let bySetter = replacedBySetter {
+            hideTabBar(of: tabs, bySetter: bySetter)
+            page.additionalSafeAreaInsets.bottom = 49
+        }
         spin()
         let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
             : CYLRefreshAutoNormalFooter(refreshingBlock: {})
@@ -547,15 +556,48 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         scrollToEnd(table)
         // [EN] A spring-back footer is out of sight at rest, with or without a bar.
         // [CN] 回弹刷新尾静止时本就不可见，有无标签栏都一样。
-        assertVisible(translucent && !back, footer, in: table, "\(name), at rest")
+        assertVisible(inView && !back, footer, in: table, "\(name), at rest")
+        if replacedBySetter != nil { XCTAssertNil(footer.tabBarOverlap(of: table), name) }
         footer.beginRefreshing()
         for _ in 0..<20 where footer.state != .refreshing { spin() }
         spin()
         spin()
         scrollToEnd(table)
-        assertVisible(translucent, footer, in: table, "\(name), loading")
+        assertVisible(inView, footer, in: table, "\(name), loading")
         footer.endRefreshing()
         window?.isHidden = true
+    }
+
+    // [EN] A spring-back load started under a bar, then an outer view moves the list off the bar: the loading footer
+    //      is in view again.
+    // [CN] 在标签栏下开始的回弹加载，随后外层视图把列表移出标签栏区域：加载中的刷新尾重新可见。
+    func testALoadingSpringBackFooterFollowsAListMovedOffTheBar() {
+        let page = UIViewController()
+        let tabs = show(tabs: page)
+        let outer = UIView(frame: page.view.bounds)
+        page.view.addSubview(outer)
+        let table = UITableView(frame: outer.bounds, style: .plain)
+        table.dataSource = self
+        outer.addSubview(table)
+        spin()
+        let footer = restingFooter(back: true, in: table)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "under the bar")
+        outer.frame.origin.y = -200
+        spin()
+        spin()
+        scrollToEnd(table)
+        XCTAssertLessThan(table.convert(table.bounds, to: nil).maxY,
+                          tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY, "setup: off the bar")
+        assertVisible(true, footer, in: table, "moved off the bar")
+        outer.frame.origin.y = 0
+        spin()
+        spin()
+        scrollToEnd(table)
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "moved back under the bar")
+        let barTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
+        XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, barTop, accuracy: 1,
+                       "moved back under the bar: the footer starts at the bar")
+        footer.endRefreshing()
     }
 
     private func assertVisible(_ visible: Bool, _ footer: CYLRefreshFooter, in table: UITableView, _ name: String) {
@@ -1299,34 +1341,16 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         return (page, table)
     }
 
-    // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area, the list ends at it.
-    // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域，列表止于其顶部。
-    func testAListThatEndsAtAReplacedBarAddsNothing() throws {
+    // [EN] The flat style: the system bar is hidden, the drawn one is the page's extra safe area. A list that ends at
+    //      it behaves as without a bar: the footer is inside the list, above the drawn bar.
+    // [CN] 扁平样式：系统标签栏隐藏，自绘栏即页面的额外安全区域。止于其顶部的列表与没有标签栏时一样：刷新尾在列表内、自绘栏上方。
+    func testAListThatEndsAtAReplacedBarKeepsItsFooterInView() {
         for bySetter in hidingWays {
-            let name = "setTabBarHidden \(bySetter)"
-            let page = UIViewController()
-            let table = UITableView(frame: .zero, style: .plain)
-            table.dataSource = self
-            table.translatesAutoresizingMaskIntoConstraints = false
-            page.view.addSubview(table)
-            let tabs = show(tabs: page)
-            NSLayoutConstraint.activate([
-                table.topAnchor.constraint(equalTo: page.view.topAnchor),
-                table.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
-                table.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
-                table.bottomAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.bottomAnchor)
-            ])
-            hideTabBar(of: tabs, bySetter: bySetter)
-            page.additionalSafeAreaInsets.bottom = 49
-            spin()
-            let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
-            footer.isAutomaticallyRefresh = false
-            table.cylFooter = footer
-            spin()
-            scrollToEnd(table)
-            XCTAssertEqual(footer.tabBarOverlap(of: table), 0, name)
-            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, name)
-            window?.isHidden = true
+            for translucent in [true, false] {
+                for back in [false, true] {
+                    assertPinnedList(translucent: translucent, back: back, replacedBySetter: bySetter)
+                }
+            }
         }
     }
 

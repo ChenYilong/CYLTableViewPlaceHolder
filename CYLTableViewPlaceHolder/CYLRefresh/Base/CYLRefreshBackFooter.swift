@@ -57,6 +57,9 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     // [CN] 刷新尾是否为加载或保持打开着 inset（归还时清除），以及应用之后是否写入过。
     private var holdsLoadingInset = false
     private var appWroteOverLoading = false
+    // [EN] The loading inset was opened under a tab bar, so it follows the list off the bar.
+    // [CN] 加载 inset 是在标签栏下打开的，因此列表移出标签栏区域时要跟着更新。
+    private var openedUnderBar = false
     private var updatingRestingInset = false
     // [EN] Second floor state. [CN] 二楼状态。
     private var secondaryArmed = false
@@ -470,6 +473,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         loadingWritten = scrollView.contentInset.bottom
         holdsLoadingInset = true
         appWroteOverLoading = false
+        openedUnderBar = tabBarOverlap(of: scrollView) != nil
     }
 
     // [EN] During a load or a hold: a rotation changes what the bar covers, and the footer replaces its own part
@@ -477,13 +481,17 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     //      and loading). After the app writes, the loading part is no longer recomputed and only the rest rule applies.
     // [CN] 加载或保持期间：旋转改变标签栏覆盖高度，刷新尾替换自身部分（静止与加载）。应用写入后不再重算加载部分，只按静止规则处理。
     private func updateLoadingInset(in scrollView: UIScrollView) {
-        guard holdsLoadingInset, tabBarOverlap(of: scrollView) != nil else { return }
+        // [EN] A list moved off the bar gets the footer's own height back, unless the app wrote the inset since.
+        // [CN] 列表移出标签栏区域后恢复刷新尾自身高度，除非应用此后写过 inset。
+        let underBar = tabBarOverlap(of: scrollView) != nil
+        guard holdsLoadingInset,
+              underBar || (openedUnderBar && abs(scrollView.contentInset.bottom - loadingWritten) < 0.5) else { return }
         noteAppWrite(in: scrollView)
         let own = loadingRestingPart + lastBottomDelta
         let resting = restingPart(in: scrollView, without: own)
         var added = lastBottomDelta
         if !appWroteOverLoading {
-            guard let room = roomUnderTabBar(in: scrollView, added: own - resting) else { return }
+            let room = roomUnderTabBar(in: scrollView, added: own - resting) ?? cylH
             added = room
             let others = scrollView.cylInsetB - own + resting
             let short = scrollView.contentSize.height - (scrollView.frame.height - scrollViewOriginalInset.top - others)

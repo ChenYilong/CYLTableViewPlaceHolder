@@ -4,38 +4,32 @@
 
 ### Fixed / 修复
 
-- iOS: a tab controller that does not reach the window bottom (embedded above other content) now has its bar measured against its
-  own view, so the refresh footer uses the bar's area there too instead of adding its height above the bar. /
-  iOS：底部未到达窗口底部的标签控制器（嵌在其他内容上方），其标签栏现在相对控制器自身视图判断，刷新尾在那里同样使用标签栏区域，不再在标签栏上方叠加自身高度。
-- iOS: under a hidden tab bar, an input bar pinned to a `UITableViewController` page (a direct subview constrained to
-  the bottom of the table's frame or safe area layout guide) is no longer taken for a drawn tab bar: the footer stays above it. /
-  iOS：隐藏标签栏时，固定在 `UITableViewController` 页面上的输入栏（表格的直接子视图，约束到其 frame 或安全区域布局参考线底部）不再被当作自绘标签栏：刷新尾位于其上方。
-- iOS: a refresh footer the app hides (`isHidden = true`) no longer leaves the last row behind an opaque tab bar when the
-  safe area leaves the bar out (a page that extends under the bar, right after a push; not with `contentInsetAdjustmentBehavior = .never`, where a
-  hidden footer still reserves nothing). It adds only the missing part of
-  the bar and gives it back at the next scroll once the safe area covers it. /
-  iOS：应用隐藏的刷新尾（`isHidden = true`）在安全区域不含不透明标签栏时（页面延伸到标签栏下方、刚 push 进来；`contentInsetAdjustmentBehavior = .never` 除外，此时隐藏的刷新尾仍不预留），不再让最后一行
-  留在标签栏后面：只补标签栏缺少的部分，安全区域覆盖标签栏后在下次滚动时归还。
 - iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
   The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
   spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now
   adds its bottom inset when the list is in a window, not when the footer is set; an app inset written before that is kept. With
   `contentInsetAdjustmentBehavior = .never` (and, for a spring-back footer, a safe area shorter than the bar) the footer
   now adds the covered bar height to `contentInset.bottom` at rest; under `.never` an app inset larger than the bar, such
-  as the keyboard, is left as written, so the footer lies under it, not above it as before.
+  as the keyboard, written before the footer is set leaves the footer under the keyboard; before this change the
+  footer was above it.
   A navigation toolbar or an `additionalSafeAreaInsets` input bar above a visible tab bar keeps the footer above it.
   So does the page's own `additionalSafeAreaInsets` input bar under a hidden tab bar, and in the flat style an input
   bar or toolbar of a page inside a navigation tab; an input bar added outside the page's
-  view still reads as a drawn tab bar. The Feed and refresh menu examples set `extendedLayoutIncludesOpaqueBars`, as
+  view still reads as a drawn tab bar. An input bar pinned to the frame or safe area layout guide of a
+  `UITableViewController` page counts as the page's own. A tab controller that does not reach the window bottom is
+  measured against its own view. The Feed and refresh menu examples set `extendedLayoutIncludesOpaqueBars`, as
   a host app with an opaque tab bar has to. Without a tab bar, too, a relative write the app makes while the automatic footer is there can
   differ: after `contentInset.bottom -= 10` and removing the footer 34 is left (it was -10), and after the same write,
   hiding and showing the footer gives 78 (it was 34).
-  A list that ends at the top of a translucent bar (pinned to the safe area) keeps the footer inside the list, as before.
+  A list that ends at the top of a translucent bar, or of a drawn flat-style bar (pinned to the safe area), keeps the
+  footer inside the list, as before. A spring-back footer loading under a bar follows a list moved off the bar.
+  A footer the app hides (`isHidden = true`) reserves only the part of an opaque bar that the safe area leaves out,
+  until the safe area covers it (nothing under `.never`).
   This covers iOS only; the other platforms are in their own pull requests.
   See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
   iOS（本项只覆盖 iOS，其他平台在各自的 PR 中）：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
   “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
-  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下大于标签栏的应用 inset（例如键盘）保持原样，刷新尾因此位于其下方，而不是像以前那样在其上方。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时页面自己的 `additionalSafeAreaInsets` 输入栏同样如此，扁平样式下导航控制器标签页内页面的输入栏或工具栏亦然；加在页面视图之外的仍被当作自绘标签栏。示例的 Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars`，标签栏不透明的宿主应用同样需要设置。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。止于半透明标签栏顶部的列表（固定到安全区域）仍像以前一样把刷新尾放在列表内。
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下在设置刷新尾之前写入的、大于标签栏的应用 inset（例如键盘）使刷新尾位于键盘下方；改动前刷新尾在键盘上方。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时页面自己的 `additionalSafeAreaInsets` 输入栏同样如此，扁平样式下导航控制器标签页内页面的输入栏或工具栏亦然；加在页面视图之外的仍被当作自绘标签栏。固定在 `UITableViewController` 页面的 frame 或安全区域布局参考线上的输入栏算作页面自己的输入栏。底部未到达窗口底部的标签控制器相对它自身的视图判断。示例的 Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars`，标签栏不透明的宿主应用同样需要设置。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。止于半透明标签栏或扁平样式自绘标签栏顶部的列表（固定到安全区域）仍像以前一样把刷新尾放在列表内。在标签栏下加载中的回弹刷新尾会跟随移出标签栏区域的列表。应用隐藏的刷新尾（`isHidden = true`）只预留安全区域未包含的不透明标签栏部分，安全区域覆盖后归还（`.never` 下不预留）。
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with

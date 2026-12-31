@@ -357,7 +357,11 @@ extension CYLRefreshFooter {
                 && !hasOwnBar(in: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
                 && !hasPinnedBar(on: page.view, under: safeBottom, minWidth: page.view.bounds.width / 2)
                 && !hasContentAboveTheReplacedBar(from: owner, to: page, in: tabs) {
-                return scrollView.safeAreaInsets.bottom
+                // [EN] A list ending at the drawn bar's top (no safe area of its own) clips a footer put in the
+                //      bar's area: no bar for the footer. The hidden system bar says nothing about the drawn one.
+                // [CN] 止于自绘标签栏顶部（自身没有底部安全区域）的列表会裁掉放进标签栏区域的刷新尾：视为没有标签栏。隐藏的系统标签栏
+                //      无法说明自绘栏是否透明。
+                return scrollView.safeAreaInsets.bottom < 0.5 ? nil : scrollView.safeAreaInsets.bottom
             }
         }
         return nil
