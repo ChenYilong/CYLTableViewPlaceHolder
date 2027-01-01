@@ -23,8 +23,8 @@
 - Android: a show made while a box dismiss is still fading out now stops the fade and stays on screen at full opacity, as on iOS;
   before, the fade's end removed it. This reaches apps with the next Android release. /
   Android：盒式 HUD 的关闭仍在淡出时再显示，现在会停止淡出并以完全不透明保持显示，与 iOS 一致；此前淡出结束时会将其移除。下一个 Android 版本起生效。
-- React Native (the JavaScript HUD, used where the native half is missing, HarmonyOS today): `showComponents` counts one activity, as `show` does, instead of resetting the count, and a progress counts once until `popActivity`, as on Android. /
-  React Native（JavaScript 盒式 HUD，用于缺少原生部分的情况，即目前的 HarmonyOS）：`showComponents` 与 `show` 一样计为一次活动，不再重置计数；进度只计一次，直到 `popActivity`，与 Android 一致。
+- React Native (breaking; the JavaScript HUD, used where the native half is missing, HarmonyOS today): `showComponents` counts one activity, as `show` does, instead of resetting the count, and a progress counts once until `popActivity`, as on Android. Breaking: after a `show` and a `showComponents`, one `popActivity` no longer hides the HUD; it takes two, and a progress followed by a `show` needs one more `popActivity` than before. /
+  React Native（破坏性变更；JavaScript 盒式 HUD，用于缺少原生部分的情况，即目前的 HarmonyOS）：`showComponents` 与 `show` 一样计为一次活动，不再重置计数；进度只计一次，直到 `popActivity`，与 Android 一致。破坏性变更：`show` 之后再调用 `showComponents`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度之后再 `show`，需要比以前多一次 `popActivity`。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。
