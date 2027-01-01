@@ -323,9 +323,6 @@ export class CYLPlaceholderHUD {
   scheduler: CYLPlaceholderHUDScheduler = new SystemScheduler();
   private presented: boolean = false;
   private dismissTimer: number = -1;
-  // Bumped by a show that starts a new grace wait (iOS `generation`): a delayed dismiss asked for before it then runs
-  // only its completion, at its own time.
-  private generation: number = 0;
   private graceTimer: number = -1;
   private fadeTimer: number = -1;
   // The pending show of a progress (the grace time): the timer's id while graceTimer is that timer. It shows the
@@ -540,10 +537,9 @@ export class CYLPlaceholderHUD {
     this.activityCountValue++;
     const start = () => {
       this.graceTimer = -1;
-      this.showAfterGrace(() => this.showContent(CYLPlaceholderHUDState.Loading, status, null, null));
+      this.showContent(CYLPlaceholderHUDState.Loading, status, null, null);
     };
     if (this.graceTimeInterval > 0 && !this.visible) {
-      this.supersedeDelayedDismissForNewWait();
       this.cancelTimer(this.graceTimer);
       this.graceTimer = this.scheduler.schedule(start, this.graceTimeInterval * 1000);
     } else {
@@ -591,12 +587,11 @@ export class CYLPlaceholderHUD {
       this.statusValue = status;
       this.progressGraceDeterminate = determinate;
       if (this.graceTimer < 0 || this.graceTimer !== this.progressGraceTimer) {
-        this.supersedeDelayedDismissForNewWait();
         this.cancelTimer(this.graceTimer);
         this.graceTimer = this.scheduler.schedule(() => {
           this.graceTimer = -1;
           this.progressGraceTimer = -1;
-          this.showAfterGrace(() => this.presentProgress(this.progressGraceDeterminate, this.statusValue));
+          this.presentProgress(this.progressGraceDeterminate, this.statusValue);
         }, this.graceTimeInterval * 1000);
         this.progressGraceTimer = this.graceTimer;
       }
@@ -781,25 +776,10 @@ export class CYLPlaceholderHUD {
   /** Hides after delay seconds, then runs completion (iOS `-dismissWithDelay:completion:`). */
   dismissWithDelayCompletion(delay: number, completion: CYLPlaceholderHUDDismissCompletion | null): void {
     this.cancelTimer(this.dismissTimer);
-    // As iOS: an immediate dismiss drops a show still waiting for its grace time. A delayed one keeps it: the show
-    // appears at the grace deadline and is hidden at the delay's own time; a delay that ends before the deadline drops it.
-    if (delay <= 0) {
-      this.cancelTimer(this.graceTimer);
-      this.graceTimer = -1;
-    }
-    const generation = this.generation;
+    this.cancelTimer(this.graceTimer);
+    this.graceTimer = -1;
     const run = () => {
-      if (generation !== this.generation) {
-        // As iOS `scheduleDismiss`: a show that started a new wait after this dismiss was asked keeps the HUD. Only the
-        // completion runs, at the delay's own time.
-        if (completion !== null) {
-          completion();
-        }
-        return;
-      }
       this.dismissTimer = -1;
-      this.cancelTimer(this.graceTimer);
-      this.graceTimer = -1;
       this.activityCountValue = 0;
       if (!this.presented) {
         this.finish(completion, false);
@@ -1066,32 +1046,6 @@ export class CYLPlaceholderHUD {
     }
     if (wasPresented) {
       this.post(CYLPlaceholderHUDDidDisappearNotification);
-    }
-  }
-
-  /**
-   * Runs a show that waited for its grace time. A delayed dismiss asked for before it still hides it at its own time:
-   * showContent would cancel that timer, so the timer is kept across the show.
-   */
-  private showAfterGrace(show: () => void): void {
-    const dismiss = this.dismissTimer;
-    this.dismissTimer = -1;
-    show();
-    if (this.dismissTimer < 0) {
-      this.dismissTimer = dismiss;
-    }
-  }
-
-  /**
-   * A show that starts a new grace wait is newer than a delayed dismiss asked for before it (iOS `generation`): that
-   * dismiss no longer hides the HUD, but its completion still runs at its own time. The dismiss timer is detached, not
-   * cancelled, so no later cancel (a show, another dismiss) drops the completion. A repeat of a show that already waits
-   * is not new.
-   */
-  private supersedeDelayedDismissForNewWait(): void {
-    if (this.graceTimer < 0) {
-      this.generation++;
-      this.dismissTimer = -1;
     }
   }
 
