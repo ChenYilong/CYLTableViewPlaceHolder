@@ -28,8 +28,8 @@
 
 - HarmonyOS: a delayed `dismissWithDelay` that a new presentation supersedes (a show of another state, or a show while the HUD is not shown or waiting) now runs its completion at the delay's own time; before, the dismiss was cancelled and its completion never ran. The new show is not hidden, as on iOS. /
   HarmonyOS：被之后的新显示（与当前或等待中的状态不同，或 HUD 未显示或未在等待时的显示）取代的延迟 `dismissWithDelay` 现在会在延迟结束时执行完成回调；此前该关闭被取消，完成回调从不执行。新显示不会被隐藏，与 iOS 一致。
-- HarmonyOS: without a grace time, a later `dismissWithDelay` no longer cancels an earlier one: the earliest delay hides the HUD, and every completion runs at its own time (before, the earlier completion never ran). /
-  HarmonyOS：未设置宽限时间时，之后的 `dismissWithDelay` 不再取消之前的延迟关闭：最早的延迟隐藏 HUD，每个完成回调都在自身时间执行（此前之前的完成回调从不执行）。
+- HarmonyOS: a later `dismissWithDelay` no longer cancels an earlier one: the earliest delay ends the HUD (or drops a wait still pending), and every completion runs at its own time (before, the earlier completion never ran). /
+  HarmonyOS：之后的 `dismissWithDelay` 不再取消之前的延迟关闭：最早的延迟结束 HUD（或丢弃仍在等待的显示），每个完成回调都在自身时间执行（此前之前的完成回调从不执行）。
 
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
