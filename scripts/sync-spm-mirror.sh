@@ -22,12 +22,12 @@ GIT=(git -c http.version=HTTP/1.1)
 # Mirror commands: with CYL_SPM_MIRROR_TOKEN (a fine-grained token with contents: write on the mirror only, the release
 # workflow's secret SPM_MIRROR_TOKEN) the token goes into an Authorization header, never into a URL or the log.
 MGIT=("${GIT[@]}")
-if [ -n "${CYL_SPM_MIRROR_TOKEN:-}" ]; then
+if [[ -n "${CYL_SPM_MIRROR_TOKEN:-}" ]]; then
     MGIT+=(-c "http.extraheader=Authorization: Basic $(printf 'x-access-token:%s' "$CYL_SPM_MIRROR_TOKEN" | base64 | tr -d '\n')")
 fi
 
 # CYL_SPM_SOURCE_SHA: sync exactly this commit (the release workflow passes the tagged commit); otherwise the tip of origin/<branch>.
-if [ -n "${CYL_SPM_SOURCE_SHA:-}" ]; then
+if [[ -n "${CYL_SPM_SOURCE_SHA:-}" ]]; then
     SHA="$(git rev-parse --verify "$CYL_SPM_SOURCE_SHA^{commit}")"
 else
     "${GIT[@]}" fetch -q origin "$BRANCH"
@@ -39,13 +39,13 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
 
 # Look at the tag before writing the branch: syncing an already tagged, older commit would put the branch back.
-if [ -n "$TAG" ]; then
+if [[ -n "$TAG" ]]; then
     TAGS="$("${MGIT[@]}" ls-remote "$MIRROR_URL" "refs/tags/$TAG")" || { echo "error: cannot read the mirror's tags" >&2; exit 1; }
-    if [ -n "$TAGS" ]; then
+    if [[ -n "$TAGS" ]]; then
         "${MGIT[@]}" clone -q --depth 1 --branch "$TAG" "$MIRROR_URL" "$WORK/tagged" 2> /dev/null ||
             { echo "error: cannot read the mirror's tag $TAG" >&2; exit 1; }
         TAGGED="$(git -C "$WORK/tagged" log -1 --format=%s | sed -nE 's/^Sync from .*@([0-9a-f]{40}) .*/\1/p')"
-        if [ "$TAGGED" = "$SHA" ]; then
+        if [[ "$TAGGED" = "$SHA" ]]; then
             echo "Mirror tag $TAG was already made from $SHA; nothing written."
             exit 0
         fi
@@ -84,13 +84,13 @@ fi
 # A new tag on a commit that is not ahead of what the branch was last synced from (an older commit, or one unknown here) must not
 # move the branch back: the tag then goes on its own commit, built on the branch head, and only the tag is pushed.
 OLDER=0
-if [ -n "$TAG" ]; then
+if [[ -n "$TAG" ]]; then
     # An empty mirror has no commit to read: the first sync, nothing to protect.
     RECORDED="$( (git -C "$WORK/mirror" log -1 --format=%s 2> /dev/null || true) | sed -nE 's/^Sync from .*@([0-9a-f]{40}) .*/\1/p')"
-    if [ -z "$RECORDED" ]; then
+    if [[ -z "$RECORDED" ]]; then
         ! git -C "$WORK/mirror" rev-parse -q --verify HEAD > /dev/null ||
             echo "warning: the mirror branch $BRANCH records no source commit; syncing it as usual" >&2
-    elif [ "$RECORDED" != "$SHA" ] && ! git -C "$SRC" merge-base --is-ancestor "$RECORDED" "$SHA" 2> /dev/null; then
+    elif [[ "$RECORDED" != "$SHA" ]] && ! git -C "$SRC" merge-base --is-ancestor "$RECORDED" "$SHA" 2> /dev/null; then
         OLDER=1
         echo "Mirror branch $BRANCH was synced from $RECORDED, which is not behind $SHA: the branch stays, only the tag is pushed."
     fi
@@ -101,7 +101,7 @@ cp -R "$WORK/archive/." "$WORK/mirror/"
 sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
 cd "$WORK/mirror"
 git add -A
-if [ "$OLDER" = 1 ]; then
+if [[ "$OLDER" = 1 ]]; then
     # Allowed to be empty: the tag must name a commit that records this source.
     git commit -q --allow-empty -m "Sync from ChenYilong/CYLTableViewPlaceHolder@$SHA ($BRANCH)"
     git remote get-url origin > /dev/null 2>&1 || git remote add origin "$MIRROR_URL"
@@ -113,7 +113,7 @@ else
     "${MGIT[@]}" push -q origin "HEAD:refs/heads/$BRANCH"
     echo "Mirror branch $BRANCH is now at $(git rev-parse --short HEAD) (source $SHA)."
 fi
-if [ -n "$TAG" ]; then
+if [[ -n "$TAG" ]]; then
     git tag "$TAG"
     "${MGIT[@]}" push -q origin "refs/tags/$TAG"
     echo "Mirror tag $TAG is at $(git rev-parse --short HEAD)."

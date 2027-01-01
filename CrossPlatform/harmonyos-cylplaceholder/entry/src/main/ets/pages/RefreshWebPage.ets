@@ -1,4 +1,4 @@
-// CYLRefreshWKWebViewController (example40 and example41): pull down to reload https://github.com/CoderMJLee/MJRefresh.
+// CYLRefreshWKWebViewController (example40 and example41): pull down to reload https://github.com/ChenYilong/CYLTableViewPlaceHolder.
 // The navigation bar is hidden; the animated-images header (fading automatically) refreshes on open, a pull reloads
 // the page and the header ends when it finishes loading or fails (didFinish / didFail). A gray warning label and a red
 // back button sit at the bottom right (200×50, at h − 160 and h − 100). 40 and 41 differ only in the order of chained
@@ -18,7 +18,7 @@ import { RouteParam, pop } from '../common/Routes';
 import { imagesOfBundledGIF } from '../common/RefreshFrames';
 import { UiColor } from '../common/Ui';
 
-const URL: string = 'https://github.com/CoderMJLee/MJRefresh';
+const URL: string = 'https://github.com/ChenYilong/CYLTableViewPlaceHolder';
 
 @Component
 export struct RefreshWebPage {

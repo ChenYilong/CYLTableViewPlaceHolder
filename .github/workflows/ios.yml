@@ -38,13 +38,14 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+        # The script comes from the head; a head older than the script takes the base branch's copy.
         run: |
-          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
-            exit 0
+          gate=scripts/conflict-gate.sh
+          if [ ! -f "$gate" ]; then
+            gate="$RUNNER_TEMP/conflict-gate.sh"
+            git show "origin/$BASE_REF:scripts/conflict-gate.sh" > "$gate"
           fi
-          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
-          git diff --name-only --diff-filter=U
-          exit 1
+          bash "$gate" "$BASE_REF"
 
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
@@ -92,6 +93,7 @@ jobs:
       - run: shellcheck scripts/*.sh
       # The documents-only decision (scripts/ci-changes.sh, scripts/ci-docs-only.sh) on a throwaway repository with real commits.
       - run: bash scripts/test-ci-docs-only.sh
+      - run: bash scripts/test-conflict-gate.sh
       - run: bash scripts/test-check-min-version.sh
       - name: Cancel the run after a failure
         if: failure() && github.event_name == 'pull_request'
