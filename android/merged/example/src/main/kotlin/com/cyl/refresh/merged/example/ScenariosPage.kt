@@ -68,9 +68,16 @@ abstract class StackPage : Fragment() {
         return host
     }
 
+    /**
+     * Whether this tab's lists end at the tab bar's top, measured from the bar itself (the Refresh tab only, for every
+     * page pushed in it). Each such list's bottom padding and the refresh footer of its layout rest at the bar's top.
+     */
+    protected open val listsEndAtBarTop: Boolean get() = false
+
     internal fun push(view: View) {
         pages.lastOrNull()?.visibility = View.GONE
         pages += view
+        view.cylEndAboveTabBar(measuredFromBar = listsEndAtBarTop)
         host.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         back.isEnabled = pages.size > 1
     }

@@ -17,6 +17,7 @@ import com.cyl.refresh.layout.constant.RefreshState
 import com.cyl.refresh.layout.constant.SpinnerStyle
 import com.cyl.refresh.layout.simple.SimpleComponent
 import com.cyl.refresh.layout.listener.ScrollBoundaryDecider import com.cyl.refresh.layout.simple.SimpleMultiListener import com.cyl.refresh.layout.util.CYLRefreshUtil
+import com.cyl.refresh.layout.util.canScrollDownPastPadding
 import java.util.Date
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.max
@@ -923,7 +924,7 @@ internal class CYLRefreshBridge private constructor(private val layout: CYLRefre
 
     internal fun dragStarted(list: View) {
         startedAtTop = !list.canScrollVertically(-1)
-        startedAtBottom = !list.canScrollVertically(1)
+        startedAtBottom = !list.canScrollDownPastPadding()
     }
 
     /**

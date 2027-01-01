@@ -57,6 +57,8 @@ private class RefreshExample(val header: Int, val titles: List<Int>, val methods
  */
 class RefreshExamplesPage : StackPage() {
 
+    override val listsEndAtBarTop: Boolean get() = true
+
     private val examples = listOf(
         RefreshExample(
             R.string.merged_mj_section_header,

@@ -62,7 +62,7 @@
 | Accessibility | `scripts/accessibility-tests.sh` | `Tests/run-accessibility-tests.rb`：VoiceOver 读取的无障碍树，以及 Apple 的无障碍审核（iOS 17+） |
 | Animation（3 个任务） | `scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` | 通过 CocoaPods 测试 LottieSwift、GIF、PAG/PAGEnterprise 和 Rive；测试素材从 CYLTabBarController 的 `feat/cross-platform-components` 稀疏检出 |
 | Carthage | `scripts/pod-lint.sh xcframework` | 发布时附带的 XCFramework 及其资源 bundle |
-| Demo（5 个任务） | `scripts/ci-build-example.sh <folder>` | 把最新的 MJRefresh 版本写入示例的 Podfile（示例在 `CYLRefresh` 旁依赖它），然后编译 `.`、`Examples/Example-objc-01`、`Examples/Example-objc-02`、`Examples/Example-SwiftUI`、`Examples/Example-Scenarios`（聚合示例），再在模拟器上启动每个示例并上传截图（构件 `example-screenshot-<folder>`）；没有截到图即失败 |
+| Demo（5 个任务） | `scripts/ci-build-example.sh <folder>` | 用 Swift Package Manager 编译 `.`、`Examples/Example-objc-01`、`Examples/Example-objc-02`、`Examples/Example-SwiftUI`、`Examples/Example-Scenarios`（聚合示例），再在模拟器上启动每个示例并上传截图（构件 `example-screenshot-<folder>`）；没有截到图即失败 |
 
 | Job | Script | What it checks |
 | --- | --- | --- |
@@ -76,7 +76,7 @@
 | Accessibility | `scripts/accessibility-tests.sh` | `Tests/run-accessibility-tests.rb`: the accessibility tree VoiceOver reads, plus Apple's accessibility audit (iOS 17+) |
 | Animation (3 jobs) | `scripts/animation-tests.sh <static\|dynamic> <PAG\|PAGEnterprise>` | LottieSwift, GIF, PAG/PAGEnterprise and Rive through CocoaPods; fixtures are sparse-checked-out from CYLTabBarController `feat/cross-platform-components` |
 | Carthage | `scripts/pod-lint.sh xcframework` | The XCFramework a release attaches, with its resource bundle |
-| Demo (5 jobs) | `scripts/ci-build-example.sh <folder>` | Resolves the latest MJRefresh version into the demo's Podfile (examples depend on it next to `CYLRefresh`), then builds `.`, `Examples/Example-objc-01`, `Examples/Example-objc-02`, `Examples/Example-SwiftUI`, `Examples/Example-Scenarios` (the aggregated demo), then launches each on a simulator and uploads a screenshot (artifact `example-screenshot-<folder>`); fails if no screenshot is captured |
+| Demo (5 jobs) | `scripts/ci-build-example.sh <folder>` | Builds `.`, `Examples/Example-objc-01`, `Examples/Example-objc-02`, `Examples/Example-SwiftUI`, `Examples/Example-Scenarios` (the aggregated demo) with Swift Package Manager, then launches each on a simulator and uploads a screenshot (artifact `example-screenshot-<folder>`); fails if no screenshot is captured |
 
 | 中文 | English |
 | --- | --- |

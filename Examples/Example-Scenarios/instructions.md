@@ -51,10 +51,11 @@ belong to the core.
   clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's
   30 pt bulge above the bar is NOT in the safe area: at the end of a list the section card's bottom padding keeps the
   circle off the last row, but their tap frames overlap by 8 pt (CYLTabBarController's owner chose to leave this as it is, 2026-11-30).
-- Run `pod install` here, then open `Example-Scenarios.xcworkspace`. The Podfile uses the local library
-  (`:path => '../..'`) with the LottieSwift, PAG, Rive and GIF subspecs, CYLTabBarController at the commit in the
-  `Cartfile` (`ca4caa27`, tag 1.101.1, owner's pin of 2026-12-08; `538de076` (tag 1.100.6) before it; `6009bbe4` before that; `ee8ed370` before that; `7ddef91a`, then `09e923ae` before it, and the earlier pins `9cb6a1b3` and `a707c1ff` are gone after the CYLTabBarController history rewrite: do not move it to the newest commit with
-  `resolve-cyltabbarcontroller-commit.sh --write`; the iOS CI does not) and the latest MJRefresh.
+- Open `Example-Scenarios.xcodeproj`; Swift Package Manager resolves everything (no CocoaPods). The project references the
+  repository root (`../..`, product `CYLTableViewPlaceHolder`), the mirrors `CYLTabBarController-Swift` (products
+  `CYLTabBarController`, `CYLAnimatedItem`) and `CollectionViewClassifyMenu-Swift`, and the local package
+  `Packages/CYLScenarioEngines`, which only turns on the engine traits `Lottie`, `Rive`, `PAG` and `SVGA` (an Xcode project
+  file cannot name traits on every Xcode this example builds with). GIF needs no trait.
 - Language switch (`Sources/CYLScenarioLanguage.swift`): sets `CYLPlaceholderLocalization.language`,
   `CYLRefreshConfig.default.languageCode` and `CYLSetLocalizationLanguage`; the window's
   `cyl_setRootViewControllerProvider` (`CYLScenarioAppDelegate.swift`) rebuilds the whole interface.

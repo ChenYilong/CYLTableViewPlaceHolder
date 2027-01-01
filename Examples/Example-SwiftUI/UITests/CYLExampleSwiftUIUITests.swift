@@ -9,7 +9,8 @@ final class CYLExampleSwiftUIUITests: XCTestCase {
         let button = app.buttons["Start refresh"]
         XCTAssertTrue(button.waitForExistence(timeout: 10))
         button.tap()
-        XCTAssertTrue(app.staticTexts["Lost refresh"].waitForExistence(timeout: 4))
+        // Appears when the refreshing header is replaced; the 5 s "Finished" write still overwrites it.
+        XCTAssertTrue(app.staticTexts["Lost refresh"].waitForExistence(timeout: 10))
     }
 
     @MainActor

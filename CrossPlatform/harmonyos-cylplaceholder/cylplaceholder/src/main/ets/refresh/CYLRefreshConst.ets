@@ -141,8 +141,11 @@ export function CYLRefreshHeaderClipHeightFor(mode: CYLRefreshScrollMode, clipsW
 }
 
 /** The back footer's top edge in the view: the over-scroll's start, `insetStart` vp further into the content. */
-export function CYLRefreshFooterYFor(viewHeight: number, revealBottom: number, insetStart: number = 0): number {
-  return viewHeight - revealBottom - insetStart;
+export function CYLRefreshFooterYFor(viewHeight: number, revealBottom: number, insetStart: number = 0,
+  bottomOverlayInset: number = 0, atEnd: boolean = false): number {
+  // At the end of the content, or pulled, the footer starts where the content ends: in the covered area. Elsewhere it
+  // stays below the view, so it is never drawn over rows behind the bar.
+  return viewHeight - (atEnd || revealBottom > 0 ? bottomOverlayInset : 0) - revealBottom - insetStart;
 }
 
 /** Where a pull may start (iOS `CYLRefreshTriggerMode`). */

@@ -2,7 +2,7 @@
 
 This folder contains the SwiftUI reproduction for upstream refresh issues. It
 inherits the repository and vault instructions. Preserve attribution to the
-original demo author and keep the local CocoaPods dependency path portable.
+original demo author and keep the local package path portable.
 
 ## Tag: Testing scenario (`testing`)
 
@@ -55,7 +55,7 @@ check the fix; `testRepresentedFooterSurvivesRepeatedNavigationTeardown` covers 
 ### Run
 
 ```sh
-cd Examples/Example-SwiftUI && pod install && open Example-SwiftUI.xcworkspace
+cd Examples/Example-SwiftUI && open Example-SwiftUI.xcworkspace
 ```
 
 Run the `ExampleSwiftUI` scheme on an iPhone simulator.
@@ -64,5 +64,4 @@ Run the `ExampleSwiftUI` scheme on an iPhone simulator.
 
 This example no longer uses CocoaPods: `Example-SwiftUI.xcodeproj` references the repository root as a local Swift package
 (`../..`, product `CYLTableViewPlaceHolder`) and SwiftUIIntrospect 26.0.0 as a remote package; there is no Podfile. Open
-`Example-SwiftUI.xcodeproj` (or the workspace, which lists only the project) and build; no `pod install`. The other examples stay on
-CocoaPods. See `docs/instructions/code.md`, "Exception: Swift Package Manager".
+`Example-SwiftUI.xcodeproj` (or the workspace, which lists only the project) and build; no `pod install`. The other examples use it too. See `docs/instructions/code.md`, "Exception: Swift Package Manager".
