@@ -21,10 +21,11 @@
 ### Fixed / 修复
 
 - React Native Android: a refresh header or footer style chosen after the first layout was 0 x 0 and drew nothing; the
-  refresh container now lays itself out again. The resting header above the container no longer takes the taps of
-  what is there. /
+  refresh container now lays itself out again. React Native's hit test is also kept off the resting header above the
+  container and off the Material overlay on the list (shown by unit tests; not verified on a device). /
   React Native Android：首次布局之后才选择的刷新头部或尾部样式尺寸为 0 x 0、不显示任何内容；刷新容器现在会重新布局自己。
-  静止在容器上方的刷新头部不再抢走那里内容的点击。
+  同时让 React Native 的命中测试避开容器上方静止的头部和盖在列表上的 Material 层
+  （由单元测试证明；未在设备上验证）。
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
   was never sent. Both the bare file name and the bundled rawfile path get it. /

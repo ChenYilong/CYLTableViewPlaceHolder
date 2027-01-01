@@ -74,6 +74,46 @@ class CYLRefreshContainerViewTest {
         assertEquals(2, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, y, root))
     }
 
+    // [EN] The tag React Native's hit test finds in the middle of a list under a container whose styles were set
+    //      after the
+    //      first layout, as the chips do; 4 is the list's row, 3 the container.
+    // [CN] 样式在首次布局后设置（同点击样式按钮）时，React Native 命中测试在列表中部找到的标签；4 是列表行，3 是容器。
+    private fun tagOverTheList(style: String): Int {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        val list = ScrollView(activity)
+        list.addView(android.view.View(activity).apply { id = 4; minimumHeight = 2000 })
+        view.addView(list)
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        view.setHeaderStyle(style)
+        view.setFooterStyle(style)
+        view.setLoadMoreEnabled(true)
+        view.applyStyles()
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        assertTrue("header ${header.width} x ${header.height}", header.width > 0 && header.height > 0)
+        return com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 300f, root)
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchUnderTheMaterialOverlay() {
+        assertEquals(4, tagOverTheList("material"))
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchWithATranslateHeader() {
+        assertEquals(4, tagOverTheList("classic"))
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchWithEveryOtherStyle() {
+        for (style in listOf("cupertino", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus")) {
+            assertEquals(style, 4, tagOverTheList(style))
+        }
+    }
+
     @Test
     fun aStyleSetAfterTheFirstLayoutGivesTheHeaderAndFooterASize() {
         val parent = ReactLikeParent(activity)

@@ -3,6 +3,7 @@ package com.cyl.placeholder.reactnative
 import android.content.Context
 import android.graphics.Canvas
 import android.view.View
+import android.view.ViewGroup
 import com.cyl.refresh.CYLRefreshAutoNormalFooter
 import com.cyl.refresh.CYLRefreshBackFooter
 import com.cyl.refresh.CYLRefreshFooter
@@ -12,6 +13,8 @@ import com.cyl.refresh.CYLRefreshStyle
 import com.cyl.refresh.cyl_footer
 import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
+import com.cyl.refresh.layout.api.RefreshComponent
+import com.cyl.refresh.layout.constant.SpinnerStyle
 
 /**
  * The native container a React Native scroll view sits in: a [CYLRefreshLayout] whose first child is the scroll view, with
@@ -110,6 +113,7 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         new.secondaryCloseTriggerOffset = secondaryCloseTrigger
         new.secondaryView = floorChild
         cyl_header = new
+        passReactTouches(new.view)
     }
 
     private fun installFooter(new: CYLRefreshFooter) {
@@ -126,8 +130,26 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
             back.secondaryView = footerFloorChild
         }
         cyl_footer = new
+        passReactTouches(new.view)
         // Off until the `loadMoreEnabled` prop turns it on, so a container without a footer behaves as before.
         setEnableLoadMore(loadMoreOn)
+    }
+
+    // [EN] A MatchLayout header or footer (Material) lies over the whole list, and React Native's hit test would stop
+    //      at
+    //      it,
+    //      so no row got a press. That hit test takes a disabled view as `box-none` (its children only); with the
+    //      whole overlay disabled, the list under it is found. Android's own touch dispatch already reached the list.
+    // [CN] MatchLayout 头部或尾部（Material）盖住整个列表，React Native 的命中测试会停在它上面，列表行收不到点击。
+    //      该命中测试把禁用的视图当作 `box-none`（只看其子视图）；整个覆盖层都禁用后，就能找到下面的列表。Android 自身的触摸分发本来就能到达列表。
+    private fun passReactTouches(component: RefreshComponent) {
+        if (component.spinnerStyle == SpinnerStyle.MatchLayout) disableAll(component.view)
+    }
+
+    // The drawn footer is a wrapper around a full-size header view, so the children are disabled too.
+    private fun disableAll(view: View) {
+        view.isEnabled = false
+        (view as? ViewGroup)?.let { group -> for (i in 0 until group.childCount) disableAll(group.getChildAt(i)) }
     }
 
     /** The `headerStyle` prop: a [CYLRefreshStyle] key; null or an unknown name keeps the default header. Applied by [applyStyles]. */

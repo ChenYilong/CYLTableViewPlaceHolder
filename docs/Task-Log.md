@@ -5806,3 +5806,23 @@ PR 137 (docs/Task-Log.md) merged to master as 3f9aa71b7, and PR 111 is now CONFL
 | `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
 | `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
 | 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
+
+### 2027-01-01 PR 111: second review fixes (branch `fix/rn-refresh-style-layout`)
+
+- **TODO.** **Prompt (coordinator task `task_7d80584f9f0a`, verbatim):**
+
+```text
+PR 111 head is d45a2a66 (ready, MERGEABLE). The Mac fresh review scored 86 against the gate of 90, read from code. Fix these on the same branch, fast-forward only, then report the new head. Read docs/instructions/git.md first. Static edits first, then one test batch. No merge, no draft or ready change, no force push, no CI rerun or cancel. Do not touch PR 138 or its branch.
+
+1. Deduction 1, the main one. CYLRefreshContainerView.kt around 91-101 (requestLayout) and 157-172 (applyStyles): a header or footer chosen after the first layout is a MatchLayout overlay over the whole container. With Material chosen, React Native 0.76.9 may resolve taps on that overlay to the container, so a list row onPress may not fire. Find the cleanest fix that lets touches inside the container reach the list, and add a Robolectric test for it. If a clean fix is not possible in this PR, stop on this point and report the options; do not force a change.
+2. Docs claims with no record: docs/Refresh-Library-Parity.md lines 616 and 644 say "seen on the emulator" (2026-12-27), and CHANGELOG.md lines 23-27 say the resting header no longer takes taps, which no device run has shown. The only record is the Task-Log 2026-12-26 entry, which says the captures are in neither repo. Reword these as not verified on a device. Do not store or invent captures.
+3. Add a hit-test test after applyStyles for both Material and a Translate style (the current test at RN-TEST 61-75 uses the default header, and 77-96 checks size only).
+4. Parity row at docs/Refresh-Library-Parity.md line 644: it has old and new test figures in one cell ("tsc and 24 tests; 51 + 4 tests pass"). Keep only the current figures.
+5. Rive sentences at example/App.tsx 17-18 and example/pages/RefreshStylesPage.tsx 37: they say Android rive is classic unless the app adds :merged-rive. The code (CYLRefreshStyle.kt 9-10, the RN container) also needs a readable riveFile, and the example bundles no rive asset. Reword to match the code.
+6. Scope: the hit-test change (RN container around 316-322) is in the PR with its own test, but the title names only the style fix. Report it in your reply; do not rename the PR.
+
+Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix is clean, and anything not run.
+```
+
+- **Context:** base head `d45a2a66`. Acceptance: 100 = all items done and a list row press under the Material overlay seen on a device; 60 = all items done, with a test that fails without the fix.
+- **Result:** the `MatchLayout` header and footer views are disabled with their children, which React Native's hit test reads as `box-none`. Before the fix the Material test failed (the classic and other style tests passed); after it 40 Android tests pass. Not seen on a device. Side effect to check on a device: TalkBack may read the Material "Refreshing" node as disabled.
