@@ -40,12 +40,13 @@ const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progre
  * the last one ends; `showProgress` with a negative value is a spinner;
  * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
  * the delay unless something newer was shown: a spinner or a progress shown again while the same kind is visible updates in
- * place and keeps the pending hide, as the Android core does; any other show cancels it.
+ * place and keeps the pending hide, as the Android core does; any other show cancels it. A second `dismissWithDelay` keeps
+ * the first deadline (the HUD hides at the first one, as the core does); the later one only ends with the hide.
  */
 export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = { set: setTimeout, clear: (h) => clearTimeout(h as never) }): CYLPlaceholderHUDStore {
   let state: CYLPlaceholderHUDState = HIDDEN;
   let activities = 0;
-  let pending: unknown;
+  let pending: unknown[] = [];
   const listeners = new Set<() => void>();
   const actionListeners = new Set<(action: string) => void>();
 
@@ -54,20 +55,17 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
     listeners.forEach((listener) => listener());
   };
   const cancelPending = () => {
-    if (pending !== undefined) timers.clear(pending);
-    pending = undefined;
+    pending.forEach((handle) => timers.clear(handle));
+    pending = [];
   };
   const hide = () => {
     cancelPending();
     activities = 0;
     publish(HIDDEN);
   };
+  // A later delayed hide does not cancel an earlier one: the first deadline hides the HUD (the core's queued dismiss runs).
   const hideAfter = (milliseconds: number) => {
-    cancelPending();
-    pending = timers.set(() => {
-      pending = undefined;
-      hide();
-    }, milliseconds);
+    pending.push(timers.set(() => hide(), milliseconds));
   };
   const show = (next: Partial<CYLPlaceholderHUDState> & { kind: CYLPlaceholderHUDKind }) => {
     // As the core (`updatesInPlace`): a spinner or a progress shown while the same kind is visible updates in place and keeps

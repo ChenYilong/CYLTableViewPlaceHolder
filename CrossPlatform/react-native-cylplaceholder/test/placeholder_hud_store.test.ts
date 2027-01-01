@@ -133,6 +133,19 @@ test('a progress shown again in place keeps the pending delayed dismiss', () => 
   assert.equal(store.getState().visible, false, 'hidden at 2 s');
 });
 
+// As the core: a second dismissWithDelay does not replace the first one; the HUD hides at the first deadline.
+test('a second dismissWithDelay keeps the first deadline: the HUD hides at 2 s, not at the later 4 s', () => {
+  const { store, hud, advance } = setup();
+  hud.showWithStatus('Working');
+  hud.dismissWithDelay(2);
+  advance(1000);
+  hud.dismissWithDelay(3);
+  advance(999);
+  assert.equal(store.getState().visible, true);
+  advance(1);
+  assert.equal(store.getState().visible, false, 'hidden at the first deadline, 2 s, as the Android core');
+});
+
 test('showComponents lists the components and a fired action name runs the component action once per tap', () => {
   const { store, hud } = setup();
   const taps: string[] = [];
