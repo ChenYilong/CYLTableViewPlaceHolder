@@ -20,14 +20,11 @@
 
 ### Fixed / 修复
 
-- Android (breaking): another HUD (`showComponents`, a result, a different spinner or progress) shown after `dismissWithDelay` was
-  hidden by that earlier delayed dismiss. It now stays and only the completion of the old dismiss runs; the same spinner or
-  progress updated in place is still hidden, both as on iOS. /
-  Android（破坏性变更）：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
-  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。
 - Android: a show made while a box dismiss is still fading out now stops the fade and stays on screen at full opacity, as on iOS;
   before, the fade's end removed it. This reaches apps with the next Android release. /
   Android：盒式 HUD 的关闭仍在淡出时再显示，现在会停止淡出并以完全不透明保持显示，与 iOS 一致；此前淡出结束时会将其移除。下一个 Android 版本起生效。
+- React Native (the JavaScript HUD, used where the native half is missing, HarmonyOS today): `showComponents` counts one activity, as `show` does, instead of resetting the count, and a progress counts once until `popActivity`, as on Android. /
+  React Native（JavaScript 盒式 HUD，用于缺少原生部分的情况，即目前的 HarmonyOS）：`showComponents` 与 `show` 一样计为一次活动，不再重置计数；进度只计一次，直到 `popActivity`，与 Android 一致。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。
@@ -51,6 +48,11 @@
 
 ### Changed / 变更
 
+- Android (breaking): another HUD (`showComponents`, a result, a different spinner or progress) shown after `dismissWithDelay` was
+  hidden by that earlier delayed dismiss. It now stays and only the completion of the old dismiss runs; the same spinner or
+  progress updated in place is still hidden, both as on iOS. /
+  Android（破坏性变更）：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
+  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。
 - Android (breaking): `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. Breaking: after a `show` and a `showComponents` or `showScenario`, one `popActivity` no longer hides the HUD; it takes two. A progress now counts as one activity too, so a progress followed by a `show` needs one more `popActivity` than before. /
   Android（破坏性变更）：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。顶部进度条达到 100 % 时结束其计数。破坏性变更：`show` 之后再调用 `showComponents` 或 `showScenario`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度现在也计为一次活动，因此进度之后再 `show` 需要比以前多一次 `popActivity`。
 - Android (breaking): a show that waits for `graceTimeInterval` keeps one timer, as on iOS for a spinner, a progress and a top bar: a repeat spinner or progress, and a spinner or top bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once, so the spinner no longer overwrites them. Divergence from iOS: iOS also holds a component, a scenario or a result for `graceTimeInterval` while the HUD is hidden; Android shows it at once, and it replaces a waiting HUD. A top bar at 100 % ends only a top bar that shows or waits. A delayed `dismissWithDelay` that ends after the grace deadline now lets the waiting HUD appear at the deadline, then hides it at its own time; before, it dropped the wait at once, so the box never appeared. A show that starts a new wait supersedes a delayed dismiss asked for before it, as on iOS. Breaking: while a show waits, `state` reads `Loading` or `Progress`; before, it read `Hidden` until the HUD appeared. /
@@ -63,8 +65,8 @@
   版本（owner 2026-12-26 决定）：React Native 包和小程序包为 1.110.0，因为 CYLTabBarController master 的 `s.version` 现在是 1.110.0，它们的 1.101.2 发布任务被拒绝（两个包都没有任何版本到达 npm）。Android 仍是 1.101.2（React Native 包继续依赖它），iOS 和 Flutter 仍是 2.0.5。
 - Versions (owner's decision, 2026-12-23): Android (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`; `-refresh-rive` is from source only and is not published in this release) and the HarmonyOS packages (`cylplaceholder` and the two adapter packages) are set to 1.101.2, the `s.version` floor of CYLTabBarController master (React Native and the Mini Program too, until the 2026-12-26 entry above); iOS (podspec) and Flutter (pubspec) are 2.0.5. Nothing is uploaded and no tag is created by this change; `scripts/publish-platforms.sh` now passes `--version` to `publish-android.sh`, so the version it checked is the one it uploads. /
   版本（owner 2026-12-23 决定）：Android 和 HarmonyOS 包设为 1.101.2（CYLTabBarController master 的 `s.version` 下限；React Native 和小程序当时也是，见上面 2026-12-26 的条目）；iOS（podspec）与 Flutter（pubspec）为 2.0.5。本改动不上传、不打标签；`scripts/publish-platforms.sh` 现在把 `--version` 传给 `publish-android.sh`，检查的版本就是上传的版本。`-refresh-rive` 本次不发布，只能从源码构建。
-- React Native: the Android library applies the Kotlin plugin of the app's build when it has none (all its sources are Kotlin; the React Native template sets `android.builtInKotlin=false` from React Native 0.87; older versions use AGP 8, which has no built-in Kotlin; the opt-out is `react.internal.disableJavaVersionAlignment`), so autolinking finds `CYLPlaceholderPackage`; the iOS podspec asks for `CYLTableViewPlaceHolder >= 2.0.5` and the README gives the complete Podfile (CocoaPods trunk stops at 1.1.0). Flutter: iOS needs Flutter's SwiftPM support (no podspec in `cyl_tab_bar_controller`).
-  React Native：Android 库在没有 Kotlin 插件时应用宿主构建的 Kotlin 插件（主源码全是 Kotlin，React Native 模板从 0.87 起设置 `android.builtInKotlin=false`；更早的版本使用没有内置 Kotlin 的 AGP 8；关闭方式是 `react.internal.disableJavaVersionAlignment`），自动链接才找得到 `CYLPlaceholderPackage`；iOS podspec 要求 `CYLTableViewPlaceHolder >= 2.0.5`，README 给出完整 Podfile（CocoaPods trunk 只到 1.1.0）。Flutter：iOS 需要 Flutter 的 SwiftPM 支持（`cyl_tab_bar_controller` 没有 podspec）。
+- React Native: the Android library applies the Kotlin plugin of the app's build when it has none (all its sources are Kotlin and Java, the one Java file being CYLRefreshOverflowHiddenLayout.java; the React Native template sets `android.builtInKotlin=false` from React Native 0.87; older versions use AGP 8, which has no built-in Kotlin; the opt-out is `react.internal.disableJavaVersionAlignment`), so autolinking finds `CYLPlaceholderPackage`; the iOS podspec asks for `CYLTableViewPlaceHolder >= 2.0.5` and the README gives the complete Podfile (CocoaPods trunk stops at 1.1.0). Flutter: iOS needs Flutter's SwiftPM support (no podspec in `cyl_tab_bar_controller`).
+  React Native：Android 库在没有 Kotlin 插件时应用宿主构建的 Kotlin 插件（主源码是 Kotlin 和 Java，其中一个 Java 文件是 CYLRefreshOverflowHiddenLayout.java；React Native 模板从 0.87 起设置 `android.builtInKotlin=false`；更早的版本使用没有内置 Kotlin 的 AGP 8；关闭方式是 `react.internal.disableJavaVersionAlignment`），自动链接才找得到 `CYLPlaceholderPackage`；iOS podspec 要求 `CYLTableViewPlaceHolder >= 2.0.5`，README 给出完整 Podfile（CocoaPods trunk 只到 1.1.0）。Flutter：iOS 需要 Flutter 的 SwiftPM 支持（`cyl_tab_bar_controller` 没有 podspec）。
 
 
 ### Added / 新增
