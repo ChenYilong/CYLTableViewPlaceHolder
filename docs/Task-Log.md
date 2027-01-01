@@ -181,6 +181,7 @@
 | [2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位）](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) | [2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) |
 | [2027-01-01 pull request 108：与 master 的合并冲突已解决](#2027-01-01-pull-request-108与-master-的合并冲突已解决--2027-01-01-pull-request-108-merge-conflict-with-master-resolved) | [2027-01-01 pull request 108: merge conflict with master resolved](#2027-01-01-pull-request-108与-master-的合并冲突已解决--2027-01-01-pull-request-108-merge-conflict-with-master-resolved) |
 | [2027-01-02 pull request #108：保持 127、横屏空隙与加载中的键盘](#2027-01-02-pull-request-108保持-127横屏空隙与加载中的键盘--2027-01-02-pull-request-108-keep-127-the-landscape-gap-a-keyboard-during-a-load) | [2027-01-02 pull request #108: keep 127, the landscape gap, a keyboard during a load](#2027-01-02-pull-request-108保持-127横屏空隙与加载中的键盘--2027-01-02-pull-request-108-keep-127-the-landscape-gap-a-keyboard-during-a-load) |
+| [2027-01-02 item 76：PR 108 文档轮（横屏代码暂缓），起点 b775ecc2](#2027-01-02-item-76pr-108-文档轮横屏代码暂缓起点-b775ecc2--2027-01-02-item-76-pr-108-docs-round-landscape-code-held-from-b775ecc2) | [2027-01-02 item 76: PR 108 docs round (landscape code held), from b775ecc2](#2027-01-02-item-76pr-108-文档轮横屏代码暂缓起点-b775ecc2--2027-01-02-item-76-pr-108-docs-round-landscape-code-held-from-b775ecc2) |
 
 <!-- docs-navigation:end -->
 
@@ -6286,3 +6287,18 @@ Report back in your final message:
 | 评分：100 = 每条决定与审查项完成，新测试在父提交失败、在新头通过，静态检查与全部测试通过并推送；60 = 决定 1、2、3 完成并推送。 | Score: 100 = every decision and review item done, new tests fail on the parent and pass on the new head, static checks and all tests pass, pushed; 60 = decisions 1, 2 and 3 done and pushed. |
 | 决定：2027-01-01“之后写入的键盘”条目中 127 变 171 的决定已由所有者决定取代：之后写入的值保持原样。待所有者决定：保持 127 时，之后写入的键盘高度盖住刷新尾（末行不被盖住）；D4 的任何修复都会改变 127 规则。D7 未做。 | Decision: the 127 becomes 171 decision of the 2027-01-01 "later keyboard" entry is superseded by the owner's: a later value stays as written. Open for the owner: with 127 kept, a keyboard height written later covers the footer (not the last row), and any fix of D4 changes the 127 rule. D7 not done. |
 | 所有者答复（item 76）：`.never` 下保持 127，刷新尾可能位于键盘后面，作为接受的限制写入文档（含 D4）；仅做静态检查后推送，单元与旋转测试未在此提交上运行。 | Owner answer (item 76): keep 127 under `.never`; the footer may sit behind the keyboard, documented as the accepted limit (D4 included); push after static checks only, unit and rotation tests not run on this head. |
+
+## 2027-01-02 item 76：PR 108 文档轮（横屏代码暂缓），起点 b775ecc2 / 2027-01-02 item 76: PR 108 docs round (landscape code held), from b775ecc2
+| 中文 | English |
+| --- | --- |
+| D | a |
+| O | w |
+| H | e |
+| T | h |
+| D | o |
+| S | c |
+| V | e |
+| T | O |
+| T | O |
+| T | O |
+| T | O |
