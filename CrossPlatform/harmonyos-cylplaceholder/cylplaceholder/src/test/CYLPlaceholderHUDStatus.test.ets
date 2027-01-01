@@ -173,6 +173,32 @@ export default function placeholderHUDStatusTest() {
       expect(completions).assertEqual(1);
     });
 
+    it('hudDelayedDismissSupersededByANewShowRunsItsCompletionAtItsTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      let completions = 0;
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      // A show that starts a grace wait after the dismiss was asked for supersedes that dismiss (iOS `generation`).
+      hud.showWithStatus('Wait');
+      expect(hud.visible).assertFalse();
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      expect(completions).assertEqual(0);
+      // At 2 s, the delay's own time: the completion runs once, and the new show is not hidden by it.
+      clock.advance(1000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+    });
+
     it('hudTopBarIsABarWithoutTheBox', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);

@@ -323,6 +323,9 @@ export class CYLPlaceholderHUD {
   scheduler: CYLPlaceholderHUDScheduler = new SystemScheduler();
   private presented: boolean = false;
   private dismissTimer: number = -1;
+  // Bumped by a show that starts a new grace wait (iOS `generation`): a delayed dismiss asked for before it then runs
+  // only its completion, at its own time.
+  private generation: number = 0;
   private graceTimer: number = -1;
   private fadeTimer: number = -1;
   // The pending show of a progress (the grace time): the timer's id while graceTimer is that timer. It shows the
@@ -784,7 +787,16 @@ export class CYLPlaceholderHUD {
       this.cancelTimer(this.graceTimer);
       this.graceTimer = -1;
     }
+    const generation = this.generation;
     const run = () => {
+      if (generation !== this.generation) {
+        // As iOS `scheduleDismiss`: a show that started a new wait after this dismiss was asked keeps the HUD. Only the
+        // completion runs, at the delay's own time.
+        if (completion !== null) {
+          completion();
+        }
+        return;
+      }
       this.dismissTimer = -1;
       this.cancelTimer(this.graceTimer);
       this.graceTimer = -1;
@@ -1071,12 +1083,14 @@ export class CYLPlaceholderHUD {
   }
 
   /**
-   * A show that starts a new grace wait is newer than a delayed dismiss asked for before it, so that dismiss stops
-   * (iOS `generation`). A repeat of a show that already waits is not new.
+   * A show that starts a new grace wait is newer than a delayed dismiss asked for before it (iOS `generation`): that
+   * dismiss no longer hides the HUD, but its completion still runs at its own time. The dismiss timer is detached, not
+   * cancelled, so no later cancel (a show, another dismiss) drops the completion. A repeat of a show that already waits
+   * is not new.
    */
   private supersedeDelayedDismissForNewWait(): void {
     if (this.graceTimer < 0) {
-      this.cancelTimer(this.dismissTimer);
+      this.generation++;
       this.dismissTimer = -1;
     }
   }
