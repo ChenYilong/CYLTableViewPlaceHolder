@@ -148,7 +148,7 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 | 2 | `swift_version '5.0'` | `swiftLanguageModes: [.v5]` | 保留 / Kept |
 | 3 | `default_subspecs 'Core'` | 单一库产品 `CYLTableViewPlaceHolder`（没有可选子库） / one library product, no optional subspecs | 保留 / Kept |
 | 4 | Core 依赖 `CYLAnimatedItem/Core`、`CYLBadge`，头搜索路径指向 `CYLUtils` | 产品 `CYLAnimatedItem`、`CYLBadge`、`CYLUtilsKit`（经镜像）；C target 依赖 `CYLAnimatedItem` / products `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit` through the mirror | 保留 / Kept |
-| 5 | Core `source_files`：Swift、`.m`、`.h`（Rive 除外） | Swift target 取整个目录并排除 `.m` 垫片、`Rive`、`Package`；12 个 `.m` 在 C target / the Swift target takes the whole folder minus the `.m` shims, `Rive` and `Package`; 12 `.m` files sit in the C target | 保留（示例与测试能构建，见上文）/ Kept (example and tests build, see above) |
+| 5 | Core `source_files`：Swift、`.m`、`.h`（Rive 除外） | Swift target 取整个目录并排除 `.m` 垫片与 `Package`；12 个 `.m` 在 C target / the Swift target takes the whole folder minus the `.m` shims and `Package`; 12 `.m` files sit in the C target | 保留（示例与测试能构建，见上文）/ Kept (example and tests build, see above) |
 | 6 | `core.resources`：`CYLTableViewPlaceHolder.bundle`（`.lproj`、`Animations/`、图片）、两份第三方许可文件 | `.copy` 同一个 bundle 与许可文件，代码经 `Bundle.module` 读取 | 保留 / Kept |
 | 7 | `resource_bundles`：隐私清单放进独立 bundle `CYLTableViewPlaceHolderPrivacy` | `.process("CYLRefresh/PrivacyInfo.xcprivacy")` 进入模块 bundle，不是独立 bundle | 部分：内容在，名称与位置变了；是否与 app 自己的清单冲突未验证 / Partial: content present, name and place changed; no clash with an app's own manifest not verified |
 | 8 | `frameworks`：ImageIO、QuartzCore、Network、SpriteKit | 无显式声明，靠 `import` 自动链接 | 未验证：SpriteKit 游戏头只在运行时看得到 / Unverified: the SpriteKit game headers show only at run time |
@@ -159,7 +159,7 @@ scripts/pod-lint.sh:37:    grep -q ":commit => '$dealloc_commit'" "$deps/CYLDeal
 | 13 | 子库 `PAG`、`PAGEnterprise` | 无 | 缺失 / Missing |
 | 14 | 子库 `SVGA` | 无 | 缺失 / Missing |
 | 15 | 子库 `GIF`（ImageIO 引擎） | 无 | 缺失 / Missing |
-| 16 | 子库 `Rive`：`CYLRefresh/Custom/Rive/*.swift`（4 个文件，需要 RiveRuntime） | 被排除，没有 Rive target | 缺失 / Missing |
+| 16 | 子库 `Rive`：`CYLRefresh/Custom/Rive/*.swift`（4 个文件，需要 RiveRuntime） | 与 Core 同一 target；trait `Rive` 开启时才依赖 RiveRuntime（2026-12-27），源码由 `canImport(RiveRuntime)` 保护 / Same target as Core; RiveRuntime is a dependency only with the `Rive` trait (2026-12-27), the sources are guarded by `canImport(RiveRuntime)` | 保留：`Example-Scenarios` 开 trait 构建通过 / Kept: `Example-Scenarios` builds with the trait |
 | 17 | 动画子库设置 `CYL_ANIMATION_ENGINE_AVAILABLE` | 无条件定义（注释说明：缺它占位图会同时隐藏图片和动画） | 差异：与上游 trait 的对应关系未做 / Differs: tie to upstream traits not done |
 | 18 | `cyl_table_view_place_holder.podspec`（原名 `flutter_cylplaceholder.podspec`）：依赖 `Flutter` 与本 pod | 插件的 `ios/` 下没有 `Package.swift` | 未迁移 / Not migrated |
 | 19 | `react-native-cylplaceholder.podspec`：依赖 `React-Core` 与本 pod | 无；React Native 库目前仍走 CocoaPods | 不适用（原因要写进文档）/ Not applicable (reason to be documented) |
@@ -294,7 +294,7 @@ first, then build and test in one batch.
    simulator and generic iOS, Debug and Release, with each engine trait off and on once the mirror has them, plus the package
    tests (scripts/ci-spm-package-tests.sh). scripts/pod-lint.sh, Tests/run-tests.rb, Tests/run-animation-tests.rb and
    scripts/ios15-build.sh, framework-build.sh, ci-build-example.sh move to SwiftPM; the podspec files stay (trunk consumers)
-   but are no longer a CI gate. Update docs/CI-CD.md and the skill table in .agents/skills/cyl-ci-wait/SKILL.md.
+   but are no longer a CI gate. Update docs/CI-CD.md and the skill table in docs/instructions/skills/cyl-ci-wait/SKILL.md.
 3. Release script (.github/workflows/release.yml and the mirror job, scripts/sync-spm-mirror.sh): after the iOS move works, do
    the same for Flutter: the plugin's Package.swift (CrossPlatform/flutter_cylplaceholder/ios/cyl_table_view_place_holder/, written
    on Windows, unbuilt) uses `branch: "master"` for the native package until the first tag that carries the root Package.swift;

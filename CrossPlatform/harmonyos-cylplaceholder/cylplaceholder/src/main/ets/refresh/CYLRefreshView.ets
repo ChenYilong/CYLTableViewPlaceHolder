@@ -391,90 +391,101 @@ export struct CYLRefreshComponentView {
     return this.tick >= 0 ? this.current() : null;
   }
 
+  // The builders below take no parameters on purpose: an @Builder argument passed by value is not observed, so the
+  // arrow never turned (nor did the icon follow the state). Reading shown() makes every change of tick redraw them.
+  private shown(): CYLRefreshComponentModel {
+    return this.model() as CYLRefreshComponentModel;
+  }
+
+  /** The icon's file when an Image draws it (GIF, SVG, still pictures), else null. */
+  private imageIconPath(): string | null {
+    const icon = this.shown().cyl_iconView.current;
+    return icon !== null && icon.engine() === CYLRefreshIconEngine.Image ? icon.filePath : null;
+  }
+
   @Builder
-  sideIcon(c: CYLRefreshComponentModel) {
-    if (cylSideImage(c) !== null) {
-      Image(cylSideImage(c) as ResourceStr).width(20).height(20).objectFit(ImageFit.Contain)
+  sideIcon() {
+    if (cylSideImage(this.shown()) !== null) {
+      Image(cylSideImage(this.shown()) as ResourceStr).width(20).height(20).objectFit(ImageFit.Contain)
         .accessibilityLevel('no')
-    } else if (cylFrames(c) !== null && (cylFrames(c) as CYLRefreshFrames).images.length > 0) {
-      if ((cylFrames(c) as CYLRefreshFrames).animating) {
+    } else if (cylFrames(this.shown()) !== null && (cylFrames(this.shown()) as CYLRefreshFrames).images.length > 0) {
+      if ((cylFrames(this.shown()) as CYLRefreshFrames).animating) {
         ImageAnimator()
-          .images(cylFrameInfos(cylFrames(c) as CYLRefreshFrames))
+          .images(cylFrameInfos(cylFrames(this.shown()) as CYLRefreshFrames))
           .state(AnimationStatus.Running)
           .iterations(-1)
           .width(40)
           .height(40)
-          .scale({ x: c.cyl_flipScaleX(cylAnimationView(c)) })
+          .scale({ x: this.shown().cyl_flipScaleX(cylAnimationView(this.shown())) })
           .accessibilityLevel('no')
       } else {
-        Image((cylFrames(c) as CYLRefreshFrames).images[(cylFrames(c) as CYLRefreshFrames).index])
+        Image((cylFrames(this.shown()) as CYLRefreshFrames).images[(cylFrames(this.shown()) as CYLRefreshFrames).index])
           .width(40)
           .height(40)
           .objectFit(ImageFit.Contain)
-          .scale({ x: c.cyl_flipScaleX(cylAnimationView(c)) })
+          .scale({ x: this.shown().cyl_flipScaleX(cylAnimationView(this.shown())) })
           .accessibilityLevel('no')
       }
-    } else if (cylSpinner(c) !== null && !(cylSpinner(c) as CYLRefreshActivityIndicatorModel).hidden) {
-      if ((cylSpinner(c) as CYLRefreshActivityIndicatorModel).animating) {
+    } else if (cylSpinner(this.shown()) !== null && !(cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).hidden) {
+      if ((cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).animating) {
         LoadingProgress()
           .width(24)
           .height(24)
-          .color(c.colorAccent !== null ? c.colorAccent : (cylSpinner(c) as CYLRefreshActivityIndicatorModel).color)
+          .color(this.shown().colorAccent !== null ? this.shown().colorAccent : (cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).color)
           .accessibilityLevel('no')
       } else {
         LoadingProgress()
           .width(24)
           .height(24)
           .enableLoading(false)
-          .opacity((cylSpinner(c) as CYLRefreshActivityIndicatorModel).progress)
-          .color(c.colorAccent !== null ? c.colorAccent : (cylSpinner(c) as CYLRefreshActivityIndicatorModel).color)
+          .opacity((cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).progress)
+          .color(this.shown().colorAccent !== null ? this.shown().colorAccent : (cylSpinner(this.shown()) as CYLRefreshActivityIndicatorModel).color)
           .accessibilityLevel('no')
       }
-    } else if (cylArrow(c) !== null && !(cylArrow(c) as CYLRefreshImageViewModel).hidden) {
-      Image(cylArrowSource(c, cylArrow(c) as CYLRefreshImageViewModel))
-        .width(cylIconWidth(c))
-        .height(cylIconHeight(c))
+    } else if (cylArrow(this.shown()) !== null && !(cylArrow(this.shown()) as CYLRefreshImageViewModel).hidden) {
+      Image(cylArrowSource(this.shown(), cylArrow(this.shown()) as CYLRefreshImageViewModel))
+        .width(cylIconWidth(this.shown()))
+        .height(cylIconHeight(this.shown()))
         .objectFit(ImageFit.Contain)
-        .fillColor(c.colorAccent !== null ? c.colorAccent : '#5A5A5A')
-        .rotate({ angle: (cylArrow(c) as CYLRefreshImageViewModel).rotation })
-        .scale({ x: c.cyl_flipScaleX(cylArrow(c)) })
-        .animation({ duration: c.fastAnimationDuration * 1000 })
+        .fillColor(this.shown().colorAccent !== null ? this.shown().colorAccent : '#5A5A5A')
+        .rotate({ angle: (cylArrow(this.shown()) as CYLRefreshImageViewModel).rotation })
+        .scale({ x: this.shown().cyl_flipScaleX(cylArrow(this.shown())) })
+        .animation({ duration: this.shown().fastAnimationDuration * 1000 })
         .accessibilityLevel('no')
     }
   }
 
   @Builder
-  iconView(c: CYLRefreshComponentModel) {
+  iconView() {
     Column({ space: 4 }) {
-      if (cylIconFrameInfos(c.cyl_iconView).length > 0) {
-        if (c.cyl_iconView.playing) {
+      if (cylIconFrameInfos(this.shown().cyl_iconView).length > 0) {
+        if (this.shown().cyl_iconView.playing) {
           ImageAnimator()
-            .images(cylIconFrameInfos(c.cyl_iconView))
+            .images(cylIconFrameInfos(this.shown().cyl_iconView))
             .state(AnimationStatus.Running)
             .iterations(-1)
-            .width(c.cyl_iconView.iconSize.width)
-            .height(c.cyl_iconView.iconSize.height)
+            .width(this.shown().cyl_iconView.iconSize.width)
+            .height(this.shown().cyl_iconView.iconSize.height)
             .accessibilityLevel('no')
         } else {
-          Image(cylIconFrame(c.cyl_iconView))
-            .width(c.cyl_iconView.iconSize.width)
-            .height(c.cyl_iconView.iconSize.height)
+          Image(cylIconFrame(this.shown().cyl_iconView))
+            .width(this.shown().cyl_iconView.iconSize.width)
+            .height(this.shown().cyl_iconView.iconSize.height)
             .accessibilityLevel('no')
             .objectFit(ImageFit.Contain)
         }
-      } else if (c.cyl_iconView.placeholderView !== null) {
+      } else if (this.shown().cyl_iconView.placeholderView !== null) {
         // Lottie, PAG, Rive: the library's animation view, driven by the icon's playback policy.
-        CYLPlaceholderAnimationContent({ view: c.cyl_iconView.placeholderView as CYLPlaceholderAnimationContentView })
-      } else if (c.cyl_iconView.current !== null && c.cyl_iconView.current.filePath !== null &&
-        c.cyl_iconView.current.engine() === CYLRefreshIconEngine.Image) {
-        Image(CYLRefreshBundle.animationSource(c.cyl_iconView.current.filePath as string))
-          .width(c.cyl_iconView.iconSize.width)
-          .height(c.cyl_iconView.iconSize.height)
+        CYLPlaceholderAnimationContent({ view: this.shown().cyl_iconView.placeholderView as CYLPlaceholderAnimationContentView })
+      } else if (this.imageIconPath() !== null) {
+        Image(CYLRefreshBundle.animationSource(this.imageIconPath() as string))
+          .width(this.shown().cyl_iconView.iconSize.width)
+          .height(this.shown().cyl_iconView.iconSize.height)
           .objectFit(ImageFit.Contain)
           .accessibilityLevel('no')
       }
-      if (c.cyl_iconView.title !== null) {
-        Text(c.cyl_iconView.title).fontSize(c.cyl_iconView.titleFont).fontColor(c.cyl_iconView.titleColor)
+      if (this.shown().cyl_iconView.title !== null) {
+        Text(this.shown().cyl_iconView.title).fontSize(this.shown().cyl_iconView.titleFont).fontColor(this.shown().cyl_iconView.titleColor)
       }
     }
     // iOS: VoiceOver reads the text from the one view that shows it (the icon's title), as one element.
@@ -496,7 +507,7 @@ export struct CYLRefreshComponentView {
         } else if (this.role === 'trailer') {
           Row({ space: 4 }) {
             if (cylArrow(this.model() as CYLRefreshComponentModel) !== null) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
             if (cylStateLabel(this.model() as CYLRefreshComponentModel) !== null) {
               Text((cylStateLabel(this.model() as CYLRefreshComponentModel) as CYLRefreshLabel).text.split('').join('\n'))
@@ -513,11 +524,11 @@ export struct CYLRefreshComponentView {
           .justifyContent(FlexAlign.Center)
         } else if ((this.model() as CYLRefreshComponentModel).cyl_usesIconView &&
           !(this.model() as CYLRefreshComponentModel).cyl_iconView.hidden) {
-          this.iconView(this.model() as CYLRefreshComponentModel)
+          this.iconView()
         } else {
           Row({ space: cylLabelInset(this.model() as CYLRefreshComponentModel) }) {
             if (!cylIconTrailing(this.model() as CYLRefreshComponentModel)) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
             Column({ space: 2 }) {
               if (cylStateLabel(this.model() as CYLRefreshComponentModel) !== null &&
@@ -551,7 +562,7 @@ export struct CYLRefreshComponentView {
             }
             .alignItems(HorizontalAlign.Center)
             if (cylIconTrailing(this.model() as CYLRefreshComponentModel)) {
-              this.sideIcon(this.model() as CYLRefreshComponentModel)
+              this.sideIcon()
             }
           }
           .justifyContent(FlexAlign.Center)
@@ -585,6 +596,11 @@ export struct CYLRefreshFooterView {
   scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   /** Draws a custom auto footer (iOS: a view subclassing the auto footer), given the footer; null for the class's look. */
   footerBuilder: WrappedBuilder<[CYLRefreshComponentModel]> | null = null;
+  /**
+   * How much of the list's bottom a bar covers, vp: the item is then at least that tall, with the footer at its top, and
+   * it stays while the footer is hidden. It replaces the list's `contentEndOffset`.
+   */
+  @Prop bottomOverlayInset: number = 0;
   @State private tick: number = 0;
   private listened: CYLRefreshComponentModel | null = null;
   private onChange: () => void = () => {
@@ -626,6 +642,19 @@ export struct CYLRefreshFooterView {
   }
 
   build() {
+    if (this.bottomOverlayInset > 0) {
+      Column() {
+        this.item()
+      }
+      .width('100%')
+      .constraintSize({ minHeight: this.bottomOverlayInset })
+    } else {
+      this.item()
+    }
+  }
+
+  @Builder
+  private item() {
     if (cylAutoFooterItemShown(this.footer())) {
       Stack() {
         if (this.footerBuilder !== null) {
@@ -659,6 +688,12 @@ export struct CYLRefreshContainer {
   scrollView: CYLRefreshScrollViewModel = new CYLRefreshScrollViewModel();
   scroller: Scroller = new Scroller();
   horizontal: boolean = false;
+  /**
+   * How much of the container's bottom a bar covers (a tab bar over the page), vp. That area is the back footer's: at
+   * the end of the content the footer sits in it, and a pull brings it out above the bar. The content's own end inset
+   * is the list's (`contentEndOffset`), and the two must be equal: the footer then stays flush under the last row.
+   */
+  @Prop bottomOverlayInset: number = 0;
   @BuilderParam content: () => void = cylRefreshEmptyBuilder;
   /** Draws the header's second floor (wrapBuilder of a global @Builder), or null. */
   secondaryHeaderBuilder: WrappedBuilder<[]> | null = null;
@@ -676,6 +711,7 @@ export struct CYLRefreshContainer {
   // as plain fields the first layout's 0 stayed and the back footer was drawn over the top of the list.
   @State private viewW: number = 0;
   @State private viewH: number = 0;
+  @State private atEnd: boolean = false;
   private contentW: number = 0;
   private contentH: number = 0;
   private baseTop: number = Number.NaN;
@@ -687,6 +723,8 @@ export struct CYLRefreshContainer {
   private fingerBottom: number = 0;
   private fingerRight: number = 0;
   private pollTimer: number = -1;
+  /** True while a poll tick samples: a scroll request that tick makes must not restart the poll's count. */
+  private sampling: boolean = false;
   private onChange: () => void = () => {
     this.tick++;
   };
@@ -705,6 +743,11 @@ export struct CYLRefreshContainer {
     };
     sv.scrollRequest = (x: number, y: number) => {
       this.scroller.scrollTo({ xOffset: x, yOffset: y });
+      // A scroll made by code (beginRefreshingWithDuration, the back footer) is sampled until it settles, as a fling is,
+      // so atEnd is current when the footer is placed (Mac review item 5, owner decision on item 61).
+      if (!this.sampling) {
+        this.pollAfterRelease();
+      }
     };
     sv.dataCountProvider = sv.dataCountProvider;
     sv.cyl_setWindow(true);
@@ -724,6 +767,7 @@ export struct CYLRefreshContainer {
   private sample(): void {
     const offset = this.scroller.currentOffset();
     const atEnd = this.scroller.isAtEnd();
+    this.atEnd = atEnd;
     const x = Math.max(0, offset.xOffset);
     const y = Math.max(0, offset.yOffset);
     if (this.horizontal) {
@@ -736,20 +780,30 @@ export struct CYLRefreshContainer {
     this.scrollView.cyl_reportScroll(x, y, this.viewW, this.viewH, this.contentW, this.contentH);
   }
 
-  /** Keeps sampling while a fling settles, so an auto footer sees the end. */
+  /** Keeps sampling while a fling or a scroll made by code settles, so an auto footer and `atEnd` see the end. */
   private pollAfterRelease(): void {
     if (this.pollTimer >= 0) {
       clearInterval(this.pollTimer);
     }
     let left = 15;
-    this.pollTimer = setInterval(() => {
+    let last = Number.NaN;
+    const timer: number = setInterval(() => {
+      this.sampling = true;
       this.sample();
-      left--;
-      if (left <= 0 && this.pollTimer >= 0) {
-        clearInterval(this.pollTimer);
-        this.pollTimer = -1;
+      this.sampling = false;
+      // A long fling is followed until it stops, so the footer knows whether the list rests at its end.
+      const y = this.scroller.currentOffset().yOffset;
+      left = y === last ? left - 1 : 15;
+      last = y;
+      if (left <= 0) {
+        // This tick's own timer: a newer poll may already hold the field.
+        clearInterval(timer);
+        if (this.pollTimer === timer) {
+          this.pollTimer = -1;
+        }
       }
     }, 100);
+    this.pollTimer = timer;
   }
 
   private panUpdate(event: GestureEvent): void {
@@ -894,7 +948,7 @@ export struct CYLRefreshContainer {
           .width('100%')
           .height((this.sv().cyl_footer as CYLRefreshBackFooterModel).cyl_h)
           .position({ x: 0, y: CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom,
-            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart) })
+            (this.sv().cyl_footer as CYLRefreshBackFooterModel).insetStart, this.bottomOverlayInset, this.atEnd) })
           .zIndex(1)
         if ((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryView !== null) {
           Column() {
@@ -904,7 +958,9 @@ export struct CYLRefreshContainer {
           }
           .width('100%')
           .height(this.footerSecondaryHeight())
-          .position({ x: 0, y: this.viewH - this.sv().revealBottom })
+          // The footer's top, so the second floor moves with it above the overlay; never above the view's top.
+          .position({ x: 0, y: Math.max(0,
+            CYLRefreshFooterYFor(this.viewH, this.sv().revealBottom, 0, this.bottomOverlayInset, this.atEnd)) })
           .zIndex((this.sv().cyl_footer as CYLRefreshBackFooterModel).secondaryOpen ? 3 : 0)
         }
       }

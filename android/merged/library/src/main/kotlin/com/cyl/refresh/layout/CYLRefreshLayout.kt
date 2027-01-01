@@ -60,6 +60,7 @@ import com.cyl.refresh.layout.listener.ScrollBoundaryDecider
 import com.cyl.refresh.layout.util.CYLRefreshUtil
 import com.cyl.refresh.layout.util.CYLRefreshUtil.Companion.dp2px
 import com.cyl.refresh.layout.util.CYLRefreshUtil.Companion.fling
+import com.cyl.refresh.layout.util.canScrollDownPastPadding
 import com.cyl.refresh.layout.wrapper.RefreshContentWrapper
 import com.cyl.refresh.layout.wrapper.RefreshFooterWrapper
 import com.cyl.refresh.layout.wrapper.RefreshHeaderWrapper
@@ -152,6 +153,31 @@ open class CYLRefreshLayout @JvmOverloads constructor(
     @JvmField protected var mFooterHeightStatus = DimensionStatus.DefaultUnNotify
     @JvmField protected var mHeaderInsetStart = 0
     @JvmField protected var mFooterInsetStart = 0
+
+    /**
+     * The height, in pixels, of a bar that floats over the layout's bottom edge (a tab bar with the navigation area
+     * below it). While the content is at its end, the footer rests at the bar's top instead of below the layout, so the
+     * bar's area is the footer's area. The content pads its own scroller by the same height. 0 (the default) for no
+     * bar.
+     */
+    var bottomOverlayInset: Int = 0
+        set(value) {
+            field = max(0, value)
+            invalidate()
+        }
+
+    // How far the footer is raised now: [bottomOverlayInset] at the content's end, else 0 (rows scroll under the bar).
+    private var mFooterOverlayShift = 0
+
+    private val mFooterOverlayCheck = ViewTreeObserver.OnPreDrawListener {
+        val atEnd = bottomOverlayInset > 0 && mRefreshContent?.scrollableView?.canScrollDownPastPadding() == false
+        val shift = if (atEnd) bottomOverlayInset else 0
+        if (shift != mFooterOverlayShift) {
+            mFooterOverlayShift = shift
+            requestLayout()
+        }
+        true
+    }
     @JvmField protected var mHeaderMaxDragRate = 2.5f
     @JvmField protected var mFooterMaxDragRate = 2.5f
     @JvmField protected var mHeaderTriggerRate = 1.0f
@@ -352,7 +378,9 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         ViewTreeObserver.OnGlobalLayoutListener { releaseFollowingFooterIfContentGrew() }
 
     /**
-     * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352).
+     * Lets go of the "no more data" footer held below the content once the content scrolls further (issue #1352). The
+     * content's end is the padded end the hold uses (`canScrollDownPastPadding`), so growth smaller than the padding
+     * releases it too.
      */
     protected open fun releaseFollowingFooterIfContentGrew() {
         val content = mRefreshContent ?: return
@@ -363,7 +391,10 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         ) return
         if (!(mEnableFooterFollowWhenNoMoreData && mFooterNoMoreData && mFooterNoMoreDataEffective)) return
         val scrollable = content.scrollableView
-        if (!scrollable.canScrollVertically(1)) return
+        // For a ScrollView or NestedScrollView, the padded end moves with the padding. The example's Refresh tab
+        // sets that padding on each pre-draw when the tab bar moves, so a held footer can be released then. This is
+        // intended: the padding gives the list room to scroll, as added items do.
+        if (!scrollable.canScrollDownPastPadding()) return
         mKernel.moveSpinner(0, false)
         scrollable.scrollBy(0, -spinner)
     }
@@ -372,6 +403,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         super.onAttachedToWindow()
         mAttachedToWindow = true
         viewTreeObserver.addOnGlobalLayoutListener(mFollowingFooterCheck)
+        viewTreeObserver.addOnPreDrawListener(mFooterOverlayCheck)
         if (!isInEditMode) {
             if (mRefreshHeader == null) sHeaderCreator?.let { setRefreshHeader(it.createRefreshHeader(context, this)) }
             if (mRefreshFooter == null) {
@@ -635,6 +667,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                 } else if (style.scale && mSpinner < 0) {
                     top -= max(if (isEnableRefreshOrLoadMore(mEnableLoadMore)) -mSpinner else 0, 0)
                 }
+                top -= mFooterOverlayShift
                 footerView.layout(left, top, left + footerView.measuredWidth, top + footerView.measuredHeight)
             }
         }
@@ -644,6 +677,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
         super.onDetachedFromWindow()
         mAttachedToWindow = false
         viewTreeObserver.removeOnGlobalLayoutListener(mFollowingFooterCheck)
+        viewTreeObserver.removeOnPreDrawListener(mFooterOverlayCheck)
         mManualLoadMore = true
         animationRunnable = null
         reboundAnimator?.let {
@@ -1059,7 +1093,14 @@ open class CYLRefreshLayout @JvmOverloads constructor(
      * pull on the inner one refreshes the inner one only.
      */
     override fun canScrollVertically(direction: Int): Boolean {
-        if (mRefreshContent?.scrollableView?.canScrollVertically(direction) == true) return true
+        val scrollable = mRefreshContent?.scrollableView
+        // Downwards, the content's end is the one canScrollDownPastPadding checks, the same one the footer uses.
+        // For a ScrollView or NestedScrollView that end is the padded end, and the check answers no from one pixel
+        // before it (its one-pixel tolerance). This layout then answers for itself, so the gesture goes to a parent
+        // only when this layout cannot scroll down either. This does not change where the list stops.
+        val contentScrolls =
+            if (direction > 0) scrollable?.canScrollDownPastPadding() else scrollable?.canScrollVertically(direction)
+        if (contentScrolls == true) return true
         if (!isEnabled) return false
         return if (direction < 0) {
             isEnableRefreshOrLoadMore(mEnableRefresh) || mEnableOverScrollDrag
@@ -1819,7 +1860,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                         )
                     )
                     val left = mlp.leftMargin
-                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart -
+                    val top = mlp.topMargin + measuredHeight - mFooterInsetStart - mFooterOverlayShift -
                         (if (style != SpinnerStyle.Translate) mFooterHeight else 0)
                     footerView.layout(left, top, left + footerView.measuredWidth, top + footerView.measuredHeight)
                 }
@@ -2779,7 +2820,7 @@ open class CYLRefreshLayout @JvmOverloads constructor(
                                 )
                             )
                             val left = mlp.leftMargin
-                            val bottom = mlp.topMargin + measuredHeight - mFooterInsetStart
+                            val bottom = mlp.topMargin + measuredHeight - mFooterInsetStart - mFooterOverlayShift
                             footerView.layout(
                                 left, bottom - footerView.measuredHeight, left + footerView.measuredWidth, bottom
                             )

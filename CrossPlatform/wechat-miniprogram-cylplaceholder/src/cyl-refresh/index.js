@@ -72,6 +72,11 @@ Component({
     stateHidden: { type: Boolean, value: false },
     /** Hides the footer (footer.hidden), for example while the placeholder shows. */
     footerHidden: { type: Boolean, value: false },
+    /**
+     * How much of the view's bottom a bar covers, as a CSS length ('' is none): the content ends that far above the
+     * bottom, and the footer sits at the top of the covered area.
+     */
+    bottomOverlayInset: { type: String, value: '' },
     /** Key under which the last refresh time is stored (lastUpdatedTimeKey). */
     lastUpdatedTimeKey: { type: String, value: 'CYLRefreshHeaderLastUpdatedTimeKey' },
     /** Language of the texts; empty follows CYLRefresh.setLanguageCode / CYLPlaceholderLocalization. */

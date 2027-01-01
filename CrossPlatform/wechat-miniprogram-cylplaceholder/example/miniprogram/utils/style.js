@@ -47,6 +47,16 @@ function tabBarStyle() {
 }
 
 /**
+ * How much of a tab page's bottom the tab bar covers, as a CSS length (cyl-tab-bar's own geometry): the floating
+ * Liquid Glass capsule and its margin, or the flat bar over the home indicator. A tab page reserves exactly this, the
+ * refresh footer area (owner, 2026-12-25); the raised plus button may overlap.
+ */
+function tabBarInset() {
+  return flat ? 'calc(48px + env(safe-area-inset-bottom))'
+    : 'calc(62px + max(8px, calc(env(safe-area-inset-bottom) - 13px)))'
+}
+
+/**
  * The geometry and the picture of one wave in a window of width x height px: a layer one wavelength wider than the
  * window, filled with one-wavelength tiles of a sine line closed down to the bottom, so moving it by one wavelength
  * loops without a seam.
@@ -75,4 +85,4 @@ function waveLayer(wave, width, height, colors) {
   }
 }
 
-module.exports = { PALETTES, WAVES, palette, isFlat, setFlat, tabBarStyle, waveLayer }
+module.exports = { PALETTES, WAVES, palette, isFlat, setFlat, tabBarStyle, tabBarInset, waveLayer }

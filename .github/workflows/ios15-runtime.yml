@@ -6,12 +6,42 @@ name: iOS 15 runtime
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # First job: no other job starts when the base branch does not merge into the pull request head (docs/instructions/ci.md,
+  # "Merge conflict gate"). On push and workflow_dispatch the job runs with its steps skipped: a job skipped by its own `if`
+  # would also skip every job behind `changes`.
+  conflict-gate:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflicts (iOS 15 runtime)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The head itself: a pull request with conflicts has no refs/pull/N/merge.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Merge the base branch into the pull request head
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
+            exit 0
+          fi
+          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
+          git diff --name-only --diff-filter=U
+          exit 1
+
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
   # successful run of this workflow is a document (scripts/ci-docs-only.sh). Never use a skip marker in a commit message; this
@@ -19,7 +49,10 @@ jobs:
   # block the required checks; the macOS jobs carry their own concurrency group (cancel-in-progress: false, a group of its own
   # run when skipped).
   changes:
+    # Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (iOS 15 runtime)
+    needs: conflict-gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -43,14 +76,20 @@ jobs:
 
   probe:
     name: iOS 15 runtime
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    needs: [conflict-gate, changes]
+    # Also runs when the gate fails, to report a failure: a skipped required check counts as passing.
+    if: ${{ !cancelled() && (needs.conflict-gate.result == 'failure' || needs.conflict-gate.result == 'cancelled' || (needs.changes.result == 'success' && needs.changes.outputs.code == 'true')) }}
+    runs-on: ${{ needs.conflict-gate.result == 'success' && (vars.MACOS_RUNNER || 'macos-26') || 'ubuntu-latest' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios15-{0}-probe', github.ref) || format('ios15-skip-{0}-probe', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 60
     steps:
+      - name: Conflict gate did not pass
+        if: needs.conflict-gate.result != 'success'
+        run: |
+          echo "::error::The merge conflict gate did not pass, so the iOS 15 runtime tests did not run. See the job 'Merge conflicts (iOS 15 runtime)'."
+          exit 1
       - uses: actions/checkout@v7
       - name: Environment
         run: |
