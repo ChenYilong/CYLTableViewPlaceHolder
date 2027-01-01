@@ -5514,6 +5514,17 @@ branch's own change, and a full `scripts/check-lint.sh` run reports no new findi
 Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
 Swift edits are proven only by CI.
 
+### 2026-12-28 HarmonyOS example PlusButton title (branch `ChenYilong/feat-harmony-plus-title`, PR #128)
+
+- **Prompts (verbatim):** the owner's room message relayed by the coordinator: "I expect HarmonyOS show more tabbar item, and title for PlusButton by default from cyltabbar." The coordinator's task text after the owner's answer (task `task_ca754ffd898a`): "Do now: add a title to the PlusButton in the HarmonyOS example (entry/src/main/ets/pages/Index.ets, the plusButton() setup). Use the same title text as the iOS example plus button, taken from its tabbar.json." and "The owner confirmed the tab list: keep the current five tabs." Summary of the review fixes (task `task_40a5add54c93`, not verbatim): correct the Layout note of the pull request at the 56 vp default, drop the ignored `centerYOffset` and fix the two comments, add this entry, check the change on the emulator if the lock can be had.
+- **Context:** base `origin/master` at `c65fb38a`; independent of draft PR #127 (library sync); PR #107's files are not touched. Five tabs and the vendored library stay unchanged (owner decision).
+- **Result:** `plusButton()` in `pages/Index.ets` has the title `t('CYLScenarioActionPublish')` ("Publish"; the key of `CYLTabBarControllerPlusButton` in the iOS example's `tabbar.json`). `centerYOffset: -24` is removed: with a title and the default `alignsTitle` the library draws the button with offset 0 (`cyltabbar/.../CYLTabBarController.ets`, `cylPlus`). Measured on the x86_64 Mate 70 Pro emulator (`uitest dumpLayout`, plus image box top against the `cyl-tab-bar` top, 3.5 px/vp; `master`'s example built and installed on the same emulator): the rise above the bar goes from 28.9 to 31.7 vp (flat) and from 26.6 to 27.1 vp (Liquid Glass). The title "发布" shows in both styles; `DispatchKeyEvent failed` count 0 twice; captures kept local.
+- **Rubric:** 100 = the title shows on a device in Liquid Glass and flat, HAPs build, host unit tests pass, review 90 or more; 60 = title added, build and host unit tests pass, pull request open.
+- **Score:** 85 (title seen in both styles on the emulator, HAPs build, host unit tests 150/150 and 3/3, pull request open; review score and UI tests not done).
+- TODO: `cyl_plusButtonOverhang` (27 / 24.5 vp) does not match the rendered titled plus button (31.7 / 27.1 vp): the 66 vp image is centred in a slot only as tall as the bar (56 vp, 61 vp in Liquid Glass), so it rises (66 - slot) / 2 more and leaves a 4.9 / 2.6 vp gap above the title. Library code (`cylPlus`), needs an owner decision. Score 0; verify with the layout bounds.
+- TODO: the `ohosTest` UI tests are built, not run. Score 0; run them on the emulator.
+- TODO: GitHub CI on the new head. Score 0; read the checks of pull request #128.
+
 ### 2026-12-28 Parity with CYLSearchViewController: draft CI skip and agent files under docs/instructions (branch `ChenYilong/ci-draft-skip-agent-files`)
 
 - **Prompt (coordinator task `task_5e67c5551884`, verbatim except that the absolute path of the CYLSearchViewController clone is written relative):**
