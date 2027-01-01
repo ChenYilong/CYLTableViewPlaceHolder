@@ -985,8 +985,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 spin()
                 scrollToEnd(table)
                 XCTAssertGreaterThanOrEqual(table.contentInset.bottom, 300 - resting, "\(name): the app's inset stays")
-                XCTAssertEqual(table.contentInset.bottom, 300 + footer.frame.height, accuracy: 0.5,
-                               "\(name): footer room")
+                XCTAssertEqual(table.contentInset.bottom, never ? 300 : 300 + footer.frame.height, accuracy: 0.5,
+                               "\(name): \(never ? "as written" : "footer room")")
                 table.contentInset.bottom = 0
                 spin()
                 scrollToEnd(table)
@@ -1089,10 +1089,11 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
-    // [EN] With inset adjustment off, the automatic footer stays above an app inset a footer taller than the bar,
-    //      tops a smaller one up to the bar, and repeated keyboard cycles, absolute or relative, never grow the inset.
-    // [CN] 关闭 inset 调整时，自动刷新尾位于比标签栏高出一个刷新尾高度的应用 inset 之上，把较小的补到标签栏高度；反复弹出收起键盘
-    //      （绝对赋值或增量修改）inset 都不增长。
+    // [EN] With inset adjustment off, the automatic footer keeps an app inset as large as the bar exactly, tops a
+    //      smaller
+    //      one up to the bar, and repeated keyboard cycles, absolute or relative, never grow the inset.
+    // [CN] 关闭 inset 调整时，自动刷新尾原样保持不小于标签栏的应用 inset，把较小的补到标签栏高度；反复弹出收起键盘（绝对赋值或增量
+    //      修改）inset 都不增长。
     func testTheAutoFooterKeepsAnAppInsetWithoutInsetAdjustment() {
         for app: CGFloat in [127, 300] {
             let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
@@ -1108,10 +1109,9 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 scrollToEnd(table)
                 XCTAssertEqual(table.contentInset.bottom, expected, accuracy: 0.5, "app \(app): \(name)")
             }
-            let above = app + footer.frame.height
             for round in 1...3 {
                 table.contentInset.bottom = app
-                settle(above, "shown \(round)")
+                settle(app, "shown \(round)")
                 table.contentInset.bottom = 0
                 settle(resting, "hidden \(round)")
                 table.contentInset.bottom += app
@@ -1122,7 +1122,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             table.contentInset.bottom -= 10
             settle(resting, "-= 10 keeps the bar covered")
             table.contentInset.bottom = app
-            settle(above, "before removal")
+            settle(app, "before removal")
             table.cylFooter = nil
             XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }
@@ -1161,46 +1161,91 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
-    // [EN] A keyboard written after the footer is set, inset adjustment off: the automatic footer stays above it, also
-    //      after hiding and showing and while loading, and closing it leaves the bar's area.
-    // [CN] 关闭 inset 调整时，设置刷新尾之后写入的键盘 inset：自动刷新尾位于键盘上方（隐藏再显示后、加载中同样），收起后只留标签栏区域。
-    func testAKeyboardWrittenAfterTheFooterKeepsItAboveTheKeyboard() throws {
-        for relativeClose in [false, true] {
+    // [EN] An app inset written after the footer is set, inset adjustment off, stays as written (also off-pixel,
+    //      written twice, after hiding and showing): the last row ends above it, and closing leaves the bar's area.
+    // [CN] 关闭 inset 调整时，设置刷新尾之后写入的应用 inset 保持原样（含不落在像素上的值、重复写入、隐藏再显示后）：最后一行停在其
+    //      上方，收起后只留标签栏区域。
+    func testAnInsetWrittenAfterTheFooterStaysAsWritten() throws {
+        for app: CGFloat in [100, 100.5, 127, 336] {
             let table = keyboardTable()
             table.contentInset.bottom = 0
             let footer = restingFooter(back: false, in: table)
             spin()
             let bar = try XCTUnwrap(footer.tabBarOverlap(of: table))
-            let keyboardTop = UIScreen.main.bounds.maxY - 336
             func check(_ name: String) {
                 spin()
                 scrollToEnd(table)
-                XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY, keyboardTop + 1, name)
+                XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app): \(name)")
+                let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
+                XCTAssertLessThanOrEqual(lastRow.maxY, UIScreen.main.bounds.maxY - app + 1, "app \(app): \(name)")
             }
-            table.contentInset.bottom = 336
+            table.contentInset.bottom = app
             check("written")
-            table.contentInset.bottom = 336
+            table.contentInset.bottom = app
             check("written again")
             footer.isHidden = true
-            spin()
+            check("hidden")
             footer.isHidden = false
             check("shown again")
-            footer.beginRefreshing()
-            check("loading")
-            footer.endRefreshing()
-            check("loaded")
-            if relativeClose {
-                table.contentInset.bottom -= 336
-            } else {
-                table.contentInset.bottom = 0
-            }
+            table.contentInset.bottom = 0
             spin()
             scrollToEnd(table)
-            XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "closed, relative \(relativeClose)")
+            XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "app \(app): closed")
             table.cylFooter = nil
             spin()
-            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removed, relative \(relativeClose)")
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "app \(app): removed")
             window?.isHidden = true
+        }
+    }
+
+    // [EN] A keyboard added with `+=` during a load that opened without one gets the footer's room, and gives it back.
+    //      An absolute value written during the load, also off-pixel, stays as written.
+    // [CN] 加载开始后用 `+=` 弹出的键盘之上留出刷新尾空间，收起后归还。加载中写入的绝对值（含不落在像素上的值）保持原样。
+    func testAKeyboardOpenedDuringALoadGetsTheFootersRoom() throws {
+        let table = keyboardTable()
+        table.contentInset.bottom = 0
+        let footer = restingFooter(back: true, in: table)
+        footer.endRefreshing()
+        for _ in 0..<20 where footer.state != .idle { spin() }
+        spin()
+        let bar = try XCTUnwrap(footer.tabBarOverlap(of: table))
+        func check(_ expected: CGFloat, _ name: String) {
+            spin()
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, expected, accuracy: 0.25, name)
+        }
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        table.contentInset.bottom += 300
+        check(bar + 300 + footer.frame.height, "opened during the load")
+        table.contentInset.bottom -= 300
+        check(bar, "taken back during the load")
+        table.contentInset.bottom = 200.5
+        check(200.5, "an absolute value")
+        table.contentInset.bottom = 0
+        check(bar, "cleared")
+        table.contentInset.bottom += 300
+        spin()
+        footer.endRefreshing()
+        for _ in 0..<20 where footer.state != .idle { spin() }
+        check(bar + 300, "the load ends under the keyboard")
+        table.cylFooter = nil
+    }
+
+    // [EN] Only a value one `insetMark` below a pixel is the footer's mark: other off-pixel values are the app's.
+    // [CN] 只有比像素值小一个 `insetMark` 的值才是刷新尾标记：其他不落在像素上的值属于应用。
+    func testOnlyTheFootersOwnMarkCountsAtBothScales() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        let table = keyboardTable()
+        let footer = restingFooter(back: false, in: table)
+        let mark: CGFloat = 1.0 / 1024
+        for (scale, own) in [(CGFloat(2), CGFloat(100.25)), (3, 100.5)] {
+            table.traitOverrides.displayScale = scale
+            table.updateTraitsIfNeeded()
+            XCTAssertFalse(footer.carriesInsetMark(own, in: table), "\(scale)x: the app's \(own)")
+            XCTAssertFalse(footer.carriesInsetMark(100, in: table), "\(scale)x: on a pixel")
+            XCTAssertTrue(footer.carriesInsetMark(100 - mark, in: table), "\(scale)x: marked")
         }
     }
 
@@ -1226,7 +1271,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         table.contentInset.bottom += 300
         spin()
         spin()
-        XCTAssertGreaterThan(table.contentInset.bottom, bar + 300, "the keyboard back during the load")
+        XCTAssertEqual(table.contentInset.bottom, bar + 300 + footer.frame.height, accuracy: 0.5,
+                       "the keyboard back during the load")
         table.contentInset.bottom -= 300
         spin()
         footer.endRefreshing()
@@ -1422,9 +1468,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     }
 
     // [EN] The usual `viewDidLoad` order: inset adjustment off, the footer, then the app's inset, all before the table
-    //      is in a window. The footer reserves its room above that inset, and removal leaves the app's value.
-    // [CN] 常见的 `viewDidLoad` 顺序：关闭 inset 调整、设置刷新尾、再写应用的 inset，全部发生在表格进入窗口之前。刷新尾在该 inset
-    //      之上预留空间，移除刷新尾后保留应用的值。
+    //      is in a
+    //      window. The app's inset stays as written, also after the footer is removed.
+    // [CN] 常见的 `viewDidLoad` 顺序：关闭 inset 调整、设置刷新尾、再写应用的 inset，全部发生在表格进入窗口之前。应用的 inset 保持
+    //      原样，移除刷新尾后也是。
     func testAnAppInsetWrittenBeforeTheWindowStaysWithoutInsetAdjustment() {
         for app: CGFloat in [127, 300] {
             let page = UITableViewController(style: .plain)
@@ -1447,8 +1494,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             window.makeKeyAndVisible()
             spin()
             scrollToEnd(page.tableView)
-            XCTAssertEqual(page.tableView.contentInset.bottom, app + footer.frame.height, accuracy: 0.5,
-                           "app \(app): the footer above it")
+            XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) stays")
             page.tableView.cylFooter = nil
             XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }

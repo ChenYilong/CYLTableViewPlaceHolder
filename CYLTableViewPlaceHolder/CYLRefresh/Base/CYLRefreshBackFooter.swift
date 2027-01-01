@@ -468,9 +468,9 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     // [CN] 静止时刷新尾需要保留的高度，`own` 为当前 inset 中属于它的部分。
     private func restingPart(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
         if isHidden { return barShortfall(in: scrollView, without: own) }
-        guard let overlap = tabBarOverlap(of: scrollView),
-              scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
-        else { return 0 }
+        guard let overlap = tabBarOverlap(of: scrollView) else { return 0 }
+        guard scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
+        else { return -excessSafeArea(of: scrollView, over: overlap, without: own) }
         return max(0, overlap - (scrollView.cylInsetB - own))
     }
 
@@ -505,7 +505,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
             // [EN] After an app write the load's room only comes and goes: gone when nothing is above the bar any more
             //      (a keyboard taken back), back when something is.
             // [CN] 应用写入后加载空间只会撤掉或恢复：标签栏上方不再有内容（键盘收起）时撤掉，再次出现时恢复。
-            if underBar { added = room > 0 ? roomBeforeAppWrite : 0 }
+            // [EN] A relative write (`+=`, it keeps `insetMark`) during a load that opened without room gets it too.
+            // [CN] 加载时未留空间、加载中增量写入（`+=`，保留 `insetMark`）时同样补上。
+            let relative = carriesInsetMark(scrollView.contentInset.bottom, in: scrollView)
+            if underBar { added = room > 0 ? max(roomBeforeAppWrite, relative ? room : 0) : 0 }
         } else {
             added = room
             let others = scrollView.cylInsetB - own + resting

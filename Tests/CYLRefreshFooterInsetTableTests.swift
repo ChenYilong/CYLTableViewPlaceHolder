@@ -142,9 +142,7 @@ final class CYLRefreshFooterInsetTableTests: XCTestCase, UITableViewDataSource {
             // [EN] An app inset already there when the automatic footer is set, at least as tall as the footer and
             //      above the bar (keyboard), gets the footer's room on top. [CN] 设置自动刷新尾前已存在、不小于刷新尾高度且高出
             //      标签栏的应用 inset（键盘）之上另留刷新尾高度。
-            var isSet = false
-            if case .set = write { isSet = true }
-            let above = !back && (when == .beforeFooter || isSet) && own >= height && own > overlap
+            let above = !back && when == .beforeFooter && own >= height && own > overlap
             expected = (above ? own + height : max(own, overlap), own)
         } else if back {
             expected = (own, own)

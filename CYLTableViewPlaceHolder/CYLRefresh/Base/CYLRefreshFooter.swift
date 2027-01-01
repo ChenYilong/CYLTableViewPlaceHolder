@@ -253,13 +253,15 @@ extension CYLRefreshFooter {
         !UIScrollView.cylIsWritingSideInset && abs(bottom - written - Self.insetMark) < Self.insetMark / 2
     }
 
-    // [EN] Whether `bottom` still carries `insetMark`: the app changed the footer's value by whole pixels (`+=`, `-=`)
-    //      instead of writing a value of its own, which lies on a pixel.
-    // [CN] `bottom` 是否仍带有 `insetMark`：说明应用是按整像素在刷新尾的值上增减（`+=`、`-=`），而不是写入自己的值（自己的值落在像素上）。
+    // [EN] Whether `bottom` still carries `insetMark`, i.e. lies that far below a pixel: the app changed the footer's
+    //      value by whole pixels (`+=`, `-=`). Any other off-pixel value (100.5 at 3x) is the app's own.
+    // [CN] `bottom` 是否仍带有 `insetMark`（比某个像素值小这么多）：说明应用是按整像素在刷新尾的值上增减（`+=`、`-=`）。其他不落在
+    //      像素上的值（3x 下的 100.5）是应用自己的值。
     func carriesInsetMark(_ bottom: CGFloat, in scrollView: UIScrollView) -> Bool {
-        let scale = scrollView.window?.screen.scale ?? UIScreen.main.scale
-        let pixels = bottom * scale
-        return abs(pixels - pixels.rounded()) > scale * Self.insetMark / 2
+        let traits = scrollView.traitCollection.displayScale
+        let scale = traits > 0 ? traits : UIScreen.main.scale
+        let pixels = (bottom + Self.insetMark) * scale
+        return abs(pixels - pixels.rounded()) < scale * Self.insetMark / 2
     }
 
     // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the
@@ -284,7 +286,8 @@ extension CYLRefreshFooter {
         if scrollView.contentInset.bottom - added >= cylH && others > overlap + 0.5 { return cylH }
         // [EN] The footer's own `insetMark` is not a shortfall to fill.
         // [CN] 刷新尾自己的 `insetMark` 不算需要补足的缺口。
-        return overlap - others < Self.insetMark * 1.5 ? 0 : overlap - others
+        if overlap - others >= Self.insetMark * 1.5 { return overlap - others }
+        return -excessSafeArea(of: scrollView, over: overlap, without: added)
     }
 
     // [EN] A hidden footer reserves no height of its own. It still adds the part of the bar that nothing else covers
@@ -293,10 +296,31 @@ extension CYLRefreshFooter {
     // [CN] 隐藏的刷新尾不为自身高度保留空间，但仍补上没有其他来源覆盖的标签栏部分（关闭 inset 调整，或不透明标签栏下方的延伸
     //      页面），使最后一行停在标签栏上方；`own` 为它在当前 inset 中的部分。关闭 inset 调整时安全区域不计入 inset。
     func barShortfall(in scrollView: UIScrollView, without own: CGFloat) -> CGFloat {
-        guard let overlap = tabBarOverlap(of: scrollView),
-              scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
-        else { return 0 }
+        guard let overlap = tabBarOverlap(of: scrollView) else { return 0 }
+        guard scrollView.contentInsetAdjustmentBehavior == .never || scrollView.safeAreaInsets.bottom < overlap - 0.5
+        else { return -excessSafeArea(of: scrollView, over: overlap, without: own) }
         return max(0, overlap - (scrollView.cylInsetB - own))
+    }
+
+    // [EN] How much the system's safe area exceeds the bar in landscape (UIKit can keep the portrait 83 under a 64 pt
+    //      bar). The footer takes it back only when the app has no inset of its own (`own` is the footer's part) and
+    //      nothing else explains the safe area: `additionalSafeAreaInsets`, a toolbar or a tab accessory.
+    // [CN] 横屏时系统安全区域超出标签栏的高度（64 pt 标签栏下 UIKit 可能保留竖屏的 83）。仅当应用没有自己的 inset（`own` 为刷新尾
+    //      部分）且安全区域没有其他来源（`additionalSafeAreaInsets`、工具栏、标签栏附属视图）时，刷新尾才扣回这部分。
+    func excessSafeArea(of scrollView: UIScrollView, over overlap: CGFloat, without own: CGFloat) -> CGFloat {
+        let excess = scrollView.safeAreaInsets.bottom - overlap
+        guard excess > 0.5, overlap > 0, scrollView.contentInsetAdjustmentBehavior != .never,
+              scrollView.traitCollection.verticalSizeClass == .compact,
+              abs(scrollView.contentInset.bottom - own) < 0.5, !hasContentAboveTheTabBar(scrollView) else { return 0 }
+        var responder: UIResponder? = scrollView
+        while let next = responder?.next, !(next is UIViewController) { responder = next }
+        guard let tabs = (responder?.next as? UIViewController)?.tabBarController, !tabs.tabBar.isHidden else {
+            return 0
+        }
+        // [EN] By key: `bottomAccessory` needs the iOS 26 SDK. [CN] 用键名读取：`bottomAccessory` 需要 iOS 26 SDK。
+        let accessory = "bottomAccessory"
+        if tabs.responds(to: NSSelectorFromString(accessory)) && tabs.value(forKey: accessory) != nil { return 0 }
+        return excess
     }
 
     // [EN] Runs `body` with one `tabBarOverlap` of this footer's scroll view: it walks the responder chain and, under a

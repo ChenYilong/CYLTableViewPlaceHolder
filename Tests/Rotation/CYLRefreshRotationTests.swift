@@ -39,6 +39,21 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] The negative part the footer holds in landscape goes with it. [CN] 刷新尾在横屏持有的负值部分随其移除。
+    func testRemovingTheFooterInLandscapeLeavesNothing() throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
+        for back in [false, true] {
+            let footer: CYLRefreshFooter = back ? CYLRefreshBackNormalFooter(refreshingBlock: {})
+                : CYLRefreshAutoNormalFooter(refreshingBlock: {})
+            let (scene, window, table, _) = try show(footer, never: false, bar: .translucent)
+            rotateScene(scene, window, landscape: true)
+            table.cylFooter = nil
+            for _ in 0..<5 { spin() }
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "back \(back): removed sideways")
+            rotateScene(scene, window, landscape: false)
+        }
+    }
+
     func testTheFooterAreaFollowsARotationUnderAnOpaqueBar() throws {
         guard #available(iOS 16.0, *) else { throw XCTSkip("requestGeometryUpdate needs iOS 16") }
         for back in [false, true] {
@@ -294,28 +309,19 @@ final class CYLRefreshRotationTests: XCTestCase, UITableViewDataSource {
             : tabs.tabBar.convert(tabs.tabBar.bounds, to: nil).minY
         let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 39, section: 0)), to: nil)
         // [EN] The footer's part is what the bar covers and the safe area does not: all of it under `.never`, else the
-        //      shortfall iOS 26 can report after rotating back (65 for an 83 pt bar).
+        //      shortfall iOS 26 can report after rotating back (65 for an 83 pt bar), or a negative part when UIKit
+        //      keeps the taller portrait safe area in landscape (83 under a 64 pt bar).
         // [CN] 刷新尾的部分 = 标签栏盖住而安全区域没有覆盖的高度：`.never` 下是全部，否则是 iOS 26 转回竖屏后可能少报的部分
-        //      （83 报成 65）。
+        //      （83 报成 65）；UIKit 在横屏保留较高的竖屏安全区域时（64 pt 标签栏下仍为 83）为负值。
         let covered = max(0, table.convert(table.bounds, to: nil).maxY - barTop)
-        let part = max(0, covered - (never ? 0 : table.safeAreaInsets.bottom))
+        let part = covered - (never ? 0 : table.safeAreaInsets.bottom)
         let state =
             "\(name): covered \(covered), safe \(table.safeAreaInsets.bottom), inset \(table.contentInset.bottom), "
             + "row end \(lastRow.maxY), bar top \(barTop)"
         XCTAssertEqual(table.contentInset.bottom, part, accuracy: 0.5, "\(state): the footer's part", file: file,
             line: line)
-        XCTAssertLessThanOrEqual(lastRow.maxY, barTop + 1, "\(state): the last row clears the bar", file: file,
+        XCTAssertEqual(lastRow.maxY, barTop, accuracy: 1, "\(state): the last row ends at the bar", file: file,
             line: line)
-        // [EN] The one gap left: in landscape UIKit can keep the portrait safe area (83 under a 64 pt bar). The footer
-        //      adds
-        //      nothing then and the row ends 19 above the bar; subtracting from the system's safe area is not the
-        //      footer's.
-        // [CN] 仅剩的空隙：横屏时 UIKit 可能保留竖屏安全区域（64 pt 标签栏下仍为 83）。此时刷新尾不占 inset，末行高出标签栏 19；
-        //      刷新尾不从系统安全区域中扣减。
-        let excess = never ? 0 : max(0, table.safeAreaInsets.bottom - covered)
-        XCTAssertLessThanOrEqual(excess, 19, "\(state): the system's extra safe area", file: file, line: line)
-        XCTAssertEqual(barTop - lastRow.maxY, excess, accuracy: 1, "\(state): no gap of the footer's own",
-            file: file, line: line)
         XCTAssertEqual(footer.convert(footer.bounds, to: nil).minY, lastRow.maxY, accuracy: 1,
                        "\(state): the footer follows the last row", file: file, line: line)
     }
