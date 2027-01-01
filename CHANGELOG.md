@@ -26,6 +26,9 @@
   HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
   此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
 
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, hiding and showing the tab bar or the
+  automatic refresh footer under a keyboard's `+=` no longer leaves a stale bottom inset once the app takes it back. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，在键盘 `+=` 之上隐藏再显示标签栏或自动刷新尾，应用撤销后不再残留旧的底部 inset。
 - iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, the automatic refresh footer now stays
   above a keyboard (or any inset of the app's own at least a footer taller than the bar) written after the footer is set:
   it adds its height to that inset, so an app value of 127 becomes 171. A spring-back footer loading when the keyboard

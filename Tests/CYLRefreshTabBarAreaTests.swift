@@ -1324,15 +1324,17 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         for hideFooter in [false, true] {
             for bySetter in hideFooter ? [false] : hidingWays {
                 for (scrollHidden, scrollShown) in [(true, true), (true, false), (false, false)] {
-                    assertShowingAgain(hideFooter: hideFooter, bySetter: bySetter, scrollHidden: scrollHidden,
-                                       scrollShown: scrollShown)
+                    for writeHidden in [false, true] {
+                        assertShowingAgain(hideFooter: hideFooter, bySetter: bySetter, writeHidden: writeHidden,
+                                           scroll: (scrollHidden, scrollShown))
+                    }
                 }
             }
         }
     }
 
-    private func assertShowingAgain(hideFooter: Bool, bySetter: Bool, scrollHidden: Bool, scrollShown: Bool) {
-        let name = "footer \(hideFooter), setter \(bySetter), scroll \(scrollHidden) \(scrollShown)"
+    private func assertShowingAgain(hideFooter: Bool, bySetter: Bool, writeHidden: Bool, scroll: (Bool, Bool)) {
+        let name = "footer \(hideFooter), setter \(bySetter), write hidden \(writeHidden), scroll \(scroll)"
         let page = UITableViewController(style: .plain)
         page.tableView.dataSource = self
         page.tableView.rowHeight = 50
@@ -1347,7 +1349,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             footer.beginRefreshing()
             spin()
         }
-        table.contentInset.bottom += 300
+        if !writeHidden { table.contentInset.bottom += 300 }
         spin()
         if hideFooter {
             footer.isHidden = true
@@ -1355,14 +1357,16 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             hideTabBar(of: tabs, bySetter: bySetter)
         }
         spin()
-        if scrollHidden { scrollToEnd(table) }
+        if writeHidden { table.contentInset.bottom += 300 }
+        spin()
+        if scroll.0 { scrollToEnd(table) }
         if hideFooter {
             footer.isHidden = false
         } else {
             showTabBar(of: tabs, bySetter: bySetter)
         }
         spin()
-        if scrollShown { scrollToEnd(table) }
+        if scroll.1 { scrollToEnd(table) }
         table.contentInset.bottom -= 300
         spin()
         if !hideFooter { footer.endRefreshing() }

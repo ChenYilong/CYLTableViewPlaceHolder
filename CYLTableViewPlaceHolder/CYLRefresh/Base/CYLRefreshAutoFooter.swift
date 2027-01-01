@@ -240,7 +240,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
             //      写入撤销后仍然如此。增量写入（`+=`）保留标记，保持原样。
             let wasThere = insetWhenSet.map { abs(scrollView.contentInset.bottom - $0) < 0.5 } ?? false
             let isSame = keyboardInset.map { abs(others - $0) < 0.5 } ?? false
+            // [EN] Not after a part added without a bar: it has no mark, so a `+=` on it would read as the app's.
+            // [CN] 无标签栏时加入的部分除外：它没有标记，其上的 `+=` 会被误认为应用自己的值。
             let isAppValue = part == 0 && !carriesInsetMark(scrollView.contentInset.bottom, in: scrollView)
+                && (reservedInset == 0 || carriesInsetMark(writtenInset, in: scrollView))
             if (wasThere || isSame || isAppValue) && others >= cylH && others > overlap + 0.5 {
                 keyboardInset = others
                 return isHidden ? 0 : cylH
@@ -263,6 +266,11 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         if abs(bottom - writtenInset) < 0.5 { return reservedInset }
         if let app = keyboardInset, abs(bottom - (writtenInset - app)) < 0.5 { return reservedInset }
         if let record = recordUnderBar, abs(bottom - record.written) < 0.5 { return record.part }
+        // [EN] The app took its write back before the footer ran again: the part added without a bar is still on top.
+        // [CN] 应用在刷新尾再次处理之前撤销了写入：无标签栏时加入的部分仍叠加在上面。
+        if let record = recordUnderBar, abs(bottom - record.written - reservedInset) < 0.001 {
+            return record.part + reservedInset
+        }
         return 0
     }
 
@@ -302,6 +310,16 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         if bottom < reservedInset - 0.5, abs(bottom - writtenInset) > 0.5 {
             reservedInset = 0
         }
+    }
+
+    // [EN] On hiding or showing: writes nothing when the part stays as it is, so the record of a part under an app's
+    //      `+=` survives until the app takes it back.
+    // [CN] 隐藏或显示时：部分不变则不写入，使应用 `+=` 之下的部分记录保留到应用撤销为止。
+    private func reserveIfChanged() {
+        guard let scrollView = scrollView else { return }
+        let wanted = wantedInset
+        if abs(wanted - reservedPart(in: scrollView)) < 0.5 { return }
+        reserve(wanted, in: scrollView)
     }
 
     // [EN] Changes the footer's part of the bottom inset to `value`; a part the app wrote over is not given back. The
@@ -570,9 +588,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
                 state = .idle
                 recordUnderBar = nil
 
-                if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
+                reserveIfChanged()
             } else if lastHidden && !newValue {
-                if let scrollView = scrollView { reserve(wantedInset, in: scrollView) }
+                reserveIfChanged()
 
                 // 设置位置
                 cylY = (scrollView?.cylContentH ?? 0) + ignoredScrollViewContentInsetBottom
