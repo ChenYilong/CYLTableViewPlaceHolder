@@ -131,7 +131,7 @@ export default function placeholderHUDStatusTest() {
       expect(hud.visible).assertTrue();
     });
 
-    it('hudDismissWithDelayDropsAWaitingShowEvenAfterTheGraceTime', 0, () => {
+    it('hudDelayedDismissEndingAfterTheGraceTimeShowsThenHidesTheWaitingHUD', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);
       hud.scheduler = clock;
@@ -142,11 +142,31 @@ export default function placeholderHUDStatusTest() {
       hud.dismissWithDelayCompletion(2, () => {
         completions++;
       });
-      // The grace time ends at 1 s, while the delay still runs: the delayed dismiss has cancelled the wait.
+      // The grace time ends at 1 s, while the delay still runs: the waiting box appears at the grace deadline (as iOS).
       clock.advance(1500);
-      expect(hud.visible).assertFalse();
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
       expect(completions).assertEqual(0);
-      // The delay ends at 2 s, after the grace time: the box still never appears, and the completion runs once.
+      // The delay ends at 2 s, after the grace time: the box is hidden at its own time, and the completion runs once.
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudDelayedDismissEndingBeforeTheGraceTimeDropsTheWaitingHUD', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      let completions = 0;
+      hud.showProgress(0.4);
+      hud.dismissWithDelayCompletion(0.5, () => {
+        completions++;
+      });
+      // The delay ends at 0.5 s, before the grace time: nothing was shown, so nothing appears at 1 s.
+      clock.advance(500);
+      expect(completions).assertEqual(1);
       clock.advance(1000);
       expect(hud.visible).assertFalse();
       expect(hud.state).assertEqual(CYLPlaceholderHUDState.Hidden);

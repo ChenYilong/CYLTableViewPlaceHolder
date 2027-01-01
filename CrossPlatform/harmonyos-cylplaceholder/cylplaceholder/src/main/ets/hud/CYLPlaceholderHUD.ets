@@ -537,9 +537,10 @@ export class CYLPlaceholderHUD {
     this.activityCountValue++;
     const start = () => {
       this.graceTimer = -1;
-      this.showContent(CYLPlaceholderHUDState.Loading, status, null, null);
+      this.showAfterGrace(() => this.showContent(CYLPlaceholderHUDState.Loading, status, null, null));
     };
     if (this.graceTimeInterval > 0 && !this.visible) {
+      this.supersedeDelayedDismissForNewWait();
       this.cancelTimer(this.graceTimer);
       this.graceTimer = this.scheduler.schedule(start, this.graceTimeInterval * 1000);
     } else {
@@ -587,11 +588,12 @@ export class CYLPlaceholderHUD {
       this.statusValue = status;
       this.progressGraceDeterminate = determinate;
       if (this.graceTimer < 0 || this.graceTimer !== this.progressGraceTimer) {
+        this.supersedeDelayedDismissForNewWait();
         this.cancelTimer(this.graceTimer);
         this.graceTimer = this.scheduler.schedule(() => {
           this.graceTimer = -1;
           this.progressGraceTimer = -1;
-          this.presentProgress(this.progressGraceDeterminate, this.statusValue);
+          this.showAfterGrace(() => this.presentProgress(this.progressGraceDeterminate, this.statusValue));
         }, this.graceTimeInterval * 1000);
         this.progressGraceTimer = this.graceTimer;
       }
@@ -776,10 +778,16 @@ export class CYLPlaceholderHUD {
   /** Hides after delay seconds, then runs completion (iOS `-dismissWithDelay:completion:`). */
   dismissWithDelayCompletion(delay: number, completion: CYLPlaceholderHUDDismissCompletion | null): void {
     this.cancelTimer(this.dismissTimer);
-    this.cancelTimer(this.graceTimer);
-    this.graceTimer = -1;
+    // As iOS: an immediate dismiss drops a show still waiting for its grace time. A delayed one keeps it: the show
+    // appears at the grace deadline and is hidden at the delay's own time; a delay that ends before the deadline drops it.
+    if (delay <= 0) {
+      this.cancelTimer(this.graceTimer);
+      this.graceTimer = -1;
+    }
     const run = () => {
       this.dismissTimer = -1;
+      this.cancelTimer(this.graceTimer);
+      this.graceTimer = -1;
       this.activityCountValue = 0;
       if (!this.presented) {
         this.finish(completion, false);
@@ -1046,6 +1054,30 @@ export class CYLPlaceholderHUD {
     }
     if (wasPresented) {
       this.post(CYLPlaceholderHUDDidDisappearNotification);
+    }
+  }
+
+  /**
+   * Runs a show that waited for its grace time. A delayed dismiss asked for before it still hides it at its own time:
+   * showContent would cancel that timer, so the timer is kept across the show.
+   */
+  private showAfterGrace(show: () => void): void {
+    const dismiss = this.dismissTimer;
+    this.dismissTimer = -1;
+    show();
+    if (this.dismissTimer < 0) {
+      this.dismissTimer = dismiss;
+    }
+  }
+
+  /**
+   * A show that starts a new grace wait is newer than a delayed dismiss asked for before it, so that dismiss stops
+   * (iOS `generation`). A repeat of a show that already waits is not new.
+   */
+  private supersedeDelayedDismissForNewWait(): void {
+    if (this.graceTimer < 0) {
+      this.cancelTimer(this.dismissTimer);
+      this.dismissTimer = -1;
     }
   }
 
