@@ -138,7 +138,7 @@
 | `CYLPlaceholderHUD` `successImage` | `CYLPlaceholderHUD.successImage` | done |  |
 | `CYLPlaceholderHUD` `errorImage` | `CYLPlaceholderHUD.errorImage` | done |  |
 | `CYLPlaceholderHUD` `infoImage` | `CYLPlaceholderHUD.infoImage` | done |  |
-| `CYLPlaceholderHUD` `graceTimeInterval` | `CYLPlaceholderHUD.graceTimeInterval` | partial | TODO: components, scenarios and results replace a waiting HUD at once here; iOS also delays them by the grace time |
+| `CYLPlaceholderHUD` `graceTimeInterval` | `CYLPlaceholderHUD.graceTimeInterval` | partial | TODO: on Android, components, scenarios and results replace a waiting HUD at once; iOS also delays them by the grace time (`CYLPlaceholderHUD.swift` lines 566 and 582 reach `present`, which starts the grace wait at line 746; read from the source, not run on a simulator) |
 | `CYLPlaceholderHUD` `progressStyle` | `CYLPlaceholderHUD.progressStyle` | done |  |
 | `CYLPlaceholderHUD` `topBarHeight` | `CYLPlaceholderHUD.topBarHeight` | done |  |
 | `CYLPlaceholderHUD` `minimumDismissTimeInterval` | `CYLPlaceholderHUD.minimumDismissTimeInterval` | done |  |
