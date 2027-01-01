@@ -70,6 +70,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | Script | What it does | Use when |
 |:---|:---|:---|
 | `ci-changes.sh <workflow file>` and `ci-docs-only.sh <reference> <head>` | Decide whether a push changed only documents (CI skips). `test-ci-docs-only.sh` tests both on a throwaway repository. | In a workflow's `changes` job; after editing either script. |
+| `conflict-gate.sh <base branch>` and `test-conflict-gate.sh` | Merges `origin/<base branch>` into the checked-out head without committing: exit 0 merges, 1 lists the conflicting files, any other git failure keeps git's exit code. The test covers these on a throwaway repository. | First job of `ios.yml`, `android.yml`, `ios15-runtime.yml` (run the gate only on a throwaway checkout); the test in the `shellcheck` job and after editing the gate. |
 | `ci-destination.sh [simulator] [min iOS]` | Prints the simulator destination CI uses. | Called by the other `ci-*` scripts. |
 | `ci-build-example.sh <demo folder>` | Builds and runs one example's UI tests and screenshot. | Dry run of a `Demo` job. |
 | `ci-spm-build.sh`, `ci-spm-package-tests.sh [simulator]` | SwiftPM build and package tests. | Dry run of `SPM build` / `SPM package tests`. |
