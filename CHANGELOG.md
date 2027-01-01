@@ -29,11 +29,13 @@
 - iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, hiding and showing the tab bar or the
   automatic refresh footer under a keyboard's `+=` no longer leaves a stale bottom inset once the app takes it back. /
   iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，在键盘 `+=` 之上隐藏再显示标签栏或自动刷新尾，应用撤销后不再残留旧的底部 inset。
-- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, the automatic refresh footer now stays
-  above a keyboard (or any inset of the app's own at least a footer taller than the bar) written after the footer is set:
-  it adds its height to that inset, so an app value of 127 becomes 171. A spring-back footer loading when the keyboard
-  closes gives its room back at once. /
-  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，自动刷新尾现在停在设置它之后才写入的键盘（或任何比标签栏高出至少一个刷新尾高度的应用自身 inset）之上：在该 inset 上再加自身高度，应用写 127 变为 171。加载中的回弹刷新尾在键盘收起时立即归还空间。
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a keyboard added with `+=` while a
+  spring-back footer is loading now gets the footer's room, and closing it gives the room back at once. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，回弹刷新尾加载中用 `+=` 弹出的键盘之上现在留出刷新尾空间，收起时立即归还。
+- iOS: in landscape, when UIKit keeps the portrait safe area (83) under a 64 pt tab bar, the footer takes back the extra
+  19 pt if the app has no bottom inset of its own, so the last row ends at the bar; `contentInset.bottom` then reads
+  -19. /
+  iOS：横屏时 UIKit 在 64 pt 标签栏下保留竖屏安全区域（83）的情况下，应用自己没有底部 inset 时刷新尾扣回多出的 19 pt，末行止于标签栏顶部；此时 `contentInset.bottom` 读到 -19。
 - iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a bottom inset the app sets to the bar's
   height now stays after the refresh footer is removed. To tell it apart, the footer keeps its own inset 1/1024 pt below
   that height, so compare `contentInset.bottom` with a tolerance. /
