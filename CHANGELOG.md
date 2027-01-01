@@ -21,13 +21,16 @@
 ### Fixed / 修复
 
 - React Native Android: a refresh header or footer style chosen after the first layout was 0 x 0 and drew nothing; the
-  refresh container now lays itself out again. /
+  refresh container now lays itself out again. The resting header above the container no longer takes the taps of
+  what is there. /
   React Native Android：首次布局之后才选择的刷新头部或尾部样式尺寸为 0 x 0、不显示任何内容；刷新容器现在会重新布局自己。
+  静止在容器上方的刷新头部不再抢走那里内容的点击。
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
   was never sent. Both the bare file name and the bundled rawfile path get it. /
   HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
   此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
+
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with

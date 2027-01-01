@@ -58,6 +58,22 @@ class CYLRefreshContainerViewTest {
     }
 
     @Test
+    fun theRestingHeaderAboveTheContainerTakesNoReactTouch() {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val chip = android.view.View(activity).apply { id = 2 }
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        view.addView(ScrollView(activity))
+        root.addView(chip, LinearLayout.LayoutParams(200, 100))
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        assertTrue("the header rests over the chip: ${header.top} ${header.height}", header.top < -10 && header.height > 0)
+        val y = view.top - 10f
+        assertEquals(2, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, y, root))
+    }
+
+    @Test
     fun aStyleSetAfterTheFirstLayoutGivesTheHeaderAndFooterASize() {
         val parent = ReactLikeParent(activity)
         val view = CYLRefreshContainerView(activity)

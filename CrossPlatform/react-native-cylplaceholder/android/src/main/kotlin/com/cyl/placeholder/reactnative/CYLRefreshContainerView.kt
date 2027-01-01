@@ -313,6 +313,13 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         canvas.restore()
     }
 
+    // [EN] The core layout sets clipChildren = false, so React Native's hit test looked for touches in the resting header
+    //      above the container: on a fresh open it took the taps of a view there (the example's second row of chips).
+    //      React Native asks this getter; the framework draws by its own flag, so nothing else changes.
+    // [CN] 内核布局设置 clipChildren = false，于是 React Native 的命中测试会在容器上方静止的头部里找触摸目标：
+    //      首次打开时它抢走了那里视图的点击（示例的第二行样式按钮）。React Native 读取此 getter；系统绘制用自己的标志位，其他不变。
+    override fun getClipChildren(): Boolean = true
+
     /**
      * Whether the pull is on.
      */
