@@ -120,6 +120,30 @@ test('showComponents lists the components and a fired action name runs the compo
   assert.deepEqual(taps, ['cancel'], 'a disposed HUD stops listening');
 });
 
+// As the core: showComponents is one activity, like show, and it does not reset the count.
+test('showComponents counts an activity: after a show, one popActivity leaves the components up', () => {
+  const { store, hud } = setup();
+  hud.show();
+  hud.showComponents([{ type: 'icon', title: 'Uploading' }]);
+  assert.equal(store.getState().kind, 'components');
+  hud.popActivity();
+  assert.equal(store.getState().visible, true, 'the components are a second activity');
+  hud.popActivity();
+  assert.equal(store.getState().visible, false);
+});
+
+// As the core: a progress counts once until popActivity; a second progress does not add a count.
+test('a progress counts once until popActivity, so a show after it needs one more pop', () => {
+  const { store, hud } = setup();
+  hud.showProgress(0.2);
+  hud.showProgress(0.6);
+  hud.show();
+  hud.popActivity();
+  assert.equal(store.getState().visible, true, 'the progress and the show are two activities');
+  hud.popActivity();
+  assert.equal(store.getState().visible, false);
+});
+
 test('subscribers are told after every change and stop after unsubscribing', () => {
   const { store, hud } = setup();
   let calls = 0;

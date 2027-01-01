@@ -728,7 +728,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         )
     }
 
-    /** Ends one [show]; the HUD hides once every one has ended (`popActivity`). */
+    /**
+     * Ends one activity (`popActivity`): each [show], [showComponents] and [showScenario], and a progress once until it
+     * ends. The HUD hides when no activity is left.
+     */
     fun popActivity() {
         if (activityCount > 0) activityCount--
         if (activityCount == 0) dismiss()

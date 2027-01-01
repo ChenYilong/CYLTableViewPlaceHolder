@@ -35,8 +35,9 @@ export const CYLPlaceholderHUDIconDuration = 1500;
 const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progress: 0, components: [] };
 
 /**
- * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show` and
- * `popActivity` count activities and the HUD hides when the last one ends; `showProgress` with a negative value is a spinner;
+ * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show`,
+ * `showComponents` and a spinner count one activity each, a progress counts once until `popActivity`, and the HUD hides when
+ * the last one ends; `showProgress` with a negative value is a spinner;
  * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
  * the delay unless something newer was shown; showing anything cancels a pending hide.
  */
@@ -83,8 +84,14 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
           break;
         case 'showProgress': {
           const progress = typeof args?.progress === 'number' ? args.progress : -1;
-          if (progress < 0) show({ kind: 'spinner', status: status(args) });
-          else show({ kind: 'progress', progress: Math.min(1, progress), status: status(args) });
+          if (progress < 0) {
+            activities += 1;
+            show({ kind: 'spinner', status: status(args) });
+          } else {
+            // As the core: a progress counts once until popActivity, so a second progress adds no activity.
+            if (activities === 0) activities = 1;
+            show({ kind: 'progress', progress: Math.min(1, progress), status: status(args) });
+          }
           break;
         }
         case 'setStatus':
@@ -99,7 +106,8 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
           break;
         }
         case 'showComponents':
-          activities = 0;
+          // As the core: one activity, like show, and the count is not reset.
+          activities += 1;
           show({ kind: 'components', components: (args?.components as CYLPlaceholderComponent[] | undefined) ?? [] });
           break;
         case 'popActivity':

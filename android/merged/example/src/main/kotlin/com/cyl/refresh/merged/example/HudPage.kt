@@ -173,6 +173,9 @@ internal fun ScenariosPage.hudPage(): View {
         "scenario", R.string.merged_hud_show_scenario
     ) { hud.showScenario(CYLPlaceholderScenario.Uploading, null); hud.dismissWithDelay(2.0) }
     add("pop", R.string.merged_hud_pop_activity) {
+        // An open components panel (showComponents) is an activity until popActivity, and no row here ends it. dismiss
+        // ends it first, so this row starts from zero and its three pops end its three spinners.
+        hud.dismiss()
         repeat(3) { hud.showWithStatus(context.t(R.string.merged_hud_status_loading)) }
         listOf(1000L, 2000L, 3000L).forEach { handler.postDelayed({ hud.popActivity() }, it) }
     }
