@@ -2,7 +2,7 @@ All files below are unmodified PNGs from google/material-design-icons at
 revision 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7, Apache License 2.0.
 For each entry, the upstream path is
 png/<category>/<icon>/materialicons/48dp/2x/baseline_<icon>_black_48dp.png.
-Local filenames append @2x.png to the name shown.
+Each name CYLSearch<Name> ships as CYLPlaceholder<Name>@2x.png.
 
 CYLSearchWifiOff notification/wifi_off
 CYLSearchSignalWifiOff device/signal_wifi_off
@@ -42,3 +42,5 @@ CYLSearchBatteryAlert device/battery_alert
 CYLSearchUnknownDevice hardware/device_unknown
 CYLSearchPhoneDisabled communication/phone_disabled
 CYLSearchWrongLocation maps/wrong_location
+CYLSearchError alert/error_outline
+CYLSearchNoResults action/search_off
