@@ -19,6 +19,9 @@ android {
     sourceSets {
         main {
             manifest.srcFile "../../../android/src/main/AndroidManifest.xml"
+            // [EN] The Java source is needed only for CYLRefreshOverflowHiddenLayout.java: React Native declares
+            // ReactOverflowViewWithInset in Java up to some versions and in Kotlin in later ones, so that one file stays Java.
+            // [CN] Java 源码只为 CYLRefreshOverflowHiddenLayout.java 而需要：React Native 较早的版本把 ReactOverflowViewWithInset 声明为 Java，较新的版本为 Kotlin，因此这一个文件保留为 Java。
             java.srcDirs = ["../../../android/src/main/kotlin", "../../../android/src/main/java"]
         }
     }
