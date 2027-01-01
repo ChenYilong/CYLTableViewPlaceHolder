@@ -7,7 +7,7 @@
   </label>
   <view class="bar__button" hover-class="bar__button--pressed" bindtap="onLanguageTap" aria-role="button">{{languageTitle}}</view>
 </view>
-<view class="inset list gradient">
+<view class="inset list gradient" style="--cyl-tab-inset: {{tabInset}}">
   <block wx:for="{{sections}}" wx:for-item="section" wx:key="title">
     <view class="section__header">{{section.title}}</view>
     <view class="section__body">

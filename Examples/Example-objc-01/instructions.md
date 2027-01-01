@@ -12,7 +12,7 @@ original demo author's attribution and inherit the repository instructions.
 | [MJRefresh #1575](https://github.com/CoderMJLee/MJRefresh/issues/1575) (upstream fix attempt: [PR #1576](https://github.com/CoderMJLee/MJRefresh/pull/1576)) | Crash when pulling to refresh a collection view inside JXSegmentedView | 50/100: not reproduced on iPhone 15 / iOS 17.5; the reporter's iOS 16, iPhone 14 Pro and JXSegmentedView setup are not verified |
 
 The demo is the reporter's collection view, moved to a `SceneDelegate` and
-pointed at the local pod. It does not include JXSegmentedView.
+pointed at the local package. It does not include JXSegmentedView.
 
 ### Reproduce
 

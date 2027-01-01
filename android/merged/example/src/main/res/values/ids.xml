@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Set on a view TabBarInset.kt already pads. -->
+    <item name="cyl_tab_bar_inset" type="id" />
+</resources>
