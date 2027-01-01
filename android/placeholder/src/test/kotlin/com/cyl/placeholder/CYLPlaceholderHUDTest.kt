@@ -838,4 +838,28 @@ class CYLPlaceholderHUDTest {
         assertTrue("the fade's end does not remove the new HUD", hud.visible)
         assertEquals(1f, hud.alpha, 0.001f)
     }
+
+    /**
+     * A result (`showSuccessWithStatus`) shown while a box dismiss fades out takes the same path as a spinner:
+     * it stops the fade and stays. Dismiss at 0 ms, result at 50 ms, checks at 350 ms and 550 ms.
+     */
+    @Test
+    fun aResultShownDuringTheBoxDismissFadeStaysAtFullAlpha() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(300)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        hud.dismiss()
+        repeat(5) { idle(10) }
+        assertTrue("the fade is under way when the result comes", hud.alpha < 1f)
+        hud.showSuccessWithStatus("Done")
+        idle(300)
+        assertTrue("the result stays on screen", hud.visible)
+        assertEquals("the fade no longer dims the result", 1f, hud.alpha, 0.001f)
+        assertEquals(CYLPlaceholderHUDState.Success, hud.state)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        idle(200)
+        assertTrue("the fade's end does not remove the result", hud.visible)
+        assertEquals(1f, hud.alpha, 0.001f)
+    }
 }
