@@ -146,6 +146,7 @@
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
 | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
+| [2027-01-01 代理说明文件分类与学习代码库位置核对（进行中）](#2027-01-01-代理说明文件分类与学习代码库位置核对进行中--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-in-progress) | [2027-01-01 Agent instruction files: categorisation and learn-codebase location (IN PROGRESS)](#2027-01-01-代理说明文件分类与学习代码库位置核对进行中--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-in-progress) |
 
 <!-- docs-navigation:end -->
 
@@ -5734,3 +5735,34 @@ Report back in your final message:
 - the exact line that leaked, and what you changed
 - how you checked the URLs (dry run or not), and anything you could not verify
 ```
+
+## 2027-01-01 代理说明文件分类与学习代码库位置核对（进行中） / 2027-01-01 Agent instruction files: categorisation and learn-codebase location (IN PROGRESS)
+
+**用户原文 / Original prompt (verbatim, item 185):**
+
+> Owner task on ChenYilong/CYLTableViewPlaceHolder (default branch master). Item 185.
+>
+> Steps:
+>
+> 1. Before any git operation, read docs/instructions/git.md in full. Also read docs/instructions/docs.md, but do NOT edit docs/instructions/docs.md.
+> 2. Categorise the agent-instruction files for this project: the root CLAUDE.md, AGENTS.md, any agent folder or files in the root, the instructions files, the skills files and the learn-codebase files. For each: path, purpose, line count, and where it should live. Give the table in your report before you move anything.
+> 3. Any agent instruction file in the root over 200 lines: move its relevant content into docs/instructions/ (file names that match the content), and leave a short pointer in the root file. Put skills files and instruction files in docs/instructions/. Learn-codebase content belongs at docs/learn-codebase/README.md; if that file does not exist, create it. Its content must be English only. Confirm the file is saved in the commit.
+> 4. Search the repo for references to moved paths (grep) and update them so no link breaks.
+> 5. Work on a new branch from master, for example docs/instructions-reorg. Never push to master, chore/remaining-todos-2026-12-24 or chore/release-prep-2026-12-23. Commit with a commitizen-style English message and the owner author line from git.md as the last line on its own line. Push, then open a DRAFT PR against master with gh. Do not merge, do not mark ready, do not rerun or cancel CI, no force push.
+> 6. Run the non-iOS docs checks that git.md requires for the files you changed (docs navigation, localization if docs touched). iOS builds are for the Mac session.
+> 7. Report: the categorisation table, the moved files with their new paths, any file you could not place and why, the PR link and head SHA, and the check results.
+
+| 中文 | English |
+| --- | --- |
+| 分支 `ChenYilong/task-320145b00121-item-185`（基于 `master` `38333e39`），2027-01-01。 | Branch `ChenYilong/task-320145b00121-item-185` (from `master` `38333e39`), 2027-01-01. |
+| 要求：分类代理说明文件；超过 200 行的根目录代理文件移入 `docs/instructions/`；学习代码库内容放到 `docs/learn-codebase/README.md`（英文）；更新引用；草稿 PR，不合并，不重跑或取消 CI。 | Requirements: categorise the agent instruction files; move any root agent file over 200 lines into `docs/instructions/`; put the learn-codebase content in `docs/learn-codebase/README.md`, English only; update references; draft PR, no merge, no CI rerun or cancel. |
+| 评分：100 = 分类表、行数核对、移动与引用、检查全部通过并推送；60 = 分类表、行数核对与草稿 PR。 | Score: 100 = categorisation table, line counts, moves and references, all checks passing and pushed; 60 = categorisation table, line counts and draft PR. |
+| 结果：根目录代理文件均低于 200 行：`AGENTS.md` 199、`CLAUDE.md` 2、`instructions.md` 152；根目录没有需要移动的内容。 | Result: every root agent file is under 200 lines: `AGENTS.md` 199, `CLAUDE.md` 2, `instructions.md` 152; no root content needed moving. |
+| 冲突：`docs/learn-codebase/README.md` 已是 16 行的存根，指向 `docs/instructions/learn-codebase/`；所有者于 2026-12-28 把该目录移到那里（见当日条目）。item 185 的文字与 2026-12-27 的请求相同，与 12-28 的决定相反。本次没有移动学习代码库文件，等待协调者确认。 | Conflict: `docs/learn-codebase/README.md` is already a 16-line stub pointing to `docs/instructions/learn-codebase/`, where the owner moved the folder on 2026-12-28 (see that day's entry). Item 185's text matches the 2026-12-27 request and reverses the 12-28 decision. The learn-codebase files were not moved in this change; the coordinator is asked to confirm. |
+| `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
+| `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
+| 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
+
+**TODO**
+
+- TODO: learn-codebase location, decided by the owner or the coordinator (score 60 until then). If the folder returns to `docs/learn-codebase/`, move `docs/instructions/learn-codebase/` there together with `notes/`, update the paths in `AGENTS.md` (tag `memory` and its table row), in the guide, and in the notes that link to it, and have each computer change its `CLAUDE_MEM_MEMORY_WATCH_ROOTS` path. Verify with the guide's preflight.
