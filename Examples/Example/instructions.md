@@ -61,7 +61,7 @@ covered by `Tests/PlaceholderTests.swift` (`ruby Tests/run-tests.rb`), not by a 
 ### Run
 
 ```sh
-pod install && open CYLTableViewPlaceHolder.xcworkspace
+open CYLTableViewPlaceHolder.xcworkspace   # Swift Package Manager resolves the root Package.swift; no CocoaPods
 ```
 
 From the repository root, run the `CYLTableViewPlaceHolder` scheme. The app uses the
@@ -69,11 +69,11 @@ UIScene lifecycle (`CYLSceneDelegate`, named in `Info.plist`).
 
 ### Language and files
 
-The app is Swift (no Objective-C, no bridging header). The app target depends on, links
-and embeds the `CYLTableViewPlaceHolderFramework` target of the same project and calls
-`import CYLTableViewPlaceHolder`; its own Swift module is `CYLTableViewPlaceHolderExample`
-(`PRODUCT_MODULE_NAME`), because the app and the framework are both named
-`CYLTableViewPlaceHolder`.
+The app is Swift (no Objective-C, no bridging header). The app target (`CYLTableViewPlaceHolder-App`, product
+`CYLTableViewPlaceHolder.app`; a target must not share its name with a package target) links the `CYLTableViewPlaceHolder`
+product of the repository's `Package.swift` (local package reference `.`) and calls `import CYLTableViewPlaceHolder`; its own
+Swift module is `CYLTableViewPlaceHolderExample` (`PRODUCT_MODULE_NAME`). The `CYLTableViewPlaceHolderFramework` target stays
+for Carthage.
 
 | File | Contents |
 | --- | --- |

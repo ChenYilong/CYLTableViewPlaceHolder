@@ -182,3 +182,10 @@ test('front keeps the rows still: the content cancels the native refresher push 
   assert.match(content, /translateY\(-' \+ pull \+ 'px\)/, 'by the pull distance, upward')
   assert.doesNotMatch(content, /mode === 'move'|mode === 'stretch'|mode === 'behind'/)
 })
+
+test('cyl-refresh writes the footer area\'s min-height only when a bar inset is set', () => {
+  const fs = require('node:fs')
+  const path = require('node:path')
+  const wxml = fs.readFileSync(path.join(__dirname, '../src/cyl-refresh/index.wxml'), 'utf8')
+  assert.ok(wxml.includes("style=\"{{bottomOverlayInset ? 'min-height: ' + bottomOverlayInset : ''}}\""))
+})

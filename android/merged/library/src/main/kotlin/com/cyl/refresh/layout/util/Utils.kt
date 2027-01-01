@@ -24,6 +24,25 @@ import com.cyl.refresh.layout.listener.CoordinatorLayoutListener
 import kotlin.math.exp
 
 /**
+ * Whether a scroll view can scroll further down. A ScrollView's or NestedScrollView's framework extent leaves its
+ * bottom padding out, so `canScrollVertically(1)` turns false a padding early, and the end (the footer and the pull-up
+ * load) comes too soon. Its own scroll limit counts the padding: the child's height, plus for NestedScrollView the
+ * child's vertical margins, less the padded viewport. This asks that limit, with the framework's one-pixel tolerance.
+ * Other views keep the framework check. A subclass that overrides `canScrollVertically` to lock its own scrolling is
+ * not covered.
+ */
+internal fun View.canScrollDownPastPadding(): Boolean {
+    if (this !is ScrollView && this !is NestedScrollView) return canScrollVertically(1)
+    val scroller = this as ViewGroup
+    return scroller.childCount > 0 && run {
+        val child = scroller.getChildAt(0)
+        val lp = child.layoutParams as? ViewGroup.MarginLayoutParams
+        val margins = if (this is NestedScrollView && lp != null) lp.topMargin + lp.bottomMargin else 0
+        scrollY < child.height + margins - (height - paddingTop - paddingBottom) - 1
+    }
+}
+
+/**
  * Hooks a CoordinatorLayout content to its app bar (`DesignUtil`); works only when the app has the Material library.
  */
 object DesignUtil {
@@ -216,7 +235,7 @@ class CYLRefreshUtil(private val type: Int) : Interpolator {
          */
         @JvmStatic
         fun canLoadMore(targetView: View, touch: PointF?, contentFull: Boolean): Boolean {
-            if (targetView.canScrollVertically(1) && targetView.visibility == View.VISIBLE) return false
+            if (targetView.canScrollDownPastPadding() && targetView.visibility == View.VISIBLE) return false
             if (targetView is ViewGroup && touch != null && !isScrollableView(targetView)) {
                 val point = PointF()
                 for (i in targetView.childCount downTo 1) {

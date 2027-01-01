@@ -424,6 +424,10 @@
  "WaveView.setWaveColor": {
   "ios": "`CYLRefreshComponent` `colorPrimary` (on `CYLRefreshWaveSwipeHeader`)"
  },
+ "CYLRefreshLayout.bottomOverlayInset": {
+  "ios": "`UIScrollView` `adjustedContentInset.bottom` (UIKit)",
+  "note": "iOS footers follow the scroll view's adjusted inset under a tab bar; Android passes the bar's height in"
+ },
  "CYLRefreshLayout.LayoutParams": {
   "ios": "n/a",
   "note": "ViewGroup.LayoutParams; per control iOS uses `colorPrimary` and `scrollMode`"

@@ -204,7 +204,7 @@ launches it on an iPhone simulator, and saves `build/screenshots/<scheme>.png`.
 The workflow uploads it as the artifact `example-screenshot-<folder>` (`.`
 becomes `Example`, `/` becomes `-`), and the job summary shows a Screenshot
 column. The `Example screenshots` job then shows all of them inline in its
-summary and in one pull request comment, from the `ci-screenshots` branch
+summary and in one pull request comment, from the branch `ci-screenshots-CYLTableViewPlaceHolder` of `ChenYilong/ChenYilong`
 (`docs/CI-CD.md`). A build that produces no screenshot fails the job. Runs that change only
 documentation skip the macOS builds and need no screenshot.
 

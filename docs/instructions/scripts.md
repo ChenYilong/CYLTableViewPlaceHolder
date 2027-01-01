@@ -73,7 +73,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `ci-destination.sh [simulator] [min iOS]` | Prints the simulator destination CI uses. | Called by the other `ci-*` scripts. |
 | `ci-build-example.sh <demo folder>` | Builds and runs one example's UI tests and screenshot. | Dry run of a `Demo` job. |
 | `ci-spm-build.sh`, `ci-spm-package-tests.sh [simulator]` | SwiftPM build and package tests. | Dry run of `SPM build` / `SPM package tests`. |
-| `ci-publish-screenshots.sh <folder>` | Publishes CI screenshots. | In the screenshot job only. |
+| `ci-publish-screenshots.sh <folder>` | Publishes CI screenshots to `ChenYilong/ChenYilong` and comments; needs `SCREENSHOT_TOKEN` to push. Target repository and branch: `IMAGE_REPO` and `BRANCH` at its top. | In the screenshot job of `ios.yml` only; a fork's pull request publishes nothing. |
 | `framework-build.sh`, `ios15-build.sh`, `unit-tests.sh [simulator]` | Framework build and analyze, iOS 15 deployment build, unit tests. | Dry run of the matching jobs. |
 | `accessibility-tests.sh [simulator]`, `animation-tests.sh [static\|dynamic] [PAG\|PAGEnterprise] [simulator]` | Accessibility and animation tests. | Dry run of the matching jobs. |
 | `device-tests.sh <UDID> <team ID> [target]` | Tests on a real device. | Only with a device and a team ID. |
@@ -81,6 +81,7 @@ Arguments are in each script's header (`Usage:` line or docstring); the column "
 | `pod-lint.sh lib [options]`, `pod-lint.xcconfig` | `pod lib lint` of every subspec with the iOS 15 override. | Podspec changes only (examples and CI use SwiftPM). |
 | `cyltabbarcontroller-checkout.sh [--full]`, `cyltabbarcontroller-xcframework.sh [simulator\|all]`, `classifymenu-checkout.sh` | Check out or build the sibling libraries at the pinned commit. | When a build needs them. |
 | `resolve-cyltabbarcontroller-commit.sh [--write files]` | Prints the CYLTabBarController commit to use; `CYL_TABBAR_COMMIT` overrides it. | Android CI step `clone-tabbar`; change the pin through the env var, not the script. |
+| `codegraph-rebuild.sh [repo root]` | Full CodeGraph rebuild (`init` where missing, `index`, `status`) of the root and each platform project folder; prints files, nodes, edges and parse failures per folder. Default root: the git worktree of the current directory. Adds the `.h` to `objc` mapping to a folder `codegraph.json` when `.h` files with `@class` fail. Change the folder rule in its `FOLDERS` loop and header. | When the CodeGraph indexes are stale or a platform folder is added. |
 
 ### Android, HarmonyOS, mini program and releases
 
