@@ -68,7 +68,8 @@ class CYLRefreshContainerViewTest {
         activity.setContentView(root)
         idle(100)
         val header = view.cyl_header!!.view as android.view.View
-        assertTrue("the header rests over the chip: ${header.top} ${header.height}", header.top < -10 && header.height > 0)
+        val rest = "the header rests over the chip: ${header.top} ${header.height}"
+        assertTrue(rest, header.top < -10 && header.height > 0)
         val y = view.top - 10f
         assertEquals(2, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, y, root))
     }
