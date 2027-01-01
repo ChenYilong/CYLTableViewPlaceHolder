@@ -1383,7 +1383,7 @@
 | `CYLPlaceholderHUD.showImage` (fun) | Shows [image] with [status], then hides (`showImage:status:`). | `CYLPlaceholderHUD` `+showImage:status:`, `CYLPlaceholderHUD` `-showImage:status:` |  |
 | `CYLPlaceholderHUD.showComponents` (fun) | Shows your [components]; [actions] handle their buttons (`showComponents:actions:`). | `CYLPlaceholderHUD` `-showComponents:actions:` |  |
 | `CYLPlaceholderHUD.showScenario` (fun) | Shows [scenario]; [actions] handle its buttons (`showScenario:actions:`). | `CYLPlaceholderHUD` `-showScenario:actions:` |  |
-| `CYLPlaceholderHUD.popActivity` (fun) | Ends one [show]; the HUD hides once every one has ended (`popActivity`). | `CYLPlaceholderHUD` `+popActivity`, `CYLPlaceholderHUD` `-popActivity` |  |
+| `CYLPlaceholderHUD.popActivity` (fun) | Ends one activity (`popActivity`): each [show], [showComponents] and [showScenario], and a progress once until it ends. | `CYLPlaceholderHUD` `+popActivity`, `CYLPlaceholderHUD` `-popActivity` |  |
 | `CYLPlaceholderHUD.dismiss` (fun) | Hides at once (`dismiss`). | `CYLPlaceholderHUD` `+dismiss`, `CYLPlaceholderHUD` `-dismiss` |  |
 | `CYLPlaceholderHUD.dismissWithCompletion` (fun) | Hides, then calls [completion] (`dismissWithCompletion:`). | `CYLPlaceholderHUD` `+dismissWithCompletion:`, `CYLPlaceholderHUD` `-dismissWithCompletion:` |  |
 | `CYLPlaceholderHUD.dismissWithDelay` (fun) | Hides after [delay] seconds (`dismissWithDelay:`). | `CYLPlaceholderHUD` `+dismissWithDelay:`, `CYLPlaceholderHUD` `+dismissWithDelay:completion:`, `CYLPlaceholderHUD` `-dismissWithDelay:` |  |
