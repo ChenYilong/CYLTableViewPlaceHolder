@@ -225,22 +225,23 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     //      刷新尾在标签栏后面。没有标签栏时仍为 `cylH`。
     private var wantedInset: CGFloat {
         guard let scrollView = scrollView else { return cylH }
-        // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered: an app inset as large
-        //      as
-        //      the bar stays as written. A hidden footer does this too, so the last row stays above the bar.
-        // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分：不小于标签栏的应用 inset 保持原样。隐藏的刷新尾同样如此，
-        //      使最后一行停在标签栏上方。
+        // [EN] With inset adjustment off, only what the app's inset leaves of the bar uncovered, unless the app's
+        //      inset is taller than the bar by the footer's room (below). A hidden footer does this too, so the last
+        //      row stays above the bar.
+        // [CN] 关闭 inset 调整时，只补应用的 inset 尚未覆盖的标签栏部分；应用 inset 高出标签栏时见下文。隐藏的刷新尾同样如此，使最后一行
+        //      停在标签栏上方。
         let part = reservedPart(in: scrollView)
         if scrollView.contentInsetAdjustmentBehavior == .never, let overlap = tabBarOverlap(of: scrollView) {
             let others = scrollView.cylInsetB - part
-            // [EN] An app inset taller than the bar (keyboard) that was already there when the footer was set keeps the
-            //      footer's height above it, also after hiding or a write on top that is taken back. One written later
-            //      replaced the footer's part and stays as written.
-            // [CN] 设置刷新尾时已存在、且高于标签栏的应用 inset（键盘）之上保留刷新尾高度，隐藏后或叠加的写入撤销后仍然如此。之后写入的值
-            //      覆盖了刷新尾部分，保持原样。
+            // [EN] An app inset taller than the bar (keyboard) keeps the footer's height above it: one already there
+            //      when the footer was set, or one written later as a value of the app's own, also after hiding or a
+            //      write on top that is taken back. A relative write (`+=`) keeps the mark and stays as written.
+            // [CN] 高于标签栏的应用 inset（键盘）之上保留刷新尾高度：设置刷新尾时已存在的，或之后作为应用自己的值写入的，隐藏后或叠加的
+            //      写入撤销后仍然如此。增量写入（`+=`）保留标记，保持原样。
             let wasThere = insetWhenSet.map { abs(scrollView.contentInset.bottom - $0) < 0.5 } ?? false
             let isSame = keyboardInset.map { abs(others - $0) < 0.5 } ?? false
-            if (wasThere || isSame) && others >= cylH && others > overlap + 0.5 {
+            let isAppValue = part == 0 && !carriesInsetMark(scrollView.contentInset.bottom, in: scrollView)
+            if (wasThere || isSame || isAppValue) && others >= cylH && others > overlap + 0.5 {
                 keyboardInset = others
                 return isHidden ? 0 : cylH
             }

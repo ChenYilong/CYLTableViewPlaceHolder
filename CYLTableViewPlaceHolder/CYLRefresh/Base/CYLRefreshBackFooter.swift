@@ -33,6 +33,8 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
 
     private var lastRefreshCount = 0
     private var lastBottomDelta: CGFloat = 0
+    // [EN] `lastBottomDelta` as the first app write during the load found it. [CN] 加载中第一次应用写入时的 `lastBottomDelta`。
+    private var roomBeforeAppWrite: CGFloat = 0
     private var pagingRestingOffset: CGFloat = 0
     private var pagingRefreshOffset: CGFloat = 0
     // FIX: issue #1627 / #1507
@@ -498,8 +500,13 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         let own = loadingRestingPart + lastBottomDelta
         let resting = markedInset(restingPart(in: scrollView, without: own), in: scrollView)
         var added = lastBottomDelta
-        if !appWroteOverLoading {
-            let room = roomUnderTabBar(in: scrollView, added: own - resting) ?? cylH
+        let room = roomUnderTabBar(in: scrollView, added: own - resting) ?? cylH
+        if appWroteOverLoading {
+            // [EN] After an app write the load's room only comes and goes: gone when nothing is above the bar any more
+            //      (a keyboard taken back), back when something is.
+            // [CN] 应用写入后加载空间只会撤掉或恢复：标签栏上方不再有内容（键盘收起）时撤掉，再次出现时恢复。
+            if underBar { added = room > 0 ? roomBeforeAppWrite : 0 }
+        } else {
             added = room
             let others = scrollView.cylInsetB - own + resting
             let short = scrollView.contentSize.height - (scrollView.frame.height - scrollViewOriginalInset.top - others)
@@ -531,8 +538,12 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         guard holdsLoadingInset, tabBarOverlap(of: scrollView) != nil, abs(bottom - loadingWritten) >= 0.5 else {
             return
         }
+        if !appWroteOverLoading { roomBeforeAppWrite = lastBottomDelta }
         appWroteOverLoading = true
-        if bottom < lastBottomDelta - 0.5 { lastBottomDelta = 0 }
+        if bottom < lastBottomDelta - 0.5 {
+            lastBottomDelta = 0
+            roomBeforeAppWrite = 0
+        }
         loadingRestingPart = containedRestingInset(in: scrollView)
         loadingWritten = bottom
     }

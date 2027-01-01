@@ -312,6 +312,14 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             table.contentInset.bottom = bottom
             if !sameTurn || index < writes.count - 1 { spin() }
         }
+        // [EN] A keyboard taken back during the load leaves the bar's area at once, not when the load ends.
+        // [CN] 加载中收起的键盘立即只留下标签栏区域，而不是等到加载结束。
+        if never && observed && !sameTurn && after == nil && before != nil && footer.state == .refreshing
+            && kind == "-=300" {
+            XCTAssertEqual(table.contentInset.bottom, tabs?.tabBar.frame.height ?? 0, accuracy: 0.5,
+                           "\(name): during the load")
+            assertRowClearsTheBar(table, tabs, "\(name), during the load")
+        }
         footer.endRefreshing()
         // [EN] No layout before the footer has given its inset back: `spin` lays out first and would hide the race.
         // [CN] 刷新尾归还 inset 之前不做布局：`spin` 会先布局，从而掩盖竞态。
@@ -777,7 +785,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                         }
                         spin()
                         if writesBack {
-                            table.contentInset.top = table.contentInset.top
+                            let top = table.contentInset.top
+                            table.contentInset.top = top
                             spin()
                         }
                         if hideBar {
@@ -976,8 +985,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 spin()
                 scrollToEnd(table)
                 XCTAssertGreaterThanOrEqual(table.contentInset.bottom, 300 - resting, "\(name): the app's inset stays")
-                XCTAssertEqual(table.contentInset.bottom, never ? 300 : 300 + footer.frame.height, accuracy: 0.5,
-                               "\(name): \(never ? "as written" : "footer room")")
+                XCTAssertEqual(table.contentInset.bottom, 300 + footer.frame.height, accuracy: 0.5,
+                               "\(name): footer room")
                 table.contentInset.bottom = 0
                 spin()
                 scrollToEnd(table)
@@ -1080,11 +1089,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
-    // [EN] With inset adjustment off, the automatic footer keeps an app inset as large as the bar exactly, tops a
-    //      smaller
-    //      one up to the bar, and repeated keyboard cycles, absolute or relative, never grow the inset.
-    // [CN] 关闭 inset 调整时，自动刷新尾原样保持不小于标签栏的应用 inset，把较小的补到标签栏高度；反复弹出收起键盘（绝对赋值或增量
-    //      修改）inset 都不增长。
+    // [EN] With inset adjustment off, the automatic footer stays above an app inset a footer taller than the bar,
+    //      tops a smaller one up to the bar, and repeated keyboard cycles, absolute or relative, never grow the inset.
+    // [CN] 关闭 inset 调整时，自动刷新尾位于比标签栏高出一个刷新尾高度的应用 inset 之上，把较小的补到标签栏高度；反复弹出收起键盘
+    //      （绝对赋值或增量修改）inset 都不增长。
     func testTheAutoFooterKeepsAnAppInsetWithoutInsetAdjustment() {
         for app: CGFloat in [127, 300] {
             let footer = CYLRefreshAutoNormalFooter(refreshingBlock: {})
@@ -1100,9 +1108,10 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
                 scrollToEnd(table)
                 XCTAssertEqual(table.contentInset.bottom, expected, accuracy: 0.5, "app \(app): \(name)")
             }
+            let above = app + footer.frame.height
             for round in 1...3 {
                 table.contentInset.bottom = app
-                settle(app, "shown \(round)")
+                settle(above, "shown \(round)")
                 table.contentInset.bottom = 0
                 settle(resting, "hidden \(round)")
                 table.contentInset.bottom += app
@@ -1113,7 +1122,7 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             table.contentInset.bottom -= 10
             settle(resting, "-= 10 keeps the bar covered")
             table.contentInset.bottom = app
-            settle(app, "before removal")
+            settle(above, "before removal")
             table.cylFooter = nil
             XCTAssertEqual(table.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }
@@ -1150,6 +1159,82 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             scrollToEnd(table)
             XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "taken back \(round)")
         }
+    }
+
+    // [EN] A keyboard written after the footer is set, inset adjustment off: the automatic footer stays above it, also
+    //      after hiding and showing and while loading, and closing it leaves the bar's area.
+    // [CN] 关闭 inset 调整时，设置刷新尾之后写入的键盘 inset：自动刷新尾位于键盘上方（隐藏再显示后、加载中同样），收起后只留标签栏区域。
+    func testAKeyboardWrittenAfterTheFooterKeepsItAboveTheKeyboard() throws {
+        for relativeClose in [false, true] {
+            let table = keyboardTable()
+            table.contentInset.bottom = 0
+            let footer = restingFooter(back: false, in: table)
+            spin()
+            let bar = try XCTUnwrap(footer.tabBarOverlap(of: table))
+            let keyboardTop = UIScreen.main.bounds.maxY - 336
+            func check(_ name: String) {
+                spin()
+                scrollToEnd(table)
+                XCTAssertLessThanOrEqual(footer.convert(footer.bounds, to: nil).maxY, keyboardTop + 1, name)
+            }
+            table.contentInset.bottom = 336
+            check("written")
+            table.contentInset.bottom = 336
+            check("written again")
+            footer.isHidden = true
+            spin()
+            footer.isHidden = false
+            check("shown again")
+            footer.beginRefreshing()
+            check("loading")
+            footer.endRefreshing()
+            check("loaded")
+            if relativeClose {
+                table.contentInset.bottom -= 336
+            } else {
+                table.contentInset.bottom = 0
+            }
+            spin()
+            scrollToEnd(table)
+            XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "closed, relative \(relativeClose)")
+            table.cylFooter = nil
+            spin()
+            XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removed, relative \(relativeClose)")
+            window?.isHidden = true
+        }
+    }
+
+    // [EN] A keyboard added with `+=` before a load and taken back during it leaves only the bar's area at once.
+    // [CN] 加载前用 `+=` 弹出、加载中收起的键盘：立即只留标签栏区域。
+    func testAKeyboardTakenBackDuringALoadLeavesTheBarsArea() throws {
+        let table = keyboardTable()
+        table.contentInset.bottom = 0
+        let footer = restingFooter(back: true, in: table)
+        footer.endRefreshing()
+        for _ in 0..<20 where footer.state != .idle { spin() }
+        spin()
+        let bar = try XCTUnwrap(footer.tabBarOverlap(of: table))
+        table.contentInset.bottom += 300
+        spin()
+        footer.beginRefreshing()
+        for _ in 0..<20 where footer.state != .refreshing { spin() }
+        spin()
+        table.contentInset.bottom -= 300
+        spin()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "during the load")
+        table.contentInset.bottom += 300
+        spin()
+        spin()
+        XCTAssertGreaterThan(table.contentInset.bottom, bar + 300, "the keyboard back during the load")
+        table.contentInset.bottom -= 300
+        spin()
+        footer.endRefreshing()
+        for _ in 0..<20 where footer.state != .idle { spin() }
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, bar, accuracy: 0.5, "ended")
+        table.cylFooter = nil
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "removed")
     }
 
     // [EN] With inset adjustment off, a footer set over the keyboard's inset, shown or hidden at that time, stays above
@@ -1232,6 +1317,63 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] Hiding the tab bar or the footer under a keyboard's `+=`, then showing it again and taking the keyboard
+    //      back, with and without a scroll in between: nothing stale is left, and removal leaves 0.
+    // [CN] 键盘 `+=` 之上隐藏标签栏或刷新尾，再显示并收起键盘（中间滚动与否）：不残留旧值，移除后剩 0。
+    func testShowingAgainUnderAKeyboardLeavesNothingStale() {
+        for hideFooter in [false, true] {
+            for bySetter in hideFooter ? [false] : hidingWays {
+                for (scrollHidden, scrollShown) in [(true, true), (true, false), (false, false)] {
+                    assertShowingAgain(hideFooter: hideFooter, bySetter: bySetter, scrollHidden: scrollHidden,
+                                       scrollShown: scrollShown)
+                }
+            }
+        }
+    }
+
+    private func assertShowingAgain(hideFooter: Bool, bySetter: Bool, scrollHidden: Bool, scrollShown: Bool) {
+        let name = "footer \(hideFooter), setter \(bySetter), scroll \(scrollHidden) \(scrollShown)"
+        let page = UITableViewController(style: .plain)
+        page.tableView.dataSource = self
+        page.tableView.rowHeight = 50
+        page.tableView.estimatedRowHeight = 0
+        let tabs = show(tabs: page)
+        let table: UITableView = page.tableView
+        table.contentInsetAdjustmentBehavior = .never
+        let footer = restingFooter(back: false, in: table)
+        let resting = table.contentInset.bottom
+        // [EN] A load, so that the footer can be hidden with the tab bar's rules still running. [CN] 加载中。
+        if !hideFooter {
+            footer.beginRefreshing()
+            spin()
+        }
+        table.contentInset.bottom += 300
+        spin()
+        if hideFooter {
+            footer.isHidden = true
+        } else {
+            hideTabBar(of: tabs, bySetter: bySetter)
+        }
+        spin()
+        if scrollHidden { scrollToEnd(table) }
+        if hideFooter {
+            footer.isHidden = false
+        } else {
+            showTabBar(of: tabs, bySetter: bySetter)
+        }
+        spin()
+        if scrollShown { scrollToEnd(table) }
+        table.contentInset.bottom -= 300
+        spin()
+        if !hideFooter { footer.endRefreshing() }
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, resting, accuracy: 0.5, "\(name): shown again")
+        table.cylFooter = nil
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5, "\(name): removed")
+        window?.isHidden = true
+    }
+
     private func keyboardTable() -> UITableView {
         let page = UITableViewController(style: .plain)
         page.tableView.dataSource = self
@@ -1276,10 +1418,9 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
     }
 
     // [EN] The usual `viewDidLoad` order: inset adjustment off, the footer, then the app's inset, all before the table
-    //      is in a
-    //      window. The app's inset stays as written, also after the footer is removed.
-    // [CN] 常见的 `viewDidLoad` 顺序：关闭 inset 调整、设置刷新尾、再写应用的 inset，全部发生在表格进入窗口之前。应用的 inset 保持
-    //      原样，移除刷新尾后也是。
+    //      is in a window. The footer reserves its room above that inset, and removal leaves the app's value.
+    // [CN] 常见的 `viewDidLoad` 顺序：关闭 inset 调整、设置刷新尾、再写应用的 inset，全部发生在表格进入窗口之前。刷新尾在该 inset
+    //      之上预留空间，移除刷新尾后保留应用的值。
     func testAnAppInsetWrittenBeforeTheWindowStaysWithoutInsetAdjustment() {
         for app: CGFloat in [127, 300] {
             let page = UITableViewController(style: .plain)
@@ -1302,7 +1443,8 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
             window.makeKeyAndVisible()
             spin()
             scrollToEnd(page.tableView)
-            XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) stays")
+            XCTAssertEqual(page.tableView.contentInset.bottom, app + footer.frame.height, accuracy: 0.5,
+                           "app \(app): the footer above it")
             page.tableView.cylFooter = nil
             XCTAssertEqual(page.tableView.contentInset.bottom, app, accuracy: 0.5, "app \(app) after removal")
         }

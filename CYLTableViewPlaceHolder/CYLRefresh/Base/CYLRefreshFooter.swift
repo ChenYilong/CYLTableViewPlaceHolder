@@ -253,6 +253,15 @@ extension CYLRefreshFooter {
         !UIScrollView.cylIsWritingSideInset && abs(bottom - written - Self.insetMark) < Self.insetMark / 2
     }
 
+    // [EN] Whether `bottom` still carries `insetMark`: the app changed the footer's value by whole pixels (`+=`, `-=`)
+    //      instead of writing a value of its own, which lies on a pixel.
+    // [CN] `bottom` 是否仍带有 `insetMark`：说明应用是按整像素在刷新尾的值上增减（`+=`、`-=`），而不是写入自己的值（自己的值落在像素上）。
+    func carriesInsetMark(_ bottom: CGFloat, in scrollView: UIScrollView) -> Bool {
+        let scale = scrollView.window?.screen.scale ?? UIScreen.main.scale
+        let pixels = bottom * scale
+        return abs(pixels - pixels.rounded()) > scale * Self.insetMark / 2
+    }
+
     // [EN] The bottom inset the footer must add on top of what `scrollView` already has, `added` being the part the
     //      footer itself has added; nil when the view is not under a tab bar.
     // [CN] 刷新尾需要在 `scrollView` 现有底部 inset 之上再增加多少；`added` 为刷新尾自己已增加的部分；不在标签栏下时为 nil。
