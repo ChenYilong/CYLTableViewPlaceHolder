@@ -146,6 +146,20 @@ test('a second dismissWithDelay keeps the first deadline: the HUD hides at 2 s, 
   assert.equal(store.getState().visible, false, 'hidden at the first deadline, 2 s, as the Android core');
 });
 
+// As the core: a delayed dismiss drops an icon's own auto-hide, so the HUD hides at the delay, not at the icon's 1.5 s.
+test('a dismissWithDelay after an icon drops the icon auto-hide: the HUD hides at the delay, not at 1.5 s', () => {
+  const { store, hud, advance } = setup();
+  hud.showSuccessWithStatus('Done');
+  advance(100);
+  hud.dismissWithDelay(3);
+  advance(1400);
+  assert.equal(store.getState().visible, true, 'still shown at 1.5 s: the icon auto-hide is dropped');
+  advance(1599);
+  assert.equal(store.getState().visible, true, 'still shown at 3.099 s');
+  advance(1);
+  assert.equal(store.getState().visible, false, 'hidden at 3.1 s, the delayed dismiss');
+});
+
 test('showComponents lists the components and a fired action name runs the component action once per tap', () => {
   const { store, hud } = setup();
   const taps: string[] = [];

@@ -38,15 +38,18 @@ const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progre
  * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show`,
  * `showComponents` and a spinner count one activity each, a progress counts once until `popActivity`, and the HUD hides when
  * the last one ends; `showProgress` with a negative value is a spinner;
- * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
- * the delay unless something newer was shown: a spinner or a progress shown again while the same kind is visible updates in
- * place and keeps the pending hide, as the Android core does; any other show cancels it. A second `dismissWithDelay` keeps
- * the first deadline (the HUD hides at the first one, as the core does); the later one only ends with the hide.
+ * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`, and a `dismissWithDelay` drops that hide, as the
+ * core does; `dismiss` hides at once; `dismissWithDelay` hides after the delay unless something newer was shown: a spinner or
+ * a progress shown again while the same kind is visible updates in place and keeps the pending hide, as the Android core
+ * does; any other show cancels it. A second `dismissWithDelay` keeps the first deadline (the HUD hides at the first one, as
+ * the core does); the later one only ends with the hide.
  */
 export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = { set: setTimeout, clear: (h) => clearTimeout(h as never) }): CYLPlaceholderHUDStore {
   let state: CYLPlaceholderHUDState = HIDDEN;
   let activities = 0;
   let pending: unknown[] = [];
+  // The timer of the icon's own hide, so a delayed dismiss can drop it.
+  let iconHide: unknown;
   const listeners = new Set<() => void>();
   const actionListeners = new Set<(action: string) => void>();
 
@@ -57,15 +60,29 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
   const cancelPending = () => {
     pending.forEach((handle) => timers.clear(handle));
     pending = [];
+    iconHide = undefined;
   };
   const hide = () => {
     cancelPending();
     activities = 0;
     publish(HIDDEN);
   };
-  // A later delayed hide does not cancel an earlier one: the first deadline hides the HUD (the core's queued dismiss runs).
+  // A later delayed hide does not cancel an earlier one: the first deadline hides the HUD, as the core keeps its first queued
+  // dismiss. The icon's own hide is the exception: `dropIconHide` removes it.
   const hideAfter = (milliseconds: number) => {
     pending.push(timers.set(() => hide(), milliseconds));
+  };
+  // An icon hides by itself after `CYLPlaceholderHUDIconDuration`, as the core's auto-hide does.
+  const hideIconAfter = () => {
+    iconHide = timers.set(() => hide(), CYLPlaceholderHUDIconDuration);
+    pending.push(iconHide);
+  };
+  // As the core's `removeCallbacks(dismissRunnable)`: a delayed dismiss drops the icon's own hide; the dismiss itself stays.
+  const dropIconHide = () => {
+    if (iconHide === undefined) return;
+    timers.clear(iconHide);
+    pending = pending.filter((handle) => handle !== iconHide);
+    iconHide = undefined;
   };
   const show = (next: Partial<CYLPlaceholderHUDState> & { kind: CYLPlaceholderHUDKind }) => {
     // As the core (`updatesInPlace`): a spinner or a progress shown while the same kind is visible updates in place and keeps
@@ -104,7 +121,7 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
         case 'showErrorWithStatus': {
           activities = 0;
           show({ kind: method === 'showInfoWithStatus' ? 'info' : method === 'showSuccessWithStatus' ? 'success' : 'error', status: status(args) });
-          hideAfter(CYLPlaceholderHUDIconDuration);
+          hideIconAfter();
           break;
         }
         case 'showComponents':
@@ -122,7 +139,10 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
         case 'dismissWithDelay': {
           const delay = typeof args?.delay === 'number' ? args.delay : 0;
           if (delay <= 0) hide();
-          else hideAfter(delay * 1000);
+          else {
+            dropIconHide();
+            hideAfter(delay * 1000);
+          }
           break;
         }
         default:
