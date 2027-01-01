@@ -15,6 +15,7 @@
 | [顶部进度条（iOS）](#顶部进度条ios--top-progress-bar-ios) | [Top progress bar (iOS)](#顶部进度条ios--top-progress-bar-ios) |
 | [演示与限制](#演示与限制--demo-and-limits) | [Demo and limits](#演示与限制--demo-and-limits) |
 | [TODO：HUD 评审项 4 与 5（不改行为）](#todohud-评审项-4-与-5不改行为--todo-hud-review-items-4-and-5-no-behaviour-change) | [TODO: HUD review items 4 and 5 (no behaviour change)](#todohud-评审项-4-与-5不改行为--todo-hud-review-items-4-and-5-no-behaviour-change) |
+| [补充：图标时长与方框淡出回调](#补充图标时长与方框淡出回调--notes-icon-duration-and-box-fade-completion) | [Notes: icon duration and box fade completion](#补充图标时长与方框淡出回调--notes-icon-duration-and-box-fade-completion) |
 
 <!-- docs-navigation:end -->
 
@@ -46,7 +47,7 @@
 | SVProgressHUD | CYLPlaceholderHUD | Swift |
 | --- | --- | --- |
 | `+show`, `+showWithStatus:` | 同名类方法与实例方法 / class and instance methods of the same names | `show()`, `show(status:)` |
-| `+showProgress:`, `+showProgress:status:` | 同上；负数为不确定进度 / the same; negative is indeterminate | `show(progress:)`, `show(progress:status:)` |
+| `+showProgress:`, `+showProgress:status:` | 同上；负数为不确定进度（iOS）。Android 核心与桥接把进度限制在 0 到 1（`coerceIn(0f, 1f)`），负数显示为 0；React Native JavaScript store 把负数显示为转圈（未改） / the same; negative is indeterminate (iOS). The Android core and bridge clamp the progress to 0 to 1 (`coerceIn(0f, 1f)`), so a negative shows as 0; the React Native JavaScript store shows a negative as a spinner (not changed) | `show(progress:)`, `show(progress:status:)` |
 | `+setStatus:` | 同上，不重启动画 / the same, without restarting the animation | `setStatus(_:)` |
 | `+showInfoWithStatus:`, `+showSuccessWithStatus:`, `+showErrorWithStatus:`, `+showImage:status:` | 同上，`displayDurationForString:` 后自动关闭 / the same, dismissed after `displayDurationForString:` | `showInfo(status:)`, `showSuccess(status:)`, `showError(status:)`, `show(image:status:)` |
 | — | `-showComponents:actions:`, `-showScenario:actions:` | `show(components:actions:)`, `show(scenario:actions:)` |
@@ -175,3 +176,13 @@ build() {
 | TODO（评审项 5）：Android 的 `visible` 在显示等待宽限时间期间为 false；iOS 的 `isVisible` 为 `presented \|\| pendingShow`，等待期间为 true。本次不改行为。 | TODO (review item 5): Android `visible` reads false while a show waits for its grace time; iOS `isVisible` is `presented \|\| pendingShow`, true while it waits. No behaviour change here. |
 
 **TODO 验收标准（评审项 4 与 5）。** 满分 100：宽限时间内的 Android 行为与 iOS 一致，并有测试；及格 60：差异已写明（本节）并在 Task-Log 第 20 轮记录。 / **TODO acceptance (items 4 and 5).** Full marks 100: the Android behaviour during the grace time matches iOS, with a test; pass 60: the difference is stated here and in the Task-Log Round 20 record.
+
+## 补充：图标时长与方框淡出回调 / Notes: icon duration and box fade completion
+
+| 中文 | English |
+| --- | --- |
+| TODO（D1，既有限制，2027-01-02，PR 125）：React Native JavaScript HUD（`src/hud/hudStore.ts`）的图标（信息、成功、错误）固定 1.5 秒（`CYLPlaceholderHUDIconDuration`）后自动隐藏。Android 核心的图标时长由 `displayDurationForString` 计算并限制（`CYLPlaceholderHUD.kt` 第 679 行起），两边可能不同；本次不改代码。得分 60：已写明，没有测试覆盖核心的限制。 | TODO (D1, pre-existing limit, 2027-01-02, PR 125): the React Native JavaScript HUD (`src/hud/hudStore.ts`) hides an icon (info, success, error) after a fixed 1.5 s (`CYLPlaceholderHUDIconDuration`). The Android core computes the icon time with `displayDurationForString` and clamps it (`CYLPlaceholderHUD.kt` from line 679), so the two can differ. No code changed here. Score 60: stated here; no test covers the core's clamp. |
+| 方框淡出时，`dismissWithDelay(_, completion)` 的回调保存在 `boxFadeCompletion`（`CYLPlaceholderHUD.kt` 第 272 与 779 行）。淡出期间的显示（`present` 调用 `cancelBoxFade`）停止淡出，并立即调用该回调，HUD 保持可见，与 iOS 的 `generation` 守卫一致。 | While a box fades out after `dismissWithDelay(_, completion)`, its completion is held in `boxFadeCompletion` (`CYLPlaceholderHUD.kt` lines 272 and 779). A show made meanwhile (`present` calls `cancelBoxFade`) stops the fade, runs the held completion at once, and the HUD stays visible, as iOS's `generation` guard does. |
+| TODO（重入，Mac 只读评审）：淡出期间第二次带延迟的 `dismissWithDelay` 会替换 `boxFadeCompletion`（第 779 行）并重新开始淡出（第 782 行），第一次的回调不再被保存，即丢失。由源码读取提出，未在模拟器上复现；本次不改行为。 | TODO (re-entry, Mac read-only review): a second delayed `dismissWithDelay` during the fade replaces `boxFadeCompletion` (line 779) and restarts the fade (line 782), so the first completion is no longer held and is lost. Raised from the source; not reproduced on an emulator; no behaviour change here. |
+
+**TODO 验收标准（D1 与重入）。** 满分 100：JavaScript 图标时长与核心一致并有测试；重入时两个回调各调用一次并有 Robolectric 测试。及格 60：差异写明（本节）。得分：重入 0，因为丢失的回调没有修复，也没有测试。 / **TODO acceptance (D1 and re-entry).** Full marks 100: the JavaScript icon time matches the core with a test; on re-entry both completions run once, with a Robolectric test. Pass 60: the difference is stated here. Score: re-entry 0, because the lost completion is not fixed and has no test.
