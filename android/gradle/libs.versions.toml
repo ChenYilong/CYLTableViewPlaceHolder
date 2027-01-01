@@ -1,5 +1,6 @@
 # Versions of the Android placeholder module. The aliases match CYLSearchViewController's android/merged, which builds
-# this module from source at a pinned commit.
+# this module from source at a pinned commit, except the two androidx-test aliases (runner and ext-junit): only this
+# module's src/androidTest uses them, and no other catalog of this repository has them.
 [versions]
 agp = "8.7.3"
 kotlin = "2.0.21"
