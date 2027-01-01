@@ -218,12 +218,15 @@ This rule comes first. Where the CocoaPods text below disagrees with it, this ru
   `--full` is only for the two scripts that need the Xcode project (`scripts/cyltabbarcontroller-xcframework.sh`, `scripts/pod-lint.sh`).
 - **Why the script works this way:** on 2026-12-09 the old script cloned the whole history before the checkout and ran for more than ten minutes while other sessions fetched the same repository. The local path took 5 s. A test that only needs iOS code never runs this script: SwiftPM resolves the mirror.
 
-This project always integrates CYLTabBarController through CocoaPods: never Swift Package Manager,
-Carthage, copied or vendored sources. Which form the `pod` line takes depends on the project's name.
+The iOS examples and the core depend on the SwiftPM mirror `CYLTabBarController-Swift`, by version (see "Depend on the
+-Swift mirrors" above and `docs/instructions/examples.md`). The CocoaPods rules below apply only to the Podfiles that
+remain (the Flutter and React Native iOS examples, the Podfiles the test runners generate) and to the `Cartfile`; there,
+never use copied or vendored sources. Which form the `pod` line takes depends on the project's name.
 
-### Exception: Swift Package Manager for the core and Example-SwiftUI (owner's request, 2026-12-02)
+### Swift Package Manager for the core and the iOS examples (owner's requests, 2026-12-02 and 2026-12-27)
 
-The owner asked for Swift Package Manager support ("给 CYLTableViewPlaceHolder 加 SPM ... 要先给它拆 target 并补 Package.swift", Task-Log, "iOS example with Swift Package Manager"). The repository root now has a `Package.swift` (product `CYLTableViewPlaceHolder`, the mirror `CYLTabBarController-Swift` from version 1.100.6, whose tag matches the `Cartfile`'s commit), and `Examples/Example-SwiftUI` uses it (a local package at `../..`) instead of CocoaPods. The other examples, the podspec and every other rule in this section stay on CocoaPods. The owner can overrule this exception.
+The repository root has a `Package.swift` (product `CYLTableViewPlaceHolder`, the mirror `CYLTabBarController-Swift`), and
+every iOS example uses it as a local package instead of CocoaPods. The podspec stays.
 
 How the core is split (SwiftPM cannot mix Objective-C and Swift in one target; the CocoaPods layout is untouched): a C target `CYLTableViewPlaceHolderObjC` (forwarding headers in `CYLTableViewPlaceHolder/Package/ObjC/include`, the constants and `+load` shims) under the Swift target `CYLTableViewPlaceHolder`. What a C target cannot see (block typedefs and protocols that mention Swift classes, `NS_SWIFT_NAME` extensions of Swift classes, the three C functions of `CYLPlaceholderLocalizationSupport.m`) is declared in `CYLTableViewPlaceHolder/CYLPlaceholderSPMImports.swift` under `#if SWIFT_PACKAGE`, so the CocoaPods build is unaffected. Under SwiftPM the variadic Objective-C categories `-isInPhases:` and `-inStatus:` are not available (the Swift API `isIn(phases:)` / `isIn(statuses:)` is). Resources: the `.lproj` folders stay inside `CYLTableViewPlaceHolder.bundle`, which the Swift target copies whole (never list `.lproj` folders as loose SwiftPM resources, and keep them excluded from the C target); the code reads the bundle through `Bundle.module`. Keep the two declarations in sync with the headers they repeat.
 
@@ -243,12 +246,12 @@ pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarContr
   `claude/…` branch, not on `master` or `main`; the default branch's tip, `HEAD`, a release tag and
   `git ls-remote` order are all wrong. Compare the committer date of the branch tips as instants (the
   dates carry different time zone offsets, `+13:00` next to `+00:00`).
-- **Find it before every build**, local or CI, in every Podfile that names CYLTabBarController (examples,
-  scratch projects), and write the full 40-character commit into it. Never leave an older commit in place:
+- **Find it before every build**, local or CI, in every Podfile that names CYLTabBarController (scratch projects,
+  test runners), and write the full 40-character commit into it. Never leave an older commit in place:
 
   ```sh
   scripts/resolve-cyltabbarcontroller-commit.sh                      # prints: <sha> <date> <branch>
-  scripts/resolve-cyltabbarcontroller-commit.sh --write Examples/*/Podfile
+  scripts/resolve-cyltabbarcontroller-commit.sh --write <Podfile or Cartfile>
   ```
 
   The script does what this by hand does: it clones only the commit history,
@@ -527,9 +530,9 @@ Rive / PAG / GIF / frame animation) has, next to its one-shot "Play all", a spee
 
 ## AGENTS.md: Project and verification
 
-- CYLTabBarController is always a CocoaPods dependency. This project depends on its **latest commit by
-  timestamp across all branches** (often not `master`), as `:git` plus `:commit`, never a version, tag or
-  branch; resolve it with `scripts/resolve-cyltabbarcontroller-commit.sh` before every build. A project
+- iOS examples take CYLTabBarController from the SwiftPM mirror, by version. A Podfile or `Cartfile` that remains depends
+  on its **latest commit by timestamp across all branches** (often not `master`), as `:git` plus `:commit`, never a
+  version, tag or branch; resolve it with `scripts/resolve-cyltabbarcontroller-commit.sh` before every build. A project
   named CYLTabBarController uses `:path` relative to the folder holding its podspec instead. See
   "Depending on CYLTabBarController" in `instructions.md`.
 

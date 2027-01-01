@@ -119,6 +119,30 @@ export default function exampleUiTest() {
       }
     });
 
+    it('theLastRefreshRowEndsAboveTheTabBar', 0, async () => {
+      const driver = Driver.create();
+      await openTab(driver, TABS[4]);
+      const size = await driver.getDisplaySize();
+      for (let i = 0; i < 30; i++) {
+        await driver.swipe(size.x / 4, size.y * 3 / 4, size.x / 4, size.y / 4, 3000);
+      }
+      // The pull at the end starts the back footer, which ends after 2 s.
+      await driver.delayMs(3000);
+      // The last row's subtitle: the cell ends 8 vp below it.
+      const row = await (await find(driver, ['CYLEasyRefreshDemoViewController - easyUserProfile'])).getBounds();
+      const bar = await (await driver.findComponent(ON.id('cyl-tab-bar'))).getBounds();
+      await shot(driver, 'refresh-tab-end');
+      // The area after the last row is the tab bar itself (owner, 2026-12-25): the row ends above the bar, and no
+      // further above it than its cell's padding, so nothing else (the plus button's bulge) is reserved.
+      expect(row.bottom <= bar.top).assertTrue();
+      expect(bar.top - row.bottom <= 40).assertTrue();
+
+      // The back footer's area is the bar: at rest at the end its text sits inside the bar, under the last row.
+      const footer = await (await find(driver,
+        ['上拉可以加载更多', 'Pull up to load more', '正在加载更多的数据...', 'Loading...'])).getBounds();
+      expect(bar.top - 2 <= footer.top && footer.top < bar.bottom).assertTrue();
+    });
+
     it('opensAScenario', 0, async () => {
       const driver = Driver.create();
       await openTab(driver, TABS[0]);
