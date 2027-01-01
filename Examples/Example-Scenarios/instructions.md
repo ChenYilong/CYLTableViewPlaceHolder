@@ -13,6 +13,7 @@ belong to the core.
 | Flows | `Sources/CYLFlowListViewController.swift` | Switching states (#3), keeping the table header (#17) and section headers (#16), refresh controls (#8), a scrollable placeholder, a collection view (#11). |
 | Feed | `Sources/CYLFeedViewController.swift` | Loading, alternately failing refresh with a Retry scenario, load more. |
 | Refresh (not a tab: the first entry of Scenarios) | `Sources/CYLRefreshExampleViewController.swift` | MJRefresh's example layer in Swift on the CYLRefresh API. |
+| Web (not a tab: section web of Scenarios) | `Sources/CYLWebPlaceholderViewController.swift` | The web version of the placeholder view (`CrossPlatform/web-cylplaceholder`, folder references `src` and `example`) in a WKWebView: empty list, Retry, Clear. Launch argument `-CYLWebPlaceholderPage` opens it. |
 | Plus button | `Sources/CYLScenarioTabBarController.swift` (`CYLPublishViewController`) | The plus button's own page (`plusChildViewController`): the Uploading scenario, then Success with a Done button that goes back to Scenarios. |
 
 - Tab bar: created the examples' default way (root `instructions.md`, "Integrating CYLTabBarController in the

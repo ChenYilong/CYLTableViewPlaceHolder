@@ -4960,7 +4960,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 ### DONE: the skill section first in the README (2026-12-12, branch `docs/skill-first`)
 
 - **User prompt, verbatim:** 请确保skills文件已经生成 并加入readme，因为我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置，尽可能放在所有集成方式最前端。作为首选方式。尽可能2分钟内找到该章节。
-- **Done:** `docs/skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
+- **Done:** `docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md` exists on `master`; the README section "首选：用 skill 集成 / Preferred" is now the first section (above "How to read"), a "Start here" line sits right under the badges, the contents table lists it first, and the Installation section points to it. Docs only; the snippets in the skill are still not built on a Mac. Score 60 (as before).
 - **Result (2026-12-12 evening):** Sonar on `ad3dadeb`: 0 annotations, the 3 issues are gone. Advisor review posted on PR #82: score 89, draft kept (Android -10 no emulator run or screenshot, -1 `rn-tests` red). `Android unit tests` fails only in `rn-tests`: CYLTabBarController PR #848 was merged into `feat/harmony-animated-item-engines` (17:22Z), so the resolver's newest commit `82aa9156` publishes the old artifact names (`cyltabbarcontroller-*`, 1.100.3) while this repository's POMs need `cyl-animated-item` / `cyl-badge`; every Android run fails until that branch carries the renamed packages. The message went to the macOS/CYLTabBarController session (`session_01RdzYwqyzPs6SYJ5uPtTeYN`, last active 2026-12-06): delivered, not acknowledged. Pinning `CYL_TABBAR_COMMIT` (last green: `57cbbee3`, 1.101.2) in `android.yml` is the owner's decision, not made. ci.md step 6: same steps, different input by time (the resolver picked a newer upstream tip); no YAML change. Merging stays with the owner.
 
 
@@ -5446,6 +5446,26 @@ Arrow icon type pull to refresh cannot play animation of arrow to make arrow ups
 - **Test added (2026-12-27, Mac fresh review 89 of 100, bar 90):** `test/renderer/refresh_classic_arrow.test.tsx` now asserts that the arrow makes one `Animated.Value` at mount, that neither the pulls nor the re-renders make another one, and that the rotation it reads is the value the animation drives (`values` in `test/support/react-native-stub.mjs` records each one made). Mutation check: an eager `useState(new Animated.Value(...))` fails it (expected 4, actual 6). Local equivalent of the CI job: `bash scripts/ci-android-tests.sh rn-ts-tests`, Node v22.23.5, 51 and 4 pass. No HarmonyOS CI job and no heavy lock in this change; the score stays as the reviewer gave it until a review re-reads this test.
 - TODO: make the HarmonyOS Lottie / PAG / Rive icon view follow the state (idea: key the content component by view so a swap recreates it); a follow-up item the coordinator decided on, not part of pull request #119. TODO: run the React Native arrow on a device.
 
+### 2026-12-27 Web version of the placeholder view, hosted by Example-Scenarios (TODO, 80/100)
+
+- **Date / branch:** 2026-12-27, `feat-example-cylweb-h5` from `master` (`c65fb38a`).
+- **Owner's prompt (verbatim, group chat, relayed by the coordinator):** "integrate cylweb in example to test h5 version in current example". Later, also relayed: once the web, html and H5 development is complete, publish the component to npm under the account elonchan, following the npm naming conventions; do not publish yet.
+- **Requirements (coordinator's answer to "what is cylweb"):** an Web (browser) package of the placeholder view (not HUD, not refresh) under `CrossPlatform/`; `Examples/Example-Scenarios` hosts it in its own WKWebView; no CYLWebViewController and no iOS 17 requirement; npm candidate name `cyl-placeholder-web` (checked with `npm view`, read only); draft pull request only; no npm publish; no merge.
+- **Outside files read (tag `file-scope`, more than one; needed to identify "cylweb", asked by the task, advisor agreed; read only):** in the sibling checkout `CYLWebViewController`: `AGENTS.md`, `README.md`, `Package.swift`, and at `origin/master` `README.md`, `Package.swift`, `docs/skills/cyl-integrate-webview/SKILL.md`. Nothing from it is used here.
+- **Full marks (100):** the package works in a browser and in the example's web view on a simulator (placeholder on an empty list, Retry loads rows, Clear shows it again); its test passes; `npm publish --dry-run` passes; license, localization and docs checks pass; README links a bilingual document with a screenshot; draft pull request open.
+- **Pass (60):** the placeholder shows in the example's web view on a simulator and Retry works; draft pull request open.
+- **Naming (owner, relayed by the coordinator, 2026-12-27):** use `web`, not `h5`, in every name: package `cyl-placeholder-web`, folder `CrossPlatform/web-cylplaceholder`. The branch name `feat-example-cylweb-h5` stays, because pull request #122 is open on it.
+- **Result (2026-12-27): score 80.** Verified on an iOS 26.5 simulator (Xcode 27.2): empty list shows the placeholder, Retry loads five rows, Clear brings it back, dark mode shows a white icon; the example's localization check passed; `npm test` 1 of 1; `npm publish --dry-run` passed for `cyl-placeholder-web@1.110.0` (not published). `scripts/ci-build-example.sh Examples/Example-Scenarios` built, then hung at `simctl launch` on a busy Mac and was stopped; the screen checks used a separate build.
+- **Review round (2026-12-27, read-only review of `8245f330` scored 84/100, bar 90), relayed task:** fix the test that only passed because of its kill timeout; run the web test in CI (the task orders the edit of `android.yml` on this branch, replacing "do not modify any GitHub workflow file" and `ci.md`'s separate-branch rule for workflow edits); one persistent status node; text colors that follow the page `color-scheme`; ship the core images; add the screenshot and check the WKWebView path.
+- **Done:** all six. Commit `725e829b`; simulator run of that commit (iOS 26.5, iPhone 17 Pro, Xcode 27.2) checked empty, Retry, Clear and dark mode; sheet in the image repository. Under a load average near 600 each web test took up to 125 s of wall time, with Chrome exiting by itself.
+- **Outside paths (assets rule, asked by the task, advisor agreed):** the image repository clone `ChenYilong`: remote, status and the file names of `CYLTableViewPlaceHolder/docs/assets`. It was on another branch, so the images were pushed to its `master` through the GitHub API and the clone was not changed.
+- **Second review round (2026-12-27, `490b7725` scored 87/100):** the web package now carries the licenses of its icons (Material Design, CYLChatKit) and the license check covers them; the status node carries `aria-busy`; the web test stops Chrome once the result is printed, because Chrome sometimes never exited (2 of 5 direct runs here). The `android.yml` edit stays on this branch until the owner decides (`ci.md`, "Workflow edits"); #106 conflicts with this branch.
+- **Third review round (2026-12-27, `3925216` scored 87/100):** the web package also carries `LICENSE.placeholder-third-party` (for `empty.png`), checked and credited; `aria-busy` is removed, so the Loading message is not held back (VoiceOver not tested); the `android.yml` edit stays.
+- **Fourth review round (2026-12-27, `8e022b00` scored 94/100):** `Error` and `NoResults` added to `ICON-SOURCES` (core and web copy); `docs/CI-CD.md` and the web README reworded; the button stays focused and `aria-disabled` while loading.
+- **Fifth review round (2026-12-30, `d77471b3` scored 95):** the README no longer says the icons adapt to dark pages (only the text does; the page recolors the icons); `example/` ships in the npm package; the `android.yml` edit is kept (it runs the web test). TODO: an opt-in template-image mode that recolors icons with the text color.
+- **Version (2026-12-30, owner's decision):** `cyl-placeholder-web` moves from 1.110.0 to 1.120.0, the release version floor; `android.yml` stays changed on this branch. `npm view cyl-placeholder-web@1.120.0` returned E404. Not published: `npm publish` waits for the owner.
+- **TODO:** scenarios and texts in the web package; VoiceOver and large text sizes; the Android and HarmonyOS web demos; npm publish (owner's approval).
+
 ### 2026-12-27 CodeGraph full rebuild script (branch `ChenYilong/chore-cyl-scripts-catalog`)
 
 - **Prompt (coordinator task `task_39a39ed5db69`, verbatim):**
@@ -5526,6 +5546,7 @@ When you finish, your final message goes to the coordinator. Give: the new head 
 - **Outside files read in the review fix round** (tag `file-scope`; recorded late, not authorized beforehand): `project-config.js` and a `codegraph.json` search under the local CodeGraph install folder, to see where CodeGraph reads that file.
 - **Ignore block dropped (2026-12-30, coordinator task `task_9025b6adcbd9`, owner's answer to item 151), the request:** "PR 124 keeps the .codegraph/ ignore block, and PR 123 drops its block." The `codegraph.json` entry stays.
 - TODO: until PR 124 is merged, `master` and this branch have no `.codegraph/` rule. Score 50; after that merge, check `git check-ignore -v .codegraph/x`.
+>
 
 ## 2026-12-26 TODO: fix the review deductions of pull request #108 (branch `ChenYilong/acceptance-criterion`)
 
@@ -5650,6 +5671,17 @@ branch's own change, and a full `scripts/check-lint.sh` run reports no new findi
 Ruff 30, ESLint 2, ShellCheck, actionlint, Dart and ast-grep 0. Nothing was built locally (machine overloaded), so the
 Swift edits are proven only by CI.
 
+### 2026-12-28 HarmonyOS example PlusButton title (branch `ChenYilong/feat-harmony-plus-title`, PR #128)
+
+- **Prompts (verbatim):** the owner's room message relayed by the coordinator: "I expect HarmonyOS show more tabbar item, and title for PlusButton by default from cyltabbar." The coordinator's task text after the owner's answer (task `task_ca754ffd898a`): "Do now: add a title to the PlusButton in the HarmonyOS example (entry/src/main/ets/pages/Index.ets, the plusButton() setup). Use the same title text as the iOS example plus button, taken from its tabbar.json." and "The owner confirmed the tab list: keep the current five tabs." Summary of the review fixes (task `task_40a5add54c93`, not verbatim): correct the Layout note of the pull request at the 56 vp default, drop the ignored `centerYOffset` and fix the two comments, add this entry, check the change on the emulator if the lock can be had.
+- **Context:** base `origin/master` at `c65fb38a`; independent of draft PR #127 (library sync); PR #107's files are not touched. Five tabs and the vendored library stay unchanged (owner decision).
+- **Result:** `plusButton()` in `pages/Index.ets` has the title `t('CYLScenarioActionPublish')` ("Publish"; the key of `CYLTabBarControllerPlusButton` in the iOS example's `tabbar.json`). `centerYOffset: -24` is removed: with a title and the default `alignsTitle` the library draws the button with offset 0 (`cyltabbar/.../CYLTabBarController.ets`, `cylPlus`). Measured on the x86_64 Mate 70 Pro emulator (`uitest dumpLayout`, plus image box top against the `cyl-tab-bar` top, 3.5 px/vp; `master`'s example built and installed on the same emulator): the rise above the bar goes from 28.9 to 31.7 vp (flat) and from 26.6 to 27.1 vp (Liquid Glass). The title "发布" shows in both styles; `DispatchKeyEvent failed` count 0 twice; captures kept local.
+- **Rubric:** 100 = the title shows on a device in Liquid Glass and flat, HAPs build, host unit tests pass, review 90 or more; 60 = title added, build and host unit tests pass, pull request open.
+- **Score:** 85 (title seen in both styles on the emulator, HAPs build, host unit tests 150/150 and 3/3, pull request open; review score and UI tests not done).
+- TODO: `cyl_plusButtonOverhang` (27 / 24.5 vp) does not match the rendered titled plus button (31.7 / 27.1 vp): the 66 vp image is centred in a slot only as tall as the bar (56 vp, 61 vp in Liquid Glass), so it rises (66 - slot) / 2 more and leaves a 4.9 / 2.6 vp gap above the title. Library code (`cylPlus`), needs an owner decision. Score 0; verify with the layout bounds.
+- TODO: the `ohosTest` UI tests are built, not run. Score 0; run them on the emulator.
+- TODO: GitHub CI on the new head. Score 0; read the checks of pull request #128.
+
 ### 2026-12-28 Parity with CYLSearchViewController: draft CI skip and agent files under docs/instructions (branch `ChenYilong/ci-draft-skip-agent-files`)
 
 - **Prompt (coordinator task `task_5e67c5551884`, verbatim except that the absolute path of the CYLSearchViewController clone is written relative):**
@@ -5703,7 +5735,97 @@ Push once, fast-forward on 89191be8, no force. Do not mark anything ready (it is
 ```
 
 - **Rubric:** 100 = the review's documentation findings are fixed and the description matches the head; 60 = the listed checks return 0.
-- TODO: an address under `docs/skills/cyl-integrate-placeholder/` still returns 404 on GitHub while that path is a symlink; `docs/skills/README.md` points to the current place. Score 50; a real pointer file there needs the symlink replaced, which this task excludes.
+- TODO: an address under `docs/skills/cyl-integrate-placeholder/` returns 404 on `master` until pull request 131 merges; the branch holds a real pointer file there (entry "Pointer file at the old skill address" below). Score 80; verify the address on `master` after the merge.
+
+### 2026-12-29 Follow-up to pull request 129, for 2.0.6 (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_e0be49107b1c`, verbatim):**
+
+```text
+Follow-up to PR 129 of ChenYilong/CYLTableViewPlaceHolder. Open a DRAFT PR on a NEW branch with a bumped version in the title. Stop once that draft PR is open.
+
+Context
+- PR 129 ("ci, learn-codebase, codegraph, conflict: skip CI on drafts, move agent files to instructions, stop on merge conflicts") was merged by the owner on GitHub at 10:06Z. Master is now 629453e5.
+- The owner decided (Orca item 138): fix the review deductions in a follow-up. The owner decided (Orca item 139): leftover TODOs from a merged PR go to a new branch and a draft PR, with a bumped version in the title. This is that follow-up.
+
+Work to do, in this order
+1. docs/instructions/ci.md, around line 132 on master (check the line number on the fresh master): the text says no CI step goes on after a conflict, but the merge conflict gate only checks when the run starts. Correct the sentence so it says what the gate really does. Change nothing else in that section.
+2. The old skill address docs/skills/cyl-integrate-placeholder/SKILL.md returns 404 after the merge, because GitHub does not follow a symlinked folder. Find every link or text on master that points to docs/skills/cyl-integrate-placeholder and change it to docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md. Keep the docs/skills/README.md pointer if it exists. Do not add new symlinks.
+3. .agents/skills and .claude/skills are symlinks. On a Windows checkout with core.symlinks false they become one-line text files, and an agent that finds skills only there finds none. Add a short note, in the setup or skills section that already explains skills, that Windows checkouts need git config core.symlinks true. Use the existing structure; do not add a new file.
+4. SonarCloud annotations: on PR 129, scripts/sync-spm-mirror.sh lines 65 and 72 were changed from [ to [[. The rest of that script still uses [ for its conditional tests (on master, for example lines 25, 30, 42, 44, 48, 87, 90, 104). Convert every remaining [ conditional test in that script to [[ with the same meaning. Keep bash -n and shellcheck clean.
+5. Do not change git history. The merged title named codegraph, though the diff had no codegraph change. Note that in the follow-up PR body only; do not alter any merged commit.
+
+Rules
+- Read docs/instructions/git.md in full before any git operation (fetch included), and follow it: git cz style, English only, no Chinese characters in commits, hooks and the .gitignore check.
+- Work from a fresh worktree started from origin/master. Create a new branch with the prefix chore/pr129-followup- and the version in its name.
+- Find how this project versions itself (the version file, the podspec or Package version, the changelog, and past release or bump titles). Choose the bumped version by that convention, and say in the report how you chose it.
+- Commit in one or a few git cz style commits. Push the new branch. Open a DRAFT PR against master. Put the bumped version in the PR title. The PR body lists the five items above and says item 5 is a note only.
+- Keep the PR a draft. Never mark it ready, never merge, never force push.
+- Do not edit docs/instructions/docs.md (owner rule). Keep every instruction file within its 200-line limit.
+- Never push to chore/remaining-todos-2026-12-24, chore/release-prep-2026-12-23, or PR 106's branch.
+- Verify before opening the PR: bash -n and shellcheck on scripts/sync-spm-mirror.sh; actionlint if you touch any workflow; the docs navigation check, and the localization and license checks that docs/instructions/git.md or ci.md name. Report each result as pass or fail.
+
+Report: the new branch name, the draft PR number and link, the bumped version and how you chose it, the commits, the verification results, and anything you could not do.
+```
+
+- **Context:** the owner merged pull request 129 (`master` is `629453e5`) and chose to fix the review deductions in a follow-up draft pull request (Orca items 138 and 139). 2.0.6 is the next patch of the core line (podspec and tag 2.0.5); no version file changes, releases are the owner's.
+- **Rubric:** 100 = items 1 to 4 are done, the draft pull request lists all five, the checks pass, and the symlink note is proven on a Windows checkout; 60 = items 1 to 4 are done and the checks pass.
+- **Added by the coordinator (message `msg_dbbe32dbb1ad`, the four deductions verbatim):** review of `d510382c`, 91/100.
+
+```text
+1. cyl-git/SKILL.md line 8 has a root-absolute link. Make it a relative link.
+2. docs/skills/README.md and docs/learn-codebase/README.md are English only. The project rule for docs is bilingual Chinese and English. Add the Chinese part, or if that is out of scope, say why in the PR description.
+3. The PR title named codegraph but no codegraph change was made. Do not rename the merged PR. Say so in the follow-up PR description.
+4. The skills plugin.json docs: check plugin.json for paths to docs/learn-codebase or docs/skills and point them at docs/instructions/learn-codebase and the matching docs/instructions paths on master. The folder moved there when PR 129 merged.
+```
+
+- **Deductions 1 to 4:** link is `../../git.md`; both README files are bilingual; 3 is item 5; `.claude-plugin/plugin.json` already names `docs/instructions/skills/` and all five paths exist, so nothing changed there.
+- **Item 2:** `README.md` already used the new path; only the 2026-12 entry naming the old file as existing was changed. The quoted prompt, the 404 TODO above and `docs/skills/README.md` name the old address on purpose and stay.
+- TODO: the Windows symlink note in `AGENTS.md` is not tried on a checkout. Score 60; a `Win…` session makes a clone with `core.symlinks=true` and lists the skills.
+
+### 2026-12-29 Pointer file at the old skill address (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_aa57201a1f55`, verbatim):**
+
+```text
+The owner answered item 140: add a real pointer file in place of the old symlink. Mark ready is the owner decision too, but I will mark PR 131 ready myself after your push, so CI runs once on the final head. Work on the same branch chore/pr129-followup-2.0.6 only, fast-forward push, no force push. Steps: 1) Replace the symlink docs/skills/cyl-integrate-placeholder (a directory link to docs/instructions/integrator-skills/cyl-integrate-placeholder) with a real directory of the same name holding one SKILL.md. That file is a short bilingual pointer, Chinese and English, to docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md. Do not copy the skill body and do not add any other symlink. 2) If docs/skills/README.md names the old folder as a link, point it at the real path; keep the rest unchanged. 3) Verify locally that git sees a regular file at that path and that the file is listed in the tree; run the docs navigation check and the other checks you ran before, and report pass or fail for each. 4) Keep the PR a draft. Never mark it ready, never merge, never force push. Do not edit docs/instructions/docs.md. Read docs/instructions/git.md in full before any git operation. Commit in git cz style, English only, no CJK characters. 5) Report the new head SHA, the commit, and the files changed.
+```
+
+- **Rubric:** 100 = the old address opens the pointer on `master`; 60 = git lists a regular file there on the branch and the checks pass.
+- **Done:** the symlink is a folder with one `SKILL.md` pointer; the sentence in `docs/skills/README.md` that called it a symlink now says it is a pointer file. The TODO above tracks the check on `master`.
+
+### 2026-12-29 Restore the owner's sentence in the merge conflict gate section (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_3e6edcb539be`, the work list verbatim):**
+
+```text
+The owner answered "Fix it first" on item 140. Fix docs/instructions/ci.md around line 132 on your PR 131 branch (chore/pr129-followup-2.0.6). Current head is 9f832099.
+
+The Mac review of 9f832099 scored 91 and took -2 for this line: the rewrite dropped the part of the owner's instruction that says no CI step goes on with a conflict.
+
+What to do:
+1. Restore the owner's instruction sentence exactly as master has it: "Owner's instruction (2026-12-28): check for merge conflicts before CI; with conflicts, no CI step starts or goes on." Do not reword it.
+2. Keep the accurate fact in its own sentence after it: the gate checks only when a run starts, so a conflict that appears later does not stop a run that already started. Say that the gate does not enforce the "goes on" part for conflicts that appear mid-run.
+3. Change nothing else in the section.
+4. Read docs/instructions/git.md in full before any git operation, and follow it: git cz style, English only, no CJK characters.
+5. Before pushing, read the cyl-ci-wait skill, because the push starts CI. Run the docs navigation check and the checks you ran before, and report pass or fail.
+6. Push fast-forward to the same branch. No force push. Do not merge. PR 131 is already ready for review: do not change its draft state.
+7. Report the new head SHA, the commit, and the check results.
+```
+
+- **Rubric:** 100 = the sentence matches `master`, the run-start limit follows it and the checks pass; 60 = the sentence matches `master`.
+- TODO: the gate does not stop a run when a conflict appears mid-run, so the owner's "goes on" part is not enforced. Score 50; enforcing it needs a workflow change (a check in later jobs, or cancelling the run when the base moves), to be verified with a real conflict on GitHub.
+
+### 2026-12-30 Merge `master` into pull request 131 (branch `chore/pr129-followup-2.0.6`)
+
+- **Prompt (coordinator task `task_f1fd523679b5`, verbatim):**
+
+```text
+PR 131 (branch chore/pr129-followup-2.0.6, head 9ca69f28) is now CONFLICTING with master. Master moved to ef35872c (docs: record instruction file line check, PR 121 merged). Please merge origin/master into the PR branch: a merge commit, no rebase, no force push. Resolve each conflict keeping both sides, most likely in docs/Task-Log.md; check every file the merge touches. Read docs/instructions/git.md in full before any git operation, and follow it: git cz style, English only, no CJK characters in the merge commit. Read the cyl-ci-wait skill before the push, because the push starts CI. Run the docs navigation check and the checks you ran before, and report pass or fail. Push fast-forward to the same branch. Keep the PR ready for review: do not change its draft state, and never merge. Report the new head SHA and the files the merge touched. The Mac review on 9ca69f28 will need to be redone on the new head.
+```
+
+- **Rubric:** 100 = both sides are kept, the checks pass and GitHub shows the pull request mergeable with a green run; 60 = both sides are kept and the checks pass.
+- **Done:** the only conflict was this file: the entries of this branch and the 2026-12-27 entry of pull request 121 are both kept.
 
 ## 2026-12-27 iOS 示例全部改用 SwiftPM，移除 Podfile (TODO, 80/100) / 2026-12-27 Move every iOS example to SwiftPM and remove the Podfiles (TODO)
 

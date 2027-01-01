@@ -1,6 +1,6 @@
 // The app shell of the iOS example (CYLScenarioAppDelegate + CYLScenarioTabBarController): CYLTabBarController (its
 // HarmonyOS port, module cyltabbar) with five tabs (Scenarios, Animations, Flows, Feed, Refresh) tinted systemTeal and
-// the raised teal plus button at index 3 (image 66, center Y -24) that presents the Publish page. The SF Symbols are
+// the raised teal plus button at index 3 (image 66, title Publish) that presents the Publish page. The SF Symbols are
 // replaced by the mini program's SVG icons. The bar starts in Liquid Glass (common/ExampleStyle.ets holds the switch),
 // over the example's gradient with waves. Since 2026-12-11 iOS has four tabs (an iPhone's tab bar shows at most five
 // items); Refresh is an entry of Scenarios there.
@@ -67,13 +67,13 @@ const TABS: Tab[] = [
     $rawfile('example/tab/refresh_selected.svg')),
 ];
 
-/** The plus button (indexOfPlusButtonInTabBar 3, image 66, center Y -24). */
+/** The plus button (indexOfPlusButtonInTabBar 3, image 66). */
 function plusButton(): CYLPlusButton {
   return {
     image: $rawfile('example/tab/plus.svg'),
+    title: t('CYLScenarioActionPublish'),
     index: 3,
     imageSize: 66,
-    centerYOffset: -24,
     identifier: 'plus',
   };
 }
