@@ -80,7 +80,7 @@ fi
 
 BODY="$MARKER"$'\n'"### Example screenshots"$'\n\n'
 if [[ ${#SHOTS[@]} -eq 0 ]]; then
-  BODY+="No screenshot was produced; see the Demo jobs of [this run]($RUN_URL)."$'\n'
+  BODY+="No screenshot was produced for commit ${HEAD:0:7}; see the Demo jobs of [this run]($RUN_URL)."$'\n'
 elif [[ -z "$SHA" ]]; then
   BODY+="Screenshots: ${SHOTS[*]}. Download the \`example-screenshot-*\` artifacts from [this run]($RUN_URL)."$'\n'
 else
@@ -92,8 +92,9 @@ else
 fi
 printf '%s' "$BODY" >> "$GITHUB_STEP_SUMMARY"
 
-# One comment per pull request, updated in place; skipped without a pull request or a pushed screenshot.
-if [[ -n "${PR_NUMBER:-}" && -n "$SHA" ]]; then
+# One comment per pull request, updated in place; skipped without a pull request. A run that produced no screenshot still
+# updates it, naming its commit, so an older commit's images do not stay on the pull request as if they were current.
+if [[ -n "${PR_NUMBER:-}" && ( -n "$SHA" || ${#SHOTS[@]} -eq 0 ) ]]; then
   existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
     --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -1) || existing=""
   if [[ -n "$existing" ]]; then
