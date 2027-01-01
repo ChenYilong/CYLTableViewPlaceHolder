@@ -13,7 +13,7 @@ import {
 } from '../main/ets/hud/CYLPlaceholderHUD';
 import { CYLPlaceholderConfiguration } from '../main/ets/CYLPlaceholderConfiguration';
 import { CYLPlaceholderStackViewModel } from '../main/ets/CYLPlaceholderStackView';
-import { CYLPlaceholderActions, CYLPlaceholderScenario } from '../main/ets/CYLPlaceholderScenario';
+import { CYLPlaceholderActions, CYLPlaceholderScenario, CYLPlaceholderScenarioCatalog } from '../main/ets/CYLPlaceholderScenario';
 import { CYLPlaceholderLocalization } from '../main/ets/CYLPlaceholderLocalization';
 import { CYLPlaceholderTapHighlightStyle } from '../main/ets/CYLPlaceholderViewTypes';
 import { CYLPlaceholderNetworkMonitor, CYLPlaceholderNetworkStatus } from '../main/ets/CYLPlaceholderNetworkMonitor';
@@ -276,6 +276,141 @@ export default function placeholderHUDStatusTest() {
       clock.advance(1200);
       expect(hud.visible).assertFalse();
       expect(completions).assertEqual(1);
+    });
+
+    it('hudRepeatShowWhileVisibleKeepsTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.show();
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A repeat show of the same state while the HUD shows is an in-place update (iOS show(progress:status:) returns
+      // before present()): it does not supersede the delayed dismiss, which hides the HUD at 2 s and runs its
+      // completion when the fade ends.
+      hud.showWithStatus('Again');
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      expect(hud.status).assertEqual('Again');
+      clock.advance(999);
+      expect(hud.visible).assertTrue();
+      expect(completions).assertEqual(0);
+      clock.advance(1);
+      expect(completions).assertEqual(0);
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(1);
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudTopBarOverABoxProgressSupersedesTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.showProgress(0.4);
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A top bar over a box progress is a new presentation (iOS show(progress:status:) sends it through present(),
+      // which bumps the generation): the dismiss runs only its completion at 2 s, and the bar stays on screen.
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      hud.showProgressStatus(0.5, 'Loading');
+      expect(hud.showsTopBar).assertTrue();
+      clock.advance(1000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.showsTopBar).assertTrue();
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.showsTopBar).assertTrue();
+    });
+
+    it('hudTopBarEndingAtFullProgressSupersedesTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Loading');
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1900);
+      // A progress of 1 starts the bar's end, which is a hide (iOS dismissAnimated bumps the generation when it starts
+      // the fill): the dismiss at 2 s runs only its completion, not after the fill and the fade.
+      hud.showProgressStatus(1, 'Loading');
+      clock.advance(100);
+      expect(completions).assertEqual(1);
+      clock.advance(1000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertFalse();
+    });
+
+    it('hudResultWaitsForTheGraceTimeAndHidesAtItsDisplayTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      const duration = hud.displayDurationForString('Saved');
+      hud.showSuccessWithStatus('Saved');
+      // As iOS present(): a result waits for the grace time like any show, and its hide is counted from the call.
+      clock.advance(500);
+      expect(hud.visible).assertFalse();
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Success);
+      clock.advance(duration * 1000 - 1000);
+      expect(hud.visible).assertTrue();
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+    });
+
+    it('hudComponentsWaitForTheGraceTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      hud.showComponentsActions(CYLPlaceholderScenarioCatalog.componentsForScenario(CYLPlaceholderScenario.NoContent),
+        null);
+      clock.advance(500);
+      expect(hud.visible).assertFalse();
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Custom);
+    });
+
+    it('hudScenarioWaitsForTheGraceTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      hud.showScenarioActions(CYLPlaceholderScenario.RetryButton, null);
+      clock.advance(500);
+      expect(hud.visible).assertFalse();
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Custom);
+    });
+
+    it('hudComponentsReplaceAPendingLoadingShowAtTheGraceDeadline', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      hud.showWithStatus('Loading');
+      clock.advance(500);
+      // iOS present() replaces the content that waits (pendingShow keeps its deadline): the deadline shows the scenario,
+      // not the loading box.
+      hud.showScenarioActions(CYLPlaceholderScenario.RetryButton, null);
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Custom);
     });
 
     it('hudTopBarIsABarWithoutTheBox', 0, () => {
