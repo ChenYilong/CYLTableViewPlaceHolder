@@ -136,9 +136,7 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
     }
 
     // [EN] A MatchLayout header or footer (Material) lies over the whole list, and React Native's hit test would stop
-    //      at
-    //      it,
-    //      so no row got a press. That hit test takes a disabled view as `box-none` (its children only); with the
+    //      at it, so no row got a press. That hit test takes a disabled view as `box-none` (its children only); with the
     //      whole overlay disabled, the list under it is found. Android's own touch dispatch already reached the list.
     // [CN] MatchLayout 头部或尾部（Material）盖住整个列表，React Native 的命中测试会停在它上面，列表行收不到点击。
     //      该命中测试把禁用的视图当作 `box-none`（只看其子视图）；整个覆盖层都禁用后，就能找到下面的列表。Android 自身的触摸分发本来就能到达列表。
