@@ -92,9 +92,8 @@ else
 fi
 printf '%s' "$BODY" >> "$GITHUB_STEP_SUMMARY"
 
-# One comment per pull request, updated in place; skipped without a pull request. A run that produced no screenshot still
-# updates it, naming its commit, so an older commit's images do not stay on the pull request as if they were current.
-if [[ -n "${PR_NUMBER:-}" && ( -n "$SHA" || ${#SHOTS[@]} -eq 0 ) ]]; then
+# One comment per pull request, updated in place; skipped without a pull request or a pushed screenshot.
+if [[ -n "${PR_NUMBER:-}" && -n "$SHA" ]]; then
   existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
     --jq ".[] | select(.body | startswith(\"$MARKER\")) | .id" | head -1) || existing=""
   if [[ -n "$existing" ]]; then
