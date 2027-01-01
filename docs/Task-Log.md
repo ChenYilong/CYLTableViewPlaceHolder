@@ -146,6 +146,7 @@
 | [2026-12-27 代理说明文件行数与分类核对（已完成）](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) | [2026-12-27 Agent instruction files: line limit and categorisation check (DONE)](#2026-12-27-代理说明文件行数与分类核对已完成--2026-12-27-agent-instruction-files-line-limit-and-categorisation-check-done) |
 | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) | [2026-12-30 Screenshot comment for pull requests from forks (branch `ChenYilong/ci-fork-screenshot-comment`)](#2026-12-30-screenshot-comment-for-pull-requests-from-forks-branch-chenyilongci-fork-screenshot-comment) |
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
+| [2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位）](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) | [2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) |
 
 <!-- docs-navigation:end -->
 
@@ -5458,6 +5459,40 @@ Report: the new head SHA, the two changed spots with line numbers, the host test
   - **Not changed:** the Android fade test `CYLPlaceholderHUDFadeTest.kt` (the replacement is proposed in the final message, not applied); the captures were not committed and no device run was made.
 - **Round 14 (Orca task `task_2bbda5c8a26a`, dispatch `ctx_7e69489602b0`, 2027-01-01): self-scores removed from this branch's Task-Log lines.** Branch `fix/rn-android-hud-dismiss-and-style-taps`, head `8aae5e18` before this round. Prompt (condensed): remove the self-scores that this PR adds to this file, keep the Mac review scores with their heads and dates, keep the acceptance lines, and change no master text; then the navigation and localization checks, the markdownlint delta, and a fast-forward push. Changed: the Round 10 status (the React Native check is stated as its result on `f5b49b5a`; the log records no Mac review of that head); the Round 13 result line (the Mac score of 84 now names its head `d2ac9fa7`, from the Round 12 record, and the self-score became the result on `a4c1ad69`); and the Round 13 `Score: 90` line, now titled known gaps. Kept: the two TODO follow-up lines that end in `Score 0.`, because `docs/instructions/git.md` requires a current score on every TODO entry. Results: navigation `--check` exit 0 (29 documents); `check_localizations.py` exit 0 in a clean worktree; markdownlint delta against HEAD 0 for Task-Log (249 issues), Placeholder-HUD (9) and CHANGELOG (5).
 
+### 2026-12-26 Demo URLs point to this project's GitHub page (branch `ChenYilong/chore-code-review-task`)
+
+- **Prompt (coordinator task `task_e9f65356a8c7`, verbatim excerpt):**
+
+```text
+Owner request (26 Dec, group chat), verbatim in substance: when reviewing the project code, look for the keyword 'https' and replace the URLs used in the demonstrations with this project's GitHub URL. Example given by the owner: in the example directory, the pull-to-refresh demonstration in the webview folder uses an HTTPS URL that must be replaced.
+```
+
+- **Prompt (coordinator follow-up `msg_cbbb54508b03`, verbatim):**
+
+```text
+Owner clarified (26 Dec): find the keyword https://github.com/ in the demo code and replace those demo URLs with https://github.com/ChenYilong/CYLTableViewPlaceHolder. Start with a grep for https://github.com/ across the examples and demos, list each match (path:line, URL), change only the demo ones, and keep the rest of the spec as it is (library docs, badges, registry and API URLs, tests and CI stay). Open the draft PR and report, as before.
+```
+
+- **Requirements:** change only URLs that a demo screen loads or shows; keep attribution, licences, dependency metadata, tests and CI; open a draft pull request, do not merge.
+- **Rubric:** 100 = every demo `https://github.com/` URL replaced, matching page text updated, the rest listed with reasons, local light checks and GitHub CI green; 60 = the URLs replaced and the draft pull request open.
+- **The web demos were not checked on screen** (no device, emulator, simulator or WeChat DevTools run).
+- **Checked by CI:** on `847bfb93`, the jobs `Demo Examples/Example-Scenarios` (iOS build and launch screenshot of the first screen, not the web page) and `Android unit tests` (builds `:merged-example`) passed.
+- **Checked by reading only:** the HarmonyOS `RefreshWebPage.ets` change (HarmonyOS has no CI job) and the Mini Program mock page text.
+- TODO: open each web demo on a device or emulator and check the page it shows. Score 60.
+
+- **`ddc41624` (same branch).** Prompts (coordinator, verbatim): task `task_6dd19cdd770b`, item 1, and follow-up `msg_2fb6bf5ae6dd`.
+
+```text
+(1) CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.wxml:22 calls tableView.cyl_reloadData(), which is the legacy API. Use the current WeChat API name that the other WeChat demos use.
+```
+
+```text
+PR 113 (head ddc41624) got a read-only review of 85/100, not merge-ready: medium finding at docs/Task-Log.md:5126: the entry does not say the web demos were checked on screen. Fix: in docs/Task-Log.md state only what was checked, by reading or by CI, and say plainly that the web demos were not checked on screen. Add an entry for ddc41624 at the same place. Do not change any URL or code. Push once and reply with the new head sha. Do not merge; the PR stays draft.
+```
+
+- **Change:** the Mini Program mock page shows the `<cyl-placeholder>` component tag in place of `cyl_reloadData()`, bound as page data.
+- **Checked:** by reading; locally `node --check` on `refresh-web.js` and `npm test` (108 tests, 107 pass, 0 fail, 1 skipped); on CI the `Mini Program tests` job passed. Not checked on screen. iOS jobs on `ddc41624` were still queued when this was written.
+
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
 - **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
@@ -5649,8 +5684,8 @@ Owner asked in the group room (28 Dec): double check whether we have the same ta
 - **Outside files read** (authorized by the advisor, 2026-12-28): `../CYLSearchViewController`, its git history, workflows and the paths of its agent files and skills, to copy the two changes.
 - **Source:** its pull request 109, open on 2026-12-28: `ci: 🎡 skip CI on draft pull requests`, `docs: 📝 move skills and learn-codebase to instructions`.
 - **Rubric:** 100 = a draft runs no job, the ready run reports all 19 required contexts, job names unchanged, skills and `CLAUDE.md` load as before, the SwiftPM mirror keeps `.agents/skills` with real files; 60 = both changes in a draft pull request with the job names unchanged.
-- TODO: the ready path is not verified. Score 90; verify on a ready run that every required context reports and no job is skipped as documents-only.
-- TODO: a checkout without symlink support (Windows with `core.symlinks=false`) sees `.agents/skills` as a text file. Score unverified; a `Win…` session checks that its agent lists the skills.
+- TODO: the ready path. Score 95: on the non-draft pull request 136, head `7ce012aa`, every required context of `master` reported success and no job was skipped as documents-only (`iOS` run 52983156700, `iOS 15 runtime` run 52983156658). Left: check a run started by the `ready_for_review` event itself.
+- TODO: a checkout without symlink support (Windows with `core.symlinks=false`) sees `.agents/skills` as a text file. Unverified; a `Win…` session checks that its agent lists the skills.
 - TODO: the build, test and demo jobs of `iOS`, `iOS 15 runtime` and `Android` were not run locally for this branch. Score 0; verify them on the `ready_for_review` run.
 - TODO: after the merge, each computer whose `CLAUDE_MEM_MEMORY_WATCH_ROOTS` watches `docs/learn-codebase` changes it to `docs/instructions/learn-codebase`. Score 0; verify with the preflight script of the learn-codebase guide.
 - **Follow-up (coordinator task `task_5cead0ffa700`, Windows findings on 0de3646):** references that went through the new symlinks now name the real folders (a checkout with `core.symlinks=false` turns a symlink into a one-line text file); the symlinks stay, and `sync-spm-mirror.sh` rewrites the `plugin.json` paths for the mirror.
@@ -5893,3 +5928,43 @@ Report back in your final message:
 - the exact line that leaked, and what you changed
 - how you checked the URLs (dry run or not), and anything you could not verify
 ```
+
+### 2026-12-31 Carry the unpushed PR 129 fixes to a new draft pull request (branch `ChenYilong/pr129-local-fixes`)
+
+- **Prompt (owner's answer to item 98, verbatim):** "Push them as a new draft PR against master." The coordinator task `task_c6a1119f1fdb` asks to carry only the net change that is not already on `master` from the local branch `fix/pr129-review-findings` (pull request 129 is merged as `629453e5`), with no merge, no ready mark and no push to an existing branch.
+- **Acceptance:** 100 = every unpushed change that `master` lacks and that does not undo merged work is in a draft pull request, `actionlint` passes and the gate script gives the expected results; 60 = the gate error fix is in the draft pull request.
+- **Carried:** `12981afd` (the gate reports a conflict only for unmerged files; its comment edits are left out, because the `ci.md` section they pointed at is still on `master`) and the `ci.md` line of `28ceaeb2` (`conflict-gate` is the first job). From the review fixes `d6beefb1`: the separate draft-CI bullet in `AGENTS.md` (taken back in the follow-up below), the three draft exceptions in `ci.md` and the two unverified TODOs without scores. The local branch later took that wording back together with the section it points at; it is carried because `master` keeps the section.
+- **Already on `master`:** the `iOS 15 runtime` job of `7d1b977d`, its `ci.md` sentence, and the README label of `d6beefb1`.
+- Not applicable: `3322e784` only records owner answers, and `e2195ceb` closes TODOs that are moot only after the move back.
+- TODO: not carried, because they come from the owner decisions of 2026-12-28 and the pull request 129 merged on 2026-12-29 kept the opposite: move the skills and `learn-codebase` files back to their old paths (`b7e9b2cf`), drop the "Draft pull requests run no CI" and "Merge conflict gate" sections of `ci.md` (`f622f4c2`, `cac5027e`) and the text that pointed at them (`26f64500`). Pull request 131 edits the same files. Score 0; the owner decides whether they still apply. The local branch is kept.
+- TODO: the gate with the error fix has run on GitHub only on its clean-merge branch (`iOS` run 52983156700 on `7ce012aa`, run 53083139284 on `3afbae43`). The conflict and non-conflict failure branches are covered by `scripts/test-conflict-gate.sh`, not by a GitHub run. Score 90.
+- **Follow-up (coordinator task `task_ea70367134a2`, 2027-01-01):** review of head `3afbae43` scored 77/100. Prompt (verbatim): "Fix these in one round on top of 3afbae43, one fast-forward push. (1) Test gap, minus 8: move the merge gate out of the three workflows into one script (for example scripts/conflict-gate.sh) and test its three branches (clean merge, conflict, non-conflict failure) in scripts/test-ci-docs-only.sh or a new test script; keep the workflows calling the script. (2) docs/Task-Log.md:5747 says the gate has not run on GitHub; it has (iOS run 53083139284 on 3afbae43 and run 52983156700 on 7ce012aa). Correct the sentence. (3) docs/Task-Log.md:5494: restore the evidence that the ready-path TODO asks for, referencing run 52983156700, instead of dropping it. (4) docs/instructions/ci.md:138: describe the non-conflict failure path (git exit code, no file list). (5) AGENTS.md is 200 lines; move the added line into docs/instructions/ci.md so AGENTS.md stays under 200. (6) Write one local dry-run comment for the new head, as docs/instructions/ci.md:280 asks, saying what was run and what was not. Keep the owner line in the commit messages and the merge commit. Run actionlint, shellcheck, the docs navigation check, and the new gate tests before the push. No force push, no merge, no draft or title change. Report the new head SHA and the checks you ran. A fresh read-only review of that exact head follows the push." Acceptance: 100 = all six done, the named checks pass and one fast-forward push; 60 = the gate script and its test pushed. `AGENTS.md` is back to `master`'s text; `ci.md`, "Draft pull requests run no CI", already says what the separate bullet said. `bash scripts/test-conflict-gate.sh`: 4 of 4 cases ok.
+
+## 2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位） / 2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)
+
+**用户原文 / Original prompt (verbatim, item 185):**
+
+> Owner task on ChenYilong/CYLTableViewPlaceHolder (default branch master). Item 185.
+>
+> Steps:
+>
+> 1. Before any git operation, read docs/instructions/git.md in full. Also read docs/instructions/docs.md, but do NOT edit docs/instructions/docs.md.
+> 2. Categorise the agent-instruction files for this project: the root CLAUDE.md, AGENTS.md, any agent folder or files in the root, the instructions files, the skills files and the learn-codebase files. For each: path, purpose, line count, and where it should live. Give the table in your report before you move anything.
+> 3. Any agent instruction file in the root over 200 lines: move its relevant content into docs/instructions/ (file names that match the content), and leave a short pointer in the root file. Put skills files and instruction files in docs/instructions/. Learn-codebase content belongs at docs/learn-codebase/README.md; if that file does not exist, create it. Its content must be English only. Confirm the file is saved in the commit.
+> 4. Search the repo for references to moved paths (grep) and update them so no link breaks.
+> 5. Work on a new branch from master, for example docs/instructions-reorg. Never push to master, chore/remaining-todos-2026-12-24 or chore/release-prep-2026-12-23. Commit with a commitizen-style English message and the owner author line from git.md as the last line on its own line. Push, then open a DRAFT PR against master with gh. Do not merge, do not mark ready, do not rerun or cancel CI, no force push.
+> 6. Run the non-iOS docs checks that git.md requires for the files you changed (docs navigation, localization if docs touched). iOS builds are for the Mac session.
+> 7. Report: the categorisation table, the moved files with their new paths, any file you could not place and why, the PR link and head SHA, and the check results.
+
+| 中文 | English |
+| --- | --- |
+| 分支 `ChenYilong/task-320145b00121-item-185`（基于 `master` `38333e39`），2027-01-01。 | Branch `ChenYilong/task-320145b00121-item-185` (from `master` `38333e39`), 2027-01-01. |
+| 要求：分类代理说明文件；超过 200 行的根目录代理文件移入 `docs/instructions/`；学习代码库内容放到 `docs/learn-codebase/README.md`（英文）；更新引用；草稿 PR，不合并，不重跑或取消 CI。 | Requirements: categorise the agent instruction files; move any root agent file over 200 lines into `docs/instructions/`; put the learn-codebase content in `docs/learn-codebase/README.md`, English only; update references; draft PR, no merge, no CI rerun or cancel. |
+| 评分：100 = 分类表、行数核对、移动与引用、检查全部通过并推送；60 = 分类表、行数核对与草稿 PR。 | Score: 100 = categorisation table, line counts, moves and references, all checks passing and pushed; 60 = categorisation table, line counts and draft PR. |
+| 结果：根目录代理文件均低于 200 行：`AGENTS.md` 199、`CLAUDE.md` 2、`instructions.md` 152；根目录没有需要移动的内容。 | Result: every root agent file is under 200 lines: `AGENTS.md` 199, `CLAUDE.md` 2, `instructions.md` 152; no root content needed moving. |
+| 冲突：`docs/learn-codebase/README.md` 已是 16 行的存根，指向 `docs/instructions/learn-codebase/`；所有者于 2026-12-28 把该目录移到那里（见当日条目）。item 185 的文字与 2026-12-27 的请求相同，与 12-28 的决定相反。 | Conflict: `docs/learn-codebase/README.md` is already a 16-line stub pointing to `docs/instructions/learn-codebase/`, where the owner moved the folder on 2026-12-28 (see that day's entry). Item 185's text matches the 2026-12-27 request and reverses the 12-28 decision. |
+| 协调者决定（2027-01-01）：保留在 `docs/instructions/learn-codebase/`，不移动；`docs/learn-codebase/README.md` 保留为英文指向存根，不复制内容。 | Coordinator decision (2027-01-01): keep the folder in `docs/instructions/learn-codebase/`, no move; `docs/learn-codebase/README.md` stays the English pointer stub, with no second copy of the content. |
+| 得分 100（已决定的范围：分类、行数、检查、草稿 PR；学习代码库按决定不移动）。 | Score 100 for the decided scope (categorisation, line counts, checks, draft PR; learn-codebase not moved by decision). |
+| `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
+| `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
+| 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
