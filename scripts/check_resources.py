@@ -20,6 +20,7 @@ ANDROID = ROOT / "android/placeholder/src/main"
 HARMONY = ROOT / "CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder"
 MINI = ROOT / "CrossPlatform/wechat-miniprogram-cylplaceholder/src"
 FLUTTER = ROOT / "CrossPlatform/flutter_cylplaceholder/assets/images"
+WEB = ROOT / "CrossPlatform/web-cylplaceholder/src/images"
 ARROWS = ("CYLRefreshArrow@2x.png", "CYLRefreshTrailArrow@2x.png")
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -40,7 +41,7 @@ def expected_images():
             expected[ANDROID / "res/drawable-xxhdpi" / f"cyl_placeholder_{name}.png"] = source
             continue
         expected[ANDROID / "res/drawable-xhdpi" / f"cyl_placeholder_{name}.png"] = source
-        for folder in (HARMONY / "images", MINI / "cyl-placeholder/images", FLUTTER):
+        for folder in (HARMONY / "images", MINI / "cyl-placeholder/images", FLUTTER, WEB):
             expected[folder / f"{name}.png"] = source
     for arrow in ARROWS:
         # Android's classic arrow is still a vector drawable (docs/instructions/resources.md, "Known gaps").
@@ -56,7 +57,7 @@ def expected_images():
 def image_folders():
     """The folders that hold only copies of iOS images."""
     return [ANDROID / "res/drawable-xhdpi", ANDROID / "res/drawable-xxhdpi", HARMONY / "images",
-            MINI / "cyl-placeholder/images", MINI / "cyl-refresh/images", FLUTTER]
+            MINI / "cyl-placeholder/images", MINI / "cyl-refresh/images", FLUTTER, WEB]
 
 
 # Animation folders: (folder, files that must be there, why the others are not).

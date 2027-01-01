@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>cyl-placeholder</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  /* Dynamic Type on Apple devices; through a variable, as the system font keyword names no family. */
+  @supports (font: -apple-system-body) { body { --cyl-body-font: -apple-system-body; font: var(--cyl-body-font); } }
+  nav { display: flex; justify-content: flex-end; padding: 8px 16px; }
+  nav button { min-height: 44px; padding: 0 16px; font: inherit; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 12px 16px; border-bottom: 1px solid #8e8e9355; }
+  /* The example's icon is a black template image: white on a dark page. */
+  @media (prefers-color-scheme: dark) { cyl-placeholder::part(image) { filter: invert(1); } }
+</style>
+</head>
+<body>
+<nav><button type="button" id="clear">Clear</button></nav>
+<ul id="list"></ul>
+<cyl-placeholder id="placeholder"></cyl-placeholder>
+<script src="../src/cyl_placeholder.js"></script>
+<script>
+  // A host app sets window.cylDemo (localized texts and an icon) before this script runs.
+  const texts = {
+    heading: "Your network isn't working well",
+    hint: 'Check whether your phone is online',
+    retry: 'Retry',
+    loading: 'Loading',
+    clear: 'Clear',
+    image: '../src/images/cloud_off.png',
+    ...window.cylDemo
+  };
+  if (texts.lang) document.documentElement.lang = texts.lang;
+  const list = document.getElementById('list');
+  const placeholder = document.getElementById('placeholder');
+  const clear = document.getElementById('clear');
+  clear.textContent = texts.clear;
+
+  // The CYLTableViewPlaceHolder behaviour: the placeholder shows only while the list is empty.
+  let pending = 0;
+  function show(rows) {
+    clearTimeout(pending); // a Clear during loading cancels the rows that Retry asked for
+    list.replaceChildren(...rows.map((row) => Object.assign(document.createElement('li'), { textContent: row })));
+    placeholder.hidden = rows.length > 0;
+    placeholder.removeAttribute('loading');
+    placeholder.setAttribute('image', texts.image);
+    placeholder.setAttribute('heading', texts.heading);
+    placeholder.setAttribute('hint', texts.hint);
+    placeholder.setAttribute('button-title', texts.retry);
+  }
+
+  placeholder.addEventListener('cylaction', () => {
+    placeholder.setAttribute('loading', '');
+    placeholder.setAttribute('heading', texts.loading);
+    clearTimeout(pending);
+    pending = setTimeout(() => show(['1', '2', '3', '4', '5']), 800);
+  });
+  clear.addEventListener('click', () => show([]));
+  show([]);
+</script>
+</body>
+</html>
