@@ -5300,6 +5300,40 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
+### 2026-12-26 Demo URLs point to this project's GitHub page (branch `ChenYilong/chore-code-review-task`)
+
+- **Prompt (coordinator task `task_e9f65356a8c7`, verbatim excerpt):**
+
+```text
+Owner request (26 Dec, group chat), verbatim in substance: when reviewing the project code, look for the keyword 'https' and replace the URLs used in the demonstrations with this project's GitHub URL. Example given by the owner: in the example directory, the pull-to-refresh demonstration in the webview folder uses an HTTPS URL that must be replaced.
+```
+
+- **Prompt (coordinator follow-up `msg_cbbb54508b03`, verbatim):**
+
+```text
+Owner clarified (26 Dec): find the keyword https://github.com/ in the demo code and replace those demo URLs with https://github.com/ChenYilong/CYLTableViewPlaceHolder. Start with a grep for https://github.com/ across the examples and demos, list each match (path:line, URL), change only the demo ones, and keep the rest of the spec as it is (library docs, badges, registry and API URLs, tests and CI stay). Open the draft PR and report, as before.
+```
+
+- **Requirements:** change only URLs that a demo screen loads or shows; keep attribution, licences, dependency metadata, tests and CI; open a draft pull request, do not merge.
+- **Rubric:** 100 = every demo `https://github.com/` URL replaced, matching page text updated, the rest listed with reasons, local light checks and GitHub CI green; 60 = the URLs replaced and the draft pull request open.
+- **The web demos were not checked on screen** (no device, emulator, simulator or WeChat DevTools run).
+- **Checked by CI:** on `847bfb93`, the jobs `Demo Examples/Example-Scenarios` (iOS build and launch screenshot of the first screen, not the web page) and `Android unit tests` (builds `:merged-example`) passed.
+- **Checked by reading only:** the HarmonyOS `RefreshWebPage.ets` change (HarmonyOS has no CI job) and the Mini Program mock page text.
+- TODO: open each web demo on a device or emulator and check the page it shows. Score 60.
+
+- **`ddc41624` (same branch).** Prompts (coordinator, verbatim): task `task_6dd19cdd770b`, item 1, and follow-up `msg_2fb6bf5ae6dd`.
+
+```text
+(1) CrossPlatform/wechat-miniprogram-cylplaceholder/example/miniprogram/refresh-demos/refresh-web/refresh-web.wxml:22 calls tableView.cyl_reloadData(), which is the legacy API. Use the current WeChat API name that the other WeChat demos use.
+```
+
+```text
+PR 113 (head ddc41624) got a read-only review of 85/100, not merge-ready: medium finding at docs/Task-Log.md:5126: the entry does not say the web demos were checked on screen. Fix: in docs/Task-Log.md state only what was checked, by reading or by CI, and say plainly that the web demos were not checked on screen. Add an entry for ddc41624 at the same place. Do not change any URL or code. Push once and reply with the new head sha. Do not merge; the PR stays draft.
+```
+
+- **Change:** the Mini Program mock page shows the `<cyl-placeholder>` component tag in place of `cyl_reloadData()`, bound as page data.
+- **Checked:** by reading; locally `node --check` on `refresh-web.js` and `npm test` (108 tests, 107 pass, 0 fail, 1 skipped); on CI the `Mini Program tests` job passed. Not checked on screen. iOS jobs on `ddc41624` were still queued when this was written.
+
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
 - **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").

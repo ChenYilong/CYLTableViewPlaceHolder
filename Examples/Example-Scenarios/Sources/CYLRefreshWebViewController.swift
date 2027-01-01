@@ -81,7 +81,7 @@ final class CYLRefreshWKWebViewController: UIViewController, CYLRefreshExampleRu
         backButton.addTarget(self, action: #selector(back), for: .touchUpInside)
         webView.addSubview(backButton)
 
-        if let url = URL(string: "https://github.com/CoderMJLee/MJRefresh") {
+        if let url = URL(string: "https://github.com/ChenYilong/CYLTableViewPlaceHolder") {
             webView.load(URLRequest(url: url))
         }
         if method == "example40" {
