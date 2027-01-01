@@ -14,13 +14,15 @@ const SecondFloorFooterPage = () => <SecondFloorPage edge="footer" />;
 /**
  * [EN] The demo menu: the pages of the Flutter example (`refresh_page`, `paging_page`, `error_placeholder_page`,
  *      `placeholder_stack_page`) that this package's native components can show, a HUD page, and the styles and second floor
- *      pages (iOS: the Android native container does not take the style and floor props yet).
- * [CN] 示例菜单：Flutter 示例中此包的原生组件能展示的页面，HUD 页，以及样式页与二楼页（iOS：Android 原生容器暂不支持样式与二楼属性）。
+ *      pages (the styles page is listed for iOS). Both native containers take the floor props; the footer's second floor page is
+ *      iOS only here: it sets no `footerStyle`, and Android's default footer (auto) has no floor.
+ * [CN] 示例菜单：Flutter 示例中此包的原生组件能展示的页面，HUD 页，以及样式页与二楼页（样式页标注为 iOS）。两端原生容器都支持二楼属性；
+ *      此示例的刷新尾二楼页仅限 iOS：它未设置 `footerStyle`，而 Android 的默认刷新尾（自动）没有二楼。
  */
 const PAGES = [
   {key: 'refresh', title: 'Refresh (refresh_page)', Page: RefreshPage},
   {key: 'styles', title: 'Refresh styles (styles_page, iOS)', Page: RefreshStylesPage},
-  {key: 'second', title: 'Second floor (secondary_page, iOS)', Page: SecondFloorPage},
+  {key: 'second', title: 'Second floor (secondary_page)', Page: SecondFloorPage},
   {key: 'secondfooter', title: 'Second floor, footer (iOS)', Page: SecondFloorFooterPage},
   {key: 'paging', title: 'Paging (paging_page)', Page: PagingPage},
   {key: 'error', title: 'Error placeholder (error_placeholder_page)', Page: ErrorPlaceholderPage},
