@@ -95,12 +95,42 @@ test('dismiss hides at once and resets the activity count; dismissWithDelay wait
   hud.dismissWithDelay(2);
   advance(1999);
   assert.equal(store.getState().visible, true);
-  hud.showWithStatus('Again');
-  assert.equal(pending(), 0, 'showing cancels the pending hide');
+  // A progress is another kind than the spinner shown, so it is not in place and cancels the pending hide.
+  hud.showProgress(0.5, 'Again');
+  assert.equal(pending(), 0, 'another kind cancels the pending hide');
   advance(5000);
-  assert.deepEqual([store.getState().visible, store.getState().status], [true, 'Again']);
+  assert.deepEqual([store.getState().visible, store.getState().kind, store.getState().status], [true, 'progress', 'Again']);
   hud.dismissWithDelay(0);
   assert.equal(store.getState().visible, false);
+});
+
+// As the core (`updatesInPlace`): a spinner shown again while a spinner is shown updates in place and keeps the pending
+// delayed dismiss, so the HUD still hides when that delay ends.
+test('a spinner shown again in place keeps the pending delayed dismiss: the HUD hides at the delay', () => {
+  const { store, hud, advance, pending } = setup();
+  hud.showWithStatus('Working');
+  hud.dismissWithDelay(2);
+  advance(1000);
+  hud.showWithStatus('Again');
+  assert.equal(pending(), 1, 'the repeat spinner updates in place and keeps the pending hide');
+  assert.deepEqual([store.getState().visible, store.getState().status], [true, 'Again']);
+  advance(999);
+  assert.equal(store.getState().visible, true);
+  advance(1);
+  assert.equal(store.getState().visible, false, 'hidden at 2 s, as the Android core');
+});
+
+// As the core: a progress shown again while a progress is shown is in place too, and keeps the pending delayed dismiss.
+test('a progress shown again in place keeps the pending delayed dismiss', () => {
+  const { store, hud, advance, pending } = setup();
+  hud.showProgress(0.2, 'Downloading');
+  hud.dismissWithDelay(2);
+  advance(1000);
+  hud.showProgress(0.6, 'Downloading');
+  assert.equal(pending(), 1, 'the repeat progress updates in place and keeps the pending hide');
+  assert.equal(store.getState().progress, 0.6);
+  advance(1000);
+  assert.equal(store.getState().visible, false, 'hidden at 2 s');
 });
 
 test('showComponents lists the components and a fired action name runs the component action once per tap', () => {

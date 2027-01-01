@@ -5996,3 +5996,43 @@ Report back in your final message:
 | `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
 | `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
 | 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
+
+### 2027-01-02 PR 125 round 19: the RN store keeps a pending hide for an in-place show, the breaking list, and the unsupported claims (branch `fix/rn-android-hud-dismiss-and-style-taps`)
+
+- **Prompt (verbatim; Orca task `task_bb3ba948ef30`, dispatch `ctx_b0ad09da708c`, from the coordinator session):**
+
+> PR 125 (ChenYilong/CYLTableViewPlaceHolder, branch fix/rn-android-hud-dismiss-and-style-taps, draft). The Mac's fresh read-only review at d8c98ec3 scored 82, gate 90 not met. Six points plus one cheap check get it to about 90 or more. Do them in one fast-forward push on top of d8c98ec3.
+>
+> Rules: no force push, no rebase. No Kotlin or build change. If point (4) needs a change in the Android core, stop and report before pushing. Do not change the fade test. Do not merge, do not mark ready, do not rerun or cancel CI.
+>
+> Fix these:
+>
+> (4) React Native store divergence (required; this is a real behaviour fix). CrossPlatform/react-native-cylplaceholder/src/hud/hudStore.ts show() cancels a pending dismiss on every show. The Android core keeps a delayed dismiss when a same-kind show updates in place (CYLPlaceholderHUD.kt around lines 293 and 753). Check that reading first in the core source. If it holds, mirror it in the store: a same-kind show that updates in place keeps the pending delayed dismiss. Add a test for this scenario: showWithStatus, then dismissWithDelay(2), then showWithStatus at 1 s; the HUD hides at 2 s, as Android does. Prove the test fails on d8c98ec3 and passes after. Update the store doc comment so it no longer says that any show cancels a pending hide, if it says that. Run the React Native tests. If your reading of the core is wrong, report it and change nothing.
+>
+> (5) CHANGELOG and body breaking list. The React Native JavaScript HUD bullet is under Fixed (CHANGELOG.md line 26) and is labelled (breaking). Move it under Changed beside the Android breaking entries, keep the (breaking) label, and add the React Native JavaScript HUD change to the body's breaking list (body lines 7 to 10). Add it to the title's breaking parenthetical if it is breaking, so the title names it.
+>
+> (6) Unsupported test claims. Body line 86 says the two new store tests fail on the old store (2 of 9). Body line 111 says the change fails none of the 39 HUD tests, measured on 6d5357dd. Re-measure both on the final head, or remove them. Record the result with its SHA in docs/Task-Log.md or a PR comment.
+>
+> (7) Head SHAs in the body. Body lines 79, 84 and 93 call fe5f4c79 the final head, and line 18 says "passes on this head" with no SHA. Change each to the final head SHA, or to a named earlier SHA with its record.
+>
+> (8) PR 139 state. Body line 5 calls PR 139 "its own draft pull request". gh pr view 139 shows isDraft false and state OPEN, so it is not a draft. Fix the wording.
+>
+> (17) CHANGELOG additions-only rule. CHANGELOG.md is +19/-2 against master; the two replaced lines at about line 68 (the React Native Kotlin plugin bullet, English and Chinese) are removed. Check docs/instructions for the additions-only rule. If it applies, restore the two master lines and add the corrected wording as new lines. If it does not apply, say so in your report.
+>
+> (1) Unit-test record on the final head (closes the Mac's point 1, 3 points). Run the Android unit tests the same way as round 17 (:placeholder, :merged and :merged-example) and the React Native npm test, on the final head. Take the heavy lock for the Gradle run and release it afterwards. Post the counts as a PR comment, with the head SHA, the way earlier heads did. Do not run the emulator again for this.
+>
+> (10) API 34 claim (cheap). Body line 90 cites the 2026-12-27 emulator comment for API 34. Master Task-Log line 281 says API 34 could not boot on that machine. Unless you find a record for a current head, remove the API 34 claim from body line 90.
+>
+> Report: the final head SHA; the commit's file list (it must stay within docs, CHANGELOG, body, and the store and its test); the result of (4), (5), (6), (7), (8), (17), (1) and (10); the store test red and green result; the test counts and the head they ran on; whether the heavy lock was released; anything not run.
+
+- **Branch and start:** `fix/rn-android-hud-dismiss-and-style-taps`, starting head `d8c98ec3` (clean tree, PR 125 draft, base `master`).
+- **Acceptance:** full marks (100): points 4 to 8, 10 and 17 done and verified in the commit and the PR body, the Android unit-test counts and the npm counts recorded on the final head, and the store red and green runs recorded. Pass (60): point 4 (the store change with its test, red on `d8c98ec3`, green after, `npm test` green) and point 5 (the CHANGELOG and the body's breaking list).
+- **Status:** TODO. The score is the reviewer's to set from this record; this entry claims none.
+- **Core reading (point 4), checked first:** `updatesInPlace` in `android/placeholder/src/main/kotlin/com/cyl/placeholder/hud/CYLPlaceholderHUD.kt` (line 293) compares the HUD's current state with the new state, so a spinner or a progress shown again while the same kind is visible is in place, and `request` (line 304) then keeps `generation`; the queued `dismissWithDelay` still hides the HUD when its delay ends. A different kind, `showComponents`, `showScenario` and the timed results (`showTimed` bumps `generation` always) are not in place and skip that dismiss. The reading holds, and the store mirrors it for the spinner and the progress kinds; the icon results keep cancelling the pending hide, as the core does.
+- **Store change:** `show()` in `CrossPlatform/react-native-cylplaceholder/src/hud/hudStore.ts` keeps a pending hide when the new show is a spinner or a progress and the HUD is visible with the same kind; any other show cancels it, as before. The doc comment of `createCYLPlaceholderHUDStore` says so.
+- **Tests:** `test/placeholder_hud_store.test.ts` has two new tests (a spinner and a progress shown again in place keep the pending delayed dismiss; the spinner test is the scenario of point 4, hidden at 2 s), and the existing "something newer" step now uses a progress (another kind) instead of a repeat spinner, because a repeat spinner is now in place.
+- **Store test, red and green:** on `d8c98ec3`'s store with the new test file, 2 of 11 tests fail (`a spinner shown again in place keeps the pending delayed dismiss: the HUD hides at the delay` and `a progress shown again in place keeps the pending delayed dismiss`), 9 pass. After the store change, 11 of 11 pass.
+- **Store test on the store before Round 17 (`04fcfb16^`), with the final test file:** 4 of 11 fail: the two Round 17 tests (`showComponents counts an activity`, `a progress counts once until popActivity`) and the two new in-place tests.
+- **`npm test` (React Native library):** on `d8c98ec3` 53 node tests and 4 renderer tests, 0 failures; after the store change 55 node tests and 4 renderer tests, 0 failures.
+- **Not run here:** the TypeScript typecheck (`tsc` is not installed under the React Native root, and CI does not run it); markdownlint (no binary on this machine).
+- **CHANGELOG (point 5 and 17):** the React Native JavaScript HUD bullet moved from Fixed to Changed, beside the Android breaking entries, keeps its `(breaking)` label, and now also states the in-place rule of the store. The additions-only rule was searched in `docs/instructions` and is not there, so the two replaced Kotlin-plugin lines (`all its sources are Kotlin`) stay corrected in place, with the Java file named.

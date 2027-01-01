@@ -39,7 +39,8 @@ const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progre
  * `showComponents` and a spinner count one activity each, a progress counts once until `popActivity`, and the HUD hides when
  * the last one ends; `showProgress` with a negative value is a spinner;
  * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
- * the delay unless something newer was shown; showing anything cancels a pending hide.
+ * the delay unless something newer was shown: a spinner or a progress shown again while the same kind is visible updates in
+ * place and keeps the pending hide, as the Android core does; any other show cancels it.
  */
 export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = { set: setTimeout, clear: (h) => clearTimeout(h as never) }): CYLPlaceholderHUDStore {
   let state: CYLPlaceholderHUDState = HIDDEN;
@@ -69,7 +70,10 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
     }, milliseconds);
   };
   const show = (next: Partial<CYLPlaceholderHUDState> & { kind: CYLPlaceholderHUDKind }) => {
-    cancelPending();
+    // As the core (`updatesInPlace`): a spinner or a progress shown while the same kind is visible updates in place and keeps
+    // the pending hide; any other show cancels it.
+    const inPlace = state.visible && state.kind === next.kind && (next.kind === 'spinner' || next.kind === 'progress');
+    if (!inPlace) cancelPending();
     publish({ visible: true, progress: 0, components: [], status: undefined, ...next });
   };
   const status = (args?: Record<string, unknown>) => (typeof args?.status === 'string' ? args.status : undefined);
