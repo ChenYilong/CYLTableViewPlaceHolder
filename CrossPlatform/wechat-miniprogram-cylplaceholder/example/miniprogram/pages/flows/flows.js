@@ -2,6 +2,7 @@
 // CYLFlow cases, section 1 the network status bar, section 2 the HUD. Row icons stand in for the SF Symbols.
 const { t } = require('../../utils/l10n')
 const { showTab } = require('../../utils/page')
+const style = require('../../utils/style')
 
 /** CYLFlow: title key, API detail (not translated), icon glyph standing in for the SF Symbol, page to push. */
 const FLOWS = [
@@ -14,7 +15,7 @@ const FLOWS = [
 ]
 
 Page({
-  data: { sections: [] },
+  data: { tabInset: style.tabBarInset(), sections: [] },
   onShow() {
     showTab(this, 'flows')
     // Rebuilt on every show so the texts follow a language change.
