@@ -809,4 +809,33 @@ class CYLPlaceholderHUDTest {
         assertTrue("the progress still shows", hud.visible)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
     }
+
+    /**
+     * A show made while a box dismiss is still fading out stops the fade (iOS `present` clears `fadingOut`):
+     * the HUD stays at full alpha, and the fade's end does not remove it. Dismiss at 0 ms, show at 50 ms, checks
+     * at 350 ms and 1350 ms.
+     */
+    @Test
+    fun aShowDuringTheBoxDismissFadeStaysAtFullAlpha() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(300)
+        // Frames only as time passes (see aProgressShownWhileTheTopBarFadesSurvives), so the 150 ms fade runs
+        // on the clock.
+        // In steps: one idle of 50 ms would start the fade's first frame at its end, and the fade would still be at 1.
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        hud.dismiss()
+        repeat(5) { idle(10) }
+        assertTrue("the fade is under way when the show comes", hud.alpha < 1f)
+        hud.show()
+        idle(300)
+        assertTrue("the HUD stays on screen", hud.visible)
+        assertEquals("the fade no longer dims the HUD", 1f, hud.alpha, 0.001f)
+        assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
+        assertEquals(1, hud.activityCount)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        idle(1000)
+        assertTrue("the fade's end does not remove the new HUD", hud.visible)
+        assertEquals(1f, hud.alpha, 0.001f)
+    }
 }

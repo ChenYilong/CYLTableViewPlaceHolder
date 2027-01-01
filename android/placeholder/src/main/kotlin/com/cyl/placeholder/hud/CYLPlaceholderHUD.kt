@@ -163,7 +163,10 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     val visible: Boolean
         get() = parent != null && state != CYLPlaceholderHUDState.Hidden
 
-    /** How many [show] calls wait for [popActivity] (`activityCount`). */
+    /**
+     * How many activities wait for [popActivity] (`activityCount`): each [show], [showComponents] and [showScenario]
+     * counts once, and a progress counts once until it is popped or dismissed.
+     */
     var activityCount: Int = 0
         private set
 
@@ -178,8 +181,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      * of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). The top bar is drawn in the theme's accent color, or
      * in [foregroundColor] with [CYLPlaceholderHUDStyle.Custom]; it shows no status text (the status is its
      * accessibility label). When the progress reaches 1, or the HUD is dismissed, the bar fills to the end and then
-     * fades out. A progress of 1 while nothing is shown shows nothing. With the default [maskType] touches reach the
-     * content.
+     * fades out. A progress of 1 while nothing is shown shows nothing. With the default [maskType], touches reach
+     * the content.
      */
     var progressStyle: CYLPlaceholderHUDProgressStyle = CYLPlaceholderHUDProgressStyle.Box
 
@@ -236,8 +239,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     /**
      * Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). A
      * [showWithStatus] or [showProgress] made meanwhile keeps the same wait and shows its newest content at its
-     * deadline;
-     * [showComponents], [showScenario] and results replace a waiting HUD at once.
+     * deadline. [showComponents], [showScenario] and results replace a waiting HUD at once.
      */
     var graceTimeInterval: Double = 0.0
 
@@ -264,6 +266,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     private var generation = 0
     private var ending = false
 
+    // The box dismiss that is fading out (iOS `fadingOut`), and its completion: a show made meanwhile stops the fade
+    // (cancelBoxFade), and the completion runs then.
+    private var boxFading = false
+    private var boxFadeCompletion: CYLPlaceholderHUDDismissCompletion? = null
+
     // The grace time (iOS `pendingShow`): one timer for the show waiting to appear. The requests made meanwhile replace
     // what the timer shows ([graceShow]) and keep the timer; [graceIsBar] says whether that show is a top bar.
     private var graceRunnable: Runnable? = null
@@ -280,8 +287,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         pending?.invoke()
     }
 
-    // iOS's in-place branch, with `isVisible` = presented || pendingShow: the same state updates the shown or waiting
-    // HUD.
+    // iOS's in-place branch (`isVisible` = presented || pendingShow): the same state updates the shown or waiting HUD.
     // A box update of a shown HUD is in place even while a top bar shows (iOS removes the bar first). A top bar update
     // needs a bar shown or waiting. A fading HUD is not updated in place.
     private fun updatesInPlace(newState: CYLPlaceholderHUDState, topBarShown: Boolean): Boolean {
@@ -292,13 +298,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     /**
      * A request to show [newState] (iOS `present`). It counts as a new HUD unless [inPlace]. When the HUD is hidden and
-     * [graceTimeInterval] is set, it waits for that time; a request made meanwhile keeps the same timer and replaces
-     * what
+     * [graceTimeInterval] is set, it waits for that time; a request made meanwhile keeps that timer and replaces what
      * the timer shows. Otherwise [showNow] runs at once.
      */
     private fun request(newState: CYLPlaceholderHUDState, inPlace: Boolean, isBar: Boolean, showNow: () -> Unit) {
-        // A new request is not a fade any more (iOS clears `fadingOut` in `present`): a repeat during the wait is in
-        // place.
+        // A new request ends a fade (iOS clears `fadingOut` in `present`): a repeat during the wait is in place.
         ending = false
         if (!inPlace) generation++
         val waiting = pendingShow
@@ -328,12 +332,15 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
 
     override fun onTouchEvent(event: MotionEvent): Boolean = maskType != CYLPlaceholderHUDMaskType.None
 
+    // The system's night mode: what the `Automatic` style follows.
+    private val nightMode: Boolean
+        get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
     private val dark: Boolean
         get() = when (style) {
             CYLPlaceholderHUDStyle.Dark -> true
             CYLPlaceholderHUDStyle.Light, CYLPlaceholderHUDStyle.Custom -> false
-            CYLPlaceholderHUDStyle.Automatic ->
-                (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            CYLPlaceholderHUDStyle.Automatic -> nightMode
         }
 
     private val contentColor: Int
@@ -385,7 +392,24 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         return container
     }
 
+    /**
+     * Stops a box dismiss that is fading out, as a show made meanwhile does (iOS `present` clears `fadingOut`): the HUD
+     * is back at full alpha, and the dismiss's completion runs now, as [cancelTopBarEnd] does. The fade's end action
+     * does nothing once stopped.
+     */
+    private fun cancelBoxFade() {
+        if (!boxFading) return
+        boxFading = false
+        animate().cancel()
+        alpha = 1f
+        val completion = boxFadeCompletion
+        boxFadeCompletion = null
+        completion?.invoke()
+    }
+
     private fun present() {
+        // A show made while a box dismiss fades out stops the fade.
+        cancelBoxFade()
         val container = containerView?.let(::hostFor) ?: return
         applyLook()
         if (parent != null && parent !== container) (parent as ViewGroup).removeView(this)
@@ -475,13 +499,11 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      * ([progressStyle]), after [graceTimeInterval] when the HUD is not shown yet.
      */
     fun showProgress(progress: Float, status: CharSequence?) {
-        this.progress = progress.coerceIn(0f, 1f)
-        bar.progress = (this.progress * PROGRESS_STEPS).toInt()
+        val value = progress.coerceIn(0f, 1f)
         val topBarStyle = progressStyle == CYLPlaceholderHUDProgressStyle.TopBar
-        if (topBarStyle && this.progress >= 1f) {
-            // iOS `showTopBar` at 100 %: a waiting top bar is dropped (`dismissAnimated`), a shown one ends, and a
-            // waiting or
-            // shown spinner or box is left alone.
+        if (topBarStyle && value >= 1f) {
+            // iOS `showTopBar` at 100 %: a waiting top bar is dropped (`dismissAnimated`), a shown one ends,
+            // and a waiting or shown spinner or box is left alone.
             if (topBarWaiting) {
                 activityCount = 0
                 generation++
@@ -493,16 +515,18 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             activityCount = 0
             if (topBarFill != null) return
         }
-        if (activityCount == 0 && !(topBarStyle && this.progress >= 1f)) activityCount++
-        // After the early returns above: an ignored call (a top bar at 100 % with nothing to end) leaves the status
-        // alone.
+        if (activityCount == 0 && !(topBarStyle && value >= 1f)) activityCount++
+        // After the early returns above: an ignored call (a top bar at 100 % with nothing to end) leaves the progress
+        // and the status alone.
+        this.progress = value
+        bar.progress = (value * PROGRESS_STEPS).toInt()
         this.status = status
         presentProgress()
     }
 
     /**
-     * Presents the progress as a top bar or in the box, through [request]; it shows [status] as it is when the show
-     * runs.
+     * Presents the progress as a top bar or in the box, through [request]. It shows [status] as it is when the
+     * show runs.
      */
     private fun presentProgress() {
         if (progressStyle == CYLPlaceholderHUDProgressStyle.TopBar) {
@@ -725,9 +749,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
      */
     fun dismissWithDelay(delay: Double, completion: CYLPlaceholderHUDDismissCompletion?) {
         handler.removeCallbacks(dismissRunnable)
-        // As iOS: an immediate dismiss drops a show still waiting for its grace time; a delayed one keeps it, and drops
-        // it
-        // only when it ends the HUD.
+        // As iOS: an immediate dismiss drops a show still waiting for its grace time; a delayed one keeps it until its
+        // delay ends the HUD.
         if (delay <= 0) cancelGrace()
         // At once, so a show() right after counts from 1 even though the queued dismiss below is then skipped.
         if (delay <= 0) {
@@ -748,9 +771,20 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 parent == null -> finish.run()
                 // The top bar fills to the end first.
                 topBar.parent === this -> endTopBar(completion)
-                else -> animate().alpha(0f).setDuration(
-                    (fadeOutAnimationDuration * MILLIS_PER_SECOND).toLong()
-                ).withEndAction(finish).start()
+                else -> {
+                    boxFading = true
+                    boxFadeCompletion = completion
+                    // iOS `dismissAnimated`: a HUD shown again meanwhile (a new generation) stays;
+                    // cancelBoxFade has run the completion then.
+                    animate().alpha(0f).setDuration((fadeOutAnimationDuration * MILLIS_PER_SECOND).toLong())
+                        .withEndAction {
+                            if (boxFading && asked == generation) {
+                                boxFading = false
+                                boxFadeCompletion = null
+                                finish.run()
+                            }
+                        }.start()
+                }
             }
         }, (delay * MILLIS_PER_SECOND).toLong())
     }
