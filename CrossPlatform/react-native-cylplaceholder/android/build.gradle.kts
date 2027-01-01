@@ -12,8 +12,7 @@ apply(plugin = "com.android.library")
 
 // [EN] All main sources are Kotlin and Java (one Java file: CYLRefreshOverflowHiddenLayout.java). In a user's app the React Native template (0.87 and later) sets
 //      android.builtInKotlin=false; older versions use AGP 8, which has no built-in Kotlin. Either way the library has
-// no
-//      `kotlin` extension and the Kotlin plugin of the app's own build (React Native puts kotlin-gradle-plugin on its
+//      no `kotlin` extension and the Kotlin plugin of the app's own build (React Native puts kotlin-gradle-plugin on its
 //      classpath) is applied here; React Native's Gradle plugin then sets jvmToolchain(17) for every project with this
 //      plugin. Without it autolinking finds no CYLPlaceholderPackage and the app does not build. In this folder's own
 //      build (settings.gradle.kts) AGP's built-in Kotlin provides the extension, so the block is skipped. A failed
