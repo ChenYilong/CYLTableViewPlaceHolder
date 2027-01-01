@@ -38,7 +38,7 @@
 
 | 中文 | English |
 | --- | --- |
-| 导入模块：`import CYLTableViewPlaceHolder`。示例的 Podfile 使用 `use_frameworks!`，因此不需要桥接头文件。打开 `.xcworkspace`，而不是 `.xcodeproj`。 | Import the module: `import CYLTableViewPlaceHolder`. The example Podfiles use `use_frameworks!`, so no bridging header is needed. Open the `.xcworkspace`, not the `.xcodeproj`. |
+| 导入模块：`import CYLTableViewPlaceHolder`。示例通过 Swift Package Manager 链接本库，不需要桥接头文件。用 CocoaPods 集成时请开启 `use_frameworks!` 并打开 `.xcworkspace`。 | Import the module: `import CYLTableViewPlaceHolder`. The examples link the library through Swift Package Manager, so no bridging header is needed. With CocoaPods, use `use_frameworks!` and open the `.xcworkspace`. |
 
 ## 命名模式 / Naming pattern
 

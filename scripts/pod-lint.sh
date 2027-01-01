@@ -57,7 +57,9 @@ case "$command" in
     # Build from a clean copy so local Carthage/Build output and AppleDouble files do not leak into the archive.
     work=$(mktemp -d "${TMPDIR:-/tmp}/cyl-xcframework.XXXXXX")
     trap 'rm -rf "$work"' EXIT
-    git ls-files -z | grep -zv '/\._\|^\._' | xargs -0 -I{} rsync -R "{}" "$work/" 2>/dev/null || git archive HEAD | tar -x -C "$work"
+    # The other demo projects stay out: Carthage lists every project, and resolving Example-Scenarios' engine packages to
+    # list it times out.
+    git ls-files -z | grep -zv '/\._\|^\._' | grep -zv '^Examples/Example-' | xargs -0 -I{} rsync -R "{}" "$work/" 2>/dev/null || git archive HEAD | tar -x -C "$work"
     # The framework target links CYLTabBarController.xcframework. `carthage build` of that dependency fails: Carthage
     # lists every Xcode project in its checkout, and CYLTabBarController's Flutter example needs generated Swift
     # packages (docs/Task-Log.md, TODO). So it is built by scripts/cyltabbarcontroller-xcframework.sh, and Carthage

@@ -2,11 +2,32 @@
 
 ## Unreleased / 未发布
 
+### Added / 新增
+
+- Swift Package Manager: the `Rive` trait now also builds the `rive` refresh header (`CYLRefreshRiveHeader`). /
+  Swift Package Manager：开启 `Rive` trait 后现在也编译 `rive` 刷新头（`CYLRefreshRiveHeader`）。
+
+- Examples: the main example and `Example-Scenarios` use Swift Package Manager; no iOS example (root, `Examples/`) has a `Podfile`. /
+  示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；iOS 示例（根目录示例与 `Examples/`）都不再有 `Podfile`。
+
+### Known issues / 已知问题
+
+- Carthage source builds (a branch or commit pin, or `--no-use-binaries`) may fail with an `xcodebuild -list` timeout:
+  Carthage lists every Xcode project in the checkout, and `Example-Scenarios` resolves its animation engine packages
+  to be listed. A tagged release with the default binaries is not affected. /
+  Carthage 源码构建（按分支或提交固定版本，或 `--no-use-binaries`）可能因 `xcodebuild -list` 超时失败：Carthage 会列出
+  检出目录里的每个 Xcode 工程，而 `Example-Scenarios` 需要先解析动画引擎包。带 tag 的发布版本使用默认二进制时不受影响。
+
 ### Fixed / 修复
 
 - React Native Android: a refresh header or footer style chosen after the first layout was 0 x 0 and drew nothing; the
   refresh container now lays itself out again. /
   React Native Android：首次布局之后才选择的刷新头部或尾部样式尺寸为 0 x 0、不显示任何内容；刷新容器现在会重新布局自己。
+- HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
+  and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
+  was never sent. Both the bare file name and the bundled rawfile path get it. /
+  HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
+  此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
@@ -21,6 +42,10 @@
 
 ### Changed / 变更
 
+- Android: `CYLRefreshLayout` ends a `ScrollView` or `NestedScrollView` with bottom padding at its real end: the footer, the pull-up load, the bottom-edge drag start, the release of a held "no more data" footer and a parent's `canScrollVertically(1)` now use the padded end and wait until the padding is scrolled past (the framework's `canScrollVertically(1)` turned false one padding early). A list inside a non-scrolling wrapper is found as the layout's content and gets the same end. The example's Refresh tab lists end at the tab bar's top (owner, 2026-12-25).
+  Android：`CYLRefreshLayout` 在带底部 padding 的 `ScrollView` / `NestedScrollView` 上以真正的末尾为准：页脚、上拉加载、底边拖动起点、“没有更多数据”页脚的释放，以及父视图的 `canScrollVertically(1)` 都以带 padding 的末尾为准，要滚过 padding 后才生效（框架的 `canScrollVertically(1)` 会提前一个 padding 返回 false）。包在非滚动容器里的列表同样被找到（作为布局的内容），并以同样的末尾为准。示例的刷新页列表在标签栏顶部结束（owner 2026-12-25）。
+- HarmonyOS: `CYLRefreshContainer` samples the scroller after a scroll made by code (`beginRefreshingWithDuration`, the back footer) until it settles, as it does after a fling, so `atEnd` is current when the footer is placed. Not verified on a device.
+  HarmonyOS：`CYLRefreshContainer` 在代码滚动（`beginRefreshingWithDuration`、底部页脚）之后像甩动之后一样采样滚动位置直到停止，使页脚放置时 `atEnd` 是最新的。未在真机上验证。
 - Versions (owner's decision, 2026-12-26): the React Native package and the Mini Program package are 1.110.0, because CYLTabBarController master's `s.version` is now 1.110.0 and their 1.101.2 publish jobs were refused (nothing of theirs reached npm). Android stays 1.101.2 (the React Native package keeps depending on it), iOS and Flutter stay 2.0.5. /
   版本（owner 2026-12-26 决定）：React Native 包和小程序包为 1.110.0，因为 CYLTabBarController master 的 `s.version` 现在是 1.110.0，它们的 1.101.2 发布任务被拒绝（两个包都没有任何版本到达 npm）。Android 仍是 1.101.2（React Native 包继续依赖它），iOS 和 Flutter 仍是 2.0.5。
 - Versions (owner's decision, 2026-12-23): Android (`io.github.chenyilong:cyl-table-view-place-holder` and `-refresh`; `-refresh-rive` is from source only and is not published in this release) and the HarmonyOS packages (`cylplaceholder` and the two adapter packages) are set to 1.101.2, the `s.version` floor of CYLTabBarController master (React Native and the Mini Program too, until the 2026-12-26 entry above); iOS (podspec) and Flutter (pubspec) are 2.0.5. Nothing is uploaded and no tag is created by this change; `scripts/publish-platforms.sh` now passes `--version` to `publish-android.sh`, so the version it checked is the one it uploads. /

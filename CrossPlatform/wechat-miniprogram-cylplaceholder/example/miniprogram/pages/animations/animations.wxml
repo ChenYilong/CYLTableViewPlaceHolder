@@ -4,7 +4,7 @@
   <view class="bar__button" hover-class="bar__button--pressed" bindtap="showNotice">{{sourcesTitle}}</view>
 </view>
 <view wx:if="{{sections.length === 0}}" class="empty gradient">{{emptyText}}</view>
-<view class="inset gradient">
+<view class="inset animations gradient" style="--cyl-tab-inset: {{tabInset}}">
   <block wx:for="{{sections}}" wx:for-item="section" wx:for-index="sectionIndex" wx:key="title">
     <view class="section__header">{{section.title}}</view>
     <view class="section__body">

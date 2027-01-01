@@ -41,3 +41,41 @@ test('the background is pale in light mode and deep in dark mode, the same every
     for (const wave of style.WAVES) assert.ok(colors[wave.tone].opacity < 1)
   }
 })
+
+test('a tab page reserves exactly the tab bar, in both styles', () => {
+  // The covered height comes from the tab bar's own stylesheet, not from a copy of its numbers.
+  const css = fs.readFileSync(path.join(__dirname, '../example/miniprogram/libs/cyl-tab-bar-controller-miniprogram/cyl-tab-bar/index.wxss'), 'utf8')
+  const rule = (selector) => {
+    const match = css.match(new RegExp('\\n' + selector.replace(/\./g, '\\.') + ' \\{([^}]*)\\}'))
+    assert.ok(match, selector)
+    return match[1]
+  }
+  const declared = (body, property) => {
+    const match = body.match(new RegExp('(?:^|\\s)' + property + ':\\s*([^;]+);'))
+    assert.ok(match, property)
+    return match[1].trim()
+  }
+  const bar = rule('.cyl-tab-bar')
+  const liquid = rule('.cyl-style-liquidGlass')
+  assert.strictEqual(style.tabBarInset(), `calc(${declared(liquid, 'height')} + ${declared(liquid, 'bottom')})`)
+  style.setFlat(true)
+  // The flat bar keeps the classic height: the --cyl-bar-height fallback, plus the home indicator's safe area.
+  assert.ok(!/(?:^|\s)height:/.test(rule('.cyl-style-flatDesign')))
+  const barHeight = declared(bar, 'height').match(/var\(--cyl-bar-height, ([^)]+)\)/)[1]
+  assert.strictEqual(style.tabBarInset(), `calc(${barHeight} + ${declared(bar, 'padding-bottom')})`)
+  style.setFlat(false)
+  for (const page of ['scenarios', 'animations', 'flows']) {
+    const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
+    assert.ok(file('.wxml').includes('--cyl-tab-inset: {{tabInset}}'), page)
+    assert.ok(file('.wxss').includes('padding-bottom: var(--cyl-tab-inset);'), page)
+    // Set from the first render, before onShow: an empty custom property would give no padding.
+    assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
+  }
+  // The pages with a refresh footer give the covered area to cyl-refresh: it is the footer's area.
+  for (const page of ['feed', 'refresh']) {
+    const file = (ext) => fs.readFileSync(path.join(__dirname, '../example/miniprogram/pages', page, page + ext), 'utf8')
+    assert.ok(file('.wxml').includes('bottom-overlay-inset="{{tabInset}}"'), page)
+    assert.ok(!file('.wxss').includes('padding-bottom'), page)
+    assert.ok(file('.js').includes('tabInset: style.tabBarInset()'), page)
+  }
+})

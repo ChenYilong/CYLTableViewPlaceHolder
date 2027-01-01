@@ -3,6 +3,7 @@
 // NOTICE.animations.
 const { t } = require('../../utils/l10n')
 const { showTab } = require('../../utils/page')
+const style = require('../../utils/style')
 const { sections, noticePath } = require('./animation_list')
 
 /** Like ByteCountFormatter (.file style): "981 bytes", "12 KB", "1.2 MB". */
@@ -14,7 +15,7 @@ function formatBytes(bytes) {
 }
 
 Page({
-  data: { sections: [], sourcesTitle: '', emptyText: '' },
+  data: { tabInset: style.tabBarInset(), sections: [], sourcesTitle: '', emptyText: '' },
   onLoad() {
     this.setData({
       sections: sections.map((section) => ({

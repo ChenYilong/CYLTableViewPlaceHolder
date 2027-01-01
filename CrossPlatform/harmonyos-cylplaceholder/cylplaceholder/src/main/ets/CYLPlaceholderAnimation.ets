@@ -332,6 +332,22 @@ export function CYLPlaceholderAnimationURLWithOptions(URL: string, options: Reco
   return CYLPlaceholderAnimationFileOfURL(URL) + '#' + items.join('&');
 }
 
+/**
+ * A bundled file given by its name or its rawfile path, with the Rive options it needs to draw anything (as iOS `scenarioAnimationOptions`).
+ * iOS names only Success's state machine; this player also needs the "Trigger explosion" input to fire the burst:
+ * without it the icon stayed empty on every play.
+ */
+export function CYLPlaceholderBundledAnimationURL(name: string, path: string): string {
+  const file = 'CYLPlaceholderSuccess.riv';
+  if (name !== file && name !== 'cylplaceholder/animations/' + file) {
+    return path;
+  }
+  const options: Record<string, string> = {};
+  options[CYLPlaceholderAnimationOptionRiveStateMachine] = 'State Machine 1';
+  options[CYLPlaceholderAnimationOptionRiveTriggerInput] = 'Trigger explosion';
+  return CYLPlaceholderAnimationURLWithOptions(path, options);
+}
+
 /** Whether the URL names a sandbox file (an absolute path or "file://") rather than a rawfile path. */
 export function CYLPlaceholderAnimationIsSandboxURL(URL: string): boolean {
   return URL.startsWith('/') || URL.startsWith('file://');

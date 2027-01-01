@@ -3,7 +3,7 @@
 This folder contains the project's example and reproduction applications.
 Each example inherits the repository instructions and any instructions in its
 own folder. Keep upstream attribution and use the repository root as the local
-CocoaPods dependency path.
+Swift package (no CocoaPods).
 
 ## Tag: Testing scenario (`testing`)
 
@@ -41,7 +41,7 @@ and a Swift-friendly core" in the root `instructions.md`). Current state:
 | `Example-objc-01` | Swift (the name is historical) | Done |
 | `Example-objc-02` | Swift (the name is historical) | Done (CI compile pending) |
 | `Example-Scenarios` | Swift (9 files), core API only | Done (CI compile pending) |
-| `Example` (main app, root workspace) | Swift (6 files), embeds `CYLTableViewPlaceHolderFramework` | Done (CI compile pending) |
+| `Example` (main app, root workspace) | Swift (6 files), links the root package product `CYLTableViewPlaceHolder` | Done (CI compile pending) |
 | `Example-placeholder` | — | Retired (a copy of the third-party KLTableViewAndCollectionViewPlaceholder, Objective-C; upstream: https://github.com/klaus01/KLTableViewAndCollectionViewPlaceholder, MIT, credited in `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party`) |
 
 ## Tag: Code and architecture (`code`)
