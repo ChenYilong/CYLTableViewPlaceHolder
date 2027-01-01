@@ -5419,6 +5419,32 @@ Stay draft. No merge, no ready change, no force push. If the emulator cannot run
     - **Not run:** `connectedDebugAndroidTest` on the emulator after the manifest commit (test-only change, outside the React Native example APK); `scripts/check-lint.sh`, `lintDebug`, ast-grep; the iOS jobs (Mac session); GitHub CI (the pull request is a draft, which runs no CI).
     - **Captures:** kept in the local work folder (per-build logs and screenshots), not committed.
 
+- **Round 11 (Orca task `task_419215edff30`, dispatch of the same coordinator, 2027-01-01): two review fixes on PR 125 (HarmonyOS HUD docs and a delayed-dismiss completion).** Branch `fix/rn-android-hud-dismiss-and-style-taps`, head `d2ac9fa7` before this round. Status: TODO (both fixes are in and the batch passed; the score is the reviewer's to set, and the red run of the new test is not recorded under "Results").
+  - **Prompt (dispatch text, verbatim):**
+
+```text
+PR 125 head is d2ac9fa7 (draft, mergeable). The Mac read-only review scored 84 against the gate of 90. Fix these two on the same branch, fast-forward only, then report the new head SHA. Read docs/instructions/git.md first. Static edits first, then one test batch. Stay draft. No merge, no ready change, no force push, no CI rerun or cancel. Do not touch iOS files.
+
+1. Stale doc (-5): docs/Placeholder-HUD.md line 124, the HarmonyOS row, in BOTH the Chinese and English text. It says HarmonyOS dismissWithDelay cancels the grace timer and the waiting show even when the delay ends after grace (the box does not appear). The code and the host test hudDelayedDismissEndingAfterTheGraceTimeShowsThenHidesTheWaitingHUD do the opposite, and line 91 and CHANGELOG say the opposite. Rewrite line 124 to match the code (a delay that ends after grace shows the waiting box, then hides it), in both languages.
+
+2. Parity bug (-3): CYLPlaceholderHUD.ets around lines 1077-1082 (supersedeDelayedDismissForNewWait) cancels the earlier delayed dismiss timer and never runs its completion. iOS scheduleDismiss (CYLPlaceholderHUD.swift around 965-971) runs the completion when the generation changed. Failing case: graceTimeInterval = 1, HUD idle, dismissWithDelayCompletion(2, cb), then show(): iOS calls cb at 2 s; HarmonyOS never does. Match iOS: run the cancelled completion in that path, and add a host test that fails without the change (cb must be called at 2 s).
+
+Do NOT do these two yet; the owner decides them. Leave them as they are on this head:
+- Whether RN A/B captures or logs go into a repo asset folder (the owner rule says captures stay local; leave the Task-Log as it is).
+- Whether the HarmonyOS change is split into its own PR or the PR is retitled.
+
+Also, for your report: the Mac says the Android instrumented fade test CYLPlaceholderHUDFadeTest.kt (around lines 24-36) uses real-time Thread.sleep(50) against a 150 ms fade, so it may pass without the fix on a slow emulator. Do not change that test now; say whether you think it is flaky and which deterministic check would replace it.
+
+Report: the new head SHA, the two changed spots with line numbers, the host test name, and anything not run.
+```
+
+  - **Requirements:** (1) `docs/Placeholder-HUD.md` line 124 (HarmonyOS grace row) says what the code does, in Chinese and English; (2) `CYLPlaceholderHUD.ets` (`supersedeDelayedDismissForNewWait`): a delayed dismiss superseded by a new show runs its completion at its own time and does not hide the show; (3) a host test that fails without (2); (4) one test batch; fast-forward push; report the new head SHA.
+  - **Context:** the Mac read-only review of `d2ac9fa7`; the two points are the deductions of its score (84 against the gate of 90). The Android fade test (`CYLPlaceholderHUDFadeTest.kt`, real-time `Thread.sleep(50)` against a 150 ms fade) is not changed in this round; the flakiness question is answered in the report only.
+  - **Results (2027-01-01):**
+    - **Test batch (one run, `scripts/build.sh test`, DevEco hvigor on the Windows host):** `cylplaceholder` 154 tests, 0 failures, 0 errors, including the new `hudDelayedDismissSupersededByANewShowRunsItsCompletionAtItsTime` (its `[pass]` line is in the coverage log); `entry` 3 tests, 0 failures; `assembleHar` and `assembleHap` built. The first attempt ended after the build steps without test output (the background wrapper stopped), so the same batch was run again in the foreground; the log is local.
+    - **Not run:** the red run of the new test without the change. By code reading, without the change the dismiss timer is cancelled, so its completion is never called and the assertion at 2 s fails; this is not yet shown by a run.
+    - **Android fade test** (`CYLPlaceholderHUDFadeTest.kt`, real-time `Thread.sleep`): not changed in this round; the reasoning is in the PR comment, not recorded here.
+
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
 - **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
