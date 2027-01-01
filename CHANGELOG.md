@@ -22,20 +22,12 @@
 
 - Android: another HUD (`showComponents`, a result, a different spinner or progress) shown after `dismissWithDelay` was
   hidden by that earlier delayed dismiss. It now stays and only the completion of the old dismiss runs; the same spinner or
-  progress updated in place is still hidden, both as on iOS. Known limit, not changed here: on the box HUD, a show made while its dismiss is already fading out is still removed when the fade ends (iOS keeps it). This reaches apps with the next Android release. /
+  progress updated in place is still hidden, both as on iOS. /
   Android：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
-  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。已知限制，本次未改：盒式 HUD 在关闭淡出期间再显示的内容，淡出结束时仍会被移除（iOS 会保留）。下一个 Android 版本起生效。
-- Android: `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until
-  `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. Behavior changes: after a `show` and a `showComponents` or `showScenario`, one `popActivity` no longer hides the HUD; it takes two. A progress now counts as one activity too, so a progress followed by a `show` needs one more `popActivity` than before. /
-  Android：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。
-  顶部进度条达到 100 % 时结束其计数。行为变化：`show` 之后再调用 `showComponents` 或 `showScenario`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度现在也计为一次活动，因此进度之后再 `show` 需要比以前多一次 `popActivity`。
-- Android: a show that waits for `graceTimeInterval` keeps one timer, as on iOS: a repeat spinner or progress, and a spinner or top
-  bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind
-  shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once,
-  so the spinner no longer overwrites them. A top bar at 100 % ends only a top bar that shows or waits. A delayed `dismissWithDelay` that ends after the grace deadline now lets the waiting HUD appear at the deadline, then hides it at its own time; before, it dropped the wait at once, so the box never appeared. While a show waits, `state` reads `Loading` or `Progress`; before, it read `Hidden` until the HUD appeared. /
-  Android：等待 `graceTimeInterval` 的显示只用一个计时器，与 iOS 一致：重复的加载或进度，以及替换等待中加载或顶部进度条的显示，都在第一次到期时
-  显示；等待期间设置的文字在到期时显示；等待期间显示的另一种 HUD 不会被之前的延迟关闭隐藏。`showComponents` 与 `showScenario` 立即替换
-  等待中的加载，加载不再覆盖它们。顶部进度条达到 100 % 时只结束已显示或正在等待的顶部进度条。延迟的 `dismissWithDelay` 在宽限时间到期之后才结束时，等待中的 HUD 会在到期时出现，并在延迟结束时隐藏；此前它立即取消等待，方框从不出现。等待期间 `state` 读作 `Loading` 或 `Progress`；此前在 HUD 出现前一直是 `Hidden`。
+  显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。
+- Android: a show made while a box dismiss is still fading out now stops the fade and stays on screen at full opacity, as on iOS;
+  before, the fade's end removed it. This reaches apps with the next Android release. /
+  Android：盒式 HUD 的关闭仍在淡出时再显示，现在会停止淡出并以完全不透明保持显示，与 iOS 一致；此前淡出结束时会将其移除。下一个 Android 版本起生效。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。
@@ -59,6 +51,12 @@
 
 ### Changed / 变更
 
+- Android (breaking): `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. Breaking: after a `show` and a `showComponents` or `showScenario`, one `popActivity` no longer hides the HUD; it takes two. A progress now counts as one activity too, so a progress followed by a `show` needs one more `popActivity` than before. /
+  Android（破坏性变更）：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。顶部进度条达到 100 % 时结束其计数。破坏性变更：`show` 之后再调用 `showComponents` 或 `showScenario`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度现在也计为一次活动，因此进度之后再 `show` 需要比以前多一次 `popActivity`。
+- Android (breaking): a show that waits for `graceTimeInterval` keeps one timer, as on iOS: a repeat spinner or progress, and a spinner or top bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once, so the spinner no longer overwrites them. A top bar at 100 % ends only a top bar that shows or waits. A delayed `dismissWithDelay` that ends after the grace deadline now lets the waiting HUD appear at the deadline, then hides it at its own time; before, it dropped the wait at once, so the box never appeared. A show that starts a new wait supersedes a delayed dismiss asked for before it, as on iOS. Breaking: while a show waits, `state` reads `Loading` or `Progress`; before, it read `Hidden` until the HUD appeared. /
+  Android（破坏性变更）：等待 `graceTimeInterval` 的显示只用一个计时器，与 iOS 一致：重复的加载或进度，以及替换等待中加载或顶部进度条的显示，都在第一次到期时显示；等待期间设置的文字在到期时显示；等待期间显示的另一种 HUD 不会被之前的延迟关闭隐藏。`showComponents` 与 `showScenario` 立即替换等待中的加载，加载不再覆盖它们。顶部进度条达到 100 % 时只结束已显示或正在等待的顶部进度条。延迟的 `dismissWithDelay` 在宽限时间到期之后才结束时，等待中的 HUD 会在到期时出现，并在延迟结束时隐藏；此前它立即取消等待，方框从不出现。开始新等待的显示会取代之前的延迟关闭，与 iOS 一致。破坏性变更：等待期间 `state` 读作 `Loading` 或 `Progress`；此前在 HUD 出现前一直是 `Hidden`。
+- HarmonyOS (breaking): a delayed `dismissWithDelay` now keeps a show that waits for `graceTimeInterval`: a delay that ends after the grace deadline lets the waiting HUD appear at the deadline and hides it at its own time (before, the wait was dropped at once); a delay that ends before the deadline still drops it. A show that starts a new wait supersedes a delayed dismiss asked for before it, as on iOS. HarmonyOS `state` is unchanged: it still reads `Hidden` while a show waits. /
+  HarmonyOS（破坏性变更）：延迟的 `dismissWithDelay` 现在会保留等待 `graceTimeInterval` 的显示：延迟在宽限时间到期之后才结束时，等待中的 HUD 会在到期时出现，并在自身的时间隐藏（此前立即取消等待）；延迟在到期前结束时，仍会取消等待。开始新等待的显示会取代之前的延迟关闭，与 iOS 一致。HarmonyOS 的 `state` 未变：等待期间仍为 `Hidden`。
 - Android: `CYLRefreshLayout` ends a `ScrollView` or `NestedScrollView` with bottom padding at its real end: the footer, the pull-up load, the bottom-edge drag start, the release of a held "no more data" footer and a parent's `canScrollVertically(1)` now use the padded end and wait until the padding is scrolled past (the framework's `canScrollVertically(1)` turned false one padding early). A list inside a non-scrolling wrapper is found as the layout's content and gets the same end. The example's Refresh tab lists end at the tab bar's top (owner, 2026-12-25).
   Android：`CYLRefreshLayout` 在带底部 padding 的 `ScrollView` / `NestedScrollView` 上以真正的末尾为准：页脚、上拉加载、底边拖动起点、“没有更多数据”页脚的释放，以及父视图的 `canScrollVertically(1)` 都以带 padding 的末尾为准，要滚过 padding 后才生效（框架的 `canScrollVertically(1)` 会提前一个 padding 返回 false）。包在非滚动容器里的列表同样被找到（作为布局的内容），并以同样的末尾为准。示例的刷新页列表在标签栏顶部结束（owner 2026-12-25）。
 - HarmonyOS: `CYLRefreshContainer` samples the scroller after a scroll made by code (`beginRefreshingWithDuration`, the back footer) until it settles, as it does after a fling, so `atEnd` is current when the footer is placed. Not verified on a device.

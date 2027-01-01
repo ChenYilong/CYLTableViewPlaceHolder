@@ -14,6 +14,7 @@
 | [顶部进度条（HarmonyOS）](#顶部进度条harmonyos--top-progress-bar-harmonyos) | [Top progress bar (HarmonyOS)](#顶部进度条harmonyos--top-progress-bar-harmonyos) |
 | [顶部进度条（iOS）](#顶部进度条ios--top-progress-bar-ios) | [Top progress bar (iOS)](#顶部进度条ios--top-progress-bar-ios) |
 | [演示与限制](#演示与限制--demo-and-limits) | [Demo and limits](#演示与限制--demo-and-limits) |
+| [TODO：HUD 评审项 4 与 5（不改行为）](#todohud-评审项-4-与-5不改行为--todo-hud-review-items-4-and-5-no-behaviour-change) | [TODO: HUD review items 4 and 5 (no behaviour change)](#todohud-评审项-4-与-5不改行为--todo-hud-review-items-4-and-5-no-behaviour-change) |
 
 <!-- docs-navigation:end -->
 
@@ -165,3 +166,10 @@ build() {
 | 已验证（2026-11-12，本机 Xcode 27、iOS 27.2 模拟器，Example-Scenarios › Flows › HUD）：显示、带文字、进度、成功、错误、提示、图片、带取消按钮的组件、场景（Uploading）与三次显示/三次 pop 都显示图标与文字，图标在方框中居中；142 个单元测试通过。不支持 SVProgressHUD 的 tvOS、`UI_APPEARANCE_SELECTOR` 外观代理、`ringThickness`/`ringRadius`（不绘制圆环）、模糊效果（方框为实色）、`motionEffectEnabled` 与 `maxSupportedWindowLevel`。未验证：PAG / Rive 作为 `loadingAnimationFileName` 时在方框中的画面，VoiceOver 与最大字号下的方框。 | Verified (2026-11-12, local Xcode 27, iOS 27.2 simulator, Example-Scenarios › Flows › HUD): show, with a status, progress, success, error, info, image, components with a Cancel button, a scenario (Uploading) and three shows / three pops all show their icon and text, the icon centered in the box; 142 unit tests pass. Not supported from SVProgressHUD: tvOS, `UI_APPEARANCE_SELECTOR` appearance proxies, `ringThickness` / `ringRadius` (no ring is drawn), a blur (the box is a solid color), `motionEffectEnabled` and `maxSupportedWindowLevel`. Not verified: PAG or Rive as `loadingAnimationFileName` in the box, and the box with VoiceOver and the largest text sizes. |
 
 ![HUD 的 10 种状态：方框是一个 CYLPlaceholderView / The 10 HUD states: the box is one CYLPlaceholderView](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTableViewPlaceHolder/docs/assets/cyl-placeholder-hud-states.png)
+
+## TODO：HUD 评审项 4 与 5（不改行为） / TODO: HUD review items 4 and 5 (no behaviour change)
+
+| 中文 | English |
+| --- | --- |
+| TODO（评审项 4，2027-01-01，PR 125）：Android 上 `showComponents`、`showScenario` 与定时结果（`showInfoWithStatus` 等）会立即替换等待宽限时间的加载或进度，而不是等到宽限时间到期。iOS 是否相同本轮未核实；本次不改行为。 | TODO (review item 4, 2027-01-01, PR 125): on Android, `showComponents`, `showScenario` and the timed results (`showInfoWithStatus` and the like) replace a spinner or progress that waits for its grace time at once, not at its deadline. Whether iOS does the same was not checked in this round; no behaviour change here. |
+| TODO（评审项 5）：Android 的 `visible` 在显示等待宽限时间期间为 false；iOS 的 `isVisible` 为 `presented || pendingShow`，等待期间为 true。本次不改行为。 | TODO (review item 5): Android `visible` reads false while a show waits for its grace time; iOS `isVisible` is `presented || pendingShow`, true while it waits. No behaviour change here. |

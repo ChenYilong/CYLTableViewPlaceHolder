@@ -120,7 +120,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `status` | The status text. | `CYLPlaceholderHUD.status` |
 | `CYLPlaceholderHUD` `progress` | The progress, 0 to 1. | `CYLPlaceholderHUD.progress` |
 | `CYLPlaceholderHUD` `visible` | Whether the HUD is on screen. | `CYLPlaceholderHUD.visible` |
-| `CYLPlaceholderHUD` `activityCount` | How many [show] calls wait for [popActivity]. | `CYLPlaceholderHUD.activityCount` |
+| `CYLPlaceholderHUD` `activityCount` | How many activities wait for [popActivity]: each [show], [showComponents] and [showScenario] counts once, and a progress counts once until it is popped or dismissed. | `CYLPlaceholderHUD.activityCount` |
 | `CYLPlaceholderHUD` `containerView` | The container the HUD covers. | `CYLPlaceholderHUD.containerView` |
 | `CYLPlaceholderHUD` `style` | The colors. | `CYLPlaceholderHUD.style` |
 | `CYLPlaceholderHUD` `maskType` | What covers the screen. | `CYLPlaceholderHUD.maskType` |
