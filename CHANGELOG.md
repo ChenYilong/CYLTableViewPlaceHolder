@@ -26,6 +26,9 @@
   HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
   此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
 
+- HarmonyOS: a delayed `dismissWithDelay` that a show starting a new grace wait supersedes now runs its completion at the delay's own time; before, the dismiss was cancelled and its completion never ran. The new show is not hidden, as on iOS. /
+  HarmonyOS：被之后开始的新宽限等待取代的延迟 `dismissWithDelay` 现在会在延迟结束时执行完成回调；此前该关闭被取消，完成回调从不执行。新显示不会被隐藏，与 iOS 一致。
+
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with
@@ -40,6 +43,8 @@
 
 ### Changed / 变更
 
+- HarmonyOS (breaking): a delayed `dismissWithDelay` now keeps a show that waits for `graceTimeInterval`: a delay that ends after the grace deadline lets the waiting HUD appear at the deadline and hides it at its own time (before, the wait was dropped at once); a delay that ends before the deadline still drops it. A show that starts a new wait supersedes a delayed dismiss asked for before it, as on iOS. HarmonyOS `state` is unchanged: it still reads `Hidden` while a show waits. /
+  HarmonyOS（破坏性变更）：延迟的 `dismissWithDelay` 现在会保留等待 `graceTimeInterval` 的显示：延迟在宽限时间到期之后才结束时，等待中的 HUD 会在到期时出现，并在自身的时间隐藏（此前立即取消等待）；延迟在到期前结束时，仍会取消等待。开始新等待的显示会取代之前的延迟关闭，与 iOS 一致。HarmonyOS 的 `state` 未变：等待期间仍为 `Hidden`。
 - Android: `CYLRefreshLayout` ends a `ScrollView` or `NestedScrollView` with bottom padding at its real end: the footer, the pull-up load, the bottom-edge drag start, the release of a held "no more data" footer and a parent's `canScrollVertically(1)` now use the padded end and wait until the padding is scrolled past (the framework's `canScrollVertically(1)` turned false one padding early). A list inside a non-scrolling wrapper is found as the layout's content and gets the same end. The example's Refresh tab lists end at the tab bar's top (owner, 2026-12-25).
   Android：`CYLRefreshLayout` 在带底部 padding 的 `ScrollView` / `NestedScrollView` 上以真正的末尾为准：页脚、上拉加载、底边拖动起点、“没有更多数据”页脚的释放，以及父视图的 `canScrollVertically(1)` 都以带 padding 的末尾为准，要滚过 padding 后才生效（框架的 `canScrollVertically(1)` 会提前一个 padding 返回 false）。包在非滚动容器里的列表同样被找到（作为布局的内容），并以同样的末尾为准。示例的刷新页列表在标签栏顶部结束（owner 2026-12-25）。
 - HarmonyOS: `CYLRefreshContainer` samples the scroller after a scroll made by code (`beginRefreshingWithDuration`, the back footer) until it settles, as it does after a fling, so `atEnd` is current when the footer is placed. Not verified on a device.
