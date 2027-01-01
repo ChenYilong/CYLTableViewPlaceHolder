@@ -5383,6 +5383,42 @@ When done, report: the new head SHA, the emulator result for item 1 with and wit
     - **Not run here:** `scripts/check-lint.sh` as a whole (the pinned ast-grep and detekt builds exist only for macOS arm64 and Linux x86_64, so the Windows Git Bash run stops at `lint-tool.sh`); Android `lintDebug`; ast-grep on the Kotlin rules; GitHub CI (the pull request is a draft, which runs no CI).
     - **Decisions:** the 12 CYLTabBarController-only `.gitignore` patterns are still not added (the same decision as the earlier rounds); the `connectedDebugAndroidTest` dependency set uses the AndroidX test libraries that the local Gradle cache already holds (1.6.2 and 1.2.1).
 
+- **Round 10 (Orca task `task_3a29224ebddb`, dispatch of the same coordinator, 2027-01-01): the React Native style-tap fix needs an emulator proof on the PR 125 head.** Status: score 100 for the React Native style-tap proof (the emulator A/B and the test that fails without the fix are under "Results"); TODO for the SonarCloud re-analysis of the new head (the two androidTest manifest issues, `xml:S6358` and `xml:S5332`), which a draft pull request does not run (no CI).
+  - **Prompt (dispatch text, verbatim):**
+
+```text
+Thanks for round 9 (head f5b49b5a). One gap against item 67, whose done means say each of the two fixes is proven on an emulator. Your report covers the Android box fade with an emulator test, but not the React Native style-tap fix (CYLRefreshContainerTouchTest.kt and CYLRefreshOverflowHiddenLayout.java).
+
+Please do this before the Mac reviews the head:
+1. Say whether the RN style-tap fix has an emulator proof on f5b49b5a, with a test that fails without the fix.
+2. If it does not, add that proof as a fast-forward commit on the PR 125 branch.
+3. Then report the final head SHA, and only then. The Mac will review one head.
+
+Stay draft. No merge, no ready change, no force push. If the emulator cannot run, say so and name the blocker.
+```
+
+  - **Requirements:** (1) an emulator proof of the RN style-tap fix on the head: the release APK of the React Native example with the fix taps the style chips and changes the style, the same APK with the touch fix reverted does not; (2) a test that fails without the fix (`CYLRefreshContainerTouchTest`, the React Native library's Robolectric test) on the head; (3) the final head SHA reported after the proof commit.
+  - **Acceptance:** 100 = (1) and (2) on the head, with the repository's local dry run of the React Native unit tests green and posted; 60 = (2) on the head and (1) recorded from the earlier run.
+  - **Context:** the fix is commit `637aae19` (the overflow-hidden superclass of `CYLRefreshContainerView`). The earlier emulator proof was made on `637aae19d` (PR body, "the emulator proof ... was made on 637aae19d"), not on the head.
+  - **Results (2027-01-01):**
+    - **1. RN style-tap proof on the head:** missing on `f5b49b5a` (the earlier proof was made on `637aae19d`). Now proven with two release APKs of the React Native example, built from the `f5b49b5a` sources: `head` (`CYLRefreshContainerView` on `CYLRefreshOverflowHiddenLayout`) and `no-fix` (superclass reverted to `CYLRefreshLayout`). The no-fix build recompiled the reverted class (`cyl-rn:compileReleaseKotlin` ran; its `classes.dex` differs from the head build, `classes2.dex` is identical).
+    - **Emulator:** `Medium_Phone_API_37.0` (Android 17, API 37, x86_64) on port 5556, cold boot (`-no-snapshot-load -no-boot-anim`); each build installed with `adb install -r` and checked by pulling the installed base APK and comparing checksums (head `cb8de467`, no-fix `704b1196`). Shut down afterwards (`adb emu kill`; the qemu process exited).
+    - **Method:** per row, a fresh start (`am force-stop`, `am start`), open "Refresh styles", tap the chip, read the title from `uiautomator dump`.
+
+      | Step | Tap | no-fix | head |
+      |:---|:---|:---|:---|
+      | control, row 1 | "material" | `Refresh styles: material` (2 runs) | `Refresh styles: material` |
+      | row 2 | "phoenix" | unchanged, `Refresh styles: classic` (2 runs) | `Refresh styles: phoenix` |
+      | row 3 | "rive" | unchanged (2 runs) | `Refresh styles: rive` |
+      | row 2 | "delivery" | unchanged (2 runs) | `Refresh styles: delivery` |
+      | pull | swipe down on the list | `Pull Down To Refresh` to `Refreshing…` | same |
+
+    - **2. Test that fails without the fix:** `CYLRefreshContainerTouchTest.theRestingHeaderDoesNotTakeTheTouchesOfTheViewAbove` (Robolectric). With the superclass reverted: 1 failure (`AssertionError` at `CYLRefreshContainerTouchTest.kt:36`, expected tag 11, was 21), BUILD FAILED. On the head it passes; the React Native unit suite has 35 tests, 0 failures, 0 errors.
+    - **Local dry run:** `scripts/ci-android-tests.sh clone-tabbar clone-classifymenu publish rn-tests` on `f5b49b5a` (JDK 17, local Maven repository): exit 0. After the manifest commit, `:placeholder:processDebugAndroidTestManifest --offline`: exit 0, and the merged androidTest manifest carries `allowBackup="false"` and `usesCleartextTraffic="false"`.
+    - **SonarCloud (coordinator request):** two open issues on `android/placeholder/src/androidTest/AndroidManifest.xml`: `xml:S6358` (backup safety, MAJOR) and `xml:S5332` (clear-text traffic, tag `cryptography`, impact LOW). Both are fixed by `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` on the test host's `<application>`. S5332 applies by its rule text, but the test host makes no network call (`src/androidTest` has no URL or HTTP client), so the attribute only removes the implicit default on older Android and changes no test behaviour.
+    - **Not run:** `connectedDebugAndroidTest` on the emulator after the manifest commit (test-only change, outside the React Native example APK); `scripts/check-lint.sh`, `lintDebug`, ast-grep; the iOS jobs (Mac session); GitHub CI (the pull request is a draft, which runs no CI).
+    - **Captures:** kept in the local work folder (per-build logs and screenshots), not committed.
+
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
 - **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
