@@ -588,7 +588,11 @@ export class CYLPlaceholderHUD {
       this.waitForGrace(state, () => this.presentProgress(determinate, this.statusValue));
       return;
     }
-    this.beginPresentation(state);
+    if (determinate && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar) {
+      this.beginTopBarPresentation();
+    } else {
+      this.beginPresentation(state);
+    }
     this.presentProgress(determinate, status);
   }
 
@@ -624,6 +628,8 @@ export class CYLPlaceholderHUD {
     this.cylNotifyChange();
     this.present();
     if (this.progressValue >= 1) {
+      // As iOS dismissAnimated: starting the bar's end is a hide, which supersedes the dismisses asked for before it.
+      this.generation++;
       this.endTopBar(null);
     }
   }
@@ -727,7 +733,7 @@ export class CYLPlaceholderHUD {
     actions: Map<CYLPlaceholderAction, CYLPlaceholderActionHandler> | null = null): void {
     this.actions = actions;
     this.generation++;
-    this.showContent(CYLPlaceholderHUDState.Custom, null, null,
+    this.showContentAfterGrace(CYLPlaceholderHUDState.Custom, null, null,
       CYLPlaceholderStackViewModel.initWithComponents(components, actions));
   }
 
@@ -736,7 +742,7 @@ export class CYLPlaceholderHUD {
     actions: Map<CYLPlaceholderAction, CYLPlaceholderActionHandler> | null = null): void {
     this.actions = actions;
     this.generation++;
-    this.showContent(CYLPlaceholderHUDState.Custom, null, null,
+    this.showContentAfterGrace(CYLPlaceholderHUDState.Custom, null, null,
       CYLPlaceholderStackViewModel.initWithScenario(scenario, actions));
   }
 
@@ -942,16 +948,15 @@ export class CYLPlaceholderHUD {
 
   private showTimed(state: CYLPlaceholderHUDState, image: ResourceStr | null, status: string | null): void {
     this.activityCountValue = 0;
-    this.cancelTimer(this.graceTimer);
-    this.graceTimer = -1;
     this.generation++;
-    this.showContent(state, status, image, null);
+    this.showContentAfterGrace(state, status, image, null);
     const presenter = cylHUDPresenter;
     if (this.hapticsEnabled && presenter !== null &&
       (state === CYLPlaceholderHUDState.Success || state === CYLPlaceholderHUDState.Error)) {
       presenter.haptic(this, state);
     }
-    // As iOS present(dismissAfter:): the timed hide runs only when no show or dismiss came after this one.
+    // As iOS present(dismissAfter:): the timed hide runs only when no show or dismiss came after this one, and it is
+    // counted from this call, not from the grace deadline.
     const generation = this.generation;
     this.scheduler.schedule(() => {
       if (generation === this.generation) {
@@ -1067,6 +1072,31 @@ export class CYLPlaceholderHUD {
     if (!this.visible || this.stateValue !== state) {
       this.generation++;
     }
+  }
+
+  /**
+   * A top-bar progress (iOS show(progress:status:) with `.topBar`): a bar that shows and is not fading updates in place
+   * and bumps nothing; any other top-bar progress, over a box progress too, is a new presentation (iOS present()).
+   */
+  private beginTopBarPresentation(): void {
+    if (!this.topBarShown || !this.visible || this.topBarFading) {
+      this.generation++;
+    }
+  }
+
+  /**
+   * Shows the content at once, or after graceTimeInterval when the HUD is not shown yet (iOS present(), pendingShow):
+   * a show that waits replaces the one waiting, and the wait keeps its deadline.
+   */
+  private showContentAfterGrace(state: CYLPlaceholderHUDState, status: string | null, image: ResourceStr | null,
+    stack: CYLPlaceholderStackViewModel | null): void {
+    if (this.graceTimeInterval > 0 && !this.visible) {
+      this.waitForGrace(state, () => this.showContent(state, status, image, stack));
+      return;
+    }
+    this.cancelTimer(this.graceTimer);
+    this.graceTimer = -1;
+    this.showContent(state, status, image, stack);
   }
 
   /**
