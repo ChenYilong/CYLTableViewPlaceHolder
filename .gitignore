@@ -129,3 +129,12 @@ docs/todo/**/memory/
 
 # CodeGraph local index, at the root and in any platform folder
 .codegraph/
+
+# Added 2027-01-01 from CYLTabBarController .gitignore: per-user Xcode and IDE files, provisioning profiles. Its
+# example and cylclassifymenu paths are CYLTabBarController-only and are left out.
+.idea/
+*.mobileprovision
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.moved-aside
