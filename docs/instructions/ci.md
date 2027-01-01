@@ -129,7 +129,7 @@ the same two lines.
 
 ## Merge conflict gate
 
-Owner's instruction (2026-12-28): check for merge conflicts before CI; with conflicts, no CI step starts or goes on.
+Owner's instruction (2026-12-28): check for merge conflicts before CI; with conflicts, no CI step starts or goes on. The CI gate checks only when a run starts, so a conflict that appears later does not stop a run that already started: the gate does not enforce the "goes on" part for conflicts that appear mid-run.
 
 - **Before a push or any CI step by hand:** check that the branch merges with its base (`git merge-tree --write-tree origin/<base> HEAD`
   exits 0, or `gh pr view <number> --json mergeable`). With a conflict, resolve it first.
