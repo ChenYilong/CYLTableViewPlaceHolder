@@ -754,6 +754,51 @@ final class CYLRefreshTabBarAreaTests: XCTestCase, UITableViewDataSource {
         }
     }
 
+    // [EN] Writing back the inset that is there (another edge, unchanged) is not an app value for the bottom: removal
+    //      and hiding the bar leave what they leave without the write.
+    // [CN] 原样写回现有 inset（其他边，未改变）不算应用给底部的值：移除刷新尾、隐藏标签栏后的结果与不写时相同。
+    func testAnUnchangedWriteBackKeepsTheFooterItsInsetWithoutInsetAdjustment() {
+        for (back, loading) in [(false, false), (true, true), (true, false)] {
+            for app in [CGFloat(0), 40] {
+                for hideBar in [false, true] {
+                    var left: [CGFloat] = []
+                    for writesBack in [false, true] {
+                        let (table, tabs) = makeTable(footer: CYLRefreshAutoNormalFooter(refreshingBlock: {}),
+                                                      tabBar: true)
+                        table.cylFooter = nil
+                        table.contentInsetAdjustmentBehavior = .never
+                        table.contentInset.bottom = app
+                        let footer: CYLRefreshFooter
+                        if back && !loading {
+                            footer = restingFooterView(back: true)
+                            table.cylFooter = footer
+                        } else {
+                            footer = restingFooter(back: back, in: table)
+                        }
+                        spin()
+                        if writesBack {
+                            table.contentInset.top = table.contentInset.top
+                            spin()
+                        }
+                        if hideBar {
+                            tabs?.tabBar.isHidden = true
+                            table.setNeedsLayout()
+                            footer.setNeedsLayout()
+                        } else {
+                            table.cylFooter = nil
+                        }
+                        spin()
+                        left.append(table.contentInset.bottom)
+                        window?.isHidden = true
+                    }
+                    let name = "back \(back), loading \(loading), app \(app), bar hidden \(hideBar)"
+                    XCTAssertEqual(left[1], left[0], accuracy: 0.5, name)
+                    if !hideBar { XCTAssertEqual(left[1], app, accuracy: 0.5, "\(name): the app's own") }
+                }
+            }
+        }
+    }
+
     // [EN] The header's own writes, also ones that change nothing, take nothing from the footer: removal leaves 0.
     // [CN] 刷新头自己的写入（包括没有任何改变的写入）不会拿走刷新尾的部分：移除后剩 0。
     func testAHeaderRefreshLeavesTheFooterItsOwnInsetWithoutInsetAdjustment() {

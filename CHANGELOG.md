@@ -26,9 +26,10 @@
   HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
   此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
 
-- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a `contentInset` the app assigns that equals
-  the current one now stays after the refresh footer is removed. /
-  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，应用赋的与当前值相同的 `contentInset` 现在在移除刷新尾后保留。
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a bottom inset the app sets to the bar's
+  height now stays after the refresh footer is removed. To tell it apart, the footer keeps its own inset 1/1024 pt below
+  that height, so compare `contentInset.bottom` with a tolerance. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，应用设为标签栏高度的底部 inset 现在在移除刷新尾后保留。为区分二者，刷新尾让自己的 inset 比该高度小 1/1024 pt，因此比较 `contentInset.bottom` 时应带容差。
 - iOS: a hidden refresh footer under a bottom tab bar with `contentInsetAdjustmentBehavior = .never` now keeps the bar's area
   reserved in `contentInset.bottom`, also after the app writes the inset, so the last row stays above the bar. /
   iOS：`contentInsetAdjustmentBehavior = .never` 时，底部标签栏上方的隐藏刷新尾现在仍在 `contentInset.bottom` 中保留标签栏区域（应用写入 inset 后也是如此），末行不再被标签栏盖住。
@@ -54,12 +55,12 @@
   A list that ends at the top of a translucent bar, or of a drawn flat-style bar (pinned to the safe area), keeps the
   footer inside the list, as before. A spring-back footer loading under a bar follows a list moved off the bar.
   A footer the app hides (`isHidden = true`) reserves only the part of an opaque bar that the safe area leaves out,
-  until the safe area covers it (nothing under `.never`).
+  until the safe area covers it; under `.never` it keeps the bar's area (below).
   This covers iOS only; the other platforms are in their own pull requests.
   See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
   iOS（本项只覆盖 iOS，其他平台在各自的 PR 中）：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
   “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
-  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下设置刷新尾时已存在、不小于刷新尾高度且大于标签栏的应用 inset（例如键盘）之上仍保留刷新尾，设置时刷新尾隐藏或之后隐藏再显示同样如此。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时页面自己的 `additionalSafeAreaInsets` 输入栏同样如此，扁平样式下导航控制器标签页内页面的输入栏或工具栏亦然；加在页面视图之外的仍被当作自绘标签栏。固定在 `UITableViewController` 页面的 frame 或安全区域布局参考线上、起点高于页面下缘的输入栏算作页面自己的输入栏。底部未到达窗口底部的标签控制器相对它自身的视图判断。示例的 Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars`，标签栏不透明的宿主应用同样需要设置。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。止于半透明标签栏或扁平样式自绘标签栏顶部的列表（固定到安全区域）仍像以前一样把刷新尾放在列表内。在标签栏下加载中的回弹刷新尾会跟随移出标签栏区域的列表。应用隐藏的刷新尾（`isHidden = true`）只预留安全区域未包含的不透明标签栏部分，安全区域覆盖后归还（`.never` 下不预留）。
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下设置刷新尾时已存在、不小于刷新尾高度且大于标签栏的应用 inset（例如键盘）之上仍保留刷新尾，设置时刷新尾隐藏或之后隐藏再显示同样如此。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时页面自己的 `additionalSafeAreaInsets` 输入栏同样如此，扁平样式下导航控制器标签页内页面的输入栏或工具栏亦然；加在页面视图之外的仍被当作自绘标签栏。固定在 `UITableViewController` 页面的 frame 或安全区域布局参考线上、起点高于页面下缘的输入栏算作页面自己的输入栏。底部未到达窗口底部的标签控制器相对它自身的视图判断。示例的 Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars`，标签栏不透明的宿主应用同样需要设置。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。止于半透明标签栏或扁平样式自绘标签栏顶部的列表（固定到安全区域）仍像以前一样把刷新尾放在列表内。在标签栏下加载中的回弹刷新尾会跟随移出标签栏区域的列表。应用隐藏的刷新尾（`isHidden = true`）只预留安全区域未包含的不透明标签栏部分，安全区域覆盖后归还；`.never` 下保留标签栏区域（见下文）。
 - Arrow-style pull-to-refresh: the arrow now turns over at the pull threshold and back, as on iOS and Android. HarmonyOS: it never turned (and after a refresh the old spinner stayed in its place), because the builder that draws it took the control's model as a by-value argument, which ArkUI does not observe (the frame animation the same builders draw follows the state now too; a Lottie view set per state still does not). React Native: it jumped to the turned position without an animation. /
   箭头样式的下拉刷新：箭头现在在达到下拉阈值时翻转、退回时转回，与 iOS 和 Android 一致。HarmonyOS：原来根本不翻转（刷新过一次后，原处还停留着旧的转圈图标），因为绘制它的 builder 按值接收控件模型，ArkUI 不观察这种参数（同一批 builder 绘制的帧动画现在也跟随状态；按状态设置的 Lottie 视图仍不跟随）。React Native：原来没有动画，直接跳到翻转后的位置。
 - Android: an app built with R8 (Flutter's `flutter build apk --release` does this) failed at `minifyRelease` with

@@ -174,9 +174,10 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
     open override func scrollViewContentInsetDidChange(_ change: [AnyHashable: Any]?) {
         super.scrollViewContentInsetDidChange(change)
         if updatingReservedInset { return }
-        // [EN] The app wrote the very value the footer had left there: it is the app's now, and stays after removal.
-        // [CN] 应用写入了与刷新尾留下的相同的值：该值从此属于应用，移除刷新尾后保留。
-        if reservedUnderBar && scrollView?.contentInsetAdjustmentBehavior == .never && isRewrite(change) {
+        // [EN] The app wrote the height the footer had reserved: it is the app's now, and stays after removal.
+        // [CN] 应用写入了刷新尾预留的高度：该值从此属于应用，移除刷新尾后保留。
+        if reservedUnderBar, let scrollView = scrollView, scrollView.contentInsetAdjustmentBehavior == .never,
+           isUnmarked(scrollView.contentInset.bottom, of: writtenInset) {
             reservedInset = 0
             recordUnderBar = nil
         }
@@ -317,7 +318,8 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         let wasUpdating = updatingReservedInset
         updatingReservedInset = true
         forgetOverwrittenInset(in: scrollView)
-        let delta = value - reservedPart(in: scrollView)
+        let marked = markedInset(value, in: scrollView)
+        let delta = marked - reservedPart(in: scrollView)
         let underBar = tabBarOverlap(of: scrollView) != nil
         if !underBar, reservedUnderBar, scrollView.contentInsetAdjustmentBehavior == .never, value > 0,
            reservedInset > 0, abs(scrollView.contentInset.bottom - writtenInset) > 0.5 {
@@ -325,9 +327,9 @@ open class CYLRefreshAutoFooter: CYLRefreshFooter {
         } else if underBar && value > 0 && delta != 0 {
             recordUnderBar = nil
         }
-        reservedInset = value
+        reservedInset = marked
         reservedUnderBar = underBar
-        writingInset { scrollView.cylInsetB += delta }
+        scrollView.cylInsetB += delta
         writtenInset = scrollView.contentInset.bottom
         updatingReservedInset = wasUpdating
     }

@@ -409,9 +409,10 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     open override func scrollViewContentInsetDidChange(_ change: [AnyHashable: Any]?) {
         super.scrollViewContentInsetDidChange(change)
         if updatingRestingInset { return }
-        // [EN] The app wrote the very value the footer had left there: the resting part is the app's now.
-        // [CN] 应用写入了与刷新尾留下的相同的值：静止部分从此属于应用。
-        if scrollView?.contentInsetAdjustmentBehavior == .never && isRewrite(change) {
+        // [EN] The app wrote the height the footer had reserved: the resting part is the app's now.
+        // [CN] 应用写入了刷新尾预留的高度：静止部分从此属于应用。
+        if let scrollView = scrollView, scrollView.contentInsetAdjustmentBehavior == .never,
+           isUnmarked(scrollView.contentInset.bottom - (holdsLoadingInset ? lastBottomDelta : 0), of: writtenInset) {
             restingInset = 0
             loadingRestingPart = 0
         }
@@ -476,7 +477,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     private func holdLoadingInset(_ bottom: CGFloat, in scrollView: UIScrollView) {
         loadingRestingPart = containedRestingInset(in: scrollView)
         lastBottomDelta = bottom - scrollView.cylInsetB
-        writingInset { scrollView.cylInsetB = bottom }
+        scrollView.cylInsetB = bottom
         loadingWritten = scrollView.contentInset.bottom
         holdsLoadingInset = true
         appWroteOverLoading = false
@@ -495,7 +496,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
               underBar || (openedUnderBar && abs(scrollView.contentInset.bottom - loadingWritten) < 0.5) else { return }
         noteAppWrite(in: scrollView)
         let own = loadingRestingPart + lastBottomDelta
-        let resting = restingPart(in: scrollView, without: own)
+        let resting = markedInset(restingPart(in: scrollView, without: own), in: scrollView)
         var added = lastBottomDelta
         if !appWroteOverLoading {
             let room = roomUnderTabBar(in: scrollView, added: own - resting) ?? cylH
@@ -507,7 +508,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         let delta = resting + added - own
         if abs(delta) >= 0.5 || abs(resting - loadingRestingPart) >= 0.5 {
             updatingRestingInset = true
-            writingInset { scrollView.cylInsetB += delta }
+            scrollView.cylInsetB += delta
             updatingRestingInset = false
             loadingWritten = scrollView.contentInset.bottom
             if abs(resting - loadingRestingPart) >= 0.5 {
@@ -548,11 +549,12 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
     }
 
     private func reserveAtRest(_ value: CGFloat, in scrollView: UIScrollView) {
-        let delta = value - containedRestingInset(in: scrollView)
+        let marked = markedInset(value, in: scrollView)
+        let delta = marked - containedRestingInset(in: scrollView)
         if delta == 0 { return }
         updatingRestingInset = true
-        restingInset = value
-        writingInset { scrollView.cylInsetB += delta }
+        restingInset = marked
+        scrollView.cylInsetB += delta
         writtenInset = scrollView.contentInset.bottom
         updatingRestingInset = false
     }
@@ -625,7 +627,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         if !restorePagingOffset, let scrollView = scrollView, CYLRefreshOffsetDriver.isNeeded(for: scrollView), slowAnimationDuration > 0 {
             // FIX: issue #1627 / #1507: see offsetDriver.
             let from = scrollView.cylOffsetY
-            writingInset { scrollView.cylInsetB -= lastBottomDelta }
+            scrollView.cylInsetB -= lastBottomDelta
             // FIX: issue MJRefresh#1146
             // [EN] New rows arrived: the offset is left to UIKit. With self-sizing rows, the next layout corrects it for the
             //      rows above that reloadData laid out at their estimate; a moving offset would override that and jump.
@@ -658,7 +660,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
             self.endRefreshingAnimationBeginAction?()
 
             if let scrollView = self.scrollView {
-                self.writingInset { scrollView.cylInsetB -= self.lastBottomDelta }
+                scrollView.cylInsetB -= self.lastBottomDelta
             }
             if restorePagingOffset {
                 self.scrollView?.cylOffsetY = self.pagingRestingOffset
@@ -808,7 +810,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         let bottom = scrollViewOriginalInset.bottom + height
         let target = happenOffsetY + height
         UIView.animate(withDuration: slowAnimationDuration, animations: {
-            self.writingInset { self.scrollView?.cylInsetB = bottom }
+            self.scrollView?.cylInsetB = bottom
             self.scrollView?.contentOffset = CGPoint(x: self.scrollView?.cylOffsetX ?? 0, y: target)
         }, completion: { _ in
             self.secondaryOpenedBlock?()
@@ -826,7 +828,7 @@ open class CYLRefreshBackFooter: CYLRefreshFooter {
         let bottom = scrollViewOriginalInset.bottom
         let target = max(happenOffsetY, -scrollViewOriginalInset.top)
         UIView.animate(withDuration: slowAnimationDuration, animations: {
-            self.writingInset { self.scrollView?.cylInsetB = bottom }
+            self.scrollView?.cylInsetB = bottom
             self.scrollView?.contentOffset = CGPoint(x: self.scrollView?.cylOffsetX ?? 0, y: target)
         }, completion: { _ in
             self.secondaryClosing = false
