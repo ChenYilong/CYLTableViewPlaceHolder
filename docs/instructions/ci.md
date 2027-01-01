@@ -135,7 +135,10 @@ Owner's instruction (2026-12-28): check for merge conflicts before CI; with conf
   exits 0, or `gh pr view <number> --json mergeable`). With a conflict, resolve it first.
 - **In CI:** `ios.yml`, `android.yml` and `ios15-runtime.yml` start with the job `conflict-gate`, and `changes` needs it, so
   a failed gate skips every other job, with one exception. On a pull request it checks out the head commit and merges the base branch with
-  `--no-commit --no-ff`; a conflict fails it and lists the files.
+  `--no-commit --no-ff`; a conflict fails it and lists the files. Any other failure of `git merge` (a missing base branch,
+  an untracked file in the way) fails it with git's exit code and message, and no file list. The three jobs call
+  `scripts/conflict-gate.sh <base branch>` (the head's copy, or the base branch's for a head older than the script), and
+  `scripts/test-conflict-gate.sh` tests it in the `shellcheck` job.
 - **Exception, `iOS 15 runtime`:** its context is required, and a skipped required check counts as passing. So when the gate
   fails or is cancelled, the job `iOS 15 runtime` runs on `ubuntu-latest` and fails in its first step, instead of being
   skipped. It is still skipped when the gate passes and `Changes (iOS 15 runtime)` fails. The other required jobs of
