@@ -177,6 +177,8 @@
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
 | [2027-01-01 pull request #108：隐藏刷新尾与自绘标签栏](#2027-01-01-pull-request-108隐藏刷新尾与自绘标签栏--2027-01-01-pull-request-108-hidden-footer-and-custom-bar) | [2027-01-01 pull request #108: hidden footer and custom bar](#2027-01-01-pull-request-108隐藏刷新尾与自绘标签栏--2027-01-01-pull-request-108-hidden-footer-and-custom-bar) |
 | [2027-01-01 pull request #108：未改变的 inset 写回](#2027-01-01-pull-request-108未改变的-inset-写回--2027-01-01-pull-request-108-an-unchanged-inset-write-back) | [2027-01-01 pull request #108: an unchanged inset write-back](#2027-01-01-pull-request-108未改变的-inset-写回--2027-01-01-pull-request-108-an-unchanged-inset-write-back) |
+| [2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位）](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) | [2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) |
+| [2027-01-01 pull request 108：与 master 的合并冲突已解决](#2027-01-01-pull-request-108与-master-的合并冲突已解决--2027-01-01-pull-request-108-merge-conflict-with-master-resolved) | [2027-01-01 pull request 108: merge conflict with master resolved](#2027-01-01-pull-request-108与-master-的合并冲突已解决--2027-01-01-pull-request-108-merge-conflict-with-master-resolved) |
 
 <!-- docs-navigation:end -->
 
@@ -6042,3 +6044,57 @@ Report back in your final message:
 | 日期 2027-01-01，分支 `ChenYilong/acceptance-criterion`（起点 `b457b9e1`）。协调会话派发给 Mac 会话，原文见英文栏。 | Date 2027-01-01, branch `ChenYilong/acceptance-criterion` (from `b457b9e1`), a Mac session. Task text, verbatim: "Fresh read-only review of PR 108 head b457b9e1ebdf05e6bf07815fbd63f44295be7c6a scored raw 65, gate 74, below 90 (review https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/108#pullrequestreview-6579744967). The fix for the app inset after removal holds, but isRewrite adds a case worse than master: an unchanged write contentInset.top = contentInset.top under a tab bar with .never leaves 83 instead of 0 or 40 after footer removal, and 127 instead of 44 after the tab bar is hidden. Job: (1) fix that case so the last row is never hidden and the result is no worse than master; (2) add a failing-then-passing test for it; (3) correct CHANGELOG.md line 57. Run lint, docs check, and the iOS 26.5 unit and rotation tests locally before the push. Then one fast-forward push on top of b457b9e1, no force push, no merge, no ready, no title or body change, no CI rerun. Report the new head SHA. A fresh read-only review of that exact head follows the push. Owner rule: the gate is 90 with only accepted limits a to d excluded; the unhide case under .never and the 44 pt gap are not accepted limits." |
 | 满分 100：未改变的写回不再改变结果，同值应用写入仍保留，测试先失败后通过，本地检查通过，复评不低于 90。及格 60：修复与测试已推送。 | Full marks (100): an unchanged write-back changes nothing, the app's write of the bar height still stays, the test fails first and then passes, local checks pass, review 90 or more. Pass (60): fix and test pushed. |
 | TODO（分数 0）：评审扣分 2（隐藏再显示后键盘上方缺 44 pt）、3、4、5、7 不在本任务内，未修改。 | TODO (score 0): review deductions 2 (the 44 pt above the keyboard after hide and show), 3, 4, 5 and 7 are outside this task and unchanged. |
+
+## 2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位） / 2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)
+
+**用户原文 / Original prompt (verbatim, item 185):**
+
+> Owner task on ChenYilong/CYLTableViewPlaceHolder (default branch master). Item 185.
+>
+> Steps:
+>
+> 1. Before any git operation, read docs/instructions/git.md in full. Also read docs/instructions/docs.md, but do NOT edit docs/instructions/docs.md.
+> 2. Categorise the agent-instruction files for this project: the root CLAUDE.md, AGENTS.md, any agent folder or files in the root, the instructions files, the skills files and the learn-codebase files. For each: path, purpose, line count, and where it should live. Give the table in your report before you move anything.
+> 3. Any agent instruction file in the root over 200 lines: move its relevant content into docs/instructions/ (file names that match the content), and leave a short pointer in the root file. Put skills files and instruction files in docs/instructions/. Learn-codebase content belongs at docs/learn-codebase/README.md; if that file does not exist, create it. Its content must be English only. Confirm the file is saved in the commit.
+> 4. Search the repo for references to moved paths (grep) and update them so no link breaks.
+> 5. Work on a new branch from master, for example docs/instructions-reorg. Never push to master, chore/remaining-todos-2026-12-24 or chore/release-prep-2026-12-23. Commit with a commitizen-style English message and the owner author line from git.md as the last line on its own line. Push, then open a DRAFT PR against master with gh. Do not merge, do not mark ready, do not rerun or cancel CI, no force push.
+> 6. Run the non-iOS docs checks that git.md requires for the files you changed (docs navigation, localization if docs touched). iOS builds are for the Mac session.
+> 7. Report: the categorisation table, the moved files with their new paths, any file you could not place and why, the PR link and head SHA, and the check results.
+
+| 中文 | English |
+| --- | --- |
+| 分支 `ChenYilong/task-320145b00121-item-185`（基于 `master` `38333e39`），2027-01-01。 | Branch `ChenYilong/task-320145b00121-item-185` (from `master` `38333e39`), 2027-01-01. |
+| 要求：分类代理说明文件；超过 200 行的根目录代理文件移入 `docs/instructions/`；学习代码库内容放到 `docs/learn-codebase/README.md`（英文）；更新引用；草稿 PR，不合并，不重跑或取消 CI。 | Requirements: categorise the agent instruction files; move any root agent file over 200 lines into `docs/instructions/`; put the learn-codebase content in `docs/learn-codebase/README.md`, English only; update references; draft PR, no merge, no CI rerun or cancel. |
+| 评分：100 = 分类表、行数核对、移动与引用、检查全部通过并推送；60 = 分类表、行数核对与草稿 PR。 | Score: 100 = categorisation table, line counts, moves and references, all checks passing and pushed; 60 = categorisation table, line counts and draft PR. |
+| 结果：根目录代理文件均低于 200 行：`AGENTS.md` 199、`CLAUDE.md` 2、`instructions.md` 152；根目录没有需要移动的内容。 | Result: every root agent file is under 200 lines: `AGENTS.md` 199, `CLAUDE.md` 2, `instructions.md` 152; no root content needed moving. |
+| 冲突：`docs/learn-codebase/README.md` 已是 16 行的存根，指向 `docs/instructions/learn-codebase/`；所有者于 2026-12-28 把该目录移到那里（见当日条目）。item 185 的文字与 2026-12-27 的请求相同，与 12-28 的决定相反。 | Conflict: `docs/learn-codebase/README.md` is already a 16-line stub pointing to `docs/instructions/learn-codebase/`, where the owner moved the folder on 2026-12-28 (see that day's entry). Item 185's text matches the 2026-12-27 request and reverses the 12-28 decision. |
+| 协调者决定（2027-01-01）：保留在 `docs/instructions/learn-codebase/`，不移动；`docs/learn-codebase/README.md` 保留为英文指向存根，不复制内容。 | Coordinator decision (2027-01-01): keep the folder in `docs/instructions/learn-codebase/`, no move; `docs/learn-codebase/README.md` stays the English pointer stub, with no second copy of the content. |
+| 得分 100（已决定的范围：分类、行数、检查、草稿 PR；学习代码库按决定不移动）。 | Score 100 for the decided scope (categorisation, line counts, checks, draft PR; learn-codebase not moved by decision). |
+| `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
+| `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
+| 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
+
+## 2027-01-01 pull request 108：与 master 的合并冲突已解决 / 2027-01-01 pull request 108: merge conflict with master resolved
+
+**用户原文 / Original prompt (verbatim):**
+
+> Owner task on ChenYilong/CYLTableViewPlaceHolder: fix the merge conflict on open PR 108 (branch ChenYilong/acceptance-criterion). Its head was 9dc133fd when this was written, so fetch first and use what origin has. Read docs/instructions/git.md in full first, and follow it.
+>
+> Steps:
+>
+> 1) git fetch origin.
+> 2) Make a detached worktree at origin/ChenYilong/acceptance-criterion. Do not check out master locally. Do not touch other worktrees that hold PR branches.
+> 3) Merge origin/master into it as a normal merge commit. No rebase, no squash, no force push.
+> 4) Resolve the conflicts. Docs and CHANGELOG conflicts: keep both sides in order. For Swift or iOS code conflicts: keep both sides only where they do not contradict. Where they truly contradict, keep the PR behaviour only if it matches the owner decisions recorded on item 148, otherwise keep master behaviour. Say in the commit body exactly what you chose and why. Never resolve silently. If a conflict needs more than that, stop and report the file list instead of pushing.
+> 5) Commit with a commitizen English message, and the owner author line from git.md as the last line on its own line.
+> 6) Push fast-forward only: git push origin HEAD:refs/heads/ChenYilong/acceptance-criterion. If the push is rejected as not fast-forward, fetch and report it. Do not force.
+> 7) Run the docs navigation, localization and markdownlint checks for the files you changed. Do not run iOS builds or tests; the Mac session does those.
+> 8) Do not merge the PR, do not mark it ready, do not change the draft state, do not rerun or cancel any CI job, and do not touch any other PR or branch.
+> 9) Report the new head SHA, the conflicting files, how each was resolved, the check results, and anything not run. Say that the Mac session may push to this branch later, so its next push must fetch first.
+
+| 中文 | English |
+| --- | --- |
+| 日期 2027-01-01，分支 `ChenYilong/acceptance-criterion`（pull request 108，从 head `9dc133fd` 起）。 | Date 2027-01-01, branch `ChenYilong/acceptance-criterion` (pull request 108, from head `9dc133fd`). |
+| 要求：把 `origin/master` 以普通合并提交并入（不变基、不压缩、不强推）；唯一冲突在 `docs/Task-Log.md`，两侧都保留，PR 分支的条目在前，master 的条目在后；快进推送；不合并、不转为就绪、不改草稿状态、不重跑或取消 CI。 | Requirements: merge `origin/master` as a normal merge commit (no rebase, no squash, no force push); the only conflict is in `docs/Task-Log.md`, both sides kept, PR branch entries first and master entries after; fast-forward push; no merge, no ready-for-review, no draft change, no CI rerun or cancel. |
+| 评分：100 = 合并提交快进推送，冲突按规则解决，文档导航、本地化与 markdownlint 检查通过；60 = 合并提交已推送。 | Score: 100 = the merge commit is pushed fast-forward, the conflicts are resolved by the rules, and the docs navigation, localization and markdownlint checks pass; 60 = the merge commit is pushed. |
+| 结果：见合并提交的正文。 | Result: see the body of the merge commit. |
