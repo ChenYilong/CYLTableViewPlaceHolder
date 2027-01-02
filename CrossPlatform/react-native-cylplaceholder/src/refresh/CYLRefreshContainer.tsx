@@ -66,7 +66,7 @@ export interface CYLRefreshContainerProps {
   footerRive?: CYLRefreshRiveOptions;
   /** The pull, in points (dp on Android), past which a release opens the second floor instead of refreshing; 0 (default) is no second floor. Same names on iOS and Android. */
   secondaryTriggerOffset?: number;
-  /** The open extent of the second floor; 0 (default) is the scroll view's visible height. */
+  /** The open extent of the second floor; 0 (default) is the scroll view's visible height (the container's height on Android). */
   secondaryDimension?: number;
   /** Pushing the content up this far and releasing closes the second floor; default 80. */
   secondaryCloseTriggerOffset?: number;
