@@ -16,12 +16,12 @@ final class CYLHUDViewController: UITableViewController {
 
     private enum Row: CaseIterable {
         case show, showStatus, showProgress, success, error, info, image, components, scenario, popActivity, dismiss
-        case style, mask, animation, haptics
+        case style, mask, animation, haptics, progressStyle
         case lifecycle
 
         var section: Int {
             switch self {
-            case .style, .mask, .animation, .haptics: return 1
+            case .style, .mask, .animation, .haptics, .progressStyle: return 1
             case .lifecycle: return 2
             default: return 0
             }
@@ -40,6 +40,12 @@ final class CYLHUDViewController: UITableViewController {
     private let animations = CYLPlaceholderScenarioCatalog.animationFileNames(for: .hud)
     private var styleIndex = 0
     private var maskIndex = 0
+    /// The progress styles of `CYLPlaceholderHUD.progressStyle`: inside the box, or a thin bar along the top edge.
+    private let progressStyles: [(CYLPlaceholderHUDProgressStyle, CYLScenarioL10n)] = [
+        (.box, .hudProgressStyleBox), (.topBar, .hudProgressStyleTopBar)
+    ]
+    /// Starts from the HUD's current style, so the first tap of the row moves to the next one.
+    private lazy var progressStyleIndex = progressStyles.firstIndex(where: { $0.0 == hud.progressStyle }) ?? 0
     private var animationIndex = 0
     private var progressTimer: Timer?
 
@@ -112,6 +118,7 @@ final class CYLHUDViewController: UITableViewController {
         case .mask: return CYLScenarioLocalizedString(.hudMask)
         case .animation: return CYLScenarioLocalizedString(.hudAnimation)
         case .haptics: return CYLScenarioLocalizedString(.hudHaptics)
+        case .progressStyle: return CYLScenarioLocalizedString(.hudProgressStyle)
         case .lifecycle: return CYLScenarioLocalizedString(.hudLifecycle)
         }
     }
@@ -121,6 +128,7 @@ final class CYLHUDViewController: UITableViewController {
         case .style: return CYLScenarioLocalizedString(styles[styleIndex].1)
         case .mask: return CYLScenarioLocalizedString(masks[maskIndex].1)
         case .animation: return animations.isEmpty ? nil : animations[animationIndex]
+        case .progressStyle: return CYLScenarioLocalizedString(progressStyles[progressStyleIndex].1)
         case .haptics: return hud.isHapticsEnabled ? "✓" : "–"
         default: return nil
         }
@@ -190,6 +198,10 @@ final class CYLHUDViewController: UITableViewController {
         case .haptics:
             hud.isHapticsEnabled.toggle()
             hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+        case .progressStyle:
+            progressStyleIndex = (progressStyleIndex + 1) % progressStyles.count
+            hud.progressStyle = progressStyles[progressStyleIndex].0
+            showProgress()
         case .lifecycle:
             navigationController?.pushViewController(CYLHUDLifecycleViewController(), animated: true)
         }
@@ -202,7 +214,8 @@ final class CYLHUDViewController: UITableViewController {
         hud.dismiss(withDelay: 1.5)
     }
 
-    /// A progress from 0 to 1 in two seconds, then success.
+    /// A progress from 0 to 1 in two seconds. The box then shows success; a top bar ends at progress 1, where it fills to
+    /// its end and fades out (the core's top-bar ending), so the example shows that ending instead of a success mark.
     private func showProgress() {
         var progress: CGFloat = 0
         hud.show(progress: 0, status: CYLScenarioLocalizedString(.hudStatusDownloading))
@@ -211,7 +224,11 @@ final class CYLHUDViewController: UITableViewController {
             progress += 0.05
             if progress >= 1 {
                 timer.invalidate()
-                self.hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+                if self.hud.progressStyle == .topBar {
+                    self.hud.show(progress: 1, status: CYLScenarioLocalizedString(.hudStatusSaved))
+                } else {
+                    self.hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+                }
             } else {
                 self.hud.show(progress: progress, status: CYLScenarioLocalizedString(.hudStatusDownloading))
             }

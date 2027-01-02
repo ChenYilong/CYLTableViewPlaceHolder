@@ -1,7 +1,11 @@
-The app icon (Sources/Assets.xcassets/AppIcon.appiconset), the launch screen image
-(Sources/Assets.xcassets/CYLTabBar.imageset) and Sources/Base.lproj/LaunchScreen.storyboard are copied unmodified from
-CYLTabBarController (https://github.com/ChenYilong/CYLTabBarController, Example/, commit
-4209e37da86a3b0f14334f5573d152ac938908c7) under its MIT license:
+The app icon (Sources/Assets.xcassets/AppIcon.appiconset) is copied unmodified from CYLTabBarController
+(https://github.com/ChenYilong/CYLTabBarController, Example/, commit 4209e37da86a3b0f14334f5573d152ac938908c7).
+The launch screen picture (Sources/Assets.xcassets/CYLLaunchImage.imageset/CYLLaunchImage.png) is byte-identical to
+iPhone6-Plus-portrait@3x.png in the LaunchImage catalog of CYLTabBarController at commit 6ab81f98 (this repository's copy:
+Examples/Example/Assets.xcassets/LaunchImage.launchimage/iPhone6-Plus-portrait@3x.png).
+Sources/Base.lproj/LaunchScreen.storyboard is adapted from CYLTabBarController's Example launch storyboard (commit
+4209e37da86a3b0f14334f5573d152ac938908c7): the picture is replaced, and it fills and centers the screen.
+All of these are under CYLTabBarController's MIT license:
 
 Copyright (c) 2026 CYLTabBarController(https://github.com/ChenYilong/CYLTabBarController), L.L.C. All rights reserved.
 

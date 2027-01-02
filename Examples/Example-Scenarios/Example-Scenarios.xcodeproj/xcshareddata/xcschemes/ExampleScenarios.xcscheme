@@ -20,6 +20,20 @@
                ReferencedContainer = "container:Example-Scenarios.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5A1C0E0A5B2D4C3E9F1A2B3C"
+               BuildableName = "ExampleScenariosUITests.xctest"
+               BlueprintName = "ExampleScenariosUITests"
+               ReferencedContainer = "container:Example-Scenarios.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -37,6 +51,16 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5A1C0E0A5B2D4C3E9F1A2B3C"
+               BuildableName = "ExampleScenariosUITests.xctest"
+               BlueprintName = "ExampleScenariosUITests"
+               ReferencedContainer = "container:Example-Scenarios.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

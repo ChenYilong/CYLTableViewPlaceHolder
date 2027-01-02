@@ -32,7 +32,8 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         for index in 1...4 {
             top.press(forDuration: 0.1, thenDragTo: bottom)
             XCTAssertTrue(app.navigationBars["Header completed \(index)"].waitForExistence(timeout: 8))
-            sleep(1)
+            waitForState { abs(first.frame.minY - initialY) <= 2 }
+            waitUntilSettled(first)
             XCTAssertTrue(first.exists)
             XCTAssertEqual(first.frame.minY, initialY, accuracy: 2)
         }
@@ -49,7 +50,7 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         XCTAssertTrue(collection.waitForExistence(timeout: 10))
         let first = app.cells["item-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 5))
-        sleep(1)
+        waitUntilSettled(first)
         let initialY = first.frame.minY
         let top = collection.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15))
         let bottom = collection.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9))
@@ -80,20 +81,15 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             while Date() < headerStarted.addingTimeInterval(25) {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.5))
             }
-            let refreshEnd = Date().addingTimeInterval(90)
-            while (app.navigationBars["Header refreshing"].exists || app.navigationBars["Footer refreshing"].exists)
-                && Date() < refreshEnd {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+            waitForState(timeout: 90) {
+                !app.navigationBars["Header refreshing"].exists && !app.navigationBars["Footer refreshing"].exists
             }
             XCTAssertFalse(app.navigationBars["Header refreshing"].exists, "refresh \(index): the header refresh ended")
             XCTAssertFalse(app.navigationBars["Footer refreshing"].exists, "refresh \(index): the footer refresh ended")
             // The dragged content may rest below the top; scroll back with the status bar like a user.
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
-            let deadline = Date().addingTimeInterval(10)
-            while abs(first.frame.minY - initialY) > 2 && Date() < deadline {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-            }
-            sleep(1)
+            waitForState { abs(first.frame.minY - initialY) <= 2 }
+            waitUntilSettled(first)
             XCTAssertTrue(first.exists)
             XCTAssertEqual(first.frame.minY, initialY, accuracy: 2, "refresh \(index): the first item did not move up")
         }
@@ -121,7 +117,7 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         XCTAssertTrue(collection.waitForExistence(timeout: 10))
         let first = app.cells["item-0"]
         XCTAssertTrue(first.waitForExistence(timeout: 5))
-        sleep(1)
+        waitUntilSettled(first)
         let initialFirstY = first.frame.minY
         let header = app.staticTexts["Pull down to refresh"]
         let initialHeaderY: CGFloat? = header.exists ? header.frame.minY : nil
@@ -135,18 +131,19 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         }
         bottom.press(forDuration: 0.1, thenDragTo: top)
         XCTAssertTrue(app.navigationBars["Footer completed"].waitForExistence(timeout: 8))
-        sleep(2)
+        // The footer load adds no items, so item-29 is the last of the 30. After the pull up from the bottom it is on
+        // screen whatever the simulator's size; item-0 has scrolled away, and an off-screen cell has no frame to settle.
+        let last = app.cells["item-29"]
+        XCTAssertTrue(last.waitForExistence(timeout: 8), "the last item is on screen after the footer load")
+        waitUntilSettled(last)
         saveScreenshot("\(name)-2-after-footer")
 
         // Tapping the status bar scrolls to the top without pulling the header. Wait for the scroll to finish (up to
         // 10 s) instead of a fixed 2 s: on a slow runner (e984868, the test took 75 s) the first item was still 91 pt
         // below its launch position after 2 s. A content that never returns still fails the assertion below.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
-        let scrollDeadline = Date().addingTimeInterval(10)
-        while abs(first.frame.minY - initialFirstY) > 2 && Date() < scrollDeadline {
-            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        }
-        sleep(1)
+        waitForState { abs(first.frame.minY - initialFirstY) <= 2 }
+        waitUntilSettled(first)
         saveScreenshot("\(name)-3-back-at-top")
         XCTAssertTrue(app.navigationBars["Footer completed"].exists, "scrolling back must not start a header refresh")
         XCTAssertEqual(first.frame.minY, initialFirstY, accuracy: 2, "the content returns to its launch position")

@@ -183,6 +183,9 @@
 "CYLScenarioHUDMaskClear" = "Clear";
 "CYLScenarioHUDMaskBlack" = "Dim";
 "CYLScenarioHUDMaskGradient" = "Gradient";
+"CYLScenarioHUDProgressStyle" = "Progress style";
+"CYLScenarioHUDProgressStyleBox" = "Box";
+"CYLScenarioHUDProgressStyleTopBar" = "Top bar";
 "CYLScenarioHUDLifecycleRow" = "Item %ld";
 "CYLScenarioRefreshStyleSection" = "CYLRefresh styles";
 "CYLScenarioRefreshStyleClassics" = "Classics";

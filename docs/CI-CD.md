@@ -81,6 +81,7 @@
 | 中文 | English |
 | --- | --- |
 | Runner：默认 `macos-26`。若想不修改工作流就更换它，可设置仓库变量 `MACOS_RUNNER`（Settings → Secrets and variables → Actions → Variables），例如 `xcode-27`。脚本用 `scripts/ci-destination.sh` 选择可用的 iPhone 模拟器；验证编译使用 `scripts/pod-lint.xcconfig`（iOS 15），因为 Xcode 27 的 SDK 已不能编译 iOS 12 目标；podspec 的最低版本自 2026-11-20 起为 iOS 15.0（`s.platform = :ios, '15.0'`）。 | Runner: `macos-26` by default. To change it without editing the workflow, set the repository variable `MACOS_RUNNER` (Settings → Secrets and variables → Actions → Variables), for example `xcode-27`. The scripts choose an available iPhone simulator with `scripts/ci-destination.sh`; validation builds use `scripts/pod-lint.xcconfig` (iOS 15) because Xcode 27 SDKs no longer build iOS 12 targets; the podspec's minimum has been iOS 15.0 since 2026-11-20 (`s.platform = :ios, '15.0'`). |
+| `Examples/Example-Scenarios` 的 Demo 任务还运行 `CYLScenariosAccessibilityUITests`（无障碍审核，iOS 17 及以上；更低版本跳过）。审核发现的问题会使该任务失败，日志为 `build/ExampleScenarios-uitests.log`。 | The `Examples/Example-Scenarios` Demo job also runs `CYLScenariosAccessibilityUITests` (accessibility audit, iOS 17 and later; skipped on earlier versions). An issue the audit reports fails the job; its log is `build/ExampleScenarios-uitests.log`. |
 
 ### 示例截图 / Example screenshots
 

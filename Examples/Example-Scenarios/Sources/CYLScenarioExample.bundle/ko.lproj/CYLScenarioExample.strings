@@ -183,6 +183,9 @@
 "CYLScenarioHUDMaskClear" = "투명";
 "CYLScenarioHUDMaskBlack" = "어둡게";
 "CYLScenarioHUDMaskGradient" = "그라데이션";
+"CYLScenarioHUDProgressStyle" = "진행률 스타일";
+"CYLScenarioHUDProgressStyleBox" = "상자";
+"CYLScenarioHUDProgressStyleTopBar" = "상단 막대";
 "CYLScenarioHUDLifecycleRow" = "항목 %ld";
 "CYLScenarioRefreshStyleSection" = "CYLRefresh 스타일";
 "CYLScenarioRefreshStyleClassics" = "클래식";

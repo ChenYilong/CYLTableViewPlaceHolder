@@ -11,6 +11,7 @@
 		3FC17FC59CEFFFBEA6506F64 /* CYLViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3881E516A80AE9782000073 /* CYLViewController.swift */; };
 		4151BC202FDAC1BA02AF49D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 214355532E76A70357F33B71 /* Assets.xcassets */; };
 		5317816FFEB57F636C6A9051 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 391CF29BE933C42DED335A9A /* Foundation.framework */; };
+		6C1E8A2B4D7F9E0A1B2C3D4E /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7D2F9B3C5E8A0F1B2C3D4E5F /* LaunchScreen.storyboard */; };
 		928A49A5CC7AA9DB1471D002 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 391CF29BE933C42DED335A9A /* Foundation.framework */; };
 		9BC9BE21E994E1BF4AA19030 /* CYLIssue1575UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98831B918DB39E2E3B7BF218 /* CYLIssue1575UITests.swift */; };
 		9C2695A8D772F068DD23CF0B /* CYLAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D03DA1F7D59F19409DD1FE5 /* CYLAppDelegate.swift */; };
@@ -32,6 +33,7 @@
 		2D03DA1F7D59F19409DD1FE5 /* CYLAppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLAppDelegate.swift; sourceTree = "<group>"; };
 		391CF29BE933C42DED335A9A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		671779B7B679D8E45BD0CA7C /* CYLSceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSceneDelegate.swift; sourceTree = "<group>"; };
+		7D2F9B3C5E8A0F1B2C3D4E5F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		98831B918DB39E2E3B7BF218 /* CYLIssue1575UITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLIssue1575UITests.swift; sourceTree = "<group>"; };
 		AEDF690AC1BFC9FA97A69BEB /* ExampleObjC01.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExampleObjC01.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B3881E516A80AE9782000073 /* CYLViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLViewController.swift; sourceTree = "<group>"; };
@@ -85,6 +87,7 @@
 				671779B7B679D8E45BD0CA7C /* CYLSceneDelegate.swift */,
 				B3881E516A80AE9782000073 /* CYLViewController.swift */,
 				214355532E76A70357F33B71 /* Assets.xcassets */,
+				7D2F9B3C5E8A0F1B2C3D4E5F /* LaunchScreen.storyboard */,
 			);
 			name = Sources;
 			path = Sources;
@@ -202,6 +205,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4151BC202FDAC1BA02AF49D0 /* Assets.xcassets in Resources */,
+				6C1E8A2B4D7F9E0A1B2C3D4E /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,7 +380,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.cyl.placeholder.ExampleObjC01;
@@ -408,7 +412,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.cyl.placeholder.ExampleObjC01;
