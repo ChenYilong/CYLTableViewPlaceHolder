@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage: bash scripts/test-ci-publish-screenshots.sh   (SCRIPT_UNDER_TEST=<file> tests another copy of the script)
 # Tests scripts/ci-publish-screenshots.sh against a throwaway local bare repository: no GitHub, no token, no real gh.
-# A partial run keeps the other pictures, FULL_RUN=true replaces the folder, a failed copy pushes nothing and exits 1,
+# A partial run (FULL_RUN=false, the value ios.yml sends) keeps the other pictures, FULL_RUN=true replaces the folder,
+# a failed copy pushes nothing and exits 1,
 # and the pull request comment links the folder at the image commit. Exit codes: 0 all pass, 1 a case failed.
 set -euo pipefail
 if (( BASH_VERSINFO[0] < 4 )); then echo "FAIL: needs bash 4 or later (mapfile), this is $BASH" >&2; exit 1; fi
@@ -79,8 +80,9 @@ run_publish "$(set_of full2 A=full2-A B=full2-B)" FULL_RUN=true
 check "second complete run exits 0" "$rc" 0
 check "complete run removes D" "$(files_on_branch)" "README.md test/A.png test/B.png "
 
-# Case 3: a partial run with A only replaces A and keeps B.
-run_publish "$(set_of partial A=partial-A)"
+# Case 3: a partial run (FULL_RUN=false, as ios.yml sends it) with A only replaces A and keeps B. A script that
+# empties the folder on any non-empty FULL_RUN fails here: the folder loses B.
+run_publish "$(set_of partial A=partial-A)" FULL_RUN=false
 check "partial run exits 0" "$rc" 0
 check "partial run keeps B" "$(files_on_branch)" "README.md test/A.png test/B.png "
 check "partial run replaces A" "$(picture A.png)" "partial-A"
@@ -97,7 +99,7 @@ check "failed copy reports the push error" "$(grep -c 'Could not push' "$WORK/ou
 
 # Case 5: a partial pull request run links the folder at the image commit and says it keeps earlier pictures.
 : > "$GH_CALLS"
-run_publish "$(set_of pr A=pr-A)" PR_NUMBER=999 HEAD_SHA=0123456789abcdef0123456789abcdef01234567
+run_publish "$(set_of pr A=pr-A)" FULL_RUN=false PR_NUMBER=999 HEAD_SHA=0123456789abcdef0123456789abcdef01234567
 check "pull request run exits 0" "$rc" 0
 link="https://github.com/ChenYilong/ChenYilong/tree/$(head_of)/pr-999"
 check "comment links the folder at the image commit" "$(grep -c -F "$link" "$GH_CALLS" || true)" "1"
