@@ -148,6 +148,7 @@
 | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) | [2026-12-30 Fix the broken image links in the CI example screenshots comment (branch `ChenYilong/fix-screenshot-comment-urls`)](#2026-12-30-fix-the-broken-image-links-in-the-ci-example-screenshots-comment-branch-chenyilongfix-screenshot-comment-urls) |
 | [2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位）](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) | [2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)](#2027-01-01-代理说明文件分类与学习代码库位置核对已完成学习代码库保持原位--2027-01-01-agent-instruction-files-categorisation-and-learn-codebase-location-done-learn-codebase-kept-in-place) |
 | [2027-01-02 PR 截图评论：核对原因；运行无截图时不覆盖已有截图（分支 `ChenYilong/git-bot-append-screenshots`）](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) | [2027-01-02 PR screenshot comments: cause check; a run with no screenshot keeps the existing ones (branch `ChenYilong/git-bot-append-screenshots`)](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) |
+| [PR 111：首次布局后选择的 React Native 刷新样式 (TODO)](#pr-111首次布局后选择的-react-native-刷新样式-todo--pr-111-a-react-native-refresh-style-chosen-after-the-first-layout-todo) | [PR 111: a React Native refresh style chosen after the first layout (TODO)](#pr-111首次布局后选择的-react-native-刷新样式-todo--pr-111-a-react-native-refresh-style-chosen-after-the-first-layout-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -5301,20 +5302,6 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
-### 2026-12-26 React Native refresh styles are 0 x 0 (branch `fix/rn-refresh-style-layout`)
-
-- **Prompt (coordinator task `task_f469aa96fe11`, part 2, verbatim):**
-
-```text
-2) React Native: header/footer 0x0 after switching the style chip. Prove the cause first (your requestLayout theory is unverified), then fix and show every style chip draws, with captures; no scratch key remount.
-```
-
-- **Context:** base `origin/master` at `c65fb38a`. Acceptance: 100 = every style chip draws on an emulator without a remount, a test fails without the fix; 60 = the test fails without the fix and passes with it.
-- **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
-- **Proof (2026-12-27, `d71dbab1` and `28d00bfb`, same code; API 37 x86_64 emulator, release build):** all nine chips draw a header and a footer without a remount (`rive` is classic there, the example has no `:merged-rive`). The delivery box and the taurus clouds are fully visible once loading starts; the earlier captures were taken during the held drag. The captures are not stored in this repository or in the image repository. At rest the app renders 0 frames in 5 s at 0 % CPU. 36 Android tests pass; without the override the two new ones fail.
-- TODO: during the held drag the drawn footers are clipped to the footer height, as with a remount on `7607bd12`: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both are fully visible once loading starts). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
-- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Fixed in code on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. Score 0.
-
 ### 2026-12-26 Demo URLs point to this project's GitHub page (branch `ChenYilong/chore-code-review-task`)
 
 - **Prompt (coordinator task `task_e9f65356a8c7`, verbatim excerpt):**
@@ -5917,34 +5904,6 @@ Report back in your final message:
 - TODO: the gate with the error fix has run on GitHub only on its clean-merge branch (`iOS` run 52983156700 on `7ce012aa`, run 53083139284 on `3afbae43`). The conflict and non-conflict failure branches are covered by `scripts/test-conflict-gate.sh`, not by a GitHub run. Score 90.
 - **Follow-up (coordinator task `task_ea70367134a2`, 2027-01-01):** review of head `3afbae43` scored 77/100. Prompt (verbatim): "Fix these in one round on top of 3afbae43, one fast-forward push. (1) Test gap, minus 8: move the merge gate out of the three workflows into one script (for example scripts/conflict-gate.sh) and test its three branches (clean merge, conflict, non-conflict failure) in scripts/test-ci-docs-only.sh or a new test script; keep the workflows calling the script. (2) docs/Task-Log.md:5747 says the gate has not run on GitHub; it has (iOS run 53083139284 on 3afbae43 and run 52983156700 on 7ce012aa). Correct the sentence. (3) docs/Task-Log.md:5494: restore the evidence that the ready-path TODO asks for, referencing run 52983156700, instead of dropping it. (4) docs/instructions/ci.md:138: describe the non-conflict failure path (git exit code, no file list). (5) AGENTS.md is 200 lines; move the added line into docs/instructions/ci.md so AGENTS.md stays under 200. (6) Write one local dry-run comment for the new head, as docs/instructions/ci.md:280 asks, saying what was run and what was not. Keep the owner line in the commit messages and the merge commit. Run actionlint, shellcheck, the docs navigation check, and the new gate tests before the push. No force push, no merge, no draft or title change. Report the new head SHA and the checks you ran. A fresh read-only review of that exact head follows the push." Acceptance: 100 = all six done, the named checks pass and one fast-forward push; 60 = the gate script and its test pushed. `AGENTS.md` is back to `master`'s text; `ci.md`, "Draft pull requests run no CI", already says what the separate bullet said. `bash scripts/test-conflict-gate.sh`: 4 of 4 cases ok.
 
-### 2027-01-01 PR 111: second-row chips and review fixes (branch `fix/rn-refresh-style-layout`)
-
-- **TODO.** **Prompt (coordinator task `task_f49c9b714864`, verbatim):**
-
-```text
-Owner answer on item 95 (event e5255): fix the second-row chip tap before merge; move the second-floor docs and label changes out of PR 111 into a separate PR.
-PR 111 head is b16226b6, branch fix/rn-refresh-style-layout, ready and mergeable. The Mac fresh review of b16226b6 scored 70 against the gate of 90. Fix these:
-1. CHANGELOG.md around line 31: the master merge dropped the blank line before the Arrow-style bullet. Restore it, keep master content.
-2. docs/Task-Log.md around 5312-5314: the entry claims Score 100 while its own open defects at 5313 and 5314 score 0, and the named captures are in neither repo. Correct the entry: drop the unsupported score claim, state that the captures are not stored in either repo, keep the open defects. Do not invent captures or scores.
-3. example/pages/RefreshStylesPage.tsx around 79-88: the second-row chips do nothing on a fresh open until a first-row chip is chosen. Fix it so a second-row chip responds on first open. Add a test in the existing RN TypeScript tests if the setup allows it.
-4. docs/Refresh-Library-Parity.md lines 616 and 644 are stale against this PR behaviour. Update them to match the code (the Android container registers headerStyle and footerStyle).
-5. Move the second-floor changes out of PR 111: the second-floor hunks in example/App.tsx (around 15-28), example/pages/SecondFloorPage.tsx and the second-floor lines of example/README.md. Put them on a NEW branch from master, open a draft PR against master right away, and revert those hunks on fix/rn-refresh-style-layout with a fast-forward commit. PR 111 must still build its example without them.
-Rules: read docs/instructions/git.md first. Static edits first, then one test batch. Do not touch iOS files; iOS belongs to the Mac session. Fast-forward pushes only. No force push, no merge, no draft or ready change on either PR, no CI rerun or cancel. Commitizen English messages.
-When done, report by message: the new PR 111 head SHA; the new second-floor PR link and head SHA; the chip test and RN TypeScript results; the parity lines changed; what was not run (iOS, lint, emulator). Do not post on items.
-```
-
-- **Context:** base head `b16226b6`. Acceptance: 100 = all five done and a second-row chip seen to respond on a fresh open on Android; 60 = all five done, with a test that fails without the chip fix.
-- **Chip cause (from code and a test, not seen on a device):** the core layout sets `clipChildren = false`, so React Native 0.76.9's `TouchTargetHelper` looks for touches in children outside the container, and the resting header above it takes the taps there. The container's `getClipChildren()` now returns true. Why the taps worked after a first-row chip had been chosen is not explained.
-- **Result (2027-01-01):** 37 Android tests pass; with the `getClipChildren()` override removed only `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails. `rn-ts-tests` 51 + 4 pass (the TypeScript tests stub `react-native` and cannot exercise native touch, so the test is the Android one). Docs navigation, doc comment, API map, parity, localization, license and target name checks pass; the changed example files parse with esbuild. Not run: emulator, iOS, lint, `tsc` on the example.
-- **Second floor:** moved to pull request #138 (<https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/138>).
-- **Merge of `master` (2027-01-01), coordinator task `task_3e9cc83572d6`, verbatim:**
-
-```text
-PR 137 (docs/Task-Log.md) merged to master as 3f9aa71b7, and PR 111 is now CONFLICTING with master at head 049a8050. Merge origin/master into fix/rn-refresh-style-layout as a normal merge commit, no rebase, no force push. Resolve conflicts keeping both sides of docs/Task-Log.md (and CHANGELOG.md if it conflicts too). Do not touch PR 138 or its branch docs/rn-second-floor-wording. Read docs/instructions/git.md before any git step. Run the docs navigation, localization and markdownlint checks for the files you changed, then push fast-forward only. No merge, no draft or ready change, no CI rerun or cancel. Report the new head SHA and the conflict files.
-```
-
-  100 = both sides kept, checks pass, pushed fast-forward and PR 111 mergeable; 60 = merged and pushed with a check not run.
-
 ## 2027-01-01 代理说明文件分类与学习代码库位置核对（已完成，学习代码库保持原位） / 2027-01-01 Agent instruction files: categorisation and learn-codebase location (DONE, learn-codebase kept in place)
 
 **用户原文 / Original prompt (verbatim, item 185):**
@@ -5973,28 +5932,6 @@ PR 137 (docs/Task-Log.md) merged to master as 3f9aa71b7, and PR 111 is now CONFL
 | `.gitignore` 对照 CYLTabBarController：缺少的 12 条都是该仓库独有的示例路径，或已被 `xcuserdata/` 覆盖；未修改。 | `.gitignore` checked against CYLTabBarController: the 12 missing patterns are example paths that exist only in that repository, or are already covered by `xcuserdata/`; unchanged. |
 | `docs/instructions.md`（68 行）留在 `docs/`：`AGENTS.md` 把它列为指令文件，且它是 `docs/` 文件夹的说明；未移动。 | `docs/instructions.md` (68 lines) stays in `docs/`: `AGENTS.md` names it as an instruction file and it is the folder instructions for `docs/`; not moved. |
 | 检查：导航 `--check` 通过（本机无 `python3`，用 `py -3` 运行）；本地化检查通过；markdownlint 对本条目无发现。 | Checks: navigation `--check` passes (run with `py -3`; this machine has no `python3`); localization check passes; markdownlint reports nothing on this entry. |
-
-### 2027-01-01 PR 111: second review fixes (branch `fix/rn-refresh-style-layout`)
-
-- **TODO.** **Prompt (coordinator task `task_7d80584f9f0a`, verbatim):**
-
-```text
-PR 111 head is d45a2a66 (ready, MERGEABLE). The Mac fresh review scored 86 against the gate of 90, read from code. Fix these on the same branch, fast-forward only, then report the new head. Read docs/instructions/git.md first. Static edits first, then one test batch. No merge, no draft or ready change, no force push, no CI rerun or cancel. Do not touch PR 138 or its branch.
-
-1. Deduction 1, the main one. CYLRefreshContainerView.kt around 91-101 (requestLayout) and 157-172 (applyStyles): a header or footer chosen after the first layout is a MatchLayout overlay over the whole container. With Material chosen, React Native 0.76.9 may resolve taps on that overlay to the container, so a list row onPress may not fire. Find the cleanest fix that lets touches inside the container reach the list, and add a Robolectric test for it. If a clean fix is not possible in this PR, stop on this point and report the options; do not force a change.
-2. Docs claims with no record: docs/Refresh-Library-Parity.md lines 616 and 644 say "seen on the emulator" (2026-12-27), and CHANGELOG.md lines 23-27 say the resting header no longer takes taps, which no device run has shown. The only record is the Task-Log 2026-12-26 entry, which says the captures are in neither repo. Reword these as not verified on a device. Do not store or invent captures.
-3. Add a hit-test test after applyStyles for both Material and a Translate style (the current test at RN-TEST 61-75 uses the default header, and 77-96 checks size only).
-4. Parity row at docs/Refresh-Library-Parity.md line 644: it has old and new test figures in one cell ("tsc and 24 tests; 51 + 4 tests pass"). Keep only the current figures.
-5. Rive sentences at example/App.tsx 17-18 and example/pages/RefreshStylesPage.tsx 37: they say Android rive is classic unless the app adds :merged-rive. The code (CYLRefreshStyle.kt 9-10, the RN container) also needs a readable riveFile, and the example bundles no rive asset. Reword to match the code.
-6. Scope: the hit-test change (RN container around 316-322) is in the PR with its own test, but the title names only the style fix. Report it in your reply; do not rename the PR.
-
-Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix is clean, and anything not run.
-```
-
-- **Context:** base head `d45a2a66`. Acceptance: 100 = all items done and a list row press under the Material overlay seen on a device; 60 = all items done, with a test that fails without the fix.
-- **Result:** the `MatchLayout` header and footer views are disabled with their children, which React Native's hit test reads as `box-none`. Before the fix the Material test failed (the classic and other style tests passed); after it 40 Android tests pass. Not seen on a device. Side effect to check on a device: TalkBack may read the Material "Refreshing" node as disabled.
-
-- **Second merge of `master` (2027-01-01), coordinator task `task_a102eaeebf06`:** merge `origin/master` into the branch as a normal merge commit, resolve each conflict by reading both sides, one fast-forward push. Only this file conflicted; the entries of both sides are kept. 100 = merged, checks pass, pushed and pull request 111 mergeable; 60 = pushed with a check not run.
 
 ## 2027-01-02 PR 截图评论：核对原因；运行无截图时不覆盖已有截图（分支 `ChenYilong/git-bot-append-screenshots`） / 2027-01-02 PR screenshot comments: cause check; a run with no screenshot keeps the existing ones (branch `ChenYilong/git-bot-append-screenshots`)
 
@@ -6028,3 +5965,85 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 | `.gitignore`：对照 CYLTabBarController，缺少的 10 条都是该仓库独有的示例路径（`CrossPlatform/flutter_cyltabbar`、`CrossPlatform/harmonyos-cyltabbar`、`Example-Android/cylclassifymenu`、`Example-SwiftUI-Rive`、`Example-loadTabBarIconsFroNework`、wechat 示例等）；本次改动不产生生成文件；未修改。 | `.gitignore`: 10 patterns are missing compared with CYLTabBarController; all are example paths that exist only there (`CrossPlatform/flutter_cyltabbar`, `CrossPlatform/harmonyos-cyltabbar`, `Example-Android/cylclassifymenu`, `Example-SwiftUI-Rive`, `Example-loadTabBarIconsFroNework`, the WeChat example). The change produces no generated files; not modified. |
 | 评分：100 = 所有者确认原因与范围，截图与 CI 产物一致，TODO 已分配；60 = 草稿 PR 与本地用例通过，TODO 已记录。 | Score: 100 = owner confirms the cause and scope, the screenshot matches the CI artifact, TODO items assigned; 60 = draft PR with the local cases passing, TODO recorded. |
 | 未在本机运行：草稿 PR 不运行 CI，本次改动的 macOS 作业（Unit tests、Demo、Accessibility、SPM 等）未运行；本地 dry-run 结果未发布到 PR（所有者要求不在任何 PR 上评论）。 | Not run here: a draft PR runs no CI, so the macOS jobs (Unit tests, Demo, Accessibility, SPM and others) did not run; the local dry-run result was not posted to the PR (the owner asked for no comment on any PR). |
+
+## PR 111：首次布局后选择的 React Native 刷新样式 (TODO) / PR 111: a React Native refresh style chosen after the first layout (TODO)
+
+### 2026-12-26 React Native refresh styles are 0 x 0 (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_f469aa96fe11`, part 2, verbatim):**
+
+```text
+2) React Native: header/footer 0x0 after switching the style chip. Prove the cause first (your requestLayout theory is unverified), then fix and show every style chip draws, with captures; no scratch key remount.
+```
+
+- **Context:** base `origin/master` at `c65fb38a`. Acceptance: 100 = every style chip draws on an emulator without a remount, a test fails without the fix; 60 = the test fails without the fix and passes with it.
+- **Acceptance status:** 60 met. 100 open: drawing on an emulator is not verified (no stored capture).
+- **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
+- **Drawing on a device or emulator: not verified.** The Windows session reported a run on an API 37 x86_64 emulator (2026-12-27, `d71dbab1` and `28d00bfb`), but no capture of it is stored in this repository or in the image repository, so it does not count as proof. **Proof:** unit tests only; 36 Android tests passed then, and without the override the two new ones failed.
+- TODO (observation without a stored capture): during the held drag the drawn footers are clipped to the footer height, as with a remount on `7607bd12`: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
+- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Fixed in code on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. Score 0.
+
+### 2027-01-01 PR 111: second-row chips and review fixes (branch `fix/rn-refresh-style-layout`)
+
+- **TODO.** **Prompt (coordinator task `task_f49c9b714864`, verbatim):**
+
+```text
+Owner answer on item 95 (event e5255): fix the second-row chip tap before merge; move the second-floor docs and label changes out of PR 111 into a separate PR.
+PR 111 head is b16226b6, branch fix/rn-refresh-style-layout, ready and mergeable. The Mac fresh review of b16226b6 scored 70 against the gate of 90. Fix these:
+1. CHANGELOG.md around line 31: the master merge dropped the blank line before the Arrow-style bullet. Restore it, keep master content.
+2. docs/Task-Log.md around 5312-5314: the entry claims Score 100 while its own open defects at 5313 and 5314 score 0, and the named captures are in neither repo. Correct the entry: drop the unsupported score claim, state that the captures are not stored in either repo, keep the open defects. Do not invent captures or scores.
+3. example/pages/RefreshStylesPage.tsx around 79-88: the second-row chips do nothing on a fresh open until a first-row chip is chosen. Fix it so a second-row chip responds on first open. Add a test in the existing RN TypeScript tests if the setup allows it.
+4. docs/Refresh-Library-Parity.md lines 616 and 644 are stale against this PR behaviour. Update them to match the code (the Android container registers headerStyle and footerStyle).
+5. Move the second-floor changes out of PR 111: the second-floor hunks in example/App.tsx (around 15-28), example/pages/SecondFloorPage.tsx and the second-floor lines of example/README.md. Put them on a NEW branch from master, open a draft PR against master right away, and revert those hunks on fix/rn-refresh-style-layout with a fast-forward commit. PR 111 must still build its example without them.
+Rules: read docs/instructions/git.md first. Static edits first, then one test batch. Do not touch iOS files; iOS belongs to the Mac session. Fast-forward pushes only. No force push, no merge, no draft or ready change on either PR, no CI rerun or cancel. Commitizen English messages.
+When done, report by message: the new PR 111 head SHA; the new second-floor PR link and head SHA; the chip test and RN TypeScript results; the parity lines changed; what was not run (iOS, lint, emulator). Do not post on items.
+```
+
+- **Context:** base head `b16226b6`. Acceptance: 100 = all five done and a second-row chip seen to respond on a fresh open on Android; 60 = all five done, with a test that fails without the chip fix.
+- **Acceptance status:** 60 met. 100 open: a second-row chip has not been seen to respond on a device or emulator.
+- **Chip cause (from code and a test, not seen on a device):** the core layout sets `clipChildren = false`, so React Native 0.76.9's `TouchTargetHelper` looks for touches in children outside the container, and the resting header above it takes the taps there. The container's `getClipChildren()` now returns true. Why the taps worked after a first-row chip had been chosen is not explained.
+- **Result (2027-01-01):** 37 Android tests pass; with the `getClipChildren()` override removed only `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails. `rn-ts-tests` 51 + 4 pass (the TypeScript tests stub `react-native` and cannot exercise native touch, so the test is the Android one). Docs navigation, doc comment, API map, parity, localization, license and target name checks pass; the changed example files parse with esbuild. Not run: emulator, iOS, lint, `tsc` on the example.
+- **Second floor:** moved to pull request #138 (<https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/138>).
+- **Merge of `master` (2027-01-01), coordinator task `task_3e9cc83572d6`, verbatim:**
+
+```text
+PR 137 (docs/Task-Log.md) merged to master as 3f9aa71b7, and PR 111 is now CONFLICTING with master at head 049a8050. Merge origin/master into fix/rn-refresh-style-layout as a normal merge commit, no rebase, no force push. Resolve conflicts keeping both sides of docs/Task-Log.md (and CHANGELOG.md if it conflicts too). Do not touch PR 138 or its branch docs/rn-second-floor-wording. Read docs/instructions/git.md before any git step. Run the docs navigation, localization and markdownlint checks for the files you changed, then push fast-forward only. No merge, no draft or ready change, no CI rerun or cancel. Report the new head SHA and the conflict files.
+```
+
+  100 = both sides kept, checks pass, pushed fast-forward and PR 111 mergeable; 60 = merged and pushed with a check not run.
+
+- **Merge result:** `d45a2a66`, only `docs/Task-Log.md` conflicted, both sides kept, pushed fast-forward, PR 111 mergeable; docs navigation and localization passed. 100 met.
+
+### 2027-01-01 PR 111: second review fixes (branch `fix/rn-refresh-style-layout`)
+
+- **TODO.** **Prompt (coordinator task `task_7d80584f9f0a`, verbatim):**
+
+```text
+PR 111 head is d45a2a66 (ready, MERGEABLE). The Mac fresh review scored 86 against the gate of 90, read from code. Fix these on the same branch, fast-forward only, then report the new head. Read docs/instructions/git.md first. Static edits first, then one test batch. No merge, no draft or ready change, no force push, no CI rerun or cancel. Do not touch PR 138 or its branch.
+
+1. Deduction 1, the main one. CYLRefreshContainerView.kt around 91-101 (requestLayout) and 157-172 (applyStyles): a header or footer chosen after the first layout is a MatchLayout overlay over the whole container. With Material chosen, React Native 0.76.9 may resolve taps on that overlay to the container, so a list row onPress may not fire. Find the cleanest fix that lets touches inside the container reach the list, and add a Robolectric test for it. If a clean fix is not possible in this PR, stop on this point and report the options; do not force a change.
+2. Docs claims with no record: docs/Refresh-Library-Parity.md lines 616 and 644 say "seen on the emulator" (2026-12-27), and CHANGELOG.md lines 23-27 say the resting header no longer takes taps, which no device run has shown. The only record is the Task-Log 2026-12-26 entry, which says the captures are in neither repo. Reword these as not verified on a device. Do not store or invent captures.
+3. Add a hit-test test after applyStyles for both Material and a Translate style (the current test at RN-TEST 61-75 uses the default header, and 77-96 checks size only).
+4. Parity row at docs/Refresh-Library-Parity.md line 644: it has old and new test figures in one cell ("tsc and 24 tests; 51 + 4 tests pass"). Keep only the current figures.
+5. Rive sentences at example/App.tsx 17-18 and example/pages/RefreshStylesPage.tsx 37: they say Android rive is classic unless the app adds :merged-rive. The code (CYLRefreshStyle.kt 9-10, the RN container) also needs a readable riveFile, and the example bundles no rive asset. Reword to match the code.
+6. Scope: the hit-test change (RN container around 316-322) is in the PR with its own test, but the title names only the style fix. Report it in your reply; do not rename the PR.
+
+Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix is clean, and anything not run.
+```
+
+- **Context:** base head `d45a2a66`. Acceptance: 100 = all items done and a list row press under the Material overlay seen on a device; 60 = all items done, with a test that fails without the fix.
+- **Acceptance status:** 60 met. 100 open: a list row press under the Material overlay has not been seen on a device or emulator.
+- **Result:** the `MatchLayout` header and footer views are disabled with their children, which React Native's hit test reads as `box-none`. Before the fix the Material test failed (the classic and other style tests passed); after it 40 Android tests pass. Not seen on a device. Side effect to check on a device: TalkBack may read the Material "Refreshing" node as disabled.
+
+- **Second merge of `master` (2027-01-01), coordinator task `task_a102eaeebf06`:** merge `origin/master` into the branch as a normal merge commit, resolve each conflict by reading both sides, one fast-forward push. Only this file conflicted; the entries of both sides are kept. 100 = merged, checks pass, pushed and pull request 111 mergeable; 60 = pushed with a check not run.
+
+- **Merge result:** `6cb6c987`, only `docs/Task-Log.md` conflicted, both sides kept, pushed fast-forward, PR 111 mergeable then; docs navigation (29 documents), localization, doc comment checks and React Native TypeScript tests (51 + 4) passed. Android unit tests, emulator, iOS and lint not run. 100 met for the checks run.
+
+### 2027-01-02 PR 111: merge `master` and fix the documents (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_d40dc13486c2`, summary):** merge `origin/master` as a normal merge commit, keep every entry of both sides; make the pull request body, the proof claims and these entries agree; no code change; one fast-forward push.
+- **Acceptance:** 100 = documents agree with the code and each other, checks pass, pushed and mergeable; 60 = pushed with a check not run.
+- **Merge result:** `master` `c15d1ba1` merged; only `docs/Task-Log.md` conflicted, in one place; the branch's entry and `master`'s entry are both kept.
+- TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, so TalkBack may read them as disabled. Not checked. Score 0; verify with TalkBack on an emulator.
+- TODO: `requestLayout()` there posts one measure and layout per request; the requests are not coalesced. Score 0; post at most one pending pass, verify with a test that counts passes.
+- TODO: no test shows that drawing is unchanged with `getClipChildren()` returning true. Score 0; add a draw test or verify on an emulator with a stored capture.
