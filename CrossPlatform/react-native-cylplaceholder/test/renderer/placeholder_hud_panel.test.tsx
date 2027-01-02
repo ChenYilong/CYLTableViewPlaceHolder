@@ -7,9 +7,11 @@ import { CYLPlaceholderComponent } from '../../src/placeholder/components.ts';
 import { CYLPlaceholderHUDHost } from '../../src/hud/CYLPlaceholderHUDHost.tsx';
 import { createCYLPlaceholderHUDStore } from '../../src/hud/hudStore.ts';
 
-// The HUD panel takes its height from its content, so only a layout engine can tell its height: this lays out the rendered
-// JavaScript HUD with Yoga, the engine React Native uses, with the layout styles the host and the stack pass (`apply`). The
-// overlay is the root here and is sized to the screen, so its absolute fill is not modelled.
+// Models the layout of the rendered JavaScript HUD with Yoga, the engine React Native uses, from the styles that the host and the
+// stack pass (`apply`). Modelled: the style keys `apply` reads, a ScrollView as a node with React Native's vertical defaults
+// (`SCROLL_VIEW`), and each Text at a stand-in height (font size times 1.2). Not modelled: the overlay's absolute fill (the overlay
+// is the root here, sized to the screen), real text measurement, scroll offsets, and the keyboard. The keyboard prop is checked as a
+// prop only; no test taps a button. The numbers are model values, not device values.
 
 const SCREEN = { width: 411, height: 866 };
 
@@ -72,8 +74,13 @@ function build(json: Json): Node {
   return node;
 }
 
-/** Shows `components` on the JavaScript HUD and returns the laid out heights of the panel and of what it holds. */
-function layOut(components: CYLPlaceholderComponent[]): { panel: number; content: number; viewport: number; scrolls: boolean } {
+/** The height a node takes up in its parent: its height and its vertical margins. */
+const outerHeight = (node: Node): number => node.getComputedHeight() + node.getComputedMargin(Edge.Top) + node.getComputedMargin(Edge.Bottom);
+
+const childrenOf = (node: Node): Node[] => Array.from({ length: node.getChildCount() }, (_, index) => node.getChild(index));
+
+/** Shows `components` on the JavaScript HUD and returns the laid out panel, the stack and, when there is one, the ScrollView. */
+function layOut(components: CYLPlaceholderComponent[]): { panel: Node; scroll?: Node; stack: Node } {
   const store = createCYLPlaceholderHUDStore();
   store.call('showComponents', { components });
   let renderer!: TestRenderer.ReactTestRenderer;
@@ -87,28 +94,36 @@ function layOut(components: CYLPlaceholderComponent[]): { panel: number; content
   root.calculateLayout(undefined, undefined, Direction.LTR);
   const panel = root.getChild(0);
   const child = panel.getChild(0);
-  const scrolls = (overlay.children![0] as Json).children![0] as Json;
-  const content = scrolls.type === 'ScrollView' ? child.getChild(0) : child;
-  return {
-    panel: panel.getComputedHeight(),
-    content: content.getComputedHeight(),
-    viewport: child.getComputedHeight(),
-    scrolls: scrolls.type === 'ScrollView',
-  };
+  if (((overlay.children![0] as Json).children![0] as Json).type !== 'ScrollView') return { panel, stack: child };
+  return { panel, scroll: child, stack: child.getChild(0).getChild(0) };
 }
 
+const SHORT_LIST = [CYLPlaceholderComponent.hint('One'), CYLPlaceholderComponent.hint('Two'), CYLPlaceholderComponent.button('OK', 'ok')];
+const LONG_LIST = Array.from({ length: 40 }, (_, index) => CYLPlaceholderComponent.hint(`Row ${index}`));
+
 test('a short component list gives the HUD panel the height of its rows', () => {
-  const { panel, content } = layOut([CYLPlaceholderComponent.hint('One'), CYLPlaceholderComponent.hint('Two'), CYLPlaceholderComponent.button('OK', 'ok')]);
-  assert.equal(panel, content);
-  assert.ok(panel > 100, `the panel is ${panel} high: the rows collapsed`);
+  const { panel, stack } = layOut(SHORT_LIST);
+  const rows = childrenOf(stack);
+  assert.equal(rows.length, SHORT_LIST.length);
+  // A row squeezed below its content would leave its text overflowing it, so each row must be as tall as what it holds.
+  for (const row of rows) {
+    const content = childrenOf(row).reduce((sum, item) => sum + outerHeight(item), 0);
+    assert.equal(row.getComputedHeight(), content, `a row is ${row.getComputedHeight()} high but holds ${content}`);
+  }
+  // The panel is the stack's vertical padding plus its rows.
+  const padding = stack.getComputedPadding(Edge.Top) + stack.getComputedPadding(Edge.Bottom);
+  assert.equal(panel.getComputedHeight(), padding + rows.reduce((sum, row) => sum + outerHeight(row), 0));
 });
 
 test('a long component list scrolls inside 80 percent of the screen', () => {
-  const { panel, content, viewport, scrolls } = layOut(Array.from({ length: 40 }, (_, i) => CYLPlaceholderComponent.hint(`Row ${i}`)));
-  assert.ok(scrolls, 'the rows are not in a ScrollView, so the ones past the panel cannot be reached');
-  assert.ok(panel <= Math.ceil(SCREEN.height * 0.8), `the panel is ${panel} high`);
-  assert.equal(viewport, panel);
-  assert.ok(content > viewport, `the content (${content}) fits the viewport (${viewport})`);
+  const { panel, scroll, stack } = layOut(LONG_LIST);
+  assert.ok(scroll, 'the rows are not in a ScrollView, so the ones past the panel cannot be reached');
+  const viewport = scroll.getComputedHeight();
+  // Fixture: the list has to be taller than the panel, or there is nothing to scroll and the checks below prove nothing.
+  assert.ok(stack.getComputedHeight() > viewport, `fixture: the list (${stack.getComputedHeight()}) must be taller than its viewport (${viewport})`);
+  assert.equal(scroll.getOverflow(), Overflow.Scroll, 'the ScrollView does not scroll');
+  assert.ok(panel.getComputedHeight() <= Math.ceil(SCREEN.height * 0.8), `the panel is ${panel.getComputedHeight()} high`);
+  assert.equal(viewport, panel.getComputedHeight(), 'the ScrollView does not fill the panel, so the panel does not cap it');
 });
 
 test('the panel scroll view sets keyboardShouldPersistTaps to handled', () => {
@@ -122,4 +137,18 @@ test('the panel scroll view sets keyboardShouldPersistTaps to handled', () => {
   const scroll = (overlay.children![0] as Json).children![0] as Json;
   assert.equal(scroll.type, 'ScrollView');
   assert.equal(scroll.props.keyboardShouldPersistTaps, 'handled');
+});
+
+test('a new component list opens at the top of the panel', () => {
+  const scrollCalls: unknown[] = [];
+  const store = createCYLPlaceholderHUDStore();
+  store.call('showComponents', { components: LONG_LIST });
+  TestRenderer.act(() => {
+    TestRenderer.create(createElement(CYLPlaceholderHUDHost, { store }), {
+      createNodeMock: (element) => (element.type === 'ScrollView' ? { scrollTo: (options: unknown) => scrollCalls.push(options) } : null),
+    });
+  });
+  const before = scrollCalls.length;
+  TestRenderer.act(() => store.call('showComponents', { components: [CYLPlaceholderComponent.button('OK', 'ok')] }));
+  assert.deepEqual(scrollCalls.slice(before), [{ y: 0, animated: false }], 'the second list did not scroll to its top');
 });

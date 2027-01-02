@@ -26,7 +26,8 @@ const host = (name) => (props) => createElement(name, props);
 export const View = host('View');
 export const Text = host('Text');
 export const Pressable = host('Pressable');
-export const ScrollView = host('ScrollView');
+/** Forwards its ref, so a test can see the `scrollTo` call. */
+export const ScrollView = forwardRef((props, ref) => createElement('ScrollView', { ...props, ref }));
 export const ActivityIndicator = host('ActivityIndicator');
 export const StyleSheet = {
   create: (styles) => styles,
