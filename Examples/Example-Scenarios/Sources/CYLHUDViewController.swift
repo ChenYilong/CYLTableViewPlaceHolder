@@ -16,12 +16,12 @@ final class CYLHUDViewController: UITableViewController {
 
     private enum Row: CaseIterable {
         case show, showStatus, showProgress, success, error, info, image, components, scenario, popActivity, dismiss
-        case style, mask, animation, haptics
+        case style, mask, animation, haptics, progressStyle
         case lifecycle
 
         var section: Int {
             switch self {
-            case .style, .mask, .animation, .haptics: return 1
+            case .style, .mask, .animation, .haptics, .progressStyle: return 1
             case .lifecycle: return 2
             default: return 0
             }
@@ -40,6 +40,11 @@ final class CYLHUDViewController: UITableViewController {
     private let animations = CYLPlaceholderScenarioCatalog.animationFileNames(for: .hud)
     private var styleIndex = 0
     private var maskIndex = 0
+    /// The progress styles of `CYLPlaceholderHUD.progressStyle`: inside the box, or a thin bar along the top edge.
+    private let progressStyles: [(CYLPlaceholderHUDProgressStyle, CYLScenarioL10n)] = [
+        (.box, .hudProgressStyleBox), (.topBar, .hudProgressStyleTopBar)
+    ]
+    private var progressStyleIndex = 0
     private var animationIndex = 0
     private var progressTimer: Timer?
 
@@ -112,6 +117,7 @@ final class CYLHUDViewController: UITableViewController {
         case .mask: return CYLScenarioLocalizedString(.hudMask)
         case .animation: return CYLScenarioLocalizedString(.hudAnimation)
         case .haptics: return CYLScenarioLocalizedString(.hudHaptics)
+        case .progressStyle: return CYLScenarioLocalizedString(.hudProgressStyle)
         case .lifecycle: return CYLScenarioLocalizedString(.hudLifecycle)
         }
     }
@@ -121,6 +127,7 @@ final class CYLHUDViewController: UITableViewController {
         case .style: return CYLScenarioLocalizedString(styles[styleIndex].1)
         case .mask: return CYLScenarioLocalizedString(masks[maskIndex].1)
         case .animation: return animations.isEmpty ? nil : animations[animationIndex]
+        case .progressStyle: return CYLScenarioLocalizedString(progressStyles[progressStyleIndex].1)
         case .haptics: return hud.isHapticsEnabled ? "✓" : "–"
         default: return nil
         }
@@ -190,6 +197,10 @@ final class CYLHUDViewController: UITableViewController {
         case .haptics:
             hud.isHapticsEnabled.toggle()
             hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+        case .progressStyle:
+            progressStyleIndex = (progressStyleIndex + 1) % progressStyles.count
+            hud.progressStyle = progressStyles[progressStyleIndex].0
+            showProgress()
         case .lifecycle:
             navigationController?.pushViewController(CYLHUDLifecycleViewController(), animated: true)
         }

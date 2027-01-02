@@ -183,6 +183,9 @@
 "CYLScenarioHUDMaskClear" = "透明";
 "CYLScenarioHUDMaskBlack" = "变暗";
 "CYLScenarioHUDMaskGradient" = "渐变";
+"CYLScenarioHUDProgressStyle" = "进度样式";
+"CYLScenarioHUDProgressStyleBox" = "方框";
+"CYLScenarioHUDProgressStyleTopBar" = "顶部进度条";
 "CYLScenarioHUDLifecycleRow" = "第 %ld 项";
 "CYLScenarioRefreshStyleSection" = "CYLRefresh 样式";
 "CYLScenarioRefreshStyleClassics" = "经典";

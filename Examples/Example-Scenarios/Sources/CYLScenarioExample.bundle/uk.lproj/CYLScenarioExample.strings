@@ -183,6 +183,9 @@
 "CYLScenarioHUDMaskClear" = "Прозора";
 "CYLScenarioHUDMaskBlack" = "Затемнення";
 "CYLScenarioHUDMaskGradient" = "Градієнт";
+"CYLScenarioHUDProgressStyle" = "Стиль індикатора";
+"CYLScenarioHUDProgressStyleBox" = "У рамці";
+"CYLScenarioHUDProgressStyleTopBar" = "Смужка вгорі";
 "CYLScenarioHUDLifecycleRow" = "Елемент %ld";
 "CYLScenarioRefreshStyleSection" = "Стилі CYLRefresh";
 "CYLScenarioRefreshStyleClassics" = "Класичний";

@@ -183,6 +183,9 @@
 "CYLScenarioHUDMaskClear" = "透明";
 "CYLScenarioHUDMaskBlack" = "暗く";
 "CYLScenarioHUDMaskGradient" = "グラデーション";
+"CYLScenarioHUDProgressStyle" = "進捗スタイル";
+"CYLScenarioHUDProgressStyleBox" = "ボックス";
+"CYLScenarioHUDProgressStyleTopBar" = "上部バー";
 "CYLScenarioHUDLifecycleRow" = "項目 %ld";
 "CYLScenarioRefreshStyleSection" = "CYLRefresh のスタイル";
 "CYLScenarioRefreshStyleClassics" = "クラシック";
