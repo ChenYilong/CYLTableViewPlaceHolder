@@ -23,6 +23,12 @@
 - Android: a show made while a box dismiss is still fading out now stops the fade and stays on screen at full opacity, as on iOS;
   before, the fade's end removed it. This reaches apps with the next Android release. /
   Android：盒式 HUD 的关闭仍在淡出时再显示，现在会停止淡出并以完全不透明保持显示，与 iOS 一致；此前淡出结束时会将其移除。下一个 Android 版本起生效。
+- React Native: the info, success and error icons stay as long as their status takes to read, as the Android core's
+  `displayDurationForString` (0.06 s a character, from 1.5 s to 5 s), instead of a fixed 1.5 s. Applies to the JavaScript HUD
+  (HarmonyOS today). `CYLPlaceholderHUDIconDuration` is now the shortest time. /
+  React Native：信息、成功和错误图标的停留时间与其文字的阅读时长一致，与 Android 核心的 `displayDurationForString` 相同（每字符 0.06 秒，从 1.5 秒到 5 秒），不再固定 1.5 秒。适用于 JavaScript HUD（目前的 HarmonyOS）。`CYLPlaceholderHUDIconDuration` 现在是最短时长。
+- Android: the top bar's spoken label follows `setStatus` while the bar is shown, as `showProgress` already sets it. /
+  Android：显示中的顶部进度条，其朗读标签随 `setStatus` 更新，与 `showProgress` 的设置一致。
 - React Native Android: taps on views just above the refresh container (the example's style chips) were taken by the
   resting refresh header and lost. React Native's hit testing now stops at the container's bounds. /
   React Native Android：刷新容器上方紧邻视图（示例中的样式标签）的点击被静止的刷新头截走而丢失。React Native 的命中测试现在止于容器边界。
@@ -96,6 +102,10 @@
   progress updated in place is still hidden, both as on iOS. /
   Android（破坏性变更）：在 `dismissWithDelay` 之后显示的另一种 HUD（`showComponents`、结果、不同的加载或进度）会被之前那次延迟关闭隐藏。现在它保持
   显示，旧关闭请求只执行完成回调；原地更新的同一种加载或进度仍会被关闭，均与 iOS 一致。
+- Android (breaking): `visible` and the companion `isVisible()` are true while a show waits for its `graceTimeInterval`, as on iOS
+  (`isVisible` is presented or pending). Before, they read false until the HUD appeared, so code that read `visible` to see
+  whether a HUD was already up now gets true during the wait. /
+  Android（破坏性变更）：等待 `graceTimeInterval` 的显示期间，`visible` 与伴生对象的 `isVisible()` 为 true，与 iOS 一致（已显示或正在等待）。此前直到 HUD 出现才为 true，因此读取 `visible` 判断 HUD 是否已显示的代码，在等待期间会得到 true。
 - Android (breaking): `popActivity` now counts `showComponents` and `showScenario` as one activity each, and a progress counts once until `popActivity`, as on iOS. A top bar that reaches 100 % ends its count. Breaking: after a `show` and a `showComponents` or `showScenario`, one `popActivity` no longer hides the HUD; it takes two. A progress now counts as one activity too, so a progress followed by a `show` needs one more `popActivity` than before. /
   Android（破坏性变更）：`popActivity` 现在也把 `showComponents` 与 `showScenario` 各计为一次活动；进度只计一次，直到 `popActivity`，与 iOS 一致。顶部进度条达到 100 % 时结束其计数。破坏性变更：`show` 之后再调用 `showComponents` 或 `showScenario`，一次 `popActivity` 不再隐藏 HUD，需要两次；进度现在也计为一次活动，因此进度之后再 `show` 需要比以前多一次 `popActivity`。
 - Android (breaking): a show that waits for `graceTimeInterval` keeps one timer, as on iOS for a spinner, a progress and a top bar: a repeat spinner or progress, and a spinner or top bar that replaces a waiting one, appears at the first deadline; a status set meanwhile shows at that deadline; a different kind shown meanwhile is not hidden by an earlier delayed dismiss. `showComponents` and `showScenario` replace a waiting spinner at once, so the spinner no longer overwrites them. Divergence from iOS: iOS also holds a component, a scenario or a result for `graceTimeInterval` while the HUD is hidden; Android shows it at once, and it replaces a waiting HUD. A top bar at 100 % ends only a top bar that shows or waits. A delayed `dismissWithDelay` that ends after the grace deadline now lets the waiting HUD appear at the deadline, then hides it at its own time; before, it dropped the wait at once, so the box never appeared. A show that starts a new wait supersedes a delayed dismiss asked for before it, as on iOS. Breaking: while a show waits, `state` reads `Loading` or `Progress`; before, it read `Hidden` until the HUD appeared. /
