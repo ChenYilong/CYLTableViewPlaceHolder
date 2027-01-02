@@ -20,6 +20,10 @@
 
 ### Fixed / 修复
 
+- React Native without the native half: `showComponents` showed only a blank button; the JavaScript HUD panel now takes
+  the height of its rows, and a long list scrolls inside it. /
+  React Native（无原生部分时）：`showComponents` 只显示一个空白按钮；JavaScript HUD 面板现在按内容行的高度显示，长列表在面板内滚动。
+
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
   was never sent. Both the bare file name and the bundled rawfile path get it. /

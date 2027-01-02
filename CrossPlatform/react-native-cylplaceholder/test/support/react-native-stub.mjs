@@ -26,9 +26,15 @@ const host = (name) => (props) => createElement(name, props);
 export const View = host('View');
 export const Text = host('Text');
 export const Pressable = host('Pressable');
-export const StyleSheet = { create: (styles) => styles, flatten: (style) => style };
-
+/** Forwards its ref, so a test can see the `scrollTo` call. */
+export const ScrollView = forwardRef((props, ref) => createElement('ScrollView', { ...props, ref }));
 export const ActivityIndicator = host('ActivityIndicator');
+export const StyleSheet = {
+  create: (styles) => styles,
+  flatten: (style) => style,
+  absoluteFillObject: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  hairlineWidth: 1,
+};
 
 /** The calls the arrow animation makes: `timing` records its target and jumps there. */
 export const timings = [];

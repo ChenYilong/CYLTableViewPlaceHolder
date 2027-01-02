@@ -185,6 +185,7 @@
 | [2027-01-02 合并 master 进入 PR 108（一次普通合并提交）/ 2027-01-02 merge master into PR 108 (one normal merge commit)](#2027-01-02-合并-master-进入-pr-108一次普通合并提交-2027-01-02-merge-master-into-pr-108-one-normal-merge-commit) | [2027-01-02 合并 master 进入 PR 108（一次普通合并提交）/ 2027-01-02 merge master into PR 108 (one normal merge commit)](#2027-01-02-合并-master-进入-pr-108一次普通合并提交-2027-01-02-merge-master-into-pr-108-one-normal-merge-commit) |
 | [2027-01-02 PR 截图评论：核对原因；运行无截图时不覆盖已有截图（分支 `ChenYilong/git-bot-append-screenshots`）](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) | [2027-01-02 PR screenshot comments: cause check; a run with no screenshot keeps the existing ones (branch `ChenYilong/git-bot-append-screenshots`)](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) |
 | [2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`）](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) | [2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) |
+| [2027-01-02 PR 112：就绪的 PR 正文、键盘首次点按的 CHANGELOG 与测试（分支 `fix/rn-hud-components-height`，TODO）](#2027-01-02-pr-112就绪的-pr-正文键盘首次点按的-changelog-与测试分支-fixrn-hud-components-heighttodo--2027-01-02-pr-112-ready-pr-body-keyboard-first-tap-changelog-and-test-branch-fixrn-hud-components-height-todo) | [2027-01-02 PR 112: ready PR body, keyboard first-tap changelog and test (branch `fix/rn-hud-components-height`, TODO)](#2027-01-02-pr-112就绪的-pr-正文键盘首次点按的-changelog-与测试分支-fixrn-hud-components-heighttodo--2027-01-02-pr-112-ready-pr-body-keyboard-first-tap-changelog-and-test-branch-fixrn-hud-components-height-todo) |
 
 <!-- docs-navigation:end -->
 
@@ -5401,6 +5402,31 @@ PR 113 (head ddc41624) got a read-only review of 85/100, not merge-ready: medium
 - **Change:** the Mini Program mock page shows the `<cyl-placeholder>` component tag in place of `cyl_reloadData()`, bound as page data.
 - **Checked:** by reading; locally `node --check` on `refresh-web.js` and `npm test` (108 tests, 107 pass, 0 fail, 1 skipped); on CI the `Mini Program tests` job passed. Not checked on screen. iOS jobs on `ddc41624` were still queued when this was written.
 
+### 2026-12-26 React Native HUD 显示组件为空白 / React Native HUD showComponents is blank (branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_f469aa96fe11`, part 3, verbatim):**
+
+```text
+3) React Native: HUD showComponents shows only a blank blue button. Prove the cause first, fix, capture.
+```
+
+| 中文 | English |
+| --- | --- |
+| 基线为 `origin/master` 的 `c65fb38a`；在去掉原生部分时观察到。验收：100 = 图标、标题、提示和按钮都在模拟器上显示；60 = 给出原因，且布局引擎给各行高度。 | Base `origin/master` at `c65fb38a`; seen with the native half forced off. Acceptance: 100 = the icon, title, hint and button show on an emulator; 60 = the cause is shown and the layout engine gives the rows their height. |
+| 原因（此前的会话，errata None，估计的文字尺寸）：后备堆栈有 `flex: 1`（flex basis 0），HUD 面板的高度取自内容，因此堆栈只与其内边距一样高。此前记录的 `flex: 0` 面板与按钮高度已撤回。 2027-01-03 更正：这些数字不能重现。真实堆栈的探针（Errata.All）给出 153；`flex: 0` 只在堆栈直接放入面板时有影响（48 → 153）。见下方 2027-01-03 条目。 | Cause (earlier session, errata None, stand-in text sizes): the fallback stack has `flex: 1` (flex basis 0), and the HUD panel takes its height from its content, so the stack is only as tall as its padding. The earlier `flex: 0` panel and button heights are withdrawn. 2027-01-03 correction: these figures do not reproduce. The probe with the real stack (Errata.All) gives 153; `flex: 0` matters only with the stack directly in the panel (48 → 153). See the 2027-01-03 entry below. |
+| 2027-01-02 复核：示例所用的 RN 0.76.9 在根布局中默认使用 `YGErrataAll`（`YogaLayoutableShadowNode.cpp` 的 `layoutTree` 把它传给 `configureYogaTree`）。测试现在使用 `Errata.All`。堆栈直接位于面板内时（探针），`flex: 1` 得到 48、`flex: 0` 得到 65（文字尺寸与上不同），因此该原因对这一结构仍成立。 | 2027-01-02 re-check: RN 0.76.9, the version the example pins, lays out with `YGErrataAll` by default (`YogaLayoutableShadowNode.cpp`: `layoutTree` passes it to `configureYogaTree`). The test now uses `Errata.All`. With the stack directly in the panel (probe), `flex: 1` gives 48 and `flex: 0` gives 65 (other stand-in text sizes), so the cause holds for that structure. |
+| 2027-01-02 复核：当前 HUD 把堆栈放在 `ScrollView` 的内容视图中。在这一结构里，去掉 `panelStack` 的 `flex: 0` 后，测试中面板仍为 153 高（`Errata.All` 与 `Errata.None` 都是），因此测试检测不到这条样式的效果。见下方 TODO。 | 2027-01-02 re-check: the current HUD puts the stack in the content view of a `ScrollView`. In this structure, removing `flex: 0` from `panelStack` leaves the panel at 153 in the test (with both `Errata.All` and `Errata.None`), so the test cannot detect the style. See the TODO below. |
+| 证据：2026-12-27（`08f2e6d6`，API 37 x86_64 模拟器，release 构建）：去掉原生部分的临时应用显示了图标、标题、提示和按钮，“OK”可以执行其动作。截图只保存在构建机上，不在本仓库中。 | Evidence: on 2026-12-27 (`08f2e6d6`, API 37 x86_64 emulator, release build), a scratch app with the native half removed showed the icon, title, hint and button, and "OK" ran its action. The captures are on the build machine only and are not in this repository. |
+| 长列表（Mac 复核，2026-12-27）：面板堆栈放入 `ScrollView`（`flexGrow: 0`、`flexShrink: 1`），位于不变的 80 % `maxHeight` 之内。仅改样式不够（`yoga-layout` 3.1.0）：`flexGrow: 0, flexShrink: 1` 保留堆栈 `flex: 1` 的 basis，面板又收回到 48；`flex: 0, flexShrink: 1` 限制了盒子高度，但 40 行仍会越过其上下边缘。 2027-01-03 更正：在已提交的结构中，`flexGrow: 0` 不会让面板塌到 48（长列表 692，短列表 153）；48 只在堆栈直接放入面板且 flex 为 1 时出现。 | Long lists (Mac review, 2026-12-27): the panel stack is in a `ScrollView` (`flexGrow: 0`, `flexShrink: 1`) inside the unchanged 80 % `maxHeight`. A style change alone was not enough (`yoga-layout` 3.1.0): `flexGrow: 0, flexShrink: 1` keeps the basis of the stack's `flex: 1` and collapses the panel to 48 again; `flex: 0, flexShrink: 1` caps the box but 40 rows still spill past both its edges. 2027-01-03 correction: in the committed structure `flexGrow: 0` does not collapse the panel to 48 (long list 692, short list 153); 48 appears only with the stack directly in the panel and flex 1. |
+| 长列表的证明（2026-12-27，同一模拟器与临时应用，本次提交的改动）：短列表按行高显示；40 行留在面板内，滚动到最后一个按钮且其点按生效。2027-01-02 未复核；截图不在本仓库中。 | Proof of the long list (2026-12-27, same emulator and scratch app, the change of this commit): the short list is sized to its rows; 40 rows stay inside the panel, scroll to the last button and its tap runs. Not re-checked on 2027-01-02; the captures are not in this repository. |
+| 回归测试：`test/renderer/placeholder_hud_panel.test.tsx` 用 `yoga-layout` 布局渲染后的 HUD：短列表的高度等于各行高度，40 行列表在 80 % 之内滚动。“去掉 `ScrollView` 时失败”这一说法在 2027-01-02 未复核。 2027-01-03 复核（突变 M3）：堆栈移出 `ScrollView` 时四个渲染测试失败。 | Regression test: `test/renderer/placeholder_hud_panel.test.tsx` lays out the rendered HUD with `yoga-layout`: a short list has the height of its rows, and a 40-row list scrolls inside 80 %. The claim that it fails without the `ScrollView` was not re-checked on 2027-01-02. 2027-01-03 re-check (mutation M3): with the stack moved out of the ScrollView, four renderer tests fail. |
+| 不能在本仓库核对的截图：`android-rn-pr112-hud-components-08f2e6d6-20261227.png`、`android-rn-pr112-hud-long-short-20261227.png` 与改动前的图 `android-rn-nonative-hud-Components-7607bd12-20261226.png` 都只在构建机上，不在本仓库中；本仓库能核对的是上面的测试。 | Not verifiable from this repository: the captures `android-rn-pr112-hud-components-08f2e6d6-20261227.png`, `android-rn-pr112-hud-long-short-20261227.png` and the before image `android-rn-nonative-hud-Components-7607bd12-20261226.png` exist only on the build machine; what can be checked here is the test above. The score drops from 100 to 60. |
+| 2027-01-02 修正：键盘首次点按相关的测试只检查 `keyboardShouldPersistTaps="handled"` 属性；测试名改为 "the panel scroll view sets keyboardShouldPersistTaps to handled"，它不点按按钮。 | 2027-01-02 correction: the keyboard test checks only the `keyboardShouldPersistTaps="handled"` prop; it is now named "the panel scroll view sets keyboardShouldPersistTaps to handled", and it does not tap a button. |
+| 已关闭（原为 TODO）：`panelStack` 的 `flex: 0` 没有被任何测试覆盖（去掉它不改变当前结构的高度）。二选一：去掉这条多余样式，或为确实需要它的结构写测试；完成前得分 60。 2027-01-03：已在 `9cecc9b6` 删除该样式；见 2027-01-03 条目。 | Closed (was TODO): `flex: 0` on `panelStack` is not covered by any test (removing it does not change the height in the current structure). Either remove the redundant style, or write a test for a structure that needs it; score 60 until then. 2027-01-03: the style was removed in `9cecc9b6`; see the 2027-01-03 entry. |
+| TODO：提交模拟器截图或可在本仓库复核的记录，然后重新评分。 | TODO: commit the emulator captures, or a record that can be checked in this repository, then re-score. |
+| 得分：60（原因已给出，布局引擎给各行高度；模拟器证明不在本仓库中）。 | Score: 60 (the cause is shown and the layout engine gives the rows their height; the emulator proof is not in this repository). |
+| 2027-01-02 复审修复（task `task_1a9faf3dc8fb`）：CHANGELOG 去掉键盘条目；测试改用 RN 0.76.9 的 `Errata.All`；`borderWidth` 与 `marginHorizontal` 纳入测试布局；键盘测试改名；`scripts/ci-android-tests.sh` 注释列出 `yoga-layout`；本页与 PR 正文按复审修正。未完成：`flex: 0` 的测试（见上）。 | 2027-01-02 review fixes (task `task_1a9faf3dc8fb`): the CHANGELOG has no keyboard clause; the test uses `Errata.All` for RN 0.76.9; `borderWidth` and `marginHorizontal` are part of the test layout; the keyboard test is renamed; the `scripts/ci-android-tests.sh` comment lists `yoga-layout`; this page and the PR body follow the review. Not done: the `flex: 0` test (see above). |
+
 ### 2026-12-26 Rive animations do not play after "Play all" / "Loop" (branch `ChenYilong/fix-rive-tab-item`)
 
 - **Status:** TODO (score 60; 27 Dec: fixed on HarmonyOS and proved on the x86_64 emulator, draft pull request #120, https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/120; the missing points are the TODOs under "Result 27 Dec").
@@ -5551,6 +5577,47 @@ When you finish, your final message goes to the coordinator. Give: the new head 
 - **Ignore block dropped (2026-12-30, coordinator task `task_9025b6adcbd9`, owner's answer to item 151), the request:** "PR 124 keeps the .codegraph/ ignore block, and PR 123 drops its block." The `codegraph.json` entry stays.
 - TODO: until PR 124 is merged, `master` and this branch have no `.codegraph/` rule. Score 50; after that merge, check `git check-ignore -v .codegraph/x`.
 >
+
+### 2026-12-31 TODO：把 master 合并进 HUD 高度修复（task `task_c660a273cb31`，分支 `fix/rn-hud-components-height`） / 2026-12-31 TODO: merge master into the HUD height fix (task `task_c660a273cb31`, branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_c660a273cb31`, verbatim):**
+
+```text
+PR 112 (fix/rn-hud-components-height, head 62b1f6fd) shows CONFLICTING with master. Merge master into this branch and resolve the conflicts so the PR is mergeable again. PR 112 stays draft. Report on item 96. Read docs/instructions/git.md in full before any git operation. Merge origin/master into the PR branch, resolve the conflicts, and push fast-forward only: no force push, no rebase of pushed commits, no draft change, no merge, no mark ready, no job rerun. Commit style: Commitizen, English only, with the owner author line on its own line at the end of the body. Run the build and tests that the touched code needs before pushing. Then post the new head SHA and the conflict files you resolved on the item.
+```
+
+| 中文 | English |
+| --- | --- |
+| 要求：只合并；PR 保持草稿；不重跑、不合并、不强推。 | Requirements: merge only; keep the PR a draft; no reruns, no merge, no force push. |
+| 得分：100 = master 已合并，所有冲突都保留双方，触及代码的本地检查通过，快进推送，并报告头部与冲突文件；60 = 已合并并推送、冲突已解决，检查只部分运行。 | Score: 100 = master merged in, every conflict resolved with both sides kept, the local checks for the touched code green, pushed fast-forward, and the head and conflict files reported; 60 = merged and pushed with the conflicts resolved, checks reported as partly run. |
+| 冲突文件：`docs/Task-Log.md` 与 `CHANGELOG.md`（双方保留，本分支在前），以及 `test/support/react-native-stub.mjs`（本分支的 `ScrollView`、`ActivityIndicator` 与 `StyleSheet` 字段，加上 master 的 `Animated` stub；一个 `ActivityIndicator`）。 | Conflict files: `docs/Task-Log.md` and `CHANGELOG.md` (both sides kept, this branch first), and `test/support/react-native-stub.mjs` (this branch's `ScrollView`, `ActivityIndicator` and `StyleSheet` fields, plus master's `Animated` stub; one `ActivityIndicator`). |
+| 本地检查（2026-12-31，合并提交）：docs 导航、`check_doc_comments.py`、API 映射与对照表、`check_localizations.py`、`check_package_licenses.py`、`check_resources.py` 全部通过。React Native TypeScript 测试（`scripts/ci-android-tests.sh rn-ts-tests`）：51 of 51 与 6 of 6 渲染测试通过；一条 React key 警告来自 `CYLRefreshClassicIndicator.tsx`，这是 master 改动而本分支未改的文件。ESLint（Lint 任务的 TypeScript 规则）对 React Native 包：58 个文件，无发现，无基线行。此处未运行：Lint 任务的其他 linter（`scripts/check-lint.sh` 调用 `python3`，当时本机没有）、iOS 任务（Mac 会话），以及 Android、Flutter 与 Mini Program 任务（本次合并未改变其输入）。 | Local checks (2026-12-31, merge commit): docs navigation, `check_doc_comments.py`, the API maps and the parity table, `check_localizations.py`, `check_package_licenses.py`, `check_resources.py`: all pass. React Native TypeScript tests (`scripts/ci-android-tests.sh rn-ts-tests`): 51 of 51 and 6 of 6 renderer tests pass; one React key warning comes from `CYLRefreshClassicIndicator.tsx`, which master changed and this branch does not touch. ESLint (the Lint job's TypeScript rule) on the React Native package: 58 files, no finding, no baseline row. Not run here: the Lint job's other linters (`scripts/check-lint.sh` calls `python3`, which this machine lacked at the time), the iOS jobs (Mac session), and the Android, Flutter and Mini Program jobs (their inputs are not changed by this merge). |
+
+| 中文 | English |
+| --- | --- |
+| 更正（2027-01-01）：`c1462592` 的检查没有排队。草稿上它们因草稿规则被跳过；PR 标为就绪后运行开始：22 个任务中 20 个成功，`Carthage` 与 `Demo .` 在没有分配 runner 的情况下被取消（2026-12-31 02:49 UTC 开始，约 16 小时后取消）。 | Correction (2027-01-01): the checks of `c1462592` were not queued. On the draft they were skipped by the draft rule; after the pull request was marked ready, its run started: 20 of 22 jobs succeeded, and `Carthage` and `Demo .` were cancelled with no runner assigned (started 2026-12-31 02:49 UTC, cancelled about 16 hours later). |
+| TODO：新头部的复审；Mac 会话的本地运行；master 的 `CYLRefreshClassicIndicator.tsx` 中的 React key 警告（不是本 PR 的代码）。 | TODO: a fresh review of the new head; the Mac session's local runs; the React key warning on master's `CYLRefreshClassicIndicator.tsx` (not this pull request's code). |
+| 更新（2027-01-01，task `task_8d364f24182d`，房间请求原文）。原文见下方代码块。 | Update (2027-01-01, task `task_8d364f24182d`, room request verbatim): the verbatim block is below. |
+
+```text
+Room request (fix merge conflicts for all open PRs you are working on). PR 112 (ChenYilong/CYLTableViewPlaceHolder, branch fix/rn-hud-components-height) is CONFLICTING with master 38333e39. Steps: read docs/instructions/git.md in full before any git operation. Fetch, then merge origin/master into the branch. Resolve the conflicts keeping both sides where they do not contradict. Commit with a commitizen-style English message and the owner author line from git.md as the last line on its own line. Push fast-forward only: no force push, no rebase, no rewritten history. Do not merge, do not mark ready or draft, do not rerun or cancel CI, do not touch any other branch. Run only the non-iOS local checks that git.md requires for the changed files; iOS build and tests belong to the Mac session. Report back: the new head SHA, the conflicting files, mergeability on GitHub after the push.
+```
+
+| 中文 | English |
+| --- | --- |
+| 冲突文件：`CHANGELOG.md` 与 `docs/Task-Log.md`，双方保留（本分支的条目在前，然后是 master 的 HarmonyOS Rive 条目与 master 的 2026-12-26 Rive 条目）。头部 SHA 与本地检查记录在本次合并的 pull request 评论中。 | Conflict files: `CHANGELOG.md` and `docs/Task-Log.md`, both sides kept (this branch's entries first, then master's HarmonyOS Rive bullet and master's 2026-12-26 Rive entry). The head SHA and the local checks are in the pull request comment for this merge. |
+| 更新（2027-01-02，task `task_b5e2316c121c`，owner 房间指令原文）。原文见下方代码块。 | Update (2027-01-02, task `task_b5e2316c121c`, owner room instruction verbatim): the verbatim block is below. |
+
+```text
+Owner room instruction: fix merge conflicts on all open PRs. PR 112 is DIRTY now: master moved after PRs 140 and 142 merged. Windows pushed leftovers to this branch; the current head is abca87bb. Steps: 1. Fetch origin and check out the PR branch at its current head (gh pr view <n> --json headRefOid). 2. git merge origin/master, no rebase, no force. Resolve conflicts keeping both sides; docs/Task-Log.md and CHANGELOG.md are append-only: keep both entries in date order. 3. Run the cheap local checks that apply (script lint, docs check). No xcodebuild while the 1-minute load is 50 or more. 4. One fast-forward push to the same branch. Do not stage ._* files. 5. The merge commit carries the owner line per docs/instructions/git.md. 6. Do not merge the PR, do not mark it ready or draft, do not rerun CI, do not post GitHub reviews or comments. Report the new head SHA and the mergeable state. If the head moves while you work, stop and report.
+```
+
+| 中文 | English |
+| --- | --- |
+| 结果：`origin/master` 的 `63668cfb` 合并进 PR 头部 `abca87bb`（此前在合并 `6e1ef35c` 之上有两个 Windows 提交）。只有 `docs/Task-Log.md` 冲突，共两处；双方保留：master 的条目在前，本分支的条目在后，按日期排列。`CHANGELOG.md` 无冲突合并：合并新增 45 行、未删除任何行，因此本分支的键盘首次点按条目保留。`CHANGELOG.md` 没有日期，其 “Fixed” 条目保留各自一侧的顺序。 | Result: `origin/master` `63668cfb` merged into the PR head `abca87bb` (two Windows commits on top of the earlier merge `6e1ef35c`). Only `docs/Task-Log.md` conflicted, in two hunks; both sides were kept: master's entries first, then this branch's entries, in date order. `CHANGELOG.md` merged without a conflict: the merge adds 45 lines and deletes none, so this branch's keyboard first-tap bullet stays. `CHANGELOG.md` has no dates, so its "Fixed" bullets keep their order from each side. |
+| 检查（合并索引的干净 `git checkout-index` 导出）：`update-docs-navigation.py --check` 通过（30 篇文档）；`check_doc_comments.py` 1338 of 1338 已注释；`check_localizations.py` 一致；`check_package_licenses.py` 通过；`check_resources.py` 411 个端口资源文件与 iOS 核心包相同。`check-lint.sh shellcheck actionlint`：0 条发现，OK。`ci-android-tests.sh rn-ts-tests`：51 of 51 与 7 of 7 渲染测试通过。 | Checks (clean `git checkout-index` export of the merge index): `update-docs-navigation.py --check` passes (30 documents); `check_doc_comments.py` 1338 of 1338 documented; `check_localizations.py` consistent; `check_package_licenses.py` passes; `check_resources.py` 411 port resource files identical to the iOS core bundle. `check-lint.sh shellcheck actionlint`: 0 findings, OK. `ci-android-tests.sh rn-ts-tests`: 51 of 51 and 7 of 7 renderer tests pass. |
+| 未运行：iOS 检查与 `xcodebuild`（1 分钟负载约 531，门槛为 50）。 | Not run: iOS checks and `xcodebuild` (the 1-minute load was about 531 against a gate of 50). |
+| 实时工作树：未跟踪的 AppleDouble 附属文件（`._*`，例如 `docs/._Android-API-Map.md` 与 `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/._CYLPlaceholderLocalization.h`）使工作树上的导航、本地化与资源检查失败。它们未被跟踪，未删除，也未暂存；检查在干净导出上重跑。 | Live tree: untracked AppleDouble sidecars (`._*`, for example `docs/._Android-API-Map.md` and `CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/._CYLPlaceholderLocalization.h`) made the navigation, localization and resource checks fail on the working tree. They are not tracked, were not deleted, and were not staged; the checks were rerun on the clean export. |
 
 ## 2026-12-26 TODO: fix the review deductions of pull request #108 (branch `ChenYilong/acceptance-criterion`)
 
@@ -6401,3 +6468,174 @@ Report back in your final message:
 | TODO（60/100）：(a) 尚未在真实 PR 上运行：下一次 `Example screenshots` 任务之后，需核对 GitHub 上的渲染与链接。(b) 无截图或 fork 无令牌时不发评论，PR 保留上一条评论，它可能仍显示旧头（本日志前一条记录的决定，未改）。(c) 截图集部分缺失仍整体替换 `pr-N` 文件夹（运行 52889010892，见前一条记录）。 | TODO (60/100): (a) not yet run on a real PR: after the next `Example screenshots` job, check the GitHub rendering and the links. (b) A run with no screenshot, or a fork without a token, posts no comment, so the PR keeps the previous comment, which may still show an older head (the decision of the earlier entry in this log; unchanged). (c) A partial set still replaces the whole `pr-N` folder (run 52889010892, see the earlier entry). |
 | 评分：100 = 真实 PR 的运行后，评论显示当前头与运行链接，四列版式在 GitHub 上核实；60 = 本地干跑与 shellcheck 通过，草稿 PR 已开。当前 60：PR 已开（非草稿），本地用例通过；GitHub CI 结果待查。 | Score: 100 = after a real PR run, the comment shows the current head and the run link in the four-column layout, checked on GitHub; 60 = local dry run and shellcheck pass, draft PR open. Current score 60: the PR is open (ready for review, not a draft), local checks pass; the GitHub CI result is pending. |
 | 决定（2027-01-02）：(1) 第二次快进推送（两项修正，新提交，不改写历史、不强推）：协调者在 `msg_e6d1d2fbf6a0` 中批准；任务允许分支推送，git.md 规定任务指令优先。(2) 开 PR，非草稿，待审：所有者经协调者在工作项 311 中决定（协调者消息 `msg_18ed5c04e279`）。顾问依据任务原文、git.md 的“打开的 PR 超过两个须先征得所有者同意”与第 5341 行先例作出(1)及此前“暂不开 PR”的判断；vault 的 `Context/USER.md` 中没有 PR 或推送的规则。记录本身无法决定 PR 问题，该问题由所有者决定。 | Decisions (2027-01-02): (1) the second fast-forward push (both fixes, a new commit, no amend, no force) was approved by the coordinator in `msg_e6d1d2fbf6a0`; the task allows the branch push, and git.md says the task's instructions win. (2) The PR is opened, ready for review (not a draft): the owner decided this for item 311 through the coordinator (coordinator message `msg_18ed5c04e279`). The advisor decided (1), and the earlier "no PR yet", on the task text, git.md's rule for more than two open PRs and the precedent at line 5341; `Context/USER.md` in the vault has no rule on PRs or pushes. The record alone could not settle the PR question; the owner decided it. |
+
+## 2027-01-02 PR 112：就绪的 PR 正文、键盘首次点按的 CHANGELOG 与测试（分支 `fix/rn-hud-components-height`，TODO） / 2027-01-02 PR 112: ready PR body, keyboard first-tap changelog and test (branch `fix/rn-hud-components-height`, TODO)
+
+**Prompt (verbatim, dispatch `ctx_eb8bf2f28e51`, task `task_96bfe6fbb7fb`):**
+
+> PR 112 head 6e1ef35c (the merge the Mac will make; it reviewed 95 on this head). Do these, in one fast-forward push, no rebase, no force push: (1) PR body line 1 says Draft; the PR is ready. Fix that line with gh pr edit using a body file; do not change the draft state. (2) CHANGELOG.md: the "fixed" bullet is missing the keyboard first-tap fix; add it in the same style, EN and CN if the file has both. (3) A unit test for keyboardShouldPersistTaps="handled" (CYLPlaceholderHUDHost.tsx around line 30): add the smallest test that fails when the prop is removed, in the existing React Native test harness. If you cannot write the test without changing the component, say so and do not change the component. Check: the React Native TypeScript tests and the docs navigation, localization and doc-comment checks, with counts. Do not merge, do not rerun or cancel CI. Report the new head and each change.
+
+| 中文 | English |
+| --- | --- |
+| 分支 `fix/rn-hud-components-height`，基于 origin 头 `6e1ef35c`（快进，本地原在 `dd85f184`）。 | Branch `fix/rn-hud-components-height`, on origin head `6e1ef35c` (fast-forwarded from local `dd85f184`). |
+| 要求：PR 正文第一行不再写草稿；CHANGELOG 修复条目补上键盘首次点按修复（中英文）；为 `keyboardShouldPersistTaps="handled"` 加一个删除该 prop 即失败的单元测试；不合并，不重跑、不取消 CI；一次快进推送。 | Requirements: PR body line 1 no longer says draft; the CHANGELOG fixed bullet gets the keyboard first-tap fix (EN and CN); one unit test that fails when the `keyboardShouldPersistTaps="handled"` prop is removed; no merge, no CI rerun or cancel; one fast-forward push. |
+| 验收：100 = 三项全部完成并推送，测试在去掉 prop 时失败、保留时通过，RN TypeScript 测试与文档导航、本地化、文档注释检查给出数量并通过；60 = PR 正文与 CHANGELOG 已修正并推送，测试通过。 | Acceptance: 100 = all three done and pushed, the test fails with the prop removed and passes with it, RN TypeScript tests and the docs navigation, localization and doc-comment checks pass with counts; 60 = PR body and CHANGELOG fixed and pushed, test passing. |
+| 检查：`PYTHONUTF8=1 py` 运行 `scripts/*.py`；RN 测试用 `bash scripts/ci-android-tests.sh rn-ts-tests`。iOS 不在此机运行。 | Checks: `PYTHONUTF8=1 py` for the `scripts/*.py` checks; RN tests through `bash scripts/ci-android-tests.sh rn-ts-tests`. iOS is not run on this machine. |
+| 结果：`rn-ts-tests` 51 of 51 通过，渲染测试 7 of 7 通过（新增 1 个：去掉 prop 时失败，保留时通过）；`update-docs-navigation.py --check` 30 篇通过（新标题使 Task-Log 过期，已用 `py scripts/update-docs-navigation.py` 重新生成）；`check_doc_comments.py` 1338 of 1338；`ios-api-map.py --check` 885 of 886 最新（与之前一致）；`android-api-map.py --check` 860 个符号，得分 100；`ios-android-parity.py --check` 得分 100，0 TODO / 649；`check_localizations.py`、`check_package_licenses.py`、`check_resources.py` 通过（411 个资源文件一致）；ESLint 58 个文件 0 条消息。 | Result: `rn-ts-tests` 51 of 51 pass and renderer tests 7 of 7 pass (one new test: it fails with the prop removed and passes with it); `update-docs-navigation.py --check` 30 documents pass (the new heading made Task-Log out of date; regenerated with `py scripts/update-docs-navigation.py`); `check_doc_comments.py` 1338 of 1338; `ios-api-map.py --check` 885 of 886 current (unchanged); `android-api-map.py --check` 860 symbols, score 100; `ios-android-parity.py --check` score 100, 0 TODO of 649; `check_localizations.py`, `check_package_licenses.py` and `check_resources.py` pass (411 resource files identical); ESLint 58 files, 0 messages. |
+| 状态：代码与文档检查完成，得分 100（按上面的验收）。待办 TODO：推送后的 GitHub CI（iOS 任务由 Mac 会话运行；Android 与 iOS 15 runtime 在 GitHub 上）；PR 评论中的本地 dry run 表。 | Status: code and document checks done, score 100 on the acceptance above. TODO: the GitHub CI of the pushed head (iOS jobs on the Mac session; Android and iOS 15 runtime on GitHub) and the local dry-run table on the pull request. |
+
+| 中文 | English |
+| --- | --- |
+| 2027-01-02 修正（task `task_1a9faf3dc8fb`）：CHANGELOG 的 “Fixed” 条目去掉了键盘首次点按的从句：该修复属于本 PR，不是已修复的旧缺陷。测试名改为 "the panel scroll view sets keyboardShouldPersistTaps to handled"。 | 2027-01-02 correction (task `task_1a9faf3dc8fb`): the CHANGELOG "Fixed" bullet no longer has the keyboard first-tap clause; that fix belongs to this pull request, not to an earlier bug. The test is named "the panel scroll view sets keyboardShouldPersistTaps to handled". |
+
+### 2027-01-02 决定：panelStack 的 flex: 0 / Decision: the flex: 0 on panelStack (PR 112, task `task_1a9faf3dc8fb`)
+
+| 中文 | English |
+| --- | --- |
+| 决定：在后续改动中去掉 `panelStack` 多余的 `flex: 0`，保留 `ScrollView` 包装，不重构结构。 | Decision: remove the redundant `flex: 0` from `panelStack` in a follow-up change; keep the `ScrollView` wrapper; do not restructure. |
+| 依据 1：owner 对 `ScrollView` 包装的答复（2026-12-27，记忆 `#S7279` 待答、`#S7286` 实施）。让 `flex: 0` 生效的唯一办法是把堆栈直接放入面板，即去掉 `ScrollView`，这会推翻 owner 的决定。 | Basis 1: the owner's answer on the `ScrollView` wrapper (2026-12-27; memory `#S7279` pending the answer, `#S7286` the implementation). The only way to make `flex: 0` matter is to place the stack directly in the panel, which removes the `ScrollView` and reverses the owner's decision. |
+| 依据 2：高度在 `Errata.All` 与 `Errata.None` 下都是 153，去掉 `flex: 0` 不变（本次探针）；因此没有测试能检测它。直接放入面板的探针（无 `ScrollView`）中 `flex: 1` 为 48、`flex: 0` 为 65，那是提交中没有的结构。 | Basis 2: the height is 153 under both `Errata.All` and `Errata.None`, with or without `flex: 0` (this session's probe), so no test can detect it. In the direct-in-panel probe (no `ScrollView`), `flex: 1` gives 48 and `flex: 0` gives 65; that structure is not the one committed. |
+| 依据 3：`behavioral.md` 的“简单优先”与“外科式改动”：一条无法检测、又不改变结果的样式应当移除。 | Basis 3: `behavioral.md` on simplicity and surgical changes: a style that no test can detect and that changes nothing should be removed. |
+| 条件：(a) 在 Android 模拟器上复核（Windows 会话），因为 2026-12-27 的证明（`08f2e6d6`）是在 `flex: 0` 存在时拍的；(b) 更正 PR 正文的 Fix 与 Cause：它们仍说需要 `flex: 0`，而 48/205 数字来自此前没有 `ScrollView` 的 errata None 桩文字运行。 | Conditions: (a) re-verify on an Android emulator (Windows session), because the 2026-12-27 proof (`08f2e6d6`) was taken with `flex: 0` present; (b) correct the PR body Fix and Cause: they still say `flex: 0` is needed, and the 48/205 figures came from earlier stand-in runs without the `ScrollView` (errata None). |
+| 无需问 owner：重构选项与 owner 已做的 `ScrollView` 决定冲突，因此没有未决的 owner 问题。 | No owner question: the restructure option conflicts with the owner's recorded `ScrollView` decision, so no owner question is open. |
+| 本次未改代码：PR 头部仍为 `3043bf60`（已报告给 coordinator，`worker_done` `msg_a9c1c9bf9954`）。本条目只在本地提交、未推送；推送需 coordinator 确认，因为一次性推送的约定已用完。 | Not changed in code: the PR head stays `3043bf60` (reported to the coordinator, `worker_done` `msg_a9c1c9bf9954`). This entry is committed locally and not pushed; pushing needs the coordinator's confirmation, because the one-push dispatch is used up. |
+
+### 2027-01-03 TODO：PR 112 第二轮复审修复（task `task_490599af0c13`，分支 `fix/rn-hud-components-height`） / 2027-01-03 TODO: PR 112 second review-fix round (task `task_490599af0c13`, branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_490599af0c13`, verbatim except two paths shortened):**
+
+```text
+PR 112 fix round (branch fix/rn-hud-components-height, your worktree merrow).
+
+State: GitHub head is 3043bf60 (not moved). Your local commit db955d6e ("record the decision on panelStack flex 0") sits on top and is NOT pushed.
+
+Do NOT push. Do NOT open a new worktree (the volume is nearly full). Commit locally only, fast-forward history only, no force push. Report back by message when done: local SHAs, RN test results, and any deduction you could not close with the reason.
+
+Inputs:
+- Blind review, 79/100, gate 90 not met (worker nixie): <nixie scratchpad>/pr112-head-3043bf60-review.md
+- Partial patch from that review (covers D1 and B4; RN suite 51/51 and renderer 7/7 pass on it): <nixie scratchpad>/fix-pr112/pr112-todo-local.patch
+
+Fix list, by deduction ID from the review:
+- A1 (-4) panelStack flex:0 at src/hud/CYLPlaceholderHUDHost.tsx:59-60 has no effect and its comment is stale. Your db955d6e decision is to remove it. Do that, re-verify on Android, and drop the stale comment.
+- A2 (-2) panelScroll flexGrow:0 at :57-58 has no effect. Remove it, or make it take effect with a test.
+- B1 (-3) no test fails when either style is reverted (test/renderer/placeholder_hud_panel.test.tsx:100-112). Add one test per style that fails on the reverted code. Show it by mutation.
+- B2 (-3) short-list check is panel === content plus a magic > 100 (:102-103). It never computes row heights. Replace it with a real assertion.
+- B3 (-1) content > viewport still passes with overflow removed (:111). Fix the assertion.
+- B4 (-2) test header overstates what is covered (:10-12, :30-61). The patch covers it; keep it accurate.
+- C1 (-2) PR body Fix claims the keyboard first-tap fix with no test or repo evidence. Add evidence or correct the body.
+- C2 (-1) docs/Task-Log.md:5416-5417 cause figures 205/39 and 65 do not reproduce; the model gives 153. Correct them.
+- C3 (-1) docs/Task-Log.md: commits 119b3b54 and c6576ca9 are not recorded. Record them.
+- D1 (-2) scripts/ci-android-tests.sh:22 header omits yoga-layout. The patch covers it.
+
+Rules: run the RN suite with node 22 (CI uses node 22). No xcodebuild. Commit messages follow docs/instructions/git.md, including the owner trailer. Never commit ._* AppleDouble files. Keep the PR body in sync with the commits.
+```
+
+| 中文 | English |
+| --- | --- |
+| 要求：不推送；不新开 worktree；只做本地提交；快进历史，不强推；报告本地 SHA、RN 测试结果与无法关闭的扣分项及原因；RN 套件用 node 22；不跑 xcodebuild；提交信息带 owner 行；不提交 `._*`；PR 正文与提交保持一致。 | Requirements: no push; no new worktree; local commits only; fast-forward history, no force push; report the local SHAs, the RN test results and any deduction that cannot be closed, with the reason; RN suite on node 22; no xcodebuild; owner line in each commit; never commit `._*`; the PR body matches the commits. |
+| 得分：100 = 十个扣分项（A1、A2、B1–B4、C1–C3、D1）都有证据关闭，突变检查已展示，Android 复核已在 Windows 会话完成；60 = 十项都有证据关闭，仅 Android 复核未做，并在 PR 正文中列为 TODO。当前：79（盲审，头部 `3043bf60`），证据齐全前不重新评分。 | Score: 100 = all ten deductions (A1, A2, B1–B4, C1–C3, D1) closed with evidence, the mutation checks shown, and the Android re-check done in a Windows session; 60 = all ten closed with evidence except the Android re-check, which the PR body lists as TODO. Current: 79 (blind review, head `3043bf60`); no re-score until the evidence exists. |
+| 现状：远端头部 `3043bf60`；本地 `db955d6e`（决定记录）未推送。 | State: remote head `3043bf60`; local `db955d6e` (the decision record) not pushed. |
+| 计划：A1、A2 删除无效样式；B1 用突变证明两个样式都无法被测试检测，并为真正起作用的结构（ScrollView 包装、面板 maxHeight、overflow、键盘属性）补测试；B2 从行高计算真实断言；B3 改为断言滚动节点的 overflow 与内容超出视口；B4 重写测试头注释；C1 修正 PR 正文；C2 与 C3 更新 Task-Log；D1 在脚本头部加 yoga-layout。 | Plan: A1 and A2 remove the styles that have no effect; B1 shows by mutation that neither style can be detected by a test, and adds tests for the structure that does matter (the ScrollView wrapper, the panel maxHeight, overflow, the keyboard prop); B2 computes row heights for a real assertion; B3 asserts the scroll node's overflow and that content exceeds the viewport; B4 rewrites the test header; C1 corrects the PR body; C2 and C3 update this log; D1 adds yoga-layout to the script header. |
+| 未决：Android 复核须在 Windows 会话进行（AGENTS.md，Windows 场景）；推送由 coordinator 确认。 | Open: the Android re-check has to run in a Windows session (AGENTS.md, Windows scenario); the push waits for the coordinator. |
+| 会话检查：ListAgents 列出 80 个对等会话。`advisor-review-112-111-df`（[48f1a1]）名称标明与 PR 112 相关且忙碌，尚未联系；此前 Windows 会话已向本分支推送过。启动时远端头部为 `3043bf60`；报告前会再次 ls-remote。 | Session check: ListAgents lists 80 peer sessions. `advisor-review-112-111-df` [48f1a1] is named for PR 112 and is busy; it has not been contacted yet. Windows sessions have pushed to this branch before. The remote head was `3043bf60` at start; ls-remote runs again before the report. |
+| 外部文件：两个路径均未读取，advisor 裁定不需要。理由：任务清单已给出每项的文件、行号与要求；补丁只覆盖 D1（一行）与 B4（测试头注释，无论如何都要重写），应用它只会冲突；文件范围规则把其他会话的 scratchpad 列为禁止读取。路径：`/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/pr112-head-3043bf60-review.md` 与 `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/fix-pr112/pr112-todo-local.patch`。 | Outside files: neither path was read; the advisor ruled it unnecessary. Reason: the task list gives each item's file, line and required change; the patch covers only D1 (one line) and B4 (a test header that must be rewritten anyway), so applying it would only conflict; the file-scope rule lists other sessions' scratchpads as off-limits. Paths: `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/pr112-head-3043bf60-review.md` and `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/fix-pr112/pr112-todo-local.patch`. |
+
+**2027-01-03 结果 / Result (task `task_490599af0c13`)**
+
+| 中文 | English |
+| --- | --- |
+| 已推送，快进自 `3043bf60` 到 `f546068e`：`2a1fe2eb` docs（TODO）；`9cecc9b6` fix（删除 `panelStack` 与 `panelScroll` 样式，新列表回到顶部，测试改写）；`61e1d761` ci（脚本头与 scripts.md 目录加 yoga-layout）；本条目所在的提交。 | Pushed as a fast-forward from `3043bf60` to `f546068e`: `2a1fe2eb` docs (TODO); `9cecc9b6` fix (remove the `panelStack` and `panelScroll` styles, a new list scrolls to its top, tests rewritten); `61e1d761` ci (yoga-layout in the script header and the scripts.md catalog); the commit that carries this entry. |
+| 测试：`npm test`（RN 包，Node 22.23.4）：非渲染 51/51，渲染 8/8，退出码 0。`scripts/check-lint.sh shellcheck actionlint`：0 条发现。 | Tests: `npm test` (RN package, Node 22.23.4): non-renderer 51/51, renderer 8/8, exit 0. `scripts/check-lint.sh shellcheck actionlint`: 0 findings. |
+| 未做：Android 复核（A1）。本机是 macOS 会话，未启动模拟器；删除样式只在 Yoga 模型中验证。 | Not done: the Android re-check (A1). This is a macOS session; no emulator was started. The removal is verified in the Yoga model only. |
+
+**B1 突变记录 / B1 mutation record (Node 22.23.4; each mutation is restored with `git checkout HEAD` after its run; RN non-renderer suite 51/51 in every run)**
+
+| 中文 | English |
+| --- | --- |
+| M0 已提交代码（`9cecc9b6` 之后的 `61e1d761` 不改这些文件）：渲染 8/8 通过。 | M0 committed code (`61e1d761` does not change these files): renderer 8/8 pass. |
+| M1a 重新加入 `panelStack` 的 `flex: 0`：渲染 8/8 通过，无法检测。 | M1a `flex: 0` re-added to `panelStack`: renderer 8/8 pass; undetectable. |
+| M1b 重新加入 `panelScroll` 的 `flexGrow: 0`：渲染 8/8 通过，无法检测。 | M1b `flexGrow: 0` re-added to `panelScroll`: renderer 8/8 pass; undetectable. |
+| M2 删除“新列表回到顶部”的效果：渲染 7/8，失败第 4 项（F1）。 | M2 scroll-reset effect removed: renderer 7/8; fails test 4 (F1). |
+| M3 把堆栈移出 `ScrollView` 放入面板：渲染 4/8，失败第 1（行高）、2（滚动）、3（键盘属性）、4（回到顶部）项。 | M3 stack moved out of the ScrollView into the panel: renderer 4/8; fails tests 1 (row height), 2 (scroll), 3 (keyboard prop), 4 (scroll reset). |
+| M4 删除面板的 `maxHeight`：渲染 7/8，失败第 2 项。 | M4 panel `maxHeight` removed: renderer 7/8; fails test 2. |
+| M5 删除 `keyboardShouldPersistTaps`：渲染 7/8，失败第 3 项。 | M5 `keyboardShouldPersistTaps` removed: renderer 7/8; fails test 3. |
+| M6 给 ScrollView 加 `flexShrink: 0`：渲染 8/8 通过，无法检测（模型中 `overflow: scroll` 把 ScrollView 限制在面板内）。 | M6 `flexShrink: 0` added to the ScrollView: renderer 8/8 pass; undetectable (in the model, `overflow: scroll` clamps the ScrollView to the panel). |
+| M7 测试模型的 ScrollView 去掉 `overflow: scroll`：渲染 6/8，失败第 1、2 项。 | M7 test model ScrollView without `overflow: scroll`: renderer 6/8; fails tests 1 and 2. |
+| M8 修复前的宿主与桩（`HEAD~1`）配新测试：渲染 7/8，只失败第 4 项（F1）。 | M8 pre-fix host and stub (`HEAD~1`) with the new tests: renderer 7/8; only test 4 (F1) fails. |
+
+**判断与更正 / Judgments and corrections**
+
+| 中文 | English |
+| --- | --- |
+| B1 判断（待 coordinator 确认）：无效样式任何测试都无法检测（M1a、M1b），所以不能按字面关闭。两个样式都删除；真正起作用的部分（滚动包装、回到顶部、面板 `maxHeight`、键盘属性、`overflow`）由 M2–M5、M7、M8 证明有测试失败。 | B1 judgment (for the coordinator to confirm): a style with no effect cannot be detected by any test (M1a, M1b), so it cannot be closed as written. Both styles are removed; the parts that do matter (the ScrollView wrapper, the scroll reset, the panel `maxHeight`, the keyboard prop, `overflow`) are shown by M2–M5, M7 and M8 to fail a test. |
+| B2：字面公式（面板 = 内边距 + 各行高度之和）在行塌缩时仍通过（48 = 48 + 0），因为塌缩的行高为 0。现改为检查每一行与其内容等高；M3 失败。 | B2: the literal formula (panel = padding + sum of row heights) still passes when a row collapses (48 = 48 + 0), because the row is 0 high. The check is now that each row is as tall as its content; M3 fails it. |
+| B3：Yoga 布局数字无法体现滚动。`content > viewport` 现为带说明的夹具前提；滚动由 ScrollView 类型与 `overflow` 断言证明；`viewport === panel` 证明面板限制了它。 | B3: Yoga layout numbers cannot show scrolling. `content > viewport` is now a fixture precondition with a message; scrolling is shown by the ScrollView type and `overflow` assertions; `viewport === panel` shows the panel caps it. |
+| B3 续：ScrollView 的 `flexShrink: 0`（M6）在模型中无法检测。没有为它写测试。 | B3 (cont.): ScrollView `flexShrink: 0` (M6) is undetectable in the model. No test is written for it. |
+| B4：测试头注释改为写明模型覆盖什么、不覆盖什么（绝对定位、真实文字测量、滚动偏移、键盘；键盘属性只作为属性检查，没有点按测试）。 | B4: the test header now says what the model covers and what it does not (absolute fill, real text measurement, scroll offsets, the keyboard; the keyboard prop is checked as a prop, with no tap test). |
+| F1（`CYLPlaceholderHUDHost.tsx:30`，线程 `PRRT_kwDOAe_d-M7LVssD`）：新列表回到顶部。`useLayoutEffect` 依赖 `state.components` 调用 `scrollTo({ y: 0, animated: false })`；测试桩的 `ScrollView` 改为转发 ref。M2、M8 证明修复前测试失败。 | F1 (`CYLPlaceholderHUDHost.tsx:30`, thread `PRRT_kwDOAe_d-M7LVssD`): a new list scrolls to its top. A `useLayoutEffect` keyed on `state.components` calls `scrollTo({ y: 0, animated: false })`; the test stub forwards the ref on `ScrollView`. M2 and M8 show the test fails without the fix. |
+| F2（线程 `PRRT_kwDOAe_d-M7LVssF`）：与 A1 相同。`panelStack` 与其注释已删除；TODO 已关闭。 | F2 (thread `PRRT_kwDOAe_d-M7LVssF`): the same as A1. `panelStack` and its comments are removed; the TODO is closed. |
+| F3（`scripts/ci-android-tests.sh` 与 `docs/instructions/scripts.md`，无线程）：`yoga-layout` 已加入脚本头与目录行（`61e1d761`）。 | F3 (`scripts/ci-android-tests.sh` and `docs/instructions/scripts.md`, no thread): `yoga-layout` is added to the script header and the catalog row (`61e1d761`). |
+| Yoga 模型数字（Errata.All，RN 0.76.9 默认，真实堆栈与行）：短列表（3 行）面板 153；长列表（40 行）面板 692（80 %），堆栈内容 1048。堆栈直接放入面板、flex 1：面板 48，行高 0，文字 17/17/19；flex 0：面板 153。这些是模型值，不是设备值。 | Yoga model numbers (Errata.All, RN 0.76.9 default, real stack and rows): short list (3 rows) panel 153; long list (40 rows) panel 692 (80 %), stack content 1048. Stack directly in the panel, flex 1: panel 48, rows 0, texts 17/17/19; flex 0: panel 153. These are model values, not device values. |
+| C2：2026-12-26 原因中的 205/39 与 65 不能重现（见上方对应行的更正）。 | C2: the 205/39 and 65 figures of the 2026-12-26 cause do not reproduce (see the corrections on the rows above). |
+| C3：补记提交 `119b3b54` chore: 🔧 merge master into PR 112 branch（2027-01-02，ChenYilong）：合并 `master` 进 PR 112 分支，见 2026-12-31 条目。 | C3: commit `119b3b54` chore: 🔧 merge master into PR 112 branch (2027-01-02, ChenYilong): merges `master` into the PR 112 branch; see the 2026-12-31 entry. |
+| C3 续：补记提交 `c6576ca9` test: 💍 cover the HUD scroll view keyboard taps（2027-01-02，ChenYilong）：测试名声称覆盖点按，实际只检查属性；`3043bf60` 已改名。 | C3 (cont.): commit `c6576ca9` test: 💍 cover the HUD scroll view keyboard taps (2027-01-02, ChenYilong): the test name claimed a tap; it checked the prop only; `3043bf60` renamed it. |
+
+**得分与待办 / Score and TODO**
+
+| 中文 | English |
+| --- | --- |
+| 得分（自评）：60。十个扣分项都有证据；100 需要 Android 复核。盲审的 79 不在此重新评分。 | Score (self-assessed): 60. All ten deductions have evidence; 100 needs the Android re-check. The blind review's 79 is not re-scored here. |
+| TODO：Android 复核（Windows 会话）：删除的两个样式在模拟器上是否与模型一致。 | TODO: the Android re-check (Windows session): whether the two removed styles match the model on an emulator. |
+| 远端头部仍为 `3043bf60`；PR 正文在推送的同一步更新（草稿路径见 coordinator 报告）。 | The remote head is still `3043bf60`; the PR body is updated in the same step as the push (the draft path is in the coordinator report). |
+
+### 2027-01-03 TODO：PR 112 第三轮复审修复（task `task_ccd40e4e6e2a`，分支 `fix/rn-hud-components-height`） / 2027-01-03 TODO: PR 112 round 3 review fixes (task `task_ccd40e4e6e2a`, branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_ccd40e4e6e2a`, verbatim):**
+
+```text
+PR 112 round 3 (branch fix/rn-hud-components-height, worktree merrow). You are the only worker on this branch.
+
+A fresh blind review at f546068e scored 33 of 100 (gate 90). Its COMMENT review: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/112#pullrequestreview-6590582881. Read it first. Fix the items below in code, tests and text, in one fast-forward push.
+
+Fixes:
+1. Test gap, -5: the same-length scroll reset is not pinned. Add a test that fails on the code without the reset.
+2. Test gap, -3: the maxHeight 50 percent limit is not detected. Add a test that fails if the limit is removed.
+3. Test gap, -2: the setStatus scroll reset is not pinned. Add a test that fails without it.
+4. PR body, -2: the Cause table does not reconcile to 153. Make it reconcile.
+5. PR body, -3: the keyboard first-tap claim is not proven. Remove that claim from the PR body, or state it as unverified on a device. Do not claim device behaviour you did not observe.
+6. Task-Log, -1 and -1: two stale lines. The review names them; correct both.
+
+Rules:
+- Before the push, check that the remote head of fix/rn-hud-components-height is still f546068e. If it moved, stop and report to me.
+- Fix with code and tests, not with a TODO entry. If a finding is wrong, answer with the reason.
+- Run npm test (RN TypeScript, node 22) and report the counts. No simulator, no xcodebuild: the Mac load is over 50.
+- One fast-forward push. No force push.
+- Reply on each review thread with the commit, then resolve it. Answer a finding that has no thread in one pull request comment.
+- Do not merge, do not rerun CI, do not change ready or draft state. PR 112 is not a draft.
+- Commit message follows docs/instructions/git.md, including the owner trailer. Never commit ._* AppleDouble files.
+
+Report to me by message: the new head SHA, what was fixed per item, the npm test counts, and any item you did not fix with the reason.
+```
+
+| 中文 | English |
+| --- | --- |
+| 要求：六项修复（1 同长度列表回到顶部的测试，-5；2 面板 80 % 上限的测试，-3；3 状态变化不回到顶部的测试，-2；4 Cause 表与 153 对齐，-2；5 PR 正文的键盘首次点按声明改为未在设备上验证，-3；6 Task-Log 两处陈旧行，-1、-1）。规则：推送前远端头部须仍为 `f546068e`；RN 套件用 Node 22；不跑模拟器与 xcodebuild；快进推送，不强推；不合并、不重跑 CI、不改草稿状态。 | Requirements: six fixes (1 a same-length list opens at the top, test, -5; 2 the 80 % panel cap, test, -3; 3 a status change does not reset the scroll, test, -2; 4 the Cause table reconciles to 153, -2; 5 the keyboard first-tap claim in the PR body is marked unverified on a device, -3; 6 two stale Task-Log lines, -1 and -1). Rules: the remote head must still be `f546068e` before the push; RN suite on Node 22; no simulator, no xcodebuild; one fast-forward push, no force; no merge, no CI rerun, no draft change. |
+| 得分：盲审 33（头部 `f546068e`，门槛 90）。其中 -40（设备或模拟器证明）与 -10（CI 未完成）不在本任务的六项内，仍然开放。本条目不自评分数，由下一次盲审决定（coordinator 指示）。 | Score: blind review 33 at head `f546068e` (gate 90). Its -40 (no device or emulator proof) and -10 (CI not finished) are not in this task's six items and stay open. This entry gives no self-score; the next blind review decides it (coordinator instruction). |
+| 现状：远端头部 `f546068e`（启动时与 ls-remote 一致）；PR 112 为 OPEN、非草稿；没有其他会话使用本分支（ListAgents）。 | State: remote head `f546068e` (matched ls-remote at start); PR 112 is OPEN and not a draft; no other session uses this branch (ListAgents). |
+| 计划：1 新增同长度列表测试，使“依赖长度”的变异被检出；2 面板高度断言改为 80 % 的精确值，`maxHeight: 50%` 与去掉上限都被检出；3 新增 `setStatus` 测试：状态变化不得回到顶部（依赖 `[state]` 的变异被检出）；4 Cause 表逐行写出外边距并与 153 对齐，测试固定这些数字；5 PR 正文把键盘首次点按改为未在设备上验证；6 修正 Task-Log 5416 与 6547 两行。每个变异单独运行并恢复。 | Plan: 1 add a same-length list test, so a length-keyed dependency is caught; 2 assert the panel equals the 80 % value exactly, so both `maxHeight: 50%` and a removed limit are caught; 3 add a `setStatus` test: a status change must not reset the scroll (a `[state]` dependency is caught); 4 the Cause table shows each row's margin and reconciles to 153, and test 1 pins those numbers; 5 the PR body marks the first-tap claim unverified on a device; 6 fix Task-Log lines 5416 and 6547. Each mutation runs alone and is restored. |
+| 设计说明：第 3 项写作“没有回到顶部时失败”。当前代码中 `setStatus` 不回到顶部（它只换 `status`，`components` 引用不变）。要固定的是：状态变化不重置滚动，这正是复审第 5 项指出的 `[state]` 依赖风险。 | Design note: item 3 reads "fails without it". In the current code `setStatus` does not scroll to the top: it only replaces `status`, and the `components` reference does not change. What has to be pinned is that a status change does not reset the scroll, which is the `[state]` dependency risk in review item 5. |
+| 未做：Android 复核与模拟器证明（Windows 会话；本任务禁止模拟器）；CI 未重跑。 | Not done: the Android re-check and the emulator proof (Windows session; the task forbids a simulator); CI not rerun. |
+
+**2027-01-03 第三轮结果 / Round 3 result**
+
+| 中文 | English |
+| --- | --- |
+| 本地提交：`927a56d4` test（同长度列表、状态变化、80 % 精确上限、Cause 数字）；本条目所在的 docs 提交。 | Local commits: `927a56d4` test (same-length list, status change, exact 80 % cap, Cause numbers); the docs commit that carries this entry. |
+| 测试：`npm test`（RN 包，Node 22.23.4）：非渲染 51/51，渲染 10/10，退出码 0。`npm run typecheck`：未运行，`tsc` 不在 `node_modules` 中（本轮未安装依赖）。 | Tests: `npm test` (RN package, Node 22.23.4): non-renderer 51/51, renderer 10/10, exit 0. `npm run typecheck`: not run, `tsc` is not in `node_modules` (no dependencies installed this round). |
+| 突变（渲染测试；每次单独运行后用 `git checkout HEAD --` 恢复宿主文件）：M9 删除回到顶部的效果：测试 4、5 失败。M10 依赖改为长度：仅测试 5 失败。M11 依赖改为整个 state：仅测试 6 失败。M12 面板 `maxHeight` 改为 50 %：仅测试 2 失败。M13 去掉面板 `maxHeight`：仅测试 2 失败。 | Mutations (renderer tests; each run alone, host file restored with `git checkout HEAD --`): M9 scroll-reset effect removed: tests 4 and 5 fail. M10 dependency on length: only test 5 fails. M11 dependency on whole state: only test 6 fails. M12 panel `maxHeight` 50 percent: only test 2 fails. M13 panel `maxHeight` removed: only test 2 fails. |
+| 第 3 项的判断：`setStatus` 在当前代码中不回到顶部（它只换 `status`，`components` 引用不变）。因此固定的是“状态变化不重置滚动”，即复审第 5 项的 `[state]` 风险。 | Item 3 judgment: `setStatus` does not reset the scroll in the current code (it replaces only `status`; the `components` reference is unchanged). The pinned behaviour is that a status change does not reset the scroll: the `[state]` risk of review item 5. |
+| 第 2 项：面板上限的测试改为 80 % 的精确值（692.8 pt，容差 1 pt）；50 % 与去掉上限都会失败。 | Item 2: the panel-cap test now asserts the exact 80 percent value (692.8 pt, tolerance 1 pt); 50 percent and no cap both fail it. |
+| Cause 表：48（堆栈内边距 24 + 24）+ 25（提示 8 + 17）+ 25（提示 8 + 17）+ 55（按钮 16 + 39）= 153。第一个布局测试固定这些数字。 | Cause table: 48 (stack padding 24 + 24) + 25 (hint 8 + 17) + 25 (hint 8 + 17) + 55 (button 16 + 39) = 153. The first layout test pins these numbers. |
+| 键盘首次点按：PR 正文改为未在设备上验证；测试只检查 `keyboardShouldPersistTaps` 属性，没有点按测试。 | Keyboard first tap: the PR body marks it unverified on a device; the test checks only the `keyboardShouldPersistTaps` prop, with no tap test. |
+| 第 6 项：Task-Log 5416（撤回此前的 205 与 39 数字）与 6547（已推送）已修正。 | Item 6: Task-Log 5416 (the earlier 205 and 39 figures withdrawn) and 6547 (pushed) are corrected. |
+| TODO：Android 复核与模拟器证明（Windows 会话；审查的 -40）。CI 结果（审查的 -10）未重跑，不在本任务清单内。 | TODO: the Android re-check and the emulator proof (Windows session; review -40). CI not rerun; review -10 is not in this task's list. |

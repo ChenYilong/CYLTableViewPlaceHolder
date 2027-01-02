@@ -1,5 +1,5 @@
-import { useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useLayoutEffect, useRef, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { CYLPlaceholderStackFallback } from '../placeholder/CYLPlaceholderStackFallback.tsx';
 import { cylPlaceholderJSHUDStore, type CYLPlaceholderHUDStore } from './hudStore.ts';
 
@@ -20,6 +20,11 @@ const ICONS = { info: 'ℹ️', success: '✅', error: '❌' } as const;
  */
 export function CYLPlaceholderHUDHost({ children, store = cylPlaceholderJSHUDStore, style }: CYLPlaceholderHUDHostProps): ReactElement {
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  const panelScroll = useRef<ScrollView>(null);
+  // The ScrollView stays mounted while the list changes, so its offset would carry over: a new list starts at its top.
+  useLayoutEffect(() => {
+    panelScroll.current?.scrollTo({ y: 0, animated: false });
+  }, [state.components]);
   return (
     <View style={[styles.fill, style]}>
       {children}
@@ -27,7 +32,10 @@ export function CYLPlaceholderHUDHost({ children, store = cylPlaceholderJSHUDSto
         <View style={styles.overlay} pointerEvents="box-none" accessibilityLiveRegion="polite">
           {state.kind === 'components' ? (
             <View style={styles.panel}>
-              <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} />
+              {/* A list taller than the panel's maxHeight scrolls inside this ScrollView; a short one keeps the height of its rows. */}
+              <ScrollView ref={panelScroll} keyboardShouldPersistTaps="handled">
+                <CYLPlaceholderStackFallback components={state.components} onAction={store.fireAction} />
+              </ScrollView>
             </View>
           ) : (
             <View style={styles.box} accessible accessibilityLabel={state.status}>
