@@ -96,7 +96,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（`CYLTableViewPlaceHolder/` 下公开头文件中的类、协议、方法、属性、常量、枚举、函数，含 CYLRefresh）及其在 `android/merged` 中的 Android 对应项（Kotlin，见 [Android-Port.md](Android-Port.md)）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未对齐（TODO）；n/a 仅 iOS（没有 Android 对应物的 UIKit 分类、Lottie / PAG / Rive 运行库等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers under `CYLTableViewPlaceHolder/`, CYLRefresh included) with its Android counterpart in `android/merged` (Kotlin, see [Android-Port.md](Android-Port.md)). Status: done, the same behavior; partial, part of it (see the note); planned, not aligned yet (TODO); n/a, iOS only (UIKit categories with no Android counterpart, the Lottie / PAG / Rive runtimes...), left out of the score. |
-| **迁移完成率：100 / 100**（done + 0.5 × partial，共 649 个计入的符号；done 648、partial 1、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 649 counted symbols; done 648, partial 1, planned 0, n/a 211). |
+| **迁移完成率：100 / 100**（done + 0.5 × partial，共 650 个计入的符号；done 649、partial 1、planned 0、n/a 211）。 | **Migration score: 100 / 100** (done + 0.5 × partial over 650 counted symbols; done 649, partial 1, planned 0, n/a 211). |
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -1123,6 +1123,7 @@
 | `CYLPlaceholderScenarioCatalog` | `com.cyl.placeholder.CYLPlaceholderScenarioCatalog` | done |  |
 | `CYLPlaceholderScenarioCatalog` `allScenarios` | `CYLPlaceholderScenarioCatalog.allScenarios` | done |  |
 | `CYLPlaceholderScenarioCatalog` `+componentsForScenario:` | `CYLPlaceholderScenarioCatalog.componentsForScenario(context, scenario)` | done | every scenario's components; the first icon plays the scenario's bundled animation (once, a spinner loops) when the app adds an engine, as on iOS |
+| `CYLPlaceholderScenarioCatalog` `+componentsForPageLoadFailedWithDetail:` | `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)` | done | the page-load-failed factory: a static public-off icon, the localized title, the caller's detail as a hint (left out when nil or empty) and a filled Retry button; iOS has this factory and no PageLoadFailed scenario value |
 | `CYLPlaceholderScenarioCatalog` `+backgroundActionForScenario:` | `CYLPlaceholderScenarioCatalog.backgroundActionForScenario(scenario)` | done |  |
 | `CYLPlaceholderScenarioCatalog` `+localizedNameForScenario:` | `CYLPlaceholderScenarioCatalog.localizedNameForScenario(context, scenario)` | done |  |
 | `CYLPlaceholderScenarioCatalog` `+readmeScreenshotNumbersForScenario:` | `CYLPlaceholderScenarioCatalog.readmeScreenshotNumbersForScenario(scenario)` | done |  |

@@ -96,7 +96,7 @@ Every public API and feature of the iOS library (the public headers under `CYLTa
 
 Scoring: a row is TODO when it has no Android counterpart yet or its note names missing work. **Score = rows without TODO / counted rows**, rounded down; no TODO is 100, all TODO is 0. Rows marked n/a are iOS only (UIKit categories, the Lottie / PAG / Rive runtimes...) and are not counted.
 
-**Score: 100 / 100** (649 counted rows, 0 TODO, 211 n/a).
+**Score: 100 / 100** (650 counted rows, 0 TODO, 211 n/a).
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -1123,6 +1123,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderScenarioCatalog` | The scenarios' components, names, categories and permissions. | `com.cyl.placeholder.CYLPlaceholderScenarioCatalog` |
 | `CYLPlaceholderScenarioCatalog` `allScenarios` | Every scenario, in order. | `CYLPlaceholderScenarioCatalog.allScenarios` |
 | `CYLPlaceholderScenarioCatalog` `+componentsForScenario:` | The scenario's components, in order, with its localized texts; each icon is the static fallback image of the iOS animation. | `CYLPlaceholderScenarioCatalog.componentsForScenario(context, scenario)` — every scenario's components; the first icon plays the scenario's bundled animation (once, a spinner loops) when the app adds an engine, as on iOS |
+| `CYLPlaceholderScenarioCatalog` `+componentsForPageLoadFailedWithDetail:` | The components of [CYLPlaceholderScenario.PageLoadFailed] with the caller's [detail] under the title, for example the address that failed or the error's description: an icon with the local | `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)` — the page-load-failed factory: a static public-off icon, the localized title, the caller's detail as a hint (left out when nil or empty) and a filled Retry button; iOS has this factory and no PageLoadFailed scenario value |
 | `CYLPlaceholderScenarioCatalog` `+backgroundActionForScenario:` | The action a tap anywhere on the placeholder runs, or null. | `CYLPlaceholderScenarioCatalog.backgroundActionForScenario(scenario)` |
 | `CYLPlaceholderScenarioCatalog` `+localizedNameForScenario:` | The scenario's localized name ("No search results"), for menus and accessibility. | `CYLPlaceholderScenarioCatalog.localizedNameForScenario(context, scenario)` |
 | `CYLPlaceholderScenarioCatalog` `+readmeScreenshotNumbersForScenario:` | The README screenshot numbers the scenario stands for. | `CYLPlaceholderScenarioCatalog.readmeScreenshotNumbersForScenario(scenario)` |
