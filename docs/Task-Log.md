@@ -6487,3 +6487,15 @@ Report back in your final message:
 | 中文 | English |
 | --- | --- |
 | 2027-01-02 修正（task `task_1a9faf3dc8fb`）：CHANGELOG 的 “Fixed” 条目去掉了键盘首次点按的从句：该修复属于本 PR，不是已修复的旧缺陷。测试名改为 "the panel scroll view sets keyboardShouldPersistTaps to handled"。 | 2027-01-02 correction (task `task_1a9faf3dc8fb`): the CHANGELOG "Fixed" bullet no longer has the keyboard first-tap clause; that fix belongs to this pull request, not to an earlier bug. The test is named "the panel scroll view sets keyboardShouldPersistTaps to handled". |
+
+### 2027-01-02 决定：panelStack 的 flex: 0 / Decision: the flex: 0 on panelStack (PR 112, task `task_1a9faf3dc8fb`)
+
+| 中文 | English |
+| --- | --- |
+| 决定：在后续改动中去掉 `panelStack` 多余的 `flex: 0`，保留 `ScrollView` 包装，不重构结构。 | Decision: remove the redundant `flex: 0` from `panelStack` in a follow-up change; keep the `ScrollView` wrapper; do not restructure. |
+| 依据 1：owner 对 `ScrollView` 包装的答复（2026-12-27，记忆 `#S7279` 待答、`#S7286` 实施）。让 `flex: 0` 生效的唯一办法是把堆栈直接放入面板，即去掉 `ScrollView`，这会推翻 owner 的决定。 | Basis 1: the owner's answer on the `ScrollView` wrapper (2026-12-27; memory `#S7279` pending the answer, `#S7286` the implementation). The only way to make `flex: 0` matter is to place the stack directly in the panel, which removes the `ScrollView` and reverses the owner's decision. |
+| 依据 2：高度在 `Errata.All` 与 `Errata.None` 下都是 153，去掉 `flex: 0` 不变（本次探针）；因此没有测试能检测它。直接放入面板的探针（无 `ScrollView`）中 `flex: 1` 为 48、`flex: 0` 为 65，那是提交中没有的结构。 | Basis 2: the height is 153 under both `Errata.All` and `Errata.None`, with or without `flex: 0` (this session's probe), so no test can detect it. In the direct-in-panel probe (no `ScrollView`), `flex: 1` gives 48 and `flex: 0` gives 65; that structure is not the one committed. |
+| 依据 3：`behavioral.md` 的“简单优先”与“外科式改动”：一条无法检测、又不改变结果的样式应当移除。 | Basis 3: `behavioral.md` on simplicity and surgical changes: a style that no test can detect and that changes nothing should be removed. |
+| 条件：(a) 在 Android 模拟器上复核（Windows 会话），因为 2026-12-27 的证明（`08f2e6d6`）是在 `flex: 0` 存在时拍的；(b) 更正 PR 正文的 Fix 与 Cause：它们仍说需要 `flex: 0`，而 48/205 数字来自此前没有 `ScrollView` 的 errata None 桩文字运行。 | Conditions: (a) re-verify on an Android emulator (Windows session), because the 2026-12-27 proof (`08f2e6d6`) was taken with `flex: 0` present; (b) correct the PR body Fix and Cause: they still say `flex: 0` is needed, and the 48/205 figures came from earlier stand-in runs without the `ScrollView` (errata None). |
+| 无需问 owner：重构选项与 owner 已做的 `ScrollView` 决定冲突，因此没有未决的 owner 问题。 | No owner question: the restructure option conflicts with the owner's recorded `ScrollView` decision, so no owner question is open. |
+| 本次未改代码：PR 头部仍为 `3043bf60`（已报告给 coordinator，`worker_done` `msg_a9c1c9bf9954`）。本条目只在本地提交、未推送；推送需 coordinator 确认，因为一次性推送的约定已用完。 | Not changed in code: the PR head stays `3043bf60` (reported to the coordinator, `worker_done` `msg_a9c1c9bf9954`). This entry is committed locally and not pushed; pushing needs the coordinator's confirmation, because the one-push dispatch is used up. |
