@@ -956,7 +956,8 @@ export class CYLPlaceholderHUD {
       presenter.haptic(this, state);
     }
     // As iOS present(dismissAfter:): the timed hide runs only when no show or dismiss came after this one, and it is
-    // counted from this call, not from the grace deadline.
+    // counted from this call, not from the grace deadline. The timer id is not kept: a later show or hide bumps the
+    // generation, so a timer it made stale does nothing when it fires, and cancelling it would change nothing the user sees.
     const generation = this.generation;
     this.scheduler.schedule(() => {
       if (generation === this.generation) {

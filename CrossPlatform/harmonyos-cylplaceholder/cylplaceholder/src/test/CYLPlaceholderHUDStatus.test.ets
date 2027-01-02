@@ -306,6 +306,34 @@ export default function placeholderHUDStatusTest() {
       expect(completions).assertEqual(1);
     });
 
+    it('hudRepeatProgressWhileVisibleKeepsTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Half');
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A repeat progress of the same state while the HUD shows is an in-place update (iOS show(progress:status:)): it
+      // does not supersede the delayed dismiss, which hides the HUD at 2 s and runs its completion when the fade ends.
+      hud.showProgressStatus(0.75, 'Three quarters');
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
+      expect(hud.progress).assertEqual(0.75);
+      expect(hud.status).assertEqual('Three quarters');
+      clock.advance(999);
+      expect(hud.visible).assertTrue();
+      expect(completions).assertEqual(0);
+      clock.advance(1);
+      expect(completions).assertEqual(0);
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(1);
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+    });
+
     it('hudTopBarOverABoxProgressSupersedesTheDelayedDismiss', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);
