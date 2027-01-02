@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: bash scripts/test-ci-publish-screenshots.sh   (SCRIPT_UNDER_TEST=<file> tests another copy of the script)
 # Tests scripts/ci-publish-screenshots.sh against a throwaway local bare repository: no GitHub, no token, no real gh.
-# A partial run (FULL_RUN=false, the value ios.yml sends) keeps the other pictures, FULL_RUN=true replaces the folder,
+# A partial run (FULL_RUN=false, the value ios.yml sends, or unset) keeps the other pictures, FULL_RUN=true replaces the folder,
 # a failed copy pushes nothing and exits 1,
 # and the pull request comment links the folder at the image commit. Exit codes: 0 all pass, 1 a case failed.
 set -euo pipefail
@@ -87,6 +87,13 @@ check "partial run exits 0" "$rc" 0
 check "partial run keeps B" "$(files_on_branch)" "README.md test/A.png test/B.png "
 check "partial run replaces A" "$(picture A.png)" "partial-A"
 check "partial run keeps B's bytes" "$(picture B.png)" "full2-B"
+
+# Case 3b: FULL_RUN unset (the script's default) is a partial run too and keeps B. ios.yml always sets the variable, so
+# this guards the default only: a default of true, or a script that empties on an unset variable, fails here.
+run_publish "$(set_of unset A=unset-A)"
+check "unset FULL_RUN exits 0" "$rc" 0
+check "unset FULL_RUN keeps B" "$(files_on_branch)" "README.md test/A.png test/B.png "
+check "unset FULL_RUN replaces A" "$(picture A.png)" "unset-A"
 
 # Case 4: a picture that cannot be copied (a dangling link) exits 1 and pushes nothing.
 before=$(head_of)
