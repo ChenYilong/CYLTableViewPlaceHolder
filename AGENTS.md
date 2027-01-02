@@ -49,7 +49,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## macOS-only scenario (tag: `macos`)
 
-- macOS sessions own iOS (Xcode, simulator, CocoaPods, `pod install` / `Podfile.lock`) and the arm64-only tests handed over by Windows sessions (Rive and PAG rule).
+- macOS sessions own iOS (Xcode, simulator, SwiftPM through `Package.swift`; CocoaPods only for podspec checks, never `pod install` for an example) and the arm64-only tests handed over by Windows sessions (Rive and PAG rule).
 - The library supports iOS 15.0 and later (raised from 12.0 on 2026-11-20, the owner's decision: "raise iOS .spec the minimum to iOS 15"; CHANGELOG.md); the podspec says `15.0`.
 - Preserve the Xcode project format: `objectVersion = 46`, `compatibilityVersion = "Xcode 3.2"`, explicit file references, and a shared scheme.
 - The main example (`Examples/Example`, Swift) links the `CYLTableViewPlaceHolder` product of the root `Package.swift` and does not require `pod install`; `CYLTableViewPlaceHolderFramework` stays for Carthage.
