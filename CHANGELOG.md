@@ -20,6 +20,9 @@
 
 ### Fixed / 修复
 
+- Placeholder: a tall `CYLPlaceholderStackView` (the largest text sizes, many components) now scrolls, so every button can be reached; a short one stays centered and still. Not yet run on a simulator. /
+  占位图：过高的 `CYLPlaceholderStackView`（最大的字体、组件很多）现在可以滚动，每个按钮都能触达；较短的保持居中不动。尚未在模拟器上运行。
+
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
   was never sent. Both the bare file name and the bundled rawfile path get it. /
