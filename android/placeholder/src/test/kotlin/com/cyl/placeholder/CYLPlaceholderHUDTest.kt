@@ -165,7 +165,8 @@ class CYLPlaceholderHUDTest {
     }
 
     // The Mac review's sequence with a grace time: a show waiting for it, a delayed dismiss, then another show. iOS
-    // hides the HUD on time: the repeat show is in place, and the delayed dismiss still ends the HUD. The timeline (ms):
+    // hides the HUD on time: the repeat show is in place, and the delayed dismiss still ends the HUD.
+    // The timeline (ms):
     // show at 0 (shown at 1000 after the grace time), dismissWithDelay(2.0) at 300 (fires at 2300, then the 150 ms
     // fade), repeat show at 600. The HUD must be on screen at 2200 and gone by 2600, so a late hide fails.
     @Test
