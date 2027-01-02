@@ -3,7 +3,8 @@
 #
 # Makes the example screenshots visible without downloading artifacts (instructions.md, "CI example screenshots"):
 # commits them to the `ci-screenshots-CYLTableViewPlaceHolder` branch of the image repository ChenYilong/ChenYilong under
-# <pr-N or branch name>/ (replacing that folder's previous screenshots), then shows them inline in the job summary and in
+# <pr-N or branch name>/ (replacing only the files of this run with the same names; the folder's other files stay, so a
+# partial run keeps the pictures of a full run), then shows them inline in the job summary and in
 # one pull request comment that is updated in place. SCREENSHOT_TOKEN (the secret SWIFT_MIRROR_TOKEN) pushes there; git
 # gets it through GIT_ASKPASS, never in a URL or an argument. Without it (a fork's or Dependabot's pull_request run) only
 # the artifacts are linked; with it, a rejected push fails.
@@ -55,7 +56,6 @@ publish() {
       printf '# CI example screenshots of CYLTableViewPlaceHolder\n\nWritten by its scripts/ci-publish-screenshots.sh; one folder per pull request or branch.\n' \
         > "$work/README.md"
     fi
-    rm -rf "${work:?}/$FOLDER"
     mkdir -p "$work/$FOLDER"
     cp "${SHOT_PATHS[@]}" "$work/$FOLDER/"
     git -C "$work" add -A
