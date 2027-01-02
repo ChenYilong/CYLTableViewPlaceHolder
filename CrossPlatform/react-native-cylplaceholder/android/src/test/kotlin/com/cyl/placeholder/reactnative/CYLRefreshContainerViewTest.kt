@@ -74,6 +74,38 @@ class CYLRefreshContainerViewTest {
         assertEquals(2, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, y, root))
     }
 
+    // [EN] Chips above a classic container, whose resting header lies over the second row, keep their React touch: the
+    //      header's band outside the container must not take it (the page sets the style after the first layout).
+    // [CN] 容器上方的标签（经典样式的静止头部盖在第二行上）保留 React 触摸：容器外的头部区域不能抢走它（页面在首次布局后设置样式）。
+    @Test
+    fun aSecondRowChipAboveTheClassicHeaderTakesTheReactTouch() {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val title = android.view.View(activity).apply { id = 2 }
+        val chips = android.widget.FrameLayout(activity).apply { id = 5 }
+        chips.addView(android.view.View(activity).apply { id = 6 }, android.widget.FrameLayout.LayoutParams(200, 40))
+        chips.addView(
+            android.view.View(activity).apply { id = 7 },
+            android.widget.FrameLayout.LayoutParams(200, 40).apply { topMargin = 40 }
+        )
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        view.addView(ScrollView(activity))
+        root.addView(title, LinearLayout.LayoutParams(200, 50))
+        root.addView(chips, LinearLayout.LayoutParams(200, 80))
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        view.setHeaderStyle("classic")
+        view.setFooterStyle("classic")
+        view.setLoadMoreEnabled(true)
+        view.applyStyles()
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        val headerTop = view.top + header.top
+        assertTrue("the header rests over the second row: top $headerTop height ${header.height}", headerTop < 90 && header.height > 0)
+        assertEquals(6, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 70f, root))
+        assertEquals(7, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 110f, root))
+    }
+
     // [EN] The tag React Native's hit test finds in the middle of a list under a container whose styles were set
     //      after the first layout, as the chips do; 4 is the list's row, 3 the container.
     // [CN] 样式在首次布局后设置（同点击样式按钮）时，React Native 命中测试在列表中部找到的标签；4 是列表行，3 是容器。
@@ -163,6 +195,35 @@ class CYLRefreshContainerViewTest {
         idle(100)
 
         assertEquals(1, passes)
+    }
+
+    // Runs the main looper's queued tasks one by one and returns how many ran: the layout passes that the requests posted.
+    private fun passesPostedBy(requests: Int, view: CYLRefreshContainerView): Int {
+        val looper = shadowOf(android.os.Looper.getMainLooper())
+        idle(100)
+        repeat(requests) { view.requestLayout() }
+        var ran = 0
+        while (!looper.isIdle) {
+            looper.runOneTask()
+            ran++
+        }
+        return ran
+    }
+
+    // [EN] Layout requests made while one pass waits post one pass: five requests queue as many tasks as one.
+    // [CN] 一次布局等待期间的布局请求只投递一次布局：五次请求排队的任务数与一次相同。
+    @Test
+    fun layoutRequestsWhileOnePassWaitsPostOnePass() {
+        val parent = ReactLikeParent(activity)
+        val view = CYLRefreshContainerView(activity)
+        view.addView(ScrollView(activity))
+        parent.addView(view)
+        activity.setContentView(parent)
+        idle(100)
+        parent.frozen = true
+
+        assertEquals(1, passesPostedBy(1, view))
+        assertEquals(1, passesPostedBy(5, view))
     }
 
     // [EN] With no width or no height the posted pass does nothing: the layout request stays, as no layout() ran.

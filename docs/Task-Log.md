@@ -6408,6 +6408,7 @@ When done, report by message: the new PR 111 head SHA; the new second-floor PR l
 - **Acceptance status:** 60 not met: no test fails without a chip fix. `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails without the `getClipChildren()` override, but it guards a touch above the container, not a chip, and `RefreshStylesPage.tsx` has comment changes only. 100 open: a second-row chip has not been seen to respond on a device or emulator.
 - **Second-row chips:** The code change is the `getClipChildren()` override in `CYLRefreshContainerView.kt` (comment from line 338, function at line 347); it has a Robolectric test only; there is no device or emulator proof; the cause of the chip behaviour is not explained. The unit test shows only that React Native 0.76.9's `TouchTargetHelper` does not look for touches in children outside the container.
 - **Result (2027-01-01):** 37 Android tests pass; with the `getClipChildren()` override removed only `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails. `rn-ts-tests` 51 + 4 pass (the TypeScript tests stub `react-native` and cannot exercise native touch, so the test is the Android one). Docs navigation, doc comment, API map, parity, localization, license and target name checks pass; the changed example files parse with esbuild. Not run: emulator, iOS, lint, `tsc` on the example.
+- **Correction (2027-01-03):** the 2027-01-01 statements above that the second-row chip symptom predates the `getClipChildren()` override and stays with the override removed are wrong for the model. With the override removed, a touch at y 110 on the second chip row returns the container (tag 3), not the chip (tag 7); with it, the chip is returned. No device or emulator proof yet. Details: the 2027-01-03 entry below.
 - **Second floor:** moved to pull request #138 (<https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/138>).
 - **Merge of `master` (2027-01-01), coordinator task `task_3e9cc83572d6`, verbatim:**
 
@@ -6489,6 +6490,35 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - Not checked: a physical device, other styles, the second-row chip. "No More Data" draws over Row 16; not investigated.
 - Owner decision (item 95): the emulator TalkBack result is accepted for this PR; a device check is not required before merge. Recorded limit: TalkBack is not checked on a device, and on the emulator disableAll makes TalkBack read the refresh spinners as disabled.
 - TODO: TalkBack on a physical device (recorded limit, not blocking (owner decision)), and find why "No More Data" draws over Row 16. Score 0.
+
+### 2027-01-03 PR 111: coalesced layout, second-row chip, CHANGELOG (branch `fix/rn-refresh-style-layout`)
+
+- **TODO.** **Prompt (user, verbatim):**
+
+```text
+continue fix todo
+```
+
+  and, after a disk-full block on the scratch volume:
+
+```text
+then continue fix todo
+```
+
+- **Requirements (from the open TODOs above):** coalesce the `requestLayout()` posts into one waiting pass, with a test that counts the passes; fix the second-row chip tap (owner item 95: "fix the second-row chip tap before merge"), with a test that fails without the fix; correct `CHANGELOG.md` (its "neither drawing nor touch" sentence contradicted the TalkBack emulator check); record this entry. Out of scope: `App.tsx:19` and `README.md:3` (moved to #138), TalkBack on a device (owner accepted the emulator result), the held-drag footer clipping (predates this pull request). The `getClipChildren()` draw test is claimed by another session (rusalka-a1) and follows this push.
+- **Acceptance:** 100 = the second-row chip seen to respond on a fresh open on an Android emulator or device, a test that fails without the chip fix, the coalescing test, the CHANGELOG correction, the local CI set green, pushed fast-forward. 60 = a test that fails without the chip fix, the coalescing test, the CHANGELOG correction, the checks that run here green, pushed fast-forward.
+- **Coalescing:** one pass waits at a time. `layoutPosted` is set when `requestLayout()` posts the pass and cleared when the pass starts, so a request made during the pass posts the next one. `517ed19c` cleared the flag at the end of the pass and so dropped such a request; `331bc47f` removed the flag. Test: `layoutRequestsWhileOnePassWaitsPostOnePass`.
+- **Coordination:** two other sessions (rusalka-a1, butterfish-75) asked to work on this branch. Both agreed to push nothing until this push lands.
+- **Result (local, this push):**
+  - Publish (`scripts/ci-android-tests.sh publish`): BUILD SUCCESSFUL.
+  - React Native Android unit tests: BUILD SUCCESSFUL, 43 tests, 0 failures (`CYLRefreshContainerViewTest` 33, `CYLPlaceholderStackAndHUDTest` 10); both new tests included.
+  - Mutation: with the `getClipChildren()` override and the coalescing guard removed, `aSecondRowChipAboveTheClassicHeaderTakesTheReactTouch`, `layoutRequestsWhileOnePassWaitsPostOnePass` and `theRestingHeaderAboveTheContainerTakesNoReactTouch` fail. Both fixes restored afterwards.
+  - Chip geometry (model, real React Native 0.76.9 `TouchTargetHelper`, classic styles): the resting header sits at top -122, height 122, over the second chip row. With the override, a touch at y 70 returns chip 6 and at y 110 returns chip 7. Without it, y 110 returns container 3, which reproduces the symptom. The Material header (top 0, height 600 inside the container) is correct either way.
+  - `rn-ts-tests` (`npm ci --ignore-scripts && npm test`): 51 pass, 0 fail; renderer 4 pass, 0 fail.
+  - Docs and parity checks on a clean `HEAD` copy with the changed files overlaid: docs navigation, doc comments, Android and iOS API maps, iOS-Android parity, localization, resources, package licenses all pass. In the worktree, the same checks fail only on the `._*` AppleDouble files that the vault volume creates (git ignores them, CI has none).
+- **Not run here:** emulator or device (no second-row chip response seen on one), iOS, lint, `unit-tests`, `build-example`, mini program, Flutter and web jobs. Core and example code outside the Android module did not change.
+- **Why the build ran from a copy:** Gradle in the worktree fails on the vault volume's AppleDouble files (`._drawable-xhdpi-v4 is not a directory`). The build ran from a native-disk copy of `android/`, `scripts/` and the RN module. The Gradle runs also stalled under machine load (load average about 600 on 10 cores) and on a shared Gradle home lock.
+- **Score:** 60 met: a test fails without the chip fix, the coalescing test exists, the CHANGELOG is corrected, the checks that run here are green, push is fast-forward. 100 open: no second-row chip seen responding on a device or emulator.
 
 ## 2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`） / 2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)
 

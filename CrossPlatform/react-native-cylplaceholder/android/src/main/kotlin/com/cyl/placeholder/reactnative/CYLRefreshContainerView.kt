@@ -78,6 +78,8 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
     // The refresh JavaScript asked for runs its refreshing block later; that block must not call onRefresh back.
     private var askedByJs = false
     private var loadAskedByJs = false
+    // The layout pass waiting in requestLayout(). Declared before init, which may ask for a layout.
+    private var layoutPosted = false
 
     init {
         installHeader(header)
@@ -89,11 +91,16 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
     //      itself out again.
     // [CN] React Native 的视图忽略 requestLayout()，只布局 React 自己改动的视图，所以首次布局之后添加的头部或尾部（样式属性改变）
     //      一直是 0 x 0：这里让容器自己重新测量并布局。
-    // A request made during the posted pass does not repeat without end: layout() clears it, so the next pass has
-    // nothing to do.
+    // [EN] At most one pass waits: a request made while one waits adds none, since that pass lays out the current state.
+    //      The flag is cleared when the pass starts, so a request made during the pass posts the next one.
+    // [CN] 最多只等待一次布局：等待期间的请求不再新增，因为该次布局会处理当前状态。标志在布局开始时清除，
+    //      因此布局过程中的请求会投递下一次布局。
     override fun requestLayout() {
         super.requestLayout()
+        if (layoutPosted) return
+        layoutPosted = true
         post {
+            layoutPosted = false
             if (width == 0 || height == 0) return@post
             measure(
                 MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
