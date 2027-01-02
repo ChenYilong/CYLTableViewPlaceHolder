@@ -102,3 +102,16 @@ test('a long component list scrolls inside 80 percent of the screen', () => {
   assert.equal(viewport, panel);
   assert.ok(content > viewport, `the content (${content}) fits the viewport (${viewport})`);
 });
+
+test('the panel scroll view passes the first tap through while the keyboard is open', () => {
+  const store = createCYLPlaceholderHUDStore();
+  store.call('showComponents', { components: [CYLPlaceholderComponent.button('OK', 'ok')] });
+  let renderer!: TestRenderer.ReactTestRenderer;
+  TestRenderer.act(() => {
+    renderer = TestRenderer.create(createElement(CYLPlaceholderHUDHost, { store }));
+  });
+  const overlay = (renderer.toJSON() as Json).children![0] as Json;
+  const scroll = (overlay.children![0] as Json).children![0] as Json;
+  assert.equal(scroll.type, 'ScrollView');
+  assert.equal(scroll.props.keyboardShouldPersistTaps, 'handled');
+});
