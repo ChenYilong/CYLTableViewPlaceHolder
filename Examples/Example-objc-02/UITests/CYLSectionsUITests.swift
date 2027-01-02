@@ -47,6 +47,7 @@ final class CYLSectionsUITests: XCTestCase {
         XCTAssertNotEqual(landscapeY, initialY, "the rotation changes the top inset")
         XCUIDevice.shared.orientation = .portrait
         waitForState { abs(section.frame.minY - initialY) <= 2 }
+        waitUntilSettled(section)
         XCTAssertEqual(section.frame.minY, initialY, accuracy: 2, "portrait again before the refresh")
         app.buttons["Refresh"].tap()
         XCTAssertTrue(app.navigationBars["Header refreshing"].waitForExistence(timeout: 5))
@@ -59,34 +60,15 @@ final class CYLSectionsUITests: XCTestCase {
         saveScreenshot("1444-2-landscape-refreshing")
         XCTAssertTrue(app.navigationBars["Header completed 1"].waitForExistence(timeout: 45))
         waitForState { abs(section.frame.minY - landscapeY) <= 2 }
+        waitUntilSettled(section)
         saveScreenshot("1444-3-landscape-after-refresh")
         XCTAssertEqual(section.frame.minY, landscapeY, accuracy: 2,
                        "landscape: the content rests where it does without a refresh")
         XCUIDevice.shared.orientation = .portrait
         waitForState { abs(section.frame.minY - initialY) <= 2 }
+        waitUntilSettled(section)
         saveScreenshot("1444-4-portrait-after-refresh")
         XCTAssertEqual(section.frame.minY, initialY, accuracy: 2, "portrait: back at the launch position")
-    }
-
-    /// Waits until `state` holds, for at most `timeout` seconds (XCTest's clock); returns whether it did.
-    @discardableResult
-    @MainActor
-    private func waitForState(timeout: TimeInterval = 10, _ state: @escaping () -> Bool) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in state() }, object: nil)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-    }
-
-    /// Waits until the element's top edge stops moving: the same value on three reads in a row.
-    @MainActor
-    private func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 10) {
-        var last: CGFloat?
-        var sameReads = 0
-        waitForState(timeout: timeout) {
-            let minY = element.frame.minY
-            sameReads = minY == last ? sameReads + 1 : 0
-            last = minY
-            return sameReads >= 2
-        }
     }
 
     @MainActor

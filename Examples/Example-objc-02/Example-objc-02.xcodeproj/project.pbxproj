@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		193B1CEFB5168037A99356CB /* CYLSectionsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A884C93D1EA7548D96A8EC3 /* CYLSectionsUITests.swift */; };
+		12F85AE1502646EABE3CBA24 /* CYLUITestWaits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A6ED857DD674C82A3977D0A /* CYLUITestWaits.swift */; };
 		1D523E0688D823F25611ADBB /* CYLTableViewPlaceHolder in Frameworks */ = {isa = PBXBuildFile; productRef = 0301DFA3016FDC41D240FAEA /* CYLTableViewPlaceHolder */; };
 		22EA486320B5FF64A4562092 /* CYLObjC02Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88C5D620B1DC99FD4B1014C2 /* CYLObjC02Localization.swift */; };
 		370E0F4B43B4EEB05E3A1F4E /* CYLLocalizationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECCDE4935C7F2D5F80CEB310 /* CYLLocalizationUITests.swift */; };
@@ -41,6 +42,7 @@
 		59A7C2CF6519A8467F8BAE14 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		6AB7DC22E731AD6DB42D2452 /* ExampleObjC02.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExampleObjC02.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A884C93D1EA7548D96A8EC3 /* CYLSectionsUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSectionsUITests.swift; sourceTree = "<group>"; };
+		4A6ED857DD674C82A3977D0A /* CYLUITestWaits.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLUITestWaits.swift; sourceTree = "<group>"; };
 		7D2F9B3C5E8A0F1B2C3D4E5F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		88C5D620B1DC99FD4B1014C2 /* CYLObjC02Localization.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLObjC02Localization.swift; sourceTree = "<group>"; };
 		9DBF4DB313A43F8D69A3FD35 /* ExampleObjC02UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExampleObjC02UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -130,6 +132,7 @@
 				A121FA0663C9DC1AB3716C46 /* CYLCollectionAnimationUITests.swift */,
 				BAAA7A39B2699488971CD9AA /* CYLPagingUITests.swift */,
 				7A884C93D1EA7548D96A8EC3 /* CYLSectionsUITests.swift */,
+				4A6ED857DD674C82A3977D0A /* CYLUITestWaits.swift */,
 				ECCDE4935C7F2D5F80CEB310 /* CYLLocalizationUITests.swift */,
 			);
 			name = UITests;
@@ -250,6 +253,7 @@
 				B124B6E09CD3FA5176C1ECE7 /* CYLCollectionAnimationUITests.swift in Sources */,
 				DE54793E1625C7D2366E35E4 /* CYLPagingUITests.swift in Sources */,
 				193B1CEFB5168037A99356CB /* CYLSectionsUITests.swift in Sources */,
+				12F85AE1502646EABE3CBA24 /* CYLUITestWaits.swift in Sources */,
 				370E0F4B43B4EEB05E3A1F4E /* CYLLocalizationUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

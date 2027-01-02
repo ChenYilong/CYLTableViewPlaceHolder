@@ -1,27 +1,6 @@
 import XCTest
 
 final class CYLCollectionAnimationUITests: XCTestCase {
-    /// Waits until `state` holds, for at most `timeout` seconds (XCTest's clock); returns whether it did.
-    @discardableResult
-    @MainActor
-    private func waitForState(timeout: TimeInterval = 10, _ state: @escaping () -> Bool) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in state() }, object: nil)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-    }
-
-    /// Waits until the element's top edge stops moving: the same value on three reads in a row.
-    @MainActor
-    private func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 10) {
-        var last: CGFloat?
-        var sameReads = 0
-        waitForState(timeout: timeout) {
-            let minY = element.frame.minY
-            sameReads = minY == last ? sameReads + 1 : 0
-            last = minY
-            return sameReads >= 2
-        }
-    }
-
     @MainActor
     func testHeaderAndFooterRefreshComplete() {
         let app = XCUIApplication()
@@ -54,6 +33,7 @@ final class CYLCollectionAnimationUITests: XCTestCase {
             top.press(forDuration: 0.1, thenDragTo: bottom)
             XCTAssertTrue(app.navigationBars["Header completed \(index)"].waitForExistence(timeout: 8))
             waitForState { abs(first.frame.minY - initialY) <= 2 }
+            waitUntilSettled(first)
             XCTAssertTrue(first.exists)
             XCTAssertEqual(first.frame.minY, initialY, accuracy: 2)
         }
@@ -151,7 +131,11 @@ final class CYLCollectionAnimationUITests: XCTestCase {
         }
         bottom.press(forDuration: 0.1, thenDragTo: top)
         XCTAssertTrue(app.navigationBars["Footer completed"].waitForExistence(timeout: 8))
-        waitUntilSettled(first)
+        // The footer load adds no items, so item-29 is the last of the 30. After the pull up from the bottom it is on
+        // screen whatever the simulator's size; item-0 has scrolled away, and an off-screen cell has no frame to settle.
+        let last = app.cells["item-29"]
+        XCTAssertTrue(last.waitForExistence(timeout: 8), "the last item is on screen after the footer load")
+        waitUntilSettled(last)
         saveScreenshot("\(name)-2-after-footer")
 
         // Tapping the status bar scrolls to the top without pulling the header. Wait for the scroll to finish (up to

@@ -16,17 +16,17 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="CYLTabBar" translatesAutoresizingMaskIntoConstraints="NO" id="U7h-ZW-dOV">
-                                <rect key="frame" x="0.0" y="59" width="393" height="759"/>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="CYLLaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="U7h-ZW-dOV">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                         <constraints>
-                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" id="Lsa-Tp-001"/>
-                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="bottom" secondItem="6Tk-OE-BBY" secondAttribute="bottom" id="Lsa-Bt-002"/>
-                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" id="Lsa-Ld-003"/>
-                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="trailing" secondItem="6Tk-OE-BBY" secondAttribute="trailing" id="Lsa-Tr-004"/>
+                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="top" secondItem="8bC-Xf-vdC" secondAttribute="top" id="Lsa-Tp-001"/>
+                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="bottom" secondItem="8bC-Xf-vdC" secondAttribute="bottom" id="Lsa-Bt-002"/>
+                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="leading" secondItem="8bC-Xf-vdC" secondAttribute="leading" id="Lsa-Ld-003"/>
+                            <constraint firstItem="U7h-ZW-dOV" firstAttribute="trailing" secondItem="8bC-Xf-vdC" secondAttribute="trailing" id="Lsa-Tr-004"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -36,6 +36,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="CYLTabBar" width="1177" height="472.5"/>
+        <image name="CYLLaunchImage" width="414" height="736"/>
     </resources>
 </document>

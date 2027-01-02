@@ -44,7 +44,8 @@ final class CYLHUDViewController: UITableViewController {
     private let progressStyles: [(CYLPlaceholderHUDProgressStyle, CYLScenarioL10n)] = [
         (.box, .hudProgressStyleBox), (.topBar, .hudProgressStyleTopBar)
     ]
-    private var progressStyleIndex = 0
+    /// Starts from the HUD's current style, so the first tap of the row moves to the next one.
+    private lazy var progressStyleIndex = progressStyles.firstIndex(where: { $0.0 == hud.progressStyle }) ?? 0
     private var animationIndex = 0
     private var progressTimer: Timer?
 
@@ -213,7 +214,8 @@ final class CYLHUDViewController: UITableViewController {
         hud.dismiss(withDelay: 1.5)
     }
 
-    /// A progress from 0 to 1 in two seconds, then success.
+    /// A progress from 0 to 1 in two seconds. The box then shows success; a top bar ends at progress 1, where it fills to
+    /// its end and fades out (the core's top-bar ending), so the example shows that ending instead of a success mark.
     private func showProgress() {
         var progress: CGFloat = 0
         hud.show(progress: 0, status: CYLScenarioLocalizedString(.hudStatusDownloading))
@@ -222,7 +224,11 @@ final class CYLHUDViewController: UITableViewController {
             progress += 0.05
             if progress >= 1 {
                 timer.invalidate()
-                self.hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+                if self.hud.progressStyle == .topBar {
+                    self.hud.show(progress: 1, status: CYLScenarioLocalizedString(.hudStatusSaved))
+                } else {
+                    self.hud.showSuccess(status: CYLScenarioLocalizedString(.hudStatusSaved))
+                }
             } else {
                 self.hud.show(progress: progress, status: CYLScenarioLocalizedString(.hudStatusDownloading))
             }
