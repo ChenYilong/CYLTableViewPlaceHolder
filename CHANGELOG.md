@@ -20,8 +20,8 @@
 
 ### Fixed / 修复
 
-- Placeholder: a tall `CYLPlaceholderStackView` (the largest text sizes, many components) now scrolls inside the area the bars leave clear, so every button can be scrolled into view; a short one stays centered and still. Not yet run on a simulator. /
-  占位图：过高的 `CYLPlaceholderStackView`（最大的字体、组件很多）现在可以在栏之间的清晰区域内滚动，每个按钮都能滚入视野；较短的保持居中不动。尚未在模拟器上运行。
+- Placeholder: a tall `CYLPlaceholderStackView` (the largest text sizes, many components) now scrolls inside the area the bars leave clear, and its first and last components are no longer hidden under the bars. In a table or collection view under the bars, a short one is centered between the bars instead of the whole list, so its items move; outside such a view it stays centered in the whole view. Not yet run on a simulator. /
+  占位图：过高的 `CYLPlaceholderStackView`（最大的字体、组件很多）现在在栏之间的清晰区域内滚动，其第一个与最后一个组件不再被栏遮住。在栏之下的表格或集合视图中，较短的占位图改为在栏之间居中（不再在整个列表中居中），因此其条目会移动；在这样的视图之外，较短的仍在整个视图中居中。尚未在模拟器上运行。
 
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
