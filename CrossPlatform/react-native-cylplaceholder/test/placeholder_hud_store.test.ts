@@ -21,6 +21,8 @@ function fakeClock() {
     advance(ms: number) {
       now += ms;
       for (const [id, timer] of [...timers]) {
+        // A timer a run before it cleared is gone: it must not run.
+        if (!timers.has(id)) continue;
         if (timer.due <= now) {
           timers.delete(id);
           timer.run();
@@ -147,6 +149,24 @@ test('a second dismissWithDelay keeps the first deadline: the HUD hides at 2 s, 
 });
 
 // As the core: a delayed dismiss drops an icon's own auto-hide, so the HUD hides at the delay, not at the icon's 1.5 s.
+// As the Android core's displayDurationForString: 0.06 s a character, at least 1.5 s, at most 5 s.
+test('an icon stays as long as its status takes to read: a 34-character status holds 2.54 s, a long one 5 s', () => {
+  const { store, hud, advance } = setup();
+  const thirtyFour = 'x'.repeat(34);
+  hud.showInfoWithStatus(thirtyFour);
+  advance(CYLPlaceholderHUDIconDuration);
+  assert.equal(store.getState().visible, true, 'still shown at 1.5 s: a 34-character status is longer');
+  advance(1000);
+  assert.equal(store.getState().visible, true, 'still shown at 2.5 s');
+  advance(40);
+  assert.equal(store.getState().visible, false, 'hidden at 2.54 s');
+  hud.showSuccessWithStatus('x'.repeat(200));
+  advance(4999);
+  assert.equal(store.getState().visible, true, 'still shown at 4.999 s: capped at 5 s');
+  advance(1);
+  assert.equal(store.getState().visible, false, 'hidden at 5 s');
+});
+
 test('a dismissWithDelay after an icon drops the icon auto-hide: the HUD hides at the delay, not at 1.5 s', () => {
   const { store, hud, advance } = setup();
   hud.showSuccessWithStatus('Done');
