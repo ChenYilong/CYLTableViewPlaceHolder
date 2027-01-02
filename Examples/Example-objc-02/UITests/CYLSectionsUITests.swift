@@ -21,12 +21,12 @@ final class CYLSectionsUITests: XCTestCase {
         app.buttons["Refresh"].tap()
         XCTAssertTrue(app.navigationBars["Header refreshing"].waitForExistence(timeout: 5))
         lower.press(forDuration: 0.1, thenDragTo: upper)
-        sleep(1)
+        waitUntilSettled(section)
         XCTAssertTrue(app.navigationBars["Header refreshing"].exists, "the drag happens during the refresh")
         saveScreenshot("1444-1-pinned-while-refreshing")
         assertPinnedSectionHeader(app: app, restTop: restTop, step: "while refreshing")
         XCTAssertTrue(app.navigationBars["Header completed 1"].waitForExistence(timeout: 45))
-        sleep(1)
+        waitUntilSettled(section)
         assertPinnedSectionHeader(app: app, restTop: restTop, step: "after the refresh")
     }
 
@@ -41,11 +41,12 @@ final class CYLSectionsUITests: XCTestCase {
         XCTAssertTrue(section.waitForExistence(timeout: 5))
         let initialY = section.frame.minY
         XCUIDevice.shared.orientation = .landscapeLeft
-        sleep(2)
+        waitForState { app.frame.width > app.frame.height }
+        waitUntilSettled(section)
         let landscapeY = section.frame.minY
         XCTAssertNotEqual(landscapeY, initialY, "the rotation changes the top inset")
         XCUIDevice.shared.orientation = .portrait
-        sleep(2)
+        waitForState { abs(section.frame.minY - initialY) <= 2 }
         XCTAssertEqual(section.frame.minY, initialY, accuracy: 2, "portrait again before the refresh")
         app.buttons["Refresh"].tap()
         XCTAssertTrue(app.navigationBars["Header refreshing"].waitForExistence(timeout: 5))
@@ -57,14 +58,35 @@ final class CYLSectionsUITests: XCTestCase {
                       "the rotation and the drag happen during the refresh")
         saveScreenshot("1444-2-landscape-refreshing")
         XCTAssertTrue(app.navigationBars["Header completed 1"].waitForExistence(timeout: 45))
-        sleep(2)
+        waitForState { abs(section.frame.minY - landscapeY) <= 2 }
         saveScreenshot("1444-3-landscape-after-refresh")
         XCTAssertEqual(section.frame.minY, landscapeY, accuracy: 2,
                        "landscape: the content rests where it does without a refresh")
         XCUIDevice.shared.orientation = .portrait
-        sleep(2)
+        waitForState { abs(section.frame.minY - initialY) <= 2 }
         saveScreenshot("1444-4-portrait-after-refresh")
         XCTAssertEqual(section.frame.minY, initialY, accuracy: 2, "portrait: back at the launch position")
+    }
+
+    /// Waits until `state` holds, for at most `timeout` seconds (XCTest's clock); returns whether it did.
+    @discardableResult
+    @MainActor
+    private func waitForState(timeout: TimeInterval = 10, _ state: @escaping () -> Bool) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in state() }, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Waits until the element's top edge stops moving: the same value on three reads in a row.
+    @MainActor
+    private func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 10) {
+        var last: CGFloat?
+        var sameReads = 0
+        waitForState(timeout: timeout) {
+            let minY = element.frame.minY
+            sameReads = minY == last ? sameReads + 1 : 0
+            last = minY
+            return sameReads >= 2
+        }
     }
 
     @MainActor
