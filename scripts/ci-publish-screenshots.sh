@@ -88,8 +88,8 @@ else
   # under each image. The links point at the image commit $SHA, so a later run cannot break them.
   BODY+="Commit [${HEAD:0:7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$HEAD), [run $GITHUB_RUN_ID]($RUN_URL)."$'\n\n'
   BODY+="<table>"$'\n'
-  for i in "${!SHOTS[@]}"; do  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
-    shot=${SHOTS[$i]}  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
+  for i in "${!SHOTS[@]}"; do
+    shot=${SHOTS[$i]}
     name=${shot%.png}
     if (( i % 4 == 0 )); then BODY+="<tr>"$'\n'; fi
     BODY+="<td><img src=\"https://raw.githubusercontent.com/$IMAGE_REPO/$SHA/$FOLDER/$shot\" width=\"180\" alt=\"$name\"><br>$name</td>"$'\n'
