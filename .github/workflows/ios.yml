@@ -95,6 +95,9 @@ jobs:
       - run: bash scripts/test-ci-docs-only.sh
       - run: bash scripts/test-conflict-gate.sh
       - run: bash scripts/test-check-min-version.sh
+      # The screenshot publish (same-name replacement, FULL_RUN, failed copy) and the pod-lint copy paths, with git and stubs only.
+      - run: bash scripts/test-ci-publish-screenshots.sh
+      - run: bash scripts/test-pod-lint-fallback.sh
       - name: Cancel the run after a failure
         if: failure() && github.event_name == 'pull_request'
         env:
@@ -555,7 +558,7 @@ jobs:
   screenshots:
     name: Example screenshots
     needs: [ changes, examples ]
-    # Not on a cancelled run: its finished demos would replace the folder with a partial set.
+    # Not on a cancelled run: the pull request comment would show only its finished demos.
     if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -585,6 +588,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          # A complete run (every demo succeeded) replaces the folder; any other run keeps the pictures it did not produce.
+          FULL_RUN: ${{ needs.examples.result == 'success' }}
         run: |
           mkdir -p build/screenshots
           scripts/ci-publish-screenshots.sh build/screenshots
