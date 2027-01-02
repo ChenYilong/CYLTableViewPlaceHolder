@@ -18,11 +18,11 @@
 
 ### Fixed / 修复
 
-- Examples: the four iOS examples (`Example-objc-01`, `Example-objc-02`, `Example-Scenarios`, `Example-SwiftUI`) show the same launch picture, filled and centred, in their launch screen; `Example-objc-01` and `Example-objc-02` no longer show a blank screen. /
-  示例：四个 iOS 示例（`Example-objc-01`、`Example-objc-02`、`Example-Scenarios`、`Example-SwiftUI`）的启动页统一铺满并居中显示同一张启动图；`Example-objc-01` 与 `Example-objc-02` 不再是空白页。
+- Examples: all five iOS example apps (`Examples/Example`, `Example-objc-01`, `Example-objc-02`, `Example-Scenarios`, `Example-SwiftUI`) show the same launch picture, filled and centred, in their launch screen; the launch screens of `Examples/Example`, `Example-objc-01` and `Example-objc-02` are no longer blank. /
+  示例：五个 iOS 示例 App（`Examples/Example`、`Example-objc-01`、`Example-objc-02`、`Example-Scenarios`、`Example-SwiftUI`）的启动页统一铺满并居中显示同一张启动图；`Examples/Example`、`Example-objc-01` 与 `Example-objc-02` 的启动页不再是空白页。
 
-- Tests: `Example-objc-02` UI tests wait on states instead of fixed sleeps; the second-floor test waits for the floor to open instead of running its full 15 s. /
-  测试：`Example-objc-02` 的 UI 测试改为等待状态而非固定 sleep；二级刷新测试等待打开回调，不再等满 15 秒。
+- Tests: the collection and section UI tests of `Example-objc-02` (`CYLCollectionAnimationUITests`, `CYLSectionsUITests`) wait on states instead of fixed sleeps, through the helper `CYLUITestWaits.swift`; the second-floor test (`Tests/CYLRefreshSecondFloorTests.swift`) waits for the floor to open instead of running its full 15 s. `CYLPagingUITests` still uses fixed `sleep(2)` calls. /
+  测试：`Example-objc-02` 的集合视图与分组 UI 测试（`CYLCollectionAnimationUITests`、`CYLSectionsUITests`）改为等待状态而非固定 sleep，并使用等待助手 `CYLUITestWaits.swift`；二级刷新测试（`Tests/CYLRefreshSecondFloorTests.swift`）等待打开回调，不再等满 15 秒。`CYLPagingUITests` 仍使用固定 `sleep(2)`。
 
 ### Known issues / 已知问题
 
