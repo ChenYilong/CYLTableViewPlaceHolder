@@ -6504,3 +6504,15 @@ Report back in your final message:
 | 试合并（只读，`git merge-tree --write-tree`，对 PR 143、125、106、112 的头，基于 `96f4d949`）：`.github/workflows/ios.yml`、`docs/CI-CD.md`、`docs/instructions/scripts.md` 与四个 PR 都无冲突。冲突在别处：四个 PR 都与 `docs/Task-Log.md` 冲突（合并时两边都保留）；PR 125 另与 `CHANGELOG.md` 冲突。本记录提交只改 `docs/Task-Log.md`，不影响上述三个文件的结果。 | Trial merge (read-only, `git merge-tree --write-tree`, against the heads of PRs 143, 125, 106 and 112, on `96f4d949`): `.github/workflows/ios.yml`, `docs/CI-CD.md` and `docs/instructions/scripts.md` merge with no conflict against any of the four. The conflicts are elsewhere: all four conflict in `docs/Task-Log.md` (keep both sides when they merge), and PR 125 also conflicts in `CHANGELOG.md`. This record's commit touches only `docs/Task-Log.md`, so it does not change those three results. |
 | 未运行：真实 Carthage 与 xcframework 构建、xcodebuild、GitHub CI（草稿 PR 不运行）、对图片仓库的真实发布（证明全部用本地裸仓库）。原因同批次 14。 | Not run: the real Carthage and xcframework build, xcodebuild, GitHub CI (a draft PR runs none), a real publish to the image repository (all proofs used a local bare repository). Reasons as in batch 14. |
 | 评分：发现 1 至 6 已在 `43d2976b` 至 `96f4d949` 中修复，并有本地证据。发现 7 只在本次推送中完成（见上一行），本次推送之后才可以说 7 项全部完成。完整构建与真实 CI 未运行，因此批次评分不变（90）。 | Score: findings 1 to 6 are fixed in `43d2976b` to `96f4d949`, with local evidence. Finding 7 is fixed only in this push (see the row above); only after this push can all seven be called fixed. The full build and real CI were not run, so the batch score stays at 90. |
+
+### 第四轮：PR 146 未解决线程（未设置的 FULL_RUN）/ Round 4: PR 146 open thread (unset FULL_RUN)
+
+> 输入：评审线程 `PRRT_kwDOAe_d-M7LZAQG`（`scripts/test-ci-publish-screenshots.sh:89`，advisor 99 分，PR 已转为 ready）。要求：补一个 `FULL_RUN` 未设置时的部分运行用例；脚本默认值必须保留图片。 / Input: review thread `PRRT_kwDOAe_d-M7LZAQG` (`scripts/test-ci-publish-screenshots.sh:89`, advisor 99, the PR is already ready). Ask: add a partial case with `FULL_RUN` unset; the script default must keep the pictures.
+
+| 处理 | Change |
+| --- | --- |
+| 新增“用例 3b”：`FULL_RUN` 未设置时保留 B。`ios.yml` 总是设置该变量，所以该用例只保护脚本的默认值。测试头注释同步写明“或未设置”。 | Added "Case 3b": with `FULL_RUN` unset, B is kept. `ios.yml` always sets the variable, so the case guards only the script default. The test header says "or unset" too. |
+| 变异体 1（默认值 `${FULL_RUN:-true}`）：新用例失败，`FAIL unset FULL_RUN keeps B`，退出 1；旧测试仍 18 项通过。 | Mutant 1 (default `${FULL_RUN:-true}`): the new case fails, `FAIL unset FULL_RUN keeps B`, exit 1; the old test still passes 18 checks. |
+| 变异体 2（对任一非空值或未设置都清空文件夹）：新用例与两个部分运行用例失败，退出 1；旧测试 2 项失败。 | Mutant 2 (folder emptied on any non-empty value or on unset): the new case fails with the two partial cases, exit 1; the old test fails 2 checks. |
+| 测试：真实脚本 21 项通过，退出 0。 | Tests: the real script passes 21 checks, exit 0. |
+| 评分：本次不改（评分由协调者决定）。 | Score: unchanged in this round; the score is the coordinator's call. |
