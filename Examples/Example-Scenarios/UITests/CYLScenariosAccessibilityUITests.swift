@@ -26,16 +26,16 @@ final class CYLScenariosAccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 30), "the scenarios example opens a window")
         auditCurrentScreen(app, name: "first screen")
 
-        // The tab bar and its tabs are required: a missing one fails the test, it never passes with only the first
-        // screen audited. The plus button (identifier `plusButton`) is a button of the tab bar too, but it opens a page
-        // of its own, so it is not one of the tabs.
+        // The tab bar and its tabs are required: a missing one fails the test, and so does fewer than four tabs, so it
+        // never passes with only the first screen audited. The plus button (identifier `plusButton`) is a button of the
+        // tab bar too, but it opens a page of its own, so it is not one of the tabs.
         let tabBar = app.tabBars.firstMatch
         guard tabBar.waitForExistence(timeout: 10) else {
             return XCTFail("the scenarios example shows its tab bar")
         }
         let tabs = tabBar.buttons.allElementsBoundByIndex.filter { $0.identifier != "plusButton" }
-        guard tabs.count > 1 else {
-            return XCTFail("the tab bar shows its tabs: found \(tabs.count) besides the plus button")
+        guard tabs.count >= 4 else {
+            return XCTFail("the tab bar shows at least four tabs besides the plus button: found \(tabs.count)")
         }
         for (offset, tab) in tabs.enumerated() where offset > 0 {
             tab.tap()
