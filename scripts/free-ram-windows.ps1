@@ -31,6 +31,7 @@
 .PARAMETER KeepGradle     Keep Gradle/Kotlin java daemons (use while a build is running; stop idle ones with `gradlew --stop`-like tools by hand).
 .PARAMETER KeepHeavy      Keep every heavy process: DevEco Studio, the HarmonyOS emulator, hdc, Android Studio, watchman, the Android
                           emulators and adb, Gradle/Kotlin/hvigor daemons, Metro. Set automatically while another owner holds the lock.
+.PARAMETER KeepWeChat     Keep the WeChat devtools (the mini program IDE), for example while a live mini program session uses it.
 .PARAMETER LockOwner      Prefix of the owner line of the lock this session holds, for example "free-ram-windows (orca task ...)".
                           The heavy stops and -Restart run while the lock starts with it.
 .PARAMETER ResetLock      Print the owner of C:/w/heavy.lock and remove it. Nothing else runs. Use it only when the owner is gone.
@@ -55,6 +56,7 @@ param(
   [switch]$KeepGradle,
   [switch]$NoExplorerRestart,
   [switch]$KeepHeavy,
+  [switch]$KeepWeChat,
   [string]$LockOwner = '',
   [switch]$ResetLock,
   [switch]$FreeDisk,
@@ -116,7 +118,9 @@ function Get-CommandLine([int]$id) {
 # 1. Apps by name.
 # The mini program IDE only. The Chinese name is written as regex escapes so the file does not depend on its encoding.
 # Not a bare 'wechat': that would also close the WeChat chat app.
-Stop-Matching 'WeChat devtools' { $_.ProcessName -match '^(wechatdevtools|\u5fae\u4fe1\u5f00\u53d1\u8005\u5de5\u5177)$' }
+if ($KeepWeChat) { 'kept WeChat devtools (-KeepWeChat: a live mini program session uses it)' } else {
+  Stop-Matching 'WeChat devtools' { $_.ProcessName -match '^(wechatdevtools|\u5fae\u4fe1\u5f00\u53d1\u8005\u5de5\u5177)$' }
+}
 # IDEs, the HarmonyOS emulator and watchman: skipped while another owner holds the lock (-KeepHeavy).
 if ($KeepHeavy) { 'kept DevEco Studio, the HarmonyOS emulator, hdc, Android Studio and watchman (heavy lock or -KeepHeavy)' } else {
   Stop-Matching 'DevEco Studio' { $_.ProcessName -cmatch '^devecostudio64$' }

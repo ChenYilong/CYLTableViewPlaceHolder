@@ -26,7 +26,7 @@ If one emulator is in use, keep it with `-KeepEmulator`.
 
 | Group | Processes |
 | --- | --- |
-| WeChat mini program | WeChat devtools, the mini program IDE (all its processes; the WeChat chat app is not touched) |
+| WeChat mini program | WeChat devtools, the mini program IDE (all its processes; the WeChat chat app is not touched). Kept with `-KeepWeChat`; kept on 2027-01-03 because a live mini program session used it |
 | HarmonyOS | DevEco Studio, the HarmonyOS emulator, `hdc`, hvigor `node` and `java` daemons. Skipped while another owner holds the heavy lock |
 | Android | Android Studio, Gradle and Kotlin `java` daemons, every emulator not listed in `-KeepEmulator`, then the adb server. Skipped while another owner holds the heavy lock |
 | React Native | watchman, Metro `node`, and whatever listens on the Metro ports 8081, 8097 and 8099. Skipped while another owner holds the heavy lock |
@@ -67,6 +67,7 @@ Open PowerShell in the repository root.
 | `-SkipBrowsers` | Keep Chrome and Edge running. |
 | `-KeepGradle` | Keep Gradle and Kotlin daemons, for example while a build is running (hvigor daemons are still stopped). |
 | `-KeepHeavy` | Keep every heavy process: DevEco Studio, the HarmonyOS emulator, `hdc`, Android Studio, watchman, the Android emulators and adb, Gradle, Kotlin and hvigor daemons, Metro. Set by the script itself while another owner holds the lock. |
+| `-KeepWeChat` | Keep the WeChat devtools (the mini program IDE), for example while a live mini program session uses it. |
 | `-LockOwner <prefix>` | The start of the owner line of the lock this session holds. While the lock starts with it, the heavy stops and `-Restart` run. |
 | `-ResetLock` | Print the owner of `C:/w/heavy.lock`, then remove it. Nothing else runs. Use it only when the owner is gone. |
 | `-FreeDisk` | PREVIEW ONLY: sizes of the LM Studio, model, Downloads and Chrome cache folders. Deletes nothing. |
@@ -127,9 +128,20 @@ Safety rules applied: no user file is deleted. Before each stop, the shared lock
 While another owner holds the lock, the emulator, IDE, Gradle, hvigor, Metro and watchman stops are skipped and `-Restart`
 is skipped. Orca, Claude, claude-mem and the terminals that run the script are never stopped.
 
-Status at the time of writing (updated when the run ends, see the test record below): the scripts parse and dry-run; the
-draft pull request is open on `master`; the lock was held by another owner throughout the first checks, so the force-restart
-test and the cleanup stops that need the lock are pending.
+Results (2027-01-03, by item):
+
+| Item | Result |
+| --- | --- |
+| 1. Record the task; extend the tooling | Done. One script: `-KeepHeavy`, `-LockOwner`, `-KeepWeChat`, `-ResetLock`, `-FreeDisk`, `-OneDrive`, the new app stops, and the held-port list in the `-Restart` dry run. No helper file. Draft pull request [#151](https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/151), base `master`. |
+| 2. Run the Windows section here | Done: dry runs, the force-restart test and the cleanup run. The command `..\CYLDeallocBlockExecutor\Free-RAM.ps1 -FreeDisk -Yes` was not used (it does not exist here). |
+| 3. Force-restart test | Pass (test record below). The lock was free for this task from 06:34 to about 06:58 (the poll took it; the owner line was ours). Only `emulator-5556` was touched. |
+| 4. Apps: closed | Chrome and Edge: 26 Chrome processes stopped (Edge not running). Copilot (`copilot-runtime`): 2 stopped. opencode: 3 stopped (no opencode agent was live in `orca worktree ps`). OneDrive: the sync service `OneDrive.Sync.Service` (1 process) stopped; the OneDrive app itself was not running, so it is not reported as closed. |
+| 4. Apps: skipped | WeChat devtools: kept, a live mini program session (`Miniprogram liquid glass tabbar`) was active. DevEco Studio (5 processes), the HarmonyOS emulator, `hdc`, Android Studio, watchman, the Gradle/Kotlin/hvigor daemons, Metro and the Android emulators and adb: kept with `-KeepHeavy`, because live Windows workers were active and the lock had just been released. Closing them needs the owner's confirmation. The NVIDIA App (5 processes) is running and was not on the list; it may start the NVIDIA Overlay again. |
+| 4. Apps: not running | DeepL, Typeless, llama-server, bionic, MiniMax, TextExpander, Obsidian, Edge, the NVIDIA Overlay (`NVIDIA Share`), baidu apps and JetBrains IDEs. Their stops are untested (TODO). Strata: no process named Strata; the folder `OneDrive\Documents\Strata` exists (0.00 GB, empty), so the app could not be identified. |
+| 5. Emulators | Before the test: no emulator was attached (`adb devices` empty) and port 5556 was free. The test emulator (`emulator-5556`, `Medium_Phone_API_37.0`) was stopped after the test, as the emulator run rules require. No other emulator was stopped, and no emulator was restarted for the task beyond the test. |
+| 6. Brightness 10 % | `display 1 (Generic PnP Monitor)`: was 100, set 10, read back 10 (verified). The built-in panel: no software brightness (WMI not supported). |
+| 7. Lock | Taken by this task at 06:34:32 (owner line `free-ram-windows (orca task_8e38e4dc7f40)`), released at the end. Only this task's own lock was removed. Owners seen: `pr915-flutter-test2` (05:53:42), then `pr912-tests4` (06:10:53). `-ResetLock` was not used. |
+| 8. Disk previews | Done, preview only (table above). Nothing deleted. |
 
 #### Disk previews (2027-01-03, preview only, nothing deleted)
 
@@ -158,9 +170,14 @@ would free.
 | `-DryRun -Dim 10` with the lock held by `pr915-flutter-test2`, then `pr912-tests4` | Pass: the heavy stops and `-Restart` were skipped, the lock owner was printed, nothing stopped |
 | `-DryRun -LockOwner pr915-flutter-test2 -Restart emulator-5556:Medium_Phone_API_37.0` | Pass: the owner's own lock allows the restart; "would stop 0 process(es) that hold port 5556" (no emulator on port 5556) |
 | `-DryRun -FreeDisk -OneDrive` | Pass: sizes printed above, nothing deleted |
-| Force-restart test (emulator occupied, `-Restart`, `adb devices`, `sys.boot_completed`) | Not run: the heavy lock was held by another owner ( `pr912-tests4 2027-01-03T06:10:53+13:00` at the last check). Blocked by a live job; neither pass nor fail. |
+| Force-restart test, before: `emulator-5556` booted with `emulator.exe -port 5556` (PID 254100, qemu PID 254736), occupied by an endless `adb -s emulator-5556 shell` loop (PID 260440); `adb devices` listed it | Set up. A `screenrecord` was started too, but it wrote no file, so the occupation is the `adb shell` loop only |
+| Force-restart test, command: `free-ram-windows.ps1 -KeepHeavy -KeepWeChat -SkipBrowsers -NoExplorerRestart -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0` | Pass in 65 s. The script stopped the launcher and qemu that held port 5556 (PIDs 254100 and 254736), booted the same serial, and set light mode. |
+| Force-restart test, after: `adb devices` | Pass: `emulator-5556 device`; `sys.boot_completed` = `1`; new PIDs (emulator 206740, qemu 236000); the occupying `adb shell` loop (260440) had ended; `cmd uimode night` = `Night mode: no` |
+| Emulator stopped after the test (run rules): `adb -s emulator-5556 emu kill`, then qemu exit | Pass: no emulator or qemu on port 5556 left; `adb devices` empty |
+| Cleanup run: dry run, then `-KeepHeavy -KeepWeChat -Dim 10` | Pass: Chrome and Edge 26 processes stopped; File Explorer windows 0 after the restart; display 1 set to 10 (verified); the heavy group and WeChat devtools kept (reasons above) |
 
-TODO: run the force-restart test when the lock is free (commands below). Score: not run.
+Force-restart test: pass (above). Score 100 for the restart path on an occupied emulator; the heavy-group stops stay TODO
+(see the list at the end). Commands of the run, in order:
 
 ```powershell
 # 1. Take the lock (only when mkdir succeeds; never remove another owner's lock):
@@ -169,7 +186,7 @@ Set-Content 'C:/w/heavy.lock/owner' 'free-ram-windows (orca task_8e38e4dc7f40): 
 # 2. Boot the test emulator (no cleanup), occupy it with adb, then force-restart it with the script:
 Start-Process "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" '-avd','Medium_Phone_API_37.0','-port','5556','-no-snapshot-load','-no-boot-anim'
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s emulator-5556 shell 'while true; do sleep 1; done'   # keep running in its own terminal
-powershell -ExecutionPolicy Bypass -File free-ram-windows.ps1 -KeepHeavy -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0
+powershell -ExecutionPolicy Bypass -File free-ram-windows.ps1 -KeepHeavy -KeepWeChat -SkipBrowsers -NoExplorerRestart -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0
 # 3. Verify: adb devices lists emulator-5556; getprop sys.boot_completed prints 1; the qemu process id changed.
 # 4. Stop the test emulator (emulator run rules), then release only your own lock:
 adb -s emulator-5556 emu kill
@@ -359,7 +376,7 @@ DevEco Studio, Xcode, OneDrive, DeepL, Typeless, Strata, Bionic, MiniMax Code an
 
 ## TODO: Windows script gaps
 
-Added to [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1) on 2027-01-03 (code and dry run only): apps
+Added to [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1) on 2027-01-03 (code, dry runs, the force-restart test and the cleanup run): apps
 containing `baidu` (name or window title), OneDrive (the sync service), DeepL, Typeless, Strata, `Copilot`, JetBrains IDEs
 (by install folder), `llama-server`, the NVIDIA Overlay, and `-ResetLock` with the owner printed first. Dimming every
 display (`-Dim`) was already there. Score 60 for each until it is run.
@@ -370,5 +387,9 @@ TODO: the OneDrive stop matched only the sync service (`OneDrive.Sync.Service.ex
 the app itself is untested (score 60).
 TODO: dimming is unverified on a monitor without DDC/CI (the test PC's only monitor). Check on a laptop panel or a monitor
 with DDC/CI switched on.
-TODO: the force-restart test of 2027-01-03 did not run while another owner held the heavy lock (score: not run).
+TODO: the heavy group (DevEco Studio, the HarmonyOS emulator, `hdc`, Android Studio, watchman, Gradle, Kotlin, hvigor, Metro,
+the Android emulators and adb) was kept on 2027-01-03 because live workers were active. Its stops are untested (score 60);
+stop it when the owner confirms no HarmonyOS or Android job is running.
+TODO: WeChat devtools was kept for a live mini program session. `-KeepWeChat` is its only guard, and its stop is untested (score 60).
+TODO: Strata could not be identified (only an empty folder). The NVIDIA App was running; it may start the NVIDIA Overlay again (score 60).
 TODO: `-FreeDisk` and `-OneDrive` are preview-only; any deletion waits for the owner's confirmation in a later round.

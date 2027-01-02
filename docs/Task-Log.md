@@ -186,6 +186,7 @@
 | [2027-01-02 PR 截图评论：核对原因；运行无截图时不覆盖已有截图（分支 `ChenYilong/git-bot-append-screenshots`）](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) | [2027-01-02 PR screenshot comments: cause check; a run with no screenshot keeps the existing ones (branch `ChenYilong/git-bot-append-screenshots`)](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) |
 | [2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`）](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) | [2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) |
 | [2027-01-03 Windows free RAM: task of 2027-01-02 (Windows), branch `ChenYilong/feat-windows-free-ram`](#2027-01-03-windows-free-ram-task-of-2027-01-02-windows-branch-chenyilongfeat-windows-free-ram) | [2027-01-03 Windows free RAM: task of 2027-01-02 (Windows), branch `ChenYilong/feat-windows-free-ram`](#2027-01-03-windows-free-ram-task-of-2027-01-02-windows-branch-chenyilongfeat-windows-free-ram) |
+| [2027-01-03 Windows free RAM: results of the task of 2027-01-02 (Windows)](#2027-01-03-windows-free-ram-results-of-the-task-of-2027-01-02-windows) | [2027-01-03 Windows free RAM: results of the task of 2027-01-02 (Windows)](#2027-01-03-windows-free-ram-results-of-the-task-of-2027-01-02-windows) |
 
 <!-- docs-navigation:end -->
 
@@ -6417,3 +6418,19 @@ Report back in your final message:
 | Verification | Script parse (PowerShell 7.6 and Windows PowerShell 5.1), ASCII only, dry runs (`-DryRun -Dim 10`, `-DryRun -FreeDisk -OneDrive`, own-lock `-Restart` dry run). Results and the force-restart status are in the test record of [Free-RAM.md](Free-RAM.md#test-record-2027-01-03-windows-11-windows-powershell-51-and-powershell-76). |
 | Ask-first check | More than two pull requests are open (15). The task asks for a draft pull request, so it is opened as a draft against `master`, with no merge and no draft change. |
 | TODO and score | 100 = the force-restart test passes, the cleanup is done, and the pull request is a draft with its local dry run green. 60 = the scripts parse and dry-run, the previews are measured, the draft is open, and the force-restart test is recorded as not run. Current: 60. |
+
+## 2027-01-03 Windows free RAM: results of the task of 2027-01-02 (Windows)
+
+| Step | Output (from the script and adb, abridged) |
+| --- | --- |
+| Lock taken | `mkdir C:/w/heavy.lock` succeeded at 06:34:32 (poll); owner `free-ram-windows (orca task_8e38e4dc7f40): emulator force-restart test, taken 2027-01-03T06:34:32+13:00`; previous owners `pr915-flutter-test2` (05:53:42) and `pr912-tests4` (06:10:53) |
+| Emulator booted | `emulator.exe -avd Medium_Phone_API_37.0 -port 5556 -no-snapshot-load -no-boot-anim`, booted after about 35 s (PID 254100, qemu 254736) |
+| Occupied | `adb -s emulator-5556 shell 'while true; do sleep 1; done'` (PID 260440) |
+| Force restart | `free-ram-windows.ps1 -KeepHeavy -KeepWeChat -SkipBrowsers -NoExplorerRestart -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0`: "stopped emulator.exe (254100) that held port 5556", "stopped qemu-system-x86_64.exe (254736) ...", "emulator-5556 booted (Medium_Phone_API_37.0), light mode"; 65 s |
+| After | `adb devices`: `emulator-5556 device`; `sys.boot_completed` 1; new PIDs 206740 and 236000; occupying shell ended; `cmd uimode night`: `Night mode: no` |
+| Emulator stopped | `adb -s emulator-5556 emu kill`; no qemu or emulator on port 5556 left (run rules: the emulator this task started is stopped) |
+| Cleanup | dry run, then `free-ram-windows.ps1 -KeepHeavy -KeepWeChat -Dim 10`: "stopped Chrome and Edge (26 process(es))", "closed File Explorer windows (left: 0)", "explorer.exe restarted by Windows", "display 1 (Generic PnP Monitor): was 100, set 10 of 0..100, read back 10 (verified)"; "built-in panel: no software brightness (WMI: not supported)" |
+| Kept | WeChat devtools (live mini program session); DevEco Studio, HarmonyOS emulator, hdc, Android Studio, watchman, Gradle/Kotlin/hvigor daemons, Metro, Android emulators and adb (`-KeepHeavy`, live workers active) |
+| Copilot | `copilot-runtime` restarted by its app after the stop (seen in a later dry run); not stopped again |
+| Lock released | owner line checked, then only this task's lock removed; a later dry run showed another owner `dab pr921 ohosTest` (06:38:51), which was not touched |
+| Pull request | Draft #151 (base `master`); not merged, draft state unchanged |
