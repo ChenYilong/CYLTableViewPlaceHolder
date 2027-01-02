@@ -21,8 +21,8 @@
 - Examples: all five iOS example apps (`Examples/Example`, `Example-objc-01`, `Example-objc-02`, `Example-Scenarios`, `Example-SwiftUI`) show the same launch picture, filled and centred, in their launch screen; the launch screens of `Examples/Example`, `Example-objc-01` and `Example-objc-02` are no longer blank. /
   示例：五个 iOS 示例 App（`Examples/Example`、`Example-objc-01`、`Example-objc-02`、`Example-Scenarios`、`Example-SwiftUI`）的启动页统一铺满并居中显示同一张启动图；`Examples/Example`、`Example-objc-01` 与 `Example-objc-02` 的启动页不再是空白页。
 
-- Tests: the collection and section UI tests of `Example-objc-02` (`CYLCollectionAnimationUITests`, `CYLSectionsUITests`) wait on states instead of fixed sleeps, through the helper `CYLUITestWaits.swift`; the second-floor test (`Tests/CYLRefreshSecondFloorTests.swift`) waits for the floor to open instead of running its full 15 s. `CYLPagingUITests` still uses fixed `sleep(2)` calls. /
-  测试：`Example-objc-02` 的集合视图与分组 UI 测试（`CYLCollectionAnimationUITests`、`CYLSectionsUITests`）改为等待状态而非固定 sleep，并使用等待助手 `CYLUITestWaits.swift`；二级刷新测试（`Tests/CYLRefreshSecondFloorTests.swift`）等待打开回调，不再等满 15 秒。`CYLPagingUITests` 仍使用固定 `sleep(2)`。
+- Tests: the collection and section UI tests of `Example-objc-02` (`CYLCollectionAnimationUITests`, `CYLSectionsUITests`) wait on states instead of fixed sleeps, through the helper `CYLUITestWaits.swift`, except one 25 s header-load wait in `CYLCollectionAnimationUITests` that no app state covers; the second-floor test (`Tests/CYLRefreshSecondFloorTests.swift`) waits for the floor to open instead of running its full 15 s. `CYLPagingUITests` still uses fixed `sleep(2)` calls. /
+  测试：`Example-objc-02` 的集合视图与分组 UI 测试（`CYLCollectionAnimationUITests`、`CYLSectionsUITests`）改为等待状态而非固定 sleep，并使用等待助手 `CYLUITestWaits.swift`；但 `CYLCollectionAnimationUITests` 保留一次 25 秒的头部加载等待（应用没有对应状态）。二级刷新测试（`Tests/CYLRefreshSecondFloorTests.swift`）等待打开回调，不再等满 15 秒。`CYLPagingUITests` 仍使用固定 `sleep(2)`。
 
 ### Known issues / 已知问题
 
