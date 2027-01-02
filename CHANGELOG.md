@@ -22,8 +22,8 @@
 
 - iOS: with `autoHideRefresh`, a retracted refresh header could stay visible under the navigation bar when the scroll view's
   top inset changed without a scroll callback and the list then moved to an offset inside the new inset, until the next
-  scroll. The stored top inset is now refreshed, and the header is re-checked, before the early return. /
-  iOS：开启 `autoHideRefresh` 时，滚动视图的上边距在没有滚动回调的情况下变化，列表随后停在新 inset 之内的位置，收回的刷新头可能一直显示在导航栏下方，直到下一次滚动。现在先刷新存储的上边距，并在提前返回之前重新检查刷新头。
+  scroll. The header is now checked again with the refreshed top inset before the early return. /
+  iOS：开启 `autoHideRefresh` 时，滚动视图的上边距在没有滚动回调的情况下变化，列表随后停在新 inset 之内的位置，收回的刷新头可能一直显示在导航栏下方，直到下一次滚动。现在在提前返回之前，用刷新后的上边距再次检查刷新头。
 
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that

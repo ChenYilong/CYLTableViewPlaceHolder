@@ -263,9 +263,12 @@ final class CYLRefreshIconTests: XCTestCase {
         XCTAssertEqual(header.scrollViewOriginalInset.top, 0)
         XCTAssertNotNil(header.layer.mask, "idle and retracted: masked out")
 
-        // [EN] The live top inset becomes 24 with no callback, so the stored top is still 0.
-        // [CN] 实际上边距变为 24 但没有回调，所以存储的 top 仍为 0。
+        // [EN] User interaction off: the header ignores any offset callback of this inset write, so the stored top
+        //      stays 0 whether UIKit sends one or not.
+        // [CN] 关闭用户交互：刷新头忽略这次 inset 写入引起的任何 offset 回调，因此无论 UIKit 是否发出回调，存储的 top 都仍为 0。
+        header.isUserInteractionEnabled = false
         scrollView.contentInset = UIEdgeInsets(top: 24, left: 0, bottom: 0, right: 0)
+        header.isUserInteractionEnabled = true
         XCTAssertEqual(header.scrollViewOriginalInset.top, 0, "only the next offset callback refreshes the stored top")
         XCTAssertNotNil(header.layer.mask, "no callback has run yet: still masked")
 
