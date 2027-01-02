@@ -211,7 +211,7 @@ class CYLPlaceholderHUDTest {
         hud.show()
         hud.dismissWithDelay(2.0)
         idle(500)
-        assertFalse(hud.visible)
+        assertTrue("the waiting show counts as visible (iOS isVisible)", hud.visible)
         idle(1000)
         assertTrue(hud.visible)
         assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
@@ -528,7 +528,8 @@ class CYLPlaceholderHUDTest {
         hud.graceTimeInterval = 0.5
         hud.show()
         idle(100)
-        assertFalse("not yet shown", hud.visible)
+        assertTrue("waiting counts as visible (iOS isVisible)", hud.visible)
+        assertEquals("not yet attached", null, hud.parent)
         hud.popActivity()
         idle(1000)
         assertFalse(hud.visible)
@@ -554,7 +555,8 @@ class CYLPlaceholderHUDTest {
         hud.graceTimeInterval = 0.5
         hud.showProgress(0.1f, "Uploading")
         idle(300)
-        assertFalse("not yet shown", hud.visible)
+        assertTrue("a waiting progress counts as visible (iOS isVisible)", hud.visible)
+        assertEquals("not yet attached", null, hud.parent)
         assertEquals("the value is kept while waiting", 0.1f, hud.progress)
         hud.showProgress(0.6f)
         idle(300)
