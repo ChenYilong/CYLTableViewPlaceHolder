@@ -100,7 +100,7 @@ mixin CYLRefreshClassicStyle on CYLRefreshComponent {
           RotatedBox(
               quarterTurns: isHeader ? 0 : 2,
               child: Image.asset('assets/images/CYLRefreshArrow.png',
-                  package: 'cyl_table_view_place_holder', width: _arrowSize.width, height: _arrowSize.height, color: color));
+                  excludeFromSemantics: true, package: 'cyl_table_view_place_holder', width: _arrowSize.width, height: _arrowSize.height, color: color));
       icon = AnimatedRotation(turns: armed ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: arrow);
     }
     return SizedBox.fromSize(size: box, child: Center(child: icon));

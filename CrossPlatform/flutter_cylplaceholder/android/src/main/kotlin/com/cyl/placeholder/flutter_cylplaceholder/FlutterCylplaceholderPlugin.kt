@@ -54,8 +54,9 @@ class FlutterCylplaceholderPlugin : FlutterPlugin, ActivityAware, MethodChannel.
         }.also { hud = it }
         @Suppress("UNCHECKED_CAST") // generic type is erased at run time; the value comes from an untyped map or store
         val arguments = call.arguments as? Map<String, Any?>
-        // [EN] The bridge does not read the progress style and bar height, so they are set on its HUD first.
-        // [CN] 桥接层不读取进度样式与进度条高度，所以先设到它的 HUD 上。
+        // [EN] The bridge does not read the grace time, progress style and bar height, so they are set on its HUD first.
+        // [CN] 桥接层不读取宽限时间、进度样式与进度条高度，所以先设到它的 HUD 上。
+        (arguments?.get("graceTimeInterval") as? Number)?.let { bridge.hud.graceTimeInterval = it.toDouble() }
         if (call.method == "showProgress") {
             bridge.hud.progressStyle = if (arguments?.get("progressStyle") == "topBar") {
                 CYLPlaceholderHUDProgressStyle.TopBar

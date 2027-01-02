@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
@@ -236,11 +239,30 @@ class CYLPlaceholderView extends StatelessWidget {
   /// (a Flutter [image], a Flutter [titleStyle] or an [imageSize], a Flutter [backgroundColor] around it).
   bool get _usesNative => CYLPlaceholderNative.enabled && image == null && titleStyle == null;
 
+  /// [color] in sRGB, which the native views read. Converted here: `Color.withValues(colorSpace:)` leaves a Display P3
+  /// color's numbers unchanged on some Flutter versions (seen on 3.50.0).
+  static Color _sRGB(Color color) {
+    if (color.colorSpace != ui.ColorSpace.displayP3) return color;
+    double linear(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    double encoded(double v) {
+      final clamped = v.clamp(0.0, 1.0);
+      return clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * math.pow(clamped, 1 / 2.4) - 0.055;
+    }
+
+    final r = linear(color.r), g = linear(color.g), b = linear(color.b);
+    return Color.from(
+      alpha: color.a,
+      red: encoded(1.2249401763 * r - 0.2249401763 * g),
+      green: encoded(-0.0420569547 * r + 1.0420569547 * g),
+      blue: encoded(-0.0196375546 * r - 0.0786360456 * g + 1.0982736001 * b),
+    );
+  }
+
   /// [color] as the native views read a hex string: `#RRGGBB` when opaque; with alpha, `#RRGGBBAA` on iOS and `#AARRGGBB`
   /// on Android and HarmonyOS.
   static String _nativeColor(Color color) {
     String hex(int value, int digits) => value.toRadixString(16).padLeft(digits, '0');
-    final argb = color.toARGB32();
+    final argb = _sRGB(color).toARGB32();
     final alpha = argb >>> 24;
     final rgb = hex(argb & 0xFFFFFF, 6);
     if (alpha == 0xFF) return '#$rgb';
@@ -251,6 +273,8 @@ class CYLPlaceholderView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (_usesNative) {
       return CYLNativePlaceholderView(
+        // The native side reads the colors only when the view is created.
+        key: ValueKey((titleColor, iconColor)),
         params: {
           ...itemAttributes,
           CYLPlaceholderItemKey.animationSize: [animationSize.width, animationSize.height],

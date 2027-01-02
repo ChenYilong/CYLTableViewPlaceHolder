@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -68,8 +70,8 @@ void main() {
       expect(calls.map((c) => c.method), [
         'showWithStatus', 'setStatus', 'showProgress', 'showInfoWithStatus', 'showSuccessWithStatus', 'showErrorWithStatus', 'popActivity', 'dismissWithDelay',
       ]);
-      expect(calls[0].arguments, {'status': 'Please wait'});
-      expect(calls[2].arguments, {'progress': 0.4, 'status': 'Uploading', 'progressStyle': 'box', 'topBarHeight': 3.0});
+      expect(calls[0].arguments, {'status': 'Please wait', 'graceTimeInterval': 0.0});
+      expect(calls[2].arguments, {'progress': 0.4, 'status': 'Uploading', 'progressStyle': 'box', 'topBarHeight': 3.0, 'graceTimeInterval': 0.0});
       expect(calls.last.arguments, {'delay': 1.5});
       hud.dispose();
     });
@@ -77,9 +79,24 @@ void main() {
     test('showProgress sends the progress style and the bar height', () {
       final hud = CYLPlaceholderHUD()
         ..progressStyle = CYLPlaceholderHUDProgressStyle.topBar
-        ..topBarHeight = 5;
+        ..topBarHeight = 5
+        ..graceTimeInterval = 0.3;
       hud.showProgress(0.5);
-      expect(calls.single.arguments, {'progress': 0.5, 'status': null, 'progressStyle': 'topBar', 'topBarHeight': 5.0});
+      expect(calls.single.arguments, {'progress': 0.5, 'status': null, 'progressStyle': 'topBar', 'topBarHeight': 5.0, 'graceTimeInterval': 0.3});
+      hud.dispose();
+    });
+
+    test('a top-bar progress of 1 over a box also dismisses the native HUD, which iOS would leave on screen', () {
+      final hud = CYLPlaceholderHUD();
+      hud.show();
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      hud.showProgress(1);
+      expect(calls.map((c) => c.method), ['showWithStatus', 'showProgress', 'dismissWithDelay']);
+      expect(calls.last.arguments, {'delay': 0.0});
+      calls.clear();
+      hud.showProgress(0.2);
+      hud.showProgress(1);
+      expect(calls.map((c) => c.method), ['showProgress', 'showProgress'], reason: 'a top bar ends itself');
       hud.dispose();
     });
 
@@ -180,6 +197,37 @@ void main() {
       final ios = debugDefaultTargetPlatformOverride == TargetPlatform.iOS;
       expect(params[CYLPlaceholderItemKey.titleColor], ios ? '#ff200080' : '#80ff2000');
       expect(params.containsKey(CYLPlaceholderItemKey.iconColor), isFalse, reason: 'no color, no key');
+    });
+
+    testWidgets('a changed title or icon color creates the native view again with the new colors', variant: _bothPlatforms, (tester) async {
+      final created = <int>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+        if (call.method != 'create') return null;
+        created.add((call.arguments as Map)['id'] as int);
+        return 1;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform_views, null));
+      Widget view(Color title, Color icon) => MaterialApp(
+            home: SizedBox(width: 300, height: 300, child: CYLPlaceholderView(title: 'Offline', titleColor: title, iconColor: icon)),
+          );
+      Map<String, Object?> params() => (tester.widget<Widget>(find.byType(_platformViewType)) as dynamic).creationParams as Map<String, Object?>;
+      await tester.pumpWidget(view(Colors.black, Colors.black));
+      await tester.pumpWidget(view(Colors.black, Colors.black));
+      expect(created.length, 1, reason: 'the same colors keep the view');
+      await tester.pumpWidget(view(const Color(0xFF112233), Colors.black));
+      expect(created.length, 2);
+      expect(params()[CYLPlaceholderItemKey.titleColor], '#112233');
+      await tester.pumpWidget(view(const Color(0xFF112233), const Color(0xFF445566)));
+      expect(created.length, 3);
+      expect(params()[CYLPlaceholderItemKey.iconColor], '#445566');
+    });
+
+    testWidgets('a wide-gamut color is converted to sRGB before it is sent', variant: _bothPlatforms, (tester) async {
+      const wide = Color.from(alpha: 1, red: 0.5, green: 0.8, blue: 0.3, colorSpace: ui.ColorSpace.displayP3);
+      await tester.pumpWidget(const MaterialApp(home: CYLPlaceholderView(titleColor: wide)));
+      final dynamic platformView = tester.widget<Widget>(find.byType(_platformViewType));
+      // The sRGB color of Display P3 (0.5, 0.8, 0.3) is (100, 206, 47) (CSS Color 4 matrices); the unconverted numbers would be #80cc4d.
+      expect((platformView.creationParams as Map)[CYLPlaceholderItemKey.titleColor], '#64ce2f');
     });
 
     testWidgets('a Flutter image or title style keeps the Dart widget, which can draw them', variant: _bothPlatforms, (tester) async {

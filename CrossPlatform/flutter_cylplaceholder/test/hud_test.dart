@@ -207,6 +207,91 @@ void main() {
       hud.dispose();
     });
 
+    testWidgets('topBar: every dismiss completion runs once, also with a second dismiss or a new progress during the fill', (tester) async {
+      final hud = CYLPlaceholderHUD()..progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      await tester.pumpWidget(_host(hud));
+      for (final again in <void Function()>[() => hud.dismiss(), () => hud.showProgress(1), () => hud.showProgress(0.2)]) {
+        final done = <String>[];
+        hud.showProgress(0.5);
+        hud.dismissWithCompletion(() => done.add('first'));
+        await tester.pump(const Duration(milliseconds: 50));
+        again();
+        hud.dismissWithCompletion(() => done.add('second'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(done, ['first', 'second']);
+        expect(hud.visible, isFalse);
+      }
+      // A new progress during the fill ends that dismissal: its completion runs and the bar stays.
+      var completed = 0;
+      hud.showProgress(0.5);
+      hud.dismissWithCompletion(() => completed++);
+      await tester.pump(const Duration(milliseconds: 50));
+      hud.showProgress(0.2);
+      expect(completed, 1);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(hud.visible, isTrue);
+      expect(completed, 1);
+      hud.dispose();
+    });
+
+    testWidgets('graceTimeInterval delays the top bar, keeps the newest value and shows nothing for a quick page', (tester) async {
+      final hud = CYLPlaceholderHUD()
+        ..progressStyle = CYLPlaceholderHUDProgressStyle.topBar
+        ..graceTimeInterval = 0.3;
+      await tester.pumpWidget(_host(hud));
+      hud.showProgress(0.1);
+      await tester.pump(const Duration(milliseconds: 100));
+      hud.showProgress(1);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(hud.visible, isFalse, reason: 'loaded within the grace time');
+      hud.showProgress(0.1);
+      await tester.pump(const Duration(milliseconds: 200));
+      hud.showProgress(0.6, 'Loading page');
+      expect(hud.visible, isFalse);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(hud.visible, isTrue, reason: 'the wait did not start again');
+      expect((hud.progress, hud.status), (0.6, 'Loading page'));
+      hud.dismiss();
+      await tester.pump(const Duration(milliseconds: 400));
+      // A spinner still waiting does not replace a bar asked for after it.
+      hud.showWithStatus('Wait');
+      hud.showProgress(0.4);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(hud.state, CYLPlaceholderHUDState.progress);
+      hud.dispose();
+    });
+
+    testWidgets('a progress style changed while a box shows takes effect at the next showProgress', (tester) async {
+      final hud = CYLPlaceholderHUD();
+      await tester.pumpWidget(_host(hud));
+      hud.showProgress(0.4);
+      await tester.pump();
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      hud.setStatus('Still the box');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('cyl-hud-box')), findsOneWidget);
+      hud.showProgress(0.5);
+      await tester.pump();
+      expect(find.byKey(const ValueKey('cyl-hud-box')), findsNothing);
+      hud.dispose();
+    });
+
+    testWidgets('topBar: does not announce its changes, and its label can be set', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final hud = CYLPlaceholderHUD()
+        ..progressStyle = CYLPlaceholderHUDProgressStyle.topBar
+        ..topBarLabel = 'Chargement';
+      await tester.pumpWidget(_host(hud));
+      hud.showProgress(0.4);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final node = tester.getSemantics(find.bySemanticsLabel('Chargement'));
+      expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
+      hud.dispose();
+      semantics.dispose();
+    });
+
     testWidgets('a mask blocks touches below; maskType none lets them through', (tester) async {
       var taps = 0;
       final hud = CYLPlaceholderHUD();

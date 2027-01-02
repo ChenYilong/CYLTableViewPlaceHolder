@@ -110,7 +110,7 @@ hud.showProgress(newProgress / 100f)
 | Android | 已完成（单元测试；2026-12-13 模拟器截图已看，见下） / done (unit tests; emulator run looked at on 2026-12-13, see below) | 已完成（单元测试） / done (unit tests) |
 | iOS | 已完成（单元测试；模拟器截图 TODO；见下面的 iOS 一节） / done (unit tests; simulator screenshot TODO; the iOS section below) | 代码中已有（未在本任务中运行） / already in the code (not run in this task) |
 | HarmonyOS | 已完成（单元测试；模拟器已查看，2026-12-13；见下节） / done (unit tests; seen on the emulator, 2026-12-13; next section) | 已完成（单元测试） / done (unit tests) |
-| Flutter | TODO | TODO（未检查 / not checked） |
+| Flutter | 已完成（单元测试；模拟器与真机未查看；原生模式在 HarmonyOS 上仍为方框） / done (unit tests; not looked at on a simulator, emulator or device; native mode on HarmonyOS keeps the box) | 已完成（Dart 实现的单元测试；原生一半未运行） / done (unit tests of the Dart drawing; the native halves not run) |
 | React Native | TODO | TODO（未检查 / not checked） |
 | 微信小程序 / WeChat mini program | TODO | TODO（未检查 / not checked） |
 

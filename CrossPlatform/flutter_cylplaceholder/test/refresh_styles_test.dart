@@ -76,6 +76,7 @@ void main() {
       await tester.pumpWidget(refresh(header: header));
       final gesture = await pullDown(tester, 120, release: false);
       expect(tester.getSize(find.byWidgetPredicate((w) => w is Image && w.image == arrow)), const Size(15, 40));
+      expect(tester.widget<Image>(find.byWidgetPredicate((w) => w is Image && w.image == arrow)).excludeFromSemantics, isTrue);
       expect(tester.takeException(), isNull);
       await gesture.up();
       await settle(tester);
