@@ -20,6 +20,11 @@
 
 ### Fixed / 修复
 
+- Android: an app that uses only the refresh library compiles without adding AppCompat, and a shrunk (R8) app can build
+  `CYLRefreshDrawnFooter(context, styleClass)` without a `NoSuchMethodException`. /
+  Android：只使用刷新库的应用不再需要另外添加 AppCompat 即可编译；经 R8 压缩的应用用
+  `CYLRefreshDrawnFooter(context, styleClass)` 创建刷新尾时不再抛出 `NoSuchMethodException`。
+
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
   was never sent. Both the bare file name and the bundled rawfile path get it. /
