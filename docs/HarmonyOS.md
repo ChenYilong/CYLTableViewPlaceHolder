@@ -144,6 +144,10 @@
 
 ## 任务 / Tasks
 
+| 中文 | English |
+| --- | --- |
+| `bottomOverlayInset`（vp，默认 0）为覆盖列表底部的标签栏高度：回弹刷新尾用 `CYLRefreshContainer`（并使 `contentEndOffset` 相等），自动刷新尾用 `CYLRefreshFooterView`（不设 `contentEndOffset`）；`onBottomOverlayInsetChange` 未在真机上验证。 | `bottomOverlayInset` (vp, default 0) is the height of a tab bar covering the list's bottom: a back footer uses `CYLRefreshContainer` (with an equal `contentEndOffset`), an auto footer uses `CYLRefreshFooterView` (without `contentEndOffset`); `onBottomOverlayInsetChange` is not verified on a device. |
+
 ### Rive 输入示例页 / Rive inputs page
 
 | 中文 | English |
