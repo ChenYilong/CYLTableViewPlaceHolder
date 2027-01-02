@@ -127,6 +127,9 @@ final class CYLRefreshExampleViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         CYLScenarioStyle.applyPageLook(to: self)
+        // Under an opaque tab bar (SE, flat style) the page ends above the drawn bar and the footer floats above it;
+        // extending under opaque bars lets the footer sit in the bar area.
+        extendedLayoutIncludesOpaqueBars = true
         tableView.backgroundView = CYLScenarioBackdropView()
         tableView.accessibilityIdentifier = "refreshExamples"
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "example")
