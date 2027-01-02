@@ -23,6 +23,7 @@ Every script of this project is saved in this folder. Read `docs/instructions/sc
 writing, editing or deleting one: it holds the catalog (what each script is for, when to use it, its arguments, how to
 change it) and the keep-or-delete rule. Skill: `cyl-scripts`.
 `conflict-gate.sh <base branch>` is the CI merge conflict gate; `test-conflict-gate.sh` tests it.
+`test-ci-publish-screenshots.sh` tests `ci-publish-screenshots.sh`; `test-pod-lint-fallback.sh` tests the copy step of `pod-lint.sh xcframework`. Both run in the `shellcheck` job of `ios.yml`, with stubs for `gh` and Carthage.
 `codegraph-rebuild.sh [repo root]` rebuilds the CodeGraph indexes of the root and each platform folder.
 
 `check-lint.sh` runs every language's linters (helpers `lint-tool.sh`, `lint_gate.py`); rules and profiles are in

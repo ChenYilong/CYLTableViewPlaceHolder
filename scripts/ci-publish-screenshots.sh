@@ -3,12 +3,15 @@
 #
 # Makes the example screenshots visible without downloading artifacts (instructions.md, "CI example screenshots"):
 # commits them to the `ci-screenshots-CYLTableViewPlaceHolder` branch of the image repository ChenYilong/ChenYilong under
-# <pr-N or branch name>/ (replacing that folder's previous screenshots), then shows them inline in the job summary and in
-# one pull request comment that is updated in place. SCREENSHOT_TOKEN (the secret SWIFT_MIRROR_TOKEN) pushes there; git
-# gets it through GIT_ASKPASS, never in a URL or an argument. Without it (a fork's or Dependabot's pull_request run) only
-# the artifacts are linked; with it, a rejected push fails.
+# <pr-N or branch name>/, then shows them inline in the job summary and in one pull request comment that is updated in
+# place. The run replaces the files of the same names. With FULL_RUN=true (a complete run: every demo succeeded) the folder
+# is emptied first, so the pictures of removed screens go; otherwise the folder's other pictures stay, so a partial run
+# keeps the pictures of earlier runs. The comment links the folder at this commit, which shows every kept picture.
+# SCREENSHOT_TOKEN (the secret SWIFT_MIRROR_TOKEN) pushes there; git gets it through GIT_ASKPASS, never in a URL or an
+# argument. Without it (a fork's or Dependabot's pull_request run) only the artifacts are linked; with it, a rejected push fails.
 # Needs GH_TOKEN (the comment), GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_SERVER_URL, GITHUB_STEP_SUMMARY;
-# SCREENSHOT_TOKEN to publish; PR_NUMBER and HEAD_SHA for pull requests.
+# SCREENSHOT_TOKEN to publish; PR_NUMBER and HEAD_SHA for pull requests; FULL_RUN=true for a complete run.
+# Needs bash 4 or later (mapfile): on macOS run it with Homebrew's bash, not /bin/bash 3.2.
 set -euo pipefail
 SOURCE=$(cd "${1:?usage: scripts/ci-publish-screenshots.sh <folder>}" && pwd)
 IMAGE_REPO=ChenYilong/ChenYilong
@@ -55,9 +58,10 @@ publish() {
       printf '# CI example screenshots of CYLTableViewPlaceHolder\n\nWritten by its scripts/ci-publish-screenshots.sh; one folder per pull request or branch.\n' \
         > "$work/README.md"
     fi
-    rm -rf "${work:?}/$FOLDER"
+    # A complete run replaces the folder, so the pictures of removed screens go; a partial run keeps the others.
+    if [[ "${FULL_RUN:-}" == true ]]; then rm -rf "${work:?}/$FOLDER"; fi
     mkdir -p "$work/$FOLDER"
-    cp "${SHOT_PATHS[@]}" "$work/$FOLDER/"
+    cp "${SHOT_PATHS[@]}" "$work/$FOLDER/" || return 1
     git -C "$work" add -A
     # stdout of publish is the commit hash only: "nothing to commit" goes to stderr, not into the image URLs.
     git -C "$work" commit -q -m "Screenshots of $FOLDER from run $GITHUB_RUN_ID" >&2 || true
@@ -97,6 +101,8 @@ else
   done
   BODY+="</table>"$'\n\n'
   BODY+="Images: commit [${SHA:0:7}](https://github.com/$IMAGE_REPO/commit/$SHA) of $IMAGE_REPO. Full size: the \`example-screenshot-*\` artifacts of this run."$'\n'
+  if [[ "${FULL_RUN:-}" == true ]]; then kept=""; else kept=" It also keeps pictures of earlier runs that this run did not produce."; fi
+  BODY+="All pictures in this folder: [folder](https://github.com/$IMAGE_REPO/tree/$SHA/$FOLDER).$kept"$'\n'
 fi
 printf '%s' "$BODY" >> "$GITHUB_STEP_SUMMARY"
 
