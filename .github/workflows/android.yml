@@ -5,10 +5,10 @@ name: Android
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'CrossPlatform/web-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   push:
     branches: [ master ]
-    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
+    paths: [ 'android/**', 'CrossPlatform/react-native-cylplaceholder/**', 'CrossPlatform/flutter_cylplaceholder/**', 'CrossPlatform/wechat-miniprogram-cylplaceholder/**', 'CrossPlatform/web-cylplaceholder/**', '.github/workflows/android.yml', 'scripts/ci-android-tests.sh', 'scripts/resolve-cyltabbarcontroller-commit.sh' ]
   workflow_dispatch:
 
 permissions:
@@ -44,13 +44,14 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+        # The script comes from the head; a head older than the script takes the base branch's copy.
         run: |
-          if git -c user.name=ci -c user.email=ci@localhost merge --no-commit --no-ff "origin/$BASE_REF"; then
-            exit 0
+          gate=scripts/conflict-gate.sh
+          if [ ! -f "$gate" ]; then
+            gate="$RUNNER_TEMP/conflict-gate.sh"
+            git show "origin/$BASE_REF:scripts/conflict-gate.sh" > "$gate"
           fi
-          echo "::error::Cannot merge $BASE_REF into this pull request head. Resolve the merge conflicts; no CI job runs until then."
-          git diff --name-only --diff-filter=U
-          exit 1
+          bash "$gate" "$BASE_REF"
 
   # A push or pull request that changed only documents needs no CI run (docs/instructions/ci.md, "Documents-only pushes skip the
   # CI jobs"). scripts/ci-changes.sh decides: code=false only when everything changed since the nearest earlier commit with a
@@ -186,7 +187,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action below
         with:
           node-version: '22'
       - name: CYLTabBarController at the pinned commit (temporary)
@@ -212,7 +213,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: '3.50.3' # raise it on purpose, not by a stable bump
@@ -238,11 +239,36 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action above
         with:
           node-version: '22'
       - name: React Native TypeScript tests
         run: bash scripts/ci-android-tests.sh rn-ts-tests
+      - name: Cancel the run after a failure
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"
+
+  # The web element's tests (`npm test`, headless Chrome, which the Ubuntu runner ships). Local run: `bash scripts/ci-android-tests.sh web-tests`.
+  web-tests:
+    name: Web tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action above
+        with:
+          node-version: '22'
+      - name: Web tests
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: bash scripts/ci-android-tests.sh web-tests
       - name: Cancel the run after a failure
         if: failure() && github.event_name == 'pull_request'
         env:

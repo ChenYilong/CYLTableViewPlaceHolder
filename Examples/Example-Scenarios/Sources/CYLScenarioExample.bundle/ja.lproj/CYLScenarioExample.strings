@@ -3,6 +3,7 @@
 "CYLScenarioTabAnimations" = "アニメーション";
 "CYLScenarioSectionFlows" = "フロー";
 "CYLScenarioTabFeed" = "フィード";
+"CYLScenarioSectionWeb" = "ウェブ";
 "CYLScenarioSectionReadme" = "README のスクリーンショット";
 "CYLScenarioSectionBusiness" = "よくある業務シーン";
 "CYLScenarioFormatReadmeNumbers" = "README %@";

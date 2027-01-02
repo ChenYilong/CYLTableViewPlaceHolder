@@ -42,7 +42,7 @@ Pods/
 # (https://github.com/ChenYilong/CYLTabBarController/blob/master/.gitignore), with its project name replaced by
 # CYLTableViewPlaceHolder. Rules already listed above are repeated where CYLTabBarController lists them, so the two files
 # can be compared section by section. Left out (paths of CYLTabBarController only, last compared with its .gitignore at
-# 04ecc3c6, 2026-12-17): the two CrossPlatform/flutter_cyltabbar Runner.xcworkspace lines, Example-Android/cylclassifymenu/,
+# 60473ec, 2027-01-01): the two CrossPlatform/flutter_cyltabbar Runner.xcworkspace lines, Example-Android/cylclassifymenu/,
 # the cylclassifymenu copies of harmonyos-cyltabbar and wechat-miniprogram-cyltabbar, and harmonyos-cyltabbar's
 # rawfile/pag/, and the lines for Example-Shared/PAGResources, Example-SwiftUI-Rive and Example-loadTabBarIconsFroNework.
 # Re-check before every commit (instructions.md).

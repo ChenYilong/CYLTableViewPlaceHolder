@@ -1280,9 +1280,16 @@ final class PlaceholderTests: XCTestCase {
         table.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 12, right: 0)
         let initialInset = table.cylInsetB
         table.cylFooter = CYLRefreshAutoNormalFooter(refreshingBlock: {})
+        // [EN] The footer adds its part once the table is in a window. / [CN] 表格进入窗口后刷新尾才加自己的部分。
+        XCTAssertEqual(table.cylInsetB, initialInset, accuracy: 0.001)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.addSubview(table)
+        window.isHidden = false
         XCTAssertGreaterThan(table.cylInsetB, initialInset)
         table.cylFooter = nil
         XCTAssertEqual(table.cylInsetB, initialInset, accuracy: 0.001)
+        table.removeFromSuperview()
+        window.isHidden = true
     }
 
     func testRemovingActiveTrailerRestoresHorizontalInsetAndBounce() {
