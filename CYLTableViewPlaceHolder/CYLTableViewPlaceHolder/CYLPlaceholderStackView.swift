@@ -567,24 +567,13 @@ private final class CYLPlaceholderStackScrollView: UIScrollView {
         ])
     }
 
-    // [EN] The nearest scroll view above this one: the host table or collection view, whose bars cover its edges.
-    // [CN] 位于本视图之上的最近滚动视图：宿主表格或集合视图，其栏遮住它的边缘。
-    private var enclosingScrollView: UIScrollView? {
-        var view = superview
-        while let current = view {
-            if let scrollView = current as? UIScrollView { return scrollView }
-            view = current.superview
-        }
-        return nil
-    }
-
-    // [EN] The top and bottom of this view that the bars cover: the part outside the host's clear area. Outside a
-    //      scroll view, the view's own safe area.
-    // [CN] 本视图顶部与底部被栏遮住的部分：即宿主清晰区域之外的部分。不在滚动视图中时为本视图自身的安全区。
+    // [EN] The top and bottom of this view that the host's bars cover. The host is the scroll view that directly holds
+    //      the placeholder (a table or collection view, as the placeholder's host inserts it). Any other view, and a host
+    //      with no bars, covers nothing, so the items stay centered in the whole view as before.
+    // [CN] 本视图顶部与底部被宿主的栏遮住的部分。宿主是直接容纳占位图的滚动视图（表格或集合视图，占位图的宿主即这样插入它）。
+    //      其他视图，以及没有栏的宿主，不遮住任何部分，因此条目仍像以前一样在整个视图中居中。
     private var coveredInsets: UIEdgeInsets {
-        guard let host = enclosingScrollView else {
-            return UIEdgeInsets(top: safeAreaInsets.top, left: 0, bottom: safeAreaInsets.bottom, right: 0)
-        }
+        guard let host = superview?.superview as? UIScrollView else { return .zero }
         let clear = convert(host.bounds.inset(by: host.safeAreaInsets), from: host)
         return UIEdgeInsets(top: max(0, clear.minY - bounds.minY), left: 0,
                             bottom: max(0, bounds.maxY - clear.maxY), right: 0)
