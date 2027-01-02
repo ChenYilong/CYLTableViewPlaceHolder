@@ -21,8 +21,9 @@
 ### Fixed / 修复
 
 - React Native without the native half: `showComponents` showed only a blank button; the JavaScript HUD panel now takes
-  the height of its rows, and a long list scrolls inside it. /
-  React Native（无原生部分时）：`showComponents` 只显示一个空白按钮；JavaScript HUD 面板现在按内容行的高度显示，长列表在面板内滚动。
+  the height of its rows, a long list scrolls inside it, and with the keyboard open the first tap on a button runs it instead
+  of only closing the keyboard. /
+  React Native（无原生部分时）：`showComponents` 只显示一个空白按钮；JavaScript HUD 面板现在按内容行的高度显示，长列表在面板内滚动；键盘打开时，第一次点按按钮即可触发，而不只是收起键盘。
 
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that
