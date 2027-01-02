@@ -6449,7 +6449,7 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Prompt (coordinator task `task_d40dc13486c2`, summary):** merge `origin/master` as a normal merge commit, keep every entry of both sides; make the pull request body, the proof claims and these entries agree; no code change; one fast-forward push.
 - **Acceptance:** 100 = documents agree with the code and each other, checks pass, pushed and mergeable; 60 = pushed with a check not run.
 - **Merge result:** `master` `c15d1ba1` merged; only `docs/Task-Log.md` conflicted, in one place; the branch's entry and `master`'s entry are both kept.
-- TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, and TalkBack reads them as disabled (emulator check below). Not checked on a device. Score 0; the owner decides after a device check.
+- TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, and TalkBack reads them as disabled (emulator check below). Recorded limit, not blocking (owner decision). Owner decision (item 95): the emulator TalkBack result is accepted for this PR; a device check is not required before merge. Recorded limit: TalkBack is not checked on a device, and on the emulator disableAll makes TalkBack read the refresh spinners as disabled. Score 0.
 - TODO: `requestLayout()` there posts one measure and layout per request; the requests are not coalesced. Score 0; post at most one pending pass, verify with a test that counts passes.
 - TODO: no test shows that drawing is unchanged with `getClipChildren()` returning true. Score 0; add a draw test or verify on an emulator with a stored capture.
 
@@ -6466,10 +6466,10 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 
 ### 2027-01-02 PR 111: comments, one test and the pull request body (branch `fix/rn-refresh-style-layout`)
 
-- **Prompt (coordinator task `task_325f0dc83165`, summary):** fix review points DED-1, DED-2, DED-7 and DED-8 of the review at `e98546a0`: the README claim in the pull request body, two code comments stated as fact, and a test for the zero-size guard; no behaviour change, no merge, draft state and CI left alone, one fast-forward push. The owner holds the pull request until TalkBack is checked on a device.
+- **Prompt (coordinator task `task_325f0dc83165`, summary):** fix review points DED-1, DED-2, DED-7 and DED-8 of the review at `e98546a0`: the README claim in the pull request body, two code comments stated as fact, and a test for the zero-size guard; no behaviour change, no merge, draft state and CI left alone, one fast-forward push. The owner held the pull request for a TalkBack device check at that time; since replaced. Owner decision (item 95): the emulator TalkBack result is accepted for this PR; a device check is not required before merge. Recorded limit: TalkBack is not checked on a device, and on the emulator disableAll makes TalkBack read the refresh spinners as disabled.
 - **Acceptance:** 100 = all four done, the container tests pass, the new test fails without the guard, checks pass and pushed; 60 = pushed with a check not run.
 - **Result:** both comments now say what is not verified; `aLayoutRequestAtZeroWidthOrHeightDoesNothing` added; 41 Android tests pass (31 on the container), and the new test fails with the guard removed or with only its height check removed.
-- **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (checked on an emulator, not on a device; owner).
+- **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (recorded limit, not blocking (owner decision)).
 
 ### 2027-01-02 PR 111: documentation claims, one test name and a test comment (branch `fix/rn-refresh-style-layout`)
 
@@ -6487,8 +6487,8 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - A control build with `disableAll` switched off (local edit, not committed): "Refreshing. Image". So `disableAll` causes the announcement.
 - At rest the disabled overlay is not focused or announced. Touch hits the row text. Pull to refresh and pull to load more work with TalkBack on.
 - Not checked: a physical device, other styles, the second-row chip. "No More Data" draws over Row 16; not investigated.
-- The owner's hold stands: PR 111 is not merged until TalkBack is checked on a device, or the owner decides otherwise.
-- TODO: TalkBack on a physical device (owner hold), and find why "No More Data" draws over Row 16. Score 0.
+- Owner decision (item 95): the emulator TalkBack result is accepted for this PR; a device check is not required before merge. Recorded limit: TalkBack is not checked on a device, and on the emulator disableAll makes TalkBack read the refresh spinners as disabled.
+- TODO: TalkBack on a physical device (recorded limit, not blocking (owner decision)), and find why "No More Data" draws over Row 16. Score 0.
 
 ## 2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`） / 2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)
 
