@@ -42,7 +42,7 @@ PR #31 merged; releases 2.0.1–2.0.3 shipped on both repositories; PR #62 and #
 | 3409 | Accessibility failure on `f9bf1bdf` | SUPERSEDED | later fix `5638f68e` (line 4159) | – |
 | 3432 | Windows share of PR #31 gaps | DONE | crash source not in `ca4caa27`; leftovers tracked at 3959 and 3987 | – |
 | 3500 | `resources` rule, images match iOS | MAC | 5 gaps in `docs/instructions/resources.md:50-61` (Android arrows drawn in code, Flutter arrow half size, Flutter Material marks, mini program arrow tint and size, on-screen check) | 4–6 h |
-| 3535 | Same launch screen in every example | MAC | iOS examples still show the CYLTabBar logo or a blank screen (rule: big-eye picture outside CYLTabBarController); Android / Flutter / RN Android never seen on screen; needs a signed build; HarmonyOS dark: Windows | 3–4 h |
+| 3535 | Same launch screen in every example | MAC | objc-01 and objc-02 had a blank launch screen; they now ship the launch storyboard and CYLTabBar image (`43ca6ac5`, PR #149 draft). Open: cold-start screenshot of each (not run here); the 2026-11-30 option B picture (owner can flip it); Android / Flutter / RN Android never seen on screen; needs a signed build; HarmonyOS dark: Windows | 3–4 h |
 | 3615 | PR #31 gaps, band above tab bar | SUPERSEDED | #31 merged `129a759e`; band `c52eed54` | – |
 | 3634 | Black/white default icon | DONE | `3c196dd9`, `6196c72e`, `45db7e23` | – |
 | 3647 | Line icons follow `defaultIconColor` | MAC | left: mini program line animation and `title-color="#333333"` on a dark page (`src/cyl-placeholder/index.wxml:20`) | 1–2 h |
@@ -69,7 +69,7 @@ PR #31 merged; releases 2.0.1–2.0.3 shipped on both repositories; PR #62 and #
 | 4126 | Same-name target check | MAC | `xcodebuild -list` on ClassifyMenu, rive-ios, lottie-spm checkouts | 30–45 min |
 | 4199 | Release tags on both repositories | DONE | 2.0.1–2.0.3 on both; `tags` job green | – |
 | 4208, 4274 | Flutter iOS both ways; four static items | MAC | Swift-Package-Support hand-off steps 1–3 and 5–8 against mirror 2.0.3 | 2–3 h |
-| 4217 | `Example-objc-02` flaky | MAC | make the two tests wait for states, repeat under load (Xcode 26 only on CI) | 2–3 h |
+| 4217 | `Example-objc-02` flaky | MAC | both tests wait on states now (`26578323`, PR #149 draft, syntax only); open: Xcode 26 reproduction, repeated local runs, two green CI runs | 2–3 h |
 | 4260 | Pin 1.100.6, every platform | SUPERSEDED + MAC | launch Android, Flutter, RN apps on screen; plus-button badge on Android and iOS; HarmonyOS re-import: Windows | 2–3 h |
 | 4140 (sub) | Delete ten old branches | BLOCKED (owner) | command at line 4147 | – |
 | 4150, 4173 (sub) | SwiftPM Gate B on Xcode 26 | BLOCKED (owner: Xcode 26) | – | – |
@@ -135,3 +135,4 @@ About 120 of the 1046 lines are not tasks (rule text about how to write a TODO, 
 | 2026-12-09 | Core fixes on `fix/sweep-core-ios`: an explicit Chinese script (`zh-Hans-HK`, `zh-Hant-CN`) wins over the region on iOS, Android and the mini program; refresh texts follow `CYLPlaceholderLocalization.language` until their own language is set; `CYLPlaceholderView.restartAnimation()` raises `animationRestartToken` | written with tests; mini program 105 pass; iOS + Android runs pending |
 | 2026-12-09 | Nullability (issue-progress.md:194) | decided: left as is. 25 of 27 unannotated headers declare nothing; annotating the legacy `CYLTableViewPlaceHolderDelegate` changes the Swift signature adopters implement (`-> UIView!`) |
 | 2026-12-09 | Android `CYLPlaceholderItemAnimationColors` (Task-Log 3815) | deferred: needs an API design (iOS keypath → color map plus dark colors; Android player only has `setAnimationColors(List<Int>)`) |
+| 2027-01-03 | Batch 13 (`fix/todo-batch-13-examples-tests`, PR #149 draft): 13.1 `26578323`, 13.2 `8df774b5`, 13.3 `18227a2c`, 13.4 `43ca6ac5`, 13.5 `0a3cae85`. Checks: `swiftc -parse`, `plutil -lint`, `xmllint`, pbxproj reference check. Not run: xcodebuild, UI tests, cold-start and HUD screenshots, CI | done, 60/100 |

@@ -3928,6 +3928,8 @@ fix ci https://github.com/ChenYilong/CYLTabBarController/actions/runs/4610531483
 
 ## 2026-11-30 统一各端示例启动页 (TODO) / 2026-11-30 Give every example the same launch screen (TODO)
 
+- **批次 13 / Batch 13 (2027-01-03, PR #149 draft, `43ca6ac5`):** objc-01 与 objc-02 现在带启动 storyboard、CYLTabBar 图与归属（协调者选项 A；本条目的选项 B 指定另一张图，所有者可以改）。冷启动截图未做。状态保持 TODO。 / objc-01 and objc-02 now ship the launch storyboard, the CYLTabBar image and attribution (coordinator option A; option B of this entry names another picture, the owner can flip it). Cold-start screenshots not taken. Status stays TODO.
+
 - **日期 / Date:** 2026-11-30, Windows session, branch `feat/android-refresh-port-followup`, PR #31.
 - **用户原话 / Prompt (verbatim):** "启动图保持统一，不能是空白页，模仿cyltabbarcontroller项目中iOS某一个example中使用2016年那张图片局中显示"
 - **English:** Keep the launch screens the same, never blank; like one iOS example of CYLTabBarController, show the "2016" picture in the center.
@@ -4647,6 +4649,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **CI (run 47498247978, Xcode 26 runner):** first attempt failed `CYLSectionsUITests.testRotationDuringRefreshLeavesNoGapAboveTheContent` (job 145606249449); the one rerun passed that test and failed `CYLCollectionAnimationUITests.testDraggingDuringHeaderRefreshKeepsFirstItemPosition` (job 145671986825). #49 changes only `release.yml` outside `docs/`.
 - **Local (Xcode 27.2, iOS 27.2, `4de45deb`):** `scripts/ci-build-example.sh Examples/Example-objc-02` passed twice, 0 failures. Not reproduced.
 - **TODO:** both tests drag while a refresh is running; make them wait on states instead of timing without loosening an assertion, after reproducing on an Xcode 26 runner. Rubric: 100 = root cause fixed and two green CI runs; 60 = failure recorded with job ids and a local result.
+- **批次 13 / Batch 13 (2027-01-03, PR #149 draft, `26578323`):** 两个测试改为等待状态（`waitForState`、`waitUntilSettled`），不再固定 sleep 或 Date 循环；25 秒的头部加载等待保留。未运行：Xcode 26 复现、重复本地运行、两次绿色 CI。状态保持 TODO（60/100）。 / Both tests wait on states now; the 25 s header-load wait stays. Not run: Xcode 26 reproduction, repeated local runs, two green CI runs. Status stays TODO (60/100).
 
 ## 2026-12-06 CYLTabBarController 固定到 1.100.5 (DONE, 100/100) / 2026-12-06 Pin CYLTabBarController to 1.100.5 (DONE, 100/100)
 
@@ -4895,6 +4898,7 @@ Checked: this log, `docs/PR31-Merge-Readiness.md`, the agent memory, and the vau
 - **Not changed:** XCTest's own `wait(for:timeout:)` and `waitForExpectations` use XCTest's clock and can still expire in a freeze; most have 120 s. A few of 1 to 5 s remain (`CYLRefreshStylesAPITests`, `CYLAutomaticPlaceholderTests`, `CYLPlaceholderBridgeTests`, `CYLPlaceholderStatusViewTests`, `CYLPlaceholderScenarioTests`, `CYLRefreshReviewDefectTests`). So do fixed waits, and the `PlaceholderTests` loops with a 120 s deadline. `Date` loops also remain in `CYLRefreshStylesAPITests` (60 s), `CYLRefreshRiveStopTests`, `CYLPlaceholderLottiePlaybackTests` and `CYLPlaceholderBackendPlaybackTests`.
 - **Local runs (macOS 27.3, Xcode 27.2):** all 426 unit tests pass on iOS 26.5 at deployment target 15.0 (the failed job's inputs) and on iOS 17.5.
 - **Found, not fixed here:** `testAPushPastTheCloseTriggerClosesTheFloorWhenTheFingerLiftsAtRest` waits its full 15 s every time (also before this change), because its first condition never holds and the result is not checked. It passes, but wastes 15 s per run.
+- **批次 13 / Batch 13 (2027-01-03, PR #149 draft, `0a3cae85`):** 二级刷新测试改为等待 `secondaryOpenedBlock` 并检查结果；第一个等待条件的根因未证实。仅语法检查，未运行。 / The second-floor test waits for `secondaryOpenedBlock` and checks the result; the root cause of the first condition is not verified. Syntax only; not run.
 - **One pull request (2026-12-11):** the owner asked to fix the pull request that does not pass ("修改没通过的PR", with the table of PR #75 and PR #74). The two commits of PR #75 are now on PR #74's branch, so PR #74 carries the fix and its checks run with it. `iOS 15 runtime` had passed on GitHub on both commits (192dca92 and f4b02e61). PR #74's `SPM build` was cancelled after more than two hours in the queue, without a log; it runs again with this push.
 - **Why local CI missed it:** same script, same inputs; only the environment differs. Local runs never starved the process for 15 s, although the Mac was busy (load 48 to 96).
 - **Local dry run (2026-12-11, b112eb50, posted on PR #74):** 17 of 19 jobs passed on the first run. `iOS 15 runtime` (two localization tests: "Unable to load .strings file", code -10, although the built files were valid) and `Carthage` (`xcodebuild` timed out reading `Example-objc-01.xcworkspace`) failed once and passed on a rerun of the same commit. Both failures overlapped other simulator work on the same Mac; that this caused them is not proven.
@@ -6401,3 +6405,37 @@ Report back in your final message:
 | TODO（60/100）：(a) 尚未在真实 PR 上运行：下一次 `Example screenshots` 任务之后，需核对 GitHub 上的渲染与链接。(b) 无截图或 fork 无令牌时不发评论，PR 保留上一条评论，它可能仍显示旧头（本日志前一条记录的决定，未改）。(c) 截图集部分缺失仍整体替换 `pr-N` 文件夹（运行 52889010892，见前一条记录）。 | TODO (60/100): (a) not yet run on a real PR: after the next `Example screenshots` job, check the GitHub rendering and the links. (b) A run with no screenshot, or a fork without a token, posts no comment, so the PR keeps the previous comment, which may still show an older head (the decision of the earlier entry in this log; unchanged). (c) A partial set still replaces the whole `pr-N` folder (run 52889010892, see the earlier entry). |
 | 评分：100 = 真实 PR 的运行后，评论显示当前头与运行链接，四列版式在 GitHub 上核实；60 = 本地干跑与 shellcheck 通过，草稿 PR 已开。当前 60：PR 已开（非草稿），本地用例通过；GitHub CI 结果待查。 | Score: 100 = after a real PR run, the comment shows the current head and the run link in the four-column layout, checked on GitHub; 60 = local dry run and shellcheck pass, draft PR open. Current score 60: the PR is open (ready for review, not a draft), local checks pass; the GitHub CI result is pending. |
 | 决定（2027-01-02）：(1) 第二次快进推送（两项修正，新提交，不改写历史、不强推）：协调者在 `msg_e6d1d2fbf6a0` 中批准；任务允许分支推送，git.md 规定任务指令优先。(2) 开 PR，非草稿，待审：所有者经协调者在工作项 311 中决定（协调者消息 `msg_18ed5c04e279`）。顾问依据任务原文、git.md 的“打开的 PR 超过两个须先征得所有者同意”与第 5341 行先例作出(1)及此前“暂不开 PR”的判断；vault 的 `Context/USER.md` 中没有 PR 或推送的规则。记录本身无法决定 PR 问题，该问题由所有者决定。 | Decisions (2027-01-02): (1) the second fast-forward push (both fixes, a new commit, no amend, no force) was approved by the coordinator in `msg_e6d1d2fbf6a0`; the task allows the branch push, and git.md says the task's instructions win. (2) The PR is opened, ready for review (not a draft): the owner decided this for item 311 through the coordinator (coordinator message `msg_18ed5c04e279`). The advisor decided (1), and the earlier "no PR yet", on the task text, git.md's rule for more than two open PRs and the precedent at line 5341; `Context/USER.md` in the vault has no rule on PRs or pushes. The record alone could not settle the PR question; the owner decided it. |
+
+## 2027-01-03 TODO 批次 13：iOS 示例与测试 (TODO, 60/100) / 2027-01-03 TODO batch 13: iOS examples and tests (TODO, 60/100)
+
+- **日期 / Date:** 2027-01-03, macOS session (`Mac…`), branch `fix/todo-batch-13-examples-tests` from `origin/master` `63668cfb`, draft PR #149 (not ready for review).
+- **任务 / Task:** coordinator dispatch `task_4d2a3dbbd8bb`, dispatch `ctx_9de68f2894c6`. The five entries below are its requirements; the dispatch text is not copied here.
+- **要求 / Requirements:**
+  - 13.1 `Example-objc-02` 两个 UI 测试偶发失败：等状态，不等时间。来源：2026-12-06 条目（约第 4649 行）。
+  - 13.2 HUD 示例缺顶部进度条样式行。来源：`docs/Placeholder-HUD.md:111`。
+  - 13.3 `Example-Scenarios` 加自动无障碍审计（新 UI 测试目标）；不改 `ios.yml`（PR 143）。
+  - 13.4 `Example-objc-01` 与 `Example-objc-02` 启动页与其他示例一致。来源：2026-11-30 条目。
+  - 13.5 二级刷新测试修正第一个等待条件并检查结果。来源：2026-12-11 条目（约第 4897 行）。
+  - 本机负载约 1000，不运行 xcodebuild；只做语法检查（`swiftc -parse`、`plutil -lint`、`xmllint`）和工程引用检查，并注明仅为语法检查。
+- **结果 / Result:**
+
+| 条目 / Item | 提交 / Commit | 内容 / Change | 未做的证明 / Proof not run |
+| --- | --- | --- | --- |
+| 13.1 | `26578323` | objc-02 两个 UI 测试改为等状态；保留 25 秒头部加载等待 / both tests wait on states; the 25 s header-load wait stays | Xcode 26 复现、重复本地运行、两次绿色 CI / Xcode 26 reproduction, repeated local runs, two green CI runs |
+| 13.2 | `8df774b5` | HUD 示例新增“进度样式”行（方框、顶部进度条），七种语言文本 / "Progress style" row (Box, Top bar), texts in seven languages | 示例构建、模拟器截图 / example build, simulator screenshot |
+| 13.3 | `18227a2c` | 新 `ExampleScenariosUITests` 目标审计首屏与标签页（iOS 17+），加入共享 scheme / new target audits the first screen and tabs (iOS 17+), added to the shared scheme | 运行（xcodebuild）；CI 需要 `ios.yml`（PR 143，未改） / run (xcodebuild); CI needs `ios.yml` (PR 143, not edited) |
+| 13.4 | `43ca6ac5` | objc-01、objc-02 复制共享启动 storyboard、CYLTabBar 图与归属 / launch storyboard, CYLTabBar image and attribution copied into both | 冷启动截图 / cold-start screenshot of each |
+| 13.5 | `0a3cae85` | 等 `secondaryOpenedBlock` 并检查结果 / waits for `secondaryOpenedBlock` and checks the result | 运行；根因未证实 / run; root cause not verified |
+
+- **决定 / Decisions:**
+  - 13.4 图片：协调者决定选项 A（复制 Example-SwiftUI 与 Example-Scenarios 共用的启动页，附 CYLTabBar 图与归属）。2026-11-30 条目的选项 B 指定另一张图（LaunchImage，iPhone 6 Plus 填充）；所有者可以之后改。 / Picture for 13.4: coordinator option A. Option B of the 2026-11-30 entry names another picture; the owner can flip it later.
+  - 13.3 工程：target 与 scheme 手工加入（未用 Xcode），`objectVersion = 46` 保持不变。 / 13.3 project: target and scheme edited by hand; `objectVersion = 46` kept.
+- **未运行 / Not run:** xcodebuild（任何构建、UI 测试、模拟器运行）；13.1 的 Xcode 26 复现与重复运行；两次绿色 CI；冷启动与 HUD 截图；13.3 在 CI 上的运行。 / xcodebuild (any build, UI test or simulator run); the Xcode 26 reproduction and repeated runs for 13.1; two green CI runs; cold-start and HUD screenshots; the 13.3 audit on CI.
+- **发现未修 / Findings not fixed:**
+  - 13.5 根因未证实：第一个条件（偏移 -300）在该测试中未达到，推测与 inset 或安全区有关，未验证。 / 13.5 root cause unverified: the first condition (offset -300) is not reached in this test; likely inset or safe area; not checked.
+  - 13.1：`CYLCollectionAnimationUITests` 的 25 秒头部加载等待仍是时间等待；应用没有暴露加载结束的状态。 / The 25 s header-load wait stays a time wait; the app exposes no state for the end of a header load.
+  - 13.2 的来源 `docs/Placeholder-HUD.md:111` 与 `docs/issue-progress.md:196` 未更新（不在最后一次提交的允许范围内，待后续）。 / Sources `docs/Placeholder-HUD.md:111` and `docs/issue-progress.md:196` not updated (outside the last commit's allowed files).
+  - 范围外修改：`ExampleScenarios.xcscheme`、`CYLScenarioLocalization.swift`、七个 `CYLScenarioExample.strings`、objc 两个工程的启动页、图片与 `LICENSE.third-party`。已对照打开中的 PR 106、111、112、125、135、138、139、143–147，无重叠编辑。 / Out-of-list files touched (listed above); no overlap with the open PRs checked.
+  - `.gitignore` 未按 git.md 从 CYLTabBarController 同步（那需要读取外部仓库，属文件范围规则）。 / `.gitignore` not synced from CYLTabBarController as git.md asks (needs an outside-repo read under the file-scope rule).
+- **文档 / Docs:** 2026-11-30、2026-12-06、2026-12-11 三个条目各加一条批次 13 状态行，标题保持 TODO；`docs/todo/20261209/TODO-Sweep.md` 的 3535、4217 行与进度表已更新。 / Three entries got a batch 13 status line and stay TODO; TODO-Sweep rows 3535 and 4217 and the progress table updated.
+- **评分 / Score:** 100 = 五项都在 Xcode 26 与 CI 上通过（13.1 两次绿色，13.2、13.4 截图，13.3 审计通过）。60 = 五项代码完成、语法检查通过、草稿 PR 已开，上述证明未运行。当前：60。 / 100 = all five pass on an Xcode 26 runner and CI (13.1 two green runs; 13.2 and 13.4 screenshots; 13.3 audit passes). 60 = five items written and syntax-checked, draft PR open, proofs above not run. Current: 60.

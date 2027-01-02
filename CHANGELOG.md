@@ -10,6 +10,20 @@
 - Examples: the main example and `Example-Scenarios` use Swift Package Manager; no iOS example (root, `Examples/`) has a `Podfile`. /
   示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；iOS 示例（根目录示例与 `Examples/`）都不再有 `Podfile`。
 
+- Examples: the HUD example has a "Progress style" row that switches between Box and Top bar, in all seven languages. /
+  示例：HUD 示例新增“进度样式”行，可在方框与顶部进度条之间切换，七种语言均有文本。
+
+- Examples: `Example-Scenarios` has an accessibility UI test target that audits the first screen and each tab on iOS 17 and later. /
+  示例：`Example-Scenarios` 新增无障碍 UI 测试目标，在 iOS 17 及以上审计首屏与每个标签页。
+
+### Fixed / 修复
+
+- Examples: `Example-objc-01` and `Example-objc-02` show the common launch storyboard instead of a blank screen. /
+  示例：`Example-objc-01` 与 `Example-objc-02` 显示统一的启动页，不再是空白页。
+
+- Tests: `Example-objc-02` UI tests wait on states instead of fixed sleeps; the second-floor test waits for the floor to open instead of running its full 15 s. /
+  测试：`Example-objc-02` 的 UI 测试改为等待状态而非固定 sleep；二级刷新测试等待打开回调，不再等满 15 秒。
+
 ### Known issues / 已知问题
 
 - Carthage source builds (a branch or commit pin, or `--no-use-binaries`) may fail with an `xcodebuild -list` timeout:
