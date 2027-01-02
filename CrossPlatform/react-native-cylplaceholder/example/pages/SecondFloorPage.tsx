@@ -5,15 +5,19 @@ import {CYLRefreshContainer, isCYLRefreshContainerAvailable} from 'cyl-table-vie
 const TRIGGER = 120;
 
 /**
- * [EN] The second floor (secondary_page of the Flutter example) on iOS: a pull past `secondaryTriggerOffset` opens the floor and
+ * [EN] The second floor (secondary_page of the Flutter example) on iOS and Android: a pull past `secondaryTriggerOffset` opens the floor and
  *      calls `onSecondaryOpen`; a push back (or the button) closes it. `secondaryOpen` is the state JavaScript owns, set from the
  *      two events as `refreshing` is set from `onRefresh`. "Unmount" removes the container while the floor is open, to check that
  *      the floor view (re-parented by the native header) does not crash the unmount. The counters show what reached JavaScript.
- *      `edge="footer"` is the footer's floor (iOS): scroll to the bottom, then a pull up past `footerSecondaryTriggerOffset` opens it below the list;
- *      the events are the same two, with `edge === 'footer'`.
- * [CN] 二楼（Flutter 示例的 secondary_page）在 iOS 上的对应：下拉超过 `secondaryTriggerOffset` 后松手打开二楼并调用
+ *      `edge="footer"` is the footer's floor: scroll to the bottom, then a pull up past `footerSecondaryTriggerOffset` opens it below the list;
+ *      the events are the same two, with `edge === 'footer'`. It needs a back footer: this page sets no `footerStyle`, so it works on iOS
+ *      (the default is the classic back footer) and not on Android (the default auto footer has no floor).
+ * [CN] 二楼（Flutter 示例的 secondary_page）在 iOS 与 Android 上的对应：下拉超过 `secondaryTriggerOffset` 后松手打开二楼并调用
  *      `onSecondaryOpen`；上推（或按钮）关闭。`secondaryOpen` 是 JavaScript 持有的状态，由两个事件设置，就像 `refreshing` 由
  *      `onRefresh` 设置。“Unmount” 在二楼打开时移除容器，检查被原生头重新挂接的二楼视图不会使卸载崩溃。计数器显示到达 JavaScript 的事件。
+ *      `edge="footer"` 是刷新尾的二楼：滚动到底部后上拉超过 `footerSecondaryTriggerOffset`，二楼在列表下方打开；事件相同，带
+ *      `edge === 'footer'`。它需要回弹式刷新尾：此页未设置 `footerStyle`，因此在 iOS 上可用（默认是经典回弹尾部），在 Android
+ *      上不可用（默认的自动尾部没有二楼）。
  */
 export default function SecondFloorPage({edge = 'header'}: {edge?: 'header' | 'footer'}) {
   const footer = edge === 'footer';
