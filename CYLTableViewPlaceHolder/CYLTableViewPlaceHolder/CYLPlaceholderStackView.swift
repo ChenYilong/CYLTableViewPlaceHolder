@@ -549,7 +549,7 @@ private final class CYLPlaceholderStackScrollView: UIScrollView {
         addSubview(items)
         // [EN] Hugging below the fill priority: the height may grow past the items' size when this view is taller.
         // [CN] 贴合优先级低于填充优先级：本视图较高时，高度可以超过条目的尺寸。
-        items.setContentHuggingPriority(UILayoutPriority(rawValue: 1), for: .vertical)
+        items.setContentHuggingPriority(UILayoutPriority(rawValue: 249), for: .vertical)
         let contentGuide = contentLayoutGuide, frameGuide = frameLayoutGuide
         let minimum = items.heightAnchor.constraint(greaterThanOrEqualTo: frameGuide.heightAnchor)
         let fill = items.heightAnchor.constraint(equalTo: frameGuide.heightAnchor)
@@ -567,16 +567,39 @@ private final class CYLPlaceholderStackScrollView: UIScrollView {
         ])
     }
 
-    // [EN] The top and bottom of this view that the host's bars cover. The host is the scroll view that directly holds
-    //      the placeholder (a table or collection view, as the placeholder's host inserts it). Any other view, and a host
-    //      with no bars, covers nothing, so the items stay centered in the whole view as before.
-    // [CN] 本视图顶部与底部被宿主的栏遮住的部分。宿主是直接容纳占位图的滚动视图（表格或集合视图，占位图的宿主即这样插入它）。
-    //      其他视图，以及没有栏的宿主，不遮住任何部分，因此条目仍像以前一样在整个视图中居中。
+    // [EN] The top and bottom of this view that the host's bars cover, in this view's coordinates. The host is the scroll view
+    //      that directly holds the placeholder (a table or collection view). It is measured with the host at rest, so the
+    //      host's scroll position changes nothing: a placeholder pinned to the host's visible area (the automatic path)
+    //      moves with the bars, and one framed in the host's content (the reload path) keeps its frame and is covered where
+    //      the bars reach it at rest. Outside such a host, see `plainCoveredInsets`.
+    // [CN] 本视图顶部与底部被宿主的栏遮住的部分（以本视图坐标表示）。宿主是直接容纳占位图的滚动视图（表格或集合视图）。
+    //      在静止位置测量，因此宿主的滚动位置不改变任何值：钉在宿主可见区域的占位图（自动路径）随栏移动；放在宿主内容中的占位图
+    //      （刷新路径）保持其 frame，并在静止时栏所及的部分被遮住。在这样的宿主之外见 `plainCoveredInsets`。
     private var coveredInsets: UIEdgeInsets {
-        guard let host = superview?.superview as? UIScrollView else { return .zero }
-        let clear = convert(host.bounds.inset(by: host.safeAreaInsets), from: host)
-        return UIEdgeInsets(top: max(0, clear.minY - bounds.minY), left: 0,
-                            bottom: max(0, bounds.maxY - clear.maxY), right: 0)
+        guard let placeholder = superview else { return .zero }
+        guard let host = placeholder.superview as? UIScrollView else { return plainCoveredInsets }
+        // [EN] The host at rest: its top is minus its adjusted inset, whatever its scroll position.
+        // [CN] 静止位置的宿主：顶部为负的调整后内缩量，与其滚动位置无关。
+        let rest = -host.adjustedContentInset.top
+        let visible = CGRect(x: host.bounds.minX, y: rest, width: host.bounds.width, height: host.bounds.height)
+        let clear = visible.inset(by: host.safeAreaInsets)
+        // [EN] A placeholder pinned to the visible area is where the host shows it; any other keeps its frame.
+        // [CN] 钉在可见区域的占位图位于宿主显示它的位置；其他占位图保持其 frame。
+        let pinned = !placeholder.translatesAutoresizingMaskIntoConstraints
+        let frame = pinned ? visible : placeholder.frame
+        return UIEdgeInsets(top: max(0, clear.minY - frame.minY), left: 0,
+                            bottom: max(0, frame.maxY - clear.maxY), right: 0)
+    }
+
+    // [EN] Outside a direct host, the bars are the safe area, and they cover the items only when the items, centered in the
+    //      whole view, would reach them. A short stack therefore stays centered in the whole view, as on master.
+    // [CN] 在直接宿主之外，栏即安全区；只有条目在整个视图中居中、会碰到栏时，栏才遮住它们。因此较短的堆叠仍在整个视图中居中，与 master 相同。
+    private var plainCoveredInsets: UIEdgeInsets {
+        let safe = safeAreaInsets
+        let itemsHeight = items?.intrinsicContentSize.height ?? 0
+        let gap = (bounds.height - itemsHeight) / 2
+        guard gap < max(safe.top, safe.bottom) else { return .zero }
+        return UIEdgeInsets(top: safe.top, left: 0, bottom: safe.bottom, right: 0)
     }
 
     override func layoutSubviews() {
@@ -603,26 +626,34 @@ private final class CYLPlaceholderStackScrollView: UIScrollView {
 
     /**
      * [EN] Sets the insets for the bars, the height constants, whether the content scrolls, and keeps the offset between
-     *      the top (below the bars) and the end of the content.
-     * [CN] 设置栏的内缩、高度常量、内容是否可以滚动，并把偏移保持在顶部（栏之下）与内容末端之间。
+     *      the top (below the bars) and the end of the content. A real change of the insets keeps the distance from the top.
+     * [CN] 设置栏的内缩、高度常量、内容是否可以滚动，并把偏移保持在顶部（栏之下）与内容末端之间。内缩量真正改变时，保持离顶部的距离。
      */
     private func updateScrolling() {
         let covered = coveredInsets
-        let inset = UIEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
-        if contentInset != inset {
-            contentInset = inset
-            // [EN] Start with the first item below the bars. [CN] 从第一个条目位于栏之下开始。
-            contentOffset = CGPoint(x: 0, y: -inset.top)
+        // [EN] Under half a point is rounding, not a change: the offset must not move for it.
+        // [CN] 不到半个点是舍入，不是改变：偏移不得因此移动。
+        if abs(contentInset.top - covered.top) >= 0.5 || abs(contentInset.bottom - covered.bottom) >= 0.5 {
+            let fromTop = max(0, contentOffset.y + contentInset.top)
+            contentInset = UIEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
+            // [EN] The first item starts below the bars; a scrolled stack keeps its distance from the top.
+            // [CN] 第一个条目从栏之下开始；已滚动的堆叠保持离顶部的距离。
+            contentOffset = CGPoint(x: 0, y: fromTop - contentInset.top)
         }
-        let constant = -(inset.top + inset.bottom)
+        // [EN] The applied insets, not the measured ones, so that the constants and the offset range agree with them.
+        // [CN] 采用实际应用的内缩量（而非测得的值），使常量与偏移范围与之一致。
+        let applied = contentInset
+        let constant = -(applied.top + applied.bottom)
         if minimumHeight?.constant != constant { minimumHeight?.constant = constant }
         if fillHeight?.constant != constant { fillHeight?.constant = constant }
-        let clearHeight = bounds.height - inset.top - inset.bottom
+        let clearHeight = bounds.height - applied.top - applied.bottom
         isScrollEnabled = contentSize.height > clearHeight + 0.5
-        let top = -inset.top
-        let bottom = max(top, contentSize.height - clearHeight - inset.top)
+        let top = -applied.top
+        let bottom = max(top, contentSize.height - clearHeight - applied.top)
         let y = min(max(contentOffset.y, top), bottom)
-        if y != contentOffset.y { contentOffset = CGPoint(x: 0, y: y) }
+        // [EN] While the user drags or decelerates, an overshoot past an end is a bounce: it is clamped only at rest.
+        // [CN] 用户拖动或减速时，越过两端的超出是回弹：只在静止时钳制。
+        if y != contentOffset.y && !isDragging && !isDecelerating { contentOffset = CGPoint(x: 0, y: y) }
     }
 
     // [EN] At the top, a downward drag belongs to the host (pull to refresh): this pan fails, and the host's pan gets
