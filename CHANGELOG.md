@@ -83,11 +83,11 @@
   （来自 App 自己引入的 Lottie 的 okio），以及让 R8 不改名动画引擎（缺失资源回调按名称查找它）的 keep 规则。
   下一个 Android 版本起生效；Maven Central 上的 1.101.2 不变。
 
-- CI: the example screenshot publish replaces only the files of a run, so a partial run no longer deletes the pictures of a full run in the same `pr-N` folder. /
-  CI：示例截图发布只替换本次运行的文件，部分运行不再删除同一 `pr-N` 文件夹中完整运行的截图。
+- CI: the example screenshot publish replaces only the files with the same names, so a partial run keeps the other pictures of its `pr-N` folder; a complete run (`FULL_RUN=true`, every demo succeeded) empties the folder first, and the pull request comment links the folder at that commit. /
+  CI：示例截图发布只替换同名文件，部分运行保留 `pr-N` 文件夹中的其他截图；完整运行（`FULL_RUN=true`，每个 Demo 都成功）先清空该文件夹，拉取请求评论链接该提交下的文件夹。
 
-- Build scripts: the xcframework copy fallback in `scripts/pod-lint.sh` applies the same filter as the normal path, so it no longer copies the other demo projects. /
-  构建脚本：`scripts/pod-lint.sh` 的 xcframework 复制回退与正常路径使用同一过滤，不再复制其他示例工程。
+- Build scripts: the xcframework copy in `scripts/pod-lint.sh` keeps symlinks and leaves out extended attributes and AppleDouble files on both paths (rsync `-l`; `COPYFILE_DISABLE=1` for the tar fallback), and the fallback applies the same filter as the normal path, so it no longer copies the other demo projects. /
+  构建脚本：`scripts/pod-lint.sh` 的 xcframework 复制在两条路径上都保留符号链接，且不带扩展属性和 AppleDouble 文件（rsync 使用 `-l`，tar 回退设 `COPYFILE_DISABLE=1`）；回退与正常路径使用同一过滤，不再复制其他示例工程。
 
 ### Changed / 变更
 
