@@ -206,80 +206,9 @@
 
 ### 2027-01-02 Fix round for PR 139, Mac read-only review at head `7cff1cc9`: grace and timed hide order, setStatus on a waiting show, guard tests (TODO until the GitHub CI on the pushed head is green, branch `fix/harmonyos-delayed-dismiss-parity`, pull request #139, ready, base `master`)
 
-- **Prompt (verbatim, Orca task `task_4b481ef776ca`, dispatch `ctx_8f6649d8f376`):**
+- **Prompt (verbatim task text; the Orca worker preamble is left out; Orca task `task_4b481ef776ca`, dispatch `ctx_8f6649d8f376`):**
 
 ````text
-You are working inside Orca, a multi-agent IDE. You are a dispatched worker.
-Your coordinator's Orca session ID is: orca_session_id:a4441a3b-aca5-466a-b42f-7df4d0ebff67
-Your task ID is: task_4b481ef776ca
-Your Orca session ID is: orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256
-Configured model=claude-haiku-5-5 effort=ultracode. If asked, quote these settings without guessing.
-
-The coordinator cannot see this chat. Reach it with the `orca orchestration` commands
-below: ask, report a blocker, and finish with one worker_done; it needs no progress mail unless
-the task asks. An unthreaded status to your own coordinator is recorded passively and does not wake it when sent without --item.
-Use task-update --note for progress. When you answer agent mail, answer only what it asks (you can reply to the same message id again with a later result); never send acknowledgements or thanks; write plain sentences with normal spacing.
-Unless the task asks you to keep waiting, if your work is waiting on CI or a review, send worker_done now and say what is still pending; task waiting instructions override this rule.
-On Windows, if a sandboxed shell reports `orca` as not recognized or access denied before Orca itself runs, or `orca` reports permission denied reading Orca runtime metadata or connecting to Orca, the sandbox cannot reach Orca: re-run that command, and later `orca` commands including worker_done, with escalated permissions.
-Do only this task, yourself unless the task or your agent's own settings or instructions call for subagents. Start no Orca helper workers unless the task asks.
-Every worktree of a repository shares one `git stash`: set work aside with a WIP commit instead. Never run a bare `git stash pop`, `drop` or `clear`; restore your own entry with `git stash apply <sha>`.
-Terminals you open with `orca terminal create` or `split` close with this worker; add --keep-open to one the user keeps.
-
-=== CLI COMMANDS ===
-
-```sh
-  # Single-quote --body, --subject, --question and --note to keep backticks and $() literal. In fish, double literal backslashes first. Write an apostrophe as '\'' in Bash, zsh or fish. In PowerShell double each apostrophe, including curly ones ('I''m ready' or 'I’’m ready'). In cmd.exe use double quotes for simple values, as in --subject "Blocked" --body "Need access", --question "Which host?" or --note "In progress". For embedded quotes or trailing backslashes in Windows PowerShell 5.1 or cmd.exe, or % or ! in cmd.exe, put the text in a file and pass --body-file <path> or --note-file <path>. Keep subjects and questions simple.
-  # Ask the coordinator, then end your turn; Orca wakes you with the answer.
-  # Never use a local question prompt such as AskUserQuestion; the
-  # coordinator cannot see or answer it.
-  orca orchestration ask --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --question '<your question>'
-
-  # Blocked, and the coordinator must act before you can continue:
-  orca orchestration send --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --type escalation --subject 'Blocked: <reason>' --body '<details>' --task-id task_4b481ef776ca --dispatch-id ctx_8f6649d8f376
-
-  # Finish: send exactly once. --body is three sentences: what you did, what
-  # you found, what is left. --outcome failed means only that you could not
-  # finish (e.g. no access to the repo). Finished work is succeeded even when
-  # results are bad (e.g. tests found bugs); list the problems in --body.
-  # Name any file you made for the user by its full path.
-  # Add --files-modified or --report-path only with real values. You are
-  # done when it confirms; if it fails, follow the recovery it prints.
-  orca orchestration send --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --type worker_done --subject '<short status>' --body '<3-sentence summary: what you did, what you found, what remains>' --task-id task_4b481ef776ca --dispatch-id ctx_8f6649d8f376 --outcome succeeded
-
-  # Optional passive progress for long runs: orca orchestration task-update --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --note '<status>'
-```
-
-=== AFTER YOU SEND worker_done ===
-
-worker_done ends your turn for this task: return to an idle prompt. Do NOT
-start other work, do NOT run a sleep/poll loop, and do NOT keep calling
-`orca orchestration check`.
-
-A direct instruction from the user takes precedence over this idle rule: it is
-new work, so do it without the settled task or Dispatch IDs.
-Handle a direct user request normally even though you previously ran as a worker.
-
-More supervised work arrives in this chat as a fresh preamble and TASK
-block; follow it under its new Dispatch, using that preamble's --task-id and --dispatch-id.
-
-=== SUB-DISPATCH ===
-If the task asks for helper workers, start them here. They report to you: their
-questions, escalations, and worker_done arrive in your own `check`, next to
-your coordinator's mail.
-
-```sh
-  orca orchestration worker-start --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --spec "<sub-task>" --worktree current --agent <agent> --json
-  # Answer a helper's question by its message ID:
-  orca orchestration reply --from orca_session_id:0a1ffd7c-006a-4740-8e81-0d3a9c4f5256 --id <message_id> --body '<answer>'
-```
-
-Wait until every helper has settled (worker_done, a failed start, stop, or
-abandon) before reporting your own, and name any that failed. Nesting is
-capped; your helpers may not be able to start helpers of their own.
-
----
-
-=== TASK ===
 PR 139 (ChenYilong/CYLTableViewPlaceHolder, branch fix/harmonyos-delayed-dismiss-parity). Fix round from the Mac's fresh read-only review at head 7cff1cc9. It scored 74 of 100 without owner items and 73 with the owner item. The gate is 90. Verify each line at the head before editing; the Mac's line numbers are from 7cff1cc9.
 
 Do this:
@@ -334,17 +263,18 @@ Report:
   - **Display duration:** `durationForString` has a 1.5 s minimum, so a short result lasts 1.5 s; the equal-time test uses `displayDurationForString('Saved')`, which is 1.5 s.
   - **A-5 and B-1:** `showContentAfterGrace` keeps the status in `statusValue` during a wait and the deadline shows `statusValue`. The loading wait (`showWithStatus`, B-1) already read the live value, so it needed no code change; `hudSetStatusDuringAPendingLoadingShowShowsTheLatestStatus` pins it.
   - **E-1:** the `delay <= 0` grace cancel at the top of `dismissWithDelayCompletion` was removed. `run()` cancels the grace timer synchronously for a zero delay, and the suite is green without it.
-  - **L-1, L-2, OWNER-FADE-OUT-SAME-STATE-SHOW:** kept, except one conflict. L-2 (`setStatus` on a pending result or component, the "residual difference") is the behaviour A-5 changes, so its sentence is now false. That sentence was removed from `CHANGELOG.md` (EN and CN), `docs/Placeholder-HUD.md` row 123 (EN and CN) and the PR body, and replaced by the corrected behaviour. L-1 (loading repeat) and the owner's fade-out decision are untouched. If the owner wants L-2 verbatim, revert the A-5 code hunk and these sentences together.
+  - **L-1, L-2, OWNER-FADE-OUT-SAME-STATE-SHOW:** kept, except one conflict. The dispatch does not say which text L-2 refers to. Inferred, not confirmed: if L-2 is the pending-`setStatus` sentence (`setStatus` on a waiting result or component does not change the text shown at the deadline), then A-5 changes that behaviour and the sentence is false. On that reading the sentence was removed from `CHANGELOG.md` (EN and CN), `docs/Placeholder-HUD.md` row 123 (EN and CN) and the PR body, and the corrected behaviour was written in its place. If L-2 means something else, those sentence removals are wrong and must be reverted. L-1 (loading repeat) and the owner's fade-out decision are untouched. To keep the old L-2 behaviour, revert the A-5 code hunk in `CYLPlaceholderHUD.ets` (`showContentAfterGrace`) and these sentences together.
   - **C-1:** results, components and scenarios always supersede a delayed dismiss (`showTimed`, `showComponentsActions` and `showScenarioActions` bump the generation, as iOS `present()`); only loading and progress repeats do not. Corrected in CHANGELOG 93/94 and row 123.
   - **C-2:** method names corrected to `showSuccessWithStatus`, `showInfoWithStatus`, `showErrorWithStatus` and `showImageStatus`.
   - **B-6:** the comments of the tests at former lines 225 and 397 no longer claim the unobservable `run()` bump; `hudTopBarFillHideSupersedesALaterDelayedDismiss` observes it.
   - **E-3:** `hudComponentsReplaceAPendingLoadingShowAtTheGraceDeadline` now calls `showComponentsActions` (name unchanged).
   - **D-2, D-1, D-3:** the PR body names `fix/harmonyos-delayed-dismiss-parity` as the source branch and names `3d430edc` and `59008463` as stale; no history was rewritten.
 - **New tests (`CYLPlaceholderHUDStatus.test.ets`):** `hudResultAtItsGraceTimeEqualToItsDisplayTimeNeverShows`, `hudSetStatusDuringAPendingResultShowsTheLatestStatus`, `hudSetStatusDuringAPendingComponentsShowsTheLatestStatus`, `hudSetStatusDuringAPendingLoadingShowShowsTheLatestStatus`, `hudGraceWaitOfAnotherStateSupersedesTheDelayedDismiss`, `hudBoxProgressOfAnotherStateSupersedesTheDelayedDismiss`, `hudTimedResultSupersedesADelayedDismissAskedBeforeIt`, `hudTopBarShownWhileItFadesSupersedesTheDelayedDismiss`, `hudTopBarFillHideSupersedesALaterDelayedDismiss`.
-- **Mutation check (one batch, all guards at once):** on the `7cff1cc9` HUD code with the guards at `CYLPlaceholderHUD.ets` line 597 (`beginPresentation` in the box path), 954 (`generation++` in `showTimed`), 1113 (`graceState !== state`), 1086 (`topBarFading`) and 796 (`run()` bump) removed, and the A-4 and A-5 changes reverted: 181 tests, 8 failures, exactly the A-4, A-5, A-6 (components), B-2, B-3, B-4, B-5 and B-6 tests. The B-1 pin and the rest pass. The guards were then restored and the clean run below was made. Because it is one batch, a failure shows that the test needs some guard, not which one; the batch removed one guard per item.
-- **Checks:** `scripts/build.sh test` on the clean head: `cylplaceholder` 181 tests, 0 failures, 0 errors; `entry` 3 tests, 0 failures, 0 errors. Baseline on `7cff1cc9`: `cylplaceholder` 172 tests, 0 failures; `entry` 3 tests, 0 failures. Docs navigation five steps rc 0 (30 documents; doc comments 1338 of 1338; iOS API map 885/886; Android API map 860 symbols, score 100; iOS-Android parity score 100, 0 TODO of 649). `check_localizations.py`, `check_resources.py` (411 identical) and `harmony-l10n-check.js` (89 keys, 7 languages) rc 0. markdownlint-cli2 on `CHANGELOG.md` and `docs/Placeholder-HUD.md`: 9 findings before and after, the same 9 (pre-existing MD034 bare URLs and others; none new). The ArkTS build warnings in `CYLPlaceholderHUD.ets`: none.
+- **Mutation check (one batch, all guards at once):** on the `7cff1cc9` HUD code with the guards at `CYLPlaceholderHUD.ets` line 597 (`beginPresentation` in the box path), 954 (`generation++` in `showTimed`), 1113 (`graceState !== state`), 1086 (`topBarFading`) and 796 (`run()` bump) removed, and the A-4 and A-5 changes reverted: 181 tests, 8 failures, exactly the A-4, A-5, A-6 (components), B-2, B-3, B-4, B-5 and B-6 tests. The B-1 pin passed in this batch, because line 544 was not reverted in it. The guards were then restored and the clean run below was made. Because it is one batch, a failure shows that the test needs some guard, not which one; the batch removed one guard per item.
+- **B-1 mutation (own run, one line):** `CYLPlaceholderHUD.ets` line 544 changed to pass the call-time `status` instead of `this.statusValue`: `scripts/build.sh test` gave 181 tests, 1 failure, and the failure is exactly `hudSetStatusDuringAPendingLoadingShowShowsTheLatestStatus`. The file was then restored from `8377f528` (`git diff --exit-code` clean), and the clean run after the restore gave 181 tests, 0 failures, 0 errors. So B-1 is guarded by that test.
+- **Checks:** `scripts/build.sh test` on the clean head (`8377f528` HUD code, re-run after the B-1 restore): `cylplaceholder` 181 tests, 0 failures, 0 errors; `entry` 3 tests, 0 failures, 0 errors. Baseline on `7cff1cc9`: `cylplaceholder` 172 tests, 0 failures; `entry` 3 tests, 0 failures. Docs navigation five steps rc 0 (30 documents; doc comments 1338 of 1338; iOS API map 885/886; Android API map 860 symbols, score 100; iOS-Android parity score 100, 0 TODO of 649). `check_localizations.py`, `check_resources.py` (411 identical) and `harmony-l10n-check.js` (89 keys, 7 languages) rc 0. markdownlint-cli2 on `CHANGELOG.md` and `docs/Placeholder-HUD.md`: 9 findings before and after, the same 9 (pre-existing MD034 bare URLs and others; none new). `docs/Task-Log.md`: 217 findings at `7cff1cc9` and 217 now, none in the new entry. The ArkTS build warnings in `CYLPlaceholderHUD.ets`: none.
 - **`.gitignore`:** CYLTabBarController master is `3be33ae` (`git ls-remote`), the same head as the last compare; no pattern that applies to this repository is missing.
-- **Not run:** the iOS jobs (no equivalent on this Windows session: Accessibility, Animation x3, Carthage, Demo x5, Framework build and analyze, iOS 15 deployment build, SPM build, SPM package tests, Unit tests, iOS 15 runtime), `Lint` (JDK 17, npm, flutter), SonarCloud (GitHub), a HarmonyOS device or emulator run, and the advisor review of the pull request (ci.md, after a green dry run).
+- **Not run:** the iOS jobs (no equivalent on this Windows session: Accessibility, Animation x3, Carthage, Demo x5, Framework build and analyze, iOS 15 deployment build, SPM build, SPM package tests, Unit tests, iOS 15 runtime), `Lint` (JDK 17, npm, flutter), SonarCloud (GitHub), a HarmonyOS device or emulator run, and the ci.md review of the pull request after a green dry run. A pre-push advisor check of the fix commit was made, and its blockers (the navigation re-run, the preamble in this entry, and the B-1 mutation run) were fixed in the commit after it.
 
 ### 2027-01-02 Review fixes for PR 139, Mac review at head `7511ec17` (score 75, gate 90): D1-D19 (TODO until the GitHub CI on the pushed head is green, branch `fix/harmonyos-delayed-dismiss-parity`, pull request #139, ready, base `master`)
 
