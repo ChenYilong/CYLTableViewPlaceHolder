@@ -64,4 +64,4 @@ Run the `ExampleSwiftUI` scheme on an iPhone simulator.
 
 This example no longer uses CocoaPods: `Example-SwiftUI.xcodeproj` references the repository root as a local Swift package
 (`../..`, product `CYLTableViewPlaceHolder`) and SwiftUIIntrospect 26.0.0 as a remote package; there is no Podfile. Open
-`Example-SwiftUI.xcodeproj` (or the workspace, which lists only the project) and build; no `pod install`. The other examples use it too. See `docs/instructions/code.md`, "Exception: Swift Package Manager".
+`Example-SwiftUI.xcodeproj` (or the workspace, which lists only the project) and build; no `pod install`. The other examples use it too. See `docs/instructions/code.md`, "Swift Package Manager for the core and the iOS examples".

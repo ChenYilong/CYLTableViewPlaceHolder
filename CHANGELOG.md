@@ -18,6 +18,12 @@
   Carthage 源码构建（按分支或提交固定版本，或 `--no-use-binaries`）可能因 `xcodebuild -list` 超时失败：Carthage 会列出
   检出目录里的每个 Xcode 工程，而 `Example-Scenarios` 需要先解析动画引擎包。带 tag 的发布版本使用默认二进制时不受影响。
 
+- Refresh: with the default `scrollMode = .move` (and `.stretch`, `.behind`), a table's section index moves with the refresh, because the 54 pt
+  refreshing inset moves the index that UIKit lays out inside the content inset (MJRefresh #920). `scrollMode = .front`
+  keeps the index still; the header then floats in front of the content instead of pushing it down. While idle, a front header also stays pinned over the top of the list; on iOS 15 to 25, where `autoHideRefresh` is off by default, set `autoHideRefresh = true` as well, or it keeps covering the top of the list (on by default from iOS 26). /
+  刷新：默认 `scrollMode = .move`（以及 `.stretch`、`.behind`）时，表格的 section index 会随刷新移动：刷新时的 54pt inset 会移动 UIKit 布局在 content inset
+  之内的 index（MJRefresh #920）。`scrollMode = .front` 让 index 保持不动；此时刷新头浮在内容前面，而不是把内容往下推。空闲时它也固定在列表顶部；iOS 15 到 25 上 `autoHideRefresh` 默认关闭，需同时设置 `autoHideRefresh = true`，否则它一直盖住列表顶部（iOS 26 起默认开启）。
+
 ### Fixed / 修复
 
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
