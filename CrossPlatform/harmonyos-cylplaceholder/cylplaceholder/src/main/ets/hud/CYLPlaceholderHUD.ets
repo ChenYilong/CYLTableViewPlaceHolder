@@ -671,6 +671,9 @@ export class CYLPlaceholderHUD {
     this.cylNotifyChange();
     this.topBarFillTimer = this.scheduler.schedule(() => {
       this.topBarFillTimer = -1;
+      // As iOS dismissAnimated, which bumps the generation when the fill completes: a dismiss asked during the fill is
+      // superseded here, so at its own time it runs only its completion.
+      this.generation++;
       this.topBarFading = true;
       this.post(CYLPlaceholderHUDWillDisappearNotification);
       this.opacity = 0;
@@ -1116,10 +1119,10 @@ export class CYLPlaceholderHUD {
   /**
    * Waits graceTimeInterval before a show (iOS `pendingShow`). A wait that already runs keeps its deadline (a repeat is
    * not a new wait), and the show it replaces is the one that appears at the deadline. The result, component and
-   * scenario shows bump the generation before they call this, so they always supersede a delayed dismiss. Here a show of
-   * the wait's state is an in-place update that bumps nothing; a show of another state, or one that starts a wait, is a
-   * new presentation (iOS `present()`). A top bar over
-   * a waiting box progress is a new presentation too (iOS `show(progress:status:)` with `.topBar` calls `present()`).
+   * scenario shows bump the generation before they call this, so they always supersede a delayed dismiss. Here a show
+   * of the wait's state is an in-place update that bumps nothing; a show of another state, or one that starts a wait,
+   * is a new presentation (iOS `present()`). A top bar over a waiting box progress is a new presentation too (iOS
+   * `show(progress:status:)` with `.topBar` calls `present()`).
    */
   private waitForGrace(state: CYLPlaceholderHUDState, show: () => void, topBar: boolean = false): void {
     if (this.graceTimer < 0 || this.graceState !== state || (topBar && !this.graceTopBar)) {

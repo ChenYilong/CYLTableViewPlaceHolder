@@ -379,6 +379,54 @@ export default function placeholderHUDStatusTest() {
       expect(hud.visible).assertFalse();
     });
 
+    it('hudDismissAskedDuringTheTopBarFillRunsItsCompletionAtItsOwnTime', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Loading');
+      hud.showProgressStatus(1, 'Loading');
+      // The bar fills until 200 ms and fades until 350 ms. A dismiss asked while it fills, with a delay that ends while it
+      // fades, is superseded when the fill ends (iOS dismissAnimated bumps the generation then): at its own time it runs
+      // only its completion, not when the fade ends.
+      hud.dismissWithDelayCompletion(0.25, () => {
+        completions++;
+      });
+      clock.advance(240);
+      expect(completions).assertEqual(0);
+      clock.advance(20);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      clock.advance(500);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertFalse();
+    });
+
+    it('hudTopBarShownAgainWhileItFadesSupersedesADelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Loading');
+      hud.showProgressStatus(1, 'Loading');
+      // The bar fills until 200 ms and fades until 350 ms. The dismiss is asked while it fades.
+      clock.advance(250);
+      hud.dismissWithDelayCompletion(5, () => {
+        completions++;
+      });
+      clock.advance(50);
+      // A top bar shown again while it fades supersedes the dismiss asked before it (owner decision, docs row 125; iOS
+      // present() while fadingOut): the bar stays, and the dismiss runs only its completion at its own time.
+      hud.showProgressStatus(0.5, 'Again');
+      expect(hud.showsTopBar).assertTrue();
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.showsTopBar).assertTrue();
+    });
+
     it('hudTimedResultSupersededByAShowKeepsTheNewShow', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);
