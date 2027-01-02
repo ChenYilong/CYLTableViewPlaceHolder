@@ -50,9 +50,9 @@ open class CYLPlaceholderStackView: UIView {
     //      CYLPlaceholderView）：负责组件布局（居中的竖直堆叠、两侧边距、组件前的间距、标题按宽度换行）、为 VoiceOver 分组，并执行背景动作，
     //      穿过所有自己的点击不会执行的组件。条目点击仍由组件自己处理（`tapHandler`、`tapInteractionEnabled`；`dispatchesItemTaps` 为 NO）。
     private let itemStack = CYLPlaceholderItemStackView(frame: .zero)
-    // [EN] Holds the item stack and scrolls it only when it is taller than this view (the largest text sizes, many
-    //      components). A shorter stack stays centered and still. [CN] 容纳条目堆叠；仅当条目堆叠比本视图高时才滚动（最大的字体、
-    //      很多组件）。较短的堆叠保持居中且不动。
+    // [EN] Holds the item stack as its content. It centers the items in the part of this view that the bars leave
+    //      clear, and scrolls them only when they are taller than that part (the largest text sizes, many components).
+    // [CN] 以条目堆叠为内容。它把条目放在本视图未被栏遮住的部分中央，只有条目比该部分高时（最大的字体、组件很多）才滚动。
     private let scrollView = CYLPlaceholderStackScrollView()
     private var componentViewList = [CYLPlaceholderView]()
     // [EN] Parallel to `componentViewList`: each component's action, or nil.
@@ -82,27 +82,17 @@ open class CYLPlaceholderStackView: UIView {
         handlers = actions ?? [:]
         itemStack.contentMargin = placeholderStackMargin
         itemStack.translatesAutoresizingMaskIntoConstraints = false
-        // [EN] No safe-area adjustment: the stack keeps the edges of this view, as it did before the scroll view.
-        // [CN] 不做安全区调整：与加入滚动视图之前一样，堆叠贴合本视图的边缘。
-        scrollView.contentInsetAdjustmentBehavior = .never
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(scrollView)
-        scrollView.addSubview(itemStack)
-        let contentGuide = scrollView.contentLayoutGuide, frameGuide = scrollView.frameLayoutGuide
         NSLayoutConstraint.activate([
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.topAnchor.constraint(equalTo: topAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            itemStack.leadingAnchor.constraint(equalTo: contentGuide.leadingAnchor),
-            itemStack.trailingAnchor.constraint(equalTo: contentGuide.trailingAnchor),
-            itemStack.topAnchor.constraint(equalTo: contentGuide.topAnchor),
-            itemStack.bottomAnchor.constraint(equalTo: contentGuide.bottomAnchor),
-            itemStack.widthAnchor.constraint(equalTo: frameGuide.widthAnchor),
-            // [EN] At least this view's height: a short stack stays centered; a taller one grows to its items' height.
-            // [CN] 至少与本视图等高：较短的堆叠保持居中；较高的堆叠增长到条目的高度。
-            itemStack.heightAnchor.constraint(greaterThanOrEqualTo: frameGuide.heightAnchor)
+            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+        // [EN] The item stack is the scroll view's content: the scroll view centers it and scrolls it when it is taller.
+        // [CN] 条目堆叠是滚动视图的内容：滚动视图使其居中，并在其更高时滚动。
+        scrollView.setContent(itemStack)
         // [EN] VoiceOver reads the components together, top to bottom, before what is behind the placeholder.
         // [CN] VoiceOver 自上而下连续朗读这些组件，再朗读占位视图后面的内容。
         shouldGroupAccessibilityChildren = true
@@ -526,17 +516,90 @@ open class CYLPlaceholderStackView: UIView {
 }
 
 /**
- * [EN] The scroll view of CYLPlaceholderStackView: it scrolls only when its content is taller than its bounds, and it
- *      returns to the top when the content shrinks back inside the view.
- * [CN] CYLPlaceholderStackView 的滚动视图：只有内容比自身的 bounds 高时才滚动；内容缩回视图之内时回到顶部。
+ * [EN] The scroll view of CYLPlaceholderStackView. Its content is the item stack: the items are centered in the part
+ *      of the view that the bars of the host (its safe area) leave clear, and they scroll only when they are taller than
+ *      that part. A downward drag at the top belongs to the host (pull to refresh). A drag that starts on a button
+ *      scrolls the stack.
+ * [CN] CYLPlaceholderStackView 的滚动视图。内容是条目堆叠：条目在宿主的栏（安全区）未遮住的部分中央，只有条目比该部分高时才滚动。
+ *      在顶部向下拖动属于宿主（下拉刷新）。从按钮开始的拖动会滚动堆叠。
  */
 private final class CYLPlaceholderStackScrollView: UIScrollView {
 
-    // [EN] Decided in the scroll view's own layout, after Auto Layout has sized the content, so it follows every change
-    //      of the items (Dynamic Type, a component shown or hidden).
-    // [CN] 在滚动视图自己的布局中决定，此时 Auto Layout 已确定内容大小，因而跟随条目的每次变化（动态字体、组件显示或隐藏）。
+    // [EN] The item stack, whose height is the content's height. Weak: the view hierarchy owns it.
+    // [CN] 条目堆叠，其高度即内容高度。弱引用：由视图层级持有。
+    private weak var items: UIView?
+    // [EN] Required: the content is at least as tall as the clear part. Its constant is minus the covered top and bottom.
+    // [CN] 必需：内容至少与清晰部分等高。常量为被遮住的顶部与底部之和的负值。
+    private var minimumHeight: NSLayoutConstraint?
+    // [EN] Low priority: the content follows the clear part when the items are shorter. A host with no other height
+    //      constraint then takes the height of the items (the fitting height). [CN] 低优先级：条目较短时内容跟随清晰部分。
+    //      没有其他高度约束的宿主因此得到条目的高度（适应高度）。
+    private var fillHeight: NSLayoutConstraint?
+    // [EN] The width the items were last laid out at; their height depends on it. [CN] 条目上次布局时的宽度；条目高度依赖它。
+    private var laidOutWidth: CGFloat = -1
+
+    /**
+     * [EN] Makes `items` the content: as wide as this view, and at least as tall as its clear part.
+     * [CN] 把 `items` 设为内容：与本视图等宽，且至少与本视图的清晰部分等高。
+     */
+    func setContent(_ items: UIView) {
+        contentInsetAdjustmentBehavior = .never
+        self.items = items
+        items.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(items)
+        // [EN] Hugging below the fill priority: the height may grow past the items' size when this view is taller.
+        // [CN] 贴合优先级低于填充优先级：本视图较高时，高度可以超过条目的尺寸。
+        items.setContentHuggingPriority(UILayoutPriority(rawValue: 1), for: .vertical)
+        let contentGuide = contentLayoutGuide, frameGuide = frameLayoutGuide
+        let minimum = items.heightAnchor.constraint(greaterThanOrEqualTo: frameGuide.heightAnchor)
+        let fill = items.heightAnchor.constraint(equalTo: frameGuide.heightAnchor)
+        fill.priority = .defaultLow
+        minimumHeight = minimum
+        fillHeight = fill
+        NSLayoutConstraint.activate([
+            items.leadingAnchor.constraint(equalTo: contentGuide.leadingAnchor),
+            items.trailingAnchor.constraint(equalTo: contentGuide.trailingAnchor),
+            items.topAnchor.constraint(equalTo: contentGuide.topAnchor),
+            items.bottomAnchor.constraint(equalTo: contentGuide.bottomAnchor),
+            items.widthAnchor.constraint(equalTo: frameGuide.widthAnchor),
+            minimum,
+            fill
+        ])
+    }
+
+    // [EN] The nearest scroll view above this one: the host table or collection view, whose bars cover its edges.
+    // [CN] 位于本视图之上的最近滚动视图：宿主表格或集合视图，其栏遮住它的边缘。
+    private var enclosingScrollView: UIScrollView? {
+        var view = superview
+        while let current = view {
+            if let scrollView = current as? UIScrollView { return scrollView }
+            view = current.superview
+        }
+        return nil
+    }
+
+    // [EN] The top and bottom of this view that the bars cover: the part outside the host's clear area. Outside a
+    //      scroll view, the view's own safe area.
+    // [CN] 本视图顶部与底部被栏遮住的部分：即宿主清晰区域之外的部分。不在滚动视图中时为本视图自身的安全区。
+    private var coveredInsets: UIEdgeInsets {
+        guard let host = enclosingScrollView else {
+            return UIEdgeInsets(top: safeAreaInsets.top, left: 0, bottom: safeAreaInsets.bottom, right: 0)
+        }
+        let clear = convert(host.bounds.inset(by: host.safeAreaInsets), from: host)
+        return UIEdgeInsets(top: max(0, clear.minY - bounds.minY), left: 0,
+                            bottom: max(0, bounds.maxY - clear.maxY), right: 0)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        if bounds.width != laidOutWidth {
+            laidOutWidth = bounds.width
+            // [EN] The items' height depends on their width, and Auto Layout does not learn of a width change from
+            //      them, so the cached height is dropped. [CN] 条目的高度取决于宽度，而 Auto Layout 不会因宽度变化而从条目得知，
+            //      因此丢弃缓存的高度。
+            items?.invalidateIntrinsicContentSize()
+            setNeedsLayout()
+        }
         updateScrolling()
     }
 
@@ -544,11 +607,49 @@ private final class CYLPlaceholderStackScrollView: UIScrollView {
         didSet { updateScrolling() }
     }
 
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    /**
+     * [EN] Sets the insets for the bars, the height constants, whether the content scrolls, and keeps the offset between
+     *      the top (below the bars) and the end of the content.
+     * [CN] 设置栏的内缩、高度常量、内容是否可以滚动，并把偏移保持在顶部（栏之下）与内容末端之间。
+     */
     private func updateScrolling() {
-        let scrolls = contentSize.height > bounds.height + 0.5
-        isScrollEnabled = scrolls
-        if !scrolls && contentOffset != .zero {
-            contentOffset = .zero
+        let covered = coveredInsets
+        let inset = UIEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
+        if contentInset != inset {
+            contentInset = inset
+            // [EN] Start with the first item below the bars. [CN] 从第一个条目位于栏之下开始。
+            contentOffset = CGPoint(x: 0, y: -inset.top)
         }
+        let constant = -(inset.top + inset.bottom)
+        if minimumHeight?.constant != constant { minimumHeight?.constant = constant }
+        if fillHeight?.constant != constant { fillHeight?.constant = constant }
+        let clearHeight = bounds.height - inset.top - inset.bottom
+        isScrollEnabled = contentSize.height > clearHeight + 0.5
+        let top = -inset.top
+        let bottom = max(top, contentSize.height - clearHeight - inset.top)
+        let y = min(max(contentOffset.y, top), bottom)
+        if y != contentOffset.y { contentOffset = CGPoint(x: 0, y: y) }
+    }
+
+    // [EN] At the top, a downward drag belongs to the host (pull to refresh): this pan fails, and the host's pan gets
+    //      it. [CN] 在顶部向下拖动属于宿主（下拉刷新）：本视图的拖动失败，由宿主的拖动接管。
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        if gestureRecognizer === panGestureRecognizer,
+           contentOffset.y <= -adjustedContentInset.top,
+           panGestureRecognizer.velocity(in: self).y > 0 {
+            return false
+        }
+        return super.gestureRecognizerShouldBegin(gestureRecognizer)
+    }
+
+    // [EN] A drag that starts on a button scrolls the stack, and the button gives up its touch. Its tap is unchanged.
+    // [CN] 从按钮开始的拖动会滚动堆叠，按钮放弃该触摸。按钮的点击不变。
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        true
     }
 }
