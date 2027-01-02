@@ -5360,10 +5360,10 @@ Do not merge, do not create any tag, do not dispatch or approve a publish run. R
 
 - **Context:** base `origin/master` at `7607bd12`. Acceptance: 100 = the release build passes, the release app runs on an emulator, CI would catch a missing rule; 60 = the release build passes.
 - **Result:** a plain app with minify on and only the published `-refresh:1.101.2` fails at `minifyReleaseWithR8` on the two `AppBarLayout` classes. `javax.annotation.Nullable` comes from Lottie 6.6.2 (okio 1.17.6) alone: an app with only Lottie fails the same way. With the rules (artifacts built locally as `1.101.2-r8fix`) the Flutter release build passes and the app runs on an API 37 x86_64 emulator; all nine style chips of "Refresh styles" draw. `CYLAnimationEngines` was renamed by R8 before the keep rule and is kept with it (checked in `mapping.txt`; the missing-resource callback itself was not triggered in the app). Score 90: CI does not cover the `javax` rule.
-- TODO: add Lottie to `:merged-r8-check` so CI covers the `javax.annotation.Nullable` rule. Score 0; verify that the build fails without the rule.
-- TODO: R8 may drop the `Context` constructor that `CYLRefreshDrawnFooter(context, styleClass)` finds by reflection, when the app never calls it directly. Score 0; unverified, verify with a minified app before adding a keep rule.
+- Done in batch 1 of 2027-01-03 (branch `ChenYilong/android-build-setup-code`): Lottie is in `:merged-r8-check`; the build fails without the `javax.annotation.Nullable` rule.
+- Done in batch 1 of 2027-01-03 (branch `ChenYilong/android-build-setup-code`): R8 did drop the `Context` constructor that `CYLRefreshDrawnFooter(context, styleClass)` finds by reflection; a keep rule was added.
 - **CI:** `:merged-r8-check:assembleRelease` (run by `scripts/ci-android-tests.sh build-example`) fails without the AppBarLayout rules. It has no Lottie, so only the Flutter build shows the `javax` rule.
-- TODO: a plain app that depends on `-refresh` alone does not compile when it uses `CYLRefreshLayout` without AppCompat ("cannot access NestedScrollingParent"): `androidx.core` supplies a public supertype but is `implementation` only. Score 0; make it `api`, verify with a plain app.
+- Done in batch 1 of 2027-01-03 (branch `ChenYilong/android-build-setup-code`): `androidx.core` is an `api` dependency of `:merged`, so a `-refresh`-only app compiles.
 - TODO: the "Rive: Bow" page of the Flutter example shows a black box on the emulator, in debug and release builds alike; cause not investigated. Score 0.
 - TODO: users of the published 1.101.2 keep failing until a new Android version is published (owner's decision). Score 0.
 
@@ -6401,3 +6401,23 @@ Report back in your final message:
 | TODO（60/100）：(a) 尚未在真实 PR 上运行：下一次 `Example screenshots` 任务之后，需核对 GitHub 上的渲染与链接。(b) 无截图或 fork 无令牌时不发评论，PR 保留上一条评论，它可能仍显示旧头（本日志前一条记录的决定，未改）。(c) 截图集部分缺失仍整体替换 `pr-N` 文件夹（运行 52889010892，见前一条记录）。 | TODO (60/100): (a) not yet run on a real PR: after the next `Example screenshots` job, check the GitHub rendering and the links. (b) A run with no screenshot, or a fork without a token, posts no comment, so the PR keeps the previous comment, which may still show an older head (the decision of the earlier entry in this log; unchanged). (c) A partial set still replaces the whole `pr-N` folder (run 52889010892, see the earlier entry). |
 | 评分：100 = 真实 PR 的运行后，评论显示当前头与运行链接，四列版式在 GitHub 上核实；60 = 本地干跑与 shellcheck 通过，草稿 PR 已开。当前 60：PR 已开（非草稿），本地用例通过；GitHub CI 结果待查。 | Score: 100 = after a real PR run, the comment shows the current head and the run link in the four-column layout, checked on GitHub; 60 = local dry run and shellcheck pass, draft PR open. Current score 60: the PR is open (ready for review, not a draft), local checks pass; the GitHub CI result is pending. |
 | 决定（2027-01-02）：(1) 第二次快进推送（两项修正，新提交，不改写历史、不强推）：协调者在 `msg_e6d1d2fbf6a0` 中批准；任务允许分支推送，git.md 规定任务指令优先。(2) 开 PR，非草稿，待审：所有者经协调者在工作项 311 中决定（协调者消息 `msg_18ed5c04e279`）。顾问依据任务原文、git.md 的“打开的 PR 超过两个须先征得所有者同意”与第 5341 行先例作出(1)及此前“暂不开 PR”的判断；vault 的 `Context/USER.md` 中没有 PR 或推送的规则。记录本身无法决定 PR 问题，该问题由所有者决定。 | Decisions (2027-01-02): (1) the second fast-forward push (both fixes, a new commit, no amend, no force) was approved by the coordinator in `msg_e6d1d2fbf6a0`; the task allows the branch push, and git.md says the task's instructions win. (2) The PR is opened, ready for review (not a draft): the owner decided this for item 311 through the coordinator (coordinator message `msg_18ed5c04e279`). The advisor decided (1), and the earlier "no PR yet", on the task text, git.md's rule for more than two open PRs and the precedent at line 5341; `Context/USER.md` in the vault has no rule on PRs or pushes. The record alone could not settle the PR question; the owner decided it. |
+
+### 2027-01-03 Android library build setup and code shrinking, TODO batch 1 (branch `ChenYilong/android-build-setup-code`, PR 150)
+
+- **Prompt (coordinator task `task_75aa002fc9be`, entries verbatim, dispatch preamble and rules left out):**
+
+```text
+TODO batch 1 (Android library: build setup and code shrinking), from advisor/cylrefresh for the owner.
+1.1 An app that uses only the refresh library does not compile unless it also adds AppCompat. Change: declare androidx.core as an api dependency. Proof: remove AppCompat from android/merged/r8-check/build.gradle.kts; :merged-r8-check:assembleRelease still builds.
+1.2 Code shrinking may remove the constructor the drawn footer finds by name. Not proven yet. Change: reproduce it in the shrunk check app; add a keep rule only if it fails.
+1.3 The shrunk check app has no Lottie, so one shipped rule is never exercised. Change: add the existing lottie alias to the check app. Proof: the build fails without the javax.annotation.Nullable rule and passes with it.
+1.4 The placeholder library by-name rules are not exercised by the check app. Change: use a placeholder view from the check app. Proof: the shrunk check app shows it.
+```
+
+- **Acceptance:** 100 = each entry has a red run and a green run, on an emulator where the entry is about run time; 60 = builds pass.
+- **1.1:** without the AppCompat line `master` fails with "cannot access NestedScrollingParent"; with `api(libs.androidx.core.ktx)` it builds, and the published POM lists `core-ktx` with scope `compile`. Lottie brings AppCompat, so the check app excludes that group from Lottie, otherwise it would hide a regression.
+- **1.2:** R8 removed `CYLRefreshPhoenixHeader.<init>(Context)`; the shrunk app crashed with `NoSuchMethodException`. With the keep rule in `merged/library/consumer-rules.pro` it starts.
+- **1.3:** without the rule, `minifyReleaseWithR8` fails with `Missing class javax.annotation.Nullable`; with it, it passes.
+- **1.4:** the shrunk app shows `engine hook true, view hook true`; with the `CYLAnimationEngines` rule removed from `placeholder/consumer-rules.pro` it logs `engine hook false`. Showing the text is a manual run: CI only builds the check app.
+- **Run (Windows, API 37 x86_64 emulator `CYL_Second_API_37`, read-only):** the check app targets SDK 23, so it is installed with `adb install --bypass-low-target-sdk-block`. On `4cca5781`, `scripts/ci-android-tests.sh unit-tests build-example publish` passed: 280 tests (placeholder 88, refresh 164, example 28), 0 failures. No real device and no other API level were run.
+- **Files read outside the repository (tag `file-scope`; needed for this task, approved by the advisor):** `C:\w\lk.sh`, `C:\w\heavy.lock\owner`, the JDK `release` file, the AVD `.ini` files.
