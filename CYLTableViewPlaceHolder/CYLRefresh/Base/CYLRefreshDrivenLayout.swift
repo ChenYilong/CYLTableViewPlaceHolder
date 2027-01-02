@@ -18,7 +18,7 @@
 import UIKit
 
 // [EN] A scroll view that reports the dragging the host feeds. [CN] 报告宿主输入的拖动状态的滚动视图。
-private final class CYLRefreshDrivenScrollView: UIScrollView {
+final class CYLRefreshDrivenScrollView: UIScrollView {
     var drivenDragging = false
     override var isDragging: Bool { drivenDragging }
 }
