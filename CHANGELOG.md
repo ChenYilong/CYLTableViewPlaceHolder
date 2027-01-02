@@ -18,8 +18,8 @@
 
 ### Fixed / 修复
 
-- Examples: `Example-objc-01` and `Example-objc-02` show the common launch storyboard instead of a blank screen. /
-  示例：`Example-objc-01` 与 `Example-objc-02` 显示统一的启动页，不再是空白页。
+- Examples: the four iOS examples (`Example-objc-01`, `Example-objc-02`, `Example-Scenarios`, `Example-SwiftUI`) show the same launch picture, filled and centred, in their launch screen; `Example-objc-01` and `Example-objc-02` no longer show a blank screen. /
+  示例：四个 iOS 示例（`Example-objc-01`、`Example-objc-02`、`Example-Scenarios`、`Example-SwiftUI`）的启动页统一铺满并居中显示同一张启动图；`Example-objc-01` 与 `Example-objc-02` 不再是空白页。
 
 - Tests: `Example-objc-02` UI tests wait on states instead of fixed sleeps; the second-floor test waits for the floor to open instead of running its full 15 s. /
   测试：`Example-objc-02` 的 UI 测试改为等待状态而非固定 sleep；二级刷新测试等待打开回调，不再等满 15 秒。
