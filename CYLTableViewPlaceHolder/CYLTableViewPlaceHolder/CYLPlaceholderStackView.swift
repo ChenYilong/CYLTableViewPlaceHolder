@@ -50,6 +50,10 @@ open class CYLPlaceholderStackView: UIView {
     //      CYLPlaceholderView）：负责组件布局（居中的竖直堆叠、两侧边距、组件前的间距、标题按宽度换行）、为 VoiceOver 分组，并执行背景动作，
     //      穿过所有自己的点击不会执行的组件。条目点击仍由组件自己处理（`tapHandler`、`tapInteractionEnabled`；`dispatchesItemTaps` 为 NO）。
     private let itemStack = CYLPlaceholderItemStackView(frame: .zero)
+    // [EN] Holds the item stack and scrolls it only when it is taller than this view (the largest text sizes, many
+    //      components). A shorter stack stays centered and still. [CN] 容纳条目堆叠；仅当条目堆叠比本视图高时才滚动（最大的字体、
+    //      很多组件）。较短的堆叠保持居中且不动。
+    private let scrollView = UIScrollView()
     private var componentViewList = [CYLPlaceholderView]()
     // [EN] Parallel to `componentViewList`: each component's action, or nil.
     // [CN] 与 `componentViewList` 对应：每个组件的动作或 nil。
@@ -78,12 +82,26 @@ open class CYLPlaceholderStackView: UIView {
         handlers = actions ?? [:]
         itemStack.contentMargin = placeholderStackMargin
         itemStack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(itemStack)
+        // [EN] No safe-area adjustment: the stack keeps the edges of this view, as it did before the scroll view.
+        // [CN] 不做安全区调整：与加入滚动视图之前一样，堆叠贴合本视图的边缘。
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(scrollView)
+        scrollView.addSubview(itemStack)
+        let contentGuide = scrollView.contentLayoutGuide, frameGuide = scrollView.frameLayoutGuide
         NSLayoutConstraint.activate([
-            itemStack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            itemStack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            itemStack.topAnchor.constraint(equalTo: topAnchor),
-            itemStack.bottomAnchor.constraint(equalTo: bottomAnchor)
+            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            scrollView.topAnchor.constraint(equalTo: topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            itemStack.leadingAnchor.constraint(equalTo: contentGuide.leadingAnchor),
+            itemStack.trailingAnchor.constraint(equalTo: contentGuide.trailingAnchor),
+            itemStack.topAnchor.constraint(equalTo: contentGuide.topAnchor),
+            itemStack.bottomAnchor.constraint(equalTo: contentGuide.bottomAnchor),
+            itemStack.widthAnchor.constraint(equalTo: frameGuide.widthAnchor),
+            // [EN] At least this view's height: a short stack stays centered; a taller one grows to its items' height.
+            // [CN] 至少与本视图等高：较短的堆叠保持居中；较高的堆叠增长到条目的高度。
+            itemStack.heightAnchor.constraint(greaterThanOrEqualTo: frameGuide.heightAnchor)
         ])
         // [EN] VoiceOver reads the components together, top to bottom, before what is behind the placeholder.
         // [CN] VoiceOver 自上而下连续朗读这些组件，再朗读占位视图后面的内容。
@@ -504,5 +522,8 @@ open class CYLPlaceholderStackView: UIView {
             view.preferredMaxLayoutWidth = maxWidth
         }
         super.layoutSubviews()
+        // [EN] Scroll only when the items are taller than this view; otherwise the stack stays still and centered.
+        // [CN] 只有条目比本视图高时才滚动；否则堆叠保持不动并居中。
+        scrollView.isScrollEnabled = itemStack.bounds.height > bounds.height + 0.5
     }
 }
