@@ -1115,8 +1115,10 @@ export class CYLPlaceholderHUD {
 
   /**
    * Waits graceTimeInterval before a show (iOS `pendingShow`). A wait that already runs keeps its deadline (a repeat is
-   * not a new wait), and the show it replaces is the one that appears at the deadline. A show of the wait's state is
-   * an in-place update that bumps nothing; of another state it is a new presentation (iOS `present()`). A top bar over
+   * not a new wait), and the show it replaces is the one that appears at the deadline. The result, component and
+   * scenario shows bump the generation before they call this, so they always supersede a delayed dismiss. Here a show of
+   * the wait's state is an in-place update that bumps nothing; a show of another state, or one that starts a wait, is a
+   * new presentation (iOS `present()`). A top bar over
    * a waiting box progress is a new presentation too (iOS `show(progress:status:)` with `.topBar` calls `present()`).
    */
   private waitForGrace(state: CYLPlaceholderHUDState, show: () => void, topBar: boolean = false): void {
