@@ -59,7 +59,9 @@ case "$command" in
     trap 'rm -rf "$work"' EXIT
     # The other demo projects stay out: Carthage lists every project, and resolving Example-Scenarios' engine packages to
     # list it times out.
-    git ls-files -z | grep -zv '/\._\|^\._' | grep -zv '^Examples/Example-' | xargs -0 -I{} rsync -R "{}" "$work/" 2>/dev/null || git archive HEAD | tar -x -C "$work"
+    # One file list for both copy paths, so the tar fallback (used when rsync fails) applies the same filter.
+    clean_files() { git ls-files -z | grep -zv '/\._\|^\._' | grep -zv '^Examples/Example-'; }
+    clean_files | xargs -0 -I{} rsync -R "{}" "$work/" 2>/dev/null || clean_files | tar --null -cf - -T - | tar -x -C "$work"
     # The framework target links CYLTabBarController.xcframework. `carthage build` of that dependency fails: Carthage
     # lists every Xcode project in its checkout, and CYLTabBarController's Flutter example needs generated Swift
     # packages (docs/Task-Log.md, TODO). So it is built by scripts/cyltabbarcontroller-xcframework.sh, and Carthage
