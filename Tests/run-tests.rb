@@ -94,10 +94,48 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
   # One resource bundle holds the placeholder and refresh localizations and images.
   placeholder_bundle = project.main_group.new_file(File.join(root, 'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle'))
   target.resources_build_phase.add_file_reference(placeholder_bundle)
+  # The rotation test needs a window scene, which a test bundle without a host app has not: a second bundle with the same
+  # library sources, hosted by an empty app, runs Tests/Rotation/ only. The other tests keep running without a host.
+  rotation_file = ->(path) { project.main_group.new_file(File.join(root, path)) }
+  host = project.new_target(:application, 'RotationHost', :ios, deployment)
+  host.source_build_phase.add_file_reference(rotation_file.call('Tests/Rotation/RotationHost.swift'))
+  host.build_configurations.each do |config|
+    config.build_settings['SWIFT_VERSION'] = '5.0'
+    config.build_settings['GENERATE_INFOPLIST_FILE'] = 'YES'
+    config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = 'org.cyl.placeholder.rotationhost'
+    config.build_settings['INFOPLIST_KEY_UIApplicationSceneManifest_Generation'] = 'YES'
+    config.build_settings['INFOPLIST_KEY_UILaunchScreen_Generation'] = 'YES'
+    config.build_settings['INFOPLIST_KEY_UISupportedInterfaceOrientations'] =
+      'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
+    if ENV['DEVELOPMENT_TEAM'].to_s.empty?
+      config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+    else
+      config.build_settings['DEVELOPMENT_TEAM'] = ENV['DEVELOPMENT_TEAM']
+      config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+      config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] += ".#{ENV.fetch('DEVELOPMENT_TEAM', '').downcase}"
+    end
+  end
+  rotation = project.new_target(:unit_test_bundle, 'PlaceholderRotationTests', :ios, deployment)
+  rotation.add_dependency(host)
+  target.source_build_phase.files_references.reject { |ref| ref.real_path.to_s.start_with?(File.join(root, 'Tests/')) }
+        .each { |ref| rotation.source_build_phase.add_file_reference(ref) }
+  rotation.source_build_phase.add_file_reference(rotation_file.call('Tests/Rotation/CYLRefreshRotationTests.swift'))
+  rotation.resources_build_phase.add_file_reference(placeholder_bundle)
+  rotation.build_configurations.each do |config|
+    config.build_settings.merge!(target.build_configurations.find { |c| c.name == config.name }.build_settings.dup)
+    # Its own module name (two targets cannot build one swiftmodule), with the header name the Objective-C files import.
+    config.build_settings['PRODUCT_MODULE_NAME'] = 'CYLRotationTests'
+    config.build_settings['SWIFT_OBJC_INTERFACE_HEADER_NAME'] = 'CYLTableViewPlaceHolder-Swift.h'
+    config.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] += '.rotation'
+    config.build_settings['TEST_HOST'] = '$(BUILT_PRODUCTS_DIR)/RotationHost.app/RotationHost'
+    config.build_settings['BUNDLE_LOADER'] = '$(TEST_HOST)'
+  end
   project.save
   scheme = Xcodeproj::XCScheme.new
   scheme.add_build_target(target)
   scheme.add_test_target(target)
+  scheme.add_build_target(rotation)
+  scheme.add_test_target(rotation)
   scheme.save_as(project.path, 'PlaceholderTests', true)
   # CYLPlaceholderView is a subclass of CYLAnimatedItemView: the CYLAnimatedItem pod (CYLTabBarController repository, not
   # on the trunk) at the commit the Cartfile pins, with its engine and no animator, so CYL_ANIMATION_ENGINE_AVAILABLE
@@ -126,12 +164,14 @@ Dir.mktmpdir('cyl-placeholder-tests-') do |dir|
     platform :ios, '#{deployment}'
     project 'Tests.xcodeproj'
     use_frameworks!
-    target 'PlaceholderTests' do
-      pod 'CYLAnimatedItem/Engine', :path => '#{tabbar_dir}'
-      # The commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core depends on them): the same folder.
-      pod 'CYLBadge', :path => '#{tabbar_dir}'
-      pod 'CYLUtils', :path => '#{tabbar_dir}'
-      #{dealloc_pod}
+    %w[PlaceholderTests PlaceholderRotationTests].each do |name|
+      target name do
+        pod 'CYLAnimatedItem/Engine', :path => '#{tabbar_dir}'
+        # The commit splits CYLBadge and CYLUtils out (CYLAnimatedItem/Core depends on them): the same folder.
+        pod 'CYLBadge', :path => '#{tabbar_dir}'
+        pod 'CYLUtils', :path => '#{tabbar_dir}'
+        #{dealloc_pod}
+      end
     end
     post_install do |installer|
       installer.pods_project.targets.each do |pod_target|
