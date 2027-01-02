@@ -58,7 +58,7 @@
 
 | 中文 | English |
 | --- | --- |
-| CYLTableViewPlaceHolder 在 `UITableView` / `UICollectionView` 的数据源为空时，自动显示一个占位视图（空数据、网络故障、权限缺失等），有数据时自动移除；同时内置刷新组件 `CYLRefresh`、HUD、顶部状态红条和 36 个场景化占位。核心用 Swift 编写，Objective-C 接口（`@objc`）保持不变。（学习交流群：465239521） | When the data source of a `UITableView` / `UICollectionView` is empty, CYLTableViewPlaceHolder shows a placeholder view (no data, network failure, a missing permission and so on) automatically and removes it when there is data; it also includes the refresh component `CYLRefresh`, a HUD, a top status bar and 36 scenario placeholders. The core is written in Swift, and its Objective-C interface (`@objc`) is unchanged. (Study and discussion group: 465239521) |
+| CYLTableViewPlaceHolder 在 `UITableView` / `UICollectionView` 的数据源为空时，自动显示一个占位视图（空数据、网络故障、权限缺失等），有数据时自动移除；同时内置刷新组件 `CYLRefresh`、HUD、顶部状态红条和 36 个场景化占位（iOS 为 35 个）。核心用 Swift 编写，Objective-C 接口（`@objc`）保持不变。（学习交流群：465239521） | When the data source of a `UITableView` / `UICollectionView` is empty, CYLTableViewPlaceHolder shows a placeholder view (no data, network failure, a missing permission and so on) automatically and removes it when there is data; it also includes the refresh component `CYLRefresh`, a HUD, a top status bar and 36 scenario placeholders (35 on iOS). The core is written in Swift, and its Objective-C interface (`@objc`) is unchanged. (Study and discussion group: 465239521) |
 | 最低支持 **iOS 15.0**（podspec 为 `s.platform = :ios, '15.0'`）。仍需支持 iOS 12–14 的应用请停留在上一个版本，见 [CHANGELOG.md](CHANGELOG.md)。 | The minimum is **iOS 15.0** (the podspec says `s.platform = :ios, '15.0'`). Apps that still support iOS 12–14 must stay on the previous release, see [CHANGELOG.md](CHANGELOG.md). |
 
 | 编号 | 特点 | 解释 |
@@ -375,7 +375,7 @@ Page({
 | --- | --- | --- |
 | [instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md](docs/instructions/integrator-skills/cyl-integrate-placeholder/SKILL.md) | 给第三方集成方的 skill：安装、写法、与同系列项目一起使用 | The skill for third-party integrators: install, usage, using it with the sibling projects |
 | [Placeholder-Usage.md](docs/Placeholder-Usage.md) | 占位视图参考：block API、`CYLPlaceholderView` 配置、内置动画与子规格、安装细节、delegate API、应用场景图集 | Placeholder reference: the block API, `CYLPlaceholderView` configuration, bundled animations and subspecs, installation details, the delegate API and the scenario galleries |
-| [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md) | 36 个场景化占位、`CYLPlaceholderStackView`、配置文件、状态栏与无障碍 | The 36 scenario placeholders, `CYLPlaceholderStackView`, configuration files, the status bar and accessibility |
+| [Placeholder-Scenarios.md](docs/Placeholder-Scenarios.md) | 36 个场景化占位（iOS 为 35 个）、`CYLPlaceholderStackView`、配置文件、状态栏与无障碍 | The 36 scenario placeholders (35 on iOS), `CYLPlaceholderStackView`, configuration files, the status bar and accessibility |
 | [Placeholder-HUD.md](docs/Placeholder-HUD.md) | `CYLPlaceholderHUD`：SVProgressHUD 风格的接口、状态与无障碍 | `CYLPlaceholderHUD`: the SVProgressHUD-style API, states and accessibility |
 | [Web-Placeholder.md](docs/Web-Placeholder.md) | 网页占位视图 `<cyl-placeholder>` 与它在 iOS 示例里的试用 | The web placeholder `<cyl-placeholder>` and how to try it in the iOS example |
 | [Status-Bar.md](docs/Status-Bar.md) | 顶部网络状态红条与 `CYLPlaceholderNetworkMonitor` | The top network status bar and `CYLPlaceholderNetworkMonitor` |
