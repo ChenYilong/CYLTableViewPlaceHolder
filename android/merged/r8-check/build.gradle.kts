@@ -34,5 +34,9 @@ android {
 dependencies {
     implementation(project(":merged"))
     // Optional for the libraries (the animation engine finds it by name); it brings okio 1.x.
-    implementation(libs.lottie)
+    implementation(libs.lottie) {
+        // Lottie would put AppCompat, and with it androidx.core, on this app's compile class path and hide a library
+        // that does not pass androidx.core on; :merged still brings AppCompat at run time.
+        exclude(group = "androidx.appcompat")
+    }
 }

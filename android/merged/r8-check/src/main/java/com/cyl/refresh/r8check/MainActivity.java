@@ -1,12 +1,14 @@
 package com.cyl.refresh.r8check;
 
 import android.app.Activity;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.ScrollView;
 
 import com.cyl.placeholder.CYLPlaceholderResourceMonitor;
 import com.cyl.placeholder.CYLPlaceholderView;
+import com.cyl.refresh.CYLRefreshComponentKt;
 import com.cyl.refresh.CYLRefreshDrawnFooter;
 import com.cyl.refresh.CYLRefreshPhoenixHeader;
 import com.cyl.refresh.layout.CYLRefreshLayout;
@@ -18,7 +20,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         CYLRefreshLayout layout = new CYLRefreshLayout(this);
         // The footer finds the header's Context constructor by name; nothing else here calls it.
-        layout.setRefreshFooter(new CYLRefreshDrawnFooter(this, CYLRefreshPhoenixHeader.class));
+        CYLRefreshComponentKt.setCyl_footer(layout, new CYLRefreshDrawnFooter(this, CYLRefreshPhoenixHeader.class));
 
         // The monitor finds the animation engine and the view's setter by name, and answers false when R8 renamed one.
         CYLPlaceholderResourceMonitor.setEnabled(true);
@@ -28,7 +30,7 @@ public class MainActivity extends Activity {
         Log.i("CYLR8Check", result);
 
         ScrollView content = new ScrollView(this);
-        content.addView(new CYLPlaceholderView(this, null, result));
+        content.addView(new CYLPlaceholderView(this, (Drawable) null, result));
         layout.setRefreshContent(content);
         setContentView(layout);
     }
