@@ -2,15 +2,21 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import TestRenderer from 'react-test-renderer';
-import Yoga, { Align, Direction, Edge, FlexDirection, Justify, Overflow, type Node } from 'yoga-layout';
+import Yoga, { Align, Direction, Edge, Errata, FlexDirection, Justify, Overflow, type Node } from 'yoga-layout';
 import { CYLPlaceholderComponent } from '../../src/placeholder/components.ts';
 import { CYLPlaceholderHUDHost } from '../../src/hud/CYLPlaceholderHUDHost.tsx';
 import { createCYLPlaceholderHUDStore } from '../../src/hud/hudStore.ts';
 
 // The HUD panel takes its height from its content, so only a layout engine can tell its height: this lays out the rendered
-// JavaScript HUD with Yoga, the engine React Native uses, with the styles the host and the stack really pass.
+// JavaScript HUD with Yoga, the engine React Native uses, with the layout styles the host and the stack pass (`apply`). The
+// overlay is the root here and is sized to the screen, so its absolute fill is not modelled.
 
 const SCREEN = { width: 411, height: 866 };
+
+// React Native 0.76.9, the version the example pins, lays out each View tree with `YGErrataAll` unless a view sets
+// `experimental_layoutConformance` (`YogaLayoutableShadowNode.cpp`: `configureYogaTree` is called with `YGErrataAll` from the root).
+const CONFIG = Yoga.Config.create();
+CONFIG.setErrata(Errata.All);
 
 type Json = TestRenderer.ReactTestRendererJSON;
 type Style = Record<string, unknown>;
@@ -42,10 +48,12 @@ function apply(node: Node, style: Style): void {
   if (number('paddingVertical') !== undefined) node.setPadding(Edge.Vertical, number('paddingVertical'));
   if (number('paddingHorizontal') !== undefined) node.setPadding(Edge.Horizontal, number('paddingHorizontal'));
   if (number('marginTop') !== undefined) node.setMargin(Edge.Top, number('marginTop'));
+  if (number('marginHorizontal') !== undefined) node.setMargin(Edge.Horizontal, number('marginHorizontal'));
+  if (number('borderWidth') !== undefined) node.setBorder(Edge.All, number('borderWidth'));
 }
 
 function build(json: Json): Node {
-  const node = Yoga.Node.create();
+  const node = Yoga.Node.create(CONFIG);
   const style = flatten(json.props.style);
   apply(node, json.type === 'ScrollView' ? { ...SCROLL_VIEW, ...style } : style);
   if (json.type === 'Text') {
@@ -56,7 +64,7 @@ function build(json: Json): Node {
   // A ScrollView puts its children in a content view, which is as tall as they are.
   let parent = node;
   if (json.type === 'ScrollView') {
-    parent = Yoga.Node.create();
+    parent = Yoga.Node.create(CONFIG);
     parent.setFlexShrink(0);
     node.insertChild(parent, 0);
   }
@@ -103,7 +111,7 @@ test('a long component list scrolls inside 80 percent of the screen', () => {
   assert.ok(content > viewport, `the content (${content}) fits the viewport (${viewport})`);
 });
 
-test('the panel scroll view passes the first tap through while the keyboard is open', () => {
+test('the panel scroll view sets keyboardShouldPersistTaps to handled', () => {
   const store = createCYLPlaceholderHUDStore();
   store.call('showComponents', { components: [CYLPlaceholderComponent.button('OK', 'ok')] });
   let renderer!: TestRenderer.ReactTestRenderer;

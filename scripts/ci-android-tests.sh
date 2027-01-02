@@ -148,7 +148,7 @@ miniprogram_tests() {
   (cd "$dir" && CYL_TABBAR_DIR="$TABBAR" npm run sync-example && npm test)
 }
 
-# [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx; `npm ci --ignore-scripts`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci --ignore-scripts`）。
+# [EN] The React Native TypeScript tests need node and the package's pinned test-only devDependencies (react, react-test-renderer, tsx, yoga-layout; `npm ci --ignore-scripts`). [CN] React Native 的 TypeScript 测试需要 node 和包内固定版本的仅测试 devDependencies（`npm ci --ignore-scripts`）。
 rn_ts_tests() {
   need_node22 rn-ts-tests || return 1
   (cd "$ROOT/CrossPlatform/react-native-cylplaceholder" && npm ci --ignore-scripts && npm test)
