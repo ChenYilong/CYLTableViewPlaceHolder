@@ -776,12 +776,9 @@ export class CYLPlaceholderHUD {
 
   /** Hides after delay seconds, then runs completion (iOS `-dismissWithDelay:completion:`). */
   dismissWithDelayCompletion(delay: number, completion: CYLPlaceholderHUDDismissCompletion | null): void {
-    // As iOS: an immediate dismiss drops a show still waiting for its grace time. A delayed one keeps it: the show
-    // appears at the grace deadline and is hidden at the delay's own time; a delay that ends before the deadline drops it.
-    if (delay <= 0) {
-      this.cancelTimer(this.graceTimer);
-      this.graceTimer = -1;
-    }
+    // As iOS: an immediate dismiss drops a show still waiting for its grace time (run() cancels it). A delayed one keeps
+    // it: the show appears at the grace deadline and is hidden at the delay's own time; a delay that ends before the
+    // deadline drops it.
     const generation = this.generation;
     const run = () => {
       if (generation !== this.generation) {
@@ -952,21 +949,24 @@ export class CYLPlaceholderHUD {
   private showTimed(state: CYLPlaceholderHUDState, image: ResourceStr | null, status: string | null): void {
     this.activityCountValue = 0;
     this.generation++;
+    // As iOS present(dismissAfter:): the timed hide is scheduled before the grace wait, so at an equal time the hide runs
+    // first, and a result whose grace time is at least its display time never shows. The hide runs only when no show or
+    // dismiss came after this one; the generation is read after the wait, which may bump it. It is counted from this
+    // call, not from the grace deadline. The timer id is not kept: a later show or hide bumps the generation, so a timer
+    // it made stale does nothing when it fires, and cancelling it would change nothing the user sees.
+    let ticket = -1;
+    this.scheduler.schedule(() => {
+      if (ticket === this.generation) {
+        this.dismiss();
+      }
+    }, this.displayDurationForString(status) * 1000);
     this.showContentAfterGrace(state, status, image, null);
+    ticket = this.generation;
     const presenter = cylHUDPresenter;
     if (this.hapticsEnabled && presenter !== null &&
       (state === CYLPlaceholderHUDState.Success || state === CYLPlaceholderHUDState.Error)) {
       presenter.haptic(this, state);
     }
-    // As iOS present(dismissAfter:): the timed hide runs only when no show or dismiss came after this one, and it is
-    // counted from this call, not from the grace deadline. The timer id is not kept: a later show or hide bumps the
-    // generation, so a timer it made stale does nothing when it fires, and cancelling it would change nothing the user sees.
-    const generation = this.generation;
-    this.scheduler.schedule(() => {
-      if (generation === this.generation) {
-        this.dismiss();
-      }
-    }, this.displayDurationForString(status) * 1000);
   }
 
   private showContent(state: CYLPlaceholderHUDState, status: string | null, image: ResourceStr | null,
@@ -1095,7 +1095,9 @@ export class CYLPlaceholderHUD {
   private showContentAfterGrace(state: CYLPlaceholderHUDState, status: string | null, image: ResourceStr | null,
     stack: CYLPlaceholderStackViewModel | null): void {
     if (this.graceTimeInterval > 0 && !this.visible) {
-      this.waitForGrace(state, () => this.showContent(state, status, image, stack));
+      // Kept in the property, so hud.status and the deadline agree after a setStatus while the show waits.
+      this.statusValue = status;
+      this.waitForGrace(state, () => this.showContent(state, this.statusValue, image, stack));
       return;
     }
     this.cancelTimer(this.graceTimer);
