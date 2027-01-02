@@ -633,6 +633,11 @@
   "android": "CYLPlaceholderScenarioCatalog.componentsForScenario(context, scenario)",
   "note": "every scenario's components; the first icon plays the scenario's bundled animation (once, a spinner loops) when the app adds an engine, as on iOS"
  },
+ "CYLPlaceholderScenarioCatalog +componentsForPageLoadFailedWithDetail:": {
+  "status": "done",
+  "android": "CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(context, detail)",
+  "note": "the page-load-failed factory: a static public-off icon, the localized title, the caller's detail as a hint (left out when nil or empty) and a filled Retry button; iOS has this factory and no PageLoadFailed scenario value"
+ },
  "CYLPlaceholderScenarioCatalog +localizedNameForScenario:": {
   "status": "done",
   "android": "CYLPlaceholderScenarioCatalog.localizedNameForScenario(context, scenario)"

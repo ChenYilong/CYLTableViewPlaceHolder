@@ -4940,6 +4940,13 @@
    "header": "CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderScenario.h",
    "kind": "method",
    "owner": "CYLPlaceholderScenarioCatalog",
+   "name": "+componentsForPageLoadFailedWithDetail:",
+   "key": "CYLPlaceholderScenarioCatalog +componentsForPageLoadFailedWithDetail:"
+  },
+  {
+   "header": "CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLPlaceholderScenario.h",
+   "kind": "method",
+   "owner": "CYLPlaceholderScenarioCatalog",
    "name": "+backgroundActionForScenario:",
    "key": "CYLPlaceholderScenarioCatalog +backgroundActionForScenario:"
   },

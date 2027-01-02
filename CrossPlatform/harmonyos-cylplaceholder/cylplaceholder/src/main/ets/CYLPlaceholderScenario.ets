@@ -1,5 +1,5 @@
 // The HarmonyOS counterpart of iOS CYLPlaceholderScenario.h: the 35 scenarios (and PageLoadFailed, which Android and
-// HarmonyOS have and iOS has not yet), their category and permission, the
+// HarmonyOS have; iOS has only the factory, not the value), their category and permission, the
 // actions, the button styles, CYLPlaceholderComponent and CYLPlaceholderScenarioCatalog. Translated from the Android
 // port (CYLPlaceholderScenario.kt, CYLPlaceholderComponent.kt) and the mini program's cyl_scenario_catalog.js.
 import { CYLPlaceholderLocalization } from './CYLPlaceholderLocalization';
@@ -64,7 +64,7 @@ export enum CYLPlaceholderScenario {
    * A page (a web page, for example) could not be loaded: an icon, a title, the caller's detail text (the address or
    * the error) and a filled "Retry" button. The detail is given to
    * CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed; the scenario alone has none (the Android
-   * `PageLoadFailed`; iOS is TODO in docs/Placeholder-Scenarios.md).
+   * `PageLoadFailed`; iOS has the factory only, see docs/Placeholder-Scenarios.md).
    */
   PageLoadFailed
 }

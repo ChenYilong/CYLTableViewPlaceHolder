@@ -72,7 +72,7 @@ targets: [
 
 The package has four traits, `Lottie`, `Rive`, `PAG` and `SVGA`, all **off** by default. With none on, animated placeholders show their still image. To play an animation, turn on the engine you use (Xcode 16.3 or later: the package's trait list in the dependency settings; in a manifest: `traits: ["Lottie"]`). Tell the agent which engine you want; do not enable all of them (PAG is a 63 MB binary).
 
-**iOS with CocoaPods** (the source repository's podspec, version = tag): iOS 15.0, static framework, default subspec `Core`. `Core` needs `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, which are not on the CocoaPods trunk: pin them with `:git` and `:commit`. For animation add **one of this pod's subspecs** (`Lottie`, `LottieSwift`, `PAG`, `PAGEnterprise`, `Rive`, `SVGA`, `GIF`); adding `CYLAnimatedItem/<Type>` alone shows still images only, and `PAG` and `PAGEnterprise` exclude each other.
+**iOS with CocoaPods** (the source repository's podspec, version = tag): iOS 15.0, static framework, default subspec `Core`. `Core` needs `CYLAnimatedItem/Core` and `CYLBadge` from the CYLTabBarController repository, which are not on the CocoaPods trunk: pin them with `:git` and `:commit`. This pod itself must come from Git too (`:git` and `:tag`, since trunk stops at 1.1.0); `CYLUtils` needs the same pin, and the complete block pins `CYLDeallocBlockExecutor` too: https://github.com/ChenYilong/CYLTableViewPlaceHolder/blob/master/docs/Placeholder-Usage.md. For animation add **one of this pod's subspecs** (`Lottie`, `LottieSwift`, `PAG`, `PAGEnterprise`, `Rive`, `SVGA`, `GIF`); adding `CYLAnimatedItem/<Type>` alone shows still images only, and `PAG` and `PAGEnterprise` exclude each other.
 
 **iOS with Carthage:** the release carries `CYLTableViewPlaceHolder.xcframework.zip` with the resource bundle inside. Embed every dependency framework, not some of them, or the app crashes at launch with "Library not loaded".
 
@@ -115,7 +115,7 @@ Open your project in Claude Code and work through these requests in order. Repla
 | Package resolution fails | Xcode older than 16.3 (the package needs Swift tools 6.1) | use Xcode 16.3 or later, and `from: "2.0.5"` |
 | Animated placeholder shows a still image | no engine trait (SwiftPM) or no animation subspec (CocoaPods) | enable the trait or add the subspec |
 | Crash at launch, "Library not loaded" (Carthage) | not every dependency framework embedded | embed all of them |
-| `pod install` cannot find CYLAnimatedItem or CYLBadge | they are not on the trunk | pin CYLTabBarController with `:git` and `:commit` |
+| `pod install` cannot find CYLAnimatedItem, CYLBadge or CYLUtils, or installs CYLTableViewPlaceHolder 1.1.0 | the first three are not on the trunk, and the trunk stops at 1.1.0 for this pod | take CYLAnimatedItem, CYLBadge and CYLUtils from the CYLTabBarController repository with `:git` and the same `:commit`, and this pod with `:git` and `:tag` |
 | Skills do not show up | session not restarted, or plugin not installed | `claude plugin list`, restart the session |
 | Skills describe different APIs than the code | tag mismatch | install the skills of the same tag as the library |
 

@@ -17,9 +17,7 @@ An app adds `new CYLPlaceholderRNPackage(ctx)` to its RNOH package list and regi
 name `CYLPlaceholderStack` (`createWrappedCustomRNComponentBuilderByComponentNameMap`). The refresh container is not bridged: RNOH ArkTS
 components support leaf nodes only, so the JavaScript `CYLRefresh` is the pull on HarmonyOS.
 
-Known gaps (TODO): the JavaScript stack sends its `components` as an array while the spec takes `componentsJson` text, so a thin
-JavaScript wrapper has to stringify them on HarmonyOS; the availability checks of the JavaScript package
-(`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run.
+Known gaps (TODO): the availability checks of the JavaScript package (`UIManager.getViewManagerConfig`, `NativeModules`) may need the RNOH equivalents. None of it was run. The JSON wrapper is done and tested: on `Platform.OS === 'harmony'` the JavaScript stack sends `componentsJson` (`src/placeholder/harmonyProps.ts`, test `test/placeholder_harmony_props.test.ts`).
 
 ## Build recipe (compile only, checked 2026-12-18 on RNOH 0.86.1 by the CollectionViewClassifyMenu session; BUILD SUCCESSFUL, `entry-default-unsigned.hap`, not run)
 
