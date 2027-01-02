@@ -23,6 +23,7 @@ Lottie / PAG / Rive 运行库等，不计入完成率）。完成率 = (done + 0
 """
 import importlib.util
 import json
+import math
 import os
 import pathlib
 import re
@@ -231,7 +232,8 @@ def score(rows, mapping):
             continue
         total += 1
         counted += {'done': 1.0, 'partial': 0.5}.get(status, 0.0)
-    return (round(100 * counted / total) if total else 0), total
+    # Rounded down, as scripts/ios-android-parity.py does, so the two documents agree (99.77 is 99, not 100).
+    return (math.floor(100 * counted / total) if total else 0), total
 
 
 def document(rows, mapping):

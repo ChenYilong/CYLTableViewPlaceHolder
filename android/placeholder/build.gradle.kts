@@ -17,6 +17,7 @@ android {
     defaultConfig {
         minSdk = 23
         consumerProguardFiles("consumer-rules.pro")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     compileOptions {
@@ -34,6 +35,11 @@ android {
         }
         getByName("test") {
             java.srcDirs("src/test/kotlin")
+        }
+        // [EN] Instrumented tests on an emulator or device (`connectedDebugAndroidTest`); not run by CI.
+        // [CN] 在模拟器或设备上运行的仪器测试（`connectedDebugAndroidTest`）；CI 不运行。
+        getByName("androidTest") {
+            java.srcDirs("src/androidTest/kotlin")
         }
     }
 }
@@ -79,6 +85,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
 // [EN] Kotlin compiler options at the top level: kotlinOptions {} inside android {} is deprecated and fails on Gradle

@@ -29,21 +29,33 @@ export interface CYLPlaceholderHUDStore extends CYLPlaceholderHUDBackend {
   fireAction(action: string): void;
 }
 
-/** How long the info, success and error icons stay, in milliseconds. */
+/** The shortest time the info, success and error icons stay, in milliseconds; a longer status keeps its icon longer. */
 export const CYLPlaceholderHUDIconDuration = 1500;
+
+// An icon stays as long as its status takes to read, as the Android core's `displayDurationForString`: 0.06 s a
+// character, at least `CYLPlaceholderHUDIconDuration`, at most 5 s. The core truncates to whole milliseconds.
+const iconDuration = (status: string | undefined): number =>
+  Math.trunc(Math.min(Math.max((status?.length ?? 0) * 0.06 + 0.5, CYLPlaceholderHUDIconDuration / 1000), 5) * 1000);
 
 const HIDDEN: CYLPlaceholderHUDState = { visible: false, kind: 'spinner', progress: 0, components: [] };
 
 /**
- * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show` and
- * `popActivity` count activities and the HUD hides when the last one ends; `showProgress` with a negative value is a spinner;
- * the icon kinds hide by themselves after `CYLPlaceholderHUDIconDuration`; `dismiss` hides at once; `dismissWithDelay` hides after
- * the delay unless something newer was shown; showing anything cancels a pending hide.
+ * The state machine of the JavaScript HUD, with the method names and meanings of `CYLPlaceholderHUDBridge`: `show`,
+ * `showComponents` and a spinner count one activity each, a progress counts once until `popActivity`, and the HUD hides when
+ * the last one ends; `showProgress` with a negative value is a spinner;
+ * the icon kinds hide by themselves after the time their status takes to read (at least `CYLPlaceholderHUDIconDuration`), and a
+ * `dismissWithDelay` drops that hide, as the
+ * core does; `dismiss` hides at once; `dismissWithDelay` hides after the delay unless something newer was shown: a spinner or
+ * a progress shown again while the same kind is visible updates in place and keeps the pending hide, as the Android core
+ * does; any other show cancels it. A second `dismissWithDelay` keeps the first deadline (the HUD hides at the first one, as
+ * the core does); the later one only ends with the hide.
  */
 export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = { set: setTimeout, clear: (h) => clearTimeout(h as never) }): CYLPlaceholderHUDStore {
   let state: CYLPlaceholderHUDState = HIDDEN;
   let activities = 0;
-  let pending: unknown;
+  let pending: unknown[] = [];
+  // The timer of the icon's own hide, so a delayed dismiss can drop it.
+  let iconHide: unknown;
   const listeners = new Set<() => void>();
   const actionListeners = new Set<(action: string) => void>();
 
@@ -52,23 +64,37 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
     listeners.forEach((listener) => listener());
   };
   const cancelPending = () => {
-    if (pending !== undefined) timers.clear(pending);
-    pending = undefined;
+    pending.forEach((handle) => timers.clear(handle));
+    pending = [];
+    iconHide = undefined;
   };
   const hide = () => {
     cancelPending();
     activities = 0;
     publish(HIDDEN);
   };
+  // A later delayed hide does not cancel an earlier one: the first deadline hides the HUD, as the core keeps its first queued
+  // dismiss. The icon's own hide is the exception: `dropIconHide` removes it.
   const hideAfter = (milliseconds: number) => {
-    cancelPending();
-    pending = timers.set(() => {
-      pending = undefined;
-      hide();
-    }, milliseconds);
+    pending.push(timers.set(() => hide(), milliseconds));
+  };
+  // An icon hides by itself after `iconDuration(status)`, as the core's auto-hide does.
+  const hideIconAfter = (text: string | undefined) => {
+    iconHide = timers.set(() => hide(), iconDuration(text));
+    pending.push(iconHide);
+  };
+  // As the core's `removeCallbacks(dismissRunnable)`: a delayed dismiss drops the icon's own hide; the dismiss itself stays.
+  const dropIconHide = () => {
+    if (iconHide === undefined) return;
+    timers.clear(iconHide);
+    pending = pending.filter((handle) => handle !== iconHide);
+    iconHide = undefined;
   };
   const show = (next: Partial<CYLPlaceholderHUDState> & { kind: CYLPlaceholderHUDKind }) => {
-    cancelPending();
+    // As the core (`updatesInPlace`): a spinner or a progress shown while the same kind is visible updates in place and keeps
+    // the pending hide; any other show cancels it.
+    const inPlace = state.visible && state.kind === next.kind && (next.kind === 'spinner' || next.kind === 'progress');
+    if (!inPlace) cancelPending();
     publish({ visible: true, progress: 0, components: [], status: undefined, ...next });
   };
   const status = (args?: Record<string, unknown>) => (typeof args?.status === 'string' ? args.status : undefined);
@@ -83,8 +109,14 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
           break;
         case 'showProgress': {
           const progress = typeof args?.progress === 'number' ? args.progress : -1;
-          if (progress < 0) show({ kind: 'spinner', status: status(args) });
-          else show({ kind: 'progress', progress: Math.min(1, progress), status: status(args) });
+          if (progress < 0) {
+            activities += 1;
+            show({ kind: 'spinner', status: status(args) });
+          } else {
+            // As the core: a progress counts once until popActivity, so a second progress adds no activity.
+            if (activities === 0) activities = 1;
+            show({ kind: 'progress', progress: Math.min(1, progress), status: status(args) });
+          }
           break;
         }
         case 'setStatus':
@@ -94,12 +126,14 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
         case 'showSuccessWithStatus':
         case 'showErrorWithStatus': {
           activities = 0;
-          show({ kind: method === 'showInfoWithStatus' ? 'info' : method === 'showSuccessWithStatus' ? 'success' : 'error', status: status(args) });
-          hideAfter(CYLPlaceholderHUDIconDuration);
+          const text = status(args);
+          show({ kind: method === 'showInfoWithStatus' ? 'info' : method === 'showSuccessWithStatus' ? 'success' : 'error', status: text });
+          hideIconAfter(text);
           break;
         }
         case 'showComponents':
-          activities = 0;
+          // As the core: one activity, like show, and the count is not reset.
+          activities += 1;
           show({ kind: 'components', components: (args?.components as CYLPlaceholderComponent[] | undefined) ?? [] });
           break;
         case 'popActivity':
@@ -112,7 +146,10 @@ export function createCYLPlaceholderHUDStore(timers: CYLPlaceholderHUDTimers = {
         case 'dismissWithDelay': {
           const delay = typeof args?.delay === 'number' ? args.delay : 0;
           if (delay <= 0) hide();
-          else hideAfter(delay * 1000);
+          else {
+            dropIconHide();
+            hideAfter(delay * 1000);
+          }
           break;
         }
         default:

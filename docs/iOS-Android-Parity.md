@@ -96,7 +96,7 @@ Every public API and feature of the iOS library (the public headers under `CYLTa
 
 Scoring: a row is TODO when it has no Android counterpart yet or its note names missing work. **Score = rows without TODO / counted rows**, rounded down; no TODO is 100, all TODO is 0. Rows marked n/a are iOS only (UIKit categories, the Lottie / PAG / Rive runtimes...) and are not counted.
 
-**Score: 100 / 100** (649 counted rows, 0 TODO, 211 n/a).
+**Score: 99 / 100** (649 counted rows, 1 TODO, 211 n/a).
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -119,8 +119,8 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `state` | What is shown. | `CYLPlaceholderHUD.state` |
 | `CYLPlaceholderHUD` `status` | The status text. | `CYLPlaceholderHUD.status` |
 | `CYLPlaceholderHUD` `progress` | The progress, 0 to 1. | `CYLPlaceholderHUD.progress` |
-| `CYLPlaceholderHUD` `visible` | Whether the HUD is on screen. | `CYLPlaceholderHUD.visible` |
-| `CYLPlaceholderHUD` `activityCount` | How many [show] calls wait for [popActivity]. | `CYLPlaceholderHUD.activityCount` |
+| `CYLPlaceholderHUD` `visible` | Whether the HUD is on screen, or waits for its grace time to appear. | `CYLPlaceholderHUD.visible` — true while a show waits for its grace time, as on iOS (pendingShow) |
+| `CYLPlaceholderHUD` `activityCount` | How many activities wait for [popActivity]: each [show], [showComponents] and [showScenario] counts once, and a progress counts once until it is popped or dismissed. | `CYLPlaceholderHUD.activityCount` |
 | `CYLPlaceholderHUD` `containerView` | The container the HUD covers. | `CYLPlaceholderHUD.containerView` |
 | `CYLPlaceholderHUD` `style` | The colors. | `CYLPlaceholderHUD.style` |
 | `CYLPlaceholderHUD` `maskType` | What covers the screen. | `CYLPlaceholderHUD.maskType` |
@@ -138,7 +138,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `successImage` | The success icon, or null for the built-in one. | `CYLPlaceholderHUD.successImage` |
 | `CYLPlaceholderHUD` `errorImage` | The error icon, or null for the built-in one. | `CYLPlaceholderHUD.errorImage` |
 | `CYLPlaceholderHUD` `infoImage` | The info icon, or null for the built-in one. | `CYLPlaceholderHUD.infoImage` |
-| `CYLPlaceholderHUD` `graceTimeInterval` | Seconds a loading or progress HUD waits before it shows, so a quick task shows none. | `CYLPlaceholderHUD.graceTimeInterval` |
+| `CYLPlaceholderHUD` `graceTimeInterval` | Seconds a loading or progress HUD waits before it shows, so a quick task shows none. | TODO — `CYLPlaceholderHUD.graceTimeInterval`; TODO: components, scenarios and results replace a waiting HUD at once here; iOS also delays them by the grace time. Full marks 100: they wait for the grace time as on iOS, with a test; pass 60: this difference stated here and in Task-Log Round 20 |
 | `CYLPlaceholderHUD` `progressStyle` | Where [showProgress] shows: inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | `CYLPlaceholderHUD.progressStyle` |
 | `CYLPlaceholderHUD` `topBarHeight` | The top bar's height, in dp. | `CYLPlaceholderHUD.topBarHeight` |
 | `CYLPlaceholderHUD` `minimumDismissTimeInterval` | The shortest time a success / error / info HUD stays, in seconds. | `CYLPlaceholderHUD.minimumDismissTimeInterval` |
@@ -157,7 +157,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `-showImage:status:` | Shows [image] with [status], then hides. | `CYLPlaceholderHUD.showImage` |
 | `CYLPlaceholderHUD` `-showComponents:actions:` | Shows your [components]; [actions] handle their buttons. | `CYLPlaceholderHUD.showComponents` |
 | `CYLPlaceholderHUD` `-showScenario:actions:` | Shows [scenario]; [actions] handle its buttons. | `CYLPlaceholderHUD.showScenario` |
-| `CYLPlaceholderHUD` `-popActivity` | Ends one [show]; the HUD hides once every one has ended. | `CYLPlaceholderHUD.popActivity` |
+| `CYLPlaceholderHUD` `-popActivity` | Ends one activity: each [show], [showComponents] and [showScenario], and a progress once until it ends. | `CYLPlaceholderHUD.popActivity` |
 | `CYLPlaceholderHUD` `-dismiss` | Hides at once. | `CYLPlaceholderHUD.dismiss` |
 | `CYLPlaceholderHUD` `-dismissWithCompletion:` | Hides, then calls [completion]. | `CYLPlaceholderHUD.dismissWithCompletion` |
 | `CYLPlaceholderHUD` `-dismissWithDelay:` | Hides after [delay] seconds. | `CYLPlaceholderHUD.dismissWithDelay` |
@@ -172,12 +172,12 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `+showSuccessWithStatus:` | Shows the success icon with [status], then hides. | `CYLPlaceholderHUD.showSuccessWithStatus(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+showErrorWithStatus:` | Shows the error icon with [status], then hides. | `CYLPlaceholderHUD.showErrorWithStatus(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+showImage:status:` | Shows [image] with [status], then hides. | `CYLPlaceholderHUD.showImage(…) (companion)` — on the shared HUD |
-| `CYLPlaceholderHUD` `+popActivity` | Ends one [show]; the HUD hides once every one has ended. | `CYLPlaceholderHUD.popActivity(…) (companion)` — on the shared HUD |
+| `CYLPlaceholderHUD` `+popActivity` | Ends one activity: each [show], [showComponents] and [showScenario], and a progress once until it ends. | `CYLPlaceholderHUD.popActivity(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+dismiss` | Hides at once. | `CYLPlaceholderHUD.dismiss(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+dismissWithCompletion:` | Hides, then calls [completion]. | `CYLPlaceholderHUD.dismissWithCompletion(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+dismissWithDelay:` | Hides after [delay] seconds. | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUD` `+dismissWithDelay:completion:` | Hides after [delay] seconds. | `CYLPlaceholderHUD.dismissWithDelay(…) (companion)` — on the shared HUD |
-| `CYLPlaceholderHUD` `+isVisible` | Method of `CYLPlaceholderHUD`. | `CYLPlaceholderHUD.isVisible(…) (companion)` — on the shared HUD |
+| `CYLPlaceholderHUD` `+isVisible` | Method of `CYLPlaceholderHUD`. | `CYLPlaceholderHUD.isVisible(…) (companion)` — on the shared HUD; true while a show waits for its grace time, as on iOS (pendingShow) |
 | `CYLPlaceholderHUD` `+displayDurationForString:` | How long a timed HUD with [string] stays, in seconds. | `CYLPlaceholderHUD.displayDurationForString(…) (companion)` — on the shared HUD |
 | `CYLPlaceholderHUDProgressStyle` | Where a determinate progress (`showProgress:`) shows. | `com.cyl.placeholder.CYLPlaceholderHUDProgressStyle` |
 

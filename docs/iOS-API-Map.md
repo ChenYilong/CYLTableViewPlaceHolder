@@ -1348,8 +1348,8 @@
 | `CYLPlaceholderHUD.state` (var) | What is shown (`state`). | `CYLPlaceholderHUD` `state` |  |
 | `CYLPlaceholderHUD.status` (var) | The status text (`status`). | `CYLPlaceholderHUD` `status` |  |
 | `CYLPlaceholderHUD.progress` (var) | The progress, 0 to 1 (`progress`). | `CYLPlaceholderHUD` `progress` |  |
-| `CYLPlaceholderHUD.visible` (val) | Whether the HUD is on screen (`visible`). | `CYLPlaceholderHUD` `visible` |  |
-| `CYLPlaceholderHUD.activityCount` (var) | How many [show] calls wait for [popActivity] (`activityCount`). | `CYLPlaceholderHUD` `activityCount` |  |
+| `CYLPlaceholderHUD.visible` (val) | Whether the HUD is on screen, or waits for its grace time to appear (`visible`, iOS `isVisible`). | `CYLPlaceholderHUD` `visible` |  |
+| `CYLPlaceholderHUD.activityCount` (var) | How many activities wait for [popActivity] (`activityCount`): each [show], [showComponents] and [showScenario] counts once, and a progress counts once until it is popped or dismissed. | `CYLPlaceholderHUD` `activityCount` |  |
 | `CYLPlaceholderHUD.style` (var) | The colors (`style`). | `CYLPlaceholderHUD` `style` |  |
 | `CYLPlaceholderHUD.maskType` (var) | What covers the screen (`maskType`). | `CYLPlaceholderHUD` `maskType` |  |
 | `CYLPlaceholderHUD.progressStyle` (var) | Where [showProgress] shows (`progressStyle`): inside the box (the default), or as a thin bar along the top edge of the container ([CYLPlaceholderHUDProgressStyle.TopBar]). | `CYLPlaceholderHUD` `progressStyle` |  |
@@ -1366,7 +1366,7 @@
 | `CYLPlaceholderHUD.successImage` (var) | The success icon, or null for the built-in one (`successImage`). | `CYLPlaceholderHUD` `successImage` |  |
 | `CYLPlaceholderHUD.errorImage` (var) | The error icon, or null for the built-in one (`errorImage`). | `CYLPlaceholderHUD` `errorImage` |  |
 | `CYLPlaceholderHUD.infoImage` (var) | The info icon, or null for the built-in one (`infoImage`). | `CYLPlaceholderHUD` `infoImage` |  |
-| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` |  |
+| `CYLPlaceholderHUD.graceTimeInterval` (var) | Seconds a loading or progress HUD waits before it shows, so a quick task shows none (`graceTimeInterval`). | `CYLPlaceholderHUD` `graceTimeInterval` | partial (see docs/Android-API-Map.md) |
 | `CYLPlaceholderHUD.minimumDismissTimeInterval` (var) | The shortest time a success / error / info HUD stays, in seconds (`minimumDismissTimeInterval`). | `CYLPlaceholderHUD` `minimumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.maximumDismissTimeInterval` (var) | The longest time it stays, in seconds (`maximumDismissTimeInterval`). | `CYLPlaceholderHUD` `maximumDismissTimeInterval` |  |
 | `CYLPlaceholderHUD.fadeInAnimationDuration` (var) | The fade-in duration, in seconds (`fadeInAnimationDuration`). | `CYLPlaceholderHUD` `fadeInAnimationDuration` |  |
@@ -1383,7 +1383,7 @@
 | `CYLPlaceholderHUD.showImage` (fun) | Shows [image] with [status], then hides (`showImage:status:`). | `CYLPlaceholderHUD` `+showImage:status:`, `CYLPlaceholderHUD` `-showImage:status:` |  |
 | `CYLPlaceholderHUD.showComponents` (fun) | Shows your [components]; [actions] handle their buttons (`showComponents:actions:`). | `CYLPlaceholderHUD` `-showComponents:actions:` |  |
 | `CYLPlaceholderHUD.showScenario` (fun) | Shows [scenario]; [actions] handle its buttons (`showScenario:actions:`). | `CYLPlaceholderHUD` `-showScenario:actions:` |  |
-| `CYLPlaceholderHUD.popActivity` (fun) | Ends one [show]; the HUD hides once every one has ended (`popActivity`). | `CYLPlaceholderHUD` `+popActivity`, `CYLPlaceholderHUD` `-popActivity` |  |
+| `CYLPlaceholderHUD.popActivity` (fun) | Ends one activity (`popActivity`): each [show], [showComponents] and [showScenario], and a progress once until it ends. | `CYLPlaceholderHUD` `+popActivity`, `CYLPlaceholderHUD` `-popActivity` |  |
 | `CYLPlaceholderHUD.dismiss` (fun) | Hides at once (`dismiss`). | `CYLPlaceholderHUD` `+dismiss`, `CYLPlaceholderHUD` `-dismiss` |  |
 | `CYLPlaceholderHUD.dismissWithCompletion` (fun) | Hides, then calls [completion] (`dismissWithCompletion:`). | `CYLPlaceholderHUD` `+dismissWithCompletion:`, `CYLPlaceholderHUD` `-dismissWithCompletion:` |  |
 | `CYLPlaceholderHUD.dismissWithDelay` (fun) | Hides after [delay] seconds (`dismissWithDelay:`). | `CYLPlaceholderHUD` `+dismissWithDelay:`, `CYLPlaceholderHUD` `+dismissWithDelay:completion:`, `CYLPlaceholderHUD` `-dismissWithDelay:` |  |

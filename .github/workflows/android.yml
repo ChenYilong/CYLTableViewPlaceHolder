@@ -144,6 +144,11 @@ jobs:
         # the code, and one retry after 60 s was not always enough); test failures fail at once.
         working-directory: .
         run: bash scripts/ci-android-tests.sh unit-tests
+      # The instrumented test sources of :placeholder (src/androidTest) compile here. Their tests run on a device, which
+      # CI does not have, so only the compile is checked.
+      - name: Compile the instrumented tests (placeholder, no device)
+        working-directory: .
+        run: bash scripts/ci-android-tests.sh compile-androidtest
       - name: Build the example
         working-directory: .
         run: bash scripts/ci-android-tests.sh build-example
