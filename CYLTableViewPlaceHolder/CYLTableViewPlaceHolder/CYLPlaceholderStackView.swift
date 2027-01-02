@@ -53,7 +53,7 @@ open class CYLPlaceholderStackView: UIView {
     // [EN] Holds the item stack and scrolls it only when it is taller than this view (the largest text sizes, many
     //      components). A shorter stack stays centered and still. [CN] 容纳条目堆叠；仅当条目堆叠比本视图高时才滚动（最大的字体、
     //      很多组件）。较短的堆叠保持居中且不动。
-    private let scrollView = UIScrollView()
+    private let scrollView = CYLPlaceholderStackScrollView()
     private var componentViewList = [CYLPlaceholderView]()
     // [EN] Parallel to `componentViewList`: each component's action, or nil.
     // [CN] 与 `componentViewList` 对应：每个组件的动作或 nil。
@@ -522,8 +522,33 @@ open class CYLPlaceholderStackView: UIView {
             view.preferredMaxLayoutWidth = maxWidth
         }
         super.layoutSubviews()
-        // [EN] Scroll only when the items are taller than this view; otherwise the stack stays still and centered.
-        // [CN] 只有条目比本视图高时才滚动；否则堆叠保持不动并居中。
-        scrollView.isScrollEnabled = itemStack.bounds.height > bounds.height + 0.5
+    }
+}
+
+/**
+ * [EN] The scroll view of CYLPlaceholderStackView: it scrolls only when its content is taller than its bounds, and it
+ *      returns to the top when the content shrinks back inside the view.
+ * [CN] CYLPlaceholderStackView 的滚动视图：只有内容比自身的 bounds 高时才滚动；内容缩回视图之内时回到顶部。
+ */
+private final class CYLPlaceholderStackScrollView: UIScrollView {
+
+    // [EN] Decided in the scroll view's own layout, after Auto Layout has sized the content, so it follows every change
+    //      of the items (Dynamic Type, a component shown or hidden).
+    // [CN] 在滚动视图自己的布局中决定，此时 Auto Layout 已确定内容大小，因而跟随条目的每次变化（动态字体、组件显示或隐藏）。
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateScrolling()
+    }
+
+    override var contentSize: CGSize {
+        didSet { updateScrolling() }
+    }
+
+    private func updateScrolling() {
+        let scrolls = contentSize.height > bounds.height + 0.5
+        isScrollEnabled = scrolls
+        if !scrolls && contentOffset != .zero {
+            contentOffset = .zero
+        }
     }
 }
