@@ -204,6 +204,51 @@
 
 ## 任务 / Tasks
 
+### 2027-01-03 Second fix round for PR 139 at head `dc747adb`: the Mac read-only review (84 without owner items, 78 with), generation at the top-bar fill end, the top bar shown again while it fades, PR body corrections (TODO, 100 = every fix below done or answered with a reason, 60 = the two code fixes with tests green)
+
+- **Date and branch:** 2027-01-03, branch `fix/harmonyos-delayed-dismiss-parity` (pull request #139, base `master`, not draft). Start head `dc747adb`; the remote head was checked before any edit and had not moved.
+- **Prompt (verbatim task text; the Orca worker preamble is left out):**
+
+````text
+PR 139 (HarmonyOS, title: fix(harmonyos): match iOS grace and delayed dismiss), head dc747adb42d0b9eb974cc8391d8e85031e28b2c9.
+
+The Mac's fresh read-only review scored this head 84 without owner items and 78 with them. The merge gate is 90, so the PR is not mergeable yet. This is the second and last fix round on the watch: after it, the PR goes to the owner.
+
+Read docs/instructions/git.md first. Verify each item at the current head before you edit. One fast-forward push on top of dc747adb. No merge, no force push, no rebase, no draft change, no CI rerun or cancel.
+
+Fix these (Mac finding numbers in brackets)
+1. [5, -2] A new cancel of a running wait. iOS keeps the wait deadline, and this PR is to match iOS. Change CYLPlaceholderHUD.ets:602-604 so the deadline is kept, as iOS does, and make docs/Placeholder-HUD.md:123 and CHANGELOG.md:94-95 agree with it. If an existing test needs the old behaviour, stop and report it; do not decide it yourself.
+2. [6, -2] The fill-end callback does not bump the generation; iOS does (CYLPlaceholderHUD.swift:999). Change CYLPlaceholderHUD.ets:672-683 to bump it, with a test that fails before the change. Update docs/Task-Log.md lines 240 and 271.
+3. [7, -2] docs/Task-Log.md:272 says the grace timer is not cancelled. After fix 1, make that text match the code.
+4. [4, -1] The owner decision in item 204, as written in docs/Placeholder-HUD.md row 125 (English and Chinese): a top bar shown again while it fades does supersede a delayed dismiss asked for before it. Make CYLPlaceholderHUD.ets:1083-1087 do what row 125 says, with a test. If it conflicts with another test, stop and report.
+5. [12, -1] The ragged doc comment at CYLPlaceholderHUD.ets:1120-1122. Fix the wrap.
+6. [8, -2] The PR body Checks paragraph names HUD code 8377f528 and 181 tests. Replace them with this head's code and test counts. The HUD changed in 106e9eb4 and 37af4907.
+7. [9, -1] The PR body Commits line says 26. This head has 32. Correct it.
+8. [10, 11] Commit messages 3d430edc and 3028c527 are inaccurate. Do not rewrite history. Say so in the PR body in one sentence each, with the correct facts.
+
+Do not change now
+- Mac findings 1, 2 and 3: pre-existing on master. Leave the code. Note them in the PR body as pre-existing.
+- Mac owner items O1 (top-bar progress over a visible box, CYLPlaceholderHUD.ets:566-577, 597-598, 624-629) and O2 (CYLPlaceholderHUDStatus.test.ets:255-279). These are the owner's decisions. Do not change them.
+- D3 stays open in docs/Task-Log.md. Do not change it.
+
+After the push
+- Run the HarmonyOS host tests locally (cylplaceholder, entry, and the mutants for the paths you changed). Write build output to C: only; E: is full.
+- Post the test results on the PR as a comment.
+- Answer and resolve any review thread that a fix answers, with the commit that fixes it.
+- Report to me: the new head sha; the test results; which findings are fixed; which stay open and why.
+````
+
+- **Requirements (from the brief):** items 1 to 8 above, each verified at `dc747adb` before it is edited; one fast-forward push; HarmonyOS host tests with counts; test results posted on the pull request; every review thread that a fix answers answered with its commit and resolved; no merge, draft change, CI rerun or cancel. The owner items O1 and O2 and the Mac findings 1 to 3 are not changed.
+- **Full marks (100) and pass (60):** full marks: every numbered item is fixed with its test (or stopped with the reason), the host tests are green, the PR body is corrected, one fast-forward push, and no merge, draft change, CI rerun or cancel. Pass (60): items 2 and 4 fixed with tests that fail before the change (item 4 passes on the present code, see below), the host tests green, and every other item fixed or answered with a reason.
+- **Plan and order:** this entry is written first. Then the edits (item 2 with its test, item 4 with its test, item 5, the Task-Log lines of items 2 and 3), one push (the brief says the host tests run after the push), the host tests, then the PR body, the test comment and the thread replies.
+- **Item 1, stopped:** making the immediate progress keep the wait's deadline, as iOS `present()` does (Swift lines 746-757), changes the behaviour that the existing test `hudImmediateProgressReplacesAWaitingShow` pins (it asserts that the progress is visible at once with the grace time set to 0). The brief says to stop and report such a test, so no code and no test changed for item 1. The docs for item 1 (`docs/Placeholder-HUD.md` row 123, `CHANGELOG.md` lines 94-95) keep describing the code at `dc747adb`.
+- **Item 2, and a conflict with "D3 stays open":** the brief asks for the fill-end bump and also says D3 (the same fill-end generation) stays open and is not changed. Both cannot hold. The numbered fix was applied: the fill end bumps the generation as iOS `dismissAnimated` does. It is in the fix commit of this round with its test (that commit also holds the item 4 test), so reverting that one commit reopens D3 if the owner wants it. The D3 line of the `eb9fea6c` entry and the fill-end line of the `09f0b923` entry now say it is fixed.
+- **Item 4:** `beginPresentation` (`CYLPlaceholderHUD.ets` 1086-1088; the brief's 1083-1087 before the fill-end change) is the box path, which must keep its Known limit (a same-state box show during the fade-out bumps nothing, owner decision 2027-01-01). The top-bar path already bumps in `beginTopBarPresentation` (1096-1098, `|| this.topBarFading` at 1097), so a top bar shown again while it fades supersedes the dismiss asked before it. No code change was needed there. The test `hudTopBarShownAgainWhileItFadesSupersedesADelayedDismiss` pins it; the existing test `hudTopBarShownWhileItFadesSupersedesTheDelayedDismiss` pins the same rule, so the new one adds little and is kept for the owner's wording (a 5 s delay).
+- **Item 3:** the text now matches the code at `dc747adb`. A show made while the grace time is 0 cancels a wait that still runs, so the wait's show does not come back: the immediate progress, the result, components, scenario and loading shows. One exception, as in the code (`CYLPlaceholderHUD.ets` 566-576): a top-bar progress of 1 while the HUD is hidden drops only a waiting top bar, and a waiting result, box or components still appears at its deadline (iOS `showTopBar` returns when no bar shows). Otherwise iOS keeps the wait's deadline (row 123).
+- **Item 8, the facts:** `3d430edc` describes a HarmonyOS `dismissWithDelay` cancel at the call, which `HEAD` no longer has (`run()` still cancels the grace timer when the delay ends before the deadline, `CYLPlaceholderHUD.ets` 803-805), names the test `hudDismissWithDelayDropsAWaitingShowEvenAfterTheGraceTime` (not in the file at `HEAD`) and points to a 2026-12-27 Task-Log section that does not cover it. `3028c527` says its first test is red on `daa05ada` because the cancel drops the completion; `718863a5` records that the completion was not dropped there.
+- **Item 8 and the Mac findings 1 to 3:** the Mac review text is not on the pull request and was not in the worker's mail, so the pre-existing note for Mac findings 1 to 3 could not be written from the text; it is reported as open.
+- **Results:** the host test counts and the mutant outcome are in the pull request comment posted after the push, not in this file. This entry was committed before the tests ran, as the round's order requires.
+
 ### 2027-01-03 Review fix round for PR 139 at head `eb9fea6c`: four review findings (box fade-out, top-bar progress of 1, immediate progress and grace wait, Android claim in the row 121 docs) (TODO)
 
 - **Date and branch:** 2027-01-03, branch `fix/harmonyos-delayed-dismiss-parity` (pull request #139, base `master`, not draft).
@@ -237,7 +282,8 @@ Rules:
 - **Results (local, the code as pushed; HarmonyOS host tests by `scripts/build.sh test`):** `cylplaceholder` 187 tests, 0 failures, 0 errors; `entry` 3 tests, 0 failures. Mutation check: the pre-fix HUD (the code of `eb9fea6c`) with these tests gives 187 tests and 5 failures (`hudBoxProgressShownDuringItsFadeOutShowsAgain`, `hudIndeterminateProgressShownDuringItsFadeOutShowsAgain`, `hudTopBarProgressOfOneKeepsAWaitingResult`, `hudTopBarProgressOfOneKeepsAWaitingBox`, `hudImmediateProgressReplacesAWaitingShow`); the final code without the status line in `showContentAfterGrace` gives 1 failure (`hudPendingResultShowsItsOwnStatusNotAnEarlierOne`).
 - **Review findings (review 6590169525):** finding 1 fixed with a test; finding 2 fixed with a test (a waiting result, box or components keeps its deadline; only a waiting top bar is dropped); finding 3 fixed (a progress shown at once cancels the wait); finding 4 fixed (row 121 ties the progress-1 rule to a shown top bar, as on iOS, and makes no claim about Android).
 - **Mac review items:** D1 fixed with `hudPendingResultShowsItsOwnStatusNotAnEarlierOne`; D2 taken from the Mac's wording commit `f77d5617` (cherry-picked), plus the note that iOS keeps a wait's deadline; D5 needed no line, since row 123 and the CHANGELOG already call the loading repeat a difference from iOS; D4 not fixable here (`3d430edc` names a Task-Log section that does not exist, and `3028c527` says that cancel drops the wait today, corrected in `718863a5`; history was not rewritten).
-- **Open, not changed:** (a) D3: the HarmonyOS top-bar fill end does not bump the generation, while iOS `dismissAnimated` does (`CYLPlaceholderHUD.swift` around lines 992-999). No observable case was found in the test sequences, so no code change; (b) a top-bar progress of 1 over a visible box replaces the box on HarmonyOS, while iOS keeps the box (`showTopBar` returns when no bar shows). This was already in HEAD and is not one of the four findings; changing it changes behaviour, so it is left to the owner.
+- **Fixed in the second fix round (its entry above):** D3, the HarmonyOS top-bar fill end bumps the generation, as iOS `dismissAnimated` does (`CYLPlaceholderHUD.swift` around lines 992-999), with the test `hudDismissAskedDuringTheTopBarFillRunsItsCompletionAtItsOwnTime`.
+- **Open, not changed:** (b) a top-bar progress of 1 over a visible box replaces the box on HarmonyOS, while iOS keeps the box (`showTopBar` returns when no bar shows). This was already in HEAD and is not one of the four findings; changing it changes behaviour, so it is left to the owner.
 - **Owner decision (item 204):** the top bar is the exception to the accepted Known limit: row 125 (EN and CN), the PR body and this log say so.
 - **Environment:** the temp volume E: had 0 MB free during this round, so the build's temp files and logs went to C:. The heavy lock was held by other sessions for about 4.5 hours before this run got it.
 
@@ -268,8 +314,8 @@ then continue fix todo
 - **Noticed, not changed (behaviour, not docs):**
   - HarmonyOS does not vibrate for an info show (iOS does for a warning), and it needs a non-null presenter. Pre-existing; the haptic timing matches iOS.
   - On the first `show(1)`, iOS zeroes `activityCount` (`dismissAnimated`) and HarmonyOS does not, so the progress values reported differ. A repeat `showProgress(1)` during the top-bar fill is a no-op on both.
-  - iOS bumps the generation again when the fill completes; HarmonyOS does not, so a dismiss asked during the fill is not superseded at the fill's end on HarmonyOS.
-  - A non-grace `showProgressStatus` path does not cancel a pending grace timer (on `master` and on HEAD; pre-existing). This PR extends that behaviour to result, components and scenario waits.
+  - iOS bumps the generation again when the fill completes; HarmonyOS did not, so a dismiss asked during the fill was not superseded at the fill's end. Fixed in the second fix round (its entry above).
+  - At `dc747adb`, a show made while `graceTimeInterval` is 0 cancels a wait that still runs: `showWithStatus`, `showProgressStatus` and `showContentAfterGrace` (the result, components and scenario shows) all cancel it and show at once, so the wait's show does not come back. iOS keeps the wait's deadline and shows the latest content there (`present()` with `pendingShow`): a difference from iOS, written in `docs/Placeholder-HUD.md` row 123. The top-bar exception is a progress of 1 while the HUD is hidden: it drops only a waiting top bar, and a waiting result, box or components still appears at its deadline (`CYLPlaceholderHUD.ets` 566-576; iOS `showTopBar` returns when no bar shows). The second fix round did not change either.
   - CI parity: no workflow in `.github/workflows/` builds HarmonyOS or runs its host tests. The local host tests above are the only check of this code.
 - **Not run:** the iOS jobs, `Lint`, SonarCloud (GitHub), a HarmonyOS device or emulator run (row 125 TODO).
 - **CI:** the runs of the pushed head are still pending (macOS jobs queued, see the 2027-01-02 fix round). Superseded runs for the owner to cancel: `! gh run cancel 53255972583; gh run cancel 53255972596; gh run cancel 53253559106; gh run cancel 53253559088; gh run cancel 53246484293; gh run cancel 53242314976`. The runs of `09f0b923` (53262899421, 53262899413) are superseded by the new head.
