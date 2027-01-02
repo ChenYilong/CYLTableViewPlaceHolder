@@ -26,6 +26,51 @@
   HarmonyOS：Rive 成功占位图（`CYLPlaceholderSuccess.riv`）现在会先播放礼花再显示对勾，开启“循环”时可重播；
   此前该文件等待的触发输入从未发送，播放时图标一直是空的。传文件名或内置 rawfile 路径都生效。
 
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, hiding and showing the tab bar or the
+  automatic refresh footer under a keyboard's `+=` no longer leaves a stale bottom inset once the app takes it back. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，在键盘 `+=` 之上隐藏再显示标签栏或自动刷新尾，应用撤销后不再残留旧的底部 inset。
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a keyboard added with `+=` while a
+  spring-back footer is loading now gets the footer's room, and closing it gives the room back at once. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，回弹刷新尾加载中用 `+=` 弹出的键盘之上现在留出刷新尾空间，收起时立即归还。
+- iOS: in landscape, when UIKit keeps the portrait safe area (83) under a 64 pt tab bar, the footer takes back the extra
+  19 pt if the app has no bottom inset of its own, so the last row ends at the bar; `contentInset.bottom` then reads
+  -19. /
+  iOS：横屏时 UIKit 在 64 pt 标签栏下保留竖屏安全区域（83）的情况下，应用自己没有底部 inset 时刷新尾扣回多出的 19 pt，末行止于标签栏顶部；此时 `contentInset.bottom` 读到 -19。
+- iOS: under a bottom tab bar with `contentInsetAdjustmentBehavior = .never`, a bottom inset the app sets to the bar's
+  height now stays after the refresh footer is removed. To tell it apart, the footer keeps its own inset 1/1024 pt below
+  that height, so compare `contentInset.bottom` with a tolerance. /
+  iOS：底部标签栏上方且 `contentInsetAdjustmentBehavior = .never` 时，应用设为标签栏高度的底部 inset 现在在移除刷新尾后保留。为区分二者，刷新尾让自己的 inset 比该高度小 1/1024 pt，因此比较 `contentInset.bottom` 时应带容差。
+- iOS: a hidden refresh footer under a bottom tab bar with `contentInsetAdjustmentBehavior = .never` now keeps the bar's area
+  reserved in `contentInset.bottom`, also after the app writes the inset, so the last row stays above the bar. /
+  iOS：`contentInsetAdjustmentBehavior = .never` 时，底部标签栏上方的隐藏刷新尾现在仍在 `contentInset.bottom` 中保留标签栏区域（应用写入 inset 后也是如此），末行不再被标签栏盖住。
+- iOS: with the system tab bar hidden, a custom bar added to the tab controller's view without
+  `additionalSafeAreaInsets` is now treated as the tab bar by the refresh footer. /
+  iOS：系统标签栏隐藏时，未设置 `additionalSafeAreaInsets`、直接加在标签控制器视图上的自绘标签栏现在也被刷新尾当作标签栏。
+- iOS: under a bottom tab bar the refresh footer now uses the tab bar's area instead of adding its own height above it.
+  The automatic footer's text is behind the bar (unseen under an opaque bar, so "tap to load" becomes pull only), and a
+  spring-back footer's spinner and text are behind the bar while it loads; there is no opt-out. The automatic footer now
+  adds its bottom inset when the list is in a window, not when the footer is set; an app inset written before that is kept. With
+  `contentInsetAdjustmentBehavior = .never` (and, for a spring-back footer, a safe area shorter than the bar) the footer
+  now adds the covered bar height to `contentInset.bottom` at rest; under `.never` an app inset at least as tall as the footer
+  and larger than the bar, such as the keyboard, already there when the footer is set keeps the footer above it, also when the footer is hidden then or hidden and shown later.
+  A navigation toolbar or an `additionalSafeAreaInsets` input bar above a visible tab bar keeps the footer above it.
+  So does the page's own `additionalSafeAreaInsets` input bar under a hidden tab bar, and in the flat style an input
+  bar or toolbar of a page inside a navigation tab; an input bar added outside the page's
+  view still reads as a drawn tab bar. An input bar pinned to the frame or safe area layout guide of a
+  `UITableViewController` page counts as the page's own when it starts above the page's bottom edge. A tab controller that does not reach the window bottom is
+  measured against its own view. The Feed and refresh menu examples set `extendedLayoutIncludesOpaqueBars`, as
+  a host app with an opaque tab bar has to. Without a tab bar, too, a relative write the app makes while the automatic footer is there can
+  differ: after `contentInset.bottom -= 10` and removing the footer 34 is left (it was -10), and after the same write,
+  hiding and showing the footer gives 78 (it was 34).
+  A list that ends at the top of a translucent bar, or of a drawn flat-style bar (pinned to the safe area), keeps the
+  footer inside the list, as before. A spring-back footer loading under a bar follows a list moved off the bar.
+  A footer the app hides (`isHidden = true`) reserves only the part of an opaque bar that the safe area leaves out,
+  until the safe area covers it; under `.never` it keeps the bar's area (below).
+  This covers iOS only; the other platforms are in their own pull requests.
+  See `docs/Refresh-Styles.md`, "Footer area under a tab bar". /
+  iOS（本项只覆盖 iOS，其他平台在各自的 PR 中）：在底部标签栏之下，刷新尾改用标签栏的区域，不再在其上叠加自身高度。自动刷新尾的文字在标签栏后面（不透明标签栏下看不到，
+  “点击加载”只能上拉触发），回弹刷新尾加载时指示器和文字也在标签栏后面；没有关闭开关。自动刷新尾现在在列表进入窗口后才加底部
+  inset，而不是设置刷新尾时；此前应用写入的 inset 保持不变。`contentInsetAdjustmentBehavior = .never` 时（回弹刷新尾在安全区域小于标签栏时同样），刷新尾静止时也会把标签栏盖住的高度加到 `contentInset.bottom`；`.never` 下设置刷新尾时已存在、不小于刷新尾高度且大于标签栏的应用 inset（例如键盘）之上仍保留刷新尾，设置时刷新尾隐藏或之后隐藏再显示同样如此。可见标签栏之上的导航工具栏或 `additionalSafeAreaInsets` 输入栏仍让刷新尾位于其上方。隐藏标签栏时页面自己的 `additionalSafeAreaInsets` 输入栏同样如此，扁平样式下导航控制器标签页内页面的输入栏或工具栏亦然；加在页面视图之外的仍被当作自绘标签栏。固定在 `UITableViewController` 页面的 frame 或安全区域布局参考线上、起点高于页面下缘的输入栏算作页面自己的输入栏。底部未到达窗口底部的标签控制器相对它自身的视图判断。示例的 Feed 与刷新菜单设了 `extendedLayoutIncludesOpaqueBars`，标签栏不透明的宿主应用同样需要设置。没有标签栏时，自动刷新尾存在期间应用做的相对写入也可能不同：`contentInset.bottom -= 10` 后移除刷新尾剩 34（以前为 -10）；同样写入后隐藏再显示刷新尾得 78（以前为 34）。见 `docs/Refresh-Styles.md`“标签栏下的刷新尾区域”。止于半透明标签栏或扁平样式自绘标签栏顶部的列表（固定到安全区域）仍像以前一样把刷新尾放在列表内。在标签栏下加载中的回弹刷新尾会跟随移出标签栏区域的列表。应用隐藏的刷新尾（`isHidden = true`）只预留安全区域未包含的不透明标签栏部分，安全区域覆盖后归还；`.never` 下保留标签栏区域（见下文）。
 - HarmonyOS: a delayed `dismissWithDelay` that a new presentation supersedes (a show of another state, or a show while the HUD is not shown or waiting) now runs its completion at the delay's own time; before, the dismiss was cancelled and its completion never ran. The new show is not hidden, as on iOS. /
   HarmonyOS：被之后的新显示（与当前或等待中的状态不同，或 HUD 未显示或未在等待时的显示）取代的延迟 `dismissWithDelay` 现在会在延迟结束时执行完成回调；此前该关闭被取消，完成回调从不执行。新显示不会被隐藏，与 iOS 一致。
 - HarmonyOS: a later `dismissWithDelay` no longer cancels an earlier one: the earliest delay ends the HUD (or drops a wait still pending), and every completion runs at its own time (before, the earlier completion never ran), except a box fade that a later show or dismiss interrupts: its completion is dropped, as on iOS. /
