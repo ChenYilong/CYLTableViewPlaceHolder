@@ -141,17 +141,22 @@ final class CYLPlaceholderStackScrollTests: XCTestCase {
         XCTAssertEqual(scroll.contentOffset.y, -scroll.contentInset.top, accuracy: 0.5, "the offset returns to the top")
     }
 
-    func testItemsAreCenteredInTheClearAreaWhenTheyDoNotScroll() throws {
-        let stack = CYLPlaceholderStackView(components: [CYLPlaceholderComponent.hint(text: "Offline"),
-                                                         CYLPlaceholderComponent.button(title: "Retry", style: .filled, action: .retry)],
-                                            actions: nil)
-        let window = windowHosting(stack, size: CGSize(width: 375, height: 812), category: .large)
-        defer { window.isHidden = true }
-        let scroll = try scrollView(in: stack)
-        XCTAssertFalse(scroll.isScrollEnabled, "a short placeholder does not scroll")
-        let items = stack.stackView.convert(stack.stackView.bounds, to: window)
-        XCTAssertEqual(items.midY, clearArea(of: scroll, in: window).midY, accuracy: 1,
-                       "the items are centered between the bars")
+    func testItemsAreCenteredBetweenTheBarsWhenTheyDoNotScroll() throws {
+        // [EN] A short stack in a table under both bars: its items sit midway between the navigation bar and the tab bar.
+        // [CN] 表格位于两个栏之下的短堆叠：条目位于导航栏与标签栏之间的中央。
+        for placement in TablePlacement.allCases {
+            let stack = CYLPlaceholderStackView(components: [CYLPlaceholderComponent.hint(text: "Offline"),
+                                                             CYLPlaceholderComponent.button(title: "Retry", style: .filled, action: .retry)],
+                                                actions: nil)
+            let host = tabHosting(stack, placement: placement)
+            defer { host.window.isHidden = true }
+            let scroll = try scrollView(in: stack)
+            XCTAssertFalse(scroll.isScrollEnabled, "\(placement): a short placeholder does not scroll")
+            let bars = barEdges(navigation: host.navigation, tabs: host.tabs, in: host.window)
+            let items = stack.stackView.convert(stack.stackView.bounds, to: host.window)
+            XCTAssertEqual(items.midY, (bars.navigationBottom + bars.tabTop) / 2, accuracy: 1,
+                           "\(placement): the items are centered between the bars")
+        }
     }
 
     func testPlainViewCentersItemsInTheWholeView() {
@@ -236,12 +241,38 @@ final class CYLPlaceholderStackScrollTests: XCTestCase {
 
     // MARK: - Hosted in a table under the bars
 
+    /// [EN] The table's rows, so that it scrolls. Kept by the test, as the table holds its data source weakly.
+    /// [CN] 表格的行，使表格可以滚动。由测试保存，因为表格弱引用其数据源。
+    private var rowSource: PlainRows?
+
+    /// [EN] A table of `count` plain rows. [CN] 共 `count` 行普通行的表格。
+    private final class PlainRows: NSObject, UITableViewDataSource {
+        private let count: Int
+        init(count: Int) { self.count = count }
+        func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { count }
+        func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+            UITableViewCell(style: .default, reuseIdentifier: nil)
+        }
+    }
+
+    /**
+     * [EN] The bottom of the navigation bar and the top of the tab bar, in the window's coordinates.
+     * [CN] 导航栏的底边与标签栏的顶边，以窗口坐标表示。
+     */
+    private func barEdges(navigation: UINavigationController, tabs: UITabBarController, in window: UIWindow)
+        -> (navigationBottom: CGFloat, tabTop: CGFloat) {
+        let navigationBar = navigation.navigationBar
+        let tabBar = tabs.tabBar
+        return (navigationBar.convert(navigationBar.bounds, to: window).maxY,
+                tabBar.convert(tabBar.bounds, to: window).minY)
+    }
+
     /**
      * [EN] A tab bar controller, a navigation controller, and a table in a window of 375 x 667 at the largest text size. The
-     *      placeholder is put in the table with the given placement.
-     * [CN] 375 x 667 窗口中的标签栏控制器、导航控制器和表格，字体为最大。占位视图按给定位置放进表格。
+     *      placeholder is put in the table with the given placement. `rows` gives the table that many rows, so that it scrolls.
+     * [CN] 375 x 667 窗口中的标签栏控制器、导航控制器和表格，字体为最大。占位视图按给定位置放进表格。`rows` 给表格相应的行数，使其可以滚动。
      */
-    private func tabHosting(_ stack: CYLPlaceholderStackView, placement: TablePlacement)
+    private func tabHosting(_ stack: CYLPlaceholderStackView, placement: TablePlacement, rows: Int = 0)
         -> (window: UIWindow, tabs: UITabBarController, navigation: UINavigationController, table: UITableView) {
         let tableController = UITableViewController(style: .plain)
         let navigation = UINavigationController(rootViewController: tableController)
@@ -254,6 +285,11 @@ final class CYLPlaceholderStackScrollTests: XCTestCase {
         window.makeKeyAndVisible()
         window.layoutIfNeeded()
         let table = tableController.tableView!
+        if rows > 0 {
+            rowSource = PlainRows(count: rows)
+            table.dataSource = rowSource
+            table.reloadData()
+        }
         table.addSubview(stack)
         switch placement {
         case .frameLayoutGuide:
@@ -305,5 +341,146 @@ final class CYLPlaceholderStackScrollTests: XCTestCase {
                                         navigationBarBottom - 0.5,
                                         "\(placement): the first component is not under the navigation bar")
         }
+    }
+
+    func testTallStackUnderTheBarsKeepsItsOffsetAtFractionalPositions() throws {
+        // [EN] Offsets a third of a point past a whole point. The covered insets used to be computed from the moving offset,
+        //      and their rounding could reset the offset to the top in the middle of a scroll.
+        // [CN] 偏离整数点三分之一个点的偏移。遮住的内缩量以前由移动的偏移计算，其舍入可能在滚动中途把偏移重置到顶部。
+        for placement in TablePlacement.allCases {
+            let stack = tallStack()
+            let host = tabHosting(stack, placement: placement)
+            defer { host.window.isHidden = true }
+            let scroll = try scrollView(in: stack)
+            let inset = scroll.contentInset
+            let top = -inset.top
+            let end = scroll.contentSize.height + inset.bottom - scroll.bounds.height
+            XCTAssertGreaterThan(end - top, 60, "\(placement): precondition: the stack scrolls a long way")
+
+            let step = max(1, Int((end - top) / 40))
+            for whole in stride(from: 0, to: Int(end - top), by: step) {
+                let y = top + CGFloat(whole) + 1.0 / 3.0
+                guard y < end else { break }
+                scroll.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+                host.window.layoutIfNeeded()
+                XCTAssertEqual(scroll.contentOffset.y, y, accuracy: 0.01, "\(placement): the offset stays at \(y)")
+                XCTAssertEqual(scroll.contentInset.top, inset.top, accuracy: 0.5, "\(placement): the top inset does not change")
+            }
+
+            // [EN] A third of a point from either end, the first and the last component are still clear of the bars.
+            // [CN] 离任一端三分之一个点时，第一个与最后一个组件仍未被栏遮住。
+            let bars = barEdges(navigation: host.navigation, tabs: host.tabs, in: host.window)
+            let navigationBottom = bars.navigationBottom
+            let tabTop = bars.tabTop
+            let firstComponent = try XCTUnwrap(stack.componentViews.first)
+            scroll.setContentOffset(CGPoint(x: 0, y: top + 1.0 / 3.0), animated: false)
+            host.window.layoutIfNeeded()
+            XCTAssertGreaterThanOrEqual(firstComponent.convert(firstComponent.bounds, to: host.window).minY,
+                                        navigationBottom - 0.5, "\(placement): the first component is not under the navigation bar")
+            let lastButton = try XCTUnwrap(stack.componentViews.last { $0.isTapInteractive })
+            scroll.setContentOffset(CGPoint(x: 0, y: end - 1.0 / 3.0), animated: false)
+            host.window.layoutIfNeeded()
+            XCTAssertLessThanOrEqual(lastButton.convert(lastButton.bounds, to: host.window).maxY, tabTop + 0.5,
+                                     "\(placement): the last button is not behind the tab bar")
+        }
+    }
+
+    func testReloadPlacementMeasuresTheBarsAtRestNotWhereTheTableIsScrolled() throws {
+        // [EN] The placeholder stays in the table's content while the table scrolls, so the bars move over it. Its insets are
+        //      the ones at the table's rest position and do not follow the table's offset.
+        // [CN] 表格滚动时占位图留在表格内容中，因此栏会移过它。它的内缩量是表格静止位置的值，不随表格的偏移而变。
+        let stack = tallStack()
+        let host = tabHosting(stack, placement: .frameAtOrigin, rows: 60)
+        defer { host.window.isHidden = true }
+        let scroll = try scrollView(in: stack)
+        XCTAssertGreaterThan(host.table.contentSize.height, host.table.bounds.height, "precondition: the table scrolls")
+        let rest = scroll.contentInset
+
+        for offset in [CGFloat(120), 260, 400] {
+            host.table.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
+            host.window.layoutIfNeeded()
+            // [EN] A layout pass of the placeholder, as a reload makes, measures the insets again.
+            // [CN] 占位图的一次布局（如刷新所做的）会重新测量内缩量。
+            scroll.setNeedsLayout()
+            host.window.layoutIfNeeded()
+            XCTAssertEqual(scroll.contentInset.top, rest.top, accuracy: 0.5,
+                           "with the table at offset \(offset), the top inset is the one at its rest position")
+            XCTAssertEqual(scroll.contentInset.bottom, rest.bottom, accuracy: 0.5,
+                           "with the table at offset \(offset), the bottom inset is the one at its rest position")
+        }
+    }
+
+    // MARK: - Hosted in a plain page under the bars
+
+    /**
+     * [EN] A plain page (not a table or collection view) in a navigation controller under a tab bar controller, at the largest
+     *      text size. The placeholder fills the page, so the bars lie over it.
+     * [CN] 普通页面（不是表格或集合视图）位于标签栏控制器之下的导航控制器中，字体为最大。占位视图铺满页面，因此栏覆盖其上。
+     */
+    private func plainPageHosting(_ stack: CYLPlaceholderStackView)
+        -> (window: UIWindow, tabs: UITabBarController, navigation: UINavigationController) {
+        let page = UIViewController()
+        let navigation = UINavigationController(rootViewController: page)
+        let tabs = UITabBarController()
+        tabs.viewControllers = [navigation]
+        tabs.setOverrideTraitCollection(
+            UITraitCollection(preferredContentSizeCategory: .accessibilityExtraExtraExtraLarge), forChild: navigation)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 375, height: 667))
+        window.rootViewController = tabs
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        page.view.addSubview(stack)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: page.view.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: page.view.bottomAnchor)
+        ])
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        window.layoutIfNeeded()
+        window.layoutIfNeeded()
+        return (window, tabs, navigation)
+    }
+
+    func testTallStackInAPlainPageKeepsItsFirstAndLastComponentsClearOfTheBars() throws {
+        // [EN] Outside a table or collection view, the bars are still the safe area: the tall stack scrolls inside them.
+        // [CN] 在表格或集合视图之外，栏仍是安全区：高的堆叠在栏之间滚动。
+        let stack = tallStack()
+        let host = plainPageHosting(stack)
+        defer { host.window.isHidden = true }
+        let scroll = try scrollView(in: stack)
+        XCTAssertGreaterThan(stack.safeAreaInsets.top, 0, "precondition: the page extends under the navigation bar")
+        XCTAssertGreaterThan(stack.safeAreaInsets.bottom, 0, "precondition: the page extends under the tab bar")
+        XCTAssertTrue(scroll.isScrollEnabled, "the stack is taller than the clear part")
+        let bars = barEdges(navigation: host.navigation, tabs: host.tabs, in: host.window)
+
+        let lastButton = try XCTUnwrap(stack.componentViews.last { $0.isTapInteractive })
+        scroll.setContentOffset(CGPoint(x: 0, y: scroll.contentSize.height + scroll.contentInset.bottom - scroll.bounds.height),
+                                animated: false)
+        host.window.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(lastButton.convert(lastButton.bounds, to: host.window).maxY, bars.tabTop + 0.5,
+                                 "the last button is not behind the tab bar")
+
+        scroll.setContentOffset(CGPoint(x: 0, y: -scroll.contentInset.top), animated: false)
+        host.window.layoutIfNeeded()
+        let firstComponent = try XCTUnwrap(stack.componentViews.first)
+        XCTAssertGreaterThanOrEqual(firstComponent.convert(firstComponent.bounds, to: host.window).minY,
+                                    bars.navigationBottom - 0.5, "the first component is not under the navigation bar")
+    }
+
+    func testShortStackInAPlainPageUnderTheBarsStaysCenteredInTheWholeView() throws {
+        // [EN] A short stack is not moved by the bars: it stays centered in the whole page, as on master.
+        // [CN] 较短的堆叠不因栏而移动：它与 master 相同，仍在整个页面中居中。
+        let stack = CYLPlaceholderStackView(components: [CYLPlaceholderComponent.hint(text: "Offline"),
+                                                         CYLPlaceholderComponent.button(title: "Retry", style: .filled, action: .retry)],
+                                            actions: nil)
+        let host = plainPageHosting(stack)
+        defer { host.window.isHidden = true }
+        let scroll = try scrollView(in: stack)
+        XCTAssertFalse(scroll.isScrollEnabled, "a short stack does not scroll")
+        XCTAssertEqual(scroll.contentInset.top, 0, accuracy: 0.5, "a short stack in a plain page is not inset")
+        let items = stack.stackView.convert(stack.stackView.bounds, to: stack)
+        XCTAssertEqual(items.midY, stack.bounds.midY, accuracy: 1, "the items are centered in the whole page")
     }
 }
