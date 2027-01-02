@@ -48,6 +48,205 @@ class CYLRefreshContainerViewTest {
         return view
     }
 
+    // [EN] A parent like React Native's views: while `frozen`, requestLayout() stops here and goes no higher.
+    // [CN] 像 React Native 视图一样的父视图：`frozen` 时 requestLayout() 到此为止，不再向上传递。
+    private class ReactLikeParent(context: android.content.Context) : android.widget.FrameLayout(context) {
+        var frozen = false
+        override fun requestLayout() {
+            if (!frozen) super.requestLayout()
+        }
+    }
+
+    @Test
+    fun theRestingHeaderAboveTheContainerTakesNoReactTouch() {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val chip = android.view.View(activity).apply { id = 2 }
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        view.addView(ScrollView(activity))
+        root.addView(chip, LinearLayout.LayoutParams(200, 100))
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        val rest = "the header rests over the chip: ${header.top} ${header.height}"
+        assertTrue(rest, header.top < -10 && header.height > 0)
+        val y = view.top - 10f
+        assertEquals(2, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, y, root))
+    }
+
+    // [EN] Chips above a classic container, whose resting header lies over the second row, keep their React touch: the
+    //      header's band outside the container must not take it (the page sets the style after the first layout).
+    // [CN] 容器上方的标签（经典样式的静止头部盖在第二行上）保留 React 触摸：容器外的头部区域不能抢走它（页面在首次布局后设置样式）。
+    @Test
+    fun aSecondRowChipAboveTheClassicHeaderTakesTheReactTouch() {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val title = android.view.View(activity).apply { id = 2 }
+        val chips = android.widget.FrameLayout(activity).apply { id = 5 }
+        chips.addView(android.view.View(activity).apply { id = 6 }, android.widget.FrameLayout.LayoutParams(200, 40))
+        chips.addView(
+            android.view.View(activity).apply { id = 7 },
+            android.widget.FrameLayout.LayoutParams(200, 40).apply { topMargin = 40 }
+        )
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        view.addView(ScrollView(activity))
+        root.addView(title, LinearLayout.LayoutParams(200, 50))
+        root.addView(chips, LinearLayout.LayoutParams(200, 80))
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        view.setHeaderStyle("classic")
+        view.setFooterStyle("classic")
+        view.setLoadMoreEnabled(true)
+        view.applyStyles()
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        val headerTop = view.top + header.top
+        assertTrue("the header rests over the second row: top $headerTop height ${header.height}", headerTop < 90 && header.height > 0)
+        assertEquals(6, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 70f, root))
+        assertEquals(7, com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 110f, root))
+    }
+
+    // [EN] The tag React Native's hit test finds in the middle of a list under a container whose styles were set
+    //      after the first layout, as the chips do; 4 is the list's row, 3 the container.
+    // [CN] 样式在首次布局后设置（同点击样式按钮）时，React Native 命中测试在列表中部找到的标签；4 是列表行，3 是容器。
+    private fun tagOverTheList(style: String): Int {
+        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }
+        val view = CYLRefreshContainerView(activity).apply { id = 3 }
+        val list = ScrollView(activity)
+        list.addView(android.view.View(activity).apply { id = 4; minimumHeight = 2000 })
+        view.addView(list)
+        root.addView(view, LinearLayout.LayoutParams(200, 600))
+        activity.setContentView(root)
+        idle(100)
+        view.setHeaderStyle(style)
+        view.setFooterStyle(style)
+        view.setLoadMoreEnabled(true)
+        view.applyStyles()
+        idle(100)
+        val header = view.cyl_header!!.view as android.view.View
+        assertTrue("header ${header.width} x ${header.height}", header.width > 0 && header.height > 0)
+        return com.facebook.react.uimanager.TouchTargetHelper.findTargetTagForTouch(100f, 300f, root)
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchUnderTheMaterialOverlay() {
+        assertEquals(4, tagOverTheList("material"))
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchWithATranslateHeader() {
+        assertEquals(4, tagOverTheList("classic"))
+    }
+
+    @Test
+    fun aListRowTakesTheReactTouchWithEveryOtherStyleButRive() {
+        for (style in listOf("cupertino", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus")) {
+            assertEquals(style, 4, tagOverTheList(style))
+        }
+    }
+
+    @Test
+    fun aStyleSetAfterTheFirstLayoutGivesTheHeaderAndFooterASize() {
+        val parent = ReactLikeParent(activity)
+        val view = CYLRefreshContainerView(activity)
+        view.addView(ScrollView(activity))
+        parent.addView(view)
+        activity.setContentView(parent)
+        idle(100)
+        parent.frozen = true
+
+        view.setHeaderStyle("material")
+        view.setFooterStyle("material")
+        view.applyStyles()
+        idle(100)
+
+        val header = view.cyl_header!!.view as android.view.View
+        val footer = view.cyl_footer!!.view as android.view.View
+        assertTrue("header ${header.width} x ${header.height}", header.width > 0 && header.height > 0)
+        assertTrue("footer ${footer.width} x ${footer.height}", footer.width > 0 && footer.height > 0)
+    }
+
+    @Test
+    fun aChildLayoutRequestIsLaidOutOnceAndDoesNotRepeatWithoutEnd() {
+        val parent = ReactLikeParent(activity)
+        val view = CYLRefreshContainerView(activity)
+        var passes = 0
+        var asking = false
+        // Content that asks for a layout from its own onLayout, itself and the container; the limit keeps a repeat
+        // from hanging the test.
+        val content = object : ScrollView(activity) {
+            override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+                super.onLayout(changed, l, t, r, b)
+                if (asking && ++passes < 50) {
+                    requestLayout()
+                    view.requestLayout()
+                }
+            }
+        }
+        view.addView(content)
+        parent.addView(view)
+        activity.setContentView(parent)
+        idle(100)
+        parent.frozen = true
+        asking = true
+
+        // The child's own request reaches the container; only the container's posted pass can lay the child out again.
+        content.requestLayout()
+        idle(100)
+
+        assertEquals(1, passes)
+    }
+
+    // Runs the main looper's queued tasks one by one and returns how many ran: the layout passes that the requests posted.
+    private fun passesPostedBy(requests: Int, view: CYLRefreshContainerView): Int {
+        val looper = shadowOf(android.os.Looper.getMainLooper())
+        idle(100)
+        repeat(requests) { view.requestLayout() }
+        var ran = 0
+        while (!looper.isIdle) {
+            looper.runOneTask()
+            ran++
+        }
+        return ran
+    }
+
+    // [EN] Layout requests made while one pass waits post one pass: five requests queue as many tasks as one.
+    // [CN] 一次布局等待期间的布局请求只投递一次布局：五次请求排队的任务数与一次相同。
+    @Test
+    fun layoutRequestsWhileOnePassWaitsPostOnePass() {
+        val parent = ReactLikeParent(activity)
+        val view = CYLRefreshContainerView(activity)
+        view.addView(ScrollView(activity))
+        parent.addView(view)
+        activity.setContentView(parent)
+        idle(100)
+        parent.frozen = true
+
+        assertEquals(1, passesPostedBy(1, view))
+        assertEquals(1, passesPostedBy(5, view))
+    }
+
+    // [EN] With no width or no height the posted pass does nothing: the layout request stays, as no layout() ran.
+    // [CN] 宽或高为零时，投递的布局过程什么也不做：未执行 layout()，布局请求保持不变。
+    @Test
+    fun aLayoutRequestAtZeroWidthOrHeightDoesNothing() {
+        for ((width, height) in listOf(0 to 600, 200 to 0)) {
+            val parent = ReactLikeParent(activity)
+            val view = CYLRefreshContainerView(activity)
+            view.addView(ScrollView(activity))
+            parent.addView(view, android.widget.FrameLayout.LayoutParams(width, height))
+            activity.setContentView(parent)
+            idle(100)
+            assertEquals(width to height, view.width to view.height)
+            parent.frozen = true
+
+            view.requestLayout()
+            idle(100)
+
+            assertTrue("$width x $height", view.isLayoutRequested)
+        }
+    }
+
     @Test
     fun theIosNamedHeaderIsAttached() {
         val view = container()

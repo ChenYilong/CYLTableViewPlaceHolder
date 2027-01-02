@@ -3,6 +3,7 @@ package com.cyl.placeholder.reactnative
 import android.content.Context
 import android.graphics.Canvas
 import android.view.View
+import android.view.ViewGroup
 import com.cyl.refresh.CYLRefreshAutoNormalFooter
 import com.cyl.refresh.CYLRefreshBackFooter
 import com.cyl.refresh.CYLRefreshFooter
@@ -12,6 +13,8 @@ import com.cyl.refresh.CYLRefreshStyle
 import com.cyl.refresh.cyl_footer
 import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
+import com.cyl.refresh.layout.api.RefreshComponent
+import com.cyl.refresh.layout.constant.SpinnerStyle
 
 /**
  * The native container a React Native scroll view sits in: a [CYLRefreshLayout] whose first child is the scroll view, with
@@ -75,10 +78,36 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
     // The refresh JavaScript asked for runs its refreshing block later; that block must not call onRefresh back.
     private var askedByJs = false
     private var loadAskedByJs = false
+    // The layout pass waiting in requestLayout(). Declared before init, which may ask for a layout.
+    private var layoutPosted = false
 
     init {
         installHeader(header)
         installFooter(footer)
+    }
+
+    // [EN] React Native's views ignore requestLayout() and only lay out what React itself changes, so a header or
+    //      footer added after the first layout (a style prop changing) stayed 0 x 0: the container measures and lays
+    //      itself out again.
+    // [CN] React Native 的视图忽略 requestLayout()，只布局 React 自己改动的视图，所以首次布局之后添加的头部或尾部（样式属性改变）
+    //      一直是 0 x 0：这里让容器自己重新测量并布局。
+    // [EN] At most one pass waits: a request made while one waits adds none, since that pass lays out the current state.
+    //      The flag is cleared when the pass starts, so a request made during the pass posts the next one.
+    // [CN] 最多只等待一次布局：等待期间的请求不再新增，因为该次布局会处理当前状态。标志在布局开始时清除，
+    //      因此布局过程中的请求会投递下一次布局。
+    override fun requestLayout() {
+        super.requestLayout()
+        if (layoutPosted) return
+        layoutPosted = true
+        post {
+            layoutPosted = false
+            if (width == 0 || height == 0) return@post
+            measure(
+                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+            )
+            layout(left, top, right, bottom)
+        }
     }
 
     private fun installHeader(new: CYLRefreshHeader) {
@@ -91,6 +120,7 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         new.secondaryCloseTriggerOffset = secondaryCloseTrigger
         new.secondaryView = floorChild
         cyl_header = new
+        passReactTouches(new.view)
     }
 
     private fun installFooter(new: CYLRefreshFooter) {
@@ -107,8 +137,26 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
             back.secondaryView = footerFloorChild
         }
         cyl_footer = new
+        passReactTouches(new.view)
         // Off until the `loadMoreEnabled` prop turns it on, so a container without a footer behaves as before.
         setEnableLoadMore(loadMoreOn)
+    }
+
+    // [EN] A MatchLayout header or footer (Material) lies over the whole list, and React Native's hit test would stop
+    //      at it, so no row got a press. That hit test takes a disabled view as `box-none` (its children only);
+    //      with the whole overlay disabled, the list under it is found. From reading the code, Android's own touch
+    //      dispatch already reached the list; not verified on a device.
+    // [CN] MatchLayout 头部或尾部（Material）盖住整个列表，React Native 的命中测试会停在它上面，列表行收不到点击。
+    //      该命中测试把禁用的视图当作 `box-none`（只看其子视图）；整个覆盖层都禁用后，就能找到下面的列表。
+    //      从代码看，Android 自身的触摸分发本来就能到达列表；未在设备上验证。
+    private fun passReactTouches(component: RefreshComponent) {
+        if (component.spinnerStyle == SpinnerStyle.MatchLayout) disableAll(component.view)
+    }
+
+    // The drawn footer is a wrapper around a full-size header view, so the children are disabled too.
+    private fun disableAll(view: View) {
+        view.isEnabled = false
+        (view as? ViewGroup)?.let { group -> for (i in 0 until group.childCount) disableAll(group.getChildAt(i)) }
     }
 
     /** The `headerStyle` prop: a [CYLRefreshStyle] key; null or an unknown name keeps the default header. Applied by [applyStyles]. */
@@ -293,6 +341,17 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         super.dispatchDraw(canvas)
         canvas.restore()
     }
+
+    // [EN] The core layout sets clipChildren = false. React Native's hit test reads this getter, so it returns true;
+    //      in theRestingHeaderAboveTheContainerTakesNoReactTouch a touch above the container then reaches the view
+    //      there, not the resting header. The cause of the second-row chip behaviour on a fresh open is not explained,
+    //      and this override is not verified on a device. The flag itself stays false and is not set here; no draw test
+    //      covers that drawing is the same with this override.
+    // [CN] 内核布局设置 clipChildren = false。React Native 的命中测试读取此 getter，因此返回 true；在
+    //      theRestingHeaderAboveTheContainerTakesNoReactTouch 中，容器上方的触摸随之到达那里的视图，而不是静止的头部。
+    //      首次打开时第二行样式按钮现象的原因尚未查明，此覆盖也未在设备上验证。标志位本身仍为 false，这里不修改；
+    //      没有绘制测试验证此覆盖后绘制结果不变。
+    override fun getClipChildren(): Boolean = true
 
     /**
      * Whether the pull is on.
