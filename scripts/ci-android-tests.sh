@@ -11,6 +11,7 @@
 #                       CrossPlatform/harmonyos-cyltabbar/classifymenu.pin)
 #   clone-classifymenu  CollectionViewClassifyMenu at the commit in android/classifymenu.commit, retried
 #   unit-tests          :placeholder, :merged, :merged-example tests and :merged-rive compile, retried on download errors
+#   compile-androidtest :placeholder's instrumented test sources (src/androidTest) compiled, not run: CI has no device
 #   build-example       :merged-example:assembleDebug and :merged-r8-check:assembleRelease (a minified app without the optional libraries)
 #   publish             this repository's modules and the tab bar's :cylutils, :cylbadge, :cylanimateditem to Maven local
 #   rn-tests            the React Native library's unit tests (CrossPlatform/react-native-cylplaceholder/android)
@@ -116,6 +117,12 @@ unit_tests() {
   return 1
 }
 
+# Compile only, no device: the instrumented test sources (src/androidTest) of :placeholder, the one module that has them
+# (:merged and :merged-example have none). The connected tests need an emulator, so CI does not run them.
+compile_androidtest() {
+  (cd "$ROOT/android" && bash ./gradlew --no-daemon "${GRADLE_DIRS[@]}" :placeholder:compileDebugAndroidTestKotlin)
+}
+
 build_example() {
   (cd "$ROOT/android" && bash ./gradlew --no-daemon "${GRADLE_DIRS[@]}" :merged-example:assembleDebug :merged-r8-check:assembleRelease)
 }
@@ -175,6 +182,7 @@ run_step() {
     clone-tabbar) clone_tabbar ;;
     clone-classifymenu) clone_classifymenu ;;
     unit-tests) unit_tests ;;
+    compile-androidtest) compile_androidtest ;;
     build-example) build_example ;;
     publish) publish ;;
     rn-tests) rn_tests ;;
@@ -182,7 +190,7 @@ run_step() {
     rn-ts-tests) rn_ts_tests ;;
     flutter-tests) flutter_tests ;;
     web-tests) web_tests ;;
-    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests rn-ts-tests flutter-tests web-tests; do
+    all) for s in clone-tabbar clone-classifymenu unit-tests compile-androidtest build-example publish rn-tests miniprogram-tests rn-ts-tests flutter-tests web-tests; do
            echo "=== $s"; run_step "$s"; echo "=== $s passed"
          done ;;
     *) echo "unknown step: $1 (see the header of $0)" >&2; return 2 ;;
