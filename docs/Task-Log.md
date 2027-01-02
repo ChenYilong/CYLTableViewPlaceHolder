@@ -204,6 +204,39 @@
 
 ## 任务 / Tasks
 
+### 2027-01-03 Review round for PR 139 at head `09f0b923`: advisor review, docs findings F1-F5 (TODO until the GitHub CI on the pushed head is green and every review thread has a reply, branch `fix/harmonyos-delayed-dismiss-parity`, pull request #139, ready, base `master`)
+
+- **Prompt (verbatim task text):**
+
+````text
+then continue fix todo
+````
+
+- **Requirements:** the TODO of the 2027-01-02 fix round above stays open until the GitHub CI on the pushed head is green. In this round: apply the accepted findings of the advisor review, run the checks, push one fast-forward, reply to every review thread, run one more advisor round on the fix diff, then stop. Not changed: the HUD code (still the code of `8377f528`), the merge, the draft or ready state, the CI runs (no rerun, no re-request, no `gh run cancel`), force pushes, the iOS code, and the owner's Known limit in `docs/Placeholder-HUD.md` row 125, word for word.
+- **Review:** the advisor reviewed the full diff of `09f0b923` (`git diff master...HEAD`, 1172 lines) and posted a review as `COMMENT`, headed "Review by the advisor" (review 6590214004, 7 inline comments on `docs/Placeholder-HUD.md` and `CHANGELOG.md`). Findings and what was done:
+  - **F1**, row 123 (EN and CN): `showSuccess` is now `showSuccessWithStatus`. Fixed.
+  - **F2**, CHANGELOG 74 and 75 (EN and CN): the "Fixed" bullet named only "a show of another state, or a show while the HUD is not shown or waiting". It now names the whole supersede list: a result, components or a scenario show; a show that is not a repeat of the state shown or waiting; a top bar over a box progress; a top bar shown again while it fades. Fixed.
+  - **F3**, a top bar shown again while it fades supersedes a delayed dismiss (`CYLPlaceholderHUD.ets`, the `|| this.topBarFading` clause at line 1086; iOS `present()` while fading out). It was not documented. Added to CHANGELOG 93 and 94, row 121 and row 123 (EN and CN). Fixed.
+  - **F4**, the loading-repeat residual was stated too broadly. Only `show` and `showWithStatus` rebuild the loading view; a negative `showProgress` repeat updates in place (`CYLPlaceholderHUD.ets`, about lines 607-612). The scope is narrowed in CHANGELOG 93 and 94, row 125 (EN) and the PR body residual. The difference itself is unchanged. Fixed.
+  - **F5**, row 123 had dropped "(shown or waiting)" from the top-bar clause. Restored (EN and CN). Fixed.
+- **Owner question, not changed:** the Known limit in row 125 and in the PR body says that a show of the same state during the fade-out does not supersede a delayed dismiss. A top bar shown again while it fades does supersede one on HarmonyOS, as on iOS. Whether the Known limit should say so is the owner's decision; its text is unchanged here.
+- **`.gitignore`:** CYLTabBarController master is now `dcba8731` (was `3be33ae`). Compared again: the same 10 patterns are missing, all intentionally left out (CYLTabBarController-only example and Flutter paths). The section comment now says 2027-01-03, head `dcba8731`. No new pattern applies.
+- **Checks on this head (Windows session):**
+  - `scripts/build.sh test`: `cylplaceholder` 181 tests, 0 failures, 0 errors; `entry` 3 tests, 0 failures, 0 errors; exit 0. No code has changed since `8377f528`.
+  - Docs navigation (the five `run:` steps of the job in `ios.yml`, run with `py -3` and `PYTHONUTF8=1`): all rc 0. `update-docs-navigation.py --check` reports 30 documents; `check_doc_comments.py` 1338 of 1338 documented; `ios-api-map.py --check` 885 / 886; `android-api-map.py --check` 860 symbols, score 100; `ios-android-parity.py --check` score 100, 0 TODO of 649.
+  - Localization files (the three `run:` steps): `check_localizations.py`, `check_package_licenses.py` (11 packages carry LICENSE, 11 third-party licenses ship, 4 copied packages keep their upstream LICENSE, 7 manifests declare MIT) and `check_resources.py` (411 files identical to the iOS core bundle): all rc 0.
+  - `harmony-l10n-check.js`: rc 0, 89 keys used, all present in 7 languages.
+  - markdownlint-cli2: `CHANGELOG.md` and `docs/Placeholder-HUD.md` 9 findings, the same 9 as before (pre-existing). `docs/Task-Log.md` 217 findings, the same count as before this entry; none in the new entry.
+  - ArkTS build warnings: `CYLPlaceholderHUDView.ets` lines 149 and 153. That file is not in this PR's diff (0 lines), and the previous clean run shows the same warnings, so they come from `master`. None in `CYLPlaceholderHUD.ets`.
+- **Noticed, not changed (behaviour, not docs):**
+  - HarmonyOS does not vibrate for an info show (iOS does for a warning), and it needs a non-null presenter. Pre-existing; the haptic timing matches iOS.
+  - On the first `show(1)`, iOS zeroes `activityCount` (`dismissAnimated`) and HarmonyOS does not, so the progress values reported differ. A repeat `showProgress(1)` during the top-bar fill is a no-op on both.
+  - iOS bumps the generation again when the fill completes; HarmonyOS does not, so a dismiss asked during the fill is not superseded at the fill's end on HarmonyOS.
+  - A non-grace `showProgressStatus` path does not cancel a pending grace timer (on `master` and on HEAD; pre-existing). This PR extends that behaviour to result, components and scenario waits.
+  - CI parity: no workflow in `.github/workflows/` builds HarmonyOS or runs its host tests. The local host tests above are the only check of this code.
+- **Not run:** the iOS jobs, `Lint`, SonarCloud (GitHub), a HarmonyOS device or emulator run (row 125 TODO).
+- **CI:** the runs of the pushed head are still pending (macOS jobs queued, see the 2027-01-02 fix round). Superseded runs for the owner to cancel: `! gh run cancel 53255972583; gh run cancel 53255972596; gh run cancel 53253559106; gh run cancel 53253559088; gh run cancel 53246484293; gh run cancel 53242314976`. The runs of `09f0b923` (53262899421, 53262899413) are superseded by the new head.
+
 ### 2027-01-02 Fix round for PR 139, Mac read-only review at head `7cff1cc9`: grace and timed hide order, setStatus on a waiting show, guard tests (TODO until the GitHub CI on the pushed head is green, branch `fix/harmonyos-delayed-dismiss-parity`, pull request #139, ready, base `master`)
 
 - **Prompt (verbatim task text; the Orca worker preamble is left out; Orca task `task_4b481ef776ca`, dispatch `ctx_8f6649d8f376`):**
