@@ -158,6 +158,31 @@ cloud-only OneDrive files.
 | Chrome caches (`User Data\Default`, `Guest Profile`: `Cache`, `Code Cache`, `GPUCache`) | Default: 0.25 + 0.31 + 0.01 GB; Guest: 0.00 GB | Only the cache folders; the profile is not touched. |
 | OneDrive, all folders except `Documents\GitHub` | logical 234.51 GB, stored here 190.94 GB | Largest: `ai` 133.21 GB; `AUT Class` 82.52 GB logical (45.66 GB here); `Documents\AI-SOFTWARE` 7.67 GB; `Documents\linux` 6.07 GB logical, 0.00 GB here (cloud-only); `Documents\WeChat Files` 1.04 GB (chat data). |
 
+Every OneDrive folder except `Documents\GitHub` (logical size / stored on this PC, GB):
+
+| Folder | Logical | Stored here |
+| --- | --- | --- |
+| OneDrive root (files directly in it) | 0.02 | 0.00 |
+| `ai` | 133.21 | 133.21 |
+| `AUT Class` | 82.52 | 45.66 |
+| `Microsoft Teams Chat Files` | 0.41 | 0.29 |
+| `personal` | 0.89 | 0.45 |
+| `Pictures` | 0.01 | 0.01 |
+| `TC` | 0.06 | 0.00 |
+| `文档` (folder name in Chinese) | 0.54 | 0.54 |
+| `Apps`, `Attachments`, `Desktop`, `Documents - Cloud Computing`, `Microsoft Copilot Chat Files`, `Microsoft Teams` (Chinese-named folder), `Recordings` | 0.00 each | 0.00 each |
+| `Documents` (files directly in it) | 0.06 | 0.06 |
+| `Documents\adhd` | 1.65 | 1.65 |
+| `Documents\AI-SOFTWARE` | 7.67 | 7.67 |
+| `Documents\az204` | 0.02 | 0.00 |
+| `Documents\linux` | 6.07 | 0.00 (cloud-only) |
+| `Documents\Math` | 0.01 | 0.01 |
+| `Documents\PowerShell` | 0.28 | 0.28 |
+| `Documents\WeChat Files` | 1.04 | 1.04 |
+| `Documents\win-x64-OpenRive-Setup` and ` (1)` | 0.06 each | 0.06 each |
+| `Documents\Default Project`, `My Digital Editions`, `Python Scripts`, `READING`, `Strata` | 0.00 each | 0.00 each |
+| Total (folders; loose files counted above) | 234.51 | 190.94 |
+
 Deleting a file inside the OneDrive folder also deletes it from the cloud. To free the local space without losing data,
 use "Free up space" in File Explorer (it makes the files cloud-only). The local figure is the one that "Free up space"
 would free.
