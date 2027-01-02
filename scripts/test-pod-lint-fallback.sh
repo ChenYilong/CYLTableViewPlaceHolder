@@ -2,9 +2,13 @@
 # Usage: bash scripts/test-pod-lint-fallback.sh   (SCRIPT_UNDER_TEST=<file> tests another copy of pod-lint.sh)
 # Tests `pod-lint.sh xcframework` on a throwaway repository. Carthage, xcodebuild and the CYLTabBarController build are stubs,
 # so no real Carthage or Xcode starts. The rsync copy and the tar fallback (rsync forced to fail) must give the same tree:
-# symlinks kept, no AppleDouble files, no extended attributes, no Examples/Example-* demos. Exit codes: 0 all pass, 1 a case failed.
+# symlinks kept, no AppleDouble files, no extended attributes, no Examples/Example-* demos. Exit codes: 0 all pass or skipped, 1 a case failed.
+# It needs rsync and zip; without them it prints SKIP and exits 0 (the runner image is not guaranteed to have them).
 set -euo pipefail
-if ! command -v rsync >/dev/null || ! command -v zip >/dev/null; then echo "FAIL: needs rsync and zip" >&2; exit 1; fi
+if ! command -v rsync >/dev/null || ! command -v zip >/dev/null; then
+  echo "SKIP: test-pod-lint-fallback.sh needs rsync and zip; this machine lacks them, so the copy paths were not compared."
+  exit 0
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCRIPT="${SCRIPT_UNDER_TEST:-$ROOT/scripts/pod-lint.sh}"
 REAL_RSYNC=$(command -v rsync)
