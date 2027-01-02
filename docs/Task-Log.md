@@ -6386,7 +6386,7 @@ Report back in your final message:
 - **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
 - **Drawing is not verified on a device or emulator, and no capture is in the repository.** The Windows session reported a run on an API 37 x86_64 emulator (2026-12-27, `d71dbab1` and `28d00bfb`), but no capture of it is stored, so it does not count as proof. **Proof:** unit tests only; 36 Android tests passed then, and without the override the two new ones failed.
 - TODO: The held-drag footer clipping predates this pull request (reported, not verified: no capture): it was also seen on `7607bd12`, a `master` commit from before this work. During the held drag the drawn footers were reported clipped to the footer height: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
-- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Code changed on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. The cause of the second-row chip behaviour is not explained. Score 0.
+- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. The code change is the `getClipChildren()` override in `CYLRefreshContainerView.kt` (comment from line 338, function at line 347); it has a Robolectric test only; there is no device or emulator proof; the cause of the chip behaviour is not explained. Open, score 0.
 
 ### 2027-01-01 PR 111: second-row chips and review fixes (branch `fix/rn-refresh-style-layout`)
 
@@ -6405,8 +6405,8 @@ When done, report by message: the new PR 111 head SHA; the new second-floor PR l
 ```
 
 - **Context:** base head `b16226b6`. Acceptance: 100 = all five done and a second-row chip seen to respond on a fresh open on Android; 60 = all five done, with a test that fails without the chip fix.
-- **Acceptance status:** 60 met. 100 open: a second-row chip has not been seen to respond on a device or emulator.
-- **Second-row chips:** The cause of the second-row chip behaviour is not explained. The container's `getClipChildren()` now returns true, so React Native 0.76.9's `TouchTargetHelper` does not look for touches in children outside the container (shown by a unit test, not seen on a device).
+- **Acceptance status:** 60 not met: no test fails without a chip fix. `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails without the `getClipChildren()` override, but it guards a touch above the container, not a chip, and `RefreshStylesPage.tsx` has comment changes only. 100 open: a second-row chip has not been seen to respond on a device or emulator.
+- **Second-row chips:** The code change is the `getClipChildren()` override in `CYLRefreshContainerView.kt` (comment from line 338, function at line 347); it has a Robolectric test only; there is no device or emulator proof; the cause of the chip behaviour is not explained. The unit test shows only that React Native 0.76.9's `TouchTargetHelper` does not look for touches in children outside the container.
 - **Result (2027-01-01):** 37 Android tests pass; with the `getClipChildren()` override removed only `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails. `rn-ts-tests` 51 + 4 pass (the TypeScript tests stub `react-native` and cannot exercise native touch, so the test is the Android one). Docs navigation, doc comment, API map, parity, localization, license and target name checks pass; the changed example files parse with esbuild. Not run: emulator, iOS, lint, `tsc` on the example.
 - **Second floor:** moved to pull request #138 (<https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/138>).
 - **Merge of `master` (2027-01-01), coordinator task `task_3e9cc83572d6`, verbatim:**
@@ -6470,6 +6470,13 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Acceptance:** 100 = all four done, the container tests pass, the new test fails without the guard, checks pass and pushed; 60 = pushed with a check not run.
 - **Result:** both comments now say what is not verified; `aLayoutRequestAtZeroWidthOrHeightDoesNothing` added; 41 Android tests pass (31 on the container), and the new test fails with the guard removed or with only its height check removed.
 - **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (owner).
+
+### 2027-01-02 PR 111: documentation claims, one test name and a test comment (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_a94af7a55486`, summary):** fix the review points at `7ff4b2d9`: the pull request body's old head, the chip entries' acceptance claim and status, the test that leaves out `rive`, the fake parent's comment and a line about superseded commit messages; documents, comments and tests only; no merge, draft state and CI left alone, one fast-forward push.
+- **Acceptance:** 100 = all points done, container tests and document checks pass, pushed and mergeable; 60 = pushed with a check not run.
+- **Rive:** the optional `:merged-rive` module is not on the test classpath, so a `rive` case would only test the classic fallback; the test is renamed `aListRowTakesTheReactTouchWithEveryOtherStyleButRive`, and the `rive` hit path is not guarded (TODO).
+- **Result:** 41 Android tests pass (31 on the container); docs navigation, localization and doc comment checks pass; markdownlint on this file is unchanged.
 
 ## 2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`） / 2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)
 

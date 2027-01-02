@@ -48,8 +48,8 @@ class CYLRefreshContainerViewTest {
         return view
     }
 
-    // [EN] A parent like React Native's views: requestLayout() stops here, and it never lays its children out again.
-    // [CN] 像 React Native 视图一样的父视图：requestLayout() 到此为止，也不会再次布局子视图。
+    // [EN] A parent like React Native's views: while `frozen`, requestLayout() stops here and goes no higher.
+    // [CN] 像 React Native 视图一样的父视图：`frozen` 时 requestLayout() 到此为止，不再向上传递。
     private class ReactLikeParent(context: android.content.Context) : android.widget.FrameLayout(context) {
         var frozen = false
         override fun requestLayout() {
@@ -107,7 +107,7 @@ class CYLRefreshContainerViewTest {
     }
 
     @Test
-    fun aListRowTakesTheReactTouchWithEveryOtherStyle() {
+    fun aListRowTakesTheReactTouchWithEveryOtherStyleButRive() {
         for (style in listOf("cupertino", "bezierRadar", "bezierCircle", "delivery", "phoenix", "taurus")) {
             assertEquals(style, 4, tagOverTheList(style))
         }
