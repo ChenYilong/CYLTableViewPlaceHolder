@@ -83,7 +83,16 @@
   （来自 App 自己引入的 Lottie 的 okio），以及让 R8 不改名动画引擎（缺失资源回调按名称查找它）的 keep 规则。
   下一个 Android 版本起生效；Maven Central 上的 1.101.2 不变。
 
+- CI: the example screenshot publish replaces only the files of a run, so a partial run no longer deletes the pictures of a full run in the same `pr-N` folder. /
+  CI：示例截图发布只替换本次运行的文件，部分运行不再删除同一 `pr-N` 文件夹中完整运行的截图。
+
+- Build scripts: the xcframework copy fallback in `scripts/pod-lint.sh` applies the same filter as the normal path, so it no longer copies the other demo projects. /
+  构建脚本：`scripts/pod-lint.sh` 的 xcframework 复制回退与正常路径使用同一过滤，不再复制其他示例工程。
+
 ### Changed / 变更
+
+- Repository: six per-user Xcode files (`xcuserdata/`) are no longer tracked; the shared schemes stay. A machine that still tracks them should back up its local files before it pulls. /
+  仓库：六个个人 Xcode 文件（`xcuserdata/`）不再被跟踪；共享方案保留。仍跟踪它们的机器在拉取前应先备份本地文件。
 
 - Android: `CYLRefreshLayout` ends a `ScrollView` or `NestedScrollView` with bottom padding at its real end: the footer, the pull-up load, the bottom-edge drag start, the release of a held "no more data" footer and a parent's `canScrollVertically(1)` now use the padded end and wait until the padding is scrolled past (the framework's `canScrollVertically(1)` turned false one padding early). A list inside a non-scrolling wrapper is found as the layout's content and gets the same end. The example's Refresh tab lists end at the tab bar's top (owner, 2026-12-25).
   Android：`CYLRefreshLayout` 在带底部 padding 的 `ScrollView` / `NestedScrollView` 上以真正的末尾为准：页脚、上拉加载、底边拖动起点、“没有更多数据”页脚的释放，以及父视图的 `canScrollVertically(1)` 都以带 padding 的末尾为准，要滚过 padding 后才生效（框架的 `canScrollVertically(1)` 会提前一个 padding 返回 false）。包在非滚动容器里的列表同样被找到（作为布局的内容），并以同样的末尾为准。示例的刷新页列表在标签栏顶部结束（owner 2026-12-25）。
