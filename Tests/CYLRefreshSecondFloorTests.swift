@@ -40,7 +40,8 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
     // [EN] Polls for the end of an animation, as testSecondFloorOpensAndCloses does (a busy CI runner stretches
     // animations).
     // [CN] 轮询动画结束，与 testSecondFloorOpensAndCloses 相同（繁忙的 CI 机器会拉长动画）。
-    private func waitUntil(_ condition: () -> Bool) {
+    @discardableResult
+    private func waitUntil(_ condition: () -> Bool) -> Bool {
         cylWait(timeout: 15, until: condition)
     }
 
@@ -296,15 +297,20 @@ final class CYLRefreshSecondFloorTests: XCTestCase {
         header.secondaryTriggerOffset = 120
         header.secondaryDimension = 300
         header.secondaryCloseTriggerOffset = 80
+        var opened = 0
         var closed = 0
+        header.secondaryOpenedBlock = { opened += 1 }
         header.secondaryClosedBlock = { closed += 1 }
         scrollView.cylHeader = header
         scrollView.layoutIfNeeded()
         header.openSecondary()
-        waitUntil { header.isSecondaryOpen && abs(scrollView.contentOffset.y + 300) < 1 }
+        // [EN] Waits for the open animation's end, then reads the offset it ended at (the inset decides it).
+        // [CN] 等待打开动画结束，再读取它结束时的偏移量（由内边距决定）。
+        XCTAssertTrue(waitUntil { opened == 1 }, "the floor finished opening")
         XCTAssertTrue(header.isSecondaryOpen)
+        let openedOffsetY = scrollView.contentOffset.y
         scrollView.fakeDragging = true
-        scrollView.contentOffset = CGPoint(x: 0, y: -300 + 150)
+        scrollView.contentOffset = CGPoint(x: 0, y: openedOffsetY + 150)
         spin(0.1)
         XCTAssertTrue(header.isSecondaryOpen, "still held by the finger")
         scrollView.fakeDragging = false
