@@ -39,7 +39,19 @@ public final class FlutterCylplaceholderPlugin: NSObject, FlutterPlugin {
         guard let bridge = hudBridge() else {
             return result(FlutterError(code: "no_view", message: "The HUD needs a foreground window.", details: nil))
         }
-        if bridge.handle(method: call.method, arguments: call.arguments as? [String: Any]) {
+        let arguments = call.arguments as? [String: Any]
+        // [EN] The bridge does not read the grace time, progress style and bar height, so they are set on its HUD first.
+        // [CN] 桥接层不读取宽限时间、进度样式与进度条高度，所以先设到它的 HUD 上。
+        if let grace = arguments?["graceTimeInterval"] as? NSNumber {
+            bridge.hud.graceTimeInterval = grace.doubleValue
+        }
+        if call.method == "showProgress" {
+            bridge.hud.progressStyle = arguments?["progressStyle"] as? String == "topBar" ? .topBar : .box
+            if let height = arguments?["topBarHeight"] as? NSNumber {
+                bridge.hud.topBarHeight = CGFloat(height.doubleValue)
+            }
+        }
+        if bridge.handle(method: call.method, arguments: arguments) {
             result(nil)
         } else {
             result(FlutterMethodNotImplemented)

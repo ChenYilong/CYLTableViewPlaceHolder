@@ -57,8 +57,10 @@ mixin CYLRefreshClassicStyle on CYLRefreshComponent {
   /// True: the icon is on the right of the text.
   bool iconOnTrailingSide = false;
 
-  /// The width and height of the icon.
+  /// The width and height of the icon. The default pull arrow keeps its iOS size, 15 x 40.
   double iconSize = 20;
+
+  static const Size _arrowSize = Size(15, 40);
 
   /// The space between the icon and the text.
   double iconSpacing = 12;
@@ -81,24 +83,27 @@ mixin CYLRefreshClassicStyle on CYLRefreshComponent {
   Widget _icon(BuildContext context) {
     final color = colorAccent ?? colorPrimary ?? DefaultTextStyle.of(context).style.color ?? const Color(0xFF666666);
     Widget icon;
+    var box = Size.square(iconSize);
     if (isNoMoreData) {
       icon = noMoreDataImage ?? const SizedBox.shrink();
     } else if (phase == CYLRefreshPhase.finishing) {
       icon = (lastRefreshSucceeded ? succeededImage : failedImage) ??
-          Icon(lastRefreshSucceeded ? Icons.done : Icons.error_outline, size: iconSize, color: color);
+          ImageIcon(AssetImage('assets/images/${lastRefreshSucceeded ? 'check_circle' : 'error'}.png', package: 'cyl_table_view_place_holder'),
+              size: iconSize, color: color);
     } else if (isRefreshing) {
       icon = CupertinoActivityIndicator(radius: iconSize / 2.5);
     } else {
       final armed = phase == CYLRefreshPhase.releaseToRefresh;
-      // The iOS arrow (CYLRefreshArrow), pointing down for a header and up for a footer.
+      // The iOS arrow (CYLRefreshArrow) at its iOS size, pointing down for a header and up for a footer.
+      if (pullIconBuilder == null) box = Size(math.max(iconSize, _arrowSize.width), math.max(iconSize, _arrowSize.height));
       final arrow = pullIconBuilder?.call(context, this) ??
           RotatedBox(
               quarterTurns: isHeader ? 0 : 2,
-              child: ImageIcon(const AssetImage('assets/images/CYLRefreshArrow.png', package: 'cyl_table_view_place_holder'),
-                  size: iconSize, color: color));
+              child: Image.asset('assets/images/CYLRefreshArrow.png',
+                  excludeFromSemantics: true, package: 'cyl_table_view_place_holder', width: _arrowSize.width, height: _arrowSize.height, color: color));
       icon = AnimatedRotation(turns: armed ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: arrow);
     }
-    return SizedBox(width: iconSize, height: iconSize, child: Center(child: icon));
+    return SizedBox.fromSize(size: box, child: Center(child: icon));
   }
 
   /// Whether the native indicator (header or footer) draws this one: the native refresh half is on (Android), and nothing

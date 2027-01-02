@@ -4,6 +4,11 @@
 
 ### Added / 新增
 
+- Flutter: the HUD has the thin top-bar progress style (`progressStyle`, `topBarHeight`), and there is a ready-made
+  "page failed to load" component list (`CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed`). /
+  Flutter：HUD 新增顶边细进度条样式（`progressStyle`、`topBarHeight`），并新增现成的“页面加载失败”组件列表
+  （`CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed`）。
+
 - Swift Package Manager: the `Rive` trait now also builds the `rive` refresh header (`CYLRefreshRiveHeader`). /
   Swift Package Manager：开启 `Rive` trait 后现在也编译 `rive` 刷新头（`CYLRefreshRiveHeader`）。
 
@@ -19,6 +24,12 @@
   检出目录里的每个 Xcode 工程，而 `Example-Scenarios` 需要先解析动画引擎包。带 tag 的发布版本使用默认二进制时不受影响。
 
 ### Fixed / 修复
+
+- Flutter: the title and icon colors reach the native view (and follow a later change), the pull arrow is 15 x 40 as
+  on iOS, and the refresh finish marks and HUD marks are images from the iOS core bundle instead of Material symbols
+  (the closest images, not pixel matches). /
+  Flutter：标题与图标颜色现在传给原生视图（之后修改也生效），下拉箭头与 iOS 一致为 15 x 40，刷新结束标记与 HUD
+  标记由 Material 图标改为 iOS 核心资源包中的图片（最接近的图片，并非逐像素一致）。
 
 - HarmonyOS: the Rive success placeholder (`CYLPlaceholderSuccess.riv`) now plays its burst and then shows the check,
   and replays with "Loop"; before, the icon stayed empty while playing because the file waits for a trigger input that

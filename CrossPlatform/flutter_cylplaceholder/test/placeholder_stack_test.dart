@@ -80,6 +80,27 @@ void main() {
       expect(view.animationRestartToken, 0);
     });
 
+    testStack('componentsForPageLoadFailed: icon, title, detail and Retry', (tester) async {
+      var retries = 0;
+      await tester.pumpWidget(_app(CYLPlaceholderStackView(
+        components: CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed('https://example.com', retry: () => retries++),
+      )));
+      expect(find.text("This page couldn't be loaded"), findsOneWidget);
+      expect(find.text('https://example.com'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      expect(retries, 1);
+    });
+
+    test('componentsForPageLoadFailed leaves out an empty or missing detail, and takes localized texts', () {
+      for (final detail in ['', null]) {
+        final components = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail);
+        expect(components.map((c) => c.kind), [CYLPlaceholderComponentKind.icon, CYLPlaceholderComponentKind.button]);
+        expect(components.first.style, CYLPlaceholderStyle.publicOff);
+      }
+      final localized = CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(null, title: 'Titre', retryTitle: 'Again');
+      expect([localized.first.title, localized.last.title], ['Titre', 'Again']);
+    });
+
     testStack('restartAnimation() grows the restart token of every animation', (tester) async {
       final controller = CYLPlaceholderStackController();
       await tester.pumpWidget(_app(CYLPlaceholderStackView(controller: controller, components: [

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
@@ -39,6 +40,17 @@ enum CYLPlaceholderHUDMaskType {
 
   /// Uses [CYLPlaceholderHUD.maskColor].
   custom,
+}
+
+/// Where [CYLPlaceholderHUD.showProgress] shows, like the iOS and Android `CYLPlaceholderHUDProgressStyle`.
+enum CYLPlaceholderHUDProgressStyle {
+  /// A bar inside the box (the default).
+  box,
+
+  /// A thin bar along the top edge, without the box and the status text (the status is its accessibility label). At a
+  /// progress of 1, or when dismissed, the bar fills and then hides; a progress of 1 while hidden shows nothing. The native
+  /// HarmonyOS HUD does not read this style yet: it keeps the box, and at a progress of 1 it is dismissed.
+  topBar,
 }
 
 /// What the HUD shows, like the iOS and Android `CYLPlaceholderHUDState`.
@@ -107,6 +119,15 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// The HUD color for [CYLPlaceholderHUDStyle.custom].
   Color backgroundColor = const Color(0xDD000000);
 
+  /// Where [showProgress] shows: in the box, or as a thin bar along the top edge.
+  CYLPlaceholderHUDProgressStyle progressStyle = CYLPlaceholderHUDProgressStyle.box;
+
+  /// The height of the top bar in logical pixels.
+  double topBarHeight = 3;
+
+  /// What a screen reader calls the top bar when there is no status (the Dart drawing; this package has no localization).
+  String topBarLabel = 'Loading';
+
   /// The text size.
   double fontSize = 15;
 
@@ -137,7 +158,8 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Replaces the info icon.
   Widget? infoImage;
 
-  /// How long [show] waits before the HUD appears, in seconds; a shorter task never shows it.
+  /// How long [show] and [showProgress] wait before the HUD appears, in seconds; a shorter task never shows it. The native
+  /// iOS HUD also waits before a success, error or info mark that follows while nothing is shown yet.
   double graceTimeInterval = 0;
 
   /// The shortest time a timed HUD stays, in seconds.
@@ -166,6 +188,16 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   Timer? _dismissTimer;
   bool _disposed = false;
 
+  /// Whether [_graceTimer] waits to show a progress.
+  bool _progressWaiting = false;
+
+  /// Whether the last progress was shown as the top bar: a changed [progressStyle] counts from the next [showProgress].
+  bool _topBarShown = false;
+
+  /// While the top bar fills before it hides, and the dismiss completions waiting for that.
+  bool _topBarEnding = false;
+  final List<CYLPlaceholderHUDDismissCompletion> _endCompletions = [];
+
   /// What the HUD shows.
   CYLPlaceholderHUDState get state => _state;
 
@@ -177,6 +209,11 @@ class CYLPlaceholderHUD extends ChangeNotifier {
 
   /// Whether the HUD is shown.
   bool get visible => _state != CYLPlaceholderHUDState.hidden;
+
+  bool get _showsTopBar => _state == CYLPlaceholderHUDState.progress && _topBarShown;
+
+  /// How long the full top bar stays before it hides, as on Android.
+  static const Duration _topBarFillDuration = Duration(milliseconds: 200);
 
   /// How many [show] calls are open; [popActivity] ends one.
   int get activityCount => _activityCount;
@@ -196,15 +233,16 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Shows a spinner with [status] (`showWithStatus`).
   void showWithStatus(String? status) {
     if (_disposed) return;
-    _native('showWithStatus', {'status': status});
+    _native('showWithStatus', {'status': status, 'graceTimeInterval': graceTimeInterval});
     _activityCount++;
     void start() {
       _graceTimer = null;
       _present(CYLPlaceholderHUDState.loading, status: status, animation: loadingAnimationFileName);
+      _runEndCompletions();
     }
 
     if (graceTimeInterval > 0 && !visible) {
-      _graceTimer?.cancel();
+      _cancelGrace();
       _graceTimer = Timer(Duration(milliseconds: (graceTimeInterval * 1000).round()), start);
     } else {
       start();
@@ -214,9 +252,53 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Shows a progress bar at [progress], 0 to 1, with [status] (`showProgress`).
   void showProgress(double progress, [String? status]) {
     if (_disposed) return;
-    _native('showProgress', {'progress': progress, 'status': status});
-    _progress = progress.clamp(0.0, 1.0);
+    _native('showProgress', {
+      'progress': progress,
+      'status': status,
+      'progressStyle': progressStyle.name,
+      'topBarHeight': topBarHeight,
+      'graceTimeInterval': graceTimeInterval,
+    });
+    final value = progress.clamp(0.0, 1.0);
+    final topBar = progressStyle == CYLPlaceholderHUDProgressStyle.topBar;
+    final ends = topBar && value >= 1;
+    // HarmonyOS draws a box for every progress, a 1 included.
+    final boxOnly = CYLPlaceholderNative.platformViewBuilder != null;
+    // Android cancels a waiting HUD and replaces a box by itself, and a dismiss it posts would also end a HUD shown next.
+    final iOS = defaultTargetPlatform == TargetPlatform.iOS;
+    // Nothing to finish: a page that loaded before the bar was shown shows no bar.
+    if (ends && !visible) {
+      // iOS keeps a spinner or box that still waits for its grace time, and would show it later.
+      if (boxOnly || (iOS && _graceTimer != null)) {
+        _native('dismissWithDelay', {'delay': 0.0});
+        _activityCount = 0;
+      }
+      _cancelGrace();
+      _status = null;
+      return;
+    }
+    // The iOS core ends a top bar only when one is shown, and HarmonyOS draws a box, so the box they would leave is dismissed.
+    if (ends && (boxOnly || (iOS && !_topBarEnding && !_showsTopBar))) _native('dismissWithDelay', {'delay': 0.0});
+    if (ends && _topBarEnding) return;
+    _topBarShown = topBar;
+    _progress = value;
+    if (graceTimeInterval > 0 && !visible) {
+      _status = status ?? _status;
+      // Only the newest value is kept; the wait does not start again.
+      if (_progressWaiting) return;
+      _cancelGrace();
+      _progressWaiting = true;
+      _graceTimer = Timer(Duration(milliseconds: (graceTimeInterval * 1000).round()), () {
+        _graceTimer = null;
+        _progressWaiting = false;
+        _present(CYLPlaceholderHUDState.progress, status: _status, animation: progressAnimationFileName);
+        _runEndCompletions();
+      });
+      return;
+    }
     _present(CYLPlaceholderHUDState.progress, status: status ?? _status, animation: progressAnimationFileName);
+    if (ends) _dismissDart(0);
+    _runEndCompletions();
   }
 
   /// Changes the status text in place (`setStatus`).
@@ -227,15 +309,17 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   }
 
   /// Shows the info icon with [status], then hides (`showInfoWithStatus`).
-  void showInfoWithStatus(String? status) => _showTimedNative('showInfoWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.info, infoImage ?? const Icon(Icons.info_outline), status));
+  void showInfoWithStatus(String? status) => _showTimedNative('showInfoWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.info, infoImage ?? _mark('info'), status));
 
   /// Shows the success icon with [status], then hides (`showSuccessWithStatus`).
   void showSuccessWithStatus(String? status) => _showTimedNative('showSuccessWithStatus', status,
-      () => _showTimed(CYLPlaceholderHUDState.success, successImage ?? const Icon(Icons.check_circle_outline), status, animation: successAnimationFileName));
+      () => _showTimed(CYLPlaceholderHUDState.success, successImage ?? _mark('check_circle'), status, animation: successAnimationFileName));
 
   /// Shows the error icon with [status], then hides (`showErrorWithStatus`).
   void showErrorWithStatus(String? status) =>
-      _showTimedNative('showErrorWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.error, errorImage ?? const Icon(Icons.error_outline), status));
+      _showTimedNative('showErrorWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.error, errorImage ?? _mark('error'), status));
+
+  static Widget _mark(String name) => ImageIcon(AssetImage('assets/images/$name.png', package: 'cyl_table_view_place_holder'));
 
   void _showTimedNative(String method, String? status, VoidCallback show) {
     _native(method, {'status': status});
@@ -258,6 +342,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     _native('showComponents', {'components': maps});
     _components = components;
     _present(CYLPlaceholderHUDState.custom, status: null, animation: null);
+    _runEndCompletions();
   }
 
   /// Ends one [show]; the HUD hides once every one has ended (`popActivity`).
@@ -284,17 +369,54 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// last activity ends), so it is not called again.
   void _dismissDart(double delay, [CYLPlaceholderHUDDismissCompletion? completion]) {
     if (_disposed) return;
+    if (_topBarEnding) {
+      if (completion != null) _endCompletions.add(completion);
+      return;
+    }
     _dismissTimer?.cancel();
-    _graceTimer?.cancel();
-    _graceTimer = null;
-    _dismissTimer = Timer(Duration(milliseconds: (delay * 1000).round()), () {
+    _cancelGrace();
+    void hide() {
       _dismissTimer = null;
       _activityCount = 0;
       _state = CYLPlaceholderHUDState.hidden;
+      _status = null;
       _image = null;
       notifyListeners();
-      completion?.call();
+    }
+
+    _dismissTimer = Timer(Duration(milliseconds: (delay * 1000).round()), () {
+      // The top bar fills to the end before it hides.
+      if (!_showsTopBar) {
+        hide();
+        completion?.call();
+        return;
+      }
+      _topBarEnding = true;
+      if (completion != null) _endCompletions.add(completion);
+      _progress = 1;
+      notifyListeners();
+      _dismissTimer = Timer(_topBarFillDuration, () {
+        hide();
+        _topBarEnding = false;
+        _runEndCompletions();
+      });
     });
+  }
+
+  /// Calls the completions of the dismiss that ended. A show calls this last, so a HUD that a completion shows is not
+  /// overwritten.
+  void _runEndCompletions() {
+    final waiting = List.of(_endCompletions);
+    _endCompletions.clear();
+    for (final completion in waiting) {
+      completion();
+    }
+  }
+
+  void _cancelGrace() {
+    _graceTimer?.cancel();
+    _graceTimer = null;
+    _progressWaiting = false;
   }
 
   /// How long a timed HUD with [string] stays, in seconds (`displayDurationForString`).
@@ -304,18 +426,19 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   void _present(CYLPlaceholderHUDState state, {required String? status, required String? animation}) {
     _dismissTimer?.cancel();
     _dismissTimer = null;
+    _cancelGrace();
     _state = state;
     _status = status;
     _animationFile = animation;
     _image = null;
+    // A show during the fill ends that dismissal.
+    _topBarEnding = false;
     notifyListeners();
   }
 
   void _showTimed(CYLPlaceholderHUDState state, Widget? image, String? status, {String? animation}) {
     if (_disposed) return;
     _activityCount = 0;
-    _graceTimer?.cancel();
-    _graceTimer = null;
     _present(state, status: status, animation: animation);
     _image = image;
     notifyListeners();
@@ -323,6 +446,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
       HapticFeedback.mediumImpact();
     }
     _dismissTimer = Timer(Duration(milliseconds: (displayDurationForString(status) * 1000).round()), () => _dismissDart(0));
+    _runEndCompletions();
   }
 
   @override
@@ -384,7 +508,9 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             IgnorePointer(ignoring: !visible || !blocks, child: DecoratedBox(decoration: _mask())),
-            if (visible)
+            if (visible && hud._showsTopBar)
+              _topBar(context)
+            else if (visible)
               Center(
                 child: Semantics(
                   liveRegion: true,
@@ -408,6 +534,28 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
         CYLPlaceholderHUDMaskType.custom => BoxDecoration(color: hud.maskColor),
       };
 
+  Widget _topBar(BuildContext context) => Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: hud.topBarHeight,
+        child: IgnorePointer(
+          // Not a live region: a page load would be read out at every step (iOS does not announce the top bar either).
+          child: Semantics(
+            container: true,
+            excludeSemantics: true,
+            label: hud.status?.isNotEmpty == true ? hud.status : hud.topBarLabel,
+            value: '${(hud.progress * 100).round()}%',
+            child: LinearProgressIndicator(
+              value: hud.progress,
+              minHeight: hud.topBarHeight,
+              color: hud.style == CYLPlaceholderHUDStyle.custom ? hud.foregroundColor : Theme.of(context).colorScheme.primary,
+              backgroundColor: Colors.transparent,
+            ),
+          ),
+        ),
+      );
+
   Widget _hud(BuildContext context, Color background, Color foreground) {
     if (hud.state == CYLPlaceholderHUDState.custom) {
       return Material(
@@ -429,6 +577,7 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
       };
     }
     return Container(
+      key: const ValueKey('cyl-hud-box'),
       constraints: BoxConstraints(minWidth: hud.minimumSize.width, minHeight: hud.minimumSize.height, maxWidth: 280),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(hud.cornerRadius)),

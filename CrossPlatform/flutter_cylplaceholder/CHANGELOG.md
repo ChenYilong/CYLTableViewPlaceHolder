@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- New: `CYLPlaceholderHUD.progressStyle` (`box`, `topBar`), `topBarHeight` and `topBarLabel`, and `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed`.
+- `graceTimeInterval` now delays `showProgress` too, and is sent to the native HUD.
+- Changed looks: the refresh finish marks and the HUD success / error / info marks changed, and the default pull arrow is drawn at 15 x 40 (it was fitted into `iconSize`).
+- `titleColor` and `iconColor` now reach the native placeholder view.
+- The iOS half needs `CYLTableViewPlaceHolder-Swift` 2.0.5 or later.
+
 ## 2.0.5
 
 - 2.0.4 never reached pub.dev (its publish job was refused), so this release carries the 2.0.4 changes below as well.
