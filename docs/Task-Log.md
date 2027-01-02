@@ -6437,8 +6437,8 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 ```
 
 - **Context:** base head `d45a2a66`. Acceptance: 100 = all items done and a list row press under the Material overlay seen on a device; 60 = all items done, with a test that fails without the fix.
-- **Acceptance status:** 60 met. 100 open: a list row press under the Material overlay has not been seen on a device or emulator.
-- **Result:** the `MatchLayout` header and footer views are disabled with their children, which React Native's hit test reads as `box-none`. Before the fix the Material test failed (the classic and other style tests passed); after it 40 Android tests pass. Not seen on a device. Side effect to check on a device: TalkBack may read the Material "Refreshing" node as disabled.
+- **Acceptance status:** 60 met. 100 open: on an API 37 emulator a touch hits the row text under the Material overlay (see the TalkBack emulator check below); not checked on a device.
+- **Result:** the `MatchLayout` header and footer views are disabled with their children, which React Native's hit test reads as `box-none`. Before the fix the Material test failed (the classic and other style tests passed); after it 40 Android tests pass. Not seen on a device. Side effect, seen on an emulator (see the TalkBack emulator check below): TalkBack reads the Material "Refreshing" node as disabled.
 
 - **Second merge of `master` (2027-01-01), coordinator task `task_a102eaeebf06`:** merge `origin/master` into the branch as a normal merge commit, resolve each conflict by reading both sides, one fast-forward push. Only this file conflicted; the entries of both sides are kept. 100 = merged, checks pass, pushed and pull request 111 mergeable; 60 = pushed with a check not run.
 
@@ -6449,7 +6449,7 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Prompt (coordinator task `task_d40dc13486c2`, summary):** merge `origin/master` as a normal merge commit, keep every entry of both sides; make the pull request body, the proof claims and these entries agree; no code change; one fast-forward push.
 - **Acceptance:** 100 = documents agree with the code and each other, checks pass, pushed and mergeable; 60 = pushed with a check not run.
 - **Merge result:** `master` `c15d1ba1` merged; only `docs/Task-Log.md` conflicted, in one place; the branch's entry and `master`'s entry are both kept.
-- TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, so TalkBack may read them as disabled. Not checked. Score 0; verify with TalkBack on an emulator.
+- TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, and TalkBack reads them as disabled (emulator check below). Not checked on a device. Score 0; the owner decides after a device check.
 - TODO: `requestLayout()` there posts one measure and layout per request; the requests are not coalesced. Score 0; post at most one pending pass, verify with a test that counts passes.
 - TODO: no test shows that drawing is unchanged with `getClipChildren()` returning true. Score 0; add a draw test or verify on an emulator with a stored capture.
 
@@ -6469,7 +6469,7 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Prompt (coordinator task `task_325f0dc83165`, summary):** fix review points DED-1, DED-2, DED-7 and DED-8 of the review at `e98546a0`: the README claim in the pull request body, two code comments stated as fact, and a test for the zero-size guard; no behaviour change, no merge, draft state and CI left alone, one fast-forward push. The owner holds the pull request until TalkBack is checked on a device.
 - **Acceptance:** 100 = all four done, the container tests pass, the new test fails without the guard, checks pass and pushed; 60 = pushed with a check not run.
 - **Result:** both comments now say what is not verified; `aLayoutRequestAtZeroWidthOrHeightDoesNothing` added; 41 Android tests pass (31 on the container), and the new test fails with the guard removed or with only its height check removed.
-- **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (owner).
+- **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (checked on an emulator, not on a device; owner).
 
 ### 2027-01-02 PR 111: documentation claims, one test name and a test comment (branch `fix/rn-refresh-style-layout`)
 
@@ -6477,6 +6477,18 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Acceptance:** 100 = all points done, container tests and document checks pass, pushed and mergeable; 60 = pushed with a check not run.
 - **Rive:** the optional `:merged-rive` module is not on the test classpath, so a `rive` case would only test the classic fallback; the test is renamed `aListRowTakesTheReactTouchWithEveryOtherStyleButRive`, and the `rive` hit path is not guarded (TODO).
 - **Result:** 41 Android tests pass (31 on the container); docs navigation, localization and doc comment checks pass; markdownlint on this file is unchanged.
+
+### 2027-01-02 PR 111: TalkBack emulator check recorded (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_d23b5e38cf39`, summary):** replace the lines in the pull request body and this log that say TalkBack was not checked with the emulator result; documents only; no merge, draft state and CI left alone, one fast-forward push.
+- **Acceptance:** 100 = every such line replaced, document checks pass, pushed and mergeable; 60 = pushed with a check not run.
+- **Emulator check (task `task_3fd426056e2d`):** AVD Android 17 (API 37), TalkBack 17.0.0.889642762, React Native debug build of `f9180f84`. Later commits merge `master` and change documents, one test name and one test comment; no Android or React Native product code change. The check made no commit, push, pull request edit or CI action.
+- Releasing a pull: TalkBack says "Refreshing. disabled". Touching the header or footer spinner: "Refreshing. Image. disabled".
+- A control build with `disableAll` switched off (local edit, not committed): "Refreshing. Image". So `disableAll` causes the announcement.
+- At rest the disabled overlay is not focused or announced. Touch hits the row text. Pull to refresh and pull to load more work with TalkBack on.
+- Not checked: a physical device, other styles, the second-row chip. "No More Data" draws over Row 16; not investigated.
+- The owner's hold stands: PR 111 is not merged until TalkBack is checked on a device, or the owner decides otherwise.
+- TODO: TalkBack on a physical device (owner hold), and find why "No More Data" draws over Row 16. Score 0.
 
 ## 2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`） / 2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)
 
