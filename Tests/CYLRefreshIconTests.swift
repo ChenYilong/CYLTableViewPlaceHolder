@@ -247,6 +247,38 @@ final class CYLRefreshIconTests: XCTestCase {
         XCTAssertNil(header.layer.mask, "NO: MJRefresh's behavior")
     }
 
+    func testTheHeaderStaysHiddenWhenTheTopInsetChangedBeforeTheNextOffsetCallback() {
+        // [EN] The top inset changes while the header is idle, and the header gets no callback for it. The first offset
+        //      after that is above the pull line and returns early, so the stored top must be refreshed and the mask
+        //      applied before that return. This is the path fixed in CYLRefreshHeader.scrollViewContentOffsetDidChange.
+        // [CN] 刷新头空闲时列表的上边距变化，刷新头不会收到回调。之后的第一次偏移位于下拉线之上并提前返回，所以存储的 top 必须在
+        //      返回之前刷新，并应用遮罩。这是 CYLRefreshHeader.scrollViewContentOffsetDidChange 中修复的路径。
+        let scrollView = UIScrollView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        scrollView.contentInsetAdjustmentBehavior = .never
+        scrollView.contentSize = CGSize(width: 320, height: 1000)
+        let header = CYLRefreshNormalHeader(refreshingBlock: {})
+        scrollView.cylHeader = header
+        layOut(header)
+        header.autoHideRefresh = true
+        XCTAssertEqual(header.scrollViewOriginalInset.top, 0)
+        XCTAssertNotNil(header.layer.mask, "idle and retracted: masked out")
+
+        // [EN] User interaction off: the header ignores any offset callback of this inset write, so the stored top
+        //      stays 0 whether UIKit sends one or not.
+        // [CN] 关闭用户交互：刷新头忽略这次 inset 写入引起的任何 offset 回调，因此无论 UIKit 是否发出回调，存储的 top 都仍为 0。
+        header.isUserInteractionEnabled = false
+        scrollView.contentInset = UIEdgeInsets(top: 24, left: 0, bottom: 0, right: 0)
+        header.isUserInteractionEnabled = true
+        XCTAssertEqual(header.scrollViewOriginalInset.top, 0, "only the next offset callback refreshes the stored top")
+        XCTAssertNotNil(header.layer.mask, "no callback has run yet: still masked")
+
+        // [EN] One jump to -10 is inside the new inset (rest at -24), not a pull, so the header must stay hidden.
+        // [CN] 一次跳到 -10 位于新 inset 之内（静止位置为 -24），不是下拉，刷新头必须保持隐藏。
+        scrollView.contentOffset = CGPoint(x: 0, y: -10)
+        XCTAssertEqual(header.scrollViewOriginalInset.top, 24)
+        XCTAssertNotNil(header.layer.mask, "scrolled inside the new inset, not pulled: stays hidden")
+    }
+
     func testAnIconAnimationAndTheStateTextAreOneCenteredPlaceholderView() {
         let header = CYLRefreshAnimationHeader(refreshingBlock: {})
         header.setIconAnimation(bundled: "CYLRefreshArrows.gif", size: CGSize(width: 36, height: 36), for: .idle)

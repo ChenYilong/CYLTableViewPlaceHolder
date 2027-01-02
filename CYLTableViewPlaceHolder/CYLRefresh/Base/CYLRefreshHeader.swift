@@ -662,6 +662,10 @@ open class CYLRefreshHeader: CYLRefreshComponent {
 
         // 跳转到下一个控制器时，contentInset可能会变
         scrollViewOriginalInset = scrollView.cylInset
+        // [EN] The stored top is new now: apply `autoHideRefresh` with it before the early return below, which skips
+        //      every later check for an offset that is not a pull.
+        // [CN] 存储的 top 刚更新：在下方的提前返回之前用它重新应用 `autoHideRefresh`；提前返回会跳过之后的所有检查（非下拉的偏移）。
+        updateAutoHideVisibility()
 
         // 当前的contentOffset
         var offsetY = scrollView.cylOffsetY
