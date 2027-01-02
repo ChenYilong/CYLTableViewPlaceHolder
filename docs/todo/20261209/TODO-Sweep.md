@@ -90,7 +90,7 @@ PR #31 merged; releases 2.0.1–2.0.3 shipped on both repositories; PR #62 and #
 | Refresh-Library-Parity.md:62, 69 | Swift ports of the SVPullToRefresh / Ultra-Pull demos | BLOCKED (owner: still wanted?) | – | – |
 | Refresh-Library-Parity.md:296 | Flutter Rive named inputs | BLOCKED (CYLTabBarController) | – | – |
 | issue-progress.md:114 | #1610 to 100 after iOS CI | DONE | cite the green master `ios.yml` run | 10 min |
-| issue-progress.md:153 | #920 section-index / inset note | MAC (doc) | – | 20 min |
+| issue-progress.md:153 | #920 section-index / inset note | DONE for the doc part (trade-off and `.front` written, TODO batch 16, PR #145); the frame-by-frame inset evaluation stays TODO (MAC, code, score 60) | `CYLRefreshScrollModeFront` (`CYLRefreshComponent.h`), `movesContentWhileRefreshing` (`CYLRefreshHeader.swift`) | doc 20 min (done); evaluation open |
 | issue-progress.md:194 | Nullability on the remaining headers | MAC (core) | about 10 headers lack `NS_ASSUME_NONNULL_BEGIN` | 1 h |
 | issue-progress.md:195 | Refresh texts through the localization macro | MAC (core) | `NSBundle+CYLRefresh.swift:120-124` | 1–2 h |
 | issue-progress.md:196-204, 212, 219 | Simulator parts of accessibility, icons, HUD, status bar, demos, #1623 swipe test | MAC (simulator) / BLOCKED (device, owner) | one simulator batch | 3–4 h |
