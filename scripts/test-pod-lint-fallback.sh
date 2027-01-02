@@ -3,9 +3,14 @@
 # Tests `pod-lint.sh xcframework` on a throwaway repository. Carthage, xcodebuild and the CYLTabBarController build are stubs,
 # so no real Carthage or Xcode starts. The rsync copy and the tar fallback (rsync forced to fail) must give the same tree:
 # symlinks kept, no AppleDouble files, no extended attributes, no Examples/Example-* demos. Exit codes: 0 all pass or skipped, 1 a case failed.
-# It needs rsync and zip; without them it prints SKIP and exits 0 (the runner image is not guaranteed to have them).
+# It needs rsync and zip. Without them, on a local machine, it prints SKIP and exits 0; with CI set (GitHub Actions sets it)
+# it prints FAIL and exits 1, so the copy paths are never left unchecked in CI.
 set -euo pipefail
 if ! command -v rsync >/dev/null || ! command -v zip >/dev/null; then
+  if [[ -n "${CI:-}" ]]; then
+    echo "FAIL: test-pod-lint-fallback.sh needs rsync and zip, and CI is set: the copy paths were not compared." >&2
+    exit 1
+  fi
   echo "SKIP: test-pod-lint-fallback.sh needs rsync and zip; this machine lacks them, so the copy paths were not compared."
   exit 0
 fi
