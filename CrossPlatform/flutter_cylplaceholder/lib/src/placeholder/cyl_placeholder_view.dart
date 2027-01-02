@@ -273,8 +273,6 @@ class CYLPlaceholderView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (_usesNative) {
       return CYLNativePlaceholderView(
-        // The native side reads the colors only when the view is created.
-        key: ValueKey((titleColor, iconColor)),
         params: {
           ...itemAttributes,
           CYLPlaceholderItemKey.animationSize: [animationSize.width, animationSize.height],

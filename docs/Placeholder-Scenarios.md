@@ -153,7 +153,7 @@ val errorPage = CYLPlaceholderStackView(context, components, mapOf(CYLPlaceholde
 | Android | 已完成（单元测试；模拟器截图 TODO） / done (unit tests; emulator screenshot TODO) |
 | iOS | TODO（文字已在资源包中 / the texts are in the bundle） |
 | HarmonyOS | 已完成（单元测试；模拟器已查看，2026-12-13） / done (unit tests; seen on the emulator, 2026-12-13) |
-| Flutter | TODO |
+| Flutter | 已完成（单元测试；模拟器与真机未查看；默认英文文字） / done (unit tests; not looked at on a simulator, emulator or device; English texts by default) |
 | React Native | TODO |
 | 微信小程序 / WeChat mini program | TODO |
 

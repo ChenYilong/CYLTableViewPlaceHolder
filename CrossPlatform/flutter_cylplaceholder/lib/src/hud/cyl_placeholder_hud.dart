@@ -48,7 +48,7 @@ enum CYLPlaceholderHUDProgressStyle {
 
   /// A thin bar along the top edge, without the box and the status text (the status is its accessibility label). At a
   /// progress of 1, or when dismissed, the bar fills and then hides; a progress of 1 while hidden shows nothing. The native
-  /// HarmonyOS HUD does not read this style yet and keeps the box.
+  /// HarmonyOS HUD does not read this style yet: it keeps the box, and at a progress of 1 it is dismissed.
   topBar,
 }
 
@@ -157,7 +157,8 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Replaces the info icon.
   Widget? infoImage;
 
-  /// How long [show] and [showProgress] wait before the HUD appears, in seconds; a shorter task never shows it.
+  /// How long [show] and [showProgress] wait before the HUD appears, in seconds; a shorter task never shows it. The native
+  /// iOS HUD also waits before a success, error or info mark that follows while nothing is shown yet.
   double graceTimeInterval = 0;
 
   /// The shortest time a timed HUD stays, in seconds.
@@ -236,6 +237,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     void start() {
       _graceTimer = null;
       _present(CYLPlaceholderHUDState.loading, status: status, animation: loadingAnimationFileName);
+      _runEndCompletions();
     }
 
     if (graceTimeInterval > 0 && !visible) {
@@ -259,14 +261,21 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     final value = progress.clamp(0.0, 1.0);
     final topBar = progressStyle == CYLPlaceholderHUDProgressStyle.topBar;
     final ends = topBar && value >= 1;
+    // HarmonyOS draws a box for every progress, a 1 included.
+    final boxOnly = CYLPlaceholderNative.platformViewBuilder != null;
     // Nothing to finish: a page that loaded before the bar was shown shows no bar.
     if (ends && !visible) {
+      // iOS keeps a spinner or box that still waits for its grace time, and would show it later.
+      if (_graceTimer != null || boxOnly) {
+        _native('dismissWithDelay', {'delay': 0.0});
+        _activityCount = 0;
+      }
       _cancelGrace();
       return;
     }
+    // The iOS core ends a top bar only when one is shown, and HarmonyOS draws a box, so the box they would leave is dismissed.
+    if (ends && (boxOnly || (!_topBarEnding && !_showsTopBar))) _native('dismissWithDelay', {'delay': 0.0});
     if (ends && _topBarEnding) return;
-    // The iOS core ends a top bar only when one is shown, so a box it would leave is dismissed.
-    if (ends && !_showsTopBar) _native('dismissWithDelay', {'delay': 0.0});
     _topBarShown = topBar;
     _progress = value;
     if (graceTimeInterval > 0 && !visible) {
@@ -279,11 +288,13 @@ class CYLPlaceholderHUD extends ChangeNotifier {
         _graceTimer = null;
         _progressWaiting = false;
         _present(CYLPlaceholderHUDState.progress, status: _status, animation: progressAnimationFileName);
+        _runEndCompletions();
       });
       return;
     }
     _present(CYLPlaceholderHUDState.progress, status: status ?? _status, animation: progressAnimationFileName);
     if (ends) _dismissDart(0);
+    _runEndCompletions();
   }
 
   /// Changes the status text in place (`setStatus`).
@@ -327,6 +338,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     _native('showComponents', {'components': maps});
     _components = components;
     _present(CYLPlaceholderHUDState.custom, status: null, animation: null);
+    _runEndCompletions();
   }
 
   /// Ends one [show]; the HUD hides once every one has ended (`popActivity`).
@@ -380,13 +392,15 @@ class CYLPlaceholderHUD extends ChangeNotifier {
       notifyListeners();
       _dismissTimer = Timer(_topBarFillDuration, () {
         hide();
+        _topBarEnding = false;
         _runEndCompletions();
       });
     });
   }
 
+  /// Calls the completions of the dismiss that ended. A show calls this last, so a HUD that a completion shows is not
+  /// overwritten.
   void _runEndCompletions() {
-    _topBarEnding = false;
     final waiting = List.of(_endCompletions);
     _endCompletions.clear();
     for (final completion in waiting) {
@@ -412,9 +426,9 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     _status = status;
     _animationFile = animation;
     _image = null;
-    notifyListeners();
     // A show during the fill ends that dismissal.
-    if (_topBarEnding) _runEndCompletions();
+    _topBarEnding = false;
+    notifyListeners();
   }
 
   void _showTimed(CYLPlaceholderHUDState state, Widget? image, String? status, {String? animation}) {
@@ -427,6 +441,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
       HapticFeedback.mediumImpact();
     }
     _dismissTimer = Timer(Duration(milliseconds: (displayDurationForString(status) * 1000).round()), () => _dismissDart(0));
+    _runEndCompletions();
   }
 
   @override

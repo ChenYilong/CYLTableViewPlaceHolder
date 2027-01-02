@@ -277,6 +277,28 @@ void main() {
       hud.dispose();
     });
 
+    testWidgets('topBar: a show made by an interrupted completion keeps its own mark and timer', (tester) async {
+      final hud = CYLPlaceholderHUD()..progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      hud.showProgress(0.5);
+      hud.dismissWithCompletion(() => hud.showSuccessWithStatus('Saved'));
+      await tester.pump(const Duration(milliseconds: 20));
+      hud.showErrorWithStatus('Offline');
+      expect(hud.state, CYLPlaceholderHUDState.success);
+      expect(hud.status, 'Saved');
+      expect(((hud.image! as ImageIcon).image! as AssetImage).assetName, 'assets/images/check_circle.png');
+      await tester.pump(const Duration(seconds: 6));
+      expect(hud.visible, isFalse);
+
+      hud.showProgress(0.5);
+      hud.dismissWithCompletion(hud.show);
+      await tester.pump(const Duration(milliseconds: 20));
+      hud.showErrorWithStatus('Offline');
+      expect(hud.state, CYLPlaceholderHUDState.loading);
+      await tester.pump(const Duration(seconds: 6));
+      expect(hud.visible, isTrue, reason: 'the timer of the error mark must not end the spinner');
+      hud.dispose();
+    });
+
     testWidgets('topBar: does not announce its changes, and its label can be set', (tester) async {
       final semantics = tester.ensureSemantics();
       final hud = CYLPlaceholderHUD()

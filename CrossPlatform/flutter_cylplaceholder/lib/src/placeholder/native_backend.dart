@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+
+import 'cyl_placeholder_view.dart' show CYLPlaceholderItemKey;
 
 /// Where the placeholder and the HUD come from: the native components of the host platform (`CYLPlaceholderView`,
 /// `CYLPlaceholderStackView` and `CYLPlaceholderHUD` on Android and iOS, through this package's plugins) or the Dart
@@ -115,7 +118,15 @@ class CYLNativePlaceholderView extends StatefulWidget {
 class _CYLNativePlaceholderViewState extends State<CYLNativePlaceholderView> {
   MethodChannel? _channel;
 
+  // The native side reads the colors only when the view is created, so a new color needs a new view. It is made once the
+  // colors stop changing: an animated theme change gives new ones on every frame.
+  static (Object?, Object?) _colors(CYLNativePlaceholderView view) =>
+      (view.params[CYLPlaceholderItemKey.titleColor], view.params[CYLPlaceholderItemKey.iconColor]);
+  late (Object?, Object?) _shownColors = _colors(widget);
+  Timer? _colorTimer;
+
   void _created(int id) {
+    _channel?.setMethodCallHandler(null);
     final channel = MethodChannel('${CYLPlaceholderNative.viewType}/$id');
     channel.setMethodCallHandler((call) async {
       if (call.method == 'onTap') widget.onTap?.call();
@@ -126,6 +137,10 @@ class _CYLNativePlaceholderViewState extends State<CYLNativePlaceholderView> {
   @override
   void didUpdateWidget(CYLNativePlaceholderView old) {
     super.didUpdateWidget(old);
+    if (_colors(widget) != _colors(old)) {
+      _colorTimer?.cancel();
+      _colorTimer = Timer(const Duration(milliseconds: 100), () => setState(() => _shownColors = _colors(widget)));
+    }
     final channel = _channel;
     if (channel == null) return;
     void update(String name, Object? value) => channel.invokeMethod<void>('update', {'name': name, 'value': value});
@@ -136,6 +151,7 @@ class _CYLNativePlaceholderViewState extends State<CYLNativePlaceholderView> {
 
   @override
   void dispose() {
+    _colorTimer?.cancel();
     _channel?.setMethodCallHandler(null);
     super.dispose();
   }
@@ -146,10 +162,13 @@ class _CYLNativePlaceholderViewState extends State<CYLNativePlaceholderView> {
       builder: (context, constraints) => SizedBox(
         width: constraints.hasBoundedWidth ? constraints.maxWidth : null,
         height: constraints.hasBoundedHeight ? constraints.maxHeight : widget.height,
-        child: CYLPlaceholderNative.platformView(
-          viewType: CYLPlaceholderNative.viewType,
-          creationParams: widget.creationParams,
-          onPlatformViewCreated: _created,
+        child: KeyedSubtree(
+          key: ValueKey(_shownColors),
+          child: CYLPlaceholderNative.platformView(
+            viewType: CYLPlaceholderNative.viewType,
+            creationParams: widget.creationParams,
+            onPlatformViewCreated: _created,
+          ),
         ),
       ),
     );
