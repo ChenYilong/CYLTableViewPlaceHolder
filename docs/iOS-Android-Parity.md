@@ -96,7 +96,7 @@ Every public API and feature of the iOS library (the public headers under `CYLTa
 
 Scoring: a row is TODO when it has no Android counterpart yet or its note names missing work. **Score = rows without TODO / counted rows**, rounded down; no TODO is 100, all TODO is 0. Rows marked n/a are iOS only (UIKit categories, the Lottie / PAG / Rive runtimes...) and are not counted.
 
-**Score: 99 / 100** (649 counted rows, 2 TODO, 211 n/a).
+**Score: 99 / 100** (649 counted rows, 3 TODO, 211 n/a).
 
 ## `CYLPlaceholderHUD/CYLPlaceholderHUD.h`
 
@@ -119,7 +119,7 @@ Scoring: a row is TODO when it has no Android counterpart yet or its note names 
 | `CYLPlaceholderHUD` `state` | What is shown. | `CYLPlaceholderHUD.state` |
 | `CYLPlaceholderHUD` `status` | The status text. | `CYLPlaceholderHUD.status` |
 | `CYLPlaceholderHUD` `progress` | The progress, 0 to 1. | `CYLPlaceholderHUD.progress` |
-| `CYLPlaceholderHUD` `visible` | Whether the HUD is on screen. | `CYLPlaceholderHUD.visible` |
+| `CYLPlaceholderHUD` `visible` | Whether the HUD is on screen. | TODO — `CYLPlaceholderHUD.visible`; TODO: false while a show waits for its grace time, where iOS is true (pendingShow counts as visible there). Full marks 100: true while a show waits, as on iOS, with a test; pass 60: this difference stated in the Placeholder HUD document and in Task-Log Round 20 |
 | `CYLPlaceholderHUD` `activityCount` | How many activities wait for [popActivity]: each [show], [showComponents] and [showScenario] counts once, and a progress counts once until it is popped or dismissed. | `CYLPlaceholderHUD.activityCount` |
 | `CYLPlaceholderHUD` `containerView` | The container the HUD covers. | `CYLPlaceholderHUD.containerView` |
 | `CYLPlaceholderHUD` `style` | The colors. | `CYLPlaceholderHUD.style` |
