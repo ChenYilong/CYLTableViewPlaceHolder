@@ -159,9 +159,9 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     var progress: Float = 0f
         private set
 
-    /** Whether the HUD is on screen (`visible`). */
+    /** Whether the HUD is on screen, or waits for its grace time to appear (`visible`, iOS `isVisible`). */
     val visible: Boolean
-        get() = parent != null && state != CYLPlaceholderHUDState.Hidden
+        get() = (parent != null && state != CYLPlaceholderHUDState.Hidden) || pendingShow
 
     /**
      * How many activities wait for [popActivity] (`activityCount`): each [show], [showComponents] and [showScenario]
@@ -291,8 +291,8 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     // A box update of a shown HUD is in place even while a top bar shows (iOS removes the bar first). A top bar update
     // needs a bar shown or waiting. A fading HUD is not updated in place.
     private fun updatesInPlace(newState: CYLPlaceholderHUDState, topBarShown: Boolean): Boolean {
-        val showing = visible || pendingShow
-        val bar = if (pendingShow) graceIsBar else topBar.parent === this
+        val showing = visible
+        val bar =if (pendingShow) graceIsBar else topBar.parent === this
         return showing && !ending && !topBarFading && state == newState && (!topBarShown || bar)
     }
 
@@ -592,11 +592,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         }
         // No track: only the filled part is drawn, as in a browser.
         topBar.progressDrawable = ClipDrawable(ColorDrawable(topBarColor), Gravity.START, ClipDrawable.HORIZONTAL)
-        topBar.contentDescription = if (statusText.isNullOrEmpty()) {
-            CYLPlaceholderLocalization.localizedContext(context).getString(R.string.cyl_placeholder_loading_text)
-        } else {
-            statusText
-        }
+        topBar.contentDescription = topBarDescription(statusText)
         moveTopBar((progress * PROGRESS_STEPS).toInt())
         present()
         if (progress >= 1f) {
@@ -667,6 +663,14 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
         hudView.visibility = VISIBLE
     }
 
+    /** The top bar's spoken label: the status, or the loading text when there is none. */
+    private fun topBarDescription(statusText: CharSequence?): CharSequence? =
+        if (statusText.isNullOrEmpty()) {
+            CYLPlaceholderLocalization.localizedContext(context).getString(R.string.cyl_placeholder_loading_text)
+        } else {
+            statusText
+        }
+
     /** Changes the status text in place (`setStatus:`). */
     fun setStatus(status: CharSequence?) {
         this.status = status
@@ -674,6 +678,7 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
             text = status
             visibility = if (status.isNullOrEmpty()) GONE else VISIBLE
         }
+        if (topBar.parent === this) topBar.contentDescription = topBarDescription(status)
         hudView.contentDescription = status
     }
 

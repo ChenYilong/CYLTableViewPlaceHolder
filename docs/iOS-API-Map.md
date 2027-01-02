@@ -1348,7 +1348,7 @@
 | `CYLPlaceholderHUD.state` (var) | What is shown (`state`). | `CYLPlaceholderHUD` `state` |  |
 | `CYLPlaceholderHUD.status` (var) | The status text (`status`). | `CYLPlaceholderHUD` `status` |  |
 | `CYLPlaceholderHUD.progress` (var) | The progress, 0 to 1 (`progress`). | `CYLPlaceholderHUD` `progress` |  |
-| `CYLPlaceholderHUD.visible` (val) | Whether the HUD is on screen (`visible`). | `CYLPlaceholderHUD` `visible` |  |
+| `CYLPlaceholderHUD.visible` (val) | Whether the HUD is on screen, or waits for its grace time to appear (`visible`, iOS `isVisible`). | `CYLPlaceholderHUD` `visible` |  |
 | `CYLPlaceholderHUD.activityCount` (var) | How many activities wait for [popActivity] (`activityCount`): each [show], [showComponents] and [showScenario] counts once, and a progress counts once until it is popped or dismissed. | `CYLPlaceholderHUD` `activityCount` |  |
 | `CYLPlaceholderHUD.style` (var) | The colors (`style`). | `CYLPlaceholderHUD` `style` |  |
 | `CYLPlaceholderHUD.maskType` (var) | What covers the screen (`maskType`). | `CYLPlaceholderHUD` `maskType` |  |

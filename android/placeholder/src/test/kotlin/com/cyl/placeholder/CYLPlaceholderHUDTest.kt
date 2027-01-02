@@ -220,19 +220,39 @@ class CYLPlaceholderHUDTest {
     }
 
     // While a show waits for its grace time, the state already reads the kind it will show (master set it only when the
-    // HUD appeared, so it read Hidden during the wait).
+    // HUD appeared, so it read Hidden during the wait). `visible` is true during the wait (iOS `isVisible` = presented
+    // || pendingShow), and the HUD is not yet attached to its container.
     @Test
     fun aWaitingShowReadsItsStateBeforeItAppears() {
         val hud = CYLPlaceholderHUD(activity, container)
         hud.graceTimeInterval = 1.0
         hud.show()
         idle(300)
-        assertFalse(hud.visible)
+        assertTrue("a waiting show counts as visible (iOS isVisible)", hud.visible)
+        assertEquals("not yet attached", null, hud.parent)
         assertEquals(CYLPlaceholderHUDState.Loading, hud.state)
         hud.showProgress(0.3f)
         idle(300)
-        assertFalse(hud.visible)
+        assertTrue(hud.visible)
+        assertEquals("still not attached", null, hud.parent)
         assertEquals(CYLPlaceholderHUDState.Progress, hud.state)
+    }
+
+    // A top bar shown while its label changes: setStatus also updates the bar's spoken label, as showProgress does.
+    @Test
+    fun aStatusSetWhileTheTopBarIsShownUpdatesItsLabel() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar
+        hud.showProgress(0.4f, "Opening example.com")
+        idle(400)
+        assertEquals("Opening example.com", hud.topBar.contentDescription.toString())
+        hud.setStatus("Loading example.org")
+        assertEquals("Loading example.org", hud.topBar.contentDescription.toString())
+        hud.setStatus(null)
+        assertEquals("Loading", hud.topBar.contentDescription.toString())
+        hud.dismiss()
+        idle(500)
+        assertFalse(hud.visible)
     }
 
     // The grace-time table (iOS `pendingShow`, `present` and its in-place branch). Each test fails on the previous

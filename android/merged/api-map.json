@@ -213,9 +213,9 @@
   "note": "on the shared HUD"
  },
  "CYLPlaceholderHUD +isVisible": {
-  "status": "partial",
+  "status": "done",
   "android": "CYLPlaceholderHUD.isVisible(…) (companion)",
-  "note": "on the shared HUD; TODO: false while a show waits for its grace time, where iOS is true (pendingShow counts as visible there). Full marks 100: true while a show waits, as on iOS, with a test; pass 60: this difference stated here and in Task-Log Round 20"
+  "note": "on the shared HUD; true while a show waits for its grace time, as on iOS (pendingShow)"
  },
  "CYLPlaceholderHUD +popActivity": {
   "status": "done",
@@ -494,9 +494,9 @@
   "android": "CYLPlaceholderHUD.successImage"
  },
  "CYLPlaceholderHUD visible": {
-  "status": "partial",
+  "status": "done",
   "android": "CYLPlaceholderHUD.visible",
-  "note": "TODO: false while a show waits for its grace time, where iOS is true (pendingShow counts as visible there). Full marks 100: true while a show waits, as on iOS, with a test; pass 60: this difference stated in the Placeholder HUD document and in Task-Log Round 20"
+  "note": "true while a show waits for its grace time, as on iOS (pendingShow)"
  },
  "CYLPlaceholderHUDDismissCompletion": {
   "status": "done",
