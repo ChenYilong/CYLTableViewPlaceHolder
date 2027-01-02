@@ -204,6 +204,37 @@
 
 ## 任务 / Tasks
 
+### 2027-01-03 Review fix round for PR 139 at head `eb9fea6c`: four review findings (box fade-out, top-bar progress of 1, immediate progress and grace wait, Android claim in the row 121 docs) (TODO)
+
+- **Date and branch:** 2027-01-03, branch `fix/harmonyos-delayed-dismiss-parity` (pull request #139, base `master`, not draft).
+- **Prompt (verbatim task text; the Orca worker preamble is left out):**
+
+````text
+PR 139 (fix/harmonyos-delayed-dismiss-parity) review fix round, relayed by advisor/cylrefresh for the owner. The review is on GitHub: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/139#pullrequestreview-6590169525 (COMMENTED on head 09f0b923, score 90, nothing blocking).
+
+Before you start, check that the PR head is still 09f0b923 and that nobody else is pushing to this branch. If the head has moved, stop and report the new head.
+
+Findings to fix with code and tests, not with a TODO entry:
+1. Should fix, CYLPlaceholderHUD.ets:597 (cause at line 608): a box progress shown again during the fade-out is lost and leaves activityCount at 1. Add the test described in the review comment.
+2. Should fix, CYLPlaceholderHUD.ets:566-574 (in the review body, not on a thread): a top-bar progress of 1 drops a waiting result, loading box or components. Add the test described in the review body.
+3. Nit, CYLPlaceholderHUD.ets:598: the immediate progress path does not cancel a running grace wait.
+4. Nit, docs/Placeholder-HUD.md:121: an iOS rule is described as Android behaviour. Check it against PR 125, which changes dismissWithDelay on Android, so the sentence stays true in both merge orders.
+
+If a finding is wrong, change no code for it: answer with the reason instead.
+
+Rules:
+- Run the HarmonyOS unit tests locally, since no GitHub workflow covers that package. If the run needs C:/w/heavy.lock and another job holds it, queue for the lock and do not remove it.
+- Make one fast-forward push. No force push, no rebase.
+- Reply on each review thread with the commit, then resolve it. Finding 2 goes in a pull request comment, since it is in the review body.
+- Do not merge, mark ready or draft, rerun or cancel any CI job, or touch PR 125 or any other branch.
+- Do not start any new worker. Report back with the new head sha, the HarmonyOS test result (counts and failures), and any finding you did not fix, with the reason.
+````
+
+- **Head check:** the remote head is `eb9fea6c`, not `09f0b923`. The only commit after `09f0b923` is this session's docs-only commit from the previous round (no code). The review's code is unchanged. The brief says to stop when the head has moved, so the session asked the coordinator first; the coordinator answered: proceed on `eb9fea6c` as one fast-forward, and include finding 4 in the same push.
+- **Requirements (from the brief):** the four findings with code and tests; a local HarmonyOS unit run with counts; one fast-forward push; a reply on each review thread with the commit, then the thread resolved (finding 2 in a pull request comment); no merge, no draft or ready change, no CI rerun or cancel, nothing on PR 125 or another branch.
+- **Full marks (100) and pass (60):** full marks: all four findings fixed, the new tests fail on the pre-fix code and pass on the fix, the HarmonyOS host tests are green, one fast-forward push, every thread answered and resolved, finding 2 answered in a pull request comment, and no merge, draft change, CI rerun or cancel. Pass (60): findings 1 and 2 fixed with tests and the host tests green; any other finding either fixed or answered with a reason.
+- **Order:** the code and test edits were made before this entry, which the repo rule says must come first. This entry was written before the test run and before the push.
+
 ### 2027-01-03 Review round for PR 139 at head `09f0b923`: advisor review, docs findings F1-F5 (TODO until the GitHub CI on the pushed head is green and every review thread has a reply, branch `fix/harmonyos-delayed-dismiss-parity`, pull request #139, ready, base `master`)
 
 - **Prompt (verbatim task text):**

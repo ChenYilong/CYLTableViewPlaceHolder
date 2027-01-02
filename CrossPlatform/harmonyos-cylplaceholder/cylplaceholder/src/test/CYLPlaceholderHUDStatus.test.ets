@@ -523,6 +523,92 @@ export default function placeholderHUDStatusTest() {
       expect(hud.showsTopBar).assertTrue();
     });
 
+    it('hudBoxProgressShownDuringItsFadeOutShowsAgain', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.showProgressStatus(0.5, 'Box');
+      hud.dismiss();
+      clock.advance(50);
+      // The box is fading out: a progress shown now shows the box again and stops the fade (iOS `!fadingOut`). It bumps
+      // no generation, as the Known limit in the docs states.
+      hud.showProgress(0.6);
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(hud.opacity).assertEqual(1);
+      expect(hud.progress).assertClose(0.6, 0.0001);
+      expect(hud.activityCount).assertEqual(1);
+      hud.popActivity();
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+    });
+
+    it('hudIndeterminateProgressShownDuringItsFadeOutShowsAgain', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.showProgressStatus(-1, 'Loading');
+      hud.dismiss();
+      clock.advance(50);
+      // The same state while the box fades: it shows the box again (iOS `!fadingOut`), as the box test above does.
+      hud.showProgressStatus(-1, 'Loading');
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(hud.opacity).assertEqual(1);
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      expect(hud.activityCount).assertEqual(1);
+    });
+
+    it('hudTopBarProgressOfOneKeepsAWaitingResult', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 0.5;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      hud.showSuccessWithStatus('Saved');
+      expect(hud.visible).assertFalse();
+      // A progress of 1 drops only a waiting top bar (iOS showTopBar): the waiting result still appears at its deadline.
+      hud.showProgressStatus(1, null);
+      clock.advance(499);
+      expect(hud.visible).assertFalse();
+      clock.advance(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Success);
+    });
+
+    it('hudTopBarProgressOfOneKeepsAWaitingBox', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 0.5;
+      hud.show();
+      expect(hud.visible).assertFalse();
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      hud.showProgressStatus(1, null);
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+    });
+
+    it('hudImmediateProgressReplacesAWaitingShow', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 0.5;
+      hud.show();
+      expect(hud.visible).assertFalse();
+      // Without a grace time a progress shows at once and cancels the wait, so the loading box that the wait would show
+      // at its deadline does not come back. iOS keeps the wait's deadline here (a difference, see the docs).
+      hud.graceTimeInterval = 0;
+      hud.showProgress(0.3);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
+      clock.advance(500);
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Progress);
+      expect(hud.progress).assertClose(0.3, 0.0001);
+      expect(hud.activityCount).assertEqual(1);
+    });
+
     it('hudResultWaitsForTheGraceTimeAndHidesAtItsDisplayTime', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);

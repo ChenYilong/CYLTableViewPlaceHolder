@@ -565,11 +565,14 @@ export class CYLPlaceholderHUD {
     const value = determinate ? Math.min(Math.max(progress, 0), 1) : 0;
     if (determinate && value >= 1 && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar) {
       if (!this.visible) {
-        // Nothing to finish: a page that loaded within the grace time shows no bar.
-        this.progressValue = value;
-        this.cancelTimer(this.graceTimer);
-        this.graceTimer = -1;
-        this.activityCountValue = 0;
+        // Nothing to finish: a page that loaded within the grace time shows no bar. Only a waiting top bar is dropped;
+        // a waiting result, box or components still appears at its deadline (iOS showTopBar returns when no bar shows).
+        if (this.graceTimer < 0 || this.graceTopBar) {
+          this.progressValue = value;
+          this.cancelTimer(this.graceTimer);
+          this.graceTimer = -1;
+          this.activityCountValue = 0;
+        }
         return;
       }
       if (this.topBarShown && (this.topBarFillTimer >= 0 || this.topBarFading)) {
@@ -596,6 +599,9 @@ export class CYLPlaceholderHUD {
     } else {
       this.beginPresentation(state);
     }
+    // A show at once replaces a wait still running (as showWithStatus does), so the wait's show does not come back.
+    this.cancelTimer(this.graceTimer);
+    this.graceTimer = -1;
     this.presentProgress(determinate, status);
   }
 
@@ -605,8 +611,9 @@ export class CYLPlaceholderHUD {
       return;
     }
     const state = determinate ? CYLPlaceholderHUDState.Progress : CYLPlaceholderHUDState.Loading;
-    if (this.visible && this.stateValue === state && this.contentView !== null) {
-      // The same kind of HUD: update in place so the animation does not restart.
+    if (this.visible && this.opacity === 1 && this.stateValue === state && this.contentView !== null) {
+      // The same kind of HUD: update in place so the animation does not restart. A box that is fading out is shown
+      // again instead (iOS `!fadingOut`): showContent stops the fade.
       this.updateProgress();
       this.setStatus(status);
       return;
@@ -1070,7 +1077,8 @@ export class CYLPlaceholderHUD {
   /**
    * A new presentation (iOS `present()`): a delayed dismiss asked for before it no longer hides the HUD, but its
    * completion still runs at its own time. A show of the state already shown is an in-place update (iOS
-   * `show(progress:status:)`) and bumps nothing, so the dismiss still hides the HUD.
+   * `show(progress:status:)`) and bumps nothing, so the dismiss still hides the HUD; while a box fades, it re-shows
+   * through showContent instead, and still bumps nothing.
    */
   private beginPresentation(state: CYLPlaceholderHUDState): void {
     if (!this.visible || this.stateValue !== state) {
