@@ -380,6 +380,150 @@ export default function placeholderHUDStatusTest() {
       expect(hud.visible).assertFalse();
     });
 
+    it('hudTimedResultSupersededByAShowKeepsTheNewShow', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.showSuccessWithStatus('Saved');
+      clock.advance(500);
+      // A show of another state supersedes the result (iOS present() bumps the generation): the result's hide at its
+      // display time does not hide the new show.
+      hud.showWithStatus('Again');
+      clock.advance(5000);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+    });
+
+    it('hudTimedResultSupersededByADismissDoesNotHideALaterShow', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.showSuccessWithStatus('Saved');
+      clock.advance(500);
+      hud.dismissWithCompletion(() => {
+        completions++;
+      });
+      clock.advance(150);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(1);
+      hud.showWithStatus('Again');
+      // The result's hide, at its display time, was superseded by the dismiss: it must not hide the show made after it.
+      clock.advance(5000);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Loading);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudTimedResultIsNotExtendedByALaterDismissWithDelay', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      const duration = hud.displayDurationForString('Saved');
+      hud.showSuccessWithStatus('Saved');
+      clock.advance(500);
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      // As iOS: the result hides at its own display time; the later delayed dismiss does not extend it. Its completion
+      // runs at its own delay (2.5 s), and it does not hide the HUD again.
+      clock.advance(duration * 1000 - 500 + 150);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(0);
+      clock.advance(2500 - (duration * 1000 + 150));
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertFalse();
+      clock.advance(5000);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudComponentsSupersedeAPendingDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.show();
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A components show is a new presentation (iOS present()): the dismiss keeps its completion, not its hide.
+      hud.showComponentsActions(CYLPlaceholderScenarioCatalog.componentsForScenario(CYLPlaceholderScenario.NoContent),
+        null);
+      clock.advance(1500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Custom);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudScenarioSupersedesAPendingDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      let completions = 0;
+      hud.show();
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A scenario show is a new presentation (iOS present()): the dismiss keeps its completion, not its hide.
+      hud.showScenarioActions(CYLPlaceholderScenario.NoContent, null);
+      clock.advance(1500);
+      expect(hud.visible).assertTrue();
+      expect(hud.state).assertEqual(CYLPlaceholderHUDState.Custom);
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudTopBarRepeatWhileVisibleKeepsTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Half');
+      hud.dismissWithDelayCompletion(2, () => {
+        completions++;
+      });
+      clock.advance(1000);
+      // A repeat of a bar that shows and is not fading updates it in place (iOS showTopBar): it does not supersede the
+      // delayed dismiss, which ends the bar at 2 s and runs its completion once the bar has faded.
+      hud.showProgressStatus(0.75, 'Three quarters');
+      expect(hud.showsTopBar).assertTrue();
+      expect(hud.progress).assertClose(0.75, 0.0001);
+      clock.advance(999);
+      expect(completions).assertEqual(0);
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      expect(completions).assertEqual(1);
+    });
+
+    it('hudTopBarOverAWaitingBoxSupersedesTheDelayedDismiss', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.graceTimeInterval = 1;
+      let completions = 0;
+      hud.showProgressStatus(0.5, 'Box');
+      hud.dismissWithDelayCompletion(3, () => {
+        completions++;
+      });
+      clock.advance(500);
+      // A top bar over the waiting box progress is a new presentation (iOS show(progress:status:) with .topBar calls
+      // present()): the delayed dismiss keeps its completion but does not hide the bar.
+      hud.progressStyle = CYLPlaceholderHUDProgressStyle.TopBar;
+      hud.showProgressStatus(0.6, 'Bar');
+      clock.advance(1000);
+      expect(hud.showsTopBar).assertTrue();
+      clock.advance(1000);
+      expect(hud.visible).assertTrue();
+      expect(completions).assertEqual(0);
+      clock.advance(500);
+      expect(completions).assertEqual(1);
+      expect(hud.visible).assertTrue();
+      expect(hud.showsTopBar).assertTrue();
+    });
+
     it('hudResultWaitsForTheGraceTimeAndHidesAtItsDisplayTime', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);

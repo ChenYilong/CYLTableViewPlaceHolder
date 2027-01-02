@@ -68,7 +68,7 @@ export enum CYLPlaceholderHUDMaskType {
 }
 
 /**
- * Where a progress shows (the Android `CYLPlaceholderHUDProgressStyle`; iOS has none yet, TODO in
+ * Where a progress shows: inside the box, or as a bar along the top edge (the same names as on Android and iOS; see
  * docs/Placeholder-HUD.md).
  */
 export enum CYLPlaceholderHUDProgressStyle {
@@ -254,8 +254,9 @@ export class CYLPlaceholderHUD {
   private errorImageValue: ResourceStr | null = null;
   private infoImageValue: ResourceStr | null = null;
   /**
-   * Seconds a loading or progress HUD waits before it shows, so a quick task shows none (iOS `graceTimeInterval`).
-   * showProgress updates the waiting progress and status without starting the wait again.
+   * Seconds a show waits before the HUD appears (a loading, progress, result, component or scenario show), so a quick
+   * task shows none (iOS `graceTimeInterval`). A further show while it waits replaces the waiting one without starting
+   * the wait again.
    */
   graceTimeInterval: number = 0;
   /** The shortest time a success / error / info / image HUD stays, in seconds (iOS `minimumDismissTimeInterval`). */
@@ -329,6 +330,7 @@ export class CYLPlaceholderHUD {
   // The state of a waiting show (iOS pendingShow) and the show its deadline runs: a later show replaces the latter.
   private graceState: CYLPlaceholderHUDState = CYLPlaceholderHUDState.Hidden;
   private graceShow: (() => void) | null = null;
+  private graceTopBar: boolean = false;
   private fadeTimer: number = -1;
   // The top bar: whether it is what the HUD shows, the drawn value, whether the last step is animated, and its end:
   // it fills (topBarFillTimer waits for that), then fades (topBarFading); topBarEndCompletion holds the completions
@@ -585,7 +587,8 @@ export class CYLPlaceholderHUD {
     if (this.graceTimeInterval > 0 && !this.visible) {
       // Kept in the property, so showProgress(progress) and setStatus see it while the HUD waits.
       this.statusValue = status;
-      this.waitForGrace(state, () => this.presentProgress(determinate, this.statusValue));
+      this.waitForGrace(state, () => this.presentProgress(determinate, this.statusValue),
+        determinate && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar);
       return;
     }
     if (determinate && this.progressStyle === CYLPlaceholderHUDProgressStyle.TopBar) {
@@ -1103,13 +1106,15 @@ export class CYLPlaceholderHUD {
   /**
    * Waits graceTimeInterval before a show (iOS `pendingShow`). A wait that already runs keeps its deadline (a repeat is
    * not a new wait), and the show it replaces is the one that appears at the deadline. A show of the wait's state is
-   * an in-place update that bumps nothing; of another state it is a new presentation (iOS `present()`).
+   * an in-place update that bumps nothing; of another state it is a new presentation (iOS `present()`). A top bar over
+   * a waiting box progress is a new presentation too (iOS `show(progress:status:)` with `.topBar` calls `present()`).
    */
-  private waitForGrace(state: CYLPlaceholderHUDState, show: () => void): void {
-    if (this.graceTimer < 0 || this.graceState !== state) {
+  private waitForGrace(state: CYLPlaceholderHUDState, show: () => void, topBar: boolean = false): void {
+    if (this.graceTimer < 0 || this.graceState !== state || (topBar && !this.graceTopBar)) {
       this.generation++;
     }
     this.graceState = state;
+    this.graceTopBar = topBar;
     this.graceShow = show;
     if (this.graceTimer >= 0) {
       return;
