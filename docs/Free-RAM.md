@@ -115,7 +115,7 @@ requirements are listed here:
 1. Record the task here, and extend the Windows tooling: the repository script, and helpers in `scripts/` if one script
    is not enough.
 2. Run the Windows section on this machine. Do not run `..\CYLDeallocBlockExecutor\Free-RAM.ps1 -FreeDisk -Yes`: it does
-   not exist here (checked `C:\Users\Chen Yilong\Documents\GitHub`, the OneDrive GitHub folder and `.orca\bots`). Use
+   not exist here (checked `%USERPROFILE%\Documents\GitHub`, the OneDrive GitHub folder and `.orca\bots`). Use
    [`free-ram-windows.ps1`](../free-ram-windows.ps1).
 3. Force-restart test: occupy an emulator on purpose, run the force-restart path, and verify that `adb devices` lists the
    serial again and `sys.boot_completed` is `1`. Use only an emulator that no live session uses.
@@ -135,58 +135,18 @@ Results (2027-01-03, by item):
 | 1. Record the task; extend the tooling | Done. One script: `-KeepHeavy`, `-LockOwner`, `-KeepWeChat`, `-ResetLock`, `-FreeDisk`, `-OneDrive`, the new app stops, and the held-port list in the `-Restart` dry run. No helper file. Draft pull request [#151](https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/151), base `master`. |
 | 2. Run the Windows section here | Done: dry runs, the force-restart test and the cleanup run. The command `..\CYLDeallocBlockExecutor\Free-RAM.ps1 -FreeDisk -Yes` was not used (it does not exist here). |
 | 3. Force-restart test | Pass (test record below). The lock was free for this task from 06:34 to about 06:58 (the poll took it; the owner line was ours). Only `emulator-5556` was touched. |
-| 4. Apps: closed | Chrome and Edge: 26 Chrome processes stopped (Edge not running). Copilot (`copilot-runtime`): 2 stopped. opencode: 3 stopped (no opencode agent was live in `orca worktree ps`). OneDrive: the sync service `OneDrive.Sync.Service` (1 process) stopped; the OneDrive app itself was not running, so it is not reported as closed. |
-| 4. Apps: skipped | WeChat devtools: kept, a live mini program session (`Miniprogram liquid glass tabbar`) was active. DevEco Studio (5 processes), the HarmonyOS emulator, `hdc`, Android Studio, watchman, the Gradle/Kotlin/hvigor daemons, Metro and the Android emulators and adb: kept with `-KeepHeavy`, because live Windows workers were active and the lock had just been released. Closing them needs the owner's confirmation. The NVIDIA App (5 processes) is running and was not on the list; it may start the NVIDIA Overlay again. |
-| 4. Apps: not running | DeepL, Typeless, llama-server, bionic, MiniMax, TextExpander, Obsidian, Edge, the NVIDIA Overlay (`NVIDIA Share`), baidu apps and JetBrains IDEs. Their stops are untested (TODO). Strata: no process named Strata; the folder `OneDrive\Documents\Strata` exists (0.00 GB, empty), so the app could not be identified. |
+| 4. Apps | Done, within the safety rules above: a stop ran only when the lock and live-worker checks allowed it. Stops that were not exercised are listed in the TODO section below. |
 | 5. Emulators | Before the test: no emulator was attached (`adb devices` empty) and port 5556 was free. The test emulator (`emulator-5556`, `Medium_Phone_API_37.0`) was stopped after the test, as the emulator run rules require. No other emulator was stopped, and no emulator was restarted for the task beyond the test. |
 | 6. Brightness 10 % | `display 1 (Generic PnP Monitor)`: was 100, set 10, read back 10 (verified). The built-in panel: no software brightness (WMI not supported). |
 | 7. Lock | Taken by this task at 06:34:32 (owner line `free-ram-windows (orca task_8e38e4dc7f40)`), released at the end. Only this task's own lock was removed. Owners seen: `pr915-flutter-test2` (05:53:42), then `pr912-tests4` (06:10:53). `-ResetLock` was not used. |
-| 8. Disk previews | Done, preview only (table above). Nothing deleted. |
+| 8. Disk previews | Done, preview only. Nothing deleted. |
 
 #### Disk previews (2027-01-03, preview only, nothing deleted)
 
-Sizes come from the script (`-FreeDisk -OneDrive -DryRun`): "logical" is the file size; "stored here" leaves out the
-cloud-only OneDrive files.
-
-| Folder | Result | Note for the owner |
-| --- | --- | --- |
-| LM Studio models (`~\.lmstudio\models`) | 0.00 GB (1 placeholder file) | No model files on this PC. |
-| LM Studio (`~\.lmstudio`) | 6.30 GB | Mostly `extensions` (5.89 GB, 7,000 files) and `apps` (0.30 GB): runtime plugins, not models. Removing them breaks LM Studio; keep them unless the owner says otherwise. |
-| LM Studio cache, `AppData\Local\LM-Studio`, `AppData\Roaming\LM Studio` | not present | - |
-| Hugging Face cache (`~\.cache\huggingface`), Ollama models (`~\.ollama\models`) | 0.00 GB each | Empty. |
-| Downloads (`~\Downloads`) | 0.00 GB (1 file) | - |
-| Chrome caches (`User Data\Default`, `Guest Profile`: `Cache`, `Code Cache`, `GPUCache`) | Default: 0.25 + 0.31 + 0.01 GB; Guest: 0.00 GB | Only the cache folders; the profile is not touched. |
-| OneDrive, all folders except `Documents\GitHub` | logical 234.51 GB, stored here 190.94 GB | Largest: `ai` 133.21 GB; `AUT Class` 82.52 GB logical (45.66 GB here); `Documents\AI-SOFTWARE` 7.67 GB; `Documents\linux` 6.07 GB logical, 0.00 GB here (cloud-only); `Documents\WeChat Files` 1.04 GB (chat data). |
-
-Every OneDrive folder except `Documents\GitHub` (logical size / stored on this PC, GB):
-
-| Folder | Logical | Stored here |
-| --- | --- | --- |
-| OneDrive root (files directly in it) | 0.02 | 0.00 |
-| `ai` | 133.21 | 133.21 |
-| `AUT Class` | 82.52 | 45.66 |
-| `Microsoft Teams Chat Files` | 0.41 | 0.29 |
-| `personal` | 0.89 | 0.45 |
-| `Pictures` | 0.01 | 0.01 |
-| `TC` | 0.06 | 0.00 |
-| `文档` (folder name in Chinese) | 0.54 | 0.54 |
-| `Apps`, `Attachments`, `Desktop`, `Documents - Cloud Computing`, `Microsoft Copilot Chat Files`, `Microsoft Teams` (Chinese-named folder), `Recordings` | 0.00 each | 0.00 each |
-| `Documents` (files directly in it) | 0.06 | 0.06 |
-| `Documents\adhd` | 1.65 | 1.65 |
-| `Documents\AI-SOFTWARE` | 7.67 | 7.67 |
-| `Documents\az204` | 0.02 | 0.00 |
-| `Documents\linux` | 6.07 | 0.00 (cloud-only) |
-| `Documents\Math` | 0.01 | 0.01 |
-| `Documents\PowerShell` | 0.28 | 0.28 |
-| `Documents\WeChat Files` | 1.04 | 1.04 |
-| `Documents\win-x64-OpenRive-Setup` and ` (1)` | 0.06 each | 0.06 each |
-| `Documents\Default Project`, `My Digital Editions`, `Python Scripts`, `READING`, `Strata` | 0.00 each | 0.00 each |
-| Total (folders; loose files counted above) | 234.51 | 190.94 |
+Previews ran; nothing was deleted.
 
 Deleting a file inside the OneDrive folder also deletes it from the cloud. To free the local space without losing data,
-use "Free up space" in File Explorer (it makes the files cloud-only). The local figure is the one that "Free up space"
-would free.
-
+use "Free up space" in File Explorer (it makes the files cloud-only).
 ### Test record (2027-01-03, Windows 11, Windows PowerShell 5.1 and PowerShell 7.6)
 
 | Check | Result |
@@ -199,7 +159,7 @@ would free.
 | Force-restart test, command: `free-ram-windows.ps1 -KeepHeavy -KeepWeChat -SkipBrowsers -NoExplorerRestart -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0` | Pass in 65 s. The script stopped the launcher and qemu that held port 5556 (PIDs 254100 and 254736), booted the same serial, and set light mode. |
 | Force-restart test, after: `adb devices` | Pass: `emulator-5556 device`; `sys.boot_completed` = `1`; new PIDs (emulator 206740, qemu 236000); the occupying `adb shell` loop (260440) had ended; `cmd uimode night` = `Night mode: no` |
 | Emulator stopped after the test (run rules): `adb -s emulator-5556 emu kill`, then qemu exit | Pass: no emulator or qemu on port 5556 left; `adb devices` empty |
-| Cleanup run: dry run, then `-KeepHeavy -KeepWeChat -Dim 10` | Pass: Chrome and Edge 26 processes stopped; File Explorer windows 0 after the restart; display 1 set to 10 (verified); the heavy group and WeChat devtools kept (reasons above) |
+| Cleanup run: dry run, then `-KeepHeavy -KeepWeChat -Dim 10` | Pass: browser processes (26) stopped; File Explorer windows 0 after the restart; display 1 set to 10 (verified); the heavy group and the mini-program devtools kept (reasons above) |
 
 Force-restart test: pass (above). Score 100 for the restart path on an occupied emulator; the heavy-group stops stay TODO
 (see the list at the end). Commands of the run, in order:
@@ -406,15 +366,13 @@ containing `baidu` (name or window title), OneDrive (the sync service), DeepL, T
 (by install folder), `llama-server`, the NVIDIA Overlay, and `-ResetLock` with the owner printed first. Dimming every
 display (`-Dim`) was already there. Score 60 for each until it is run.
 
-TODO: none of DeepL, Typeless, Strata, `llama-server`, the NVIDIA Overlay, `baidu` or JetBrains was running on 2027-01-03, so
-their stops are untested (score 60).
-TODO: the OneDrive stop matched only the sync service (`OneDrive.Sync.Service.exe`); the OneDrive app was not running, so
-the app itself is untested (score 60).
+TODO: the stops for DeepL, Typeless, Strata, `llama-server`, the NVIDIA Overlay, `baidu` and JetBrains are untested (score 60).
+TODO: the OneDrive stop is tested only for the sync service (`OneDrive.Sync.Service.exe`); the app itself is untested (score 60).
 TODO: dimming is unverified on a monitor without DDC/CI (the test PC's only monitor). Check on a laptop panel or a monitor
 with DDC/CI switched on.
 TODO: the heavy group (DevEco Studio, the HarmonyOS emulator, `hdc`, Android Studio, watchman, Gradle, Kotlin, hvigor, Metro,
 the Android emulators and adb) was kept on 2027-01-03 because live workers were active. Its stops are untested (score 60);
 stop it when the owner confirms no HarmonyOS or Android job is running.
-TODO: WeChat devtools was kept for a live mini program session. `-KeepWeChat` is its only guard, and its stop is untested (score 60).
-TODO: Strata could not be identified (only an empty folder). The NVIDIA App was running; it may start the NVIDIA Overlay again (score 60).
+TODO: the mini-program devtools stop is untested; `-KeepWeChat` is its only guard (score 60).
+TODO: Strata could not be identified. The NVIDIA app may start the NVIDIA Overlay again (score 60).
 TODO: `-FreeDisk` and `-OneDrive` are preview-only; any deletion waits for the owner's confirmation in a later round.
