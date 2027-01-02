@@ -6443,7 +6443,27 @@ Report back in your final message:
 | `git diff --check`：通过（无空白错误）。 | `git diff --check`: passed (no whitespace errors). |
 | `py -3 scripts/update-docs-navigation.py --check`：退出码 0，30 份文档已检查（仅有 4 份未加导航标记的文档，与本次改动无关）。 | `py -3 scripts/update-docs-navigation.py --check`: exit 0, 30 documents checked (4 documents without navigation markers are listed; they are unrelated to this change). |
 | `py -3 scripts/check_doc_comments.py`：退出码 0，155 个公共源文件，1338 个公共声明，全部有文档注释。 | `py -3 scripts/check_doc_comments.py`: exit 0, 155 public source files, 1338 public declarations, all documented. |
-| 本地 CI 等价物：本次为纯文档改动，`.github/workflows/ios.yml` 的 `docs-navigation` 作业即为上述两条命令；未运行 macOS 作业，草稿 PR 不运行 CI。 | Local CI equivalent: this is a docs-only change; the `docs-navigation` job of `.github/workflows/ios.yml` is exactly the two commands above. The macOS jobs did not run here, and the draft PR runs no CI. |
+| 本地 CI 等价物：`.github/workflows/ios.yml` 的 `docs-navigation` 作业运行五条命令，本地已全部运行（见下方第二轮）；未运行 macOS 作业，草稿 PR 不运行 CI。 | Local CI equivalent: the `docs-navigation` job of `.github/workflows/ios.yml` runs five commands, and all five were run locally (see round 2 below). The macOS jobs did not run here, and the draft PR runs no CI. |
 | `.gitignore`：本次不产生生成文件，未修改。 | `.gitignore`: the change produces no generated files; not modified. |
 
 **TODO 与评分 / TODO and score:** 本次是纯文档修正，无未完成的被跟踪项，因此不新增 TODO。100 = 评审重新评分不低于 90，所有者批准后可合并；60 = 四项修正均已推送，本地核对通过，PR 仍为草稿。 | No new TODO: this is a docs-only fix with no tracked item left open. 100 = the re-review scores at least 90 and the owner approves the merge; 60 = all four points pushed, local checks pass, the PR stays a draft.
+
+**第二轮（头 `9d8282a9` → 新头）/ Round 2 (head `9d8282a9` → new head):** 评审 6590453477（COMMENTED，93 / 100，门槛 90），未解决线程位于 `README.md` 第 266 行。 | Review 6590453477 (COMMENTED, 93 / 100, gate 90); the open thread is on `README.md` line 266.
+
+| 中文 | English |
+| --- | --- |
+| 1. `README.md` 第 266 行 Android 段：中英文均写明“1.101.2 之后的版本起”（已发布的 1.101.2 不含该属性，评审已核对 Maven Central）。 | 1. `README.md` line 266, Android row: both languages now say "from the release after 1.101.2" (the published 1.101.2 does not contain the property; the review checked Maven Central). |
+| 2. 第一轮的 CI 句已改正：该作业运行五条命令，本地已全部运行，结果见下表。 | 2. The round 1 CI sentence is corrected: the job runs five commands, all five were run locally, and the results are below. |
+| 3. 三份平台文档各加一行双语说明：`docs/Android-Port.md`（现状表）、`docs/WeChat-MiniProgram.md`（任务表）；`docs/HarmonyOS.md` 没有可用的普通表，故在“任务”下新增一张小表，未改其中的生成块（`harmony-tables`）。 | 3. One bilingual line added to each platform document: `docs/Android-Port.md` (status table) and `docs/WeChat-MiniProgram.md` (tasks table); `docs/HarmonyOS.md` has no plain table, so a small table was added under 任务, and its generated block (`harmony-tables`) was not touched. |
+| 4. PR 描述已更新为最终改动。 | 4. The PR description was updated to match the final change. |
+| 不改（原因）：无。第 266 行的 PR 106 冲突提示仍属于 PR 106，未在本次修改。 | Not changed: none in this round, apart from the PR 106 note on line 266, which stays PR 106's scope. |
+
+| 本地核对（`py -3`，`python3` 不可用） / Local checks (`py -3`; `python3` is not available) | 结果 / Result |
+| --- | --- |
+| `scripts/update-docs-navigation.py --check` | 退出码 0，30 份文档 / exit 0, 30 documents |
+| `scripts/check_doc_comments.py` | 退出码 0，1338 个公共声明全部有注释 / exit 0, 1338 of 1338 public declarations documented |
+| `scripts/ios-api-map.py --check` | 退出码 0，885 / 886 当前 / exit 0, 885 / 886 current |
+| `scripts/android-api-map.py --check` | 退出码 0，860 个符号，得分 100 / exit 0, 860 symbols, score 100 |
+| `scripts/ios-android-parity.py --check` | 退出码 0，得分 100，649 行中 0 个 TODO / exit 0, score 100, 0 TODO of 649 rows |
+| `git diff --check` | 通过 / passed |
+| 未运行 / Not run | macOS 作业与 Android、HarmonyOS 构建：本次只改文档，无代码改动；草稿 PR 不运行 CI / macOS jobs and the Android and HarmonyOS builds: docs only, no code change; the draft PR runs no CI |

@@ -27,6 +27,7 @@
 
 | 中文 | English |
 | --- | --- |
+| `cyl-refresh` 的 `bottomOverlayInset`（CSS 长度，默认为空）为覆盖视图底部的标签栏高度，自 1.110.0 之后的版本起可用。 | `bottomOverlayInset` on `cyl-refresh` (CSS length, default empty) is the height of a tab bar covering the view's bottom, available from the release after 1.110.0. |
 | CYLAnimatedItem（动效组件）接入进度、评分与 TODO 见 [Animated-Item-Migration.md](Animated-Item-Migration.md)。 | CYLAnimatedItem (the animation component) migration status, score and TODOs: [Animated-Item-Migration.md](Animated-Item-Migration.md). |
 
 ### TODO: the components build on CYLTabBarController's cyl-animated-item (score 95)
