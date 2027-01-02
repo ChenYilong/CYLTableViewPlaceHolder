@@ -154,6 +154,19 @@ final class CYLPlaceholderStackScrollTests: XCTestCase {
                        "the items are centered between the bars")
     }
 
+    func testPlainViewCentersItemsInTheWholeView() {
+        // [EN] Outside a scroll view that directly holds the placeholder, nothing is covered: the items stay centered in
+        //      the whole view, as before. This test also passes on master.
+        // [CN] 不在直接容纳占位图的滚动视图中时，没有任何部分被遮住：条目仍在整个视图中居中，与以前相同。本测试在 master 上也通过。
+        let stack = CYLPlaceholderStackView(components: [CYLPlaceholderComponent.hint(text: "Offline"),
+                                                         CYLPlaceholderComponent.button(title: "Retry", style: .filled, action: .retry)],
+                                            actions: nil)
+        let window = windowHosting(stack, size: CGSize(width: 375, height: 812), category: .large)
+        defer { window.isHidden = true }
+        let items = stack.stackView.convert(stack.stackView.bounds, to: stack)
+        XCTAssertEqual(items.midY, stack.bounds.midY, accuracy: 1, "the items are centered in the whole view")
+    }
+
     func testShortPlaceholderStaysFullyVisibleAndStillAtAnyTextSize() {
         // [EN] Without a scroll view (as before this change) the stack is still, so the checks hold either way.
         // [CN] 没有滚动视图（如本变更之前）时堆叠不动，因此检查无论如何都成立。
