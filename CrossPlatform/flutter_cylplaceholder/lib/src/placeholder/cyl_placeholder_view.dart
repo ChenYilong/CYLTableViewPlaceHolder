@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
@@ -235,6 +236,17 @@ class CYLPlaceholderView extends StatelessWidget {
   /// (a Flutter [image], a Flutter [titleStyle] or an [imageSize], a Flutter [backgroundColor] around it).
   bool get _usesNative => CYLPlaceholderNative.enabled && image == null && titleStyle == null;
 
+  /// [color] as the native views read a hex string: `#RRGGBB` when opaque; with alpha, `#RRGGBBAA` on iOS and `#AARRGGBB`
+  /// on Android and HarmonyOS.
+  static String _nativeColor(Color color) {
+    String hex(int value, int digits) => value.toRadixString(16).padLeft(digits, '0');
+    final argb = color.toARGB32();
+    final alpha = argb >>> 24;
+    final rgb = hex(argb & 0xFFFFFF, 6);
+    if (alpha == 0xFF) return '#$rgb';
+    return defaultTargetPlatform == TargetPlatform.iOS ? '#$rgb${hex(alpha, 2)}' : '#${hex(alpha, 2)}$rgb';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_usesNative) {
@@ -242,6 +254,8 @@ class CYLPlaceholderView extends StatelessWidget {
         params: {
           ...itemAttributes,
           CYLPlaceholderItemKey.animationSize: [animationSize.width, animationSize.height],
+          if (titleColor != null) CYLPlaceholderItemKey.titleColor: _nativeColor(titleColor!),
+          if (iconColor != null) CYLPlaceholderItemKey.iconColor: _nativeColor(iconColor!),
           // [EN] The native view plays the animation file of this key, an Android asset (the example copies it into its android/ project).
           // [CN] 原生视图播放此键指定的动画文件，它是 Android 的 asset（示例把它复制进自己的 android/ 工程）。
           if (animationFile != null) 'CYLPlaceholderItemAnimationFilePath': 'asset:$animationFile',

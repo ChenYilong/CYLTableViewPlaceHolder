@@ -69,8 +69,17 @@ void main() {
         'showWithStatus', 'setStatus', 'showProgress', 'showInfoWithStatus', 'showSuccessWithStatus', 'showErrorWithStatus', 'popActivity', 'dismissWithDelay',
       ]);
       expect(calls[0].arguments, {'status': 'Please wait'});
-      expect(calls[2].arguments, {'progress': 0.4, 'status': 'Uploading'});
+      expect(calls[2].arguments, {'progress': 0.4, 'status': 'Uploading', 'progressStyle': 'box', 'topBarHeight': 3.0});
       expect(calls.last.arguments, {'delay': 1.5});
+      hud.dispose();
+    });
+
+    test('showProgress sends the progress style and the bar height', () {
+      final hud = CYLPlaceholderHUD()
+        ..progressStyle = CYLPlaceholderHUDProgressStyle.topBar
+        ..topBarHeight = 5;
+      hud.showProgress(0.5);
+      expect(calls.single.arguments, {'progress': 0.5, 'status': null, 'progressStyle': 'topBar', 'topBarHeight': 5.0});
       hud.dispose();
     });
 
@@ -152,6 +161,25 @@ void main() {
       expect(params['animationLoops'], true);
       expect(params['animationSpeed'], 1.5);
       expect(params['tappable'], true);
+    });
+
+    testWidgets('an opaque title and icon color reach the native view as #RRGGBB', variant: _bothPlatforms, (tester) async {
+      await tester.pumpWidget(const MaterialApp(
+        home: CYLPlaceholderView(title: 'Offline', titleColor: Color(0xFF112233), iconColor: Color(0xFFAABBCC)),
+      ));
+      final dynamic platformView = tester.widget<Widget>(find.byType(_platformViewType));
+      final params = platformView.creationParams as Map<String, Object?>;
+      expect(params[CYLPlaceholderItemKey.titleColor], '#112233');
+      expect(params[CYLPlaceholderItemKey.iconColor], '#aabbcc');
+    });
+
+    testWidgets('a half-transparent color is #RRGGBBAA on iOS and #AARRGGBB on Android', variant: _bothPlatforms, (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: CYLPlaceholderView(titleColor: Color(0x80FF2000))));
+      final dynamic platformView = tester.widget<Widget>(find.byType(_platformViewType));
+      final params = platformView.creationParams as Map<String, Object?>;
+      final ios = debugDefaultTargetPlatformOverride == TargetPlatform.iOS;
+      expect(params[CYLPlaceholderItemKey.titleColor], ios ? '#ff200080' : '#80ff2000');
+      expect(params.containsKey(CYLPlaceholderItemKey.iconColor), isFalse, reason: 'no color, no key');
     });
 
     testWidgets('a Flutter image or title style keeps the Dart widget, which can draw them', variant: _bothPlatforms, (tester) async {

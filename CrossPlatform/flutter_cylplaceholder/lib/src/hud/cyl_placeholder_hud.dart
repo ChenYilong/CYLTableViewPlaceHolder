@@ -41,6 +41,16 @@ enum CYLPlaceholderHUDMaskType {
   custom,
 }
 
+/// Where [CYLPlaceholderHUD.showProgress] shows, like the iOS and Android `CYLPlaceholderHUDProgressStyle`.
+enum CYLPlaceholderHUDProgressStyle {
+  /// A bar inside the box (the default).
+  box,
+
+  /// A thin bar along the top edge, without the box and the status text (the status is its accessibility label). At a
+  /// progress of 1, or when dismissed, the bar fills and then hides; a progress of 1 while hidden shows nothing.
+  topBar,
+}
+
 /// What the HUD shows, like the iOS and Android `CYLPlaceholderHUDState`.
 enum CYLPlaceholderHUDState {
   /// Not shown.
@@ -106,6 +116,12 @@ class CYLPlaceholderHUD extends ChangeNotifier {
 
   /// The HUD color for [CYLPlaceholderHUDStyle.custom].
   Color backgroundColor = const Color(0xDD000000);
+
+  /// Where [showProgress] shows: in the box, or as a thin bar along the top edge.
+  CYLPlaceholderHUDProgressStyle progressStyle = CYLPlaceholderHUDProgressStyle.box;
+
+  /// The height of the top bar in logical pixels.
+  double topBarHeight = 3;
 
   /// The text size.
   double fontSize = 15;
@@ -178,6 +194,11 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Whether the HUD is shown.
   bool get visible => _state != CYLPlaceholderHUDState.hidden;
 
+  bool get _showsTopBar => _state == CYLPlaceholderHUDState.progress && progressStyle == CYLPlaceholderHUDProgressStyle.topBar;
+
+  /// How long the full top bar stays before it hides, as on Android.
+  static const Duration _topBarFillDuration = Duration(milliseconds: 200);
+
   /// How many [show] calls are open; [popActivity] ends one.
   int get activityCount => _activityCount;
 
@@ -214,9 +235,18 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   /// Shows a progress bar at [progress], 0 to 1, with [status] (`showProgress`).
   void showProgress(double progress, [String? status]) {
     if (_disposed) return;
-    _native('showProgress', {'progress': progress, 'status': status});
-    _progress = progress.clamp(0.0, 1.0);
+    _native('showProgress', {'progress': progress, 'status': status, 'progressStyle': progressStyle.name, 'topBarHeight': topBarHeight});
+    final value = progress.clamp(0.0, 1.0);
+    final ends = progressStyle == CYLPlaceholderHUDProgressStyle.topBar && value >= 1;
+    // Nothing to finish: a page that loaded before the bar was shown shows no bar.
+    if (ends && !visible) {
+      _graceTimer?.cancel();
+      _graceTimer = null;
+      return;
+    }
+    _progress = value;
     _present(CYLPlaceholderHUDState.progress, status: status ?? _status, animation: progressAnimationFileName);
+    if (ends) _dismissDart(0);
   }
 
   /// Changes the status text in place (`setStatus`).
@@ -227,15 +257,17 @@ class CYLPlaceholderHUD extends ChangeNotifier {
   }
 
   /// Shows the info icon with [status], then hides (`showInfoWithStatus`).
-  void showInfoWithStatus(String? status) => _showTimedNative('showInfoWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.info, infoImage ?? const Icon(Icons.info_outline), status));
+  void showInfoWithStatus(String? status) => _showTimedNative('showInfoWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.info, infoImage ?? _mark('info'), status));
 
   /// Shows the success icon with [status], then hides (`showSuccessWithStatus`).
   void showSuccessWithStatus(String? status) => _showTimedNative('showSuccessWithStatus', status,
-      () => _showTimed(CYLPlaceholderHUDState.success, successImage ?? const Icon(Icons.check_circle_outline), status, animation: successAnimationFileName));
+      () => _showTimed(CYLPlaceholderHUDState.success, successImage ?? _mark('check_circle'), status, animation: successAnimationFileName));
 
   /// Shows the error icon with [status], then hides (`showErrorWithStatus`).
   void showErrorWithStatus(String? status) =>
-      _showTimedNative('showErrorWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.error, errorImage ?? const Icon(Icons.error_outline), status));
+      _showTimedNative('showErrorWithStatus', status, () => _showTimed(CYLPlaceholderHUDState.error, errorImage ?? _mark('error'), status));
+
+  static Widget _mark(String name) => ImageIcon(AssetImage('assets/images/$name.png', package: 'cyl_table_view_place_holder'));
 
   void _showTimedNative(String method, String? status, VoidCallback show) {
     _native(method, {'status': status});
@@ -287,13 +319,21 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     _dismissTimer?.cancel();
     _graceTimer?.cancel();
     _graceTimer = null;
-    _dismissTimer = Timer(Duration(milliseconds: (delay * 1000).round()), () {
+    void hide() {
       _dismissTimer = null;
       _activityCount = 0;
       _state = CYLPlaceholderHUDState.hidden;
       _image = null;
       notifyListeners();
       completion?.call();
+    }
+
+    _dismissTimer = Timer(Duration(milliseconds: (delay * 1000).round()), () {
+      // The top bar fills to the end before it hides.
+      if (!_showsTopBar) return hide();
+      _progress = 1;
+      notifyListeners();
+      _dismissTimer = Timer(_topBarFillDuration, hide);
     });
   }
 
@@ -384,7 +424,9 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             IgnorePointer(ignoring: !visible || !blocks, child: DecoratedBox(decoration: _mask())),
-            if (visible)
+            if (visible && hud._showsTopBar)
+              _topBar(context)
+            else if (visible)
               Center(
                 child: Semantics(
                   liveRegion: true,
@@ -408,6 +450,28 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
         CYLPlaceholderHUDMaskType.custom => BoxDecoration(color: hud.maskColor),
       };
 
+  Widget _topBar(BuildContext context) => Positioned(
+        left: 0,
+        right: 0,
+        top: 0,
+        height: hud.topBarHeight,
+        child: IgnorePointer(
+          child: Semantics(
+            liveRegion: true,
+            container: true,
+            excludeSemantics: true,
+            label: hud.status?.isNotEmpty == true ? hud.status : 'Loading',
+            value: '${(hud.progress * 100).round()}%',
+            child: LinearProgressIndicator(
+              value: hud.progress,
+              minHeight: hud.topBarHeight,
+              color: hud.style == CYLPlaceholderHUDStyle.custom ? hud.foregroundColor : Theme.of(context).colorScheme.primary,
+              backgroundColor: Colors.transparent,
+            ),
+          ),
+        ),
+      );
+
   Widget _hud(BuildContext context, Color background, Color foreground) {
     if (hud.state == CYLPlaceholderHUDState.custom) {
       return Material(
@@ -429,6 +493,7 @@ class CYLPlaceholderHUDHost extends StatelessWidget {
       };
     }
     return Container(
+      key: const ValueKey('cyl-hud-box'),
       constraints: BoxConstraints(minWidth: hud.minimumSize.width, minHeight: hud.minimumSize.height, maxWidth: 280),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(hud.cornerRadius)),

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +69,46 @@ void main() {
       await frames(tester, 5100);
       header.dispose();
     });
+
+    testWidgets('the pull arrow is 15 x 40, as on iOS, whatever iconSize is', (tester) async {
+      const arrow = AssetImage('assets/images/CYLRefreshArrow.png', package: 'cyl_table_view_place_holder');
+      final header = CYLRefreshClassicHeader()..iconSize = 30;
+      await tester.pumpWidget(refresh(header: header));
+      final gesture = await pullDown(tester, 120, release: false);
+      expect(tester.getSize(find.byWidgetPredicate((w) => w is Image && w.image == arrow)), const Size(15, 40));
+      expect(tester.takeException(), isNull);
+      await gesture.up();
+      await settle(tester);
+      header.dispose();
+    });
+
+    testWidgets('the footer arrow is 15 x 40 and fits the default height', (tester) async {
+      const arrow = AssetImage('assets/images/CYLRefreshArrow.png', package: 'cyl_table_view_place_holder');
+      final footer = CYLRefreshClassicFooter();
+      await tester.pumpWidget(refresh(footer: footer));
+      final gesture = await pullUp(tester, 60, release: false);
+      expect(tester.getSize(find.byWidgetPredicate((w) => w is Image && w.image == arrow)), const Size(15, 40));
+      expect(tester.takeException(), isNull);
+      await gesture.up();
+      await settle(tester);
+      footer.dispose();
+    });
+
+    for (final (success, name) in [(true, 'check_circle'), (false, 'error')]) {
+      testWidgets('the finish mark of a ${success ? 'successful' : 'failed'} refresh is the packaged $name image', (tester) async {
+        final header = CYLRefreshClassicHeader(finishDuration: const Duration(seconds: 2));
+        await tester.pumpWidget(refresh(header: header));
+        header.beginRefreshing(duration: Duration.zero, overOffset: 0);
+        await frames(tester, 100);
+        header.endRefreshing(success: success);
+        await frames(tester, 100);
+        final image = AssetImage('assets/images/$name.png', package: 'cyl_table_view_place_holder');
+        expect(tester.widget<ImageIcon>(find.byType(ImageIcon)).image, image);
+        await tester.runAsync(() async => expect((await rootBundle.load(image.keyName)).lengthInBytes, greaterThan(0)));
+        await frames(tester, 3000);
+        header.dispose();
+      });
+    }
 
     testWidgets('pullIconBuilder replaces the arrow', (tester) async {
       final header = CYLRefreshClassicHeader()..pullIconBuilder = ((context, component) => const SizedBox(key: ValueKey('arrow'), width: 9, height: 9));

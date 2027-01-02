@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:cyl_table_view_place_holder/cyl_table_view_place_holder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,7 +69,7 @@ void main() {
         ..maximumDismissTimeInterval = 0.05;
       hud.showSuccessWithStatus('Done');
       expect(hud.state, CYLPlaceholderHUDState.success);
-      expect(hud.image, isA<Icon>());
+      expect(hud.image, isA<ImageIcon>());
       await Future<void>.delayed(const Duration(milliseconds: 120));
       expect(hud.visible, isFalse);
       var completed = 0;
@@ -119,6 +120,90 @@ void main() {
       expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.4);
       hud.dismiss();
       await tester.pump(const Duration(milliseconds: 400));
+      hud.dispose();
+    });
+
+    testWidgets('success, error and info draw the packaged images', (tester) async {
+      final hud = CYLPlaceholderHUD();
+      await tester.pumpWidget(_host(hud));
+      for (final (name, show) in [
+        ('check_circle', hud.showSuccessWithStatus),
+        ('error', hud.showErrorWithStatus),
+        ('info', hud.showInfoWithStatus),
+      ]) {
+        show(name);
+        await tester.pump(const Duration(milliseconds: 300));
+        final image = AssetImage('assets/images/$name.png', package: 'cyl_table_view_place_holder');
+        expect(tester.widget<ImageIcon>(find.byType(ImageIcon)).image, image);
+        await tester.runAsync(() async => expect((await rootBundle.load(image.keyName)).lengthInBytes, greaterThan(0)));
+      }
+      // The control: a wrong name is not found, so the load above can fail.
+      final missing = await tester.runAsync(() async {
+        try {
+          await rootBundle.load('packages/cyl_table_view_place_holder/assets/images/no_such.png');
+          return false;
+        } on FlutterError {
+          return true;
+        }
+      });
+      expect(missing, isTrue);
+      hud.dismiss();
+      await tester.pump(const Duration(milliseconds: 400));
+      hud.dispose();
+    });
+
+    testWidgets('topBar: a thin bar along the top fills to the progress, without the box or the status text', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final hud = CYLPlaceholderHUD()
+        ..progressStyle = CYLPlaceholderHUDProgressStyle.topBar
+        ..topBarHeight = 5;
+      await tester.pumpWidget(_host(hud));
+      hud.showProgress(0.4, 'Uploading');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final bar = find.byType(LinearProgressIndicator);
+      expect(tester.widget<LinearProgressIndicator>(bar).value, 0.4);
+      expect(tester.getRect(bar), Rect.fromLTWH(0, 0, tester.getSize(find.byType(Scaffold)).width, 5));
+      expect(find.text('Uploading'), findsNothing, reason: 'no box');
+      expect(find.byKey(const ValueKey('cyl-hud-box')), findsNothing);
+      expect(find.bySemanticsLabel('Uploading'), findsOneWidget);
+      hud.showProgress(0.7);
+      await tester.pump();
+      expect(tester.widget<LinearProgressIndicator>(bar).value, 0.7);
+      hud.dismiss();
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(tester.widget<LinearProgressIndicator>(bar).value, 1, reason: 'a dismiss fills the bar first');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(bar, findsNothing);
+      expect(hud.visible, isFalse);
+      hud.dispose();
+      semantics.dispose();
+    });
+
+    testWidgets('topBar: progress 1 fills and hides; 1 while hidden shows nothing; a new progress keeps the bar', (tester) async {
+      final hud = CYLPlaceholderHUD()..progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      await tester.pumpWidget(_host(hud));
+      hud.showProgress(1);
+      await tester.pump();
+      expect(hud.visible, isFalse);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      hud.showProgress(0.5);
+      hud.showProgress(1);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(hud.visible, isTrue);
+      hud.showProgress(0.2);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.2);
+      hud.showProgress(1);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(hud.visible, isFalse);
+      var completed = 0;
+      hud.showProgress(0.3);
+      hud.dismissWithCompletion(() => completed++);
+      await tester.pump(const Duration(milliseconds: 10));
+      expect(completed, 0, reason: 'the bar is still filling');
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(completed, 1);
       hud.dispose();
     });
 

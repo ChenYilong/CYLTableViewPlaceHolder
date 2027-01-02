@@ -8,6 +8,7 @@ library;
 export 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart' show CYLAnimationView, CYLAnimationController, animationURLWithOptions;
 export 'src/cyl_placeholder_item.dart';
 export 'src/hud/cyl_placeholder_hud.dart';
+export 'src/placeholder/cyl_placeholder_scenario.dart';
 export 'src/placeholder/cyl_placeholder_stack.dart';
 export 'src/placeholder/native_backend.dart';
 export 'src/placeholder/native_stack.dart';
