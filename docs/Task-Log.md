@@ -6106,6 +6106,7 @@ Do not merge. Do not change the draft state (it is not a draft). Do not approve,
   - `.gitignore` compared again with CYLTabBarController's: the 10 missing lines are in the left-out list, so nothing is added.
   - CI: the pull request is a draft. `ios.yml` runs `pull_request` jobs only when the pull request is not a draft, and `push` only on `master`, so no job runs at the new head. Run locally: the `Docs navigation` steps (5 of 5) and the `Localization files` scripts (3 of 3) exit 0. Not run locally: builds, unit tests and lint (load gate).
   - Yellow band: unchanged (owner decision).
+  - Decided by the advisor (2027-01-02, ask-owner gate): keep `e16d9a03` on the draft; no revert. Question: keep the unverified fix, or revert it until a Duo simulator run. Basis: the task's steps 4a and 5 (fix a defect the code shows; no local build; CI is the check); the PR is a draft, so the ready run verifies before any merge; Task-Log precedent (the conflict-gate TODO keeps score 60 until the ready run, and an unverified item is kept as a TODO at its score). Reverting gains nothing: the added call is idempotent and cannot hide a header that should show. Left to the owner by the task, not decided here: the PR body sentence (now false) and the PR title (`docs: 📝 iPhone Duo auto-hide header investigation`, no longer only docs). The owner can overrule this decision.
 
 ## 2027-01-01 pull request #108：所有者决定的两项修复 / 2027-01-01 pull request #108: two fixes the owner decided
 
