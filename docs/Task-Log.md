@@ -6499,3 +6499,43 @@ Report back in your final message:
 | 条件：(a) 在 Android 模拟器上复核（Windows 会话），因为 2026-12-27 的证明（`08f2e6d6`）是在 `flex: 0` 存在时拍的；(b) 更正 PR 正文的 Fix 与 Cause：它们仍说需要 `flex: 0`，而 48/205 数字来自此前没有 `ScrollView` 的 errata None 桩文字运行。 | Conditions: (a) re-verify on an Android emulator (Windows session), because the 2026-12-27 proof (`08f2e6d6`) was taken with `flex: 0` present; (b) correct the PR body Fix and Cause: they still say `flex: 0` is needed, and the 48/205 figures came from earlier stand-in runs without the `ScrollView` (errata None). |
 | 无需问 owner：重构选项与 owner 已做的 `ScrollView` 决定冲突，因此没有未决的 owner 问题。 | No owner question: the restructure option conflicts with the owner's recorded `ScrollView` decision, so no owner question is open. |
 | 本次未改代码：PR 头部仍为 `3043bf60`（已报告给 coordinator，`worker_done` `msg_a9c1c9bf9954`）。本条目只在本地提交、未推送；推送需 coordinator 确认，因为一次性推送的约定已用完。 | Not changed in code: the PR head stays `3043bf60` (reported to the coordinator, `worker_done` `msg_a9c1c9bf9954`). This entry is committed locally and not pushed; pushing needs the coordinator's confirmation, because the one-push dispatch is used up. |
+
+### 2027-01-03 TODO：PR 112 第二轮复审修复（task `task_490599af0c13`，分支 `fix/rn-hud-components-height`） / 2027-01-03 TODO: PR 112 second review-fix round (task `task_490599af0c13`, branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_490599af0c13`, verbatim except two paths shortened):**
+
+```text
+PR 112 fix round (branch fix/rn-hud-components-height, your worktree merrow).
+
+State: GitHub head is 3043bf60 (not moved). Your local commit db955d6e ("record the decision on panelStack flex 0") sits on top and is NOT pushed.
+
+Do NOT push. Do NOT open a new worktree (the volume is nearly full). Commit locally only, fast-forward history only, no force push. Report back by message when done: local SHAs, RN test results, and any deduction you could not close with the reason.
+
+Inputs:
+- Blind review, 79/100, gate 90 not met (worker nixie): <nixie scratchpad>/pr112-head-3043bf60-review.md
+- Partial patch from that review (covers D1 and B4; RN suite 51/51 and renderer 7/7 pass on it): <nixie scratchpad>/fix-pr112/pr112-todo-local.patch
+
+Fix list, by deduction ID from the review:
+- A1 (-4) panelStack flex:0 at src/hud/CYLPlaceholderHUDHost.tsx:59-60 has no effect and its comment is stale. Your db955d6e decision is to remove it. Do that, re-verify on Android, and drop the stale comment.
+- A2 (-2) panelScroll flexGrow:0 at :57-58 has no effect. Remove it, or make it take effect with a test.
+- B1 (-3) no test fails when either style is reverted (test/renderer/placeholder_hud_panel.test.tsx:100-112). Add one test per style that fails on the reverted code. Show it by mutation.
+- B2 (-3) short-list check is panel === content plus a magic > 100 (:102-103). It never computes row heights. Replace it with a real assertion.
+- B3 (-1) content > viewport still passes with overflow removed (:111). Fix the assertion.
+- B4 (-2) test header overstates what is covered (:10-12, :30-61). The patch covers it; keep it accurate.
+- C1 (-2) PR body Fix claims the keyboard first-tap fix with no test or repo evidence. Add evidence or correct the body.
+- C2 (-1) docs/Task-Log.md:5416-5417 cause figures 205/39 and 65 do not reproduce; the model gives 153. Correct them.
+- C3 (-1) docs/Task-Log.md: commits 119b3b54 and c6576ca9 are not recorded. Record them.
+- D1 (-2) scripts/ci-android-tests.sh:22 header omits yoga-layout. The patch covers it.
+
+Rules: run the RN suite with node 22 (CI uses node 22). No xcodebuild. Commit messages follow docs/instructions/git.md, including the owner trailer. Never commit ._* AppleDouble files. Keep the PR body in sync with the commits.
+```
+
+| 中文 | English |
+| --- | --- |
+| 要求：不推送；不新开 worktree；只做本地提交；快进历史，不强推；报告本地 SHA、RN 测试结果与无法关闭的扣分项及原因；RN 套件用 node 22；不跑 xcodebuild；提交信息带 owner 行；不提交 `._*`；PR 正文与提交保持一致。 | Requirements: no push; no new worktree; local commits only; fast-forward history, no force push; report the local SHAs, the RN test results and any deduction that cannot be closed, with the reason; RN suite on node 22; no xcodebuild; owner line in each commit; never commit `._*`; the PR body matches the commits. |
+| 得分：100 = 十个扣分项（A1、A2、B1–B4、C1–C3、D1）都有证据关闭，突变检查已展示，Android 复核已在 Windows 会话完成；60 = 十项都有证据关闭，仅 Android 复核未做，并在 PR 正文中列为 TODO。当前：79（盲审，头部 `3043bf60`），证据齐全前不重新评分。 | Score: 100 = all ten deductions (A1, A2, B1–B4, C1–C3, D1) closed with evidence, the mutation checks shown, and the Android re-check done in a Windows session; 60 = all ten closed with evidence except the Android re-check, which the PR body lists as TODO. Current: 79 (blind review, head `3043bf60`); no re-score until the evidence exists. |
+| 现状：远端头部 `3043bf60`；本地 `db955d6e`（决定记录）未推送。 | State: remote head `3043bf60`; local `db955d6e` (the decision record) not pushed. |
+| 计划：A1、A2 删除无效样式；B1 用突变证明两个样式都无法被测试检测，并为真正起作用的结构（ScrollView 包装、面板 maxHeight、overflow、键盘属性）补测试；B2 从行高计算真实断言；B3 改为断言滚动节点的 overflow 与内容超出视口；B4 重写测试头注释；C1 修正 PR 正文；C2 与 C3 更新 Task-Log；D1 在脚本头部加 yoga-layout。 | Plan: A1 and A2 remove the styles that have no effect; B1 shows by mutation that neither style can be detected by a test, and adds tests for the structure that does matter (the ScrollView wrapper, the panel maxHeight, overflow, the keyboard prop); B2 computes row heights for a real assertion; B3 asserts the scroll node's overflow and that content exceeds the viewport; B4 rewrites the test header; C1 corrects the PR body; C2 and C3 update this log; D1 adds yoga-layout to the script header. |
+| 未决：Android 复核须在 Windows 会话进行（AGENTS.md，Windows 场景）；推送由 coordinator 确认。 | Open: the Android re-check has to run in a Windows session (AGENTS.md, Windows scenario); the push waits for the coordinator. |
+| 会话检查：ListAgents 列出 80 个对等会话。`advisor-review-112-111-df`（[48f1a1]）名称标明与 PR 112 相关且忙碌，尚未联系；此前 Windows 会话已向本分支推送过。启动时远端头部为 `3043bf60`；报告前会再次 ls-remote。 | Session check: ListAgents lists 80 peer sessions. `advisor-review-112-111-df` [48f1a1] is named for PR 112 and is busy; it has not been contacted yet. Windows sessions have pushed to this branch before. The remote head was `3043bf60` at start; ls-remote runs again before the report. |
+| 外部文件：两个路径均未读取，advisor 裁定不需要。理由：任务清单已给出每项的文件、行号与要求；补丁只覆盖 D1（一行）与 B4（测试头注释，无论如何都要重写），应用它只会冲突；文件范围规则把其他会话的 scratchpad 列为禁止读取。路径：`/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/pr112-head-3043bf60-review.md` 与 `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/fix-pr112/pr112-todo-local.patch`。 | Outside files: neither path was read; the advisor ruled it unnecessary. Reason: the task list gives each item's file, line and required change; the patch covers only D1 (one line) and B4 (a test header that must be rewritten anyway), so applying it would only conflict; the file-scope rule lists other sessions' scratchpads as off-limits. Paths: `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/pr112-head-3043bf60-review.md` and `/Volumes/MacData/Caches/claude-501/-Volumes-obsidian-chenyilong-chenyilong-Vibe-Coding-Projects-orca-workspaces-CYLTableViewPlaceHolder-nixie/14a2832c-a875-4658-a714-d8f701354c15/scratchpad/fix-pr112/pr112-todo-local.patch`. |
