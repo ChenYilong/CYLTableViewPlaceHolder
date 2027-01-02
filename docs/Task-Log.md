@@ -5980,8 +5980,8 @@ Report back in your final message:
 - **Acceptance status:** 60 met. 100 open: drawing on an emulator is not verified (no stored capture).
 - **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
 - **Drawing is not verified on a device or emulator, and no capture is in the repository.** The Windows session reported a run on an API 37 x86_64 emulator (2026-12-27, `d71dbab1` and `28d00bfb`), but no capture of it is stored, so it does not count as proof. **Proof:** unit tests only; 36 Android tests passed then, and without the override the two new ones failed.
-- TODO (reported, not verified: no capture): during the held drag the drawn footers were reported clipped to the footer height, as with a remount on `7607bd12`: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
-- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Fixed in code on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. Score 0.
+- TODO: The held-drag footer clipping predates this pull request (reported, not verified: no capture): it was also seen on `7607bd12`, a `master` commit from before this work. During the held drag the drawn footers were reported clipped to the footer height: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
+- TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Code changed on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. The cause of the second-row chip behaviour is not explained. Score 0.
 
 ### 2027-01-01 PR 111: second-row chips and review fixes (branch `fix/rn-refresh-style-layout`)
 
@@ -6001,7 +6001,7 @@ When done, report by message: the new PR 111 head SHA; the new second-floor PR l
 
 - **Context:** base head `b16226b6`. Acceptance: 100 = all five done and a second-row chip seen to respond on a fresh open on Android; 60 = all five done, with a test that fails without the chip fix.
 - **Acceptance status:** 60 met. 100 open: a second-row chip has not been seen to respond on a device or emulator.
-- **Chip cause (from code and a test, not seen on a device):** the core layout sets `clipChildren = false`, so React Native 0.76.9's `TouchTargetHelper` looks for touches in children outside the container, and the resting header above it takes the taps there. The container's `getClipChildren()` now returns true. Why the taps worked after a first-row chip had been chosen is not explained.
+- **Second-row chips:** The cause of the second-row chip behaviour is not explained. The container's `getClipChildren()` now returns true, so React Native 0.76.9's `TouchTargetHelper` does not look for touches in children outside the container (shown by a unit test, not seen on a device).
 - **Result (2027-01-01):** 37 Android tests pass; with the `getClipChildren()` override removed only `theRestingHeaderAboveTheContainerTakesNoReactTouch` fails. `rn-ts-tests` 51 + 4 pass (the TypeScript tests stub `react-native` and cannot exercise native touch, so the test is the Android one). Docs navigation, doc comment, API map, parity, localization, license and target name checks pass; the changed example files parse with esbuild. Not run: emulator, iOS, lint, `tsc` on the example.
 - **Second floor:** moved to pull request #138 (<https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/138>).
 - **Merge of `master` (2027-01-01), coordinator task `task_3e9cc83572d6`, verbatim:**
@@ -6053,3 +6053,8 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - **Prompt (coordinator task `task_74e8f0981540`, summary):** restore `master`'s second floor wording in `App.tsx` and the example README, qualify the `getClipChildren` comment, fix a test comment, make the pull request body and this log agree on drawing; no code behaviour change; one fast-forward push.
 - **Acceptance:** 100 = done, every applicable check passes, pushed and mergeable; 60 = pushed with a check not run.
 - **Restored wording:** `App.tsx` and the README again say the Android container does not take the second floor props. The container does register them; pull request #138 corrects the wording.
+
+### 2027-01-02 PR 111: review points on the documents (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_3e67e31802b5`, summary):** make the pull request body and this log say what is shown about the footer clipping, the second-row chips, the rive asset and the second floor wording; documents and comments only; one fast-forward push.
+- **Acceptance:** 100 = all points done, applicable checks pass, pushed and mergeable; 60 = pushed with a check not run.

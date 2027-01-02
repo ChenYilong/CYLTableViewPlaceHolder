@@ -35,11 +35,11 @@ const range = (from: number, count: number) => Array.from({length: count}, (_, i
  *      after which the footer says "no more data". "Reset" brings the first page back. The Cupertino footer is the auto footer
  *      (it loads on reaching the bottom, no pull). Bezier circle has no drawn footer on iOS (the classic one shows); Android
  *      draws one from its header. On Android `rive` is the classic style unless the app
- *      adds `:merged-rive` and gives a readable `riveFile`; this example bundles no rive asset.
+ *      adds `:merged-rive` and gives a readable `riveFile`; this example bundles no rive asset for Android.
  * [CN] Flutter 示例中样式页在 iOS 与 Android 上的对应：用标签选择原生刷新头与刷新尾的样式（`headerStyle` / `footerStyle`）。
  *      起初只有一页（不超出屏幕）：下拉刷新（回到第 1 页），上拉两次加载第 2、3 页，之后刷新尾显示“没有更多数据”。“Reset” 恢复第一页与加载状态。Cupertino 刷新尾是自动刷新尾
  *      （到达底部即加载，无需上拉）。Bezier circle 在 iOS 上没有手绘刷新尾（显示经典样式）；Android 用它的刷新头绘制刷新尾。
- *      Android 上需要 App 添加 `:merged-rive` 且提供可读取的 `riveFile`，否则 `rive` 为经典样式；此示例未打包 rive 资源。
+ *      Android 上需要 App 添加 `:merged-rive` 且提供可读取的 `riveFile`，否则 `rive` 为经典样式；此示例未为 Android 打包 rive 资源。
  */
 export default function RefreshStylesPage() {
   const [style, setStyle] = useState('classic');
