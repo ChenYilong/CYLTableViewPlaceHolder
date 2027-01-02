@@ -1,5 +1,6 @@
-// An app with R8 on that depends on :merged alone, so none of its compileOnly libraries is on the class path. It is
-// never run or published: assembleRelease is the check that the library's consumer rules are complete.
+// An app with R8 on that depends on :merged, so none of its compileOnly libraries is on the class path, and on Lottie,
+// an animation library an app may add. It is not published: assembleRelease is the check that the consumer rules name
+// every missing class. What the libraries find by name shows only when the release APK runs (MainActivity).
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -32,6 +33,6 @@ android {
 
 dependencies {
     implementation(project(":merged"))
-    // CYLRefreshLayout's supertypes come from androidx.core, which :merged declares as `implementation` only.
-    implementation(libs.androidx.appcompat)
+    // Optional for the libraries (the animation engine finds it by name); it brings okio 1.x.
+    implementation(libs.lottie)
 }

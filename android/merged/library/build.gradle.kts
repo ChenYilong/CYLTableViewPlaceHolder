@@ -43,6 +43,9 @@ android {
 dependencies {
     // CYLTableViewPlaceHolder's placeholder views.
     api(project(":placeholder"))
+    // androidx.core supplies public supertypes of the refresh API (CYLRefreshLayout implements NestedScrollingParent),
+    // so an app that uses only this library compiles against it.
+    api(libs.androidx.core.ktx)
     // AndroidX for the refresh kernel and the iOS-named refresh API.
     implementation(libs.androidx.appcompat)
     // MaterialHeader reads Material's progress colors when the app has Material (as CYLRefreshLayout did).
