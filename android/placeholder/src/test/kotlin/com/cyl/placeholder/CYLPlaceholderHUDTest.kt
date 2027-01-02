@@ -866,4 +866,31 @@ class CYLPlaceholderHUDTest {
         assertTrue("the fade's end does not remove the result", hud.visible)
         assertEquals(1f, hud.alpha, 0.001f)
     }
+
+    /**
+     * Two box dismisses during one fade (the first at 0 ms, the second at 50 ms, both while the fade is under way):
+     * both completions run, each once, when the fade ends. The second dismiss must not replace the first completion.
+     */
+    @Test
+    fun everyBoxDismissCompletionRunsOnceWhenASecondDismissComesDuringTheFade() {
+        val hud = CYLPlaceholderHUD(activity, container)
+        hud.show()
+        idle(300)
+        var firstRuns = 0
+        var secondRuns = 0
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+        try {
+            hud.dismissWithDelay(0.0) { firstRuns++ }
+            repeat(5) { idle(10) }
+            assertTrue("the fade is under way when the second dismiss comes", hud.alpha < 1f)
+            hud.dismissWithDelay(0.0) { secondRuns++ }
+            idle(10)
+        } finally {
+            org.robolectric.shadows.ShadowChoreographer.setPaused(false)
+        }
+        idle(1000)
+        assertEquals("the first dismiss completion runs once", 1, firstRuns)
+        assertEquals("the second dismiss completion runs once", 1, secondRuns)
+        assertEquals("the HUD is hidden after the fade", CYLPlaceholderHUDState.Hidden, hud.state)
+    }
 }

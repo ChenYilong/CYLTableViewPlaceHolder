@@ -393,9 +393,22 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
     }
 
     /**
+     * Holds the completion of a box dismiss until its fade ends or a show stops the fade. A dismiss made during
+     * the fade adds its completion after the held ones, so every completion runs once, in order, as [endTopBar] does.
+     */
+    private fun holdBoxFadeCompletion(completion: CYLPlaceholderHUDDismissCompletion?) {
+        val earlier = boxFadeCompletion
+        boxFadeCompletion = when {
+            earlier == null -> completion
+            completion == null -> earlier
+            else -> ({ earlier(); completion() })
+        }
+    }
+
+    /**
      * Stops a box dismiss that is fading out, as a show made meanwhile does (iOS `present` clears `fadingOut`): the HUD
-     * is back at full alpha, and the dismiss's completion runs now, as [cancelTopBarEnd] does. The fade's end action
-     * does nothing once stopped.
+     * is back at full alpha, and the held completions run now, in order, as [cancelTopBarEnd] does. The fade's end
+     * action does nothing once stopped.
      */
     private fun cancelBoxFade() {
         if (!boxFading) return
@@ -776,15 +789,17 @@ class CYLPlaceholderHUD(context: Context, containerView: ViewGroup? = null) : Fr
                 topBar.parent === this -> endTopBar(completion)
                 else -> {
                     boxFading = true
-                    boxFadeCompletion = completion
+                    holdBoxFadeCompletion(completion)
                     // iOS `dismissAnimated`: a HUD shown again meanwhile (a new generation) stays;
                     // cancelBoxFade has run the completion then.
                     animate().alpha(0f).setDuration((fadeOutAnimationDuration * MILLIS_PER_SECOND).toLong())
                         .withEndAction {
+                            // Reads the held completions now; a dismiss made meanwhile replaces this action.
                             if (boxFading && asked == generation) {
                                 boxFading = false
+                                val held = boxFadeCompletion
                                 boxFadeCompletion = null
-                                finish.run()
+                                dismissed(held).run()
                             }
                         }.start()
                 }
