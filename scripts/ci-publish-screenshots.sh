@@ -80,7 +80,7 @@ fi
 
 BODY="$MARKER"$'\n'"### Example screenshots"$'\n\n'
 if [[ ${#SHOTS[@]} -eq 0 ]]; then
-  BODY+="No screenshot was produced; see the Demo jobs of [this run]($RUN_URL)."$'\n'
+  BODY+="No screenshot was produced for commit ${HEAD:0:7}; see the Demo jobs of [this run]($RUN_URL)."$'\n'
 elif [[ -z "$SHA" ]]; then
   BODY+="Screenshots: ${SHOTS[*]}. Download the \`example-screenshot-*\` artifacts from [this run]($RUN_URL)."$'\n'
 else
