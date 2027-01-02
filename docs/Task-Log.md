@@ -6058,3 +6058,10 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 
 - **Prompt (coordinator task `task_3e67e31802b5`, summary):** make the pull request body and this log say what is shown about the footer clipping, the second-row chips, the rive asset and the second floor wording; documents and comments only; one fast-forward push.
 - **Acceptance:** 100 = all points done, applicable checks pass, pushed and mergeable; 60 = pushed with a check not run.
+
+### 2027-01-02 PR 111: comments, one test and the pull request body (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_325f0dc83165`, summary):** fix review points DED-1, DED-2, DED-7 and DED-8 of the review at `e98546a0`: the README claim in the pull request body, two code comments stated as fact, and a test for the zero-size guard; no behaviour change, no merge, draft state and CI left alone, one fast-forward push. The owner holds the pull request until TalkBack is checked on a device.
+- **Acceptance:** 100 = all four done, the container tests pass, the new test fails without the guard, checks pass and pushed; 60 = pushed with a check not run.
+- **Result:** both comments now say what is not verified; `aLayoutRequestAtZeroWidthOrHeightDoesNothing` added; 41 Android tests pass (31 on the container), and the new test fails with the guard removed or with only its height check removed.
+- **TODO:** open and not in this change: coalescing `requestLayout()` posts, a draw test for `getClipChildren()`, TalkBack on the disabled overlay (owner).

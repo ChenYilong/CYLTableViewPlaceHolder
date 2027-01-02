@@ -137,10 +137,11 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
 
     // [EN] A MatchLayout header or footer (Material) lies over the whole list, and React Native's hit test would stop
     //      at it, so no row got a press. That hit test takes a disabled view as `box-none` (its children only);
-    //      with the whole overlay disabled, the list under it is found. Android's own touch dispatch already
-    //      reached the list.
+    //      with the whole overlay disabled, the list under it is found. From reading the code, Android's own touch
+    //      dispatch already reached the list; not verified on a device.
     // [CN] MatchLayout 头部或尾部（Material）盖住整个列表，React Native 的命中测试会停在它上面，列表行收不到点击。
-    //      该命中测试把禁用的视图当作 `box-none`（只看其子视图）；整个覆盖层都禁用后，就能找到下面的列表。Android 自身的触摸分发本来就能到达列表。
+    //      该命中测试把禁用的视图当作 `box-none`（只看其子视图）；整个覆盖层都禁用后，就能找到下面的列表。
+    //      从代码看，Android 自身的触摸分发本来就能到达列表；未在设备上验证。
     private fun passReactTouches(component: RefreshComponent) {
         if (component.spinnerStyle == SpinnerStyle.MatchLayout) disableAll(component.view)
     }
@@ -334,13 +335,15 @@ class CYLRefreshContainerView(context: Context) : CYLRefreshLayout(context) {
         canvas.restore()
     }
 
-    // [EN] The core layout sets clipChildren = false, so React Native's hit test looked for touches in the resting
-    //      header above the container: on a fresh open it took the taps of a view there
-    //      (the example's second row of chips). React Native asks this getter, so it returns true. The flag itself
-    //      stays false and is not set here; no draw test covers that drawing is the same with this override.
-    // [CN] 内核布局设置 clipChildren = false，于是 React Native 的命中测试会在容器上方静止的头部里找触摸目标：
-    //      首次打开时它抢走了那里视图的点击（示例的第二行样式按钮）。React Native 读取此 getter，因此返回 true。
-    //      标志位本身仍为 false，这里不修改；没有绘制测试验证此覆盖后绘制结果不变。
+    // [EN] The core layout sets clipChildren = false. React Native's hit test reads this getter, so it returns true;
+    //      in theRestingHeaderAboveTheContainerTakesNoReactTouch a touch above the container then reaches the view
+    //      there, not the resting header. The cause of the second-row chip behaviour on a fresh open is not explained,
+    //      and this override is not verified on a device. The flag itself stays false and is not set here; no draw test
+    //      covers that drawing is the same with this override.
+    // [CN] 内核布局设置 clipChildren = false。React Native 的命中测试读取此 getter，因此返回 true；在
+    //      theRestingHeaderAboveTheContainerTakesNoReactTouch 中，容器上方的触摸随之到达那里的视图，而不是静止的头部。
+    //      首次打开时第二行样式按钮现象的原因尚未查明，此覆盖也未在设备上验证。标志位本身仍为 false，这里不修改；
+    //      没有绘制测试验证此覆盖后绘制结果不变。
     override fun getClipChildren(): Boolean = true
 
     /**

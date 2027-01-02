@@ -165,6 +165,27 @@ class CYLRefreshContainerViewTest {
         assertEquals(1, passes)
     }
 
+    // [EN] With no width or no height the posted pass does nothing: the layout request stays, as no layout() ran.
+    // [CN] 宽或高为零时，投递的布局过程什么也不做：未执行 layout()，布局请求保持不变。
+    @Test
+    fun aLayoutRequestAtZeroWidthOrHeightDoesNothing() {
+        for ((width, height) in listOf(0 to 600, 200 to 0)) {
+            val parent = ReactLikeParent(activity)
+            val view = CYLRefreshContainerView(activity)
+            view.addView(ScrollView(activity))
+            parent.addView(view, android.widget.FrameLayout.LayoutParams(width, height))
+            activity.setContentView(parent)
+            idle(100)
+            assertEquals(width to height, view.width to view.height)
+            parent.frozen = true
+
+            view.requestLayout()
+            idle(100)
+
+            assertTrue("$width x $height", view.isLayoutRequested)
+        }
+    }
+
     @Test
     fun theIosNamedHeaderIsAttached() {
         val view = container()
