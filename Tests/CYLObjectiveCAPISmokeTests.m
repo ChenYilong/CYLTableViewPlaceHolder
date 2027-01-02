@@ -84,6 +84,7 @@
     XCTAssertEqualObjects([CYLPlaceholderScenarioCatalog nameForScenario:CYLPlaceholderScenarioHUD], @"HUD");
     XCTAssertEqual([CYLPlaceholderScenarioCatalog scenarioNamed:@"HUD"], CYLPlaceholderScenarioHUD);
     XCTAssertGreaterThan([CYLPlaceholderScenarioCatalog componentsForScenario:CYLPlaceholderScenarioHUD].count, 0u);
+    XCTAssertEqual([CYLPlaceholderScenarioCatalog componentsForPageLoadFailedWithDetail:nil].count, 2u);
 
     CYLPlaceholderStatusView *status = [[CYLPlaceholderStatusView alloc] initWithConfiguration:@{@"text": @"Server busy"} error:&error];
     XCTAssertEqualObjects(status.text, @"Server busy", @"%@", error);
