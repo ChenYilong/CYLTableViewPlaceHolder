@@ -5413,7 +5413,7 @@ PR 113 (head ddc41624) got a read-only review of 85/100, not merge-ready: medium
 | 中文 | English |
 | --- | --- |
 | 基线为 `origin/master` 的 `c65fb38a`；在去掉原生部分时观察到。验收：100 = 图标、标题、提示和按钮都在模拟器上显示；60 = 给出原因，且布局引擎给各行高度。 | Base `origin/master` at `c65fb38a`; seen with the native half forced off. Acceptance: 100 = the icon, title, hint and button show on an emulator; 60 = the cause is shown and the layout engine gives the rows their height. |
-| 原因（此前的会话，errata None，估计的文字尺寸）：后备堆栈有 `flex: 1`（flex basis 0），HUD 面板的高度取自内容，因此堆栈只与其内边距一样高。`flex: 1` 时面板 48、按钮 20；`flex: 0` 时面板 205、按钮 39。 2027-01-03 更正：这些数字不能重现。真实堆栈的探针（Errata.All）给出 153；`flex: 0` 只在堆栈直接放入面板时有影响（48 → 153）。见下方 2027-01-03 条目。 | Cause (earlier session, errata None, stand-in text sizes): the fallback stack has `flex: 1` (flex basis 0), and the HUD panel takes its height from its content, so the stack is only as tall as its padding. With `flex: 1` the panel is 48 and the button 20; with `flex: 0` the panel is 205 and the button 39. 2027-01-03 correction: these figures do not reproduce. The probe with the real stack (Errata.All) gives 153; `flex: 0` matters only with the stack directly in the panel (48 → 153). See the 2027-01-03 entry below. |
+| 原因（此前的会话，errata None，估计的文字尺寸）：后备堆栈有 `flex: 1`（flex basis 0），HUD 面板的高度取自内容，因此堆栈只与其内边距一样高。此前记录的 `flex: 0` 面板与按钮高度已撤回。 2027-01-03 更正：这些数字不能重现。真实堆栈的探针（Errata.All）给出 153；`flex: 0` 只在堆栈直接放入面板时有影响（48 → 153）。见下方 2027-01-03 条目。 | Cause (earlier session, errata None, stand-in text sizes): the fallback stack has `flex: 1` (flex basis 0), and the HUD panel takes its height from its content, so the stack is only as tall as its padding. The earlier `flex: 0` panel and button heights are withdrawn. 2027-01-03 correction: these figures do not reproduce. The probe with the real stack (Errata.All) gives 153; `flex: 0` matters only with the stack directly in the panel (48 → 153). See the 2027-01-03 entry below. |
 | 2027-01-02 复核：示例所用的 RN 0.76.9 在根布局中默认使用 `YGErrataAll`（`YogaLayoutableShadowNode.cpp` 的 `layoutTree` 把它传给 `configureYogaTree`）。测试现在使用 `Errata.All`。堆栈直接位于面板内时（探针），`flex: 1` 得到 48、`flex: 0` 得到 65（文字尺寸与上不同），因此该原因对这一结构仍成立。 | 2027-01-02 re-check: RN 0.76.9, the version the example pins, lays out with `YGErrataAll` by default (`YogaLayoutableShadowNode.cpp`: `layoutTree` passes it to `configureYogaTree`). The test now uses `Errata.All`. With the stack directly in the panel (probe), `flex: 1` gives 48 and `flex: 0` gives 65 (other stand-in text sizes), so the cause holds for that structure. |
 | 2027-01-02 复核：当前 HUD 把堆栈放在 `ScrollView` 的内容视图中。在这一结构里，去掉 `panelStack` 的 `flex: 0` 后，测试中面板仍为 153 高（`Errata.All` 与 `Errata.None` 都是），因此测试检测不到这条样式的效果。见下方 TODO。 | 2027-01-02 re-check: the current HUD puts the stack in the content view of a `ScrollView`. In this structure, removing `flex: 0` from `panelStack` leaves the panel at 153 in the test (with both `Errata.All` and `Errata.None`), so the test cannot detect the style. See the TODO below. |
 | 证据：2026-12-27（`08f2e6d6`，API 37 x86_64 模拟器，release 构建）：去掉原生部分的临时应用显示了图标、标题、提示和按钮，“OK”可以执行其动作。截图只保存在构建机上，不在本仓库中。 | Evidence: on 2026-12-27 (`08f2e6d6`, API 37 x86_64 emulator, release build), a scratch app with the native half removed showed the icon, title, hint and button, and "OK" ran its action. The captures are on the build machine only and are not in this repository. |
@@ -6544,7 +6544,7 @@ Rules: run the RN suite with node 22 (CI uses node 22). No xcodebuild. Commit me
 
 | 中文 | English |
 | --- | --- |
-| 本地提交（未推送）：`2a1fe2eb` docs（TODO）；`9cecc9b6` fix（删除 `panelStack` 与 `panelScroll` 样式，新列表回到顶部，测试改写）；`61e1d761` ci（脚本头与 scripts.md 目录加 yoga-layout）；本条目所在的提交。 | Local commits (not pushed): `2a1fe2eb` docs (TODO); `9cecc9b6` fix (remove the `panelStack` and `panelScroll` styles, a new list scrolls to its top, tests rewritten); `61e1d761` ci (yoga-layout in the script header and the scripts.md catalog); the commit that carries this entry. |
+| 已推送，快进自 `3043bf60` 到 `f546068e`：`2a1fe2eb` docs（TODO）；`9cecc9b6` fix（删除 `panelStack` 与 `panelScroll` 样式，新列表回到顶部，测试改写）；`61e1d761` ci（脚本头与 scripts.md 目录加 yoga-layout）；本条目所在的提交。 | Pushed as a fast-forward from `3043bf60` to `f546068e`: `2a1fe2eb` docs (TODO); `9cecc9b6` fix (remove the `panelStack` and `panelScroll` styles, a new list scrolls to its top, tests rewritten); `61e1d761` ci (yoga-layout in the script header and the scripts.md catalog); the commit that carries this entry. |
 | 测试：`npm test`（RN 包，Node 22.23.4）：非渲染 51/51，渲染 8/8，退出码 0。`scripts/check-lint.sh shellcheck actionlint`：0 条发现。 | Tests: `npm test` (RN package, Node 22.23.4): non-renderer 51/51, renderer 8/8, exit 0. `scripts/check-lint.sh shellcheck actionlint`: 0 findings. |
 | 未做：Android 复核（A1）。本机是 macOS 会话，未启动模拟器；删除样式只在 Yoga 模型中验证。 | Not done: the Android re-check (A1). This is a macOS session; no emulator was started. The removal is verified in the Yoga model only. |
 
@@ -6587,3 +6587,55 @@ Rules: run the RN suite with node 22 (CI uses node 22). No xcodebuild. Commit me
 | 得分（自评）：60。十个扣分项都有证据；100 需要 Android 复核。盲审的 79 不在此重新评分。 | Score (self-assessed): 60. All ten deductions have evidence; 100 needs the Android re-check. The blind review's 79 is not re-scored here. |
 | TODO：Android 复核（Windows 会话）：删除的两个样式在模拟器上是否与模型一致。 | TODO: the Android re-check (Windows session): whether the two removed styles match the model on an emulator. |
 | 远端头部仍为 `3043bf60`；PR 正文在推送的同一步更新（草稿路径见 coordinator 报告）。 | The remote head is still `3043bf60`; the PR body is updated in the same step as the push (the draft path is in the coordinator report). |
+
+### 2027-01-03 TODO：PR 112 第三轮复审修复（task `task_ccd40e4e6e2a`，分支 `fix/rn-hud-components-height`） / 2027-01-03 TODO: PR 112 round 3 review fixes (task `task_ccd40e4e6e2a`, branch `fix/rn-hud-components-height`)
+
+**Prompt (coordinator task `task_ccd40e4e6e2a`, verbatim):**
+
+```text
+PR 112 round 3 (branch fix/rn-hud-components-height, worktree merrow). You are the only worker on this branch.
+
+A fresh blind review at f546068e scored 33 of 100 (gate 90). Its COMMENT review: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/112#pullrequestreview-6590582881. Read it first. Fix the items below in code, tests and text, in one fast-forward push.
+
+Fixes:
+1. Test gap, -5: the same-length scroll reset is not pinned. Add a test that fails on the code without the reset.
+2. Test gap, -3: the maxHeight 50 percent limit is not detected. Add a test that fails if the limit is removed.
+3. Test gap, -2: the setStatus scroll reset is not pinned. Add a test that fails without it.
+4. PR body, -2: the Cause table does not reconcile to 153. Make it reconcile.
+5. PR body, -3: the keyboard first-tap claim is not proven. Remove that claim from the PR body, or state it as unverified on a device. Do not claim device behaviour you did not observe.
+6. Task-Log, -1 and -1: two stale lines. The review names them; correct both.
+
+Rules:
+- Before the push, check that the remote head of fix/rn-hud-components-height is still f546068e. If it moved, stop and report to me.
+- Fix with code and tests, not with a TODO entry. If a finding is wrong, answer with the reason.
+- Run npm test (RN TypeScript, node 22) and report the counts. No simulator, no xcodebuild: the Mac load is over 50.
+- One fast-forward push. No force push.
+- Reply on each review thread with the commit, then resolve it. Answer a finding that has no thread in one pull request comment.
+- Do not merge, do not rerun CI, do not change ready or draft state. PR 112 is not a draft.
+- Commit message follows docs/instructions/git.md, including the owner trailer. Never commit ._* AppleDouble files.
+
+Report to me by message: the new head SHA, what was fixed per item, the npm test counts, and any item you did not fix with the reason.
+```
+
+| 中文 | English |
+| --- | --- |
+| 要求：六项修复（1 同长度列表回到顶部的测试，-5；2 面板 80 % 上限的测试，-3；3 状态变化不回到顶部的测试，-2；4 Cause 表与 153 对齐，-2；5 PR 正文的键盘首次点按声明改为未在设备上验证，-3；6 Task-Log 两处陈旧行，-1、-1）。规则：推送前远端头部须仍为 `f546068e`；RN 套件用 Node 22；不跑模拟器与 xcodebuild；快进推送，不强推；不合并、不重跑 CI、不改草稿状态。 | Requirements: six fixes (1 a same-length list opens at the top, test, -5; 2 the 80 % panel cap, test, -3; 3 a status change does not reset the scroll, test, -2; 4 the Cause table reconciles to 153, -2; 5 the keyboard first-tap claim in the PR body is marked unverified on a device, -3; 6 two stale Task-Log lines, -1 and -1). Rules: the remote head must still be `f546068e` before the push; RN suite on Node 22; no simulator, no xcodebuild; one fast-forward push, no force; no merge, no CI rerun, no draft change. |
+| 得分：盲审 33（头部 `f546068e`，门槛 90）。其中 -40（设备或模拟器证明）与 -10（CI 未完成）不在本任务的六项内，仍然开放。本条目不自评分数，由下一次盲审决定（coordinator 指示）。 | Score: blind review 33 at head `f546068e` (gate 90). Its -40 (no device or emulator proof) and -10 (CI not finished) are not in this task's six items and stay open. This entry gives no self-score; the next blind review decides it (coordinator instruction). |
+| 现状：远端头部 `f546068e`（启动时与 ls-remote 一致）；PR 112 为 OPEN、非草稿；没有其他会话使用本分支（ListAgents）。 | State: remote head `f546068e` (matched ls-remote at start); PR 112 is OPEN and not a draft; no other session uses this branch (ListAgents). |
+| 计划：1 新增同长度列表测试，使“依赖长度”的变异被检出；2 面板高度断言改为 80 % 的精确值，`maxHeight: 50%` 与去掉上限都被检出；3 新增 `setStatus` 测试：状态变化不得回到顶部（依赖 `[state]` 的变异被检出）；4 Cause 表逐行写出外边距并与 153 对齐，测试固定这些数字；5 PR 正文把键盘首次点按改为未在设备上验证；6 修正 Task-Log 5416 与 6547 两行。每个变异单独运行并恢复。 | Plan: 1 add a same-length list test, so a length-keyed dependency is caught; 2 assert the panel equals the 80 % value exactly, so both `maxHeight: 50%` and a removed limit are caught; 3 add a `setStatus` test: a status change must not reset the scroll (a `[state]` dependency is caught); 4 the Cause table shows each row's margin and reconciles to 153, and test 1 pins those numbers; 5 the PR body marks the first-tap claim unverified on a device; 6 fix Task-Log lines 5416 and 6547. Each mutation runs alone and is restored. |
+| 设计说明：第 3 项写作“没有回到顶部时失败”。当前代码中 `setStatus` 不回到顶部（它只换 `status`，`components` 引用不变）。要固定的是：状态变化不重置滚动，这正是复审第 5 项指出的 `[state]` 依赖风险。 | Design note: item 3 reads "fails without it". In the current code `setStatus` does not scroll to the top: it only replaces `status`, and the `components` reference does not change. What has to be pinned is that a status change does not reset the scroll, which is the `[state]` dependency risk in review item 5. |
+| 未做：Android 复核与模拟器证明（Windows 会话；本任务禁止模拟器）；CI 未重跑。 | Not done: the Android re-check and the emulator proof (Windows session; the task forbids a simulator); CI not rerun. |
+
+**2027-01-03 第三轮结果 / Round 3 result**
+
+| 中文 | English |
+| --- | --- |
+| 本地提交：`927a56d4` test（同长度列表、状态变化、80 % 精确上限、Cause 数字）；本条目所在的 docs 提交。 | Local commits: `927a56d4` test (same-length list, status change, exact 80 % cap, Cause numbers); the docs commit that carries this entry. |
+| 测试：`npm test`（RN 包，Node 22.23.4）：非渲染 51/51，渲染 10/10，退出码 0。`npm run typecheck`：未运行，`tsc` 不在 `node_modules` 中（本轮未安装依赖）。 | Tests: `npm test` (RN package, Node 22.23.4): non-renderer 51/51, renderer 10/10, exit 0. `npm run typecheck`: not run, `tsc` is not in `node_modules` (no dependencies installed this round). |
+| 突变（渲染测试；每次单独运行后用 `git checkout HEAD --` 恢复宿主文件）：M9 删除回到顶部的效果：测试 4、5 失败。M10 依赖改为长度：仅测试 5 失败。M11 依赖改为整个 state：仅测试 6 失败。M12 面板 `maxHeight` 改为 50 %：仅测试 2 失败。M13 去掉面板 `maxHeight`：仅测试 2 失败。 | Mutations (renderer tests; each run alone, host file restored with `git checkout HEAD --`): M9 scroll-reset effect removed: tests 4 and 5 fail. M10 dependency on length: only test 5 fails. M11 dependency on whole state: only test 6 fails. M12 panel `maxHeight` 50 percent: only test 2 fails. M13 panel `maxHeight` removed: only test 2 fails. |
+| 第 3 项的判断：`setStatus` 在当前代码中不回到顶部（它只换 `status`，`components` 引用不变）。因此固定的是“状态变化不重置滚动”，即复审第 5 项的 `[state]` 风险。 | Item 3 judgment: `setStatus` does not reset the scroll in the current code (it replaces only `status`; the `components` reference is unchanged). The pinned behaviour is that a status change does not reset the scroll: the `[state]` risk of review item 5. |
+| 第 2 项：面板上限的测试改为 80 % 的精确值（692.8 pt，容差 1 pt）；50 % 与去掉上限都会失败。 | Item 2: the panel-cap test now asserts the exact 80 percent value (692.8 pt, tolerance 1 pt); 50 percent and no cap both fail it. |
+| Cause 表：48（堆栈内边距 24 + 24）+ 25（提示 8 + 17）+ 25（提示 8 + 17）+ 55（按钮 16 + 39）= 153。第一个布局测试固定这些数字。 | Cause table: 48 (stack padding 24 + 24) + 25 (hint 8 + 17) + 25 (hint 8 + 17) + 55 (button 16 + 39) = 153. The first layout test pins these numbers. |
+| 键盘首次点按：PR 正文改为未在设备上验证；测试只检查 `keyboardShouldPersistTaps` 属性，没有点按测试。 | Keyboard first tap: the PR body marks it unverified on a device; the test checks only the `keyboardShouldPersistTaps` prop, with no tap test. |
+| 第 6 项：Task-Log 5416（撤回此前的 205 与 39 数字）与 6547（已推送）已修正。 | Item 6: Task-Log 5416 (the earlier 205 and 39 figures withdrawn) and 6547 (pushed) are corrected. |
+| TODO：Android 复核与模拟器证明（Windows 会话；审查的 -40）。CI 结果（审查的 -10）未重跑，不在本任务清单内。 | TODO: the Android re-check and the emulator proof (Windows session; review -40). CI not rerun; review -10 is not in this task's list. |
