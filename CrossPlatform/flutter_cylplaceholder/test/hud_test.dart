@@ -299,6 +299,33 @@ void main() {
       hud.dispose();
     });
 
+    testWidgets('topBar: a hidden HUD forgets its status, so the next bar is read with topBarLabel', (tester) async {
+      final handle = tester.ensureSemantics();
+      final hud = CYLPlaceholderHUD()..progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
+      await tester.pumpWidget(_host(hud));
+      hud.showSuccessWithStatus('Saved');
+      await tester.pump(const Duration(seconds: 6));
+      expect(hud.visible, isFalse);
+      expect(hud.status, isNull);
+      hud.showProgress(0.1);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.bySemanticsLabel('Saved'), findsNothing);
+      expect(find.bySemanticsLabel(hud.topBarLabel), findsOneWidget);
+      hud.dismiss();
+      await tester.pump(const Duration(seconds: 1));
+
+      // A progress that ends inside its grace time never reaches the hide.
+      hud
+        ..graceTimeInterval = 0.3
+        ..showProgress(0.2, 'Old')
+        ..showProgress(1);
+      expect(hud.status, isNull);
+      await tester.pump(const Duration(seconds: 1));
+      hud.dispose();
+      handle.dispose();
+    });
+
     testWidgets('topBar: does not announce its changes, and its label can be set', (tester) async {
       final semantics = tester.ensureSemantics();
       final hud = CYLPlaceholderHUD()

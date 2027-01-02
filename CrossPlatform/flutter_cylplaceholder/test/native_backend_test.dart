@@ -93,8 +93,10 @@ void main() {
       hud
         ..show()
         ..showProgress(1);
-      expect(calls.map((c) => c.method), ['showWithStatus', 'showProgress', 'dismissWithDelay']);
-      expect(hud.activityCount, 0);
+      // Android cancels its own waiting spinner; only iOS keeps it, so only iOS is told to dismiss.
+      final ios = debugDefaultTargetPlatformOverride == TargetPlatform.iOS;
+      expect(calls.map((c) => c.method), ['showWithStatus', 'showProgress', if (ios) 'dismissWithDelay']);
+      expect(hud.activityCount, ios ? 0 : 1);
       await tester.pump(const Duration(seconds: 1));
       expect(hud.visible, isFalse);
       hud.dispose();
@@ -118,17 +120,20 @@ void main() {
       hud.dispose();
     });
 
-    test('a top-bar progress of 1 over a box also dismisses the native HUD, which iOS would leave on screen', () {
+    testWidgets('a top-bar progress of 1 over a box also dismisses the native HUD on iOS only, which would leave it on screen', variant: _bothPlatforms, (tester) async {
       final hud = CYLPlaceholderHUD();
       hud.show();
       hud.progressStyle = CYLPlaceholderHUDProgressStyle.topBar;
       hud.showProgress(1);
-      expect(calls.map((c) => c.method), ['showWithStatus', 'showProgress', 'dismissWithDelay']);
-      expect(calls.last.arguments, {'delay': 0.0});
+      // Android replaces the box itself, and its posted dismiss would also end a HUD shown right after.
+      final ios = debugDefaultTargetPlatformOverride == TargetPlatform.iOS;
+      expect(calls.map((c) => c.method), ['showWithStatus', 'showProgress', if (ios) 'dismissWithDelay']);
+      if (ios) expect(calls.last.arguments, {'delay': 0.0});
       calls.clear();
       hud.showProgress(0.2);
       hud.showProgress(1);
       expect(calls.map((c) => c.method), ['showProgress', 'showProgress'], reason: 'a top bar ends itself');
+      await tester.pump(const Duration(seconds: 1));
       hud.dispose();
     });
 

@@ -84,8 +84,8 @@ at the slot edge closes; missing or 0 keeps the style's own height. The second f
 
 ## Not covered (TODO)
 
-The native placeholder's repeat count N > 1, its Reduce Motion policy, the scenario catalog and status views are not in
-this package. MIT, see `LICENSE`.
+The native placeholder's repeat count N > 1, its Reduce Motion policy, the scenario catalog (only
+`componentsForPageLoadFailed` is here) and status views are not in this package. MIT, see `LICENSE`.
 
 ## Images
 

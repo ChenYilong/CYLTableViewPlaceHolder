@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
@@ -263,18 +264,21 @@ class CYLPlaceholderHUD extends ChangeNotifier {
     final ends = topBar && value >= 1;
     // HarmonyOS draws a box for every progress, a 1 included.
     final boxOnly = CYLPlaceholderNative.platformViewBuilder != null;
+    // Android cancels a waiting HUD and replaces a box by itself, and a dismiss it posts would also end a HUD shown next.
+    final iOS = defaultTargetPlatform == TargetPlatform.iOS;
     // Nothing to finish: a page that loaded before the bar was shown shows no bar.
     if (ends && !visible) {
       // iOS keeps a spinner or box that still waits for its grace time, and would show it later.
-      if (_graceTimer != null || boxOnly) {
+      if (boxOnly || (iOS && _graceTimer != null)) {
         _native('dismissWithDelay', {'delay': 0.0});
         _activityCount = 0;
       }
       _cancelGrace();
+      _status = null;
       return;
     }
     // The iOS core ends a top bar only when one is shown, and HarmonyOS draws a box, so the box they would leave is dismissed.
-    if (ends && (boxOnly || (!_topBarEnding && !_showsTopBar))) _native('dismissWithDelay', {'delay': 0.0});
+    if (ends && (boxOnly || (iOS && !_topBarEnding && !_showsTopBar))) _native('dismissWithDelay', {'delay': 0.0});
     if (ends && _topBarEnding) return;
     _topBarShown = topBar;
     _progress = value;
@@ -375,6 +379,7 @@ class CYLPlaceholderHUD extends ChangeNotifier {
       _dismissTimer = null;
       _activityCount = 0;
       _state = CYLPlaceholderHUDState.hidden;
+      _status = null;
       _image = null;
       notifyListeners();
     }
