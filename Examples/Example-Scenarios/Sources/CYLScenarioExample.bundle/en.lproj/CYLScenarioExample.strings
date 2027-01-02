@@ -3,6 +3,7 @@
 "CYLScenarioTabAnimations" = "Animations";
 "CYLScenarioSectionFlows" = "Flows";
 "CYLScenarioTabFeed" = "Feed";
+"CYLScenarioSectionWeb" = "Web";
 "CYLScenarioSectionReadme" = "README screenshots";
 "CYLScenarioSectionBusiness" = "Business cases";
 "CYLScenarioFormatReadmeNumbers" = "README %@";

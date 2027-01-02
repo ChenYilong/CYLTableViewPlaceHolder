@@ -26,6 +26,7 @@ COPIES = [
     ('ohpm (HarmonyOS rawfile)', 'CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder/LICENSE'),
     ('npm (WeChat Mini Program package root)', 'CrossPlatform/wechat-miniprogram-cylplaceholder/LICENSE'),
     ('npm (WeChat Mini Program published folder src/)', 'CrossPlatform/wechat-miniprogram-cylplaceholder/src/LICENSE'),
+    ('npm (web package root)', 'CrossPlatform/web-cylplaceholder/LICENSE'),
     ('pub.dev (Flutter package root)', 'CrossPlatform/flutter_cylplaceholder/LICENSE'),
     ('npm (React Native package root)', 'CrossPlatform/react-native-cylplaceholder/LICENSE'),
 ]
@@ -44,6 +45,16 @@ THIRD_PARTY = [
      'CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party'),
     ('CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/src/main/resources/rawfile/cylplaceholder/refresh/LICENSE.MJRefresh',
      'CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/LICENSE.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/NOTICE.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/NOTICE.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/ICON-SOURCES.material-design-icons',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/ICON-SOURCES.material-design-icons'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.CYLChatKit',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle/LICENSE.CYLChatKit'),
+    ('CrossPlatform/web-cylplaceholder/LICENSE.placeholder-third-party',
+     'CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party'),
 ]
 
 # [EN] Packages of another project copied into this repository unchanged (their own LICENSE, not this project's): the
@@ -63,6 +74,7 @@ MANIFESTS = [
     ('CrossPlatform/harmonyos-cylplaceholder/cylplaceholder/oh-package.json5', r'"license"\s*:\s*"MIT"'),
     ('CrossPlatform/harmonyos-cylplaceholder/cylanimateditem/oh-package.json5', r'"license"\s*:\s*"MIT"'),
     ('CrossPlatform/wechat-miniprogram-cylplaceholder/package.json', r'"license"\s*:\s*"MIT"'),
+    ('CrossPlatform/web-cylplaceholder/package.json', r'"license"\s*:\s*"MIT"'),
     ('CrossPlatform/flutter_cylplaceholder/pubspec.yaml', r'^license:\s*MIT\s*$'),
     ('CrossPlatform/react-native-cylplaceholder/package.json', r'"license"\s*:\s*"MIT"'),
 ]

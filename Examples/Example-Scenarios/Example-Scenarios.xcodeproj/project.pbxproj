@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C1A5E00000000000000000A1 /* CYLWebPlaceholderViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5E00000000000000000A2 /* CYLWebPlaceholderViewController.swift */; };
+		C1A5E00000000000000000B1 /* src in Resources */ = {isa = PBXBuildFile; fileRef = C1A5E00000000000000000B2 /* src */; };
+		C1A5E00000000000000000C1 /* example in Resources */ = {isa = PBXBuildFile; fileRef = C1A5E00000000000000000C2 /* example */; };
 		0046BE4832B3E1EED88B085F /* CYLScenarioAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9EC2431E82C46B49A75960 /* CYLScenarioAppDelegate.swift */; };
 		03D504A0D2534EC7F552DD2D /* CYLRefreshIconListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E9BBC4FD0ADE2C11ED085E /* CYLRefreshIconListViewController.swift */; };
 		0B8DC7AAF1A0D398D9E021EB /* CYLScenarioDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B69719CCA062B14DEFBBA57F /* CYLScenarioDetailViewController.swift */; };
@@ -46,6 +49,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C1A5E00000000000000000A2 /* CYLWebPlaceholderViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLWebPlaceholderViewController.swift; sourceTree = "<group>"; };
+		C1A5E00000000000000000B2 /* src */ = {isa = PBXFileReference; lastKnownFileType = folder; name = src; path = "../../CrossPlatform/web-cylplaceholder/src"; sourceTree = SOURCE_ROOT; };
+		C1A5E00000000000000000C2 /* example */ = {isa = PBXFileReference; lastKnownFileType = folder; name = example; path = "../../CrossPlatform/web-cylplaceholder/example"; sourceTree = SOURCE_ROOT; };
 		079331D57882E2E2E0DAD5EB /* CYLEasyRefreshDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLEasyRefreshDemoViewController.swift; sourceTree = "<group>"; };
 		088621BE87DFB283F98D1F37 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		0A85CCC1B51A41D3CE36A524 /* CYLRefreshExampleViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLRefreshExampleViewController.swift; sourceTree = "<group>"; };
@@ -112,6 +118,9 @@
 				2623D7D8C1C3530FC88F60EF /* CYLRefreshTableViewController.swift */,
 				1F29ACD8CBF66125D7275B22 /* CYLRefreshCollectionViewController.swift */,
 				9A50CB3F0F14BF0E059BE69E /* CYLRefreshWebViewController.swift */,
+				C1A5E00000000000000000A2 /* CYLWebPlaceholderViewController.swift */,
+				C1A5E00000000000000000B2 /* src */,
+				C1A5E00000000000000000C2 /* example */,
 				61718378A38CA7E2BFCD0272 /* CYLRefreshDIYControls.swift */,
 				5434BB5F136056AEEFE1251A /* CYLFlowListViewController.swift */,
 				EE9EC2431E82C46B49A75960 /* CYLScenarioAppDelegate.swift */,
@@ -237,6 +246,8 @@
 			files = (
 				3856846840AA69594D3834B3 /* Assets.xcassets in Resources */,
 				7538D35FA21DDBD53A000917 /* CYLScenarioExample.bundle in Resources */,
+				C1A5E00000000000000000B1 /* src in Resources */,
+				C1A5E00000000000000000C1 /* example in Resources */,
 				CACFD6DEBF91775C4A3CA561 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -259,6 +270,7 @@
 				1651E134D9BD7EC69A6275BB /* CYLRefreshTableViewController.swift in Sources */,
 				A8CEBA6497955B412C75D526 /* CYLRefreshCollectionViewController.swift in Sources */,
 				D960D5955233E789FE356921 /* CYLRefreshWebViewController.swift in Sources */,
+				C1A5E00000000000000000A1 /* CYLWebPlaceholderViewController.swift in Sources */,
 				E1857F161D5AA5D3C7A0A13D /* CYLRefreshDIYControls.swift in Sources */,
 				A0F7A49ADC9AF1865FF9BDFF /* CYLFlowListViewController.swift in Sources */,
 				0046BE4832B3E1EED88B085F /* CYLScenarioAppDelegate.swift in Sources */,
