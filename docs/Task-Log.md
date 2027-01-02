@@ -5979,8 +5979,8 @@ Report back in your final message:
 - **Context:** base `origin/master` at `c65fb38a`. Acceptance: 100 = every style chip draws on an emulator without a remount, a test fails without the fix; 60 = the test fails without the fix and passes with it.
 - **Acceptance status:** 60 met. 100 open: drawing on an emulator is not verified (no stored capture).
 - **Cause:** `ReactViewGroup.requestLayout()` is a no-op (React Native 0.76.9), so a header or footer added after the first layout is never measured. The fix posts the container's own measure and layout.
-- **Drawing on a device or emulator: not verified.** The Windows session reported a run on an API 37 x86_64 emulator (2026-12-27, `d71dbab1` and `28d00bfb`), but no capture of it is stored in this repository or in the image repository, so it does not count as proof. **Proof:** unit tests only; 36 Android tests passed then, and without the override the two new ones failed.
-- TODO (observation without a stored capture): during the held drag the drawn footers are clipped to the footer height, as with a remount on `7607bd12`: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
+- **Drawing is not verified on a device or emulator, and no capture is in the repository.** The Windows session reported a run on an API 37 x86_64 emulator (2026-12-27, `d71dbab1` and `28d00bfb`), but no capture of it is stored, so it does not count as proof. **Proof:** unit tests only; 36 Android tests passed then, and without the override the two new ones failed.
+- TODO (reported, not verified: no capture): during the held drag the drawn footers were reported clipped to the footer height, as with a remount on `7607bd12`: bezier radar, bezier circle and phoenix draw a clipped strip, delivery and taurus show no art apart from an orange sliver in one delivery capture (both looked fully visible once loading started). Whether the other three are clipped while loading was not captured. Cause not investigated. Score 0.
 - TODO: right after the Refresh styles screen opens (classic), a tap on a second-row chip (bezierCircle, delivery, phoenix, taurus) does nothing until a first-row chip has been chosen; the same with the override removed, so this change does not cause it. Fixed in code on 2027-01-01 (`getClipChildren()`, see the 2027-01-01 entry), not seen on a device. Score 0.
 
 ### 2027-01-01 PR 111: second-row chips and review fixes (branch `fix/rn-refresh-style-layout`)
@@ -6047,3 +6047,9 @@ Report: the new head SHA, what changed for items 1 to 5, whether the item 1 fix 
 - TODO: `disableAll` in `CYLRefreshContainerView.kt` disables the Material header and footer views, so TalkBack may read them as disabled. Not checked. Score 0; verify with TalkBack on an emulator.
 - TODO: `requestLayout()` there posts one measure and layout per request; the requests are not coalesced. Score 0; post at most one pending pass, verify with a test that counts passes.
 - TODO: no test shows that drawing is unchanged with `getClipChildren()` returning true. Score 0; add a draw test or verify on an emulator with a stored capture.
+
+### 2027-01-02 PR 111: finish moving the second floor wording out (branch `fix/rn-refresh-style-layout`)
+
+- **Prompt (coordinator task `task_74e8f0981540`, summary):** restore `master`'s second floor wording in `App.tsx` and the example README, qualify the `getClipChildren` comment, fix a test comment, make the pull request body and this log agree on drawing; no code behaviour change; one fast-forward push.
+- **Acceptance:** 100 = done, every applicable check passes, pushed and mergeable; 60 = pushed with a check not run.
+- **Restored wording:** `App.tsx` and the README again say the Android container does not take the second floor props. The container does register them; pull request #138 corrects the wording.

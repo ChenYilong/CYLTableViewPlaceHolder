@@ -75,8 +75,7 @@ class CYLRefreshContainerViewTest {
     }
 
     // [EN] The tag React Native's hit test finds in the middle of a list under a container whose styles were set
-    //      after the
-    //      first layout, as the chips do; 4 is the list's row, 3 the container.
+    //      after the first layout, as the chips do; 4 is the list's row, 3 the container.
     // [CN] 样式在首次布局后设置（同点击样式按钮）时，React Native 命中测试在列表中部找到的标签；4 是列表行，3 是容器。
     private fun tagOverTheList(style: String): Int {
         val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; id = 1 }

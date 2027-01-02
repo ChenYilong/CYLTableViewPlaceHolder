@@ -15,9 +15,10 @@ const SecondFloorFooterPage = () => <SecondFloorPage edge="footer" />;
  * [EN] The demo menu: the pages of the Flutter example (`refresh_page`, `paging_page`, `error_placeholder_page`,
  *      `placeholder_stack_page`) that this package's native components can show, a HUD page, the styles page (iOS and Android:
  *      both native containers take the style props; on Android the `rive` style is the classic one unless the app adds
- *      `:merged-rive` and gives a readable `riveFile`; this example bundles no rive asset) and the second floor pages (iOS).
+ *      `:merged-rive` and gives a readable `riveFile`; this example bundles no rive asset) and the second floor pages (iOS: the
+ *      Android native container does not take the floor props yet).
  * [CN] 示例菜单：Flutter 示例中此包的原生组件能展示的页面，HUD 页，样式页（iOS 与 Android：两端原生容器都支持样式属性；
- *      Android 上需要 App 添加 `:merged-rive` 且提供可读取的 `riveFile`，否则 `rive` 样式显示为经典样式；此示例未打包 rive 资源）以及二楼页（iOS）。
+ *      Android 上需要 App 添加 `:merged-rive` 且提供可读取的 `riveFile`，否则 `rive` 样式显示为经典样式；此示例未打包 rive 资源）以及二楼页（iOS：Android 原生容器暂不支持二楼属性）。
  */
 const PAGES = [
   {key: 'refresh', title: 'Refresh (refresh_page)', Page: RefreshPage},
