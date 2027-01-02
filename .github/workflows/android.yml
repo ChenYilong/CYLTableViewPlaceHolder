@@ -192,7 +192,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action below
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action below
         with:
           node-version: '22'
       - name: CYLTabBarController at the pinned commit (temporary)
@@ -218,7 +218,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
           flutter-version: '3.50.3' # raise it on purpose, not by a stable bump
@@ -244,7 +244,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action above
         with:
           node-version: '22'
       - name: React Native TypeScript tests
@@ -267,7 +267,7 @@ jobs:
       actions: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5, pinned by commit like flutter-action above
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v5, pinned by commit like flutter-action above
         with:
           node-version: '22'
       - name: Web tests

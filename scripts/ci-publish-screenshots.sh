@@ -84,11 +84,19 @@ if [[ ${#SHOTS[@]} -eq 0 ]]; then
 elif [[ -z "$SHA" ]]; then
   BODY+="Screenshots: ${SHOTS[*]}. Download the \`example-screenshot-*\` artifacts from [this run]($RUN_URL)."$'\n'
 else
-  BODY+="| $(printf '%s | ' "${SHOTS[@]%.png}")"$'\n'"|$(printf ':---:|%.0s' "${SHOTS[@]}")"$'\n'"| "  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
-  for shot in "${SHOTS[@]}"; do  # ast-grep-ignore: bash-empty-array-nounset -- this branch runs only when SHOTS is not empty
-    BODY+="<img src=\"https://raw.githubusercontent.com/$IMAGE_REPO/$SHA/$FOLDER/$shot\" width=\"180\" alt=\"${shot%.png}\"> | "
+  # The CVCM layout (CollectionViewClassifyMenu PR 121 comment): an HTML table, four screenshots per row, the scheme name
+  # under each image. The links point at the image commit $SHA, so a later run cannot break them.
+  BODY+="Commit [${HEAD:0:7}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$HEAD), [run $GITHUB_RUN_ID]($RUN_URL)."$'\n\n'
+  BODY+="<table>"$'\n'
+  for i in "${!SHOTS[@]}"; do
+    shot=${SHOTS[$i]}
+    name=${shot%.png}
+    if (( i % 4 == 0 )); then BODY+="<tr>"$'\n'; fi
+    BODY+="<td><img src=\"https://raw.githubusercontent.com/$IMAGE_REPO/$SHA/$FOLDER/$shot\" width=\"180\" alt=\"$name\"><br>$name</td>"$'\n'
+    if (( i % 4 == 3 || i == ${#SHOTS[@]} - 1 )); then BODY+="</tr>"$'\n'; fi
   done
-  BODY+=$'\n\n'"From [run $GITHUB_RUN_ID]($RUN_URL), commit ${HEAD:0:7}. Full size: the \`example-screenshot-*\` artifacts."$'\n'
+  BODY+="</table>"$'\n\n'
+  BODY+="Images: commit [${SHA:0:7}](https://github.com/$IMAGE_REPO/commit/$SHA) of $IMAGE_REPO. Full size: the \`example-screenshot-*\` artifacts of this run."$'\n'
 fi
 printf '%s' "$BODY" >> "$GITHUB_STEP_SUMMARY"
 
