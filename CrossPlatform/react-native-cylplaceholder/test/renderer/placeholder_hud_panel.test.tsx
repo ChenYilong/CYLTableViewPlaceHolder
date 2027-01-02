@@ -113,6 +113,10 @@ test('a short component list gives the HUD panel the height of its rows', () => 
   // The panel is the stack's vertical padding plus its rows.
   const padding = stack.getComputedPadding(Edge.Top) + stack.getComputedPadding(Edge.Bottom);
   assert.equal(panel.getComputedHeight(), padding + rows.reduce((sum, row) => sum + outerHeight(row), 0));
+  // The numbers of the PR body's Cause table: the stack's 24 + 24 padding, then each row's content plus its spacing margin (hint 8, button 16).
+  assert.equal(padding, 48);
+  assert.deepEqual(rows.map(outerHeight), [25, 25, 55]);
+  assert.equal(panel.getComputedHeight(), 153);
 });
 
 test('a long component list scrolls inside 80 percent of the screen', () => {
@@ -122,7 +126,8 @@ test('a long component list scrolls inside 80 percent of the screen', () => {
   // Fixture: the list has to be taller than the panel, or there is nothing to scroll and the checks below prove nothing.
   assert.ok(stack.getComputedHeight() > viewport, `fixture: the list (${stack.getComputedHeight()}) must be taller than its viewport (${viewport})`);
   assert.equal(scroll.getOverflow(), Overflow.Scroll, 'the ScrollView does not scroll');
-  assert.ok(panel.getComputedHeight() <= Math.ceil(SCREEN.height * 0.8), `the panel is ${panel.getComputedHeight()} high`);
+  // The cap is 80 percent of the screen (692.8 points): a lower limit, such as 50 percent, or no limit gives another height.
+  assert.ok(Math.abs(panel.getComputedHeight() - SCREEN.height * 0.8) <= 1, `the panel is ${panel.getComputedHeight()} high, not 80 percent of ${SCREEN.height}`);
   assert.equal(viewport, panel.getComputedHeight(), 'the ScrollView does not fill the panel, so the panel does not cap it');
 });
 
@@ -139,16 +144,44 @@ test('the panel scroll view sets keyboardShouldPersistTaps to handled', () => {
   assert.equal(scroll.props.keyboardShouldPersistTaps, 'handled');
 });
 
-test('a new component list opens at the top of the panel', () => {
+/** Renders the HUD on `store` and returns the array that collects the panel ScrollView's `scrollTo` calls. */
+function spyOnScroll(store: ReturnType<typeof createCYLPlaceholderHUDStore>): unknown[] {
   const scrollCalls: unknown[] = [];
-  const store = createCYLPlaceholderHUDStore();
-  store.call('showComponents', { components: LONG_LIST });
   TestRenderer.act(() => {
     TestRenderer.create(createElement(CYLPlaceholderHUDHost, { store }), {
       createNodeMock: (element) => (element.type === 'ScrollView' ? { scrollTo: (options: unknown) => scrollCalls.push(options) } : null),
     });
   });
+  return scrollCalls;
+}
+
+test('a new component list opens at the top of the panel', () => {
+  const store = createCYLPlaceholderHUDStore();
+  store.call('showComponents', { components: LONG_LIST });
+  const scrollCalls = spyOnScroll(store);
   const before = scrollCalls.length;
   TestRenderer.act(() => store.call('showComponents', { components: [CYLPlaceholderComponent.button('OK', 'ok')] }));
   assert.deepEqual(scrollCalls.slice(before), [{ y: 0, animated: false }], 'the second list did not scroll to its top');
+});
+
+test('a new component list of the same length still opens at the top of the panel', () => {
+  // The same row count with other rows: the reset must follow the list, not its length.
+  const first = Array.from({ length: 40 }, (_, index) => CYLPlaceholderComponent.hint(`First ${index}`));
+  const second = Array.from({ length: 40 }, (_, index) => CYLPlaceholderComponent.hint(`Second ${index}`));
+  const store = createCYLPlaceholderHUDStore();
+  store.call('showComponents', { components: first });
+  const scrollCalls = spyOnScroll(store);
+  const before = scrollCalls.length;
+  TestRenderer.act(() => store.call('showComponents', { components: second }));
+  assert.deepEqual(scrollCalls.slice(before), [{ y: 0, animated: false }], 'a same-length list did not scroll to its top');
+});
+
+test('a status change keeps the scroll offset of a visible list', () => {
+  // The list is the same, only its status changes: nothing may scroll it back to the top.
+  const store = createCYLPlaceholderHUDStore();
+  store.call('showComponents', { components: LONG_LIST });
+  const scrollCalls = spyOnScroll(store);
+  const before = scrollCalls.length;
+  TestRenderer.act(() => store.call('setStatus', { status: 'Saving' }));
+  assert.deepEqual(scrollCalls.slice(before), [], 'a status change reset the scroll offset of the list');
 });
