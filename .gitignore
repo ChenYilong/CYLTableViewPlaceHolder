@@ -91,6 +91,7 @@ android/.classifymenu/
 fastlane/report.xml
 fastlane/screenshots
 
+Packages/
 # Python bytecode of the scripts
 __pycache__/
 

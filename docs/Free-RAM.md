@@ -27,10 +27,10 @@ If one emulator is in use, keep it with `-KeepEmulator`.
 | Group | Processes |
 | --- | --- |
 | WeChat mini program | WeChat devtools, the mini program IDE (all its processes; the WeChat chat app is not touched) |
-| HarmonyOS | DevEco Studio, the HarmonyOS emulator, `hdc`, hvigor `node` and `java` daemons |
-| Android | Android Studio, Gradle and Kotlin `java` daemons, every emulator not listed in `-KeepEmulator`, then the adb server |
-| React Native | watchman, Metro `node`, and whatever listens on the Metro ports 8081, 8097 and 8099 |
-| Apps | Obsidian, Chrome, the Edge browser (not the WebView2 runtime that other apps use), opencode, minimax, bionic, TextExpander |
+| HarmonyOS | DevEco Studio, the HarmonyOS emulator, `hdc`, hvigor `node` and `java` daemons. Skipped while another owner holds the heavy lock |
+| Android | Android Studio, Gradle and Kotlin `java` daemons, every emulator not listed in `-KeepEmulator`, then the adb server. Skipped while another owner holds the heavy lock |
+| React Native | watchman, Metro `node`, and whatever listens on the Metro ports 8081, 8097 and 8099. Skipped while another owner holds the heavy lock |
+| Apps | Obsidian, Chrome and the Edge browser (not the WebView2 runtime that other apps use; Chrome is kept when a test browser runs: headless, remote debugging or a worktree profile), opencode, minimax, bionic, TextExpander, DeepL, Typeless, Strata, llama-server, Copilot (by name), JetBrains IDEs (by install folder), apps with "baidu" in the name or window title, the NVIDIA Overlay (`NVIDIA Share`), the OneDrive sync service |
 | Windows shell | closes every File Explorer window, restarts `explorer.exe` (Windows starts it again; the script starts it only if it did not), then closes the windows Windows reopens |
 
 `node` and `java` are matched by command line (DevEco, hvigor, Metro, Gradle, Kotlin), so Claude Code, git and unrelated
@@ -66,6 +66,11 @@ Open PowerShell in the repository root.
 | `-NoExplorerRestart` | Close the File Explorer windows but do not restart `explorer.exe`. |
 | `-SkipBrowsers` | Keep Chrome and Edge running. |
 | `-KeepGradle` | Keep Gradle and Kotlin daemons, for example while a build is running (hvigor daemons are still stopped). |
+| `-KeepHeavy` | Keep every heavy process: DevEco Studio, the HarmonyOS emulator, `hdc`, Android Studio, watchman, the Android emulators and adb, Gradle, Kotlin and hvigor daemons, Metro. Set by the script itself while another owner holds the lock. |
+| `-LockOwner <prefix>` | The start of the owner line of the lock this session holds. While the lock starts with it, the heavy stops and `-Restart` run. |
+| `-ResetLock` | Print the owner of `C:/w/heavy.lock`, then remove it. Nothing else runs. Use it only when the owner is gone. |
+| `-FreeDisk` | PREVIEW ONLY: sizes of the LM Studio, model, Downloads and Chrome cache folders. Deletes nothing. |
+| `-OneDrive` | PREVIEW ONLY: sizes of the OneDrive folders except `Documents\GitHub` (logical size and size stored on this PC). Deletes nothing. |
 
 ### Notes
 
@@ -81,8 +86,11 @@ Open PowerShell in the repository root.
   screen recording, an `adb shell`). Before booting, it also stops any `emulator.exe` or `qemu-system-*.exe` that still
   holds the console port, so the same serial comes back. This is what the test record below exercises. Without `-Restart`
   an emulator not named in `-KeepEmulator` is stopped and stays stopped.
-- **Shared lock:** the script does not take `C:/w/heavy.lock`. If another session holds it, that session is building or
-  debugging: wait, or ask its owner. See [Testing, emulator run rules](instructions/testing.md).
+- **Shared lock:** the script never takes `C:/w/heavy.lock`; it reads the owner line. While another owner holds it, the heavy
+  stops (see the table above) and `-Restart` are skipped, `-KeepHeavy` is set, and the script prints the owner. That owner
+  is building or debugging: wait, or ask it. `-ResetLock` removes the lock, printing the owner first: use it only when the
+  owner is gone. Orca and Claude sessions and the terminals that run the script are never stopped. See
+  [Testing, emulator run rules](instructions/testing.md).
 - **Encoding:** `scripts/free-ram-windows.ps1` is ASCII only on purpose (Windows PowerShell 5 reads a file without a
   byte order mark as ANSI); the Chinese process name of WeChat devtools is written as regex escapes.
 
@@ -97,6 +105,76 @@ Open PowerShell in the repository root.
 | Dimming | Not verified: the monitor offers neither WMI nor DDC/CI |
 
 Both test runs took `C:/w/heavy.lock` themselves and released only their own lock; the script does not use it.
+
+### Task of 2027-01-02 (Windows)
+
+The owner's task for this Windows PC, run on 2027-01-03. The coordinator session holds the verbatim text; the
+requirements are listed here:
+
+1. Record the task here, and extend the Windows tooling: the repository script, and helpers in `scripts/` if one script
+   is not enough.
+2. Run the Windows section on this machine. Do not run `..\CYLDeallocBlockExecutor\Free-RAM.ps1 -FreeDisk -Yes`: it does
+   not exist here (checked `C:\Users\Chen Yilong\Documents\GitHub`, the OneDrive GitHub folder and `.orca\bots`). Use
+   [`free-ram-windows.ps1`](../free-ram-windows.ps1).
+3. Force-restart test: occupy an emulator on purpose, run the force-restart path, and verify that `adb devices` lists the
+   serial again and `sys.boot_completed` is `1`. Use only an emulator that no live session uses.
+4. Cleanup after the test: close the apps and services listed in the table above (each one after a check for a live job),
+   stop the inactive emulators, restart the emulators the task needs, set every monitor to 10 %, and reset the emulator lock
+   only when its owner is gone.
+5. Disk previews (`-FreeDisk`, `-OneDrive`): preview only. The owner confirms any deletion; nothing is deleted.
+
+Safety rules applied: no user file is deleted. Before each stop, the shared lock and the live Orca workers are checked.
+While another owner holds the lock, the emulator, IDE, Gradle, hvigor, Metro and watchman stops are skipped and `-Restart`
+is skipped. Orca, Claude, claude-mem and the terminals that run the script are never stopped.
+
+Status at the time of writing (updated when the run ends, see the test record below): the scripts parse and dry-run; the
+draft pull request is open on `master`; the lock was held by another owner throughout the first checks, so the force-restart
+test and the cleanup stops that need the lock are pending.
+
+#### Disk previews (2027-01-03, preview only, nothing deleted)
+
+Sizes come from the script (`-FreeDisk -OneDrive -DryRun`): "logical" is the file size; "stored here" leaves out the
+cloud-only OneDrive files.
+
+| Folder | Result | Note for the owner |
+| --- | --- | --- |
+| LM Studio models (`~\.lmstudio\models`) | 0.00 GB (1 placeholder file) | No model files on this PC. |
+| LM Studio (`~\.lmstudio`) | 6.30 GB | Mostly `extensions` (5.89 GB, 7,000 files) and `apps` (0.30 GB): runtime plugins, not models. Removing them breaks LM Studio; keep them unless the owner says otherwise. |
+| LM Studio cache, `AppData\Local\LM-Studio`, `AppData\Roaming\LM Studio` | not present | - |
+| Hugging Face cache (`~\.cache\huggingface`), Ollama models (`~\.ollama\models`) | 0.00 GB each | Empty. |
+| Downloads (`~\Downloads`) | 0.00 GB (1 file) | - |
+| Chrome caches (`User Data\Default`, `Guest Profile`: `Cache`, `Code Cache`, `GPUCache`) | Default: 0.25 + 0.31 + 0.01 GB; Guest: 0.00 GB | Only the cache folders; the profile is not touched. |
+| OneDrive, all folders except `Documents\GitHub` | logical 234.51 GB, stored here 190.94 GB | Largest: `ai` 133.21 GB; `AUT Class` 82.52 GB logical (45.66 GB here); `Documents\AI-SOFTWARE` 7.67 GB; `Documents\linux` 6.07 GB logical, 0.00 GB here (cloud-only); `Documents\WeChat Files` 1.04 GB (chat data). |
+
+Deleting a file inside the OneDrive folder also deletes it from the cloud. To free the local space without losing data,
+use "Free up space" in File Explorer (it makes the files cloud-only). The local figure is the one that "Free up space"
+would free.
+
+### Test record (2027-01-03, Windows 11, Windows PowerShell 5.1 and PowerShell 7.6)
+
+| Check | Result |
+| --- | --- |
+| Script parses (PowerShell 7.6 and Windows PowerShell 5.1), all ASCII | Pass |
+| `-DryRun -Dim 10` with the lock held by `pr915-flutter-test2`, then `pr912-tests4` | Pass: the heavy stops and `-Restart` were skipped, the lock owner was printed, nothing stopped |
+| `-DryRun -LockOwner pr915-flutter-test2 -Restart emulator-5556:Medium_Phone_API_37.0` | Pass: the owner's own lock allows the restart; "would stop 0 process(es) that hold port 5556" (no emulator on port 5556) |
+| `-DryRun -FreeDisk -OneDrive` | Pass: sizes printed above, nothing deleted |
+| Force-restart test (emulator occupied, `-Restart`, `adb devices`, `sys.boot_completed`) | Not run: the heavy lock was held by another owner ( `pr912-tests4 2027-01-03T06:10:53+13:00` at the last check). Blocked by a live job; neither pass nor fail. |
+
+TODO: run the force-restart test when the lock is free (commands below). Score: not run.
+
+```powershell
+# 1. Take the lock (only when mkdir succeeds; never remove another owner's lock):
+New-Item -ItemType Directory 'C:/w/heavy.lock'
+Set-Content 'C:/w/heavy.lock/owner' 'free-ram-windows (orca task_8e38e4dc7f40): emulator force-restart test, taken <date>'
+# 2. Boot the test emulator (no cleanup), occupy it with adb, then force-restart it with the script:
+Start-Process "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" '-avd','Medium_Phone_API_37.0','-port','5556','-no-snapshot-load','-no-boot-anim'
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s emulator-5556 shell 'while true; do sleep 1; done'   # keep running in its own terminal
+powershell -ExecutionPolicy Bypass -File free-ram-windows.ps1 -KeepHeavy -LockOwner 'free-ram-windows (orca task_8e38e4dc7f40)' -Restart emulator-5556:Medium_Phone_API_37.0
+# 3. Verify: adb devices lists emulator-5556; getprop sys.boot_completed prints 1; the qemu process id changed.
+# 4. Stop the test emulator (emulator run rules), then release only your own lock:
+adb -s emulator-5556 emu kill
+Remove-Item -Recurse 'C:/w/heavy.lock'   # only if the owner file is yours
+```
 
 ## macOS
 
@@ -281,10 +359,16 @@ DevEco Studio, Xcode, OneDrive, DeepL, Typeless, Strata, Bionic, MiniMax Code an
 
 ## TODO: Windows script gaps
 
-The task of 2026-11-30 lists these for every machine; [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1)
-does not have them yet (owner of the file: a Windows session; the task of 2026-12-02 did not ask for them): apps containing `baidu`, OneDrive, DeepL, Typeless, Strata, apps containing
-`Copilot`, apps containing `jetbrains` (beyond Android Studio), `llama-server`, dimming every display, and an explicit
-lock reset for `C:/w/heavy.lock` with the owner line printed first.
+Added to [`scripts/free-ram-windows.ps1`](../scripts/free-ram-windows.ps1) on 2027-01-03 (code and dry run only): apps
+containing `baidu` (name or window title), OneDrive (the sync service), DeepL, Typeless, Strata, `Copilot`, JetBrains IDEs
+(by install folder), `llama-server`, the NVIDIA Overlay, and `-ResetLock` with the owner printed first. Dimming every
+display (`-Dim`) was already there. Score 60 for each until it is run.
 
+TODO: none of DeepL, Typeless, Strata, `llama-server`, the NVIDIA Overlay, `baidu` or JetBrains was running on 2027-01-03, so
+their stops are untested (score 60).
+TODO: the OneDrive stop matched only the sync service (`OneDrive.Sync.Service.exe`); the OneDrive app was not running, so
+the app itself is untested (score 60).
 TODO: dimming is unverified on a monitor without DDC/CI (the test PC's only monitor). Check on a laptop panel or a monitor
 with DDC/CI switched on.
+TODO: the force-restart test of 2027-01-03 did not run while another owner held the heavy lock (score: not run).
+TODO: `-FreeDisk` and `-OneDrive` are preview-only; any deletion waits for the owner's confirmation in a later round.
