@@ -102,7 +102,7 @@ else
   BODY+="</table>"$'\n\n'
   BODY+="Images: commit [${SHA:0:7}](https://github.com/$IMAGE_REPO/commit/$SHA) of $IMAGE_REPO. Full size: the \`example-screenshot-*\` artifacts of this run."$'\n'
   if [[ "${FULL_RUN:-}" == true ]]; then kept=""; else kept=" It also keeps pictures of earlier runs that this run did not produce."; fi
-  BODY+="All pictures of this pull request: [folder](https://github.com/$IMAGE_REPO/tree/$SHA/$FOLDER).$kept"$'\n'
+  BODY+="All pictures in this folder: [folder](https://github.com/$IMAGE_REPO/tree/$SHA/$FOLDER).$kept"$'\n'
 fi
 printf '%s' "$BODY" >> "$GITHUB_STEP_SUMMARY"
 
