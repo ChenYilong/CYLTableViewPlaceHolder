@@ -198,8 +198,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # setup-dart writes the pub.dev credentials from the OIDC token; it must come before Flutter.
-      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
       - name: Package version matches the tag
