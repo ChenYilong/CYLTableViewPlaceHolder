@@ -10,11 +10,11 @@
 - Examples: the main example and `Example-Scenarios` use Swift Package Manager; no iOS example (root, `Examples/`) has a `Podfile`. /
   示例：主示例与 `Example-Scenarios` 改用 Swift Package Manager；iOS 示例（根目录示例与 `Examples/`）都不再有 `Podfile`。
 
-- Android: `CYLRefreshLayout.bottomOverlayInset` (pixels, default 0) is the height of a bar that floats over the layout's bottom edge. At the content's end the footer rests at the bar's top instead of below the layout, and the content pads its scroller by the same height. /
-  Android：`CYLRefreshLayout.bottomOverlayInset`（像素，默认 0）为浮在布局底边上的标签栏高度。内容到达末尾时页脚停在标签栏顶部，而不是布局下方；内容同样用该高度给滚动视图加 padding。
+- Android: `CYLRefreshLayout.bottomOverlayInset` (pixels, default 0) is the height of a bar that floats over the layout's bottom edge. At the content's end the footer rests at the bar's top instead of below the layout. The library does not pad the content: give the scrolling view the same bottom padding yourself, with `clipToPadding = false`. /
+  Android：`CYLRefreshLayout.bottomOverlayInset`（像素，默认 0）为浮在布局底边上的标签栏高度。内容到达末尾时页脚停在标签栏顶部，而不是布局下方。库不会给内容加 padding：请自行给滚动视图设置相同的底部 padding，并设 `clipToPadding = false`。
 
-- HarmonyOS: `CYLRefreshContainer` takes `bottomOverlayInset` (vp, default 0) for a bar that covers the list's bottom; the footer sits in that area, and the list's own end inset (`contentEndOffset`) must equal it. `CYLTabBarController` reports the covered height through `onBottomOverlayInsetChange`. Not verified on a device. /
-  HarmonyOS：`CYLRefreshContainer` 新增 `bottomOverlayInset`（vp，默认 0），用于覆盖列表底部的标签栏：页脚位于该区域，列表自身的底部 inset（`contentEndOffset`）须与之相等。`CYLTabBarController` 通过 `onBottomOverlayInsetChange` 回报覆盖高度。未在真机上验证。
+- HarmonyOS: `bottomOverlayInset` (vp, default 0) is for a bar that covers the list's bottom. With a back footer, set it on `CYLRefreshContainer` and give the list an equal `contentEndOffset`: the footer sits in the covered area. With an auto footer, set it on `CYLRefreshFooterView` instead, and leave `contentEndOffset` out. `CYLTabBarController` reports the covered height through `onBottomOverlayInsetChange`. Not verified on a device. /
+  HarmonyOS：`bottomOverlayInset`（vp，默认 0）用于覆盖列表底部的标签栏。使用回弹刷新尾（back footer）时，设在 `CYLRefreshContainer` 上，并让列表的 `contentEndOffset` 与之相等：页脚位于覆盖区域内。使用自动刷新尾（auto footer）时，改设在 `CYLRefreshFooterView` 上，且不设 `contentEndOffset`。`CYLTabBarController` 通过 `onBottomOverlayInsetChange` 回报覆盖高度。未在真机上验证。
 
 - WeChat Mini Program: `cyl-refresh` takes `bottomOverlayInset` (a CSS length such as `'64px'`, default empty) for a bar that covers the view's bottom: the content ends that far above the bottom, and the footer sits at the top of the covered area. /
   微信小程序：`cyl-refresh` 新增 `bottomOverlayInset`（CSS 长度，如 `'64px'`，默认为空），用于覆盖视图底部的标签栏：内容在其上方结束，页脚位于覆盖区域顶部。

@@ -185,6 +185,7 @@
 | [2027-01-02 合并 master 进入 PR 108（一次普通合并提交）/ 2027-01-02 merge master into PR 108 (one normal merge commit)](#2027-01-02-合并-master-进入-pr-108一次普通合并提交-2027-01-02-merge-master-into-pr-108-one-normal-merge-commit) | [2027-01-02 合并 master 进入 PR 108（一次普通合并提交）/ 2027-01-02 merge master into PR 108 (one normal merge commit)](#2027-01-02-合并-master-进入-pr-108一次普通合并提交-2027-01-02-merge-master-into-pr-108-one-normal-merge-commit) |
 | [2027-01-02 PR 截图评论：核对原因；运行无截图时不覆盖已有截图（分支 `ChenYilong/git-bot-append-screenshots`）](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) | [2027-01-02 PR screenshot comments: cause check; a run with no screenshot keeps the existing ones (branch `ChenYilong/git-bot-append-screenshots`)](#2027-01-02-pr-截图评论核对原因运行无截图时不覆盖已有截图分支-chenyilonggit-bot-append-screenshots--2027-01-02-pr-screenshot-comments-cause-check-a-run-with-no-screenshot-keeps-the-existing-ones-branch-chenyilonggit-bot-append-screenshots) |
 | [2027-01-02 item 311：PR 截图评论改为 CVCM 四列版式，显示当前头与运行链接（分支 `ChenYilong/screenshot-comment-cvcm-format`）](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) | [2027-01-02 item 311: PR screenshot comment in the CVCM four-column layout, showing the current head and run link (branch `ChenYilong/screenshot-comment-cvcm-format`)](#2027-01-02-item-311pr-截图评论改为-cvcm-四列版式显示当前头与运行链接分支-chenyilongscreenshot-comment-cvcm-format--2027-01-02-item-311-pr-screenshot-comment-in-the-cvcm-four-column-layout-showing-the-current-head-and-run-link-branch-chenyilongscreenshot-comment-cvcm-format) |
+| [2027-01-03 item 162 review fixes：PR 144 评审修正（分支 `ChenYilong/docs-bottom-overlay-inset`）](#2027-01-03-item-162-review-fixespr-144-评审修正分支-chenyilongdocs-bottom-overlay-inset--2027-01-03-item-162-review-fixes-pr-144-review-points-branch-chenyilongdocs-bottom-overlay-inset) | [2027-01-03 item 162 review fixes: PR 144 review points (branch `ChenYilong/docs-bottom-overlay-inset`)](#2027-01-03-item-162-review-fixespr-144-评审修正分支-chenyilongdocs-bottom-overlay-inset--2027-01-03-item-162-review-fixes-pr-144-review-points-branch-chenyilongdocs-bottom-overlay-inset) |
 
 <!-- docs-navigation:end -->
 
@@ -6401,3 +6402,48 @@ Report back in your final message:
 | TODO（60/100）：(a) 尚未在真实 PR 上运行：下一次 `Example screenshots` 任务之后，需核对 GitHub 上的渲染与链接。(b) 无截图或 fork 无令牌时不发评论，PR 保留上一条评论，它可能仍显示旧头（本日志前一条记录的决定，未改）。(c) 截图集部分缺失仍整体替换 `pr-N` 文件夹（运行 52889010892，见前一条记录）。 | TODO (60/100): (a) not yet run on a real PR: after the next `Example screenshots` job, check the GitHub rendering and the links. (b) A run with no screenshot, or a fork without a token, posts no comment, so the PR keeps the previous comment, which may still show an older head (the decision of the earlier entry in this log; unchanged). (c) A partial set still replaces the whole `pr-N` folder (run 52889010892, see the earlier entry). |
 | 评分：100 = 真实 PR 的运行后，评论显示当前头与运行链接，四列版式在 GitHub 上核实；60 = 本地干跑与 shellcheck 通过，草稿 PR 已开。当前 60：PR 已开（非草稿），本地用例通过；GitHub CI 结果待查。 | Score: 100 = after a real PR run, the comment shows the current head and the run link in the four-column layout, checked on GitHub; 60 = local dry run and shellcheck pass, draft PR open. Current score 60: the PR is open (ready for review, not a draft), local checks pass; the GitHub CI result is pending. |
 | 决定（2027-01-02）：(1) 第二次快进推送（两项修正，新提交，不改写历史、不强推）：协调者在 `msg_e6d1d2fbf6a0` 中批准；任务允许分支推送，git.md 规定任务指令优先。(2) 开 PR，非草稿，待审：所有者经协调者在工作项 311 中决定（协调者消息 `msg_18ed5c04e279`）。顾问依据任务原文、git.md 的“打开的 PR 超过两个须先征得所有者同意”与第 5341 行先例作出(1)及此前“暂不开 PR”的判断；vault 的 `Context/USER.md` 中没有 PR 或推送的规则。记录本身无法决定 PR 问题，该问题由所有者决定。 | Decisions (2027-01-02): (1) the second fast-forward push (both fixes, a new commit, no amend, no force) was approved by the coordinator in `msg_e6d1d2fbf6a0`; the task allows the branch push, and git.md says the task's instructions win. (2) The PR is opened, ready for review (not a draft): the owner decided this for item 311 through the coordinator (coordinator message `msg_18ed5c04e279`). The advisor decided (1), and the earlier "no PR yet", on the task text, git.md's rule for more than two open PRs and the precedent at line 5341; `Context/USER.md` in the vault has no rule on PRs or pushes. The record alone could not settle the PR question; the owner decided it. |
+
+## 2027-01-03 item 162 review fixes：PR 144 评审修正（分支 `ChenYilong/docs-bottom-overlay-inset`） / 2027-01-03 item 162 review fixes: PR 144 review points (branch `ChenYilong/docs-bottom-overlay-inset`)
+
+**用户原文 / Original prompt (verbatim):**
+
+> PR 144 (ChenYilong/docs-bottom-overlay-inset, draft) review fix round, relayed by advisor/cylrefresh for the owner. The review is on GitHub: https://github.com/ChenYilong/CYLTableViewPlaceHolder/pull/144#pullrequestreview-6590259695 (COMMENTED on head 77e2dd11, score 88).
+>
+> Before you start, check that the head is still 77e2dd11 and that nobody else is pushing to this branch.
+>
+> Missing points to fix in the branch, not with a TODO entry:
+> 1. CHANGELOG.md:16 and README.md:294: the HarmonyOS text is true only for a back footer. Describe the auto footer too.
+> 2. CHANGELOG.md:13 and README.md:266: say that the Android library does not pad the content; the app must.
+> 3. README.md:322: the published Mini Program 1.110.0 does not have this property. Say from which release it exists.
+> 4. docs/Task-Log.md: add the missing entry, and post the local check results in it.
+>
+> If a point is wrong, change no text for it: answer with the reason instead.
+>
+> Rules:
+> - Keep CHANGELOG entries bilingual, as the repo does.
+> - One fast-forward push, no force push, no rebase.
+> - Reply on each review thread with the commit, then resolve it. Answer points without a thread in one pull request comment.
+> - Do not merge, mark ready or change draft state. Do not rerun or cancel CI. The advisor re-reviews the new head and handles the status.
+> - Do not start any new worker. Report back with the new head sha, the local check results, and any point you did not fix, with the reason.
+
+**分支与范围 / Branch and scope:** 分支 `ChenYilong/docs-bottom-overlay-inset`，草稿 PR #144（目标 `master`），起始头 `77e2dd11`，评审 6590259695（COMMENTED，88/100，门槛 90）。仅改 `CHANGELOG.md`、`README.md` 与本文件；不改代码，不合并，不标记可合并，不重跑或取消 CI。 | Branch `ChenYilong/docs-bottom-overlay-inset`, draft PR #144 (base `master`), starting head `77e2dd11`, review 6590259695 (COMMENTED, 88/100, gate 90). Only `CHANGELOG.md`, `README.md` and this file change; no code, no merge, no ready-for-review, no CI rerun or cancel.
+
+| 中文 | English |
+| --- | --- |
+| 1. HarmonyOS（`CHANGELOG.md`、`README.md`）：原文只对回弹刷新尾（back footer）成立。已补充自动刷新尾（auto footer）：设在 `CYLRefreshFooterView` 上，且不设 `contentEndOffset`；核对 `CYLRefreshView.ets` 第 596–603 行与示例 `FeedTab.ets` 第 161 行。 | 1. HarmonyOS (`CHANGELOG.md`, `README.md`): the text held only for a back footer. The auto footer is now described: set it on `CYLRefreshFooterView`, without `contentEndOffset`; checked against `CYLRefreshView.ets` lines 596–603 and the example `FeedTab.ets` line 161. |
+| 2. Android（`CHANGELOG.md`、`README.md`）：原文写“内容同样加 padding”，与代码不符。库只移动页脚；示例 `clipToPadding = false` 与 padding 由应用设置。两处与两种语言都已写明。 | 2. Android (`CHANGELOG.md`, `README.md`): the text said the content is padded too, which the code does not do. The library only moves the footer; the app sets the padding (the examples use `clipToPadding = false`). Both files and both languages now say so. |
+| 3. 小程序（`README.md`）：1.110.0 不含该属性。已写明“1.110.0 之后的版本起”（中 / 英）。`CHANGELOG.md` 的小程序条目留在“未发布”下，未另加版本说明。 | 3. Mini Program (`README.md`): 1.110.0 does not contain the property. The README now says "from the release after 1.110.0" (both languages). The CHANGELOG Mini Program entry stays under Unreleased and gets no release note. |
+| 4. 本文件（记录）：本条目即记录；下方为本地核对结果。 | 4. This file (record): this entry is the record; the local check results are below. |
+| 不改（原因）：评审中的 PR 106 冲突提示（`README.md` 第 266 行 Android 段的旧文字“未发布到 Maven Central”）属于 PR 106 的范围，不在本次修改内。 | Not changed (reason): the PR 106 conflict note (the old Android row text "not published to Maven Central" on `README.md` line 266) belongs to PR 106, not to this change. |
+
+**本地核对（本机，`py -3`；`python3` 不可用）/ Local checks (this machine, `py -3`; `python3` is not available):**
+
+| 中文 | English |
+| --- | --- |
+| `git diff --check`：通过（无空白错误）。 | `git diff --check`: passed (no whitespace errors). |
+| `py -3 scripts/update-docs-navigation.py --check`：退出码 0，30 份文档已检查（仅有 4 份未加导航标记的文档，与本次改动无关）。 | `py -3 scripts/update-docs-navigation.py --check`: exit 0, 30 documents checked (4 documents without navigation markers are listed; they are unrelated to this change). |
+| `py -3 scripts/check_doc_comments.py`：退出码 0，155 个公共源文件，1338 个公共声明，全部有文档注释。 | `py -3 scripts/check_doc_comments.py`: exit 0, 155 public source files, 1338 public declarations, all documented. |
+| 本地 CI 等价物：本次为纯文档改动，`.github/workflows/ios.yml` 的 `docs-navigation` 作业即为上述两条命令；未运行 macOS 作业，草稿 PR 不运行 CI。 | Local CI equivalent: this is a docs-only change; the `docs-navigation` job of `.github/workflows/ios.yml` is exactly the two commands above. The macOS jobs did not run here, and the draft PR runs no CI. |
+| `.gitignore`：本次不产生生成文件，未修改。 | `.gitignore`: the change produces no generated files; not modified. |
+
+**TODO 与评分 / TODO and score:** 本次是纯文档修正，无未完成的被跟踪项，因此不新增 TODO。100 = 评审重新评分不低于 90，所有者批准后可合并；60 = 四项修正均已推送，本地核对通过，PR 仍为草稿。 | No new TODO: this is a docs-only fix with no tracked item left open. 100 = the re-review scores at least 90 and the owner approves the merge; 60 = all four points pushed, local checks pass, the PR stays a draft.
