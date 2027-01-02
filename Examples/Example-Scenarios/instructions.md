@@ -13,6 +13,7 @@ belong to the core.
 | Flows | `Sources/CYLFlowListViewController.swift` | Switching states (#3), keeping the table header (#17) and section headers (#16), refresh controls (#8), a scrollable placeholder, a collection view (#11). |
 | Feed | `Sources/CYLFeedViewController.swift` | Loading, alternately failing refresh with a Retry scenario, load more. |
 | Refresh (not a tab: the first entry of Scenarios) | `Sources/CYLRefreshExampleViewController.swift` | MJRefresh's example layer in Swift on the CYLRefresh API. |
+| Web (not a tab: section web of Scenarios) | `Sources/CYLWebPlaceholderViewController.swift` | The web version of the placeholder view (`CrossPlatform/web-cylplaceholder`, folder references `src` and `example`) in a WKWebView: empty list, Retry, Clear. Launch argument `-CYLWebPlaceholderPage` opens it. |
 | Plus button | `Sources/CYLScenarioTabBarController.swift` (`CYLPublishViewController`) | The plus button's own page (`plusChildViewController`): the Uploading scenario, then Success with a Done button that goes back to Scenarios. |
 
 - Tab bar: created the examples' default way (root `instructions.md`, "Integrating CYLTabBarController in the
@@ -44,7 +45,7 @@ belong to the core.
   return from the background; hidden with Reduce Motion). Pushed detail pages and UIKit's More page keep the system background. **Open (flat style
   breaks the rule's "hides no content"):** at the end of the Scenarios list the plus circle covers the bottom ~12 pt of
   the last row, about 22 pt wide on each of its last tag and the fold control (measured 2026-11-30). The owner's "leave
-  it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this.
+  it" decision was for Liquid Glass, where nothing was visibly covered; it does not cover this. **Decided 2026-12-25 (owner):** "No, only the bar; the button may overlap" (docs/Refresh-Styles.md, "Footer area under a tab bar"), so the overlap is allowed.
 - Tag list pages (`Sources/CYLTagListScreen.swift`) fill the whole screen: the list is pinned to the view's edges and
   the safe area, which already includes the tab bar, becomes its content inset. Never shorten the list's frame to stay
   clear of the tab bar or the plus button (it cuts the rows off in a straight line; fixed 2026-11-30). The plus button's

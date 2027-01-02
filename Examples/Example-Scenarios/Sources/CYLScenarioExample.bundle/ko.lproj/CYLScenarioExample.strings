@@ -3,6 +3,7 @@
 "CYLScenarioTabAnimations" = "애니메이션";
 "CYLScenarioSectionFlows" = "흐름";
 "CYLScenarioTabFeed" = "피드";
+"CYLScenarioSectionWeb" = "웹";
 "CYLScenarioSectionReadme" = "README 스크린샷";
 "CYLScenarioSectionBusiness" = "일반 비즈니스 사례";
 "CYLScenarioFormatReadmeNumbers" = "README %@";

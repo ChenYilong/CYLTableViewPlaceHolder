@@ -1,0 +1,19 @@
+{
+  "name": "cyl-placeholder-web",
+  "version": "1.120.0",
+  "description": "CYLTableViewPlaceHolder's placeholder view for web: the <cyl-placeholder> custom element with an icon, a title, a hint and a button, for empty, error and loading states; no dependencies",
+  "license": "MIT",
+  "author": "ChenYilong <luohanchenyilong@163.com>",
+  "homepage": "https://github.com/ChenYilong/CYLTableViewPlaceHolder/tree/master/CrossPlatform/web-cylplaceholder",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChenYilong/CYLTableViewPlaceHolder.git",
+    "directory": "CrossPlatform/web-cylplaceholder"
+  },
+  "keywords": ["web", "web-components", "custom-element", "placeholder", "empty-state", "CYLTableViewPlaceHolder"],
+  "main": "src/cyl_placeholder.js",
+  "files": ["src", "example", "README.md", "LICENSE", "LICENSE.material-design-icons", "NOTICE.material-design-icons", "ICON-SOURCES.material-design-icons", "LICENSE.CYLChatKit", "LICENSE.placeholder-third-party"],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}

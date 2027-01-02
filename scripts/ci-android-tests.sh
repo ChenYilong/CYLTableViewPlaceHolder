@@ -24,6 +24,8 @@
 #   flutter-tests       the Flutter package's tests (CrossPlatform/flutter_cylplaceholder): `flutter test`; needs the Flutter SDK
 #                       on PATH (pubspec floor 3.41, not run; known to pass on 3.47.9 and 3.50.3; CI pins 3.50.3 through
 #                       subosito/flutter-action in .github/workflows/android.yml: keep the two in step)
+#   web-tests           the web element's tests (CrossPlatform/web-cylplaceholder): `npm test` in headless Chrome; needs node 22.6 or
+#                       newer and Chrome (CHROME, else google-chrome, chromium or the macOS app), and fails without one
 #   all                 every step above, in order (local runs)
 #
 # Environment:
@@ -159,6 +161,16 @@ flutter_tests() {
   (cd "$ROOT/CrossPlatform/flutter_cylplaceholder" && flutter test)
 }
 
+# [EN] The test skips without a browser, so this step fails instead. [CN] 没有浏览器时测试会跳过，所以此步骤直接报错。
+web_tests() {
+  need_node22 web-tests || return 1
+  local chrome="${CHROME:-}"
+  [[ -n "$chrome" ]] || chrome="$(command -v google-chrome google-chrome-stable chromium chromium-browser 2> /dev/null | head -n 1 || true)"
+  [[ -n "$chrome" ]] || chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+  [[ -x "$chrome" ]] || { echo "web-tests needs Chrome: set CHROME to its executable" >&2; return 1; }
+  (cd "$ROOT/CrossPlatform/web-cylplaceholder" && CHROME="$chrome" npm test)
+}
+
 run_step() {
   case "$1" in
     clone-tabbar) clone_tabbar ;;
@@ -170,7 +182,8 @@ run_step() {
     miniprogram-tests) miniprogram_tests ;;
     rn-ts-tests) rn_ts_tests ;;
     flutter-tests) flutter_tests ;;
-    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests rn-ts-tests flutter-tests; do
+    web-tests) web_tests ;;
+    all) for s in clone-tabbar clone-classifymenu unit-tests build-example publish rn-tests miniprogram-tests rn-ts-tests flutter-tests web-tests; do
            echo "=== $s"; run_step "$s"; echo "=== $s passed"
          done ;;
     *) echo "unknown step: $1 (see the header of $0)" >&2; return 2 ;;
