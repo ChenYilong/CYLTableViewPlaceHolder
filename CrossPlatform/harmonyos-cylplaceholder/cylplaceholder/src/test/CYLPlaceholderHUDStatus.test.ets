@@ -717,6 +717,23 @@ export default function placeholderHUDStatusTest() {
       expect(hud.contentView !== null && hud.contentView.text === 'Almost').assertTrue();
     });
 
+    it('hudPendingResultShowsItsOwnStatusNotAnEarlierOne', 0, () => {
+      const clock = makeHUD();
+      const hud = new CYLPlaceholderHUD(null);
+      hud.scheduler = clock;
+      hud.showSuccessWithStatus('Earlier');
+      hud.dismiss();
+      clock.advance(1000);
+      expect(hud.visible).assertFalse();
+      hud.graceTimeInterval = 0.5;
+      hud.showSuccessWithStatus('Saved');
+      // No setStatus here: the status of the waiting result is the one it keeps, not the one of the earlier show.
+      expect(hud.status).assertEqual('Saved');
+      clock.advance(500);
+      expect(hud.visible).assertTrue();
+      expect(hud.contentView !== null && hud.contentView.text === 'Saved').assertTrue();
+    });
+
     it('hudSetStatusDuringAPendingComponentsShowsTheLatestStatus', 0, () => {
       const clock = makeHUD();
       const hud = new CYLPlaceholderHUD(null);
